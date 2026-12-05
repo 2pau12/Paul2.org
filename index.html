@@ -40,7 +40,14 @@ button{font-family:inherit;color:inherit}
 .xpb i{display:block;height:100%;width:0;background:var(--mint);border-radius:9px;transition:width .6s}
 .stk{font-weight:800;font-size:14px;white-space:nowrap}
 .ctl{display:flex;gap:6px;align-items:center}
-.lang{border:0;border-radius:999px;background:rgb(255 255 255 / .16);color:#fff;font:800 13px inherit;font-family:inherit;min-height:34px;padding:0 8px;cursor:pointer;max-width:130px}.lang option{color:#111;background:#fff}
+.lgw{position:relative}
+.lang{border:0;border-radius:999px;background:rgb(255 255 255 / .16);color:#fff;font:800 13px inherit;font-family:inherit;min-height:34px;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.lang:hover,.lang[aria-expanded="true"]{background:rgb(255 255 255 / .28)}.lgv{font-size:10px;opacity:.8;transition:transform .15s}.lang[aria-expanded="true"] .lgv{transform:rotate(180deg)}
+.lngm{position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 6px 0 var(--line),0 18px 40px rgb(0 0 0 / .22);padding:6px;min-width:190px;display:grid;gap:2px;animation:lgin .14s ease-out}
+.lngm[hidden]{display:none}@keyframes lgin{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.lngm button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:700 15px inherit;font-family:inherit;padding:8px 10px;border-radius:14px;cursor:pointer;text-align:left}
+.lngm button:hover{background:var(--line)}.lngm button b{font:600 12px Fredoka,sans-serif;min-width:34px;text-align:center;padding:3px 0;border-radius:999px;background:var(--line);color:var(--mut)}
+.lngm button.on{background:var(--acc);color:#fff}.lngm button.on b{background:rgb(255 255 255 / .25);color:#fff}
 .lang button{border:0;background:none;color:#fff;padding:0 10px;min-height:34px;font-size:13px;font-weight:800;cursor:pointer;opacity:.75}
 .lang .on{background:#fff;color:var(--hero);opacity:1;border-radius:999px}
 .thm{border:0;background:rgb(255 255 255 / .16);border-radius:999px;width:38px;height:34px;font-size:16px;cursor:pointer;color:#fff}
@@ -54,7 +61,7 @@ button{font-family:inherit;color:inherit}
       <span class="stk" id="stk"></span>
     </div>
     <div class="ctl">
-      <select id="lng" class="lang" aria-label="Language"><option value="en">EN · English</option></select>
+      <div class="lgw"><button id="lngb" class="lang" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Language">🌐 <span id="lngc">EN</span><span class="lgv">▾</span></button><div id="lngm" class="lngm" role="menu" hidden></div></div>
       <button type="button" id="snd" class="thm" aria-label="Sound on or off">🔊</button>
       <button type="button" id="thm" class="thm" aria-label="Dark mode">🌙</button>
     </div>
@@ -402,6 +409,7 @@ button{font-family:inherit;color:inherit}
 .vpane{margin-bottom:8px}
 .pxbox{position:relative;width:min(100%,340px);margin:4px auto 12px}.pxbox canvas{width:100%;aspect-ratio:1;display:block;border-radius:18px;image-rendering:pixelated;box-shadow:0 10px 28px rgb(0 0 0 / .25)}
 .pxp{position:absolute;top:10px;right:10px;background:#15173a;color:#ffd23f;font:700 16px Fredoka,sans-serif;padding:3px 10px;border-radius:999px}.pxcred{font-size:12px;color:var(--mut);margin:6px 0 0;word-break:break-word}
+.mpmode .pxth{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;background:#15173a}.mpmode small{text-align:center}
 /* result extras */
 .res .btn{margin-left:4px;margin-right:4px}
 .shr{display:inline-flex;align-items:center;gap:6px}
@@ -2408,8 +2416,9 @@ const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Mat
 const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=rnd()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
 el.innerHTML='<div class="pad0" style="text-align:center;padding:30px 0"><p class="qs">'+P('Foto’s laden…','Loading pictures…')+'</p></div>';
 pxLoad().then(()=>{if(!$('#stage')||cur!==idx)return;menu()}).catch(()=>{el.innerHTML='<div class="res"><div class="sub">'+P('De foto’s konden niet laden. Probeer het later opnieuw.','The pictures could not load. Try again later.')+'</div></div>'});
-function menu(){const done=LS.get(dKey);
-el.innerHTML='<div class="mpmodes"><button class="mpm" id="pxd" type="button"><b>📅 '+P('Dagelijkse Pixel','Daily Pixel')+' #'+DNO+'</b><span>'+(done!=null?P('Vandaag gespeeld: ','Played today: ')+done+'/500':P('5 foto’s, voor iedereen dezelfde vandaag. Deel je score!','5 pictures, the same for everyone today. Share your score!'))+'</span></button><button class="mpm" id="pxf" type="button"><b>🔎 '+P('Vrij spelen','Free play')+'</b><span>'+P('10 willekeurige foto’s','10 random pictures')+'</span></button></div>';
+function thumb(id,n){const im=new Image();im.onload=()=>{const t=document.createElement('canvas');t.width=t.height=n;t.getContext('2d').drawImage(im,0,0,n,n);const o=document.querySelector('[data-th="'+id+'"]');if(o)o.src=t.toDataURL()};im.src=PXD[id].i;return '<img class="pxth" data-th="'+id+'" alt="">'}
+function menu(){const done=LS.get(dKey),pool=PXM.filter(m=>PXD[m[0]]);rnd=seeded(DAY*7919);const today=sh(pool)[0],any=pool[Math.random()*pool.length|0];rnd=Math.random;
+el.innerHTML='<div class="mpmodes"><button class="mpmode" id="pxd" type="button"><span class="mpi">'+thumb(today[0],7)+'</span><b>📅 '+P('Dagelijkse Pixel','Daily Pixel')+' #'+DNO+'</b><small>'+(done!=null?P('Vandaag gespeeld: ','Played today: ')+done+'/500':P('5 foto’s, voor iedereen dezelfde vandaag. Deel je score!','5 pictures, the same for everyone today. Share your score!'))+'</small></button><button class="mpmode" id="pxf" type="button"><span class="mpi">'+thumb(any[0],10)+'</span><b>🔎 '+P('Vrij spelen','Free play')+'</b><small>'+P('10 willekeurige foto’s','10 random pictures')+'</small></button></div>';
 $('#pxd').onclick=()=>{daily=true;N=5;rnd=seeded(DAY*7919);start()};$('#pxf').onclick=()=>{daily=false;N=10;rnd=Math.random;start()}}
 function start(){i=0;pts=0;res=[];rounds=sh(PXM.filter(m=>PXD[m[0]])).slice(0,N);view()}
 function opts(m){const same=PXM.filter(x=>x!==m&&(x[3]===m[3]||(m[3]==='sp'&&x[3]==='ob')||(m[3]==='ob'&&x[3]==='sp')));return sh([m,...sh(same).slice(0,3)])}
@@ -2507,8 +2516,11 @@ function fix(n){if(n.nodeType===3)return txt(n);if(n.nodeType!==1)return;
 const ph=e=>{if(e.__p===undefined)e.__p=e.placeholder;e.placeholder=tr(e.__p)};if(n.hasAttribute('placeholder'))ph(n);
 const w=document.createTreeWalker(n,4);let x;while(x=w.nextNode())txt(x);n.querySelectorAll('[placeholder]').forEach(ph)}
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fix))).observe($('#app'),{childList:true,subtree:true});
-function setLang(l){L=l;LS.set('paul2-lang',l);document.documentElement.lang=l;$('#lng').value=l;cards();hero();head();fix($('#app'))}
-$('#lng').innerHTML=LANGS.map(x=>'<option value="'+x[0]+'">'+x[1]+' · '+x[2]+'</option>').join('');$('#lng').value=L;document.documentElement.lang=L;$('#lng').onchange=e=>{setLang(e.target.value);track('lang/'+e.target.value,'Language '+e.target.value)};
+function setLang(l){L=l;LS.set('paul2-lang',l);document.documentElement.lang=l;$('#lngc').textContent=(LANGS.find(x=>x[0]===l)||LANGS[0])[1];document.querySelectorAll('#lngm button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));cards();hero();head();fix($('#app'))}
+{const lb=$('#lngb'),lm=$('#lngm'),shut=()=>{lm.hidden=true;lb.setAttribute('aria-expanded','false')};lm.innerHTML=LANGS.map(x=>'<button type="button" role="menuitem" data-l="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>').join('');document.documentElement.lang=L;
+lb.onclick=e=>{e.stopPropagation();const o=lm.hidden;lm.hidden=!o;lb.setAttribute('aria-expanded',String(o));if(o){snd('tap');const c=lm.querySelector('.on')||lm.firstChild;c.focus({preventScroll:true})}};
+lm.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;shut();if(b.dataset.l!==L){setLang(b.dataset.l);track('lang/'+b.dataset.l,'Language '+b.dataset.l)}lb.focus({preventScroll:true})};
+document.addEventListener('click',e=>{if(!lm.hidden&&!e.target.closest('.lgw'))shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lm.hidden){shut();lb.focus()}})}
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':mq.matches};
 function applyTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;$('#thm').textContent=isDark()?'☀️':'🌙'}

@@ -2211,39 +2211,39 @@ const MTS=[
 (()=>{const mot=r=>[r,r-1,r-2,r-3,r-4,r+1,r,r-1,r,r-1,r-2,r-3,r-4,r-3,r-2,r-1];const s=[];[88,88,81,81,88,88,81,81,84,84,88,88].forEach(r=>s.push(...mot(r)));MTS[MTS.length-1].m=s.join(' ')+' 76:4'})();
 const mtParse=s=>s.trim().split(/\s+/).map(t=>{const [m,d]=t.split(':');return[+m,d?+d:1]});
 function magicTiles(){const el=$('#stage'),idx=ix('mt');
-el.innerHTML='<div class="mtsel"><p class="qs" style="margin:0 0 4px">'+P('Kies een melodie','Pick a melody')+'</p><p style="margin:0 0 14px;opacity:.75">'+P('Tik elke tegel als hij de blauwe lijn raakt, in volgorde. Lange tegels: blijf vasthouden tot ze klaar zijn. Mis je er een of tik je ernaast: -1 leven. Je hebt er 3.','Tap each tile when it reaches the blue line, in order. Long tiles: hold until they are done. Miss one or tap beside it: -1 life. You have 3.')+'</p>'+
+el.innerHTML='<div class="mtsel"><p class="qs" style="margin:0 0 4px">'+P('Kies een melodie','Pick a melody')+'</p><p style="margin:0 0 14px;opacity:.75">'+P('Tik de tegels in volgorde, altijd eerst de onderste. Lange tegels: blijf vasthouden tot ze klaar zijn. Mis je er een of tik je ernaast: -1 leven. Je hebt er 3.','Tap the tiles in order, always the lowest one first. Long tiles: hold until they are done. Miss one or tap beside it: -1 life. You have 3.')+'</p>'+
 MTS.map((s,i)=>'<button class="mtsong'+(s.rush?' rush':'')+'" type="button" data-i="'+i+'"><b></b><span>'+'★'.repeat(s.lv)+'<i>'+'★'.repeat(4-s.lv)+'</i></span></button>').join('')+'</div>';
 document.querySelectorAll('.mtsong').forEach(b=>{b.querySelector('b').textContent=P(MTS[+b.dataset.i].n[1],MTS[+b.dataset.i].n[0])});
 $('.mtsel').onclick=e=>{const b=e.target.closest('[data-i]');if(b)play(MTS[+b.dataset.i])};
-function play(song){const W=360,H=620,LN=4,LW=W/LN,LINE=470,notes=mtParse(song.m);let G,raf=0,last,tiles=[],scroll=0,speed,lives=3,score=0,loop=0,state='ready',flash=[],shake=0,hint=1,held=null,sparks=[];
+function play(song){const W=360,H=620,LN=4,LW=W/LN,LINE=H-40,notes=mtParse(song.m);let G,raf=0,last,tiles=[],scroll=0,speed,lives=3,score=0,loop=0,state='ready',flash=[],shake=0,hint=1,held=null,sparks=[];
 const base=song.u*song.bpm/60;speed=base;let lastLane=-1;
 function addLoop(){let lane=lastLane;let yy=tiles.length?tiles[tiles.length-1].y0:0;for(const [m,d] of notes){let l;do{l=Math.random()*LN|0}while(l===lane);lane=l;const h=Math.max(song.u*.9,d*song.u);yy-=h;tiles.push({lane:l,y0:yy,h,m,hold:d>=2,hit:false,miss:false,prog:0})}lastLane=lane;loop++}
 addLoop();
-const lowest=()=>tiles.find(t=>!t.hit&&!t.miss),sy=t=>t.y0+scroll+LINE,prog=t=>(sy(t)+t.h-LINE)/t.h;
+const lowest=()=>tiles.find(t=>!t.hit&&!t.miss),sy=t=>t.y0+scroll+LINE,prog=t=>(scroll-t.s0)/t.h;
 function lose(lane){lives--;shake=.7;snd('bad');flash.push({lane,t:.4});if(lives<=0)end()}
-function press(lane,pid){if(state==='over')return;const t=lowest();if(!t)return;const y=sy(t),inZone=y+t.h>=LINE-34&&y<=LINE+34;
-if(lane!==t.lane){if(state==='play')lose(lane);return}if(!inZone)return;if(state==='ready')state='play';hint=0;
-if(t.hold){t.holding=true;held={t,pid};snd('noteL',t.m)}else{t.hit=true;score++;snd('note',t.m);sparks.push({x:t.lane*LW+LW/2,y:LINE,t:.3})}}
+function press(lane,pid){if(state==='over')return;const t=lowest();if(!t)return;
+if(lane!==t.lane){if(state==='play')lose(lane);return}if(state==='ready')state='play';hint=0;
+if(t.hold){t.holding=true;t.s0=scroll;held={t,pid};snd('noteL',t.m)}else{t.hit=true;score++;snd('note',t.m);sparks.push({x:t.lane*LW+LW/2,y:sy(t)+t.h/2,t:.3})}}
 function release(pid){if(!held||(pid!=null&&held.pid!=null&&pid!==held.pid))return;const t=held.t;held=null;t.holding=false;if(t.hit||t.miss)return;if(prog(t)>=.75){t.hit=true;score+=2;snd('pop')}else{t.miss=true;lose(t.lane)}}
 function end(){if(state==='over')return;state='over';held=null;snd('over');setTimeout(()=>{if(!G.cv.isConnected)return;cancelAnimationFrame(raf);raf=0;result(idx,score,P(`${score} punten bij ${song.n[1]}.`,`${score} points in ${song.n[0]}.`),Math.min(60,5+Math.round(score/4)))},1100)}
 function step(dt){shake=Math.max(0,shake-dt*3);for(const f of flash)f.t-=dt;flash=flash.filter(f=>f.t>0);for(const p of sparks)p.t-=dt;sparks=sparks.filter(p=>p.t>0);if(state!=='play')return;
 const acc=song.accel?1+Math.min(1.6,score*.006):1;speed=base*(1+(loop-1)*.18)*acc;scroll+=speed*dt;
-if(held){const t=held.t;t.prog=Math.min(1,prog(t));if(t.prog>=.97){t.hit=true;t.holding=false;held=null;score+=2;snd('star');sparks.push({x:t.lane*LW+LW/2,y:LINE,t:.4})}}
-for(const t of tiles){if(!t.hit&&!t.miss&&!t.holding&&sy(t)>LINE+36){t.miss=true;lose(t.lane);if(state==='over')return}}
+if(held){const t=held.t;t.prog=Math.min(1,prog(t));if(t.prog>=.97){t.hit=true;t.holding=false;held=null;score+=2;snd('star');sparks.push({x:t.lane*LW+LW/2,y:sy(t)+t.h/2,t:.4})}}
+for(const t of tiles){if(!t.hit&&!t.miss&&!t.holding&&sy(t)>H){t.miss=true;lose(t.lane);if(state==='over')return}}
 const top=tiles[tiles.length-1];if(top.y0+scroll>-H*1.5){addLoop();toast(P('Sneller!','Faster!'))}tiles=tiles.filter(t=>sy(t)<H+400)}
 function draw(){const cx=G.cx;cx.setTransform(G.S,0,0,G.S,0,0);cx.fillStyle='#f6f7ff';cx.fillRect(0,0,W,H);if(shake)cx.translate((Math.random()-.5)*8*shake,0);
 for(let i=1;i<LN;i++){cx.fillStyle='#dfe3f5';cx.fillRect(i*LW-1,0,2,H)}for(const f of flash){cx.fillStyle='rgba(229,56,79,'+(f.t*1.3)+')';cx.fillRect(f.lane*LW,0,LW,H)}
-cx.fillStyle='rgba(43,92,255,.07)';cx.fillRect(0,LINE-34,W,68);
+
 const lw=lowest();for(const t of tiles){const ty=sy(t);if(ty>H||ty+t.h<0)continue;const x=t.lane*LW+2,w=LW-4;
 if(t.hit){cx.fillStyle='rgba(43,92,255,.12)';rrect(cx,x,ty+2,w,t.h-4,8);cx.fill();continue}
 const g=cx.createLinearGradient(0,ty,0,ty+t.h);g.addColorStop(0,song.rush?'#3b0a1a':'#161a3f');g.addColorStop(1,song.rush?'#e11d48':'#2b5cff');cx.fillStyle=t.miss?'#e5384f':g;rrect(cx,x,ty+2,w,t.h-4,8);cx.fill();
 if(t.hold&&!t.miss){cx.fillStyle='rgba(255,255,255,.18)';rrect(cx,x+w/2-5,ty+14,10,t.h-28,5);cx.fill();const p=Math.max(0,t.prog||0);if(t.holding||p>0){const fh=(t.h-4)*p;cx.fillStyle='#7ff0c9';rrect(cx,x,ty+t.h-2-fh,w,fh,8);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x+w/2,ty+t.h-2-fh,7,0,6.283);cx.fill()}
 else{cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(x+w/2,ty+t.h-22,9,0,6.283);cx.stroke()}if(t===lw&&hint)ctxt(cx,P('HOUD VAST','HOLD'),x+w/2,ty+t.h-48,13,'#fff',700)}
 else if(t===lw&&hint)ctxt(cx,P('TIK','TAP'),x+w/2,ty+t.h-26,16,'#fff',700)}
-cx.setTransform(G.S,0,0,G.S,0,0);cx.shadowColor='#2b5cff';cx.shadowBlur=12;cx.fillStyle='#2b5cff';cx.fillRect(0,LINE-2,W,4);cx.shadowBlur=0;
+cx.setTransform(G.S,0,0,G.S,0,0);
 for(const p of sparks){cx.globalAlpha=p.t*2.5;cx.strokeStyle='#7ff0c9';cx.lineWidth=4;cx.beginPath();cx.arc(p.x,p.y,(1-p.t*2.5)*40+10,0,6.283);cx.stroke()}cx.globalAlpha=1;
 cx.fillStyle='rgba(255,255,255,.88)';cx.fillRect(0,0,W,40);ctxt(cx,String(score),12,21,22,'#15173a',700,'left');ctxt(cx,(song.rush?'🔥 ':'')+P(song.n[1],song.n[0]).replace(/ \(.*\)/,'').replace('RUSH: ',''),W/2,21,13,'#5a5f86',700);ctxt(cx,'❤'.repeat(Math.max(0,lives)),W-12,21,15,'#e5384f',700,'right');
-if(state==='ready')ctxt(cx,P('Tik de tegels als ze de lijn raken','Tap the tiles when they hit the line'),W/2,LINE+70,15,'#5a5f86',700)}
+if(state==='ready')ctxt(cx,P('Tik de onderste tegel om te starten','Tap the bottom tile to start'),W/2,H/2,16,'#5a5f86',700)}
 function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;step(dt);if(raf&&G.cv.isConnected){draw();raf=requestAnimationFrame(frame)}}
 G=mkCanvas(W,H);G.cv.onpointerdown=e=>{e.preventDefault();G.cv.setPointerCapture&&G.cv.setPointerCapture(e.pointerId);press(Math.max(0,Math.min(LN-1,G.pos(e).x/LW|0)),e.pointerId)};G.cv.onpointerup=G.cv.onpointercancel=e=>release(e.pointerId);
 const KL={d:0,f:1,j:2,k:3};kh=e=>{const k=KL[e.key.toLowerCase()];if(k==null)return;e.preventDefault();if(e.type==='keydown'){if(!e.repeat)press(k,'key')}else release('key')};addEventListener('keydown',kh);addEventListener('keyup',kh);

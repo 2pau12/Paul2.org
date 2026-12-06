@@ -43,10 +43,12 @@ button{font-family:inherit;color:inherit}
 
 #social{min-height:70vh}
 .sx{max-width:680px;margin:0 auto;padding:14px max(3vw,12px) 110px}
-.sxtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sxtop{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.sxtop h2{min-width:0}
+.sxe{flex:none;display:inline-block;min-width:1.25em;text-align:center}
 .sxtop h2{font-size:clamp(26px,5vw,34px)}
 .sxtabs{display:flex;gap:6px;margin-left:auto}
-.sxtabs button{position:relative;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:42px;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sxtabs button{flex:none;white-space:nowrap;position:relative;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:42px;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .sxtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sxdot{width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--card);display:inline-block}
 .sxtabs .sxdot{position:absolute;top:4px;right:6px}

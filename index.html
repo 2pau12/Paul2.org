@@ -3491,7 +3491,7 @@ async function oauthBack(){const sp=new URLSearchParams(location.search);const c
  if(!o){fail(P('Het inloggen met Google is onderbroken. Probeer het nog eens in dezelfde browser.','The Google login got interrupted. Please try again in the same browser.'));return true}
  LS.set('paul2-oauth',null);
  if(o.state!==state){fail(P('Inloggen mislukt, probeer opnieuw.','Login failed, please try again.'));return true}
- try{const a=await req('/api/collections/users/auth-with-oauth2',{body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:REDIRECT,createData:{age_ok:!!o.age,emailVisibility:false}}});setAuth(a);snd('win');
+ try{const a=await req('/api/collections/users/auth-with-oauth2',{body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:REDIRECT,createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});setAuth(a);snd('win');
   toast(a.meta&&a.meta.isNew?P('Welkom bij Paul2! 🎉','Welcome to Paul2! 🎉'):P('Welkom terug!','Welcome back!'));if(a.meta&&a.meta.isNew)setTimeout(()=>go('#community/edit'),400)}catch(e){setTimeout(()=>openLogin(e.message,'up'),300)}
  return true}
 

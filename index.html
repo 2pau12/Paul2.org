@@ -180,6 +180,8 @@ a.sxcr,a.sxcr *{text-decoration:none}
 /* chat */
 .sxcl{display:grid;gap:8px}
 #sxView.sxload{pointer-events:none}
+.sx>.sxtop:first-child .sxttl{display:none}
+.sx>.sxtop:first-child{margin:0;min-height:0;padding:0}
 /* keep the page tall while it loads, so phone browsers don't show/hide their toolbar and shove the tab bar around */
 #sxView{min-height:calc(100vh - 120px)}
 .sxtabs{will-change:transform;backface-visibility:hidden}
@@ -268,7 +270,7 @@ body.sxincall{overflow:hidden}
 .sxsend .sxin{border-radius:999px}
 .sxsend .sxbtn{border-radius:999px}
 /* sheets */
-.sxm-bg{position:fixed;inset:0;z-index:70;background:rgb(10 12 30 / .5);display:flex;align-items:flex-end;justify-content:center;animation:sxfade .15s}
+.sxm-bg{position:fixed;inset:0;z-index:1100;background:rgb(10 12 30 / .5);display:flex;align-items:flex-end;justify-content:center;animation:sxfade .15s}
 @media(min-width:601px){.sxm-bg{align-items:center}}
 @keyframes sxfade{from{opacity:0}}
 .sxsheet{background:var(--card);color:var(--ink);width:min(460px,100%);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgb(0 0 0 / .25);animation:sxup .2s ease-out}
@@ -808,7 +810,7 @@ html.flipped{transform:rotate(180deg);transition:transform .6s}html{transition:t
 </section>
 
 <style>
-#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);opacity:0;z-index:60;background:var(--ink);color:var(--bg);font-weight:800;border-radius:999px;padding:10px 20px;transition:opacity .25s,transform .25s;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;line-height:1.3}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);opacity:0;z-index:1200;background:var(--ink);color:var(--bg);font-weight:800;border-radius:999px;padding:10px 20px;transition:opacity .25s,transform .25s;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;line-height:1.3}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 </style>
@@ -3704,7 +3706,7 @@ async function joinCall(c,haveMedia){stopTone();closeIncoming();
 async function declineCall(c){closeIncoming();stopTone();try{await req('/api/p2/call/leave',{body:{call:c.id}})}catch(e){}}
 async function hangUp(){const c=CALL.c;if(!c)return;for(const p of CALL.pcs.keys())sig(p,'bye');try{await req('/api/p2/call/leave',{body:{call:c.id}})}catch(e){}endCall()}
 function stopLocal(){if(CALL.local)CALL.local.getTracks().forEach(t=>t.stop());if(CALL.screen)CALL.screen.getTracks().forEach(t=>t.stop());CALL.local=CALL.screen=null}
-function endCall(){stopTone();for(const st of CALL.pcs.values())try{st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];clearInterval(CALL.tick);CALL.tick=0;wakeLock(0);drawCall()}
+function endCall(){if($('.sxsheet[data-spk]'))closeSheet();stopTone();for(const st of CALL.pcs.values())try{st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];clearInterval(CALL.tick);CALL.tick=0;wakeLock(0);drawCall()}
 async function wakeLock(on){try{if(on&&navigator.wakeLock&&!CALL.lock)CALL.lock=await navigator.wakeLock.request('screen');if(!on&&CALL.lock){CALL.lock.release();CALL.lock=null}}catch(e){}}
 // one connection per other person ("perfect negotiation": both sides can change things at any time)
 async function peer(id,first){if(CALL.pcs.has(id))return CALL.pcs.get(id);const pc=new RTCPeerConnection({iceServers:await iceServers()});
@@ -3784,7 +3786,7 @@ async function shareScreen(){if(CALL.screen){CALL.screen.getTracks().forEach(t=>
 async function speaker(){let outs=[];try{if('setSinkId' in HTMLMediaElement.prototype)outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.label)}catch(e){}
  if(outs.length<2){CALL.deaf=!CALL.deaf;toast(CALL.deaf?P('Geluid uit: je hoort de anderen niet','Sound off: you can’t hear the others'):P('Geluid aan','Sound on'));return drawCall()}
  const s=sheet('<h3>'+P('Geluid via','Sound through')+'</h3><div class="sxacts">'+outs.map((d,i)=>'<button type="button" data-i="'+i+'">'+I('sound')+' '+esc(d.label)+((CALL.sink||'default')===d.deviceId&&!CALL.deaf?' ✓':'')+'</button>').join('')+'<button type="button" data-i="off">'+I('soundoff')+' '+(CALL.deaf?P('Geluid aan','Sound on'):P('Geluid uit','Sound off'))+'</button></div>');
- s.onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;closeSheet();if(b.dataset.i==='off'){CALL.deaf=!CALL.deaf;toast(CALL.deaf?P('Geluid uit: je hoort de anderen niet','Sound off: you can’t hear the others'):P('Geluid aan','Sound on'));return drawCall()}const id=outs[+b.dataset.i].deviceId;CALL.sink=id;if(CALL.deaf){CALL.deaf=false;drawCall()}toast(P('Geluid via ','Sound through ')+outs[+b.dataset.i].label);for(const v of document.querySelectorAll('#sxGrid video'))try{await v.setSinkId(id)}catch(x){}}}
+ s.dataset.spk=1;s.onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;closeSheet();if(b.dataset.i==='off'){CALL.deaf=!CALL.deaf;toast(CALL.deaf?P('Geluid uit: je hoort de anderen niet','Sound off: you can’t hear the others'):P('Geluid aan','Sound on'));return drawCall()}const id=outs[+b.dataset.i].deviceId;CALL.sink=id;if(CALL.deaf){CALL.deaf=false;drawCall()}toast(P('Geluid via ','Sound through ')+outs[+b.dataset.i].label);for(const v of document.querySelectorAll('#sxGrid video'))try{await v.setSinkId(id)}catch(x){}}}
 // "join call" banner in a group chat while a call is going on
 async function callBanner(){if(!CHAT||!CHAT.g)return;const h=VIEW;let r;try{r=await list('calls',{filter:'group='+q(CHAT.g.id)+'&&ended=false',sort:'-created',perPage:1})}catch(e){return}if(VIEW!==h)return;
  const c=r.items[0],old=$('#sxCbn');if(old)old.remove();if(!c||!(c.joined||[]).length||(CALL.c&&CALL.c.id===c.id))return;

@@ -180,6 +180,11 @@ a.sxcr,a.sxcr *{text-decoration:none}
 /* chat */
 .sxcl{display:grid;gap:8px}
 #sxView.sxload{pointer-events:none}
+body.sxchat{overflow:hidden;overscroll-behavior:none}
+body.sxchat .sxchat{position:fixed;left:0;right:0;top:var(--sxtop,64px);height:var(--sxh,calc(100dvh - 64px));min-height:0;max-width:680px;margin:0 auto;padding:10px max(3vw,12px) 0;box-sizing:border-box;z-index:5;background:var(--bg)}
+body.sxchat .sxmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.sxchat .sxsend{position:static}
+body.sxchat .sxe2e{flex:none}
 .sx>.sxtop:first-child .sxttl{display:none}
 .sx>.sxtop:first-child{margin:0;min-height:0;padding:0}
 /* keep the page tall while it loads, so phone browsers don't show/hide their toolbar and shove the tab bar around */
@@ -3308,9 +3313,17 @@ async function refresh(){if(!AUTH)return;try{const a=await req('/api/collections
 let ES=null,RTID='',MUTED={};
 function rtStart(){if(window.P2_FAKE)return;if(!AUTH){if(ES){ES.close();ES=null}return}
  if(ES){rtSync();return}
- try{ES=new EventSource(API+'/api/realtime');ES.addEventListener('PB_CONNECT',e=>{try{RTID=JSON.parse(e.data).clientId;rtSync()}catch(x){}});
- ES.addEventListener('messages',e=>{try{onMsg(JSON.parse(e.data))}catch(x){}});ES.addEventListener('calls',e=>{try{onCallEvt(JSON.parse(e.data))}catch(x){}});ES.addEventListener('signals',e=>{try{const d=JSON.parse(e.data);if(d.action==='create')onSignal(d.record)}catch(x){}});ES.addEventListener('notices',e=>{try{const d=JSON.parse(e.data);if(d.action==='create'){NOTES.unshift(d.record);head2()}}catch(x){}})}catch(e){}}
-function rtSync(){if(!RTID||!AUTH)return;req('/api/realtime',{method:'POST',body:{clientId:RTID,subscriptions:['messages','notices','calls','signals']}}).catch(()=>{})}
+ try{ES=new EventSource(API+'/api/realtime');ES.addEventListener('PB_CONNECT',e=>{try{RTID=JSON.parse(e.data).clientId;rtLog('connected');rtSync()}catch(x){}});
+ ES.addEventListener('messages',e=>{try{onMsg(JSON.parse(e.data))}catch(x){}});ES.addEventListener('calls',e=>{try{const d=JSON.parse(e.data);rtLog('call '+d.action+' '+(d.record&&d.record.id));onCallEvt(d)}catch(x){rtLog('call event error '+x.message)}});ES.addEventListener('error',()=>rtLog('live connection dropped'));ES.addEventListener('signals',e=>{try{const d=JSON.parse(e.data);if(d.action==='create')onSignal(d.record)}catch(x){}});ES.addEventListener('notices',e=>{try{const d=JSON.parse(e.data);if(d.action==='create'){NOTES.unshift(d.record);head2()}}catch(x){}})}catch(e){}}
+const RTD={sync:'-',ev:[]};const rtLog=t=>{RTD.ev.unshift(new Date().toLocaleTimeString()+' '+t);RTD.ev.length=Math.min(RTD.ev.length,12)};
+function rtSync(){if(!RTID||!AUTH)return;req('/api/realtime',{method:'POST',body:{clientId:RTID,subscriptions:['messages','notices','calls','signals']}}).then(()=>{RTD.sync='ok '+new Date().toLocaleTimeString()}).catch(e=>{RTD.sync='FAILED: '+(e&&e.message);rtLog('subscribe failed: '+(e&&e.message))})}
+/* #community/diag: shows whether live updates and calls reach this device */
+async function diag(el){const h=VIEW;const row=(a,b)=>'<tr><td style="padding:4px 10px 4px 0;color:var(--mut)">'+a+'</td><td style="padding:4px 0;font-weight:700;word-break:break-all">'+esc(String(b))+'</td></tr>';
+ let open='-';try{const r=await list('calls',{filter:'ended=false',sort:'-created',perPage:5});open=r.items.length?r.items.map(c=>c.id+' from '+c.from+' joined '+(c.joined||[]).length+' answered '+c.answered+' '+c.created).join(' | '):'none'}catch(e){open='ERROR '+e.message}
+ let ice='-';try{const r=await req('/api/p2/call/ice');ice=(r.iceServers||r||[]).length+' servers'}catch(e){ice='ERROR '+e.message}
+ if(VIEW!==h)return;
+ el.innerHTML='<div class="sxcard"><h3>Diagnostics</h3><table style="font-size:14px;border-collapse:collapse">'+row('version','2026-12-06 diag1')+row('user',me()?me().username+' ('+meId()+')':'not logged in')+row('live connection',ES?['connecting','open','closed'][ES.readyState]:'none')+row('client id',RTID||'-')+row('subscribe',RTD.sync)+row('in call',inCall())+row('open calls I can see',open)+row('call relay',ice)+row('alerts',typeof Notification!=='undefined'?Notification.permission:'n/a')+row('page visible',!document.hidden)+'</table><p class="sxhint">'+RTD.ev.map(esc).join('<br>')+'</p><button class="sxbtn gh sxmorebtn" id="sxDr" type="button">Refresh</button></div>';
+ $('#sxDr').onclick=()=>diag(el)}
 
 /* ---------- small pieces ---------- */
 const COLS=['#ff5a5f','#2b5cff','#8b5cf6','#f59e0b','#12a36f','#ff7a3d','#0ea5e9','#d946ef'];
@@ -3383,11 +3396,18 @@ async function route(){const h=decodeURIComponent(location.hash||'');if(!h.start
  else if(k==='mod'){tabs('me');await modPage(el)}
  else if(k==='privacy'){tabs('');privacy(el)}
  else if(k==='rules'){tabs('');rules(el)}
+ else if(k==='diag'){tabs('me');await diag(el)}
  else{tabs('feed');await feed(el,'all')}
  if(VIEW===h){el.classList.remove('sxload');if(ck){VC.delete(ck);VC.set(ck,el.innerHTML);if(VC.size>12)VC.delete(VC.keys().next().value)}}
  }catch(e){el.classList.remove('sxload');if(VIEW===h)el.innerHTML='<div class="sxcard sxempty"><b>'+P('Oeps','Oops')+'</b>'+esc(e.message)+'<br><button class="sxbtn gh sxmorebtn" type="button" id="sxRetry">'+P('Opnieuw','Try again')+'</button></div>';const r=$('#sxRetry');if(r)r.onclick=route}
  head2()}
 addEventListener('hashchange',route);
+/* chat room: header + typing bar stay put, only the messages scroll */
+function sxBottom(smooth){const m=$('#sxMs');if(m)m.scrollTo({top:m.scrollHeight,behavior:smooth?'smooth':'auto'})}
+function chatFit(){if(!document.body.classList.contains('sxchat'))return;const hd=document.querySelector('header.top'),vv=window.visualViewport;
+ const top=hd?Math.max(0,hd.getBoundingClientRect().bottom):0,H=vv?vv.height+vv.offsetTop:innerHeight;const r=document.documentElement.style;
+ r.setProperty('--sxtop',top+'px');r.setProperty('--sxh',Math.max(200,H-top)+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{const m=$('#sxMs'),nb=m&&m.scrollHeight-m.scrollTop-m.clientHeight<80;chatFit();if(nb)sxBottom()});visualViewport.addEventListener('scroll',chatFit)}addEventListener('resize',chatFit);
 const VC=new Map();
 const SKEL=()=>'<div class="sxsk">'+'<div class="sxskc"><i></i><span><b></b><b></b><b></b></span></div>'.repeat(4)+'</div>';
 
@@ -3598,7 +3618,7 @@ function room(el,ctx,msgs,canSend,blocked){const g=ctx.g,o=ctx.o;
  '<p class="sxe2e">'+I('lock')+' '+(g?P('Berichten zijn end-to-end versleuteld. Alleen wie in de groep zit kan ze lezen. Foto’s worden op naaktheid gecontroleerd.','Messages are end-to-end encrypted. Only people in the group can read them. Photos are checked for nudity.'):P('End-to-end versleuteld. Alleen jullie twee kunnen deze berichten lezen, ook wij niet.','End-to-end encrypted. Only you two can read these messages, not even Paul2.'))+'</p>'+
  '<div class="sxmsgs" id="sxMs">'+(msgs.map((m,i)=>msgHTML(m,msgs[i-1])).join('')||'<p class="sxhint" style="text-align:center">'+P('Zeg hallo!','Say hi!')+'</p>')+'</div><p class="sxerr" id="sxSe"></p>'+
  (canSend?'<div class="sxsend"><label class="sxbtn gh sxpic" aria-label="'+P('Foto of GIF sturen','Send a photo or GIF')+'" title="'+P('Foto of GIF','Photo or GIF')+'">'+I('camera')+'<input type="file" id="sxSf" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label><input class="sxin" id="sxSi" maxlength="1000" enterkeyhint="send" autocomplete="off" placeholder="'+P('Bericht…','Message…')+'" aria-label="'+P('Bericht','Message')+'"><button class="sxbtn" type="button" id="sxSb">'+P('Stuur','Send')+'</button></div>':blocked)+'</div>';
- requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight));
+ chatFit();requestAnimationFrame(()=>sxBottom());{const ms=$('#sxMs');if(ms)ms.addEventListener('load',()=>{if(ms.scrollHeight-ms.scrollTop-ms.clientHeight<400)sxBottom()},true)}
  $('#sxBk').onclick=()=>go('#community/chat');
  if(canSend){const tg=g?{group:g.id}:{to:o.id};$('#sxCv').onclick=()=>startCall(tg,false);$('#sxCvv').onclick=()=>startCall(tg,true)}
  $('#sxMs').onclick=e=>{const b=e.target.closest('.sxm:not(.mine)');if(!b)return;const m=CHAT.msgs.find(x=>x.id===b.dataset.id);if(!m)return;const s=sheet('<h3>'+P('Bericht','Message')+'</h3><p class="sxhint">'+esc((m.plain||'').slice(0,140))+'</p><div class="sxacts"><button type="button" data-x="rep">'+I('flag')+' '+P('Meld dit bericht','Report this message')+'</button></div>');s.onclick=e2=>{if(e2.target.closest('[data-x]')){closeSheet();rep(m)}}};
@@ -3664,7 +3684,7 @@ async function groupInfo(el,gid){const h=VIEW;const g=await one('groups',gid,{ex
  $('#sxGa').onclick=async()=>{let us;try{us=(await mutuals()).filter(u=>!(g.members||[]).includes(u.id))}catch(e){return toast(e.message)}
   const s=sheet('<h3>'+P('Mensen toevoegen','Add people')+'</h3><p class="sxhint" style="margin-top:0">'+P('Alleen mensen die jij volgt en die jou terug volgen.','Only people you follow who also follow you.')+'</p>'+pickHTML(us)+'<p class="sxerr" id="sxAe"></p>'+(us.length?'<button class="sxbtn sxmorebtn" type="button" id="sxAg">'+P('Toevoegen','Add')+'</button>':''));
   const ag=s.querySelector('#sxAg');if(ag)ag.onclick=async()=>{const ids=[...s.querySelectorAll('.sxpick input:checked')].map(x=>x.value);if(!ids.length)return;busy(ag,1);try{await save({members:[...(g.members||[]),...ids]});closeSheet();snd('good');route()}catch(e){s.querySelector('#sxAe').textContent=e.message;busy(ag,0)}}}}
-function addMsg(m){if(!CHAT||CHAT.h!==VIEW||CHAT.msgs.some(x=>x.id===m.id))return;const ms=$('#sxMs');if(!ms)return;if(!CHAT.msgs.length)ms.innerHTML='';ms.insertAdjacentHTML('beforeend',msgHTML(m,CHAT.msgs[CHAT.msgs.length-1]));CHAT.msgs.push(m);scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+function addMsg(m){if(!CHAT||CHAT.h!==VIEW||CHAT.msgs.some(x=>x.id===m.id))return;const ms=$('#sxMs');if(!ms)return;if(!CHAT.msgs.length)ms.innerHTML='';ms.insertAdjacentHTML('beforeend',msgHTML(m,CHAT.msgs[CHAT.msgs.length-1]));CHAT.msgs.push(m);sxBottom(1)}
 async function onMsg(d){if(d.action!=='create')return;const m=d.record;
  const here=CHAT&&CHAT.h===VIEW&&(CHAT.g?m.group===CHAT.g.id:!m.group&&(m.from===CHAT.o.id||m.to===CHAT.o.id));
  if(here){if(CHAT.msgs.some(x=>x.id===m.id))return;m.plain=m.text?await E2E.open(m.text):'';if(m.image)await ftok();addMsg(m);if(m.from!==meId()){markRead(CHAT.g?'g'+CHAT.g.id:m.from);snd('tap')}return}
@@ -3738,10 +3758,10 @@ async function onCallEvt(d){const c=d.record;if(!c||!me())return;const j=c.joine
 const RANG=new Set();
 async function callPoll(){if(window.P2_FAKE||!me()||document.hidden||inCall()||INC)return;
  try{const r=await list('calls',{filter:'ended=false&&answered=false&&from!='+q(meId())+'&&created>='+q(new Date(Date.now()-55e3).toISOString().replace('T',' ')),sort:'-created',perPage:1});
-  const c=r.items[0];if(c&&!RANG.has(c.id)&&!inCall()&&!INC)onCallEvt({action:'create',record:c})}catch(e){}}
+  const c=r.items[0];if(c&&!RANG.has(c.id))rtLog('poll found call '+c.id);if(c&&!RANG.has(c.id)&&!inCall()&&!INC)onCallEvt({action:'create',record:c})}catch(e){rtLog('poll error '+e.message)}}
 setInterval(callPoll,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){callPoll();if(ES&&ES.readyState===2){ES=null;rtStart()}}});
 let INC=null;
-async function incoming(c){if(inCall()||BLOCKED.has(c.from)||RANG.has(c.id))return;RANG.add(c.id);INC=c;const u=await callUser(c.from);let g=null;if(c.group)try{g=await one('groups',c.group)}catch(e){}
+async function incoming(c){rtLog('incoming '+c.id+(inCall()?' (already in call)':'')+(BLOCKED.has(c.from)?' (blocked)':'')+(RANG.has(c.id)?' (seen)':''));if(inCall()||BLOCKED.has(c.from)||RANG.has(c.id))return;RANG.add(c.id);INC=c;const u=await callUser(c.from);let g=null;if(c.group)try{g=await one('groups',c.group)}catch(e){}
  if(INC!==c)return;closeIncoming(true);const el=document.createElement('div');el.id='sxInc';el.className='sxcallui inc';
  el.innerHTML='<div class="sxcmid">'+(g?gav(g,120):avatar(u,120))+'<b>'+esc(g?gName(g):u.name||u.username)+'</b><span>'+(g?esc(u.name||u.username)+' · ':'')+(c.video?P('Videogesprek','Video call'):P('Spraakgesprek','Voice call'))+'…</span></div>'+
  '<div class="sxcbar big"><button type="button" class="sxcb red" id="sxDec" aria-label="'+P('Weigeren','Decline')+'">'+I('phoneoff')+'<small>'+P('Weigeren','Decline')+'</small></button><button type="button" class="sxcb green" id="sxAcc" aria-label="'+P('Opnemen','Accept')+'">'+I(c.video?'video':'phone')+'<small>'+P('Opnemen','Accept')+'</small></button></div>';

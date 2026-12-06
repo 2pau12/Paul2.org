@@ -1,0 +1,14 @@
+#!/bin/bash
+# Paul2 server update. Run on the server as root:  p2update   (first time: wget paul2.org/u && bash u)
+set -euo pipefail
+D=/root/paul2-server
+rm -rf "$D.new" && mkdir -p "$D.new"
+wget -q -O /tmp/p2server.tgz https://paul2.org/p2server.tgz
+tar -xzf /tmp/p2server.tgz -C "$D.new"
+rm -rf "$D" && mv "$D.new" "$D"
+echo "Updating, this takes a few minutes..."
+if bash "$D/setup.sh" > /var/log/paul2-update.log 2>&1 && curl -fsS -m 10 http://127.0.0.1:8090/api/health >/dev/null; then
+  echo "PAUL2 UPDATE OK"
+else
+  echo "PAUL2 UPDATE FAILED - open https://api.paul2.org/p2diag/log.txt"; tail -n 15 /var/log/paul2-update.log
+fi

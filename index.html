@@ -3910,6 +3910,26 @@ async function modPage(el){if(!me()||!me().mod)return go('#community/me');const 
 
 /* ---------- log in / sign up ---------- */
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function mfaStep(email,mfaId,onSuccess){
+ const known=!!email;
+ sheet('<h3>'+I('mail')+' '+P('Verificatiecode','Verification code')+'</h3>'+
+  (known?'<p class="sxhint" style="margin:0 0 10px">'+P('We hebben een code gestuurd naar ','We sent a code to ')+'<b>'+esc(email)+'</b>.</p>':
+   '<p class="sxhint" style="margin:0 0 10px">'+P('Vul je e-mailadres in om een code te ontvangen.','Enter your email address to get a code.')+'</p><label class="sxlab" for="sxOe">'+P('E-mail','Email')+'</label><input class="sxin" id="sxOe" type="email" autocomplete="email" autocapitalize="off" spellcheck="false">')+
+  '<label class="sxlab" for="sxOtp">'+P('6-cijferige code','6-digit code')+'</label><input class="sxin" id="sxOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">'+
+  '<p class="sxerr" id="sxMe"></p><button class="sxbtn wide" type="button" id="sxMgo" style="margin-top:12px">'+P('Bevestigen','Confirm')+'</button>'+
+  '<p class="sxhint" style="margin-top:10px"><button class="sxlink" type="button" id="sxMr">'+(known?P('Geen code ontvangen? Opnieuw sturen','Didn’t get a code? Resend'):P('Code sturen','Send code'))+'</button></p>');
+ let otpId=null;const err=t=>{$('#sxMe').textContent=t};
+ const curEmail=()=>known?email:($('#sxOe')?$('#sxOe').value.trim():'');
+ const send=async(silent)=>{const em2=curEmail();if(!em2)return err(P('Vul eerst je e-mail in.','Type your email first.'));try{const r=await req('/api/collections/users/request-otp',{body:{email:em2}});otpId=r.otpId;if(!silent)toast(P('Code gestuurd.','Code sent.'))}catch(e){err(e.message)}};
+ if(known)send(true);
+ $('#sxOtp').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
+ const go=async()=>{err('');const code=$('#sxOtp').value.trim();if(code.length<4)return err(P('Vul de code uit je e-mail in.','Enter the code from your email.'));
+  if(!otpId)return err(known?P('Even geduld, de code wordt nog verstuurd…','Hang on, the code is still being sent…'):P('Vraag eerst een code aan.','Request a code first.'));
+  const b=$('#sxMgo');busy(b,1);
+  try{const a=await req('/api/collections/users/auth-with-otp',{body:{otpId,password:code,mfaId}});await onSuccess(a)}
+  catch(e){busy(b,0);err(e.message)}};
+ $('#sxMgo').onclick=go;$('#sxOtp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+ $('#sxMr').onclick=()=>send(false)}
 function openLogin(why,mode){mode=mode||'up';
  const s=sheet('<h3>'+(mode==='up'?P('Doe mee!','Join Paul2!'):P('Welkom terug!','Welcome back!'))+'</h3>'+(why?'<p class="sxhint" style="margin:0 0 6px">'+esc(why)+'</p>':'')+
  '<div class="sxseg" style="margin-top:10px"><button type="button" data-m="up"'+(mode==='up'?' class="on"':'')+'>'+P('Account maken','Sign up')+'</button><button type="button" data-m="in"'+(mode==='in'?' class="on"':'')+'>'+P('Inloggen','Log in')+'</button></div>'+
@@ -3931,10 +3951,15 @@ function openLogin(why,mode){mode=mode||'up';
  const fg=$('#sxFg');if(fg)fg.onclick=async()=>{const em=$('#sxE').value.trim();if(!em)return err(P('Vul eerst je e-mail in.','Type your email first.'));try{await req('/api/collections/users/request-password-reset',{body:{email:em}});closeSheet();toast(P('Check je mailbox!','Check your inbox!'))}catch(e){err(e.message)}};
  const go2=async()=>{err('');const em=$('#sxE').value.trim(),pw=$('#sxPw').value;const b=$('#sxGo2');
   if(mode==='up'){if(!age())return;const un=$('#sxU').value.trim();if(un.length<3)return err(P('Kies een gebruikersnaam van minstens 3 tekens.','Pick a username with at least 3 characters.'));if(pw.length<8)return err(P('Je wachtwoord moet minstens 8 tekens hebben.','Your password needs at least 8 characters.'));
-   busy(b,1);try{await make('users',{username:un,name:un,email:em,password:pw,passwordConfirm:pw,age_ok:true,emailVisibility:false});const a=await req('/api/collections/users/auth-with-password',{body:{identity:em,password:pw}});setAuth(a);
+   busy(b,1);try{await make('users',{username:un,name:un,email:em,password:pw,passwordConfirm:pw,age_ok:true,emailVisibility:false});
+   const afterSignup=async a=>{setAuth(a);
     try{await req('/api/collections/users/request-verification',{body:{email:em}})}catch(e){}closeSheet();snd('win');await loadMine();
-    sheet('<h3>'+I('mail')+' '+P('Bijna klaar!','Almost there!')+'</h3><p>'+P('We hebben een mail gestuurd naar ','We sent an email to ')+'<b>'+esc(em)+'</b>. '+P('Klik op de link erin om je account te bevestigen. Daarna kun je posten en chatten.','Click the link in it to confirm your account. Then you can post and chat.')+'</p><button class="sxbtn wide" type="button" onclick="document.getElementById(\'sxM\').remove()">OK</button>');go('#community/me')}catch(e){busy(b,0);err(e.message)}}
-  else{busy(b,1);try{const a=await req('/api/collections/users/auth-with-password',{body:{identity:em,password:pw}});setAuth(a);closeSheet();toast(P('Welkom terug, ','Welcome back, ')+(a.record.name||a.record.username)+'!');await loadMine();route()}catch(e){busy(b,0);err(e.status===400?P('E-mail of wachtwoord klopt niet.','Email or password is wrong.'):e.message)}}};
+    sheet('<h3>'+I('mail')+' '+P('Bijna klaar!','Almost there!')+'</h3><p>'+P('We hebben een mail gestuurd naar ','We sent an email to ')+'<b>'+esc(em)+'</b>. '+P('Klik op de link erin om je account te bevestigen. Daarna kun je posten en chatten.','Click the link in it to confirm your account. Then you can post and chat.')+'</p><button class="sxbtn wide" type="button" onclick="document.getElementById(\'sxM\').remove()">OK</button>');go('#community/me')};
+   try{const a=await req('/api/collections/users/auth-with-password',{body:{identity:em,password:pw}});await afterSignup(a)}
+   catch(e2){if(e2.status===401&&e2.data&&e2.data.mfaId)mfaStep(em,e2.data.mfaId,afterSignup);else throw e2}}catch(e){busy(b,0);err(e.message)}}
+  else{busy(b,1);const afterLogin=async a=>{setAuth(a);closeSheet();toast(P('Welkom terug, ','Welcome back, ')+(a.record.name||a.record.username)+'!');await loadMine();route()};
+   try{const a=await req('/api/collections/users/auth-with-password',{body:{identity:em,password:pw}});await afterLogin(a)}
+   catch(e){if(e.status===401&&e.data&&e.data.mfaId){mfaStep(em,e.data.mfaId,afterLogin);return}busy(b,0);err(e.status===400?P('E-mail of wachtwoord klopt niet.','Email or password is wrong.'):e.message)}}};
  $('#sxGo2').onclick=go2;s.querySelectorAll('.sxin').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go2()}})}
 async function oauthBack(){const sp=new URLSearchParams(location.search);const code=sp.get('code'),state=sp.get('state'),o=LS.get('paul2-oauth');if(!code&&!sp.get('error'))return false;
  history.replaceState(null,'',location.pathname+'#community');const fail=t=>setTimeout(()=>openLogin(t,'up'),300);
@@ -3942,8 +3967,10 @@ async function oauthBack(){const sp=new URLSearchParams(location.search);const c
  if(!o){fail(P('Het inloggen met Google is onderbroken. Probeer het nog eens in dezelfde browser.','The Google login got interrupted. Please try again in the same browser.'));return true}
  LS.set('paul2-oauth',null);
  if(o.state!==state){fail(P('Inloggen mislukt, probeer opnieuw.','Login failed, please try again.'));return true}
- try{const a=await req('/api/collections/users/auth-with-oauth2',{body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:REDIRECT,createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});setAuth(a);snd('win');
-  toast(a.meta&&a.meta.isNew?P('Welkom bij Paul2!','Welcome to Paul2!'):P('Welkom terug!','Welcome back!'));if(a.meta&&a.meta.isNew)setTimeout(()=>go('#community/edit'),400)}catch(e){setTimeout(()=>openLogin(e.message,'up'),300)}
+ const afterOauth=async a=>{setAuth(a);snd('win');
+  toast(a.meta&&a.meta.isNew?P('Welkom bij Paul2!','Welcome to Paul2!'):P('Welkom terug!','Welcome back!'));if(a.meta&&a.meta.isNew)setTimeout(()=>go('#community/edit'),400)};
+ try{const a=await req('/api/collections/users/auth-with-oauth2',{body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:REDIRECT,createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});await afterOauth(a)}
+ catch(e){if(e.status===401&&e.data&&e.data.mfaId)mfaStep(null,e.data.mfaId,async a=>{await afterOauth(a);closeSheet()});else setTimeout(()=>openLogin(e.message,'up'),300)}
  return true}
 
 /* ---------- privacy + rules ---------- */

@@ -3314,7 +3314,7 @@ let ES=null,RTID='',MUTED={};
 function rtStart(){if(window.P2_FAKE)return;if(!AUTH){if(ES){ES.close();ES=null}return}
  if(ES){rtSync();return}
  try{ES=new EventSource(API+'/api/realtime');ES.addEventListener('PB_CONNECT',e=>{try{RTID=JSON.parse(e.data).clientId;rtLog('connected');rtSync()}catch(x){}});
- ES.addEventListener('messages',e=>{try{onMsg(JSON.parse(e.data))}catch(x){}});ES.addEventListener('calls',e=>{try{const d=JSON.parse(e.data);rtLog('call '+d.action+' '+(d.record&&d.record.id));onCallEvt(d)}catch(x){rtLog('call event error '+x.message)}});ES.addEventListener('error',()=>rtLog('live connection dropped'));ES.addEventListener('signals',e=>{try{const d=JSON.parse(e.data);if(d.action==='create')onSignal(d.record)}catch(x){}});ES.addEventListener('notices',e=>{try{const d=JSON.parse(e.data);if(d.action==='create'){NOTES.unshift(d.record);head2()}}catch(x){}})}catch(e){}}
+ ES.addEventListener('messages',e=>{try{onMsg(JSON.parse(e.data))}catch(x){}});ES.addEventListener('calls',e=>{try{const d=JSON.parse(e.data);rtLog('call '+d.action+' '+(d.record&&d.record.id));onCallEvt(d)}catch(x){rtLog('call event error '+x.message)}});ES.addEventListener('error',()=>{rtLog('live connection dropped');if(ES&&ES.readyState===2){ES=null;setTimeout(rtStart,1500)}});ES.addEventListener('signals',e=>{try{const d=JSON.parse(e.data);if(d.action==='create')onSignal(d.record)}catch(x){}});ES.addEventListener('notices',e=>{try{const d=JSON.parse(e.data);if(d.action==='create'){NOTES.unshift(d.record);head2()}}catch(x){}})}catch(e){}}
 const RTD={sync:'-',ev:[]};const rtLog=t=>{RTD.ev.unshift(new Date().toLocaleTimeString()+' '+t);RTD.ev.length=Math.min(RTD.ev.length,12)};
 function rtSync(){if(!RTID||!AUTH)return;req('/api/realtime',{method:'POST',body:{clientId:RTID,subscriptions:['messages','notices','calls','signals']}}).then(()=>{RTD.sync='ok '+new Date().toLocaleTimeString()}).catch(e=>{RTD.sync='FAILED: '+(e&&e.message);rtLog('subscribe failed: '+(e&&e.message))})}
 /* #community/diag: shows whether live updates and calls reach this device */
@@ -3813,7 +3813,12 @@ async function callBanner(){if(!CHAT||!CHAT.g)return;const h=VIEW;let r;try{r=aw
  const b=document.createElement('button');b.type='button';b.id='sxCbn';b.className='sxbtn green sxcbn';b.innerHTML=I(c.video?'video':'phone')+' '+P('Er is een gesprek bezig · Meedoen','Call going on · Join')+' ('+(c.joined||[]).length+')';
  const e2e=$('.sxe2e');if(e2e)e2e.after(b);b.onclick=()=>{if(inCall())return toast(P('Je zit al in een gesprek.','You’re already in a call.'));joinCall(c)}}
 // opened from a call alert
-async function callPage(el,id){el.innerHTML='<div class="sxcard sxempty">'+P('Laden…','Loading…')+'</div>';let c;try{c=await one('calls',id)}catch(e){go('#community/chat');return}
+async function callPage(el,id){el.innerHTML='<div class="sxcard sxempty">'+P('Laden…','Loading…')+'</div>';let c;
+ try{c=await one('calls',id)}catch(e){
+  // a fresh page load (e.g. tapping a call notification cold) can race the login restoring itself;
+  // give that one retry before giving up and treating the call as unreachable
+  if(!me()){await new Promise(r=>setTimeout(r,800));try{c=await one('calls',id)}catch(e2){toast(P('Kon het gesprek niet laden. Probeer opnieuw.','Couldn’t load the call. Please try again.'));go('#community/chat');return}}
+  else{toast(P('Kon het gesprek niet laden. Probeer opnieuw.','Couldn’t load the call. Please try again.'));go('#community/chat');return}}
  if(c.ended||inCall()){toast(c.ended?P('Dit gesprek is al voorbij.','This call has ended.'):P('Je zit al in een gesprek.','You’re already in a call.'));go(c.group?'#community/chat/g/'+c.group:'#community/chat');return}
  go(c.group?'#community/chat/g/'+c.group:'#community/chat');if(!(c.joined||[]).includes(meId()))incoming(c)}
 

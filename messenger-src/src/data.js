@@ -92,7 +92,7 @@ const E2E={_k:null,_s:new Map(),
   return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:unb64(p[2])},K,unb64(p[3])))}catch(e){return null}},
  // m.plain: decrypted text ('' if none, null if this device can't read it); m.re: reply info
  async openMsg(m){if(m.plain!==undefined)return m;let p='';if(m.text)p=m.text.startsWith('g1.')?await this.openG(m.text):await this.open(m.text);
-  m.plain=p;m.re=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null}catch(e){}}return m},
+  m.plain=p;m.re=null;m.lp=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null}catch(e){}}return m},
  openAll(ms){return Promise.all(ms.map(m=>this.openMsg(m)))}};
 
 /* ---------- chats ---------- */
@@ -102,8 +102,8 @@ const Chat={
  groups:()=>all('groups',{sort:'-updated'}),
  dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
- async send({to,group,text,re,file}){let body={from:meId()};let plain=text||'';
-  if(plain&&re)plain=JSON.stringify({v:2,t:plain,re});
+ async send({to,group,text,re,file,lp}){let body={from:meId()};let plain=text||'';
+  if(plain&&(re||lp))plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined});
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
    else{const u=await user(to);let pub=u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}
@@ -146,7 +146,7 @@ const CallAPI={
  signalsSince:(call,since)=>list('signals',{filter:'call='+q(call)+'&&to='+q(meId())+'&&created>='+q(since),sort:'created',perPage:200})};
 
 /* ---------- realtime: one live connection, with automatic reconnect ---------- */
-const RT={es:null,id:'',subs:['messages','calls','signals','friend_requests','groups','notices','reminders','p2'],h:new Set(),state:'off',last:0,retry:0,log:[],
+const RT={es:null,id:'',subs:['messages','calls','signals','friend_requests','groups','notices','reminders','announcements','p2'],h:new Set(),state:'off',last:0,retry:0,log:[],
  on(f){this.h.add(f);return()=>this.h.delete(f)},
  emit(topic,d){this.last=Date.now();for(const f of this.h)try{f(topic,d)}catch(e){console.error(e)}},
  note(s){this.log.unshift(new Date().toLocaleTimeString()+' '+s);this.log.length=Math.min(this.log.length,20)},

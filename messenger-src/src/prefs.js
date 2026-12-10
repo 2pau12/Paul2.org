@@ -14,7 +14,7 @@ const WALLS={
  mint:['Mint','linear-gradient(160deg,color-mix(in srgb,#0f9d8a 18%,var(--chatbg)),var(--chatbg) 60%)','cover'],
  sunset:['Sunset','linear-gradient(170deg,color-mix(in srgb,#f07c1e 16%,var(--chatbg)),color-mix(in srgb,#e5407a 12%,var(--chatbg)) 50%,color-mix(in srgb,#7c4dff 12%,var(--chatbg)))','cover'],
  night:['Night','radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,#7c4dff 20%,transparent),transparent 45%)','cover']};
-const PDEF={theme:'system',accent:'#2b5cff',wall:'dots',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{}};
+const PDEF={theme:'system',accent:'#2b5cff',wall:'dots',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true};
 let PREFS=Object.assign({},PDEF,LS.get('p2m-prefs')||{});
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);

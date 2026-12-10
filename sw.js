@@ -14,7 +14,7 @@ self.addEventListener('push', (e) => {
     requireInteraction: call,
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    data: { url: d.url || 'https://paul2.org/' },
+    data: { url: d.url || 'https://paul2.org/', call: call },
   };
   if (call) {
     opts.vibrate = [500, 250, 500, 250, 500, 250, 500];
@@ -25,7 +25,9 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || 'https://paul2.org/';
+  let url = (e.notification.data && e.notification.data.url) || 'https://paul2.org/';
+  // tapping an incoming-call alert (or its Answer button) answers the call
+  if (e.notification.data && e.notification.data.call && /#\/call\/[a-z0-9]+$/i.test(url)) url += '/a';
   e.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of open) {

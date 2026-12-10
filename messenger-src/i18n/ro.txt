@@ -496,3 +496,82 @@
 494|Nu am putut încărca apelurile
 495|Încearcă din nou
 496|Atinge pentru a porni sunetul
+497|Anunțuri oficiale
+498|Arată mai mult
+499|Va fi șters pentru toată lumea.
+500|Doar Paul2 poate trimite mesaje aici.
+501|Tot ce trimiți aici ajunge la fiecare utilizator Paul2.
+502|Trimiți tuturor?
+503|Fiecare utilizator Paul2 primește acest mesaj de la contul oficial Paul2, cu o notificare.
+504|Trimite tuturor
+505|Trimis tuturor
+506|{n} dispozitive notificate
+507|Mesaje oficiale de la echipa Paul2. Doar Paul2 poate posta aici.
+508|Se trimite…
+509|Trimis
+510|Livrat
+511|Citit
+512|Acesta este contul oficial Paul2. Doar echipa Paul2 poate posta aici, iar aceste mesaje ajung la toată lumea. Bifa albastră arată că suntem chiar noi.
+513|Anunțurile nu sunt criptate end-to-end, pentru că sunt pentru toată lumea.
+514|Elimină previzualizarea
+515|Povești
+516|Povestea ta
+517|Vezi povestea ta
+518|Adaugă la povestea ta
+519|Prietenii tăi o pot vedea timp de 24 de ore.
+520|Fotografie sau video
+521|Text
+522|Videoclipul e prea mare (max. 60 MB).
+523|Prietenii tăi o pot vedea timp de 24 de ore. Fotografiile și videoclipurile sunt verificate pentru siguranță și nu sunt criptate end-to-end.
+524|Videoclipurile pot avea până la 30 de secunde.
+525|Distribuie în povestea ta
+526|Adăugat la povestea ta
+527|Poveste text
+528|Scrie ceva
+529|Scrie mai întâi ceva.
+530|Următorul
+531|Văzut de …
+532|Răspunde-i lui {n}…
+533|Ștergi această poveste?
+534|Văzut de {n}
+535|Încă nicio vizualizare
+536|Poveste
+537|Răspuns trimis
+538|Chiar acum
+539|acum {n} min
+540|acum {n} h
+541|Scrie tuturor
+542|Trimite un anunț fiecărui utilizator Paul2. Apare în conversațiile lor, de la contul oficial Paul2, cu bifa albastră.
+543|Scrie tuturor
+544|Conturi raportate
+545|Deschise
+546|Rezolvate
+547|Se încarcă…
+548|Niciun raport deschis
+549|Nimic aici deocamdată
+550|Când cineva raportează un cont sau un mesaj, apare aici.
+551|Cont necunoscut
+552|{n} rapoarte
+553|Interzis
+554|de {n}
+555|Marchează rezolvat
+556|Anulează interdicția
+557|Interzice contul
+558|Marcat ca rezolvat
+559|Interzici acest cont?
+560|Persoana nu se mai poate conecta și nu mai poate trimite mesaje. Primește o notificare cu motivul tău.
+561|Motiv (persoana îl va vedea)
+562|Cont interzis
+563|Interdicție anulată
+564|Apel pierdut
+565|Apelul s-a încheiat înainte să intri. Suni înapoi acum?
+566|Nu acum
+567|Previzualizări de linkuri
+568|Arată un card cu titlul și imaginea linkurilor pe care le trimiți. Previzualizarea se face la trimitere și călătorește criptată cu mesajul.
+569|Confirmări de citire
+570|Trimite confirmări de citire
+571|Bifele colorate ✓✓ arată că mesajul tău a fost citit. Dacă dezactivezi asta, ceilalți nu vor vedea când le-ai citit mesajele și nici tu nu le vei vedea pe ale lor. ✓ trimis și ✓✓ livrat rămân vizibile.
+572|Conturi raportate, scrie tuturor
+573|Poveștile sunt vizibile pentru prietenii pe care îi ai când le postezi și se șterg după 24 de ore. Ca fotografiile, sunt verificate pentru siguranță și nu sunt criptate end-to-end.
+574|Când trimiți un link, serverul nostru preia o dată titlul și imaginea paginii, ca mesajul să poată arăta o previzualizare. Previzualizarea călătorește apoi criptată în mesaj. Poți dezactiva asta din Setări > Conversații.
+575|Păstrăm până la ce oră ai primit și citit fiecare conversație, niciodată mesajele. Poți dezactiva confirmările de citire din Setări > Confidențialitate.

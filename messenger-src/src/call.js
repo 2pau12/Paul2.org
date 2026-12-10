@@ -9,10 +9,10 @@ const Call={
   await Promise.all((c.members||[]).map(user));
   if((c.joined||[]).length&&!(c.joined||[]).includes(meId()))return this.join(c,true);
   stat(video?'call-video':'call-voice',video?'Video call started':'Voice call started',1);CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
-  clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},60000)},
+  clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},75000)},
  async join(c,have){stopTone();closeInc();
   if(!have){if(!navigator.mediaDevices)return toast(t('This browser can’t make calls. Try Chrome, Safari or Firefox.'));try{CALL.local=await media(c.video)}catch(e){mediaErr(e);return this.decline(c)}CALL.camOff=!c.video;CALL.muted=false;CALL.deaf=false}
-  try{c=await CallAPI.join(c.id)}catch(e){stopLocal();CALL.c=null;draw();return toast(e.message)}
+  const c0=c;try{c=await CallAPI.join(c.id)}catch(e){stopLocal();CALL.c=null;draw();if(/ended/i.test(e.message||'')&&c0.from!==meId())return missedCard(c0);return toast(e.message)}
   stat('call-answered','Call answered',1);CALL.c=c;CALL.out=false;CALL.t0=Date.now();await Promise.all((c.members||[]).map(user));wake(1);draw();sigPoll();
   for(const p of c.joined||[])if(p!==meId())peer(p);   // the newcomer calls everyone already in
   for(const s of CALL.waiting.splice(0))this.onSignal(s)},
@@ -36,7 +36,7 @@ const Call={
    '<div class="cbar"><span class="lab"><button class="cb big red" type="button" id="dec" aria-label="'+t('Decline')+'">'+I('phoneoff')+'</button>'+t('Decline')+'</span><span class="lab"><button class="cb big green" type="button" id="acc" aria-label="'+t('Accept')+'">'+I(c.video?'video':'phone')+'</button>'+t('Accept')+'</span></div>';
   document.body.appendChild(el);barColor();tone('in');
   $('#dec').onclick=()=>this.decline(c);$('#acc').onclick=()=>this.join(c);
-  setTimeout(()=>{if(CALL.inc===c){closeInc();stopTone()}},60000)},
+  setTimeout(()=>{if(CALL.inc===c){closeInc();stopTone()}},75000)},
  async onSignal(s){if(!s||!s.id||CALL.seen.has(s.id))return;if(s.to&&s.to!==meId())return;
   if(!CALL.c||s.call!==CALL.c.id){if(s.kind!=='bye'&&(!CALL.c||CALL.inc))CALL.waiting.push(s);return}
   CALL.seen.add(s.id);
@@ -51,10 +51,13 @@ const Call={
  async poll(){if(window.P2_FAKE_NOPOLL||!me()||document.hidden||inCall()||CALL.inc)return;
   try{const r=await list('calls',{filter:'ended=false&&answered=false&&from!='+q(meId()),sort:'-created',perPage:1});const c=(r.items||[])[0];if(c&&!(c.joined||[]).includes(meId()))this.onEvent({action:'create',record:c})}catch(e){}},
  // tapped a call alert. A phone that just woke up may have no internet for a moment, so try a few times
- async openLink(id){if(!id||(CALL.c&&CALL.c.id===id)||(CALL.inc&&CALL.inc.id===id))return;let c=null;
+ async openLink(id,answer){if(!id||(CALL.c&&CALL.c.id===id))return;if(CALL.inc&&CALL.inc.id===id){if(answer)this.join(CALL.inc);return}let c=null;
   for(let i=0;i<10&&!c;i++){try{c=await one('calls',id)}catch(e){if(e&&e.status&&e.status!==0)break;await new Promise(r=>setTimeout(r,1500))}}
-  if(!c||c.ended){toast(c?t('This call has ended.'):t('Can’t reach the server. Check your connection.'));return}
-  if((c.joined||[]).includes(meId()))return;CALL.rang.delete(c.id);this.ring(c)}};
+  if(!c){toast(t('Can’t reach the server. Check your connection.'));return}if(c.ended){if(c.from!==meId())missedCard(c);else toast(t('This call has ended.'));return}
+  if((c.joined||[]).includes(meId())||inCall())return;
+  // tapping the call alert answers it straight away (the tap is the answer, like a phone)
+  if(answer&&c.from!==meId()){CALL.rang.add(c.id);return this.join(c)}
+  CALL.rang.delete(c.id);this.ring(c)}};
 setInterval(()=>Call.poll(),6000);
 
 function send(to,kind,data){if(!CALL.c)return;CallAPI.signal(CALL.c.id,to,kind,data).catch(e=>console.warn('send',e))}

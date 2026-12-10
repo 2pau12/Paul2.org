@@ -496,3 +496,82 @@
 494|Je oproepen konden niet worden geladen
 495|Opnieuw proberen
 496|Tik om het geluid aan te zetten
+497|Officiële berichten
+498|Meer tonen
+499|Het wordt voor iedereen verwijderd.
+500|Alleen Paul2 kan hier berichten sturen.
+501|Alles wat je hier stuurt, gaat naar elke Paul2-gebruiker.
+502|Naar iedereen sturen?
+503|Elke Paul2-gebruiker krijgt dit bericht van het officiële Paul2-account, met een melding.
+504|Naar iedereen sturen
+505|Naar iedereen gestuurd
+506|{n} apparaten gemeld
+507|Officiële berichten van het Paul2-team. Alleen Paul2 kan hier iets plaatsen.
+508|Versturen…
+509|Verstuurd
+510|Afgeleverd
+511|Gelezen
+512|Dit is het officiële Paul2-account. Alleen het Paul2-team kan hier iets plaatsen, en deze berichten gaan naar iedereen. Het blauwe vinkje betekent dat wij het echt zijn.
+513|Aankondigingen zijn niet end-to-end versleuteld, omdat ze voor iedereen bedoeld zijn.
+514|Voorbeeld weghalen
+515|Verhalen
+516|Jouw verhaal
+517|Je verhaal bekijken
+518|Aan je verhaal toevoegen
+519|Je vrienden kunnen het 24 uur zien.
+520|Foto of video
+521|Tekst
+522|Die video is te groot (max. 60 MB).
+523|Je vrienden kunnen het 24 uur zien. Foto’s en video’s worden op veiligheid gecontroleerd en zijn niet end-to-end versleuteld.
+524|Video’s mogen tot 30 seconden duren.
+525|Delen in je verhaal
+526|Toegevoegd aan je verhaal
+527|Tekstverhaal
+528|Typ iets
+529|Typ eerst iets.
+530|Volgende
+531|Gezien door …
+532|Antwoord aan {n}…
+533|Dit verhaal verwijderen?
+534|Gezien door {n}
+535|Nog niet bekeken
+536|Verhaal
+537|Antwoord verstuurd
+538|Zojuist
+539|{n} min geleden
+540|{n} u geleden
+541|Iedereen een bericht sturen
+542|Stuur een aankondiging naar elke Paul2-gebruiker. Die verschijnt in hun chats van het officiële Paul2-account, met het blauwe vinkje.
+543|Schrijf naar iedereen
+544|Gemelde accounts
+545|Open
+546|Afgehandeld
+547|Laden…
+548|Geen open meldingen
+549|Hier staat nog niets
+550|Als iemand een account of bericht meldt, zie je het hier.
+551|Onbekend account
+552|{n} meldingen
+553|Verbannen
+554|door {n}
+555|Afgehandeld
+556|Ban opheffen
+557|Account verbannen
+558|Gemarkeerd als afgehandeld
+559|Dit account verbannen?
+560|Diegene kan niet meer inloggen of berichten sturen en krijgt een melding met jouw reden.
+561|Reden (diegene ziet dit)
+562|Account verbannen
+563|Ban opgeheven
+564|Gemiste oproep
+565|Het gesprek was al voorbij voordat je kon meedoen. Nu terugbellen?
+566|Niet nu
+567|Linkvoorbeelden
+568|Toon een kaartje met de titel en afbeelding van links die je stuurt. Het voorbeeld wordt gemaakt bij het versturen en gaat versleuteld mee met het bericht.
+569|Leesbevestigingen
+570|Leesbevestigingen sturen
+571|Gekleurde vinkjes ✓✓ laten zien dat je bericht gelezen is. Zet je dit uit, dan zien anderen niet wanneer jij hun berichten las, en zie jij dat ook niet van hen. ✓ verstuurd en ✓✓ afgeleverd blijven zichtbaar.
+572|Gemelde accounts, iedereen een bericht sturen
+573|Verhalen zijn zichtbaar voor de vrienden die je hebt als je ze plaatst, en worden na 24 uur verwijderd. Net als foto’s worden ze op veiligheid gecontroleerd en zijn ze niet end-to-end versleuteld.
+574|Als je een link stuurt, haalt onze server één keer de titel en afbeelding van die pagina op, zodat je bericht een voorbeeld kan tonen. Dat voorbeeld gaat daarna versleuteld mee in je bericht. Je kunt dit uitzetten via Instellingen > Chats.
+575|We bewaren tot welk tijdstip je elke chat hebt ontvangen en gelezen, nooit de berichten zelf. Je kunt leesbevestigingen uitzetten via Instellingen > Privacy.

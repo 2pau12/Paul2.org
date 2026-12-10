@@ -23,12 +23,12 @@ function pic(w,h,a,b,label){const c=document.createElement('canvas');c.width=w;c
  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(0,h);x.lineTo(w*.35,h*.45);x.lineTo(w*.6,h*.8);x.lineTo(w*.8,h*.55);x.lineTo(w,h*.9);x.lineTo(w,h);x.fill();
  if(label){x.fillStyle='#fff';x.font='bold '+Math.round(h/7)+'px sans-serif';x.fillText(label,w*.06,h*.2)}return c.toDataURL('image/jpeg',.85)}
 async function seed(){const C=crypto.subtle;
- const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0]];
- const db={users:{},messages:[],groups:{},follows:[],friend_requests:[],blocks:[],calls:[],signals:[],notices:[],reports:[],files:{},keys:{}};
+ const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0],['kevin','Kevin Deals',0]];
+ const db={users:{},messages:[],groups:{},follows:[],friend_requests:[],blocks:[],calls:[],signals:[],notices:[],reports:[],files:{},keys:{},receipts:[],announcements:[],stories:[],story_views:[]};
  for(const [un,name,pic1] of P){const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const pub=b64(await C.exportKey('raw',kp.publicKey));const id='u_'+un;
   db.users[id]={id,collectionId:'_pb_users_auth_',collectionName:'users',username:un,name,email:un+'@example.com',verified:true,avatar:'',bio:'',pubkey:pub,twofa:false,prefs:{},created:now(-90*864e5)};
   db.keys[id]={priv:await C.exportKey('jwk',kp.privateKey),pub};raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(db.keys[id]))}
- db.users.u_paul2.bio='Making paul2.org';db.users.u_mila.bio='Coffee, books and long walks ☕';
+ db.users.u_paul2.bio='Making paul2.org';db.users.u_paul2.mod=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
  db.files['u_noor/av.jpg']=pic(256,256,'#f07c1e','#e5407a');db.users.u_noor.avatar='av.jpg';
  db.files['u_paul2/av.jpg']=pic(256,256,'#2b5cff','#7c3aed');db.users.u_paul2.avatar='av.jpg';
  db.files['u_lucas/av.jpg']=pic(256,256,'#0f9d8a','#1fa855');db.users.u_lucas.avatar='av.jpg';
@@ -50,6 +50,15 @@ async function seed(){const C=crypto.subtle;
  await dm('u_sam','u_paul2','Can you send me the link to the playlist?',3*day);await dm('u_paul2','u_sam','Sure, here: https://example.com/playlist',3*day-5);
  await dm('u_noor','u_paul2','Thanks for yesterday!',2*day);await dm('u_lucas','u_paul2','See you at practice',5*day);
  await gm('u_lucas',g2,'Exam is moved to Thursday',2*day+30);await gm('u_emma',g2,'Ugh. Ok, library tomorrow at 2?',2*day+20);await gm('u_zoe',g2,'I’m in',2*day+10);
+ // round 3 sample data: ticks, an announcement, stories, reports
+ db.receipts.push({id:rid(),user:'u_mila',peer:'u_paul2',group:'',delivered:now(-60e3),read:now(-36*60e3)},{id:rid(),user:'u_sam',peer:'u_paul2',group:'',delivered:now(-2*864e5),read:''},
+  {id:rid(),user:'u_mila',peer:'',group:'g_trip',delivered:now(-60e3),read:now(-60e3)},{id:rid(),user:'u_sam',peer:'',group:'g_trip',delivered:now(-60e3),read:now(-60e3)},{id:rid(),user:'u_noor',peer:'',group:'g_trip',delivered:now(-60e3),read:''});
+ db.announcements.push({id:rid(),collectionId:'announcements',collectionName:'announcements',author:'u_paul2',text:'Welcome to Paul2 👋\nPrivate messages and calls, no ads, ever. Tip: tap ⋯ on any message and pick Remind me later.',created:now(-3*864e5)});
+ const sto=(user,mins,o)=>{const x=Object.assign({id:rid(),collectionId:'stories',collectionName:'stories',user,image:'',video:'',poster:'',text:'',bg:'',viewers:db.follows.filter(f=>f.follower===user).map(f=>f.following).filter(v=>db.follows.some(f=>f.follower===v&&f.following===user)),created:now(-mins*60e3)},o);if(o.pic){x.image='s.jpg';db.files[x.id+'/s.jpg']=o.pic;delete x.pic}db.stories.push(x)};
+ sto('u_mila',130,{pic:pic(720,1280,'#f97316','#db2777','Sunset'),text:'Best evening of the year 🌅'});sto('u_mila',40,{text:'Who wants to go camping next weekend? ⛺',bg:'#16a34a'});
+ sto('u_sam',25,{text:'New playlist is out 🎧',bg:'#7c3aed'});sto('u_noor',300,{pic:pic(720,1280,'#0ea5e9','#1e3a8a','Beach')});
+ db.reports.push({id:rid(),collectionId:'reports',reporter:'u_mila',target:'u_kevin',message:'',post:'',reason:'spam',note:'Keeps sending me crypto links',snapshot:'(chat message, as shown to the reporter)\nInvest 100 euro now and get 10x back!! https://crypto-deals.example',status:'open',created:now(-50*60e3)},
+  {id:rid(),collectionId:'reports',reporter:'u_sam',target:'u_kevin',message:'',post:'',reason:'mean',note:'',snapshot:'@kevin · Kevin Deals\nDM me for deals',status:'open',created:now(-20*60e3)});
  db.calls.push({id:rid(),collectionId:'calls',from:'u_mila',group:'',members:['u_mila','u_paul2'],joined:[],video:true,answered:true,ended:true,created:now(-day*1-300*60e3)},
   {id:rid(),collectionId:'calls',from:'u_paul2',group:'',members:['u_paul2','u_sam'],joined:[],video:false,answered:true,ended:true,created:now(-2*day*60e3)},
   {id:rid(),collectionId:'calls',from:'u_noor',group:'',members:['u_noor','u_paul2'],joined:[],video:false,answered:false,ended:true,created:now(-95*60e3)},
@@ -92,6 +101,13 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};
  if(p==='/api/p2/rt/test'){emit('p2','',{t:'ping'},[MEID]);return{tabs:1}}
  if(p==='/api/p2/call/ice')return{iceServers:[]};
+ if(p==='/api/p2/receipts'){DB.receipts=DB.receipts||[];const out=[];for(const it of (B.items||[])){const [k,id]=String(it.chat).split(':');const peer=k==='u'?id:'',group=k==='g'?id:'';
+   let r=DB.receipts.find(x=>x.user===MEID&&x.peer===peer&&x.group===group);if(!r){r={id:rid(),user:MEID,peer,group,delivered:'',read:''};DB.receipts.push(r)}
+   const d=String(it.d||'').replace('T',' '),rr=String(it.r||'').replace('T',' ');if(rr>r.read)r.read=rr;if(d>r.delivered)r.delivered=d;if(r.read>r.delivered)r.delivered=r.read;out.push(r);
+   const to=peer?[peer]:((DB.groups[group]||{}).members||[]).filter(x=>x!==MEID);emit('p2','',{t:'rcpt',record:res(r)},to)}save();return{items:res(out)}}
+ if(p==='/api/p2/broadcast'){if(!me.mod)err(403,'Only moderators can do this.');const a={id:rid(),collectionId:'announcements',collectionName:'announcements',author:MEID,text:String(B.text||'').trim(),created:now()};if(!a.text)err(400,'Write a message first.');DB.announcements.push(a);save();emit('announcements','create',a);return Object.assign(res(a),{devices:7})}
+ if(p.startsWith('/api/p2/preview')){const u=Q.get('url')||'';if(/youtu/.test(u))return{url:u,title:'Paul2 – private messaging, no ads',desc:'Paul2',image:'https://img.test/yt.jpg',site:'YouTube'};if(/example\.com/.test(u))return{url:u,title:'Example Domain',desc:'This domain is for use in illustrative examples in documents.',image:'https://img.test/ex.jpg',site:'example.com'};err(400,'This link can’t be previewed.')}
+ if(p==='/api/p2/mod/ban'){if(!me.mod)err(403,'Only moderators can do this.');const u=DB.users[B.user];if(!u)err(404,'');u.banned=!!B.banned;DB.reports.forEach(r=>{if(r.target===u.id)r.status='done'});save();return{ok:true}}
  if(p==='/api/p2/export')return{user:me,messages:DB.messages.filter(x=>x.from===MEID||x.to===MEID)};
  if(p==='/api/p2/friend/request'){if(mutual(MEID,B.to))err(400,'You’re already connected.');const inc=DB.friend_requests.find(r=>r.from===B.to&&r.to===MEID);if(inc){acceptFr(inc);return{ok:true,accepted:true}}
   if(!DB.friend_requests.some(r=>r.from===MEID&&r.to===B.to)){const r={id:rid(),from:MEID,to:B.to,created:now()};DB.friend_requests.push(r);save();emit('friend_requests','create',r,[MEID,B.to])}return{ok:true,pending:true}}
@@ -140,7 +156,22 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   if(col==='friend_requests')return{items:res(DB.friend_requests.filter(r=>r.from===MEID||r.to===MEID))};
   if(col==='blocks'){if(method==='GET')return{items:res(DB.blocks.filter(b=>b.blocker===MEID))};if(method==='POST'){const b={id:rid(),blocker:MEID,blocked:B.blocked};DB.blocks.push(b);save();return b}if(method==='DELETE'){DB.blocks=DB.blocks.filter(b=>b.id!==id);save();return{}}}
   if(col==='notices')return{items:res(DB.notices.filter(n=>n.user===MEID))};
-  if(col==='reports'){DB.reports.push(B);save();return{id:rid()}}
+  if(col==='reports'){if(method==='POST'){DB.reports.push(Object.assign({id:rid(),status:'open',created:now()},B));save();return{id:rid()}}
+   if(!me.mod)err(403,'Only superusers can perform this action.');
+   if(method==='PATCH'){const r=DB.reports.find(x=>x.id===id);Object.assign(r,B);save();return res(r)}
+   const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.reports.filter(r=>!st||r.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(r=>Object.assign({},r,{expand:{reporter:DB.users[r.reporter],target:DB.users[r.target]}})))}}
+  if(col==='receipts'){const my=new Set(Object.values(DB.groups).filter(g=>g.members.includes(MEID)).map(g=>g.id));return{items:res((DB.receipts||[]).filter(r=>r.user!==MEID&&(r.peer===MEID||my.has(r.group))))}}
+  if(col==='announcements'){DB.announcements=DB.announcements||[];if(method==='DELETE'){if(!me.mod)err(403,'');const a=DB.announcements.find(x=>x.id===id);DB.announcements=DB.announcements.filter(x=>x.id!==id);save();if(a)emit('announcements','delete',a);return{}}
+   const bf=(filter.match(/created<"([^"]+)"/)||[])[1];return{items:res(DB.announcements.filter(a=>!bf||a.created<bf).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,+(Q.get('perPage')||50)))}}
+  if(col==='stories'){DB.stories=DB.stories||[];
+   if(method==='GET'){const since=(filter.match(/created>="([^"]+)"/)||[])[1]||'';return{items:res(DB.stories.filter(x=>(x.user===MEID||x.viewers.includes(MEID))&&x.created>=since).sort((a,b)=>a.created.localeCompare(b.created)))}}
+   if(method==='POST'){const fr=DB.follows.filter(f=>f.follower===MEID).map(f=>f.following).filter(v=>DB.follows.some(f=>f.follower===v&&f.following===MEID));
+    const x={id:rid(),collectionId:'stories',collectionName:'stories',user:MEID,image:'',video:'',poster:'',text:B.text||'',bg:B.bg||'',viewers:fr,created:now()};if(!x.text&&!F.image&&!F.video)err(400,'Add a photo, a video or some text.');
+    if(F.image){x.image='s.jpg';DB.files[x.id+'/s.jpg']=F.image.data}if(F.video){x.video='v.mp4';DB.files[x.id+'/v.mp4']=F.video.data}DB.stories.push(x);save();emit('p2','',{t:'story',user:MEID,id:x.id},fr);return res(x)}
+   if(method==='DELETE'){DB.stories=DB.stories.filter(x=>x.id!==id);save();return{}}}
+  if(col==='story_views'){DB.story_views=DB.story_views||[];
+   if(method==='POST'){const st=DB.stories.find(x=>x.id===B.story);if(!st||st.user===MEID)err(400,'');if(!DB.story_views.some(v=>v.story===B.story&&v.viewer===MEID)){const v={id:rid(),story:B.story,viewer:MEID,created:now()};DB.story_views.push(v);save();emit('p2','',{t:'sview',story:st.id,viewer:MEID},[st.user])}return{}}
+   const sid=ids(filter)[0];return{items:res(DB.story_views.filter(v=>v.story===sid).sort((a,b)=>b.created.localeCompare(a.created)))}}
   if(col==='calls'){if(id){const c=DB.calls.find(x=>x.id===id);if(!c)err(404,'');return res(c)}let items=DB.calls.filter(c=>c.members.includes(MEID));
    if(filter.includes('answered=false')){const since=(filter.match(/created>="([^"]+)"/)||[])[1]||'';items=items.filter(c=>!c.ended&&!c.answered&&c.from!==MEID&&c.created>=since)}
    items.sort((a,b)=>b.created.localeCompare(a.created));return{items:res(items.slice(0,+(Q.get('perPage')||50)))}}

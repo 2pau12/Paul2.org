@@ -496,3 +496,82 @@
 494|Deine Anrufe konnten nicht geladen werden
 495|Erneut versuchen
 496|Tippen, um den Ton einzuschalten
+497|Offizielle Mitteilungen
+498|Mehr anzeigen
+499|Sie wird für alle entfernt.
+500|Nur Paul2 kann hier Nachrichten senden.
+501|Alles, was du hier sendest, geht an alle Paul2-Nutzer.
+502|An alle senden?
+503|Alle Paul2-Nutzer bekommen diese Nachricht vom offiziellen Paul2-Konto, mit einer Mitteilung.
+504|An alle senden
+505|An alle gesendet
+506|{n} Geräte benachrichtigt
+507|Offizielle Nachrichten vom Paul2-Team. Nur Paul2 kann hier etwas posten.
+508|Wird gesendet…
+509|Gesendet
+510|Zugestellt
+511|Gelesen
+512|Das ist das offizielle Paul2-Konto. Nur das Paul2-Team kann hier posten, und diese Nachrichten gehen an alle. Der blaue Haken zeigt, dass wir es wirklich sind.
+513|Mitteilungen sind nicht Ende-zu-Ende-verschlüsselt, weil sie für alle gedacht sind.
+514|Vorschau entfernen
+515|Storys
+516|Deine Story
+517|Deine Story ansehen
+518|Zu deiner Story hinzufügen
+519|Deine Freunde können sie 24 Stunden lang sehen.
+520|Foto oder Video
+521|Text
+522|Das Video ist zu groß (max. 60 MB).
+523|Deine Freunde können sie 24 Stunden lang sehen. Fotos und Videos werden auf Sicherheit geprüft und sind nicht Ende-zu-Ende-verschlüsselt.
+524|Videos dürfen bis zu 30 Sekunden lang sein.
+525|In deiner Story teilen
+526|Zu deiner Story hinzugefügt
+527|Text-Story
+528|Schreib etwas
+529|Schreib zuerst etwas.
+530|Weiter
+531|Gesehen von …
+532|Antworte {n}…
+533|Diese Story löschen?
+534|Gesehen von {n}
+535|Noch nicht angesehen
+536|Story
+537|Antwort gesendet
+538|Gerade eben
+539|vor {n} Min.
+540|vor {n} Std.
+541|Allen schreiben
+542|Sende eine Mitteilung an alle Paul2-Nutzer. Sie erscheint in ihren Chats vom offiziellen Paul2-Konto, mit dem blauen Haken.
+543|An alle schreiben
+544|Gemeldete Konten
+545|Offen
+546|Erledigt
+547|Wird geladen…
+548|Keine offenen Meldungen
+549|Hier ist noch nichts
+550|Wenn jemand ein Konto oder eine Nachricht meldet, erscheint es hier.
+551|Unbekanntes Konto
+552|{n} Meldungen
+553|Gesperrt
+554|von {n}
+555|Als erledigt markieren
+556|Entsperren
+557|Konto sperren
+558|Als erledigt markiert
+559|Dieses Konto sperren?
+560|Die Person kann sich nicht mehr anmelden oder Nachrichten senden. Sie bekommt einen Hinweis mit deinem Grund.
+561|Grund (die Person sieht ihn)
+562|Konto gesperrt
+563|Konto entsperrt
+564|Verpasster Anruf
+565|Der Anruf war vorbei, bevor du beitreten konntest. Jetzt zurückrufen?
+566|Nicht jetzt
+567|Link-Vorschauen
+568|Zeigt eine Karte mit Titel und Bild der Links, die du sendest. Die Vorschau wird beim Senden erstellt und reist verschlüsselt mit der Nachricht.
+569|Lesebestätigungen
+570|Lesebestätigungen senden
+571|Farbige Haken ✓✓ zeigen, dass deine Nachricht gelesen wurde. Wenn du das ausschaltest, sehen andere nicht, wann du ihre Nachrichten gelesen hast, und du siehst es bei ihnen auch nicht. ✓ gesendet und ✓✓ zugestellt bleiben sichtbar.
+572|Gemeldete Konten, allen schreiben
+573|Storys sehen die Freunde, die du beim Posten hast, und sie werden nach 24 Stunden gelöscht. Wie Fotos werden sie auf Sicherheit geprüft und sind nicht Ende-zu-Ende-verschlüsselt.
+574|Wenn du einen Link sendest, holt unser Server einmal Titel und Bild der Seite, damit deine Nachricht eine Vorschau zeigen kann. Die Vorschau reist dann verschlüsselt in deiner Nachricht mit. Du kannst das unter Einstellungen > Chats ausschalten.
+575|Wir speichern, bis zu welcher Uhrzeit du jeden Chat empfangen und gelesen hast, nie die Nachrichten selbst. Du kannst Lesebestätigungen unter Einstellungen > Datenschutz ausschalten.

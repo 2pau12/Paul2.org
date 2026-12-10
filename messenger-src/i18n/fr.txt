@@ -496,3 +496,82 @@
 494|Impossible de charger tes appels
 495|Réessayer
 496|Touche pour activer le son
+497|Annonces officielles
+498|Afficher plus
+499|Il sera supprimé pour tout le monde.
+500|Seul Paul2 peut envoyer des messages ici.
+501|Tout ce que tu envoies ici va à chaque utilisateur de Paul2.
+502|Envoyer à tout le monde ?
+503|Chaque utilisateur de Paul2 reçoit ce message du compte officiel Paul2, avec une notification.
+504|Envoyer à tout le monde
+505|Envoyé à tout le monde
+506|{n} appareils notifiés
+507|Messages officiels de l’équipe Paul2. Seul Paul2 peut publier ici.
+508|Envoi…
+509|Envoyé
+510|Distribué
+511|Lu
+512|C’est le compte officiel de Paul2. Seule l’équipe Paul2 peut publier ici, et ces messages vont à tout le monde. Le badge bleu montre que c’est vraiment nous.
+513|Les annonces ne sont pas chiffrées de bout en bout, car elles sont destinées à tout le monde.
+514|Retirer l’aperçu
+515|Stories
+516|Ta story
+517|Voir ta story
+518|Ajouter à ta story
+519|Tes amis peuvent la voir pendant 24 heures.
+520|Photo ou vidéo
+521|Texte
+522|Cette vidéo est trop lourde (60 Mo max.).
+523|Tes amis peuvent la voir pendant 24 heures. Les photos et vidéos sont vérifiées pour la sécurité et ne sont pas chiffrées de bout en bout.
+524|Les vidéos peuvent durer jusqu’à 30 secondes.
+525|Partager dans ta story
+526|Ajouté à ta story
+527|Story texte
+528|Écris quelque chose
+529|Écris d’abord quelque chose.
+530|Suivant
+531|Vu par …
+532|Répondre à {n}…
+533|Supprimer cette story ?
+534|Vu par {n}
+535|Pas encore de vues
+536|Story
+537|Réponse envoyée
+538|À l’instant
+539|il y a {n} min
+540|il y a {n} h
+541|Écrire à tout le monde
+542|Envoie une annonce à chaque utilisateur de Paul2. Elle apparaît dans ses discussions, depuis le compte officiel Paul2, avec le badge bleu.
+543|Écrire à tout le monde
+544|Comptes signalés
+545|Ouverts
+546|Traités
+547|Chargement…
+548|Aucun signalement ouvert
+549|Rien ici pour l’instant
+550|Quand quelqu’un signale un compte ou un message, il apparaît ici.
+551|Compte inconnu
+552|{n} signalements
+553|Banni
+554|par {n}
+555|Marquer comme traité
+556|Débannir
+557|Bannir le compte
+558|Marqué comme traité
+559|Bannir ce compte ?
+560|La personne ne peut plus se connecter ni envoyer de messages. Elle reçoit un avis avec ta raison.
+561|Raison (la personne la verra)
+562|Compte banni
+563|Compte débanni
+564|Appel manqué
+565|L’appel s’est terminé avant que tu puisses rejoindre. Rappeler maintenant ?
+566|Pas maintenant
+567|Aperçus de liens
+568|Affiche une carte avec le titre et l’image des liens que tu envoies. L’aperçu est créé à l’envoi et voyage chiffré avec le message.
+569|Confirmations de lecture
+570|Envoyer les confirmations de lecture
+571|Les coches colorées ✓✓ montrent que ton message a été lu. Si tu désactives ceci, les autres ne verront pas quand tu as lu leurs messages, et tu ne verras pas les leurs. ✓ envoyé et ✓✓ distribué restent visibles.
+572|Comptes signalés, écrire à tout le monde
+573|Les stories sont visibles par les amis que tu as au moment de la publication et sont supprimées après 24 heures. Comme les photos, elles sont vérifiées pour la sécurité et ne sont pas chiffrées de bout en bout.
+574|Quand tu envoies un lien, notre serveur récupère une fois le titre et l’image de la page, pour que ton message affiche un aperçu. L’aperçu voyage ensuite chiffré dans ton message. Tu peux désactiver ceci dans Réglages > Discussions.
+575|Nous gardons jusqu’à quelle heure tu as reçu et lu chaque discussion, jamais les messages eux-mêmes. Tu peux désactiver les confirmations de lecture dans Réglages > Confidentialité.

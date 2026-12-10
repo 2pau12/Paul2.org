@@ -2,10 +2,12 @@
 const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
+const ADMIN_SEC=['admin','shield','Admin','Reported accounts, message everyone'];
+const secs=()=>me()&&me().mod?SECTIONS.concat([ADMIN_SEC]):SECTIONS;
 function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
   '<button class="row'+(sel==='profile'?' on':'')+'" type="button" data-go="#/settings/profile" style="min-height:84px">'+av(me(),'lg')+'<span class="mid"><span class="nm" style="font-size:17px">'+esc(uname(me()))+'</span><span class="sub"><span>@'+esc(me().username||'')+'</span></span></span>'+I('chev','muted-ic')+'</button>'+
-  SECTIONS.slice(1).map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s?'<span class="sub"><span>'+t(s)+'</span></span>':'')+'</span></button>').join('')+
+  secs().slice(1).map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s?'<span class="sub"><span>'+t(s)+'</span></span>':'')+'</span></button>').join('')+
   '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm sico red">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
   '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
  $('#lo').onclick=logout}
@@ -15,9 +17,9 @@ const sw=(id,on)=>'<span class="sw"><input type="checkbox" id="'+id+'"'+(on?' ch
 const seg=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(([v,l])=>'<button type="button" data-v="'+v+'"'+(String(cur)===String(v)?' class="on"':'')+'>'+esc(l)+'</button>').join('')+'</div>';
 function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)})}
 
-function settingsPage(el,id){const sec=SECTIONS.find(s=>s[0]===id);if(!sec)return go('#/settings');
+function settingsPage(el,id){const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
  el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
- ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,language:sLang,help:sHelp})[id](w)}
+ ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,language:sLang,help:sHelp,admin:sAdmin})[id](w)}
 
 function sProfile(w){const u=me();
  w.innerHTML='<div class="profile-top"><label class="avpick">'+av(u,'xxl')+'<span class="cam">'+I('camera')+'</span><input type="file" accept="image/*" id="pimg" hidden></label>'+(u.avatar?'<button class="btn sm ghost" type="button" id="prm" style="margin-top:8px">'+t('Remove picture')+'</button>':'')+'</div>'+
@@ -84,17 +86,20 @@ function sLook(w){
 function sChats(w){
  w.innerHTML='<div class="group"><label class="item">'+I('send')+'<span class="t"><b>'+t('Enter sends the message')+'</b><small>'+t('Shift + Enter makes a new line.')+'</small></span>'+sw('en',PREFS.enter)+'</label>'+
   '<label class="item">'+I('smile')+'<span class="t"><b>'+t('Big emoji')+'</b><small>'+t('Messages with only emoji are shown larger.')+'</small></span>'+sw('be',PREFS.bigemoji)+'</label>'+
-  '<label class="item">'+I('sound')+'<span class="t"><b>'+t('Message sounds')+'</b></span>'+sw('snd2',PREFS.sounds)+'</label></div>'+
+  '<label class="item">'+I('sound')+'<span class="t"><b>'+t('Message sounds')+'</b></span>'+sw('snd2',PREFS.sounds)+'</label>'+
+  '<label class="item">'+I('link')+'<span class="t"><b>'+t('Link previews')+'</b><small>'+t('Show a card with the title and picture of links you send. The preview is made when you send it and travels encrypted with the message.')+'</small></span>'+sw('lpv',PREFS.linkprev!==false)+'</label></div>'+
   '<div class="group"><button class="item" type="button" data-go="#/settings/appearance">'+I('palette')+'<span class="t"><b>'+t('Wallpaper and colours')+'</b></span>'+I('chev','chev')+'</button></div>';
- $('#en').onchange=e=>savePrefs({enter:e.target.checked});$('#be').onchange=e=>savePrefs({bigemoji:e.target.checked});$('#snd2').onchange=e=>savePrefs({sounds:e.target.checked})}
+ $('#en').onchange=e=>savePrefs({enter:e.target.checked});$('#be').onchange=e=>savePrefs({bigemoji:e.target.checked});$('#snd2').onchange=e=>savePrefs({sounds:e.target.checked});$('#lpv').onchange=e=>savePrefs({linkprev:e.target.checked})}
 
 async function sPrivacy(w){await loadBlocks();await Promise.all([...S.blocks.keys()].map(user));
  w.innerHTML='<div class="group"><div class="gt">'+t('Encryption')+'</div><div class="item">'+I('lock')+'<span class="t"><b>'+t('End-to-end encrypted')+'</b><small>'+t('Your messages are locked on your device with a key only you and the people you talk to have. Not even Paul2 can read them. Calls go directly between devices and are encrypted too.')+'</small></span></div>'+
   '<div class="item">'+I('image')+'<span class="t"><b>'+t('Photos and videos')+'</b><small>'+t('Photos and videos are checked automatically for nudity before they’re shared, so they are not end-to-end encrypted.')+'</small></span></div>'+
   '<div class="item">'+I('key')+'<span class="t"><b>'+t('Your key lives on this device')+'</b><small>'+t('If you log in on a new device, older messages can’t be read there.')+'</small></span></div></div>'+
+  '<div class="group"><div class="gt">'+t('Read receipts')+'</div><label class="item">'+I('checks')+'<span class="t"><b>'+t('Send read receipts')+'</b><small>'+t('Coloured ticks ✓✓ show when your message was read. If you turn this off, people won’t see when you’ve read their messages, and you won’t see theirs. ✓ sent and ✓✓ delivered still show.')+'</small></span>'+sw('rcp',PREFS.receipts!==false)+'</label></div>'+
   '<div class="group"><div class="gt">'+t('Blocked')+' · '+S.blocks.size+'</div>'+([...S.blocks.entries()].map(([uid,bid])=>{const u=USERS.get(uid);return'<div class="item">'+av(u,'sm')+'<span class="t"><b>'+esc(uname(u))+'</b><small>'+(u&&u.username?'@'+esc(u.username):'')+'</small></span><button class="btn sm ghost" type="button" data-ub="'+bid+'" data-u="'+uid+'">'+t('Unblock')+'</button></div>'}).join('')||'<div class="item"><span class="t"><small>'+t('You haven’t blocked anyone.')+'</small></span></div>')+'</div>'+
   '<div class="group"><button class="item" type="button" id="pp">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="rl">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button></div>';
  w.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>busy(b,async()=>{try{await Friends.unblock(b.dataset.ub);S.blocks.delete(b.dataset.u);sPrivacy(w)}catch(e){toast(e.message)}}));
+ $('#rcp').onchange=e=>{savePrefs({receipts:e.target.checked});if(CUR)Conv.ticks()};
  $('#pp').onclick=privacyDoc;$('#rl').onclick=rulesDoc}
 
 function sLang(w){w.innerHTML='<div class="group">'+LANGS.map(([k,n])=>'<button class="item" type="button" data-l="'+k+'">'+I('globe')+'<span class="t"><b>'+n+'</b></span>'+(LANG===k?I('check'):'')+'</button>').join('')+'</div>';
@@ -119,6 +124,9 @@ function privacyDoc(){sheet('<h3>'+I('doc')+' '+t('Privacy policy')+'</h3><p cla
   [t('What we can’t see'),t('The text of your messages. It is encrypted on your device and can only be opened by the people in the chat. Calls go directly between devices or through our relay, encrypted.')],
   [t('Photos and videos'),t('These are checked automatically for nudity before they are shared, so they are stored on our server without end-to-end encryption. Only the people in the chat (and a moderator, if reported) can open them.')],
   [t('Notifications'),t('If you turn them on, your browser gives us an address to send alerts to. Alerts never contain your message text.')],
+  [t('Stories'),t('Stories are shown to the friends you have when you post them and are deleted after 24 hours. Like photos, they are checked for safety and are not end-to-end encrypted.')],
+  [t('Link previews'),t('When you send a link, our server fetches that page’s title and picture once, so your message can show a preview. The preview then travels encrypted inside your message. You can turn this off in Settings > Chats.')],
+  [t('Read receipts'),t('We keep up to what time you have received and read each chat, never the messages themselves. You can turn read receipts off in Settings > Privacy.')],
   [t('No ads, no selling'),t('There are no ads and we never sell or share your data. Everything is stored on our own server in the EU (Helsinki).')],
   [t('Your choices'),t('You can download your data or delete your account at any time in Settings > Account & security.')],
   [t('Contact'),t('Questions? Email us at')+' <a href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT)+'</a>.']].map(([h,p])=>'<b style="display:block;margin:14px 0 4px">'+h+'</b><p style="margin:0;color:var(--text)">'+p+'</p>').join(''),{wide:1})}

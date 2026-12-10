@@ -1,7 +1,7 @@
 /* ================= contacts, profiles, groups ================= */
 const isFriend=id=>!!(S.friends&&S.friends.some(f=>f.id===id));
 const reqWith=id=>S.reqs.find(r=>r.from===id||r.to===id);
-function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" style="cursor:pointer"':'')+'>'+av(u)+'<span class="mid"><span class="top"><span class="nm">'+esc(uname(u))+'</span></span><span class="sub"><span>'+(u.username?'@'+esc(u.username):'')+'</span></span></span><span class="end">'+(end||'')+'</span></div>'}
+function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" style="cursor:pointer"':'')+'>'+av(u)+'<span class="mid"><span class="top"><span class="nm">'+esc(uname(u))+'</span>'+vb(u)+'</span><span class="sub"><span>'+(u.username?'@'+esc(u.username):'')+'</span></span></span><span class="end">'+(end||'')+'</span></div>'}
 
 function contactList(el){const inc=S.reqs.filter(r=>r.to===meId()),out=S.reqs.filter(r=>r.from===meId());
  el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="pbtn" type="button" data-go="#/add">'+I('userplus')+'<span>'+t('Add friends')+'</span></button></div>'+
@@ -42,7 +42,7 @@ function profileBody(u){const fr=isFriend(u.id),r=reqWith(u.id),blocked=S.blocks
  let acts='';if(self)acts='<button class="act" type="button" data-go="#/settings/profile">'+I('edit')+t('Edit')+'</button>';
  else if(fr&&!blocked)acts='<button class="act" type="button" data-go="#/u/'+u.id+'">'+I('chat')+t('Message')+'</button><button class="act" type="button" data-c="0">'+I('phone')+t('Voice')+'</button><button class="act" type="button" data-c="1">'+I('video')+t('Video')+'</button>';
  else if(!blocked&&!u.gone)acts=r&&r.from===meId()?'<button class="act" type="button" data-cancel="'+r.id+'">'+I('clock')+t('Requested')+'</button>':r?'<button class="act" type="button" data-accept="'+r.id+'">'+I('usercheck')+t('Accept')+'</button><button class="act red" type="button" data-cancel="'+r.id+'">'+I('x')+t('Decline')+'</button>':'<button class="act" type="button" data-add="'+u.id+'">'+I('userplus')+t('Add friend')+'</button>';
- return'<div class="profile-top">'+av(u,'xxl')+'<h2>'+esc(uname(u))+'</h2><div class="u">'+(u.username?'@'+esc(u.username):'')+'</div>'+(u.bio?'<div class="bio">'+rich(u.bio)+'</div>':'')+'</div><div class="actions">'+acts+'</div>'+
+ return'<div class="profile-top">'+av(u,'xxl')+'<h2 class="vbn">'+esc(uname(u))+vb(u)+'</h2><div class="u">'+(u.username?'@'+esc(u.username):'')+'</div>'+(u.bio?'<div class="bio">'+rich(u.bio)+'</div>':'')+'</div><div class="actions">'+acts+'</div>'+
   (self||u.gone?'':'<div class="group">'+(fr?'<button class="item red" type="button" data-unf>'+I('userx')+'<span class="t"><b>'+t('Remove friend')+'</b></span></button>':'')+
   '<button class="item red" type="button" data-block>'+I('block')+'<span class="t"><b>'+(blocked?t('Unblock'):t('Block'))+'</b><small>'+(blocked?'':t('They can’t message or call you, or send requests.'))+'</small></span></button><button class="item red" type="button" data-rep>'+I('flag')+'<span class="t"><b>'+t('Report')+'</b></span></button></div>')}
 function wireProfile(root,u,again){

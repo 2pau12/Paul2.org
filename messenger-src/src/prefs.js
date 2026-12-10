@@ -19,7 +19,8 @@ let PREFS=Object.assign({},PDEF,LS.get('p2m-prefs')||{});
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);
  prefT=setTimeout(()=>{const p=Object.assign({},PREFS,{lang:LANG});edit('users',meId(),{prefs:p}).then(r=>{if(r&&r.id)setMe(r)}).catch(()=>{})},900)}
-function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&Object.keys(p).length){const {lang,...rest}=p;PREFS=Object.assign({},PDEF,rest);LS.set('p2m-prefs',PREFS);if(lang&&LANGS.some(l=>l[0]===lang)&&lang!==LANG){LANG=lang;LS.set('p2m-lang',lang)}applyPrefs()}}
+/* light/dark is chosen per device (a phone and a computer can differ); everything else follows the account */
+function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&Object.keys(p).length){const {lang,...rest}=p;const mine=LS.get('p2m-prefs')||{};PREFS=Object.assign({},PDEF,rest);if(mine.theme)PREFS.theme=mine.theme;LS.set('p2m-prefs',PREFS);if(lang&&LANGS.some(l=>l[0]===lang)&&lang!==LANG){LANG=lang;LS.set('p2m-lang',lang)}applyPrefs()}}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isDark(){return PREFS.theme==='dark'||(PREFS.theme==='system'&&darkMQ.matches)}
 function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.toggle('dark',isDark());r.classList.toggle('compact',PREFS.density==='compact');

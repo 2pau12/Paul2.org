@@ -492,5 +492,7 @@
 "Next reminder: {n}",
 "Get a reminder about this chat",
 "That's a lot of reminders for one day. Try again tomorrow.",
-"You have too many reminders. Clear some first."
+"You have too many reminders. Clear some first.",
+"Couldn’t load your calls",
+"Try again"
 ]

@@ -493,3 +493,5 @@
 491|Recevoir un rappel pour cette discussion
 492|Ça fait beaucoup de rappels pour une journée. Réessaie demain.
 493|Tu as trop de rappels. Supprimes-en quelques-uns d’abord.
+494|Impossible de charger tes appels
+495|Réessayer

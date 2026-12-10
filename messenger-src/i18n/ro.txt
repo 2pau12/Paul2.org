@@ -493,3 +493,5 @@
 491|Primește un memento pentru această conversație
 492|Sunt multe mementouri pentru o zi. Încearcă din nou mâine.
 493|Ai prea multe mementouri. Șterge câteva mai întâi.
+494|Nu am putut încărca apelurile
+495|Încearcă din nou

@@ -493,3 +493,5 @@
 491|Eine Erinnerung an diesen Chat bekommen
 492|Das sind viele Erinnerungen für einen Tag. Versuch es morgen wieder.
 493|Du hast zu viele Erinnerungen. Lösche zuerst ein paar.
+494|Deine Anrufe konnten nicht geladen werden
+495|Erneut versuchen

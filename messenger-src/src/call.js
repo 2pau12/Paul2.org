@@ -52,7 +52,7 @@ const Call={
   try{const r=await list('calls',{filter:'ended=false&&answered=false&&from!='+q(meId()),sort:'-created',perPage:1});const c=(r.items||[])[0];if(c&&!(c.joined||[]).includes(meId()))this.onEvent({action:'create',record:c})}catch(e){}},
  // tapped a call alert. A phone that just woke up may have no internet for a moment, so try a few times
  async openLink(id){if(!id||(CALL.c&&CALL.c.id===id)||(CALL.inc&&CALL.inc.id===id))return;let c=null;
-  for(let i=0;i<4&&!c;i++){try{c=await one('calls',id)}catch(e){if(e&&e.status===404)break;await new Promise(r=>setTimeout(r,1200))}}
+  for(let i=0;i<10&&!c;i++){try{c=await one('calls',id)}catch(e){if(e&&e.status&&e.status!==0)break;await new Promise(r=>setTimeout(r,1500))}}
   if(!c||c.ended){toast(c?t('This call has ended.'):t('Can’t reach the server. Check your connection.'));return}
   if((c.joined||[]).includes(meId()))return;CALL.rang.delete(c.id);this.ring(c)}};
 setInterval(()=>Call.poll(),6000);

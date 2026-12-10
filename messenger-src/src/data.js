@@ -10,7 +10,9 @@ let AUTH=LS.get('paul2-auth');
 const me=()=>AUTH&&AUTH.record;
 const meId=()=>me()?me().id:'';
 
+// o.retry: times to try again when there's no internet (a phone that just woke up needs a few seconds)
 async function req(path,o={}){
+ if(o.retry){for(let i=0;;i++){try{return await req(path,Object.assign({},o,{retry:0}))}catch(e){if(e.status!==0||i>=o.retry)throw e;await new Promise(r=>setTimeout(r,Math.min(800+i*700,3000)))}}}
  if(window.P2_FAKE)return window.P2_FAKE(path,o,AUTH);
  const h={};if(AUTH&&AUTH.token&&!o.noAuth)h.Authorization=AUTH.token;let body=o.body;
  if(body&&!(body instanceof FormData)){h['Content-Type']='application/json';body=JSON.stringify(body)}
@@ -133,13 +135,13 @@ const Friends={
 
 /* ---------- calls (server side) ---------- */
 const CallAPI={
- start:b=>req('/api/p2/call/start',{body:b}),
- join:id=>req('/api/p2/call/join',{body:{call:id}}),
- leave:id=>req('/api/p2/call/leave',{body:{call:id}}),
+ start:b=>req('/api/p2/call/start',{body:b,retry:2}),
+ join:id=>req('/api/p2/call/join',{body:{call:id},retry:8}),
+ leave:id=>req('/api/p2/call/leave',{body:{call:id},retry:4}),
  async signal(call,to,kind,data){const d=data?JSON.stringify(data):'';
-  if(CallAPI.direct!==false){try{const r=await req('/api/p2/call/signal',{body:{call,to,kind,data:d}});CallAPI.direct=true;return r}catch(e){if(e.status!==404)throw e;CallAPI.direct=false}}
+  if(CallAPI.direct!==false){try{const r=await req('/api/p2/call/signal',{body:{call,to,kind,data:d},retry:3});CallAPI.direct=true;return r}catch(e){if(e.status!==404)throw e;CallAPI.direct=false}}
   return make('signals',{call,from:meId(),to,kind,data:d})},
- async ice(){if(CallAPI._ice&&CallAPI._ice.t>Date.now())return CallAPI._ice.v;let v=[];try{v=(await req('/api/p2/call/ice')).iceServers||[]}catch(e){}if(!v.length)v=[{urls:'stun:stun.l.google.com:19302'}];CallAPI._ice={v,t:Date.now()+1800e3};return v},
+ async ice(){if(CallAPI._ice&&CallAPI._ice.t>Date.now())return CallAPI._ice.v;let v=[];try{v=(await req('/api/p2/call/ice',{retry:4})).iceServers||[]}catch(e){}if(!v.length)return[{urls:'stun:stun.l.google.com:19302'}];CallAPI._ice={v,t:Date.now()+1800e3};return v},
  history:()=>list('calls',{sort:'-created',perPage:80}),
  signalsSince:(call,since)=>list('signals',{filter:'call='+q(call)+'&&to='+q(meId())+'&&created>='+q(since),sort:'created',perPage:200})};
 

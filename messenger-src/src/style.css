@@ -428,3 +428,19 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
  .shead{padding-top:max(12px,env(safe-area-inset-top))}
  .chead{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
 }
+
+/* ---------- light mode: light call screens ---------- */
+html:not(.dark) .call{background:var(--bg);color:var(--text)}
+html:not(.dark) .call .ctop span,html:not(.dark) .inc span,html:not(.dark) .inc .lab{color:var(--muted)}
+html:not(.dark) .call .ctop .e2{color:var(--faint)}
+html:not(.dark) .tile{background:var(--panel);box-shadow:0 1px 3px rgb(0 0 0 / .06)}
+html:not(.dark) .tile.vid{background:#161b22}
+html:not(.dark) .tile:not(.vid) .nm{background:var(--raise);color:var(--text)}
+html:not(.dark) .cb:not(.red):not(.green){background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgb(0 0 0 / .1)}
+html:not(.dark) .cb:not(.red):not(.green):hover{background:var(--hover)}
+html:not(.dark) .cb.on:not(.red):not(.green){background:var(--text);color:var(--panel)}
+html:not(.dark) .cb.red,html:not(.dark) .cb.green{color:#fff}
+html:not(.dark) .inc .av{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 30%,transparent)}
+html:not(.dark) .call .ibtn{color:var(--text);background:var(--raise)}
+html:not(.dark).incall,html:not(.dark).incall body{background:var(--bg)!important}
+html.iosapp:not(.dark).incall::before{background:var(--bg)}

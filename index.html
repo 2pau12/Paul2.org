@@ -59,7 +59,7 @@ img{max-width:100%}
    app the full height of the screen (the "default" style left a strip at the bottom on iOS 26).
    The status bar text is white there, so light mode gets a dark strip behind it. */
 html.iosapp::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--panel);z-index:1000;pointer-events:none}
-html.iosapp:not(.dark)::before{background:#15173a}
+html.iosapp:not(.dark)::before{background:var(--accent)}
 /* iOS 26 home-screen apps report the screen shorter than it is (about the status bar's height), which
    left an empty strip under everything pinned to the bottom. The app measures the missing part
    (--gap) and stretches full-screen layers over it. */

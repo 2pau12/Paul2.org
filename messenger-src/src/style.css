@@ -38,6 +38,8 @@ img{max-width:100%}
    The status bar text is white there, so light mode gets a dark strip behind it. */
 html.iosapp::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--panel);z-index:1000;pointer-events:none}
 html.iosapp:not(.dark)::before{background:var(--accent)}
+/* call screens are dark: the strips above and below go dark with them */
+html.incall,html.incall body{background:#0b0e13!important}html.iosapp.incall::before{background:#0b0e13}
 /* iOS 26 home-screen apps keep a strip at the bottom of the screen that the page can't draw into
    (it takes the theme colour). The home bar sits in that strip, so the page needs no extra room for it. */
 html.shortvp .tabs{padding-bottom:6px}

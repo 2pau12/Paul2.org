@@ -28,6 +28,6 @@ function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.to
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');
  barColor();document.documentElement.lang=LANG}
 /* the browser/system bars take this colour (on iPhone also the strip under the app) */
-function barColor(){const m=$('meta[name=theme-color]');if(m)m.content=document.querySelector('#call:not(.mini),#inc')?'#0b0e13':isDark()?'#14171c':'#ffffff'}
+function barColor(){const c=!!document.querySelector('#call:not(.mini),#inc');document.documentElement.classList.toggle('incall',c);const m=$('meta[name=theme-color]');if(m)m.content=c?'#0b0e13':isDark()?'#14171c':'#ffffff'}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',applyPrefs);
 const TR={};

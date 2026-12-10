@@ -34,7 +34,7 @@ const Call={
   if(CALL.inc!==c)return;closeInc(true);const el=document.createElement('div');el.id='inc';el.className='call inc';
   el.innerHTML=(g?gav(g):av(u))+'<b>'+esc(g?g.name:uname(u))+'</b><span>'+(g?esc(uname(u))+' · ':'')+(c.video?t('Incoming video call'):t('Incoming voice call'))+'</span>'+
    '<div class="cbar"><span class="lab"><button class="cb big red" type="button" id="dec" aria-label="'+t('Decline')+'">'+I('phoneoff')+'</button>'+t('Decline')+'</span><span class="lab"><button class="cb big green" type="button" id="acc" aria-label="'+t('Accept')+'">'+I(c.video?'video':'phone')+'</button>'+t('Accept')+'</span></div>';
-  document.body.appendChild(el);tone('in');
+  document.body.appendChild(el);barColor();tone('in');
   $('#dec').onclick=()=>this.decline(c);$('#acc').onclick=()=>this.join(c);
   setTimeout(()=>{if(CALL.inc===c){closeInc();stopTone()}},60000)},
  async onSignal(s){if(!s||!s.id||CALL.seen.has(s.id))return;if(s.to&&s.to!==meId())return;
@@ -76,7 +76,7 @@ async function peer(id){if(CALL.pcs.has(id)){const st=CALL.pcs.get(id);await st.
  return st}
 function stopLocal(){for(const s of [CALL.local,CALL.screen])if(s)s.getTracks().forEach(x=>x.stop());CALL.local=CALL.screen=null}
 function end(){stopTone();clearTimeout(CALL.noAns);clearInterval(CALL.sp);for(const st of CALL.pcs.values())try{st.pc&&st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];CALL.t0=0;CALL.mini=false;wake(0);draw()}
-function closeInc(keep){const e=$('#inc');if(e)e.remove();if(!keep)CALL.inc=null}
+function closeInc(keep){const e=$('#inc');if(e)e.remove();if(!keep)CALL.inc=null;barColor()}
 async function wake(on){try{if(on&&navigator.wakeLock&&!CALL.lock)CALL.lock=await navigator.wakeLock.request('screen');if(!on&&CALL.lock){CALL.lock.release();CALL.lock=null}}catch(e){}}
 function tone(kind){stopTone();try{const A=actx();A.resume&&A.resume();
  const beep=(f1,f2,len)=>{const g=A.createGain();g.gain.value=0;g.connect(A.destination);[f1,f2].forEach(f=>{const o=A.createOscillator();o.frequency.value=f;o.connect(g);o.start();o.stop(A.currentTime+len+.05)});const t0=A.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.03);g.gain.setValueAtTime(.12,t0+len-.05);g.gain.linearRampToValueAtTime(0,t0+len)};
@@ -91,12 +91,12 @@ function mediaErr(e){const n=e&&e.name;if(n!=='NotAllowedError'&&n!=='SecurityEr
  sheet('<h3>'+I('micoff')+' '+t('Microphone blocked')+'</h3><p>'+t('To call, Paul2 needs your microphone (and camera for video). Your browser is blocking it right now.')+'</p><ol>'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>')}
 
 /* ---------- call screen ---------- */
-function draw(){let el=$('#call');if(!inCall()){if(el)el.remove();clearInterval(CALL.tick);CALL.tick=0;return}
+function draw(){let el=$('#call');if(!inCall()){if(el)el.remove();clearInterval(CALL.tick);CALL.tick=0;barColor();return}
  const c=CALL.c,g=c.group&&S.groups.get(c.group),others=(c.joined||[]).filter(x=>x!==meId()),connected=[...CALL.pcs.values()].some(s=>s.pc.connectionState==='connected');
  const peers=others.length?others:(c.members||[]).filter(x=>x!==meId()).slice(0,1);
  if(!el){el=document.createElement('div');el.id='call';el.className='call';el.innerHTML='<div class="ctop"><b id="ctitle"></b><span id="cstat"></span><div class="e2"></div></div><div class="grid" id="cgrid"></div><div class="cbar" id="cbar"></div>';document.body.appendChild(el);
   el.querySelector('.e2').innerHTML=I('lock')+t('End-to-end encrypted');el.addEventListener('click',e=>{if(CALL.mini&&!e.target.closest('button')){CALL.mini=false;draw()}})}
- el.classList.toggle('mini',CALL.mini);
+ el.classList.toggle('mini',CALL.mini);barColor();
  $('#ctitle').textContent=g?g.name:uname(USERS.get(peers[0]));
  const stat=()=>{const s=$('#cstat');if(!s||!CALL.c)return;s.textContent=!CALL.t0||!others.length?(CALL.out?t('Ringing…'):t('Connecting…')):connected?dur((Date.now()-CALL.t0)/1000):t('Connecting…')};stat();
  if(!CALL.tick)CALL.tick=setInterval(()=>{const s=$('#cstat');if(!s){clearInterval(CALL.tick);CALL.tick=0;return}const on=CALL.c&&[...CALL.pcs.values()].some(x=>x.pc&&x.pc.connectionState==='connected');if(CALL.t0&&on)s.textContent=dur((Date.now()-CALL.t0)/1000)},1000);

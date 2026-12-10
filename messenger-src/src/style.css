@@ -37,7 +37,7 @@ img{max-width:100%}
    app the full height of the screen (the "default" style left a strip at the bottom on iOS 26).
    The status bar text is white there, so light mode gets a dark strip behind it. */
 html.iosapp::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--panel);z-index:1000;pointer-events:none}
-html.iosapp:not(.dark)::before{background:var(--accent)}
+html.iosapp:not(.dark)::before{background:var(--panel)}
 /* call screens are dark: the strips above and below go dark with them */
 html.incall,html.incall body{background:#0b0e13!important}html.iosapp.incall::before{background:#0b0e13}
 /* iOS 26 home-screen apps keep a strip at the bottom of the screen that the page can't draw into
@@ -415,15 +415,8 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
 .row .av.sico{background:transparent}.row .av.sico .ic{color:var(--muted)}.row.on .av.sico .ic{color:var(--accent)}
 .row .av.sico.red .ic{color:var(--danger)}
 
-/* ---------- phone, light mode: one blue top bar (runs up behind the clock) ---------- */
+/* ---------- phone: compact top bar (white in light mode, the clock turns dark on white) ---------- */
 @media (max-width:759px){
- html:not(.dark) :is(.shead,.chead){background:var(--accent);color:var(--accent-ink);border-bottom-color:transparent}
- html:not(.dark) .shead{padding-bottom:10px;margin-bottom:8px}
- html:not(.dark) :is(.shead,.chead) :is(.ibtn,.ibtn.acc){color:var(--accent-ink)}
- html:not(.dark) :is(.shead,.chead) :is(.ibtn:hover,.who:hover){background:rgb(255 255 255 / .16)}
- html:not(.dark) .chead .who small{color:var(--accent-ink);opacity:.8}
- html:not(.dark) .shead .badge{background:var(--accent-ink);color:var(--accent)}
- /* just the room the clock needs */
  :is(.shead,.chead){min-height:0}
  .shead{padding-top:max(12px,env(safe-area-inset-top))}
  .chead{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
@@ -448,3 +441,33 @@ html.iosapp:not(.dark).incall::before{background:var(--bg)}
 .sndhint .ic{width:18px;height:18px}
 @keyframes pulse{50%{transform:scale(1.04)}}
 .call .ctop .sndhint span{color:inherit;font-size:14px}
+
+/* ---------- bigger, clearer buttons (Dec 10) ---------- */
+.ibtn{width:44px;height:44px}
+.ibtn>.ic{width:24px;height:24px}
+.comp .ibtn{width:44px;height:44px}
+.comp .send{width:46px;height:46px}
+.comp .send .ic{width:23px;height:23px}
+.pbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 12px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-weight:650;font-size:15px;white-space:nowrap;flex:none;transition:filter .15s,transform .1s}
+.pbtn:hover{filter:brightness(.97)}
+.pbtn:active{transform:scale(.97)}
+.pbtn .ic{width:20px;height:20px;stroke-width:2.1}
+.pbtn.sm{height:36px;padding:0 14px 0 11px;font-size:14px}
+.pbtn.sm .ic{width:18px;height:18px}
+.btn.sm{height:38px;padding:0 14px;font-size:14.5px}
+.chips{gap:8px}
+.chip{height:36px;padding:0 15px;border-radius:18px;font-size:14px}
+.chip .ic.s{width:17px;height:17px}
+.tab{gap:4px;padding:6px 0 4px;font-size:12.5px}
+.tab>.ic{width:26px;height:26px}
+.tab.on>.ic{stroke-width:2.2}
+.tab.on span:not(.badge){font-weight:700}
+@media (min-width:760px){
+ .rail{width:84px;gap:6px}
+ .rbtn{width:68px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+ .rbtn>.ic{width:24px;height:24px}
+ .rbtn .rl{font-size:11.5px;font-weight:600;line-height:1}
+ .rbtn .badge{top:4px;right:12px}
+ .rail .me{width:44px;height:44px}
+ .rbtn.me{display:grid}
+}

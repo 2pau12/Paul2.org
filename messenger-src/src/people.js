@@ -4,16 +4,16 @@ const reqWith=id=>S.reqs.find(r=>r.from===id||r.to===id);
 function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" style="cursor:pointer"':'')+'>'+av(u)+'<span class="mid"><span class="top"><span class="nm">'+esc(uname(u))+'</span></span><span class="sub"><span>'+(u.username?'@'+esc(u.username):'')+'</span></span></span><span class="end">'+(end||'')+'</span></div>'}
 
 function contactList(el){const inc=S.reqs.filter(r=>r.to===meId()),out=S.reqs.filter(r=>r.from===meId());
- el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="ibtn acc" type="button" data-go="#/add" title="'+t('Add friends')+'" aria-label="'+t('Add friends')+'">'+I('userplus')+'</button></div>'+
+ el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="pbtn" type="button" data-go="#/add">'+I('userplus')+'<span>'+t('Add friends')+'</span></button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="fq" placeholder="'+t('Search contacts')+'" autocomplete="off"></label><div class="sbody" id="flist"></div>';
  const fill=()=>{const term=($('#fq').value||'').trim().toLowerCase();let h='';
   if(!term){h+='<button class="row" type="button" data-go="#/add"><span class="av" style="background:var(--accent)">'+I('userplus')+'</span><span class="mid"><span class="nm">'+t('Add friends')+'</span><span class="sub"><span>'+t('Search by @username')+'</span></span></span></button>';
    h+='<button class="row" type="button" data-go="#/newgroup"><span class="av" style="background:var(--accent)">'+I('users')+'</span><span class="mid"><span class="nm">'+t('New group')+'</span></span></button>';
-   if(inc.length)h+='<div class="sec">'+t('Friend requests')+' · '+inc.length+'</div>'+inc.map(r=>{const u=USERS.get(r.from);return personRow(u,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+t('Accept')+'</button><button class="ibtn" type="button" data-dec="'+r.id+'" title="'+t('Decline')+'" aria-label="'+t('Decline')+'">'+I('x')+'</button>','#/p/'+u.id)}).join('');
+   if(inc.length)h+='<div class="sec">'+t('Friend requests')+' · '+inc.length+'</div>'+inc.map(r=>{const u=USERS.get(r.from);return personRow(u,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+t('Accept')+'</button><button class="btn sm ghost" type="button" data-dec="'+r.id+'">'+t('Decline')+'</button>','#/p/'+u.id)}).join('');
    if(out.length)h+='<div class="sec">'+t('Sent requests')+'</div>'+out.map(r=>{const u=USERS.get(r.to);return personRow(u,'<button class="btn sm ghost" type="button" data-dec="'+r.id+'">'+t('Cancel')+'</button>','#/p/'+u.id)}).join('')}
   let fs=(S.friends||[]).slice().sort((a,b)=>uname(a).localeCompare(uname(b)));if(term)fs=fs.filter(u=>uname(u).toLowerCase().includes(term)||(u.username||'').includes(term));
   h+='<div class="sec">'+t('Friends')+(S.friends?' · '+fs.length:'')+'</div>';
-  h+=!S.friends?skeleton():fs.length?fs.map(u=>personRow(u,'<button class="ibtn" type="button" data-go="#/u/'+u.id+'" title="'+t('Message')+'" aria-label="'+t('Message')+'">'+I('chat')+'</button>','#/p/'+u.id)).join(''):'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>';
+  h+=!S.friends?skeleton():fs.length?fs.map(u=>personRow(u,'<button class="pbtn sm" type="button" data-go="#/u/'+u.id+'">'+I('chat')+'<span>'+t('Message')+'</span></button>','#/p/'+u.id)).join(''):'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>';
   $('#flist').innerHTML=h;
   $$('#flist [data-acc]').forEach(b=>b.onclick=e=>{e.stopPropagation();busy(b,async()=>{try{await Friends.accept(b.dataset.acc);await Promise.all([loadReqs(),loadFriends()]);badges();contactList(el);toast(t('You’re now friends'))}catch(x){toast(x.message)}})});
   $$('#flist [data-dec]').forEach(b=>b.onclick=e=>{e.stopPropagation();busy(b,async()=>{try{await Friends.decline(b.dataset.dec);await loadReqs();badges();contactList(el)}catch(x){toast(x.message)}})})};
@@ -112,7 +112,7 @@ function newGroup(el){const sel=new Set();let img=null;
  $('#gmk').onclick=()=>busy($('#gmk'),async()=>{if(!me().verified)return toast(t('Confirm your email first.'));try{const g=await Chat.createGroup($('#gname').value.trim(),[...sel],img);S.groups.set(g.id,g);S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});go('#/g/'+g.id)}catch(e){toast(e.message)}})}
 
 /* ---------- call history ---------- */
-async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'</h1><button class="ibtn acc" type="button" id="ncall" title="'+t('New call')+'" aria-label="'+t('New call')+'">'+I('phoneout')+'</button></div><div class="sbody" id="calll">'+(S.calls?'':skeleton())+'</div>';
+async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'</h1><button class="pbtn" type="button" id="ncall">'+I('plus')+'<span>'+t('New call')+'</span></button></div><div class="sbody" id="calll">'+(S.calls?'':skeleton())+'</div>';
  $('#ncall').onclick=()=>{const fs=(S.friends||[]).slice().sort((a,b)=>uname(a).localeCompare(uname(b)));
   const s=sheet('<h3>'+t('New call')+'</h3><div style="max-height:60vh;overflow:auto;margin:0 -20px">'+(fs.map(u=>'<div class="row">'+av(u,'sm')+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span></span><span class="end"><button class="ibtn acc" type="button" data-v="0" data-u="'+u.id+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button><button class="ibtn acc" type="button" data-v="1" data-u="'+u.id+'" aria-label="'+t('Video call')+'">'+I('video')+'</button></span></div>').join('')||'<div class="blank">'+t('No friends yet.')+'</div>')+'</div>');
   s.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{closeSheet();Call.start({to:b.dataset.u},b.dataset.v==='1')})};

@@ -13,8 +13,8 @@ function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?
 
 function shell(){if($('#app'))return;document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div>'+
- [['chats','chat','Chats'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+t(l)+'" aria-label="'+t(l)+'">'+I(i)+'<span class="badge hidden"></span></button>').join('')+
- '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
+ [['chats','chat','Chats'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+t(l)+'">'+I(i)+'<span class="rl">'+t(l)+'</span><span class="badge hidden"></span></button>').join('')+
+ '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'">'+I(i)+'<span>'+t(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;go(k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
@@ -40,11 +40,11 @@ function drawSide(){const el=$('#side'),r=ROUTE;
  if(r.tab==='chats')return chatList(el);if(r.tab==='calls')return callList(el);if(r.tab==='contacts')return contactList(el);if(r.tab==='settings')return settingsMenu(el)}
 
 function chatList(el){
- if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1><button class="ibtn" type="button" id="newG" title="'+t('New group')+'" aria-label="'+t('New group')+'">'+I('users')+'</button><button class="ibtn acc" type="button" data-go="#/new" title="'+t('New chat')+'" aria-label="'+t('New chat')+'">'+I('newchat')+'</button></div>'+
+ if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1><button class="pbtn" type="button" data-go="#/new">'+I('plus')+'<span>'+t('New chat')+'</span></button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="cq" placeholder="'+t('Search chats')+'" autocomplete="off" spellcheck="false"></label>'+
   '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups'],['later','Later']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+(k==='later'?I('clock','s'):'')+t(l)+'</button>').join('')+'</div>'+
   '<div class="sbody chatlist"><div id="banners"></div><div id="clist" role="list"></div></div>';
-  $('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};$('#newG').onclick=()=>go('#/newgroup');
+  $('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
 function convName(c){if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}

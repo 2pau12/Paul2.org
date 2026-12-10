@@ -395,3 +395,14 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
 .innote>span{min-width:0}.innote b{display:block;font-size:14px}.innote span span{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
 @media (min-width:760px){.innote{left:auto;right:20px;transform:translate(0,-140%)}.innote.on{transform:none}}
 .item .av .ic,.row .av .ic{color:#fff}
+
+/* ---------- remind me later ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px}.chip .ic.s{width:15px;height:15px}
+.remtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);background:var(--raise);border-radius:10px;padding:2px 7px 2px 5px;white-space:nowrap}
+.remtag .ic{width:13px;height:13px}
+.remtag.due{background:var(--accent);color:var(--accent-ink)}
+.row.remdue .tm{color:var(--accent)}
+.innote.rem .remic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+#remdt{width:100%;box-sizing:border-box}
+.row .av.sico{background:transparent}.row .av.sico .ic{color:var(--muted)}.row.on .av.sico .ic{color:var(--accent)}
+.row .av.sico.red .ic{color:var(--danger)}

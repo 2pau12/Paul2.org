@@ -144,7 +144,7 @@ const CallAPI={
  signalsSince:(call,since)=>list('signals',{filter:'call='+q(call)+'&&to='+q(meId())+'&&created>='+q(since),sort:'created',perPage:200})};
 
 /* ---------- realtime: one live connection, with automatic reconnect ---------- */
-const RT={es:null,id:'',subs:['messages','calls','signals','friend_requests','groups','notices','p2'],h:new Set(),state:'off',last:0,retry:0,log:[],
+const RT={es:null,id:'',subs:['messages','calls','signals','friend_requests','groups','notices','reminders','p2'],h:new Set(),state:'off',last:0,retry:0,log:[],
  on(f){this.h.add(f);return()=>this.h.delete(f)},
  emit(topic,d){this.last=Date.now();for(const f of this.h)try{f(topic,d)}catch(e){console.error(e)}},
  note(s){this.log.unshift(new Date().toLocaleTimeString()+' '+s);this.log.length=Math.min(this.log.length,20)},

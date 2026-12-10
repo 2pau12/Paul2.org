@@ -59,19 +59,19 @@ function drawerHead(title){return'<header class="chead"><button class="ibtn" typ
 function closeDrawerBtn(){const b=$('#dx');if(b)b.onclick=()=>go('#/'+ROUTE.view+'/'+ROUTE.id)}
 function muteItem(key){const m=PREFS.muted[key];return'<label class="item">'+I(m?'belloff':'bell')+'<span class="t"><b>'+t('Mute notifications')+'</b><small>'+t('No sound or banner on this device')+'</small></span><span class="sw"><input type="checkbox" id="mute"'+(m?' checked':'')+'><i></i></span></label>'}
 function wireMute(key){const m=$('#mute');if(m)m.onchange=()=>{const mu=Object.assign({},PREFS.muted);if(m.checked)mu[key]=1;else delete mu[key];savePrefs({muted:mu});fillChats();badges()}}
-async function userInfo(d,id){const u=await user(id);d.innerHTML=drawerHead(t('Contact info'))+'<div class="pane"><div class="wrap" style="padding-top:0">'+profileBody(u).replace('<div class="group">','<div class="group">'+muteItem('u:'+id).replace('class="item"','class="item" style="color:var(--text)"'))+'</div></div>';
- closeDrawerBtn();wireMute('u:'+id);wireProfile(d,u,()=>userInfo(d,id))}
+async function userInfo(d,id){const u=await user(id);d.innerHTML=drawerHead(t('Contact info'))+'<div class="pane"><div class="wrap" style="padding-top:0">'+profileBody(u).replace('<div class="group">','<div class="group">'+muteItem('u:'+id).replace('class="item"','class="item" style="color:var(--text)"')+remindItem('u:'+id))+'</div></div>';
+ closeDrawerBtn();wireMute('u:'+id);wireRemind('u:'+id);wireProfile(d,u,()=>userInfo(d,id))}
 
 async function groupInfo(d,id){let g=S.groups.get(id);if(!g)return;await Promise.all((g.members||[]).map(user));const adm=isAdminOf(g);
  const ms=(g.members||[]).slice().sort((a,b)=>(g.admins||[]).includes(b)-(g.admins||[]).includes(a)||uname(USERS.get(a)).localeCompare(uname(USERS.get(b))));
  d.innerHTML=drawerHead(t('Group info'))+'<div class="pane"><div class="wrap" style="padding-top:0"><div class="profile-top">'+(adm?'<label class="avpick">'+gav(g,'xxl')+'<span class="cam">'+I('camera')+'</span><input type="file" accept="image/*" id="gimg" hidden></label>':gav(g,'xxl'))+
   '<h2>'+esc(g.name)+'</h2><div class="u">'+t('Group')+' · '+t('{n} members',{n:ms.length})+'</div>'+(adm?'<button class="btn sm ghost" type="button" id="gren" style="margin-top:8px">'+I('edit','s')+t('Rename')+'</button>':'')+'</div>'+
   '<div class="actions"><button class="act" type="button" data-gc="0">'+I('phone')+t('Voice')+'</button><button class="act" type="button" data-gc="1">'+I('video')+t('Video')+'</button></div>'+
-  '<div class="group">'+muteItem('g:'+id)+'</div>'+
+  '<div class="group">'+muteItem('g:'+id)+remindItem('g:'+id)+'</div>'+
   '<div class="group"><div class="gt">'+t('{n} members',{n:ms.length})+'</div>'+(adm&&ms.length<20?'<button class="item" type="button" id="gadd"><span class="av sm" style="background:var(--accent)">'+I('userplus')+'</span><span class="t"><b>'+t('Add members')+'</b></span></button>':'')+
   ms.map(mid=>{const u=USERS.get(mid),isA=(g.admins||[]).includes(mid);return'<button class="item" type="button" data-m="'+mid+'">'+av(u,'sm')+'<span class="t"><b>'+esc(mid===meId()?t('You'):uname(u))+'</b><small>'+(u.username?'@'+esc(u.username):'')+'</small></span>'+(isA?'<span class="tag">'+t('Admin')+'</span>':'')+'</button>'}).join('')+'</div>'+
   '<div class="group"><button class="item red" type="button" id="gleave">'+I('leave')+'<span class="t"><b>'+t('Leave group')+'</b></span></button></div></div></div>';
- closeDrawerBtn();wireMute('g:'+id);
+ closeDrawerBtn();wireMute('g:'+id);wireRemind('g:'+id);
  d.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>Call.start({group:id},b.dataset.gc==='1'));
  const upd=async(body,msg)=>{try{const r=await Chat.updateGroup(id,body);S.groups.set(id,r);if(CUR&&CUR.key==='g:'+id){CUR.group=r;Conv.head()}fillChats();groupInfo(d,id);if(msg)toast(msg)}catch(e){toast(e.message)}};
  const gi=$('#gimg');if(gi)gi.onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('image',await shrink(f,512,true),'group.jpg');upd(fd)};

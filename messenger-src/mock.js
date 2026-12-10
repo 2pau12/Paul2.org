@@ -131,6 +131,11 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    if(method==='PATCH'){const g=DB.groups[id];const before=g.members.slice();Object.assign(g,B);if(F.image){g.image='g'+rid()+'.jpg';DB.files[g.id+'/'+g.image]=F.image.data}g.updated=now();if(!g.members.length){delete DB.groups[id]}save();emit('groups',g.members.length?'update':'delete',g,[...new Set(before.concat(g.members))]);return res(g)}}
   if(col==='follows'){if(method==='GET'){const [v]=ids(filter);const items=filter.startsWith('follower=')&&filter.includes('following=')?DB.follows.filter(f=>f.follower===ids(filter)[0]&&f.following===ids(filter)[1]):filter.startsWith('follower=')?DB.follows.filter(f=>f.follower===v):DB.follows.filter(f=>f.following===v);return{items:res(items)}}
    if(method==='DELETE'){DB.follows=DB.follows.filter(f=>f.id!==id);save();return{}}}
+  if(col==='reminders'){DB.reminders=DB.reminders||[];
+   if(method==='GET')return{items:res(DB.reminders.filter(r=>r.user===MEID&&!r.done).sort((a,b)=>a.at.localeCompare(b.at)))};
+   if(method==='POST'){if(!me.verified)err(403,'Confirm your email first.');const at=new Date(B.at.replace(' ','T'));if(!(at>Date.now()-60e3))err(400,'Pick a time in the future.');const r={id:rid(),collectionId:'reminders',collectionName:'reminders',user:MEID,chat:B.chat,msg:B.msg||'',at:B.at,sent:false,done:false,created:now()};DB.reminders.push(r);save();return res(r)}
+   if(method==='PATCH'){const r=DB.reminders.find(x=>x.id===id&&x.user===MEID);if(!r)err(404,'');Object.assign(r,{done:!!B.done});save();return res(r)}
+   if(method==='DELETE'){DB.reminders=DB.reminders.filter(x=>x.id!==id);save();return{}}}
   if(col==='friend_requests')return{items:res(DB.friend_requests.filter(r=>r.from===MEID||r.to===MEID))};
   if(col==='blocks'){if(method==='GET')return{items:res(DB.blocks.filter(b=>b.blocker===MEID))};if(method==='POST'){const b={id:rid(),blocker:MEID,blocked:B.blocked};DB.blocks.push(b);save();return b}if(method==='DELETE'){DB.blocks=DB.blocks.filter(b=>b.id!==id);save();return{}}}
   if(col==='notices')return{items:res(DB.notices.filter(n=>n.user===MEID))};

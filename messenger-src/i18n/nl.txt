@@ -466,3 +466,30 @@
 465|Geen e-mail? Kijk in je spammap.
 466|Een ander account gebruiken
 467|Nog niet bevestigd. Open eerst de link in de e-mail.
+
+468|Later
+469|Herinner me later
+470|Herinner me aan dit bericht
+471|Herinner me aan deze chat
+472|Over 1 uur
+473|Over 3 uur
+474|Vanavond
+475|Morgenochtend
+476|Volgende week
+477|Kies een datum en tijd
+478|Herinnering annuleren
+479|Herinnering verwijderd
+480|Kies een tijd in de toekomst.
+481|Herinnering
+482|Nu
+483|Morgen
+484|vandaag om {n}
+485|morgen om {n}
+486|Ik herinner je {n}
+487|Niets voor later
+488|Tik op ⋯ bij een bericht, of open de info van een chat, en kies Herinner me later. Het komt precies op tijd terug.
+489|Herinnering wijzigen
+490|Volgende herinnering: {n}
+491|Krijg een herinnering over deze chat
+492|Dat zijn veel herinneringen voor één dag. Probeer het morgen opnieuw.
+493|Je hebt te veel herinneringen. Verwijder er eerst een paar.

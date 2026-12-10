@@ -466,3 +466,30 @@
 465|Keine E-Mail? Sieh im Spam-Ordner nach.
 466|Anderes Konto verwenden
 467|Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.
+
+468|Später
+469|Später erinnern
+470|An diese Nachricht erinnern
+471|An diesen Chat erinnern
+472|In 1 Stunde
+473|In 3 Stunden
+474|Heute Abend
+475|Morgen früh
+476|Nächste Woche
+477|Datum und Uhrzeit wählen
+478|Erinnerung löschen
+479|Erinnerung entfernt
+480|Wähle eine Zeit in der Zukunft.
+481|Erinnerung
+482|Jetzt
+483|Morgen
+484|heute um {n}
+485|morgen um {n}
+486|Ich erinnere dich {n}
+487|Nichts für später
+488|Tippe bei einer Nachricht auf ⋯ oder öffne die Chat-Info und wähle Später erinnern. Es kommt pünktlich zurück.
+489|Erinnerung ändern
+490|Nächste Erinnerung: {n}
+491|Eine Erinnerung an diesen Chat bekommen
+492|Das sind viele Erinnerungen für einen Tag. Versuch es morgen wieder.
+493|Du hast zu viele Erinnerungen. Lösche zuerst ein paar.

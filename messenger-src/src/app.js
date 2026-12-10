@@ -21,7 +21,7 @@ function shell(){if($('#app'))return;document.body.insertAdjacentHTML('beforeend
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}})}
 
 function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')}
-function badges(){const n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0),r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
+function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
  set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
@@ -41,7 +41,7 @@ function drawSide(){const el=$('#side'),r=ROUTE;
 function chatList(el){
  if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1><button class="ibtn" type="button" id="newG" title="'+t('New group')+'" aria-label="'+t('New group')+'">'+I('users')+'</button><button class="ibtn acc" type="button" data-go="#/new" title="'+t('New chat')+'" aria-label="'+t('New chat')+'">'+I('newchat')+'</button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="cq" placeholder="'+t('Search chats')+'" autocomplete="off" spellcheck="false"></label>'+
-  '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+t(l)+'</button>').join('')+'</div>'+
+  '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups'],['later','Later']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+(k==='later'?I('clock','s'):'')+t(l)+'</button>').join('')+'</div>'+
   '<div class="sbody chatlist"><div id="banners"></div><div id="clist" role="list"></div></div>';
   $('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};$('#newG').onclick=()=>go('#/newgroup');
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
@@ -59,14 +59,18 @@ function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').f
  const ban=$('#banners');if(ban)ban.innerHTML=banners();wireBanners();
  if(!S.loaded){box.innerHTML=skeleton();return}
  let cs=[...S.convs.values()].sort((a,b)=>(b.at||'').localeCompare(a.at||''));
- if(S.filter==='unread')cs=cs.filter(c=>c.unread);if(S.filter==='groups')cs=cs.filter(c=>c.kind==='g');
+ const remOf=k=>REM.list.filter(r=>r.chat===k&&!r.done).sort((a,b)=>Rem.due(b)-Rem.due(a)||a.at.localeCompare(b.at))[0];
+ if(S.filter==='unread')cs=cs.filter(c=>c.unread||(remOf(c.key)&&Rem.due(remOf(c.key))));if(S.filter==='groups')cs=cs.filter(c=>c.kind==='g');
+ if(S.filter==='later')cs=cs.filter(c=>remOf(c.key)).sort((a,b)=>{const x=remOf(a.key),y=remOf(b.key);return Rem.due(y)-Rem.due(x)||x.at.localeCompare(y.at)});
+ else cs.sort((a,b)=>!!(remOf(b.key)&&Rem.due(remOf(b.key)))-!!(remOf(a.key)&&Rem.due(remOf(a.key))));
  const term=S.term.trim().toLowerCase();if(term)cs=cs.filter(c=>convName(c).toLowerCase().includes(term)||(c.kind==='u'&&(USERS.get(c.id)||{}).username||'').includes(term));
+ if(!cs.length&&S.filter==='later'&&!term){box.innerHTML='<div class="blank">'+I('clock')+'<b>'+t('Nothing for later')+'</b>'+t('Tap ⋯ on a message, or open a chat’s info, and pick Remind me later. It comes back right on time.')+'</div>';return}
  if(!cs.length){box.innerHTML=term||S.filter!=='all'?'<div class="blank">'+I('search')+'<b>'+t('Nothing found')+'</b></div>':
   '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div></div>';return}
  const cur=ROUTE.view+':'+ROUTE.id;
- box.innerHTML=cs.map(c=>{const muted=PREFS.muted[c.key];return'<button class="row'+(c.unread?' unread':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
+ box.innerHTML=cs.map(c=>{const muted=PREFS.muted[c.key],rm=remOf(c.key),rd=rm&&Rem.due(rm);return'<button class="row'+(c.unread||rd?' unread':'')+(rd?' remdue':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
   '<span class="mid"><span class="top"><span class="nm">'+esc(convName(c))+'</span><span class="tm">'+(c.at?shortWhen(c.at):'')+'</span></span><span class="sub">'+snippet(c.last,c)+
-  '<span class="end" style="flex:none">'+(muted?I('belloff','muted-ic'):'')+(c.unread?'<span class="badge'+(muted?'" style="background:var(--faint)':'')+'">'+(c.unread>99?'99+':c.unread)+'</span>':'')+'</span></span></span></button>'}).join('')}
+  '<span class="end" style="flex:none">'+(rm?'<span class="remtag'+(rd?' due':'')+'" title="'+esc(t('Reminder'))+'">'+I('clock','s')+(rd?t('Now'):esc(remShort(dt(rm.at))))+'</span>':'')+(muted?I('belloff','muted-ic'):'')+(c.unread?'<span class="badge'+(muted?'" style="background:var(--faint)':'')+'">'+(c.unread>99?'99+':c.unread)+'</span>':'')+'</span></span></span></button>'}).join('')}
 const skeleton=()=>'<div aria-hidden="true">'+'<div class="row"><span class="av" style="background:var(--raise)"></span><span class="mid"><span style="height:12px;width:45%;background:var(--raise);border-radius:6px"></span><span style="height:10px;width:70%;background:var(--raise);border-radius:6px;margin-top:8px"></span></span></div>'.repeat(6)+'</div>';
 
 function banners(){let h='';if(!me())return'';
@@ -98,7 +102,7 @@ function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.vie
  if(r.view==='g')groupInfo(d,r.id);else userInfo(d,r.id)}
 
 /* ---------- loading data ---------- */
-async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
+async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
 async function loadConvs(){const [r,gs]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[])]);
  S.groups=new Map(gs.map(g=>[g.id,g]));const ms=r.items||[];await E2E.openAll(ms);
  const read=S.read;const first=!read;S.read=read||{};const map=new Map();
@@ -134,7 +138,8 @@ async function onLive(topic,d){
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping()}
+ else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record)}
+ else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
  else if(topic==='groups'){const g=d.record;if(d.action==='delete'||!(g.members||[]).includes(meId())){S.groups.delete(g.id);S.convs.delete('g:'+g.id);if(CUR&&CUR.key==='g:'+g.id)go('#/chats')}
@@ -165,7 +170,7 @@ async function startApp(isNew){if(!me().verified)return authScreen('verify',{isN
  if(window.crypto&&crypto.subtle)E2E.key().catch(()=>{});
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/profile');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
-window.onAuthChange=()=>{if(!me()){S.convs.clear();S.loaded=false;S.read=null;CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
+window.onAuthChange=()=>{if(!me()){S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
 if(isIOS()&&standalone())document.documentElement.classList.add('iosapp');
 /* iOS keeps the layout height when the keyboard opens, so only then size the app to the visible part. Otherwise the app fills the whole screen (a short --vh left a gap at the bottom). */

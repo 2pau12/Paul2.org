@@ -466,3 +466,30 @@
 465|Pas d’e-mail ? Regarde dans tes spams.
 466|Utiliser un autre compte
 467|Pas encore confirmé. Ouvre d’abord le lien dans l’e-mail.
+
+468|Plus tard
+469|Me le rappeler plus tard
+470|Me rappeler ce message
+471|Me rappeler cette discussion
+472|Dans 1 heure
+473|Dans 3 heures
+474|Ce soir
+475|Demain matin
+476|La semaine prochaine
+477|Choisir une date et une heure
+478|Annuler le rappel
+479|Rappel supprimé
+480|Choisis une heure dans le futur.
+481|Rappel
+482|Maintenant
+483|Demain
+484|aujourd’hui à {n}
+485|demain à {n}
+486|Je te le rappellerai {n}
+487|Rien pour plus tard
+488|Touche ⋯ sur un message, ou ouvre les infos d’une discussion, et choisis Me le rappeler plus tard. Il revient pile à l’heure.
+489|Modifier le rappel
+490|Prochain rappel : {n}
+491|Recevoir un rappel pour cette discussion
+492|Ça fait beaucoup de rappels pour une journée. Réessaie demain.
+493|Tu as trop de rappels. Supprimes-en quelques-uns d’abord.

@@ -13,7 +13,7 @@ async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
  $('#mlist').innerHTML='<div class="e2e">'+I('lock')+'<span>'+t('Messages and calls are end-to-end encrypted. Only the people in this chat can read them. Photos and videos are checked for safety and are not end-to-end encrypted.')+'</span></div>';
  const ms=$('#msgs');ms.addEventListener('scroll',()=>{const near=ms.scrollHeight-ms.scrollTop-ms.clientHeight<160;$('#jump').classList.toggle('hidden',near);if(ms.scrollTop<120&&CUR&&CUR.more&&!CUR.loading)Conv.older()},{passive:true});
  $('#jump').onclick=()=>Conv.bottom(true);
- await Conv.load();Push.clear('chat-'+id)}
+ await Conv.load();Push.clear('chat-'+id);const rr=CUR&&CUR.key===key&&Rem.seen(key);if(rr&&rr.msg)flashMsg(rr.msg)}
 
 const Conv={
  head(){if(!CUR)return;const h=$('#chead');if(!h)return;let name,sub,avh;
@@ -70,6 +70,7 @@ const Conv={
  bottom(smooth){const b=$('#msgs');if(!b)return;const go=()=>b.scrollTo({top:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
  actions(id){const m=CUR&&CUR.msgs.find(x=>x.id===id);if(!m||m._tmp)return;const mine=m.from===meId();
   menu([m.plain!==null&&{icon:'reply',label:t('Reply'),run:()=>this.reply(m)},
+   {icon:'clock',label:REM.list.some(r=>r.chat===CUR.key&&r.msg===m.id&&!r.done)?t('Change reminder'):t('Remind me later'),run:()=>remindPick(CUR.key,m.id)},
    m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},
    (m.image||m.video)&&{icon:'download',label:t('Open full size'),run:async()=>window.open(fileUrl(m,m.image||m.video,'',await fileToken()),'_blank','noopener')},
    mine&&{icon:'trash',label:t('Delete for everyone'),red:1,run:async()=>{if(!await confirmBox(t('Delete this message?'),t('It will be removed for everyone in this chat.'),t('Delete'),{danger:1}))return;try{await Chat.del(m.id);this.remove(m.id);loadConvs().then(()=>{fillChats()})}catch(e){toast(e.message)}}},

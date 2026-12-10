@@ -466,3 +466,30 @@
 465|Nu ai primit e-mailul? Verifică dosarul de spam.
 466|Folosește alt cont
 467|Încă neconfirmat. Deschide mai întâi linkul din e-mail.
+
+468|Mai târziu
+469|Amintește-mi mai târziu
+470|Amintește-mi de acest mesaj
+471|Amintește-mi de această conversație
+472|Peste 1 oră
+473|Peste 3 ore
+474|Diseară
+475|Mâine dimineață
+476|Săptămâna viitoare
+477|Alege data și ora
+478|Anulează mementoul
+479|Memento șters
+480|Alege o oră din viitor.
+481|Memento
+482|Acum
+483|Mâine
+484|azi la {n}
+485|mâine la {n}
+486|Îți amintesc {n}
+487|Nimic pentru mai târziu
+488|Atinge ⋯ la un mesaj sau deschide informațiile unei conversații și alege Amintește-mi mai târziu. Revine exact la timp.
+489|Schimbă mementoul
+490|Următorul memento: {n}
+491|Primește un memento pentru această conversație
+492|Sunt multe mementouri pentru o zi. Încearcă din nou mâine.
+493|Ai prea multe mementouri. Șterge câteva mai întâi.

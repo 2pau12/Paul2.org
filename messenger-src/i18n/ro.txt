@@ -460,3 +460,9 @@
 459|Ai trimis multe raportări. Un moderator se va uita la ele curând.
 460|Ai trimis multe cereri. Încearcă mai târziu.
 461|Ai început multe apeluri în ora asta. Încearcă mai târziu.
+462|Am trimis un link la {e}. Deschide-l ca să confirmi că acest e-mail e al tău, apoi revino aici.
+463|L-am confirmat
+464|Retrimite e-mailul
+465|Nu ai primit e-mailul? Verifică dosarul de spam.
+466|Folosește alt cont
+467|Încă neconfirmat. Deschide mai întâi linkul din e-mail.

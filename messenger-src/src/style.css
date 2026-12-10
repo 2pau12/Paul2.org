@@ -39,7 +39,7 @@ img{max-width:100%}
 .drawer{display:none}
 body.open .side{display:none}
 body.open .main{display:flex}
-@media (min-width:900px){
+@media (min-width:760px){
  #app{padding:0}
  .rail{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;flex:none;padding:14px 0 14px;background:var(--panel);border-right:1px solid var(--line)}
  .side{width:380px;flex:none;border-right:1px solid var(--line)}
@@ -48,8 +48,9 @@ body.open .main{display:flex}
  .tabs{display:none!important}
  .drawer.on{display:flex;width:380px;flex:none;border-left:1px solid var(--line);background:var(--panel);flex-direction:column;min-width:0}
 }
+@media (min-width:760px) and (max-width:1099px){.side{width:320px}.drawer.on{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(380px,calc(100vw - 72px));box-shadow:var(--shadow-lg)}}
 @media (min-width:1400px){.side{width:420px}}
-@media (max-width:899px){
+@media (max-width:759px){
  .drawer.on{display:flex;position:fixed;inset:0;z-index:40;background:var(--panel);flex-direction:column}
 }
 .rail .logo{width:40px;height:40px;margin-bottom:14px;border-radius:11px;overflow:hidden}
@@ -69,7 +70,7 @@ body.open .main{display:flex}
 .ibtn.acc{color:var(--accent)}
 .ibtn:disabled{opacity:.4;cursor:default}
 .sbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-@media (min-width:900px){.sbody{padding-bottom:12px}}
+@media (min-width:760px){.sbody{padding-bottom:12px}}
 .search{position:relative;margin:0 14px 8px}
 .search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint);width:18px;height:18px}
 .search input{width:100%;height:40px;border:0;border-radius:12px;background:var(--raise);padding:0 12px 0 38px;outline:0}
@@ -119,10 +120,10 @@ body.open .tabs{display:none}
 .chead .who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chead .who small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chead .back{display:grid}
-@media (min-width:900px){.chead .back{display:none}.chead{padding-left:18px}}
+@media (min-width:760px){.chead .back{display:none}.chead{padding-left:18px}}
 .msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 0 8px;background-image:var(--wall);background-size:var(--wall-size,auto);background-attachment:local}
 .msgs .inner{max-width:880px;margin:0 auto;padding:0 14px;display:flex;flex-direction:column}
-@media (min-width:900px){.msgs .inner{padding:0 28px}}
+@media (min-width:760px){.msgs .inner{padding:0 28px}}
 .e2e{align-self:center;max-width:440px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--panel);border-radius:10px;padding:8px 12px;margin:6px auto 14px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:flex-start}
 .e2e .ic{width:15px;height:15px;margin-top:2px;flex:none}
 .day{align-self:center;font-size:12px;font-weight:600;color:var(--muted);background:var(--panel);border-radius:8px;padding:4px 10px;margin:12px 0 8px;box-shadow:var(--shadow)}
@@ -220,7 +221,7 @@ textarea.in{height:auto;min-height:80px;padding:10px 14px;resize:vertical}
 /* ---------- settings / lists ---------- */
 .pane{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .pane .wrap{max-width:640px;margin:0 auto;padding:8px 16px calc(90px + env(safe-area-inset-bottom))}
-@media (min-width:900px){.pane .wrap{padding:18px 28px 40px}}
+@media (min-width:760px){.pane .wrap{padding:18px 28px 40px}}
 .group{background:var(--surface);border-radius:16px;overflow:hidden;margin:0 0 18px;border:1px solid var(--line)}
 :root.dark .group{border-color:transparent}
 .group>.gt{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:14px 16px 4px}
@@ -288,7 +289,7 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:300;background:#1d2229;color:#fff;font-weight:500;border-radius:12px;padding:11px 18px;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;box-shadow:var(--shadow-lg);font-size:14px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media (min-width:900px){#toast{bottom:32px}}
+@media (min-width:760px){#toast{bottom:32px}}
 .lightbox{position:fixed;inset:0;z-index:150;background:rgb(0 0 0 / .92);display:grid;place-items:center;animation:fade .15s}
 .lightbox img{max-width:96vw;max-height:90vh;object-fit:contain;border-radius:6px}
 .lightbox .ibtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;color:#fff;background:rgb(255 255 255 / .12)}
@@ -372,7 +373,7 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
 .inc .lab{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#aab3c0}
 .callbar{display:flex;align-items:center;gap:10px;background:var(--ok);color:#fff;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .callbar span{flex:1}
-@media (min-width:900px){.call.mini{inset:auto 20px 20px auto;width:340px;height:240px;border-radius:20px;padding:10px;box-shadow:var(--shadow-lg)}}
+@media (min-width:760px){.call.mini{inset:auto 20px 20px auto;width:340px;height:240px;border-radius:20px;padding:10px;box-shadow:var(--shadow-lg)}}
 
 /* scrollbars */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 18%,transparent) transparent}
@@ -380,4 +381,5 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
 .innote{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);z-index:95;display:flex;gap:10px;align-items:center;background:var(--surface);color:var(--text);border-radius:16px;box-shadow:var(--shadow-lg);padding:10px 16px 10px 10px;max-width:min(420px,calc(100vw - 24px));text-align:left;transition:transform .25s ease}
 .innote.on{transform:translate(-50%,0)}
 .innote>span{min-width:0}.innote b{display:block;font-size:14px}.innote span span{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
-@media (min-width:900px){.innote{left:auto;right:20px;transform:translate(0,-140%)}.innote.on{transform:none}}
+@media (min-width:760px){.innote{left:auto;right:20px;transform:translate(0,-140%)}.innote.on{transform:none}}
+.item .av .ic,.row .av .ic{color:#fff}

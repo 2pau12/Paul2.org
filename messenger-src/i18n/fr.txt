@@ -460,3 +460,9 @@
 459|Tu as envoyé beaucoup de signalements. Un modérateur va bientôt les regarder.
 460|Tu as envoyé beaucoup de demandes. Réessaie plus tard.
 461|Tu as lancé beaucoup d’appels cette heure-ci. Réessaie plus tard.
+462|Nous avons envoyé un lien à {e}. Ouvre-le pour confirmer que cet e-mail est bien le tien, puis reviens ici.
+463|Je l’ai confirmé
+464|Renvoyer l’e-mail
+465|Pas d’e-mail ? Regarde dans tes spams.
+466|Utiliser un autre compte
+467|Pas encore confirmé. Ouvre d’abord le lien dans l’e-mail.

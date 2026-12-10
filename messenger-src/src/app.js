@@ -1,7 +1,7 @@
 /* ================= app shell, state and routing ================= */
 const S={convs:new Map(),groups:new Map(),friends:null,reqs:[],blocks:new Map(),calls:null,notices:[],filter:'all',term:'',loaded:false,read:LS.get('p2m-read')||null};
 let ROUTE={tab:'chats',view:'',id:'',sub:''};
-const isWide=()=>matchMedia('(min-width:900px)').matches;
+const isWide=()=>matchMedia('(min-width:760px)').matches;
 const go=h=>{if(location.hash===h)route();else location.hash=h};
 
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
@@ -161,7 +161,7 @@ async function boot(){applyPrefs();document.body.insertAdjacentHTML('beforeend',
  if(back&&back.error)return authScreen('login',{error:back.error});
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
-async function startApp(isNew){$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();
+async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();
  if(window.crypto&&crypto.subtle)E2E.key().catch(()=>{});
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/profile');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}

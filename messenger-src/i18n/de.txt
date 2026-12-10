@@ -460,3 +460,9 @@
 459|Du hast viele Meldungen gesendet. Ein Moderator sieht sie sich bald an.
 460|Du hast viele Anfragen gesendet. Versuch es später noch einmal.
 461|Du hast in dieser Stunde viele Anrufe gestartet. Versuch es später noch einmal.
+462|Wir haben einen Link an {e} geschickt. Öffne ihn, um zu bestätigen, dass diese E-Mail-Adresse dir gehört, und komm dann hierher zurück.
+463|Ich habe bestätigt
+464|E-Mail erneut senden
+465|Keine E-Mail? Sieh im Spam-Ordner nach.
+466|Anderes Konto verwenden
+467|Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.

@@ -460,3 +460,9 @@
 459|Je hebt veel meldingen gestuurd. Een moderator bekijkt ze snel.
 460|Je hebt veel verzoeken gestuurd. Probeer het later opnieuw.
 461|Je hebt dit uur veel gesprekken gestart. Probeer het later opnieuw.
+462|We hebben een link gestuurd naar {e}. Open hem om te bevestigen dat dit e-mailadres van jou is, en kom dan hier terug.
+463|Ik heb het bevestigd
+464|Stuur de e-mail opnieuw
+465|Geen e-mail? Kijk in je spammap.
+466|Een ander account gebruiken
+467|Nog niet bevestigd. Open eerst de link in de e-mail.

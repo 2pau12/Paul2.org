@@ -460,5 +460,11 @@
 "You've sent a lot of videos today. Try again tomorrow.",
 "You've sent a lot of reports. A moderator will look at them soon.",
 "You've sent a lot of requests. Try again later.",
-"You started a lot of calls this hour. Try again later."
+"You started a lot of calls this hour. Try again later.",
+"We sent a link to {e}. Open it to confirm this email is yours, then come back here.",
+"I’ve confirmed it",
+"Send the email again",
+"No email? Check your spam folder.",
+"Use another account",
+"Not confirmed yet. Open the link in the email first."
 ]

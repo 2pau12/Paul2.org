@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 REPO = ROOT.parent
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / 'index.html'
-logo = (REPO / 'Paul2 icon.svg').read_text()
+logo = (ROOT / 'logo.svg').read_text()
 logo = re.sub(r'<\?xml[^>]*>', '', logo).strip().replace('\n', '').replace('`', '')
 logo = logo.replace('<svg ', '<svg aria-hidden="true" ', 1)
 old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
@@ -34,7 +34,8 @@ html = f'''<!DOCTYPE html>
 <meta property="og:image" content="https://paul2.org/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{{var p=JSON.parse(localStorage.getItem('p2m-prefs')||'{{}}');if(p.theme==='dark'||(p.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}}catch(e){{}}</script>
 <style>
 {css}

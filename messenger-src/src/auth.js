@@ -23,6 +23,9 @@ function authScreen(mode,o={}){let el=$('#auth');if(!el){el=document.createEleme
   '<div id="cbox"'+(o.otpId?'':' class="hidden"')+'><label class="field"><span>'+t('Code')+'</span><input class="in code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"></label></div>'+
   '<div class="err" id="er">'+esc(o.error||'')+'</div><button class="btn wide" type="submit" id="go">'+(o.otpId?t('Log in'):t('Send code'))+'</button></form>'+(o.otpId?'<div class="switch"><button type="button" id="rs">'+t('Send a new code')+'</button></div>':'')+
   '<p class="hint" style="text-align:center;margin-top:14px">'+t('No email? Check your spam folder. The code works for 5 minutes.')+'</p>';
+ else if(mode==='verify')h=head(t('Confirm your email'),t('We sent a link to {e}. Open it to confirm this email is yours, then come back here.',{e:'<b>'+esc((me()||{}).email||'')+'</b>'}))+
+  '<button class="btn wide" type="button" id="vok">'+t('I’ve confirmed it')+'</button><div class="err" id="er"></div><button class="btn ghost wide" type="button" id="vre" style="margin-top:10px">'+t('Send the email again')+'</button>'+
+  '<p class="hint" style="text-align:center;margin-top:14px">'+t('No email? Check your spam folder.')+'</p><div class="switch"><button type="button" id="vlo">'+t('Use another account')+'</button></div>';
  else if(mode==='sent')h=head(o.title,o.text)+'<button class="btn wide" type="button" id="bk">'+t('Back to log in')+'</button>';
  el.innerHTML=langSel+'<div class="card">'+h+(mode==='login'?'<p class="legal">'+t('By continuing you accept the rules and the privacy policy.')+' <a href="#" id="rp">'+t('Read them')+'</a></p>':'')+'</div>';
  $('#al').onchange=e=>{LANG=e.target.value;LS.set('p2m-lang',LANG);authScreen(mode,o)};
@@ -40,6 +43,11 @@ function authScreen(mode,o={}){let el=$('#auth');if(!el){el=document.createEleme
   busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:''});try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
    catch(x){const d=x.data&&x.data.data||{};er(d.email?t('This email is already used. Try logging in.'):d.username?t('That username is taken. Try another one.'):x.message)}})};
  if(mode==='forgot')f.onsubmit=e=>{e.preventDefault();const em=f.em.value.trim();if(!em)return;busy($('#go'),async()=>{try{await Auth.reset(em);authScreen('sent',{title:t('Check your email'),text:t('If an account uses {e}, we sent it a link to set a new password.',{e:esc(em)})})}catch(x){er(x.message)}})};
+ if(mode==='verify'){const ok=async()=>{await Auth.refresh();if(me()&&me().verified){startApp(o.isNew);return true}return false};
+  $('#vok').onclick=()=>busy($('#vok'),async()=>{er('');if(!await ok())er(t('Not confirmed yet. Open the link in the email first.'))});
+  $('#vre').onclick=()=>busy($('#vre'),async()=>{try{await Auth.verify(me().email);toast(t('Email sent. Check your inbox (and spam).'))}catch(x){er(x.message)}});
+  $('#vlo').onclick=()=>setAuth(null);
+  clearInterval(window._vt);window._vt=setInterval(async()=>{if(!$('#vok')){clearInterval(window._vt);return}if(!document.hidden&&await ok())clearInterval(window._vt)},5000)}
  if(mode==='mfa'){const rs=$('#rs');if(rs)rs.onclick=()=>busy(rs,async()=>{try{const r=await Auth.otpRequest(o.email);authScreen('mfa',Object.assign({},o,{otpId:r.otpId,error:''}));toast(t('New code sent'))}catch(x){er(x.message)}});
   f.onsubmit=e=>{e.preventDefault();busy($('#go'),async()=>{er('');try{
    if(!o.otpId){const em=o.email||f.em.value.trim();if(!em)return;const r=await Auth.otpRequest(em);return authScreen('mfa',Object.assign({},o,{email:em,otpId:r.otpId}))}

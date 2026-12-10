@@ -1,0 +1,468 @@
+0|Nu ne putem conecta la server. Verifică-ți conexiunea.
+1|Ceva n-a mers bine.
+2|Cont șters
+3|Necunoscut
+4|Conectarea cu Google nu e disponibilă acum.
+5|Google a spus: 
+6|Conectarea cu Google s-a întrerupt. Încearcă din nou în același browser.
+7|Persoana aceasta trebuie să deschidă Paul2 o dată înainte să-i poți scrie.
+8|Ieri
+9|Azi
+10|Închide
+11|Anulează
+12|Meniu principal
+13|Setări
+14|Profil
+15|Conversații
+16|Grup nou
+17|Conversație nouă
+18|Caută conversații
+19|Grup
+20|Grup creat
+21|Mesaj criptat
+22|Video
+23|Fotografie
+24|Nu s-a găsit nimic
+25|Încă nu ai conversații
+26|Adaugă prieteni, apoi începe o conversație sau un grup.
+27|Adaugă prieteni
+28|Confirmă-ți adresa de e-mail
+29|Până atunci nu poți trimite mesaje și nu poți suna. Atinge ca să retrimitem e-mailul.
+30|Activează notificările
+31|Primește alerte pentru mesaje și apeluri noi.
+32|Mesaj de la Paul2
+33|E-mail trimis. Verifică-ți inboxul (și spamul).
+34|Apeluri
+35|Sună-ți prietenii și grupurile. Apelurile sunt criptate integral.
+36|Contacte
+37|Găsește prieteni după @numele de utilizator și trimite o cerere de prietenie.
+38|Alege o conversație din stânga sau începe una nouă.
+39|Mesajele tale sunt criptate integral
+40|{n} ți-a trimis o cerere de prietenie
+41|Bine ai venit pe Paul2! Alege un nume și o poză.
+42|Grupul nu a fost găsit
+43|Poate ai părăsit acest grup.
+44|Derulează în jos
+45|Mesajele și apelurile sunt criptate integral. Doar persoanele din această conversație le pot citi. Fotografiile și videoclipurile sunt verificate pentru siguranță și nu sunt criptate integral.
+46|Tu
+47|Înapoi
+48|Apel video
+49|Apel vocal
+50|Informații
+51|Încă nu sunt mesaje. Spune salut!
+52|Acest mesaj nu poate fi citit pe acest dispozitiv.
+53|Mai mult
+54|Răspunde
+55|Copiază textul
+56|Copiat
+57|Deschide la mărime completă
+58|Șterge pentru toți
+59|Ștergi acest mesaj?
+60|Va fi șters pentru toți din această conversație.
+61|Șterge
+62|Raportează
+63|Anulează răspunsul
+64|Ai blocat această persoană.
+65|Deblochează
+66|Vă puteți scrie după ce deveniți prieteni.
+67|Vezi profilul
+68|Confirmă-ți e-mailul ca să trimiți mesaje.
+69|Emoji
+70|Atașează o fotografie sau un video
+71|Mesaj
+72|Trimite
+73|Videoclipul e prea mare (max. 30 MB).
+74|Fotografia e prea mare.
+75|Adaugă o descriere
+76|Fotografiile și videoclipurile sunt verificate pentru siguranță și nu sunt criptate integral.
+77|Spam sau înșelătorie
+78|Hărțuire, ură sau amenințări
+79|Nuditate, violență sau ceva dezgustător
+80|Distribuire de date private
+81|Altceva
+82|Un moderator va vedea acest mesaj ca să-l verifice. Persoana nu va ști cine l-a raportat.
+83|Un moderator va verifica acest cont. Persoana nu va ști cine l-a raportat.
+84|Mulțumim. Un moderator se va uita.
+85|Caută contacte
+86|Caută după @nume de utilizator
+87|Cereri de prietenie
+88|Acceptă
+89|Refuză
+90|Cereri trimise
+91|Prieteni
+92|Încă nu ai prieteni.
+93|Acum sunteți prieteni
+94|Cerere trimisă
+95|Adaugă
+96|Cerere de prietenie trimisă
+97|Caută @numele de utilizator sau numele cuiva. Persoana trebuie să-ți accepte cererea înainte să puteți vorbi sau să vă sunați.
+98|Numele tău de utilizator
+99|Distribuie-l ca prietenii să te găsească.
+100|Copiază
+101|Nu am găsit pe nimeni cu acest nume.
+102|Editează
+103|Apel
+104|Adaugă prieten
+105|Elimină prietenul
+106|Blochează
+107|Nu-ți va putea scrie, nu te va putea suna și nu-ți va putea trimite cereri.
+108|Îl elimini pe {n} din prieteni?
+109|Nu vă veți mai putea scrie sau suna până când unul dintre voi trimite o cerere nouă.
+110|Elimină
+111|Îl blochezi pe {n}?
+112|Nu-ți va putea scrie, nu te va putea suna și nu-ți va putea trimite cereri de prietenie.
+113|Deblocat
+114|Blocat
+115|Dezactivează notificările
+116|Fără sunet sau banner pe acest dispozitiv
+117|Informații contact
+118|Informații grup
+119|{n} membri
+120|Redenumește
+121|Adaugă membri
+122|Admin
+123|Părăsește grupul
+124|Redenumește grupul
+125|Salvează
+126|Adăugat
+127|Fă-l admin
+128|Elimină ca admin
+129|Elimină din grup
+130|Îl elimini pe {n} din grup?
+131|Părăsești {n}?
+132|Nu vei mai primi mesaje din acest grup.
+133|Părăsește
+134|Caută
+135|Gata
+136|Nu ai prieteni de adăugat.
+137|Un grup poate avea cel mult 20 de persoane.
+138|Caută prieteni
+139|Numele grupului
+140|Creează grupul
+141|Adaugă mai întâi prieteni, apoi fă un grup cu ei.
+142|Confirmă-ți mai întâi e-mailul.
+143|Apel nou
+144|Pierdut
+145|Efectuat
+146|Primit
+147|Sună înapoi
+148|Încă nu ai apeluri
+149|Începe un apel dintr-o conversație sau cu butonul de mai sus.
+150|Deconectează-te
+151|Fără reclame, niciodată.
+152|Te deconectezi?
+153|Cheia ta de criptare rămâne pe acest dispozitiv, deci conversațiile se pot citi în continuare când te conectezi din nou aici.
+154|Șterge poza
+155|Nume
+156|Numele tău
+157|Nume de utilizator
+158|Doar litere, cifre și _. Îl poți schimba o dată la 30 de zile.
+159|Despre
+160|Câteva cuvinte despre tine
+161|Poza a fost actualizată
+162|Salvat
+163|E-mail
+164|Confirmat
+165|Încă neconfirmat
+166|Retrimite
+167|Conectare în doi pași
+168|Cod prin e-mail la conectare
+169|După parolă sau Google, scrii și un cod de 6 cifre pe care ți-l trimitem pe e-mail. Așa contul tău rămâne în siguranță chiar dacă cineva îți află parola.
+170|Parolă
+171|Schimbă parola
+172|Îți trimitem pe e-mail un link ca să alegi o parolă nouă.
+173|Datele tale
+174|Descarcă datele mele
+175|Un fișier cu contul, prietenii și mesajele tale (mesajele rămân criptate).
+176|Șterge contul
+177|Îți șterge definitiv contul, mesajele și pozele.
+178|Dezactivezi conectarea în doi pași?
+179|Vei avea nevoie doar de parolă sau de Google ca să te conectezi.
+180|Dezactivează
+181|Conectarea în doi pași e dezactivată
+182|Vom trimite un link la {e}.
+183|Trimite linkul
+184|Asta îți șterge contul, mesajele și pozele. Nu poate fi anulat. Scrie DELETE ca să confirmi.
+185|Șterge definitiv
+186|Contul tău a fost șters.
+187|Vom trimite un cod de 6 cifre la {e}. Scrie-l aici ca să activezi conectarea în doi pași.
+188|Trimite codul
+189|Activează
+190|Nu ai primit e-mailul? Verifică dosarul de spam. Codul e valabil 5 minute.
+191|Conectarea în doi pași e activată
+192|Codul nu e corect. Încearcă din nou.
+193|Activate
+194|Vei primi alerte pentru mesaje și apeluri noi pe acest dispozitiv.
+195|Dezactivate
+196|Activează-le ca să primești alerte pentru mesaje și apeluri, chiar și când Paul2 e închis.
+197|Browserul tău blochează notificările de la Paul2.
+198|Necesită ecranul principal
+199|Pe iPhone și iPad, notificările funcționează doar dacă Paul2 e adăugat pe ecranul principal.
+200|Indisponibil
+201|Acest browser nu poate afișa notificări.
+202|Adaugă Paul2 pe ecranul principal
+203|În Safari, atinge Partajează (pătratul cu săgeata).
+204|Alege Adaugă pe ecranul principal.
+205|Deschide Paul2 din noua pictogramă și activează notificările aici.
+206|Cum permiți notificările
+207|Deschide aplicația Configurări, apoi Notificări.
+208|Găsește Paul2 și activează Permite notificările.
+209|Atinge pictograma din stânga barei de adrese, apoi Permisiuni.
+210|Setează Notificări pe Permite, apoi reîncarcă.
+211|Dă clic pe pictograma din stânga barei de adrese.
+212|Setează Notificări pe Permite, apoi reîncarcă pagina.
+213|Notificări pe acest dispozitiv
+214|Trimite o notificare de test
+215|Verifică dacă alertele ajung pe acest dispozitiv.
+216|În aplicație
+217|Sunete pentru mesaje
+218|Notificările nu arată niciodată ce scrie într-un mesaj, pentru că doar tu și persoanele cu care vorbești îl puteți citi.
+219|Notificările sunt activate
+220|Notificările sunt dezactivate
+221|Trimisă. Ar trebui să apară în câteva secunde.
+222|Niciun dispozitiv n-a primit-o. Dezactivează și reactivează notificările.
+223|Serverul are nevoie de o actualizare pentru acest test.
+224|Previzualizare
+225|Hei! Ai văzut noul design?
+226|Da, arată super
+227|Temă
+228|Sistem
+229|Luminoasă
+230|Întunecată
+231|Culoare
+232|Personalizată
+233|Fundal conversații
+234|Mărimea textului
+235|Mic
+236|Normal
+237|Mare
+238|Foarte mare
+239|Baloane de mesaj
+240|Rotunde
+241|Moi
+242|Pătrate
+243|Lista de conversații
+244|Aerisită
+245|Compactă
+246|Revino la implicit
+247|Enter trimite mesajul
+248|Shift + Enter face un rând nou.
+249|Emoji mari
+250|Mesajele care conțin doar emoji sunt afișate mai mari.
+251|Fundal și culori
+252|Criptare
+253|Criptat integral
+254|Mesajele tale sunt încuiate pe dispozitivul tău cu o cheie pe care o aveți doar tu și persoanele cu care vorbești. Nici măcar Paul2 nu le poate citi. Apelurile merg direct între dispozitive și sunt și ele criptate.
+255|Fotografii și videoclipuri
+256|Fotografiile și videoclipurile sunt verificate automat pentru nuditate înainte de a fi distribuite, așa că nu sunt criptate integral.
+257|Cheia ta e pe acest dispozitiv
+258|Dacă te conectezi pe un dispozitiv nou, mesajele mai vechi nu vor putea fi citite acolo.
+259|Nu ai blocat pe nimeni.
+260|Politica de confidențialitate
+261|Reguli
+262|Problemă
+263|Verificarea conexiunii
+264|Se verifică…
+265|Verifică din nou
+266|Contactează-ne
+267|Server
+268|Accesibil
+269|Nu ne putem conecta la server. Verifică-ți internetul.
+270|Actualizări live
+271|Mesajele și apelurile noi sosesc instantaneu.
+272|Neconectat. Mesajele sosesc în continuare, dar puțin mai târziu. Reîncarcă pagina dacă rămâne așa.
+273|Releul de apeluri e gata, deci apelurile merg și pe date mobile.
+274|Releul de apeluri nu răspunde. Apelurile pot eșua pe unele rețele.
+275|Microfon și cameră
+276|Browserul tău poate face apeluri.
+277|Acest browser nu poate face apeluri. Încearcă Chrome, Safari sau Firefox.
+278|Notificări
+279|Adaugă mai întâi Paul2 pe ecranul principal.
+280|Paul2 e pentru toată lumea de la 13 ani în sus. Fii drăguț:
+281|Fără hărțuire, ură, amenințări sau discriminare.
+282|Fără nuditate, sex, violență sau imagini dezgustătoare.
+283|Fără spam, reclame sau înșelătorii.
+284|Nu distribui date private ca adrese sau numere de telefon, nici măcar ale altcuiva.
+285|Distribuie doar poze pe care ai voie să le distribui.
+286|Nu te da drept altcineva.
+287|Nimic ilegal.
+288|Ține apăsat pe un mesaj (sau folosește ⋯) ca să-l raportezi. Moderatorii pot șterge conținut și pot bana conturi.
+289|Ultima actualizare: 10 decembrie 2026
+290|Ce păstrăm
+291|E-mailul, numele de utilizator, numele, poza și descrierea ta; cine îți sunt prietenii; grupurile tale; și mesajele tale în formă încuiată (criptată). Păstrăm și fotografiile și videoclipurile pe care le trimiți și o listă a apelurilor tale (cine și când, niciodată ce s-a spus).
+292|Ce nu putem vedea
+293|Textul mesajelor tale. E criptat pe dispozitivul tău și poate fi deschis doar de persoanele din conversație. Apelurile merg direct între dispozitive sau prin releul nostru, criptate.
+294|Acestea sunt verificate automat pentru nuditate înainte de a fi distribuite, așa că sunt stocate pe serverul nostru fără criptare integrală. Doar persoanele din conversație (și un moderator, dacă sunt raportate) le pot deschide.
+295|Dacă le activezi, browserul ne dă o adresă la care să trimitem alertele. Alertele nu conțin niciodată textul mesajelor tale.
+296|Fără reclame, fără vânzare
+297|Nu există reclame și nu vindem și nu distribuim niciodată datele tale. Totul e stocat pe serverul nostru propriu din UE (Helsinki).
+298|Alegerile tale
+299|Îți poți descărca datele sau șterge contul oricând din Setări > Cont și securitate.
+300|Contact
+301|Întrebări? Scrie-ne la
+302|Limbă
+303|Mesaje și apeluri private. Fără reclame, niciodată.
+304|Continuă cu Google
+305|sau
+306|E-mail sau nume de utilizator
+307|Conectează-te
+308|Ai uitat parola?
+309|Ești nou aici?
+310|Creează un cont
+311|Creează-ți contul
+312|Gratuit, privat și fără reclame.
+313|Am 13 ani sau mai mult și accept regulile și politica de confidențialitate.
+314|Citește-le
+315|Înscrie-te cu Google
+316|sau cu e-mail
+317|ex. sam_23
+318|Doar litere, cifre și _. Prietenii te găsesc cu el.
+319|Cel puțin 8 caractere.
+320|Creează contul
+321|Resetează-ți parola
+322|Îți trimitem pe e-mail un link ca să alegi o parolă nouă.
+323|Am trimis un cod de 6 cifre la {e}.
+324|Contul tău folosește conectarea în doi pași. Introdu e-mailul și îți trimitem un cod.
+325|Cod
+326|Trimite un cod nou
+327|Înapoi la conectare
+328|Dacă continui, accepți regulile și politica de confidențialitate.
+329|Confirmă mai întâi că ai 13 ani sau mai mult.
+330|Completează e-mailul și parola.
+331|E-mailul/numele de utilizator și parola nu se potrivesc.
+332|E-mailul nu pare corect.
+333|Numele de utilizator au între 3 și 20 de litere, cifre sau _.
+334|Parola trebuie să aibă cel puțin 8 caractere.
+335|Acest e-mail e deja folosit. Încearcă să te conectezi.
+336|Numele de utilizator e luat. Încearcă altul.
+337|Verifică-ți e-mailul
+338|Dacă un cont folosește {e}, i-am trimis un link pentru o parolă nouă.
+339|Cod nou trimis
+340|Codul nu e corect sau a expirat.
+341|Ești deja într-un apel.
+342|Confirmă-ți e-mailul ca să poți suna.
+343|Niciun răspuns
+344|Apel încheiat
+345|Apel video primit
+346|Apel vocal primit
+347|Acest apel s-a încheiat.
+348|Microfonul sau camera nu funcționează.
+349|Deschide aplicația Configurări de pe iPhone.
+350|Mergi la Aplicații și alege browserul (de exemplu Chrome).
+351|Activează Microfon și Cameră.
+352|Revino și sună din nou.
+353|Atinge pictograma din stânga barei de adrese (lacăt sau glisoare).
+354|Atinge Permisiuni și setează Microfon și Cameră pe Permite.
+355|Deja permise? Mergi la Setări > Aplicații > Chrome > Permisiuni și permite-le.
+356|Reîncarcă pagina și sună din nou.
+357|Mergi la Aplicații > Safari.
+358|Setează Microfon și Cameră pe Întreabă sau Permite.
+359|Atinge aA (sau pictograma paginii) din stânga barei de adrese.
+360|Atinge Configurări site web.
+361|Setează Microfon și Cameră pe Permite.
+362|Sună din nou.
+363|Dă clic pe lacăt sau pe pictograma de setări din stânga barei de adrese.
+364|Microfon blocat
+365|Ca să suni, Paul2 are nevoie de microfon (și de cameră pentru video). Browserul tău îl blochează acum.
+366|Sună…
+367|Se conectează…
+368|Se reconectează…
+369|Pornește microfonul
+370|Oprește microfonul
+371|Cameră
+372|Schimbă camera
+373|Partajează ecranul
+374|Sunet
+375|Ecran complet
+376|Micșorează
+377|Închide apelul
+378|Sunet oprit: nu-i auzi pe ceilalți
+379|Sunet pornit
+380|Sunet prin
+381|Oprește sunetul
+382|Toate
+383|Necitite
+384|Grupuri
+385|Cont și securitate
+386|Aspect
+387|Confidențialitate
+388|Ajutor
+389|Nume, poză, nume de utilizator
+390|Conectare în doi pași, parolă, e-mail
+391|Alerte pentru mesaje și apeluri
+392|Temă, culoare, fundal, mărimea textului
+393|Enter pentru trimitere, sunete, emoji
+394|Persoane blocate, criptare
+395|Verificarea conexiunii, reguli, contact
+396|Paul2
+397|Albastru
+398|Turcoaz
+399|Verde
+400|Mov
+401|Roz
+402|Portocaliu
+403|Roșu
+404|Grafit
+405|Niciunul
+406|Puncte
+407|Grilă
+408|Valuri
+409|Cer
+410|Mentă
+411|Apus
+412|Noapte
+413|Mai încet puțin și încearcă din nou.
+414|Persoana aceasta nu poate primi mesaje.
+415|Poți adăuga doar persoane care ți-au acceptat cererea de prietenie.
+416|Verificarea pozelor e ocupată. Încearcă din nou peste un minut.
+417|Această poză nu e permisă aici. Alege alta.
+418|Doar moderatorii pot face asta.
+419|Verificarea videoclipurilor e ocupată. Încearcă din nou peste un minut.
+420|Videoclipurile pot avea cel mult 30 de secunde.
+421|Încărcarea videoclipurilor e oprită momentan pentru că serverul e plin. Pozele merg în continuare.
+422|Multe videoclipuri acum. Încearcă din nou peste un minut.
+423|Videoclipul nu poate fi citit. Încearcă altul.
+424|Acest videoclip nu e permis aici.
+425|Trebuie să ai cel puțin 13 ani ca să-ți faci cont.
+426|Alege un nume de utilizator cu cel puțin 3 litere sau cifre.
+427|Acest cont e banat.
+428|Scrie ceva sau adaugă o poză sau un video.
+429|Adaugă o poză sau un video, nu amândouă.
+430|Limita de videoclipuri pentru azi a fost atinsă. Încearcă mâine.
+431|Mesajele trebuie să fie criptate. Reîncarcă pagina și încearcă din nou.
+432|Acțiune necunoscută.
+433|Nu (mai) ești în acest grup.
+434|Nu-i poți scrie acestei persoane.
+435|Poți vorbi doar cu persoane care ți-au acceptat cererea de prietenie.
+436|Dă-i grupului un nume.
+437|Un grup poate avea cel mult 20 de persoane.
+438|Doar adminii grupului pot face asta.
+439|Nu e conversația ta.
+440|Ce vrei să raportezi?
+441|Nu te poți raporta pe tine.
+442|Ai raportat deja asta. Mulțumim!
+443|Nu poți bana un moderator.
+444|Nu poți adăuga această persoană.
+445|Sunteți deja conectați.
+446|Alertele de apel nu sunt încă gata.
+447|Poți suna doar persoane care ți-au acceptat cererea de prietenie.
+448|Apelul e plin (max. 4 persoane).
+449|Au părăsit apelul.
+450|Poți posta 3 videoclipuri pe zi. Încearcă mâine.
+451|Uau, e cam mult. Așteaptă un minut.
+452|Ai postat mult în ora asta. Ia o pauză și revino mai târziu.
+453|Sunt multe inimioare. Ia o mică pauză.
+454|Ai urmărit multe persoane în ora asta. Încearcă mai târziu.
+455|Scrii super repede! Așteaptă câteva secunde.
+456|Ai trimis multe mesaje azi. Încearcă mâine.
+457|Ai trimis multe poze azi. Încearcă mâine.
+458|Ai trimis multe videoclipuri azi. Încearcă mâine.
+459|Ai trimis multe raportări. Un moderator se va uita la ele curând.
+460|Ai trimis multe cereri. Încearcă mai târziu.
+461|Ai început multe apeluri în ora asta. Încearcă mai târziu.
+462|Am trimis un link la {e}. Deschide-l ca să confirmi că acest e-mail e al tău, apoi revino aici.
+463|L-am confirmat
+464|Retrimite e-mailul
+465|Nu ai primit e-mailul? Verifică dosarul de spam.
+466|Folosește alt cont
+467|Încă neconfirmat. Deschide mai întâi linkul din e-mail.

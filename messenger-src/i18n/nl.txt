@@ -1,0 +1,468 @@
+0|Kan de server niet bereiken. Controleer je verbinding.
+1|Er ging iets mis.
+2|Verwijderd account
+3|Onbekend
+4|Inloggen met Google kan nu even niet.
+5|Google zei: 
+6|Het inloggen met Google werd onderbroken. Probeer het opnieuw in dezelfde browser.
+7|Deze persoon moet Paul2 eerst één keer openen voordat je een bericht kunt sturen.
+8|Gisteren
+9|Vandaag
+10|Sluiten
+11|Annuleren
+12|Hoofdmenu
+13|Instellingen
+14|Profiel
+15|Chats
+16|Nieuwe groep
+17|Nieuwe chat
+18|Chats zoeken
+19|Groep
+20|Groep gemaakt
+21|Versleuteld bericht
+22|Video
+23|Foto
+24|Niets gevonden
+25|Nog geen chats
+26|Voeg vrienden toe en begin dan een chat of een groep.
+27|Vrienden toevoegen
+28|Bevestig je e-mailadres
+29|Tot die tijd kun je geen berichten sturen of bellen. Tik om de e-mail opnieuw te sturen.
+30|Meldingen aanzetten
+31|Krijg een melding bij nieuwe berichten en oproepen.
+32|Bericht van Paul2
+33|E-mail verstuurd. Kijk in je inbox (en spam).
+34|Oproepen
+35|Bel je vrienden en groepen. Gesprekken zijn end-to-end versleuteld.
+36|Contacten
+37|Zoek vrienden op hun @gebruikersnaam en stuur een vriendschapsverzoek.
+38|Kies links een chat of begin een nieuwe.
+39|Je berichten zijn end-to-end versleuteld
+40|{n} heeft je een vriendschapsverzoek gestuurd
+41|Welkom bij Paul2! Kies een naam en een foto.
+42|Groep niet gevonden
+43|Misschien heb je deze groep verlaten.
+44|Naar beneden
+45|Berichten en gesprekken zijn end-to-end versleuteld. Alleen de mensen in deze chat kunnen ze lezen. Foto’s en video’s worden gecontroleerd op veiligheid en zijn niet end-to-end versleuteld.
+46|Jij
+47|Terug
+48|Videogesprek
+49|Spraakgesprek
+50|Info
+51|Nog geen berichten. Zeg hallo!
+52|Dit bericht kan op dit apparaat niet gelezen worden.
+53|Meer
+54|Beantwoorden
+55|Tekst kopiëren
+56|Gekopieerd
+57|Volledig formaat openen
+58|Verwijderen voor iedereen
+59|Dit bericht verwijderen?
+60|Het wordt voor iedereen in deze chat verwijderd.
+61|Verwijderen
+62|Melden
+63|Antwoord annuleren
+64|Je hebt deze persoon geblokkeerd.
+65|Deblokkeren
+66|Jullie kunnen elkaar berichten sturen zodra jullie vrienden zijn.
+67|Profiel bekijken
+68|Bevestig je e-mailadres om berichten te sturen.
+69|Emoji
+70|Foto of video toevoegen
+71|Bericht
+72|Versturen
+73|Die video is te groot (max. 30 MB).
+74|Die foto is te groot.
+75|Voeg een bijschrift toe
+76|Foto’s en video’s worden gecontroleerd op veiligheid en zijn niet end-to-end versleuteld.
+77|Spam of oplichting
+78|Pesten, haat of bedreigingen
+79|Bloot, geweld of walgelijk
+80|Privégegevens delen
+81|Iets anders
+82|Een moderator ziet dit bericht zodat hij het kan controleren. De persoon weet niet wie het gemeld heeft.
+83|Een moderator bekijkt dit account. De persoon weet niet wie het gemeld heeft.
+84|Bedankt. Een moderator gaat ernaar kijken.
+85|Contacten zoeken
+86|Zoek op @gebruikersnaam
+87|Vriendschapsverzoeken
+88|Accepteren
+89|Weigeren
+90|Verstuurde verzoeken
+91|Vrienden
+92|Nog geen vrienden.
+93|Jullie zijn nu vrienden
+94|Aangevraagd
+95|Toevoegen
+96|Vriendschapsverzoek verstuurd
+97|Zoek iemands @gebruikersnaam of naam. Diegene moet je verzoek accepteren voordat jullie kunnen chatten of bellen.
+98|Jouw gebruikersnaam
+99|Deel hem zodat vrienden je kunnen vinden.
+100|Kopiëren
+101|Niemand gevonden met die naam.
+102|Bewerken
+103|Bellen
+104|Vriend toevoegen
+105|Vriend verwijderen
+106|Blokkeren
+107|Ze kunnen je geen berichten sturen, je niet bellen en geen verzoeken sturen.
+108|{n} verwijderen als vriend?
+109|Jullie kunnen elkaar pas weer berichten sturen of bellen als een van jullie een nieuw verzoek stuurt.
+110|Verwijderen
+111|{n} blokkeren?
+112|Ze kunnen je geen berichten sturen, je niet bellen en geen vriendschapsverzoeken sturen.
+113|Gedeblokkeerd
+114|Geblokkeerd
+115|Meldingen dempen
+116|Geen geluid of melding op dit apparaat
+117|Contactinfo
+118|Groepsinfo
+119|{n} leden
+120|Naam wijzigen
+121|Leden toevoegen
+122|Beheerder
+123|Groep verlaten
+124|Groepsnaam wijzigen
+125|Opslaan
+126|Toegevoegd
+127|Beheerder maken
+128|Geen beheerder meer
+129|Uit groep verwijderen
+130|{n} uit de groep verwijderen?
+131|{n} verlaten?
+132|Je krijgt geen berichten meer van deze groep.
+133|Verlaten
+134|Zoeken
+135|Klaar
+136|Geen vrienden om toe te voegen.
+137|Een groep kan maximaal 20 mensen hebben.
+138|Vrienden zoeken
+139|Groepsnaam
+140|Groep maken
+141|Voeg eerst vrienden toe en maak dan een groep met ze.
+142|Bevestig eerst je e-mailadres.
+143|Nieuwe oproep
+144|Gemist
+145|Uitgaand
+146|Inkomend
+147|Terugbellen
+148|Nog geen oproepen
+149|Begin een gesprek vanuit een chat of met de knop hierboven.
+150|Uitloggen
+151|Geen advertenties, nooit.
+152|Uitloggen?
+153|Je versleutelingssleutel blijft op dit apparaat, dus je chats zijn nog te lezen als je hier weer inlogt.
+154|Foto verwijderen
+155|Naam
+156|Je naam
+157|Gebruikersnaam
+158|Alleen letters, cijfers en _. Je kunt hem eens per 30 dagen veranderen.
+159|Over mij
+160|Een paar woorden over jezelf
+161|Foto bijgewerkt
+162|Opgeslagen
+163|E-mail
+164|Bevestigd
+165|Nog niet bevestigd
+166|Opnieuw sturen
+167|Inloggen in twee stappen
+168|E-mailcode bij het inloggen
+169|Na je wachtwoord of Google typ je ook een code van 6 cijfers die we je mailen. Zo blijft je account veilig, ook als iemand je wachtwoord kent.
+170|Wachtwoord
+171|Wachtwoord wijzigen
+172|We mailen je een link om een nieuw wachtwoord te kiezen.
+173|Jouw gegevens
+174|Mijn gegevens downloaden
+175|Een bestand met je account, vrienden en berichten (berichten blijven versleuteld).
+176|Account verwijderen
+177|Verwijdert je account, berichten en foto’s voorgoed.
+178|Inloggen in twee stappen uitzetten?
+179|Je hebt dan alleen je wachtwoord of Google nodig om in te loggen.
+180|Uitzetten
+181|Inloggen in twee stappen staat uit
+182|We mailen een link naar {e}.
+183|Link sturen
+184|Dit verwijdert je account, je berichten en je foto’s. Dit kan niet ongedaan worden. Typ DELETE om te bevestigen.
+185|Voorgoed verwijderen
+186|Je account is verwijderd.
+187|We sturen een code van 6 cijfers naar {e}. Typ hem hier om inloggen in twee stappen aan te zetten.
+188|Code sturen
+189|Aanzetten
+190|Geen e-mail? Kijk in je spammap. De code werkt 5 minuten.
+191|Inloggen in twee stappen staat aan
+192|Die code klopt niet. Probeer het opnieuw.
+193|Aan
+194|Je krijgt meldingen voor nieuwe berichten en oproepen op dit apparaat.
+195|Uit
+196|Zet aan om meldingen te krijgen voor berichten en oproepen, ook als Paul2 dicht is.
+197|Je browser blokkeert meldingen van Paul2.
+198|Beginscherm nodig
+199|Op iPhone en iPad werken meldingen alleen als Paul2 op je beginscherm staat.
+200|Niet beschikbaar
+201|Deze browser kan geen meldingen tonen.
+202|Zet Paul2 op je beginscherm
+203|Tik in Safari op Deel (het vierkantje met de pijl).
+204|Kies Zet op beginscherm.
+205|Open Paul2 via het nieuwe icoon en zet hier de meldingen aan.
+206|Zo sta je meldingen toe
+207|Open de app Instellingen en dan Berichtgeving.
+208|Zoek Paul2 en zet Sta berichtgeving toe aan.
+209|Tik op het icoon links van de adresbalk en dan op Rechten.
+210|Zet Meldingen op Toestaan en laad de pagina opnieuw.
+211|Klik op het icoon links van de adresbalk.
+212|Zet Meldingen op Toestaan en laad de pagina opnieuw.
+213|Meldingen op dit apparaat
+214|Testmelding sturen
+215|Controleert of meldingen op dit apparaat aankomen.
+216|In de app
+217|Berichtgeluiden
+218|Meldingen laten nooit zien wat er in een bericht staat, want alleen jij en de mensen met wie je chat kunnen het lezen.
+219|Meldingen staan aan
+220|Meldingen staan uit
+221|Verstuurd. Hij komt over een paar seconden binnen.
+222|Geen apparaat heeft hem gekregen. Zet meldingen uit en weer aan.
+223|De server heeft een update nodig voor deze test.
+224|Voorbeeld
+225|Hé! Heb je het nieuwe ontwerp gezien?
+226|Ja, het ziet er geweldig uit
+227|Thema
+228|Systeem
+229|Licht
+230|Donker
+231|Kleur
+232|Eigen kleur
+233|Chatachtergrond
+234|Tekstgrootte
+235|Klein
+236|Normaal
+237|Groot
+238|Heel groot
+239|Berichtballonnen
+240|Rond
+241|Zacht
+242|Vierkant
+243|Chatlijst
+244|Ruim
+245|Compact
+246|Standaard herstellen
+247|Enter verstuurt het bericht
+248|Shift + Enter maakt een nieuwe regel.
+249|Grote emoji
+250|Berichten met alleen emoji worden groter getoond.
+251|Achtergrond en kleuren
+252|Versleuteling
+253|End-to-end versleuteld
+254|Je berichten worden op je apparaat op slot gezet met een sleutel die alleen jij en je gesprekspartners hebben. Zelfs Paul2 kan ze niet lezen. Gesprekken gaan rechtstreeks tussen apparaten en zijn ook versleuteld.
+255|Foto’s en video’s
+256|Foto’s en video’s worden automatisch op bloot gecontroleerd voordat ze gedeeld worden, dus ze zijn niet end-to-end versleuteld.
+257|Je sleutel staat op dit apparaat
+258|Als je op een nieuw apparaat inlogt, kun je oudere berichten daar niet lezen.
+259|Je hebt niemand geblokkeerd.
+260|Privacyverklaring
+261|Regels
+262|Probleem
+263|Verbindingscheck
+264|Controleren…
+265|Opnieuw controleren
+266|Contact opnemen
+267|Server
+268|Bereikbaar
+269|Kan de server niet bereiken. Controleer je internet.
+270|Live updates
+271|Nieuwe berichten en oproepen komen meteen binnen.
+272|Niet verbonden. Berichten komen nog steeds binnen, maar iets later. Laad de pagina opnieuw als dit zo blijft.
+273|Belrelay klaar, dus bellen werkt ook via mobiele data.
+274|De belrelay antwoordt niet. Bellen kan op sommige netwerken mislukken.
+275|Microfoon en camera
+276|Je browser kan bellen.
+277|Deze browser kan niet bellen. Probeer Chrome, Safari of Firefox.
+278|Meldingen
+279|Zet Paul2 eerst op je beginscherm.
+280|Paul2 is voor iedereen vanaf 13 jaar. Hou het aardig:
+281|Geen pesten, haat, bedreigingen of discriminatie.
+282|Geen bloot, seks, geweld of walgelijke beelden.
+283|Geen spam, reclame of oplichting.
+284|Deel geen privégegevens zoals adressen of telefoonnummers, ook niet van iemand anders.
+285|Deel alleen foto’s die je mag delen.
+286|Doe je niet voor als iemand anders.
+287|Niets illegaals.
+288|Houd een bericht ingedrukt (of gebruik ⋯) om het te melden. Moderators kunnen inhoud verwijderen en accounts verbannen.
+289|Laatst bijgewerkt: 10 december 2026
+290|Wat we bewaren
+291|Je e-mailadres, gebruikersnaam, naam, foto en bio; wie je vrienden zijn; je groepen; en je berichten in versleutelde vorm. We bewaren ook de foto’s en video’s die je stuurt, en een lijst van je oproepen (wie en wanneer, nooit wat er gezegd is).
+292|Wat we niet kunnen zien
+293|De tekst van je berichten. Die wordt op je apparaat versleuteld en kan alleen door de mensen in de chat geopend worden. Gesprekken gaan rechtstreeks tussen apparaten of versleuteld via onze relay.
+294|Deze worden automatisch op bloot gecontroleerd voordat ze gedeeld worden, dus ze staan zonder end-to-end versleuteling op onze server. Alleen de mensen in de chat (en een moderator, als het gemeld is) kunnen ze openen.
+295|Als je ze aanzet, geeft je browser ons een adres om meldingen naartoe te sturen. Meldingen bevatten nooit de tekst van je berichten.
+296|Geen advertenties, niets verkopen
+297|Er zijn geen advertenties en we verkopen of delen je gegevens nooit. Alles staat op onze eigen server in de EU (Helsinki).
+298|Jouw keuzes
+299|Je kunt je gegevens downloaden of je account verwijderen wanneer je wilt via Instellingen > Account en beveiliging.
+300|Contact
+301|Vragen? Mail ons via
+302|Taal
+303|Privé berichten en bellen. Geen advertenties, nooit.
+304|Doorgaan met Google
+305|of
+306|E-mail of gebruikersnaam
+307|Inloggen
+308|Wachtwoord vergeten?
+309|Nieuw hier?
+310|Maak een account
+311|Maak je account
+312|Gratis, privé en zonder advertenties.
+313|Ik ben 13 jaar of ouder en ik accepteer de regels en de privacyverklaring.
+314|Lees ze
+315|Aanmelden met Google
+316|of met e-mail
+317|bijv. sam_23
+318|Alleen letters, cijfers en _. Vrienden vinden je hiermee.
+319|Minstens 8 tekens.
+320|Account maken
+321|Wachtwoord opnieuw instellen
+322|We mailen je een link om een nieuw wachtwoord te kiezen.
+323|We hebben een code van 6 cijfers gestuurd naar {e}.
+324|Je account gebruikt inloggen in twee stappen. Vul je e-mailadres in, dan sturen we je een code.
+325|Code
+326|Nieuwe code sturen
+327|Terug naar inloggen
+328|Door verder te gaan accepteer je de regels en de privacyverklaring.
+329|Bevestig eerst dat je 13 jaar of ouder bent.
+330|Vul je e-mailadres en wachtwoord in.
+331|Dat e-mailadres of die gebruikersnaam past niet bij dat wachtwoord.
+332|Dat e-mailadres ziet er niet goed uit.
+333|Gebruikersnamen hebben 3 tot 20 letters, cijfers of _.
+334|Je wachtwoord moet minstens 8 tekens hebben.
+335|Dit e-mailadres wordt al gebruikt. Probeer in te loggen.
+336|Die gebruikersnaam is al bezet. Probeer een andere.
+337|Check je e-mail
+338|Als er een account is met {e}, hebben we een link gestuurd om een nieuw wachtwoord te kiezen.
+339|Nieuwe code verstuurd
+340|Die code klopt niet of is verlopen.
+341|Je zit al in een gesprek.
+342|Bevestig je e-mailadres om te bellen.
+343|Geen antwoord
+344|Gesprek beëindigd
+345|Inkomend videogesprek
+346|Inkomend spraakgesprek
+347|Dit gesprek is afgelopen.
+348|Je microfoon of camera werkt niet.
+349|Open de app Instellingen van je iPhone.
+350|Ga naar Apps en kies je browser (bijvoorbeeld Chrome).
+351|Zet Microfoon en Camera aan.
+352|Kom terug en bel opnieuw.
+353|Tik op het icoon links van de adresbalk (slotje of schuifjes).
+354|Tik op Rechten en zet Microfoon en Camera op Toestaan.
+355|Al toegestaan? Ga naar Instellingen > Apps > Chrome > Rechten en sta ze toe.
+356|Laad de pagina opnieuw en bel opnieuw.
+357|Ga naar Apps > Safari.
+358|Zet Microfoon en Camera op Vraag of Sta toe.
+359|Tik op aA (of het pagina-icoon) links van de adresbalk.
+360|Tik op Website-instellingen.
+361|Zet Microfoon en Camera op Sta toe.
+362|Bel opnieuw.
+363|Klik op het slotje of het instellingenicoon links van de adresbalk.
+364|Microfoon geblokkeerd
+365|Om te bellen heeft Paul2 je microfoon nodig (en je camera voor video). Je browser blokkeert die nu.
+366|Gaat over…
+367|Verbinden…
+368|Opnieuw verbinden…
+369|Microfoon aan
+370|Dempen
+371|Camera
+372|Andere camera
+373|Scherm delen
+374|Geluid
+375|Volledig scherm
+376|Verkleinen
+377|Ophangen
+378|Geluid uit: je hoort de anderen niet
+379|Geluid aan
+380|Geluid via
+381|Geluid uit
+382|Alles
+383|Ongelezen
+384|Groepen
+385|Account en beveiliging
+386|Uiterlijk
+387|Privacy
+388|Hulp
+389|Naam, foto, gebruikersnaam
+390|Inloggen in twee stappen, wachtwoord, e-mail
+391|Meldingen voor berichten en oproepen
+392|Thema, kleur, achtergrond, tekstgrootte
+393|Enter om te versturen, geluiden, emoji
+394|Geblokkeerde mensen, versleuteling
+395|Verbindingscheck, regels, contact
+396|Paul2
+397|Blauw
+398|Blauwgroen
+399|Groen
+400|Paars
+401|Roze
+402|Oranje
+403|Rood
+404|Grafiet
+405|Geen
+406|Stippen
+407|Raster
+408|Golven
+409|Lucht
+410|Munt
+411|Zonsondergang
+412|Nacht
+413|Even rustig aan, probeer het zo opnieuw.
+414|Deze persoon kan geen berichten krijgen.
+415|Je kunt alleen mensen toevoegen die je vriendschapsverzoek hebben geaccepteerd.
+416|De fotocontrole is bezig. Probeer het over een minuut opnieuw.
+417|Deze foto is hier niet toegestaan. Kies een andere.
+418|Alleen moderators kunnen dit doen.
+419|De videocontrole is bezig. Probeer het over een minuut opnieuw.
+420|Video’s mogen maximaal 30 seconden lang zijn.
+421|Video’s uploaden staat even stil omdat de server vol is. Foto’s werken nog.
+422|Veel video’s op dit moment. Probeer het over een minuut opnieuw.
+423|Deze video kan niet gelezen worden. Probeer een andere.
+424|Deze video is hier niet toegestaan.
+425|Je moet 13 jaar of ouder zijn om een account te maken.
+426|Kies een gebruikersnaam met minstens 3 letters of cijfers.
+427|Dit account is verbannen.
+428|Schrijf iets of voeg een foto of video toe.
+429|Voeg een foto of een video toe, niet allebei.
+430|De videolimiet voor vandaag is bereikt. Probeer het morgen opnieuw.
+431|Berichten moeten versleuteld zijn. Laad de pagina opnieuw en probeer het nog eens.
+432|Onbekende actie.
+433|Je zit niet (meer) in deze groep.
+434|Je kunt deze persoon geen bericht sturen.
+435|Je kunt alleen chatten met mensen die je vriendschapsverzoek hebben geaccepteerd.
+436|Geef de groep een naam.
+437|Een groep kan maximaal 20 mensen hebben.
+438|Alleen groepsbeheerders kunnen dit doen.
+439|Niet jouw chat.
+440|Wat wil je melden?
+441|Je kunt jezelf niet melden.
+442|Je hebt dit al gemeld. Bedankt!
+443|Je kunt een moderator niet verbannen.
+444|Je kunt deze persoon niet toevoegen.
+445|Jullie zijn al verbonden.
+446|Belmeldingen zijn nog niet klaar.
+447|Je kunt alleen mensen bellen die je vriendschapsverzoek hebben geaccepteerd.
+448|Dit gesprek is vol (max. 4 mensen).
+449|Ze hebben het gesprek verlaten.
+450|Je kunt 3 video’s per dag plaatsen. Probeer het morgen opnieuw.
+451|Wauw, dat is veel. Wacht even een minuut.
+452|Je hebt dit uur veel geplaatst. Neem een pauze en kom later terug.
+453|Dat zijn veel hartjes. Neem even pauze.
+454|Je hebt dit uur veel mensen gevolgd. Probeer het later opnieuw.
+455|Je typt supersnel! Wacht een paar seconden.
+456|Je hebt vandaag veel berichten gestuurd. Probeer het morgen opnieuw.
+457|Je hebt vandaag veel foto’s gestuurd. Probeer het morgen opnieuw.
+458|Je hebt vandaag veel video’s gestuurd. Probeer het morgen opnieuw.
+459|Je hebt veel meldingen gestuurd. Een moderator bekijkt ze snel.
+460|Je hebt veel verzoeken gestuurd. Probeer het later opnieuw.
+461|Je hebt dit uur veel gesprekken gestart. Probeer het later opnieuw.
+462|We hebben een link gestuurd naar {e}. Open hem om te bevestigen dat dit e-mailadres van jou is, en kom dan hier terug.
+463|Ik heb het bevestigd
+464|Stuur de e-mail opnieuw
+465|Geen e-mail? Kijk in je spammap.
+466|Een ander account gebruiken
+467|Nog niet bevestigd. Open eerst de link in de e-mail.

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Builds the single-file messenger index.html from src/."""
+import re, sys, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+REPO = ROOT.parent
+out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / 'index.html'
+logo = (ROOT / 'logo.svg').read_text()
+logo = re.sub(r'<\?xml[^>]*>', '', logo).strip().replace('\n', '').replace('`', '')
+logo = logo.replace('<svg ', '<svg aria-hidden="true" ', 1)
+old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
+m = re.search(r"window\.P2_CONTACT\|\|'([^']+)'", old) or re.search(r'mailto:([^"]+)"', old)
+contact = m.group(1) if m else ''
+order = ['data.js', 'prefs.js', 'ui.js', 'app.js', 'chat.js', 'people.js', 'settings.js', 'auth.js', 'call.js', 'i18n.js']
+js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
+js = js.replace('/*LOGO*/', logo).replace('/*CONTACT*/', contact)
+js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"
+css = (SRC / 'style.css').read_text()
+html = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Paul2</title>
+<meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paul2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="Paul2">
+<meta property="og:description" content="Private messaging and calls. End-to-end encrypted, no ads.">
+<meta property="og:image" content="https://paul2.org/icon-512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>try{{var p=JSON.parse(localStorage.getItem('p2m-prefs')||'{{}}');if(p.theme==='dark'||(p.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}}catch(e){{}}</script>
+<style>
+{css}
+</style>
+</head>
+<body>
+<noscript>Paul2 needs JavaScript to run.</noscript>
+<script>
+{js}
+</script>
+</body>
+</html>
+'''
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(html)
+print(out, len(html), 'bytes')

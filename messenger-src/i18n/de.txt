@@ -1,0 +1,468 @@
+0|Der Server ist nicht erreichbar. Prüfe deine Verbindung.
+1|Etwas ist schiefgelaufen.
+2|Gelöschtes Konto
+3|Unbekannt
+4|Die Anmeldung mit Google ist gerade nicht verfügbar.
+5|Google meldet: 
+6|Die Google-Anmeldung wurde unterbrochen. Versuch es im selben Browser noch einmal.
+7|Diese Person muss Paul2 einmal öffnen, bevor du ihr schreiben kannst.
+8|Gestern
+9|Heute
+10|Schließen
+11|Abbrechen
+12|Hauptmenü
+13|Einstellungen
+14|Profil
+15|Chats
+16|Neue Gruppe
+17|Neuer Chat
+18|Chats durchsuchen
+19|Gruppe
+20|Gruppe erstellt
+21|Verschlüsselte Nachricht
+22|Video
+23|Foto
+24|Nichts gefunden
+25|Noch keine Chats
+26|Füge Freunde hinzu und starte dann einen Chat oder eine Gruppe.
+27|Freunde hinzufügen
+28|Bestätige deine E-Mail-Adresse
+29|Bis dahin kannst du keine Nachrichten senden oder anrufen. Tippe, um die E-Mail erneut zu senden.
+30|Benachrichtigungen einschalten
+31|Erhalte Hinweise bei neuen Nachrichten und Anrufen.
+32|Nachricht von Paul2
+33|E-Mail gesendet. Sieh in deinem Posteingang (und Spam) nach.
+34|Anrufe
+35|Ruf deine Freunde und Gruppen an. Anrufe sind Ende-zu-Ende-verschlüsselt.
+36|Kontakte
+37|Finde Freunde über ihren @Benutzernamen und schick eine Freundschaftsanfrage.
+38|Wähle links einen Chat oder starte einen neuen.
+39|Deine Nachrichten sind Ende-zu-Ende-verschlüsselt
+40|{n} hat dir eine Freundschaftsanfrage geschickt
+41|Willkommen bei Paul2! Wähle einen Namen und ein Bild.
+42|Gruppe nicht gefunden
+43|Vielleicht hast du diese Gruppe verlassen.
+44|Nach unten
+45|Nachrichten und Anrufe sind Ende-zu-Ende-verschlüsselt. Nur die Personen in diesem Chat können sie lesen. Fotos und Videos werden auf Sicherheit geprüft und sind nicht Ende-zu-Ende-verschlüsselt.
+46|Du
+47|Zurück
+48|Videoanruf
+49|Sprachanruf
+50|Info
+51|Noch keine Nachrichten. Sag Hallo!
+52|Diese Nachricht kann auf diesem Gerät nicht gelesen werden.
+53|Mehr
+54|Antworten
+55|Text kopieren
+56|Kopiert
+57|In voller Größe öffnen
+58|Für alle löschen
+59|Diese Nachricht löschen?
+60|Sie wird für alle in diesem Chat entfernt.
+61|Löschen
+62|Melden
+63|Antwort abbrechen
+64|Du hast diese Person blockiert.
+65|Blockierung aufheben
+66|Ihr könnt euch schreiben, sobald ihr befreundet seid.
+67|Profil ansehen
+68|Bestätige deine E-Mail-Adresse, um Nachrichten zu senden.
+69|Emoji
+70|Foto oder Video anhängen
+71|Nachricht
+72|Senden
+73|Das Video ist zu groß (max. 30 MB).
+74|Das Bild ist zu groß.
+75|Bildunterschrift hinzufügen
+76|Fotos und Videos werden auf Sicherheit geprüft und sind nicht Ende-zu-Ende-verschlüsselt.
+77|Spam oder Betrug
+78|Mobbing, Hass oder Drohungen
+79|Nacktheit, Gewalt oder Ekliges
+80|Private Daten teilen
+81|Etwas anderes
+82|Ein Moderator sieht diese Nachricht, um sie zu prüfen. Die Person erfährt nicht, wer sie gemeldet hat.
+83|Ein Moderator sieht sich dieses Konto an. Die Person erfährt nicht, wer es gemeldet hat.
+84|Danke. Ein Moderator sieht es sich an.
+85|Kontakte durchsuchen
+86|Nach @Benutzernamen suchen
+87|Freundschaftsanfragen
+88|Annehmen
+89|Ablehnen
+90|Gesendete Anfragen
+91|Freunde
+92|Noch keine Freunde.
+93|Ihr seid jetzt befreundet
+94|Angefragt
+95|Hinzufügen
+96|Freundschaftsanfrage gesendet
+97|Suche nach dem @Benutzernamen oder Namen einer Person. Sie muss deine Anfrage annehmen, bevor ihr chatten oder telefonieren könnt.
+98|Dein Benutzername
+99|Teile ihn, damit Freunde dich finden.
+100|Kopieren
+101|Niemand mit diesem Namen gefunden.
+102|Bearbeiten
+103|Anruf
+104|Als Freund hinzufügen
+105|Freund entfernen
+106|Blockieren
+107|Sie kann dir nicht schreiben, dich nicht anrufen und keine Anfragen senden.
+108|{n} als Freund entfernen?
+109|Ihr könnt euch erst wieder schreiben oder anrufen, wenn einer von euch eine neue Anfrage schickt.
+110|Entfernen
+111|{n} blockieren?
+112|Sie kann dir nicht schreiben, dich nicht anrufen und keine Freundschaftsanfragen senden.
+113|Blockierung aufgehoben
+114|Blockiert
+115|Benachrichtigungen stummschalten
+116|Kein Ton und kein Banner auf diesem Gerät
+117|Kontaktinfo
+118|Gruppeninfo
+119|{n} Mitglieder
+120|Umbenennen
+121|Mitglieder hinzufügen
+122|Admin
+123|Gruppe verlassen
+124|Gruppe umbenennen
+125|Speichern
+126|Hinzugefügt
+127|Zum Admin machen
+128|Als Admin entfernen
+129|Aus der Gruppe entfernen
+130|{n} aus der Gruppe entfernen?
+131|{n} verlassen?
+132|Du bekommst keine Nachrichten mehr aus dieser Gruppe.
+133|Verlassen
+134|Suchen
+135|Fertig
+136|Keine Freunde zum Hinzufügen.
+137|Eine Gruppe kann höchstens 20 Personen haben.
+138|Freunde suchen
+139|Gruppenname
+140|Gruppe erstellen
+141|Füge zuerst Freunde hinzu und erstelle dann eine Gruppe mit ihnen.
+142|Bestätige zuerst deine E-Mail-Adresse.
+143|Neuer Anruf
+144|Verpasst
+145|Ausgehend
+146|Eingehend
+147|Zurückrufen
+148|Noch keine Anrufe
+149|Starte einen Anruf aus einem Chat oder mit dem Knopf oben.
+150|Abmelden
+151|Keine Werbung, niemals.
+152|Abmelden?
+153|Dein Schlüssel bleibt auf diesem Gerät, also kannst du deine Chats weiter lesen, wenn du dich hier wieder anmeldest.
+154|Bild entfernen
+155|Name
+156|Dein Name
+157|Benutzername
+158|Nur Buchstaben, Zahlen und _. Du kannst ihn alle 30 Tage einmal ändern.
+159|Über mich
+160|Ein paar Worte über dich
+161|Bild aktualisiert
+162|Gespeichert
+163|E-Mail
+164|Bestätigt
+165|Noch nicht bestätigt
+166|Erneut senden
+167|Anmeldung in zwei Schritten
+168|E-Mail-Code bei der Anmeldung
+169|Nach deinem Passwort oder Google gibst du zusätzlich einen 6-stelligen Code ein, den wir dir mailen. So bleibt dein Konto sicher, auch wenn jemand dein Passwort kennt.
+170|Passwort
+171|Passwort ändern
+172|Wir schicken dir einen Link, um ein neues Passwort festzulegen.
+173|Deine Daten
+174|Meine Daten herunterladen
+175|Eine Datei mit deinem Konto, deinen Freunden und Nachrichten (Nachrichten bleiben verschlüsselt).
+176|Konto löschen
+177|Entfernt dein Konto, deine Nachrichten und Bilder endgültig.
+178|Anmeldung in zwei Schritten ausschalten?
+179|Du brauchst dann nur dein Passwort oder Google zum Anmelden.
+180|Ausschalten
+181|Anmeldung in zwei Schritten ist aus
+182|Wir schicken einen Link an {e}.
+183|Link senden
+184|Damit werden dein Konto, deine Nachrichten und deine Bilder gelöscht. Das kann nicht rückgängig gemacht werden. Gib DELETE ein, um zu bestätigen.
+185|Endgültig löschen
+186|Dein Konto wurde gelöscht.
+187|Wir schicken einen 6-stelligen Code an {e}. Gib ihn hier ein, um die Anmeldung in zwei Schritten einzuschalten.
+188|Code senden
+189|Einschalten
+190|Keine E-Mail? Sieh im Spam-Ordner nach. Der Code gilt 5 Minuten.
+191|Anmeldung in zwei Schritten ist an
+192|Der Code stimmt nicht. Versuch es noch einmal.
+193|An
+194|Du bekommst auf diesem Gerät Hinweise zu neuen Nachrichten und Anrufen.
+195|Aus
+196|Schalte sie ein, um Hinweise zu Nachrichten und Anrufen zu bekommen, auch wenn Paul2 geschlossen ist.
+197|Dein Browser blockiert Benachrichtigungen von Paul2.
+198|Home-Bildschirm nötig
+199|Auf iPhone und iPad funktionieren Benachrichtigungen nur, wenn Paul2 auf dem Home-Bildschirm ist.
+200|Nicht verfügbar
+201|Dieser Browser kann keine Benachrichtigungen anzeigen.
+202|Füge Paul2 zum Home-Bildschirm hinzu
+203|Tippe in Safari auf Teilen (das Quadrat mit dem Pfeil).
+204|Wähle Zum Home-Bildschirm.
+205|Öffne Paul2 über das neue Symbol und schalte hier die Benachrichtigungen ein.
+206|So erlaubst du Benachrichtigungen
+207|Öffne die App Einstellungen und dann Mitteilungen.
+208|Suche Paul2 und schalte Mitteilungen erlauben ein.
+209|Tippe auf das Symbol links neben der Adressleiste und dann auf Berechtigungen.
+210|Stelle Benachrichtigungen auf Zulassen und lade neu.
+211|Klicke auf das Symbol links neben der Adressleiste.
+212|Stelle Benachrichtigungen auf Zulassen und lade die Seite neu.
+213|Benachrichtigungen auf diesem Gerät
+214|Testbenachrichtigung senden
+215|Prüft, ob Hinweise auf diesem Gerät ankommen.
+216|In der App
+217|Nachrichtentöne
+218|Benachrichtigungen zeigen nie, was in einer Nachricht steht, weil nur du und deine Chatpartner sie lesen können.
+219|Benachrichtigungen sind an
+220|Benachrichtigungen sind aus
+221|Gesendet. Sie sollte in ein paar Sekunden erscheinen.
+222|Kein Gerät hat sie bekommen. Schalte Benachrichtigungen aus und wieder ein.
+223|Der Server braucht für diesen Test ein Update.
+224|Vorschau
+225|Hey! Hast du das neue Design gesehen?
+226|Ja, sieht super aus
+227|Design
+228|System
+229|Hell
+230|Dunkel
+231|Farbe
+232|Eigene
+233|Chat-Hintergrund
+234|Textgröße
+235|Klein
+236|Normal
+237|Groß
+238|Riesig
+239|Sprechblasen
+240|Rund
+241|Weich
+242|Eckig
+243|Chatliste
+244|Bequem
+245|Kompakt
+246|Auf Standard zurücksetzen
+247|Enter sendet die Nachricht
+248|Umschalt + Enter macht eine neue Zeile.
+249|Große Emoji
+250|Nachrichten nur mit Emoji werden größer angezeigt.
+251|Hintergrund und Farben
+252|Verschlüsselung
+253|Ende-zu-Ende-verschlüsselt
+254|Deine Nachrichten werden auf deinem Gerät mit einem Schlüssel verschlossen, den nur du und deine Gesprächspartner haben. Nicht einmal Paul2 kann sie lesen. Anrufe laufen direkt zwischen den Geräten und sind ebenfalls verschlüsselt.
+255|Fotos und Videos
+256|Fotos und Videos werden vor dem Teilen automatisch auf Nacktheit geprüft und sind deshalb nicht Ende-zu-Ende-verschlüsselt.
+257|Dein Schlüssel liegt auf diesem Gerät
+258|Wenn du dich auf einem neuen Gerät anmeldest, können ältere Nachrichten dort nicht gelesen werden.
+259|Du hast niemanden blockiert.
+260|Datenschutzerklärung
+261|Regeln
+262|Problem
+263|Verbindungstest
+264|Wird geprüft…
+265|Test wiederholen
+266|Kontakt
+267|Server
+268|Erreichbar
+269|Der Server ist nicht erreichbar. Prüfe dein Internet.
+270|Live-Updates
+271|Neue Nachrichten und Anrufe kommen sofort an.
+272|Nicht verbunden. Nachrichten kommen trotzdem an, aber etwas später. Lade die Seite neu, wenn das so bleibt.
+273|Anruf-Relay bereit, Anrufe funktionieren also auch über mobile Daten.
+274|Das Anruf-Relay antwortet nicht. Anrufe können in manchen Netzen fehlschlagen.
+275|Mikrofon und Kamera
+276|Dein Browser unterstützt Anrufe.
+277|Dieser Browser kann nicht telefonieren. Probier Chrome, Safari oder Firefox.
+278|Benachrichtigungen
+279|Füge Paul2 zuerst zum Home-Bildschirm hinzu.
+280|Paul2 ist für alle ab 13 Jahren. Bleib freundlich:
+281|Kein Mobbing, kein Hass, keine Drohungen oder Diskriminierung.
+282|Keine Nacktheit, kein Sex, keine Gewalt oder ekligen Bilder.
+283|Kein Spam, keine Werbung oder Betrug.
+284|Teile keine privaten Daten wie Adressen oder Telefonnummern, auch nicht die von anderen.
+285|Teile nur Bilder, die du teilen darfst.
+286|Gib dich nicht als jemand anderes aus.
+287|Nichts Illegales.
+288|Halte eine Nachricht gedrückt (oder nutze ⋯), um sie zu melden. Moderatoren können Inhalte entfernen und Konten sperren.
+289|Zuletzt aktualisiert: 10. Dezember 2026
+290|Was wir speichern
+291|Deine E-Mail-Adresse, deinen Benutzernamen, Namen, dein Bild und deine Bio; wer deine Freunde sind; deine Gruppen; und deine Nachrichten in verschlossener (verschlüsselter) Form. Wir speichern auch die Fotos und Videos, die du sendest, und eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde).
+292|Was wir nicht sehen können
+293|Den Text deiner Nachrichten. Er wird auf deinem Gerät verschlüsselt und kann nur von den Personen im Chat geöffnet werden. Anrufe laufen direkt zwischen Geräten oder verschlüsselt über unser Relay.
+294|Sie werden vor dem Teilen automatisch auf Nacktheit geprüft und deshalb ohne Ende-zu-Ende-Verschlüsselung auf unserem Server gespeichert. Nur die Personen im Chat (und bei einer Meldung ein Moderator) können sie öffnen.
+295|Wenn du sie einschaltest, gibt uns dein Browser eine Adresse, an die wir Hinweise senden. Hinweise enthalten nie den Text deiner Nachrichten.
+296|Keine Werbung, kein Verkauf
+297|Es gibt keine Werbung und wir verkaufen oder teilen deine Daten nie. Alles liegt auf unserem eigenen Server in der EU (Helsinki).
+298|Deine Wahl
+299|Du kannst deine Daten jederzeit herunterladen oder dein Konto löschen, unter Einstellungen > Konto und Sicherheit.
+300|Kontakt
+301|Fragen? Schreib uns an
+302|Sprache
+303|Private Nachrichten und Anrufe. Keine Werbung, niemals.
+304|Weiter mit Google
+305|oder
+306|E-Mail oder Benutzername
+307|Anmelden
+308|Passwort vergessen?
+309|Neu hier?
+310|Konto erstellen
+311|Erstelle dein Konto
+312|Kostenlos, privat und ohne Werbung.
+313|Ich bin 13 oder älter und akzeptiere die Regeln und die Datenschutzerklärung.
+314|Lesen
+315|Mit Google registrieren
+316|oder mit E-Mail
+317|z. B. sam_23
+318|Nur Buchstaben, Zahlen und _. Damit finden dich Freunde.
+319|Mindestens 8 Zeichen.
+320|Konto erstellen
+321|Passwort zurücksetzen
+322|Wir schicken dir einen Link, um ein neues Passwort festzulegen.
+323|Wir haben einen 6-stelligen Code an {e} geschickt.
+324|Dein Konto nutzt die Anmeldung in zwei Schritten. Gib deine E-Mail-Adresse ein, dann schicken wir dir einen Code.
+325|Code
+326|Neuen Code senden
+327|Zurück zur Anmeldung
+328|Wenn du fortfährst, akzeptierst du die Regeln und die Datenschutzerklärung.
+329|Bitte bestätige zuerst, dass du 13 oder älter bist.
+330|Gib deine E-Mail-Adresse und dein Passwort ein.
+331|E-Mail/Benutzername und Passwort passen nicht zusammen.
+332|Diese E-Mail-Adresse sieht nicht richtig aus.
+333|Benutzernamen haben 3 bis 20 Buchstaben, Zahlen oder _.
+334|Dein Passwort braucht mindestens 8 Zeichen.
+335|Diese E-Mail-Adresse wird schon verwendet. Versuch dich anzumelden.
+336|Dieser Benutzername ist vergeben. Probier einen anderen.
+337|Sieh in deine E-Mails
+338|Falls ein Konto {e} nutzt, haben wir ihm einen Link für ein neues Passwort geschickt.
+339|Neuer Code gesendet
+340|Der Code stimmt nicht oder ist abgelaufen.
+341|Du bist schon in einem Anruf.
+342|Bestätige deine E-Mail-Adresse, um anzurufen.
+343|Keine Antwort
+344|Anruf beendet
+345|Eingehender Videoanruf
+346|Eingehender Sprachanruf
+347|Dieser Anruf ist beendet.
+348|Dein Mikrofon oder deine Kamera funktioniert nicht.
+349|Öffne die App Einstellungen auf deinem iPhone.
+350|Geh zu Apps und wähle deinen Browser (zum Beispiel Chrome).
+351|Schalte Mikrofon und Kamera ein.
+352|Komm zurück und ruf noch einmal an.
+353|Tippe auf das Symbol links neben der Adressleiste (Schloss oder Regler).
+354|Tippe auf Berechtigungen und stelle Mikrofon und Kamera auf Zulassen.
+355|Schon erlaubt? Geh zu Einstellungen > Apps > Chrome > Berechtigungen und erlaube sie.
+356|Lade die Seite neu und ruf noch einmal an.
+357|Geh zu Apps > Safari.
+358|Stelle Mikrofon und Kamera auf Fragen oder Erlauben.
+359|Tippe links neben der Adressleiste auf aA (oder das Seitensymbol).
+360|Tippe auf Website-Einstellungen.
+361|Stelle Mikrofon und Kamera auf Erlauben.
+362|Ruf noch einmal an.
+363|Klicke auf das Schloss oder Einstellungssymbol links neben der Adressleiste.
+364|Mikrofon blockiert
+365|Zum Telefonieren braucht Paul2 dein Mikrofon (und für Video deine Kamera). Dein Browser blockiert es gerade.
+366|Klingelt…
+367|Verbinden…
+368|Neu verbinden…
+369|Stummschaltung aufheben
+370|Stummschalten
+371|Kamera
+372|Kamera wechseln
+373|Bildschirm teilen
+374|Ton
+375|Vollbild
+376|Verkleinern
+377|Auflegen
+378|Ton aus: Du hörst die anderen nicht
+379|Ton an
+380|Ton über
+381|Ton aus
+382|Alle
+383|Ungelesen
+384|Gruppen
+385|Konto und Sicherheit
+386|Darstellung
+387|Datenschutz
+388|Hilfe
+389|Name, Bild, Benutzername
+390|Anmeldung in zwei Schritten, Passwort, E-Mail
+391|Hinweise zu Nachrichten und Anrufen
+392|Design, Farbe, Hintergrund, Textgröße
+393|Enter zum Senden, Töne, Emoji
+394|Blockierte Personen, Verschlüsselung
+395|Verbindungstest, Regeln, Kontakt
+396|Paul2
+397|Blau
+398|Petrol
+399|Grün
+400|Lila
+401|Pink
+402|Orange
+403|Rot
+404|Graphit
+405|Keiner
+406|Punkte
+407|Raster
+408|Wellen
+409|Himmel
+410|Minze
+411|Sonnenuntergang
+412|Nacht
+413|Mach mal langsam und versuch es gleich noch einmal.
+414|Diese Person kann keine Nachrichten bekommen.
+415|Du kannst nur Personen hinzufügen, die deine Freundschaftsanfrage angenommen haben.
+416|Die Bildprüfung ist beschäftigt. Versuch es in einer Minute noch einmal.
+417|Dieses Bild ist hier nicht erlaubt. Wähle ein anderes.
+418|Nur Moderatoren können das tun.
+419|Die Videoprüfung ist beschäftigt. Versuch es in einer Minute noch einmal.
+420|Videos dürfen höchstens 30 Sekunden lang sein.
+421|Video-Uploads sind pausiert, weil der Server voll ist. Fotos funktionieren noch.
+422|Gerade viele Videos. Versuch es in einer Minute noch einmal.
+423|Dieses Video kann nicht gelesen werden. Probier ein anderes.
+424|Dieses Video ist hier nicht erlaubt.
+425|Du musst 13 oder älter sein, um ein Konto zu erstellen.
+426|Wähle einen Benutzernamen mit mindestens 3 Buchstaben oder Zahlen.
+427|Dieses Konto ist gesperrt.
+428|Schreib etwas oder füge ein Bild oder Video hinzu.
+429|Füge ein Bild oder ein Video hinzu, nicht beides.
+430|Das Videolimit für heute ist erreicht. Versuch es morgen wieder.
+431|Nachrichten müssen verschlüsselt sein. Lade die Seite neu und versuch es noch einmal.
+432|Unbekannte Aktion.
+433|Du bist nicht (mehr) in dieser Gruppe.
+434|Du kannst dieser Person nicht schreiben.
+435|Du kannst nur mit Personen chatten, die deine Freundschaftsanfrage angenommen haben.
+436|Gib der Gruppe einen Namen.
+437|Eine Gruppe kann höchstens 20 Personen haben.
+438|Nur Gruppenadmins können das tun.
+439|Nicht dein Chat.
+440|Was möchtest du melden?
+441|Du kannst dich nicht selbst melden.
+442|Du hast das schon gemeldet. Danke!
+443|Du kannst keinen Moderator sperren.
+444|Du kannst diese Person nicht hinzufügen.
+445|Ihr seid schon verbunden.
+446|Anrufhinweise sind noch nicht bereit.
+447|Du kannst nur Personen anrufen, die deine Freundschaftsanfrage angenommen haben.
+448|Dieser Anruf ist voll (max. 4 Personen).
+449|Die Person hat den Anruf verlassen.
+450|Du kannst 3 Videos pro Tag posten. Versuch es morgen wieder.
+451|Wow, das ist eine Menge. Warte eine Minute.
+452|Du hast in dieser Stunde viel gepostet. Mach eine Pause und komm später wieder.
+453|Das sind viele Herzen. Mach kurz Pause.
+454|Du bist in dieser Stunde vielen Leuten gefolgt. Versuch es später noch einmal.
+455|Du tippst superschnell! Warte ein paar Sekunden.
+456|Du hast heute viele Nachrichten gesendet. Versuch es morgen wieder.
+457|Du hast heute viele Bilder gesendet. Versuch es morgen wieder.
+458|Du hast heute viele Videos gesendet. Versuch es morgen wieder.
+459|Du hast viele Meldungen gesendet. Ein Moderator sieht sie sich bald an.
+460|Du hast viele Anfragen gesendet. Versuch es später noch einmal.
+461|Du hast in dieser Stunde viele Anrufe gestartet. Versuch es später noch einmal.
+462|Wir haben einen Link an {e} geschickt. Öffne ihn, um zu bestätigen, dass diese E-Mail-Adresse dir gehört, und komm dann hierher zurück.
+463|Ich habe bestätigt
+464|E-Mail erneut senden
+465|Keine E-Mail? Sieh im Spam-Ordner nach.
+466|Anderes Konto verwenden
+467|Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.

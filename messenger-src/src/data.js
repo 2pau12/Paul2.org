@@ -1,0 +1,182 @@
+/* ================= data layer: server, realtime, encryption ================= */
+const API=(window.P2_API||'https://api.paul2.org').replace(/\/$/,'');
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const q=v=>'"'+String(v).replace(/["\\]/g,'')+'"';
+const qs=o=>Object.entries(o).filter(([,v])=>v!==undefined&&v!==''&&v!==null).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+const pbDate=ms=>new Date(ms).toISOString().replace('T',' ');
+const dt=s=>new Date(String(s||'').replace(' ','T'));
+let AUTH=LS.get('paul2-auth');
+const me=()=>AUTH&&AUTH.record;
+const meId=()=>me()?me().id:'';
+
+async function req(path,o={}){
+ if(window.P2_FAKE)return window.P2_FAKE(path,o,AUTH);
+ const h={};if(AUTH&&AUTH.token&&!o.noAuth)h.Authorization=AUTH.token;let body=o.body;
+ if(body&&!(body instanceof FormData)){h['Content-Type']='application/json';body=JSON.stringify(body)}
+ let r;try{r=await fetch(API+path,{method:o.method||(body?'POST':'GET'),headers:h,body})}
+ catch(e){const er=new Error(t('Can’t reach the server. Check your connection.'));er.status=0;throw er}
+ const j=r.status===204?{}:await r.json().catch(()=>({}));
+ if(!r.ok){let m=j.message||'';const d=j.data&&typeof j.data==='object'?Object.values(j.data).find(x=>x&&x.message):null;
+  if(d&&(!m||/^Failed|^Something/.test(m)))m=d.message;
+  if(r.status===429&&!m)m='Slow down a little and try again.';
+  const er=new Error(m?t(m):t('Something went wrong.'));er.status=r.status;er.data=j;
+  if(r.status===401&&AUTH&&!o.noAuth&&!j.mfaId){setAuth(null)}throw er}
+ return j}
+const list=(c,o={})=>req('/api/collections/'+c+'/records?'+qs(Object.assign({page:1,perPage:50,skipTotal:1},o)));
+const one=(c,id,o={})=>req('/api/collections/'+c+'/records/'+id+(o.expand?'?expand='+o.expand:''));
+const make=(c,b)=>req('/api/collections/'+c+'/records',{method:'POST',body:b});
+const edit=(c,id,b)=>req('/api/collections/'+c+'/records/'+id,{method:'PATCH',body:b});
+const kill=(c,id)=>req('/api/collections/'+c+'/records/'+id,{method:'DELETE'});
+const all=async(c,o={})=>{let out=[],p=1;for(;p<20;p++){const r=await list(c,Object.assign({perPage:200,page:p},o));out=out.concat(r.items||[]);if((r.items||[]).length<200)break}return out};
+
+function setAuth(a){
+ const was=meId();AUTH=a&&a.token?{token:a.token,record:a.record}:null;LS.set('paul2-auth',AUTH);
+ if(AUTH&&AUTH.record)USERS.set(AUTH.record.id,AUTH.record);
+ if(was!==meId()){E2E._k=null;RT.stop();if(AUTH)RT.start();if(window.onAuthChange)onAuthChange()}}
+function setMe(rec){if(!AUTH)return;AUTH.record=rec;LS.set('paul2-auth',AUTH);USERS.set(rec.id,rec)}
+
+/* ---------- files ---------- */
+let FTOK=null;
+async function fileToken(){if(FTOK&&FTOK.t>Date.now())return FTOK.v;try{const r=await req('/api/files/token',{method:'POST'});FTOK={v:r.token,t:Date.now()+100e3};return r.token}catch(e){return''}}
+function fileUrl(rec,name,thumb,tok){if(!rec||!name)return'';if(window.P2_FAKE_FILE)return window.P2_FAKE_FILE(rec,name,thumb);
+ const p=[];if(thumb)p.push('thumb='+thumb);if(tok)p.push('token='+encodeURIComponent(tok));
+ return API+'/api/files/'+(rec.collectionId||rec.collectionName)+'/'+rec.id+'/'+encodeURIComponent(name)+(p.length?'?'+p.join('&'):'')}
+
+/* ---------- people cache ---------- */
+const USERS=new Map();
+async function user(id){if(!id)return null;if(USERS.has(id))return USERS.get(id);try{const u=await one('users',id);USERS.set(id,u);return u}catch(e){const u={id,username:'',name:t('Deleted account'),gone:1};USERS.set(id,u);return u}}
+const uname=u=>u?(u.name||(u.username?'@'+u.username:t('Unknown'))):t('Unknown');
+
+/* ---------- auth ---------- */
+const Auth={
+ methods:()=>req('/api/collections/users/auth-methods',{noAuth:1}),
+ async password(identity,password){return req('/api/collections/users/auth-with-password',{body:{identity,password},noAuth:1})},
+ otpRequest:email=>req('/api/collections/users/request-otp',{body:{email},noAuth:1}),
+ otpLogin:(otpId,code,mfaId)=>req('/api/collections/users/auth-with-otp',{body:Object.assign({otpId,password:code},mfaId?{mfaId}:{}),noAuth:1}),
+ async google(age){const m=await Auth.methods();const p=((m.oauth2||{}).providers||[]).find(x=>x.name==='google');if(!p)throw new Error(t('Google login isn’t available right now.'));
+  LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});location.href=p.authURL+encodeURIComponent(location.origin+'/')},
+ async googleBack(){const sp=new URLSearchParams(location.search);const code=sp.get('code'),state=sp.get('state'),err=sp.get('error');if(!code&&!err)return null;
+  history.replaceState(null,'',location.pathname+'#/chats');const o=LS.get('paul2-oauth');LS.set('paul2-oauth',null);
+  if(err)return{error:err==='access_denied'?'':t('Google said: ')+err};
+  if(!o||o.state!==state)return{error:t('The Google login got interrupted. Please try again in the same browser.')};
+  try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/',createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});return{auth:a}}
+  catch(e){if(e.data&&e.data.mfaId)return{mfaId:e.data.mfaId};return{error:e.message}}},
+ signup:(b)=>req('/api/collections/users/records',{body:Object.assign({emailVisibility:false},b),noAuth:1}),
+ verify:email=>req('/api/collections/users/request-verification',{body:{email},noAuth:1}),
+ reset:email=>req('/api/collections/users/request-password-reset',{body:{email},noAuth:1}),
+ async refresh(){if(!AUTH)return;try{const a=await req('/api/collections/users/auth-refresh',{method:'POST'});setAuth(a)}catch(e){if(e.status===401||e.status===403||e.status===404)setAuth(null)}}};
+
+/* ---------- end-to-end encryption (same format as before, so old chats still open) ---------- */
+const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const E2E={_k:null,_s:new Map(),
+ async key(){if(this._k&&this._k.uid===meId())return this._k;const C=crypto.subtle,kn='paul2-e2e-'+meId();let st=LS.get(kn),priv,pub;
+  if(st&&st.priv&&st.pub){priv=await C.importKey('jwk',st.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);pub=st.pub}
+  else{const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);priv=kp.privateKey;pub=b64(await C.exportKey('raw',kp.publicKey));LS.set(kn,{priv:await C.exportKey('jwk',kp.privateKey),pub})}
+  this._k={uid:meId(),priv,pub};this._s.clear();
+  if(me().pubkey!==pub){try{setMe(await edit('users',meId(),{pubkey:pub}))}catch(e){}}
+  return this._k},
+ async shared(other){if(this._s.has(other))return this._s.get(other);const k=await this.key();const p=await crypto.subtle.importKey('raw',unb64(other),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const s=await crypto.subtle.deriveKey({name:'ECDH',public:p},k.priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);this._s.set(other,s);return s},
+ async seal(text,theirPub){const k=await this.key(),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await this.shared(theirPub),new TextEncoder().encode(text));return['e1',k.pub,theirPub,b64(iv),b64(ct)].join('.')},
+ async open(env){const p=String(env||'').split('.');if(p[0]!=='e1'||p.length!==5)return null;try{const k=await this.key();const other=p[1]===k.pub?p[2]:p[2]===k.pub?p[1]:null;if(!other)return null;
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(p[3])},await this.shared(other),unb64(p[4]));return new TextDecoder().decode(pt)}catch(e){return null}},
+ async sealG(text,pubs){const k=await this.key(),C=crypto.subtle,raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const K=await C.importKey('raw',raw,'AES-GCM',false,['encrypt']);const ct=await C.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(text));const keys={};
+  for(const [uid,pub] of Object.entries(pubs)){try{const wi=crypto.getRandomValues(new Uint8Array(12));keys[uid]=b64(wi)+':'+b64(await C.encrypt({name:'AES-GCM',iv:wi},await this.shared(pub),raw))}catch(e){}}
+  return['g1',k.pub,b64(iv),b64(ct),btoa(JSON.stringify(keys))].join('.')},
+ async openG(env){const p=String(env||'').split('.');if(p[0]!=='g1'||p.length!==5)return null;try{const w=JSON.parse(atob(p[4]))[meId()];if(!w)return null;const [wi,wk]=w.split(':'),C=crypto.subtle;
+  const raw=await C.decrypt({name:'AES-GCM',iv:unb64(wi)},await this.shared(p[1]),unb64(wk));const K=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:unb64(p[2])},K,unb64(p[3])))}catch(e){return null}},
+ // m.plain: decrypted text ('' if none, null if this device can't read it); m.re: reply info
+ async openMsg(m){if(m.plain!==undefined)return m;let p='';if(m.text)p=m.text.startsWith('g1.')?await this.openG(m.text):await this.open(m.text);
+  m.plain=p;m.re=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null}catch(e){}}return m},
+ openAll(ms){return Promise.all(ms.map(m=>this.openMsg(m)))}};
+
+/* ---------- chats ---------- */
+const convKey=m=>m.group?'g:'+m.group:'u:'+(m.from===meId()?m.to:m.from);
+const Chat={
+ recent:()=>list('messages',{sort:'-created',perPage:300,fields:'id,from,to,group,text,image,video,created,collectionId'}),
+ groups:()=>all('groups',{sort:'-updated'}),
+ dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
+ grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
+ async send({to,group,text,re,file}){let body={from:meId()};let plain=text||'';
+  if(plain&&re)plain=JSON.stringify({v:2,t:plain,re});
+  if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
+    const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
+   else{const u=await user(to);let pub=u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}
+    if(!pub)throw new Error(t('This person needs to open Paul2 once before you can message them.'));body.text=await E2E.seal(plain,pub)}}
+  if(group)body.group=group.id;else body.to=to;
+  if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);fd.append(file.kind,file.blob,file.name);body=fd}
+  return make('messages',body)},
+ del:id=>kill('messages',id),
+ group:id=>one('groups',id),
+ createGroup:(name,members,img)=>{const fd=new FormData();fd.append('name',name);[meId(),...members].forEach(m=>fd.append('members',m));fd.append('admins',meId());if(img)fd.append('image',img,'group.jpg');return make('groups',fd)},
+ updateGroup:(id,b)=>edit('groups',id,b)};
+
+/* ---------- friends ---------- */
+const Friends={
+ async list(){const [out,inn]=await Promise.all([all('follows',{filter:'follower='+q(meId()),fields:'id,following'}),all('follows',{filter:'following='+q(meId()),fields:'id,follower'})]);
+  const back=new Set(inn.map(f=>f.follower));const ids=out.map(f=>f.following).filter(id=>back.has(id));
+  await Promise.all(ids.map(user));return ids.map(id=>USERS.get(id)).filter(u=>u&&!u.gone)},
+ requests:()=>all('friend_requests',{sort:'-created'}),
+ request:to=>req('/api/p2/friend/request',{body:{to}}),
+ accept:id=>req('/api/p2/friend/accept',{body:{id}}),
+ decline:id=>req('/api/p2/friend/decline',{body:{id}}),
+ async remove(uid){const f=await list('follows',{filter:'follower='+q(meId())+'&&following='+q(uid)});for(const x of f.items)await kill('follows',x.id)},
+ async search(term){term=term.trim().replace(/^@/,'').toLowerCase();if(term.length<2)return[];
+  const r=await list('users',{filter:'(username~'+q(term)+'||name~'+q(term)+')&&id!='+q(meId()),perPage:30,sort:'username',fields:'id,username,name,avatar,collectionId,collectionName,pubkey,verified'});
+  r.items.forEach(u=>{if(!USERS.has(u.id))USERS.set(u.id,u)});return r.items},
+ blocks:()=>all('blocks',{filter:'blocker='+q(meId())}),
+ block:uid=>make('blocks',{blocker:meId(),blocked:uid}),
+ unblock:id=>kill('blocks',id)};
+
+/* ---------- calls (server side) ---------- */
+const CallAPI={
+ start:b=>req('/api/p2/call/start',{body:b}),
+ join:id=>req('/api/p2/call/join',{body:{call:id}}),
+ leave:id=>req('/api/p2/call/leave',{body:{call:id}}),
+ async signal(call,to,kind,data){const d=data?JSON.stringify(data):'';
+  if(CallAPI.direct!==false){try{const r=await req('/api/p2/call/signal',{body:{call,to,kind,data:d}});CallAPI.direct=true;return r}catch(e){if(e.status!==404)throw e;CallAPI.direct=false}}
+  return make('signals',{call,from:meId(),to,kind,data:d})},
+ async ice(){if(CallAPI._ice&&CallAPI._ice.t>Date.now())return CallAPI._ice.v;let v=[];try{v=(await req('/api/p2/call/ice')).iceServers||[]}catch(e){}if(!v.length)v=[{urls:'stun:stun.l.google.com:19302'}];CallAPI._ice={v,t:Date.now()+1800e3};return v},
+ history:()=>list('calls',{sort:'-created',perPage:80}),
+ signalsSince:(call,since)=>list('signals',{filter:'call='+q(call)+'&&to='+q(meId())+'&&created>='+q(since),sort:'created',perPage:200})};
+
+/* ---------- realtime: one live connection, with automatic reconnect ---------- */
+const RT={es:null,id:'',subs:['messages','calls','signals','friend_requests','groups','notices','p2'],h:new Set(),state:'off',last:0,retry:0,log:[],
+ on(f){this.h.add(f);return()=>this.h.delete(f)},
+ emit(topic,d){this.last=Date.now();for(const f of this.h)try{f(topic,d)}catch(e){console.error(e)}},
+ note(s){this.log.unshift(new Date().toLocaleTimeString()+' '+s);this.log.length=Math.min(this.log.length,20)},
+ start(){if(!AUTH)return;if(window.P2_FAKE_RT){this.state='open';window.P2_FAKE_RT((tp,d)=>this.emit(tp,d));return}
+  if(this.es)return;let es;try{es=this.es=new EventSource(API+'/api/realtime')}catch(e){return}this.state='connecting';
+  es.addEventListener('PB_CONNECT',async e=>{try{this.id=JSON.parse(e.data).clientId;await req('/api/realtime',{body:{clientId:this.id,subscriptions:this.subs}});this.state='open';this.retry=0;this.last=Date.now();this.note('connected');this.emit('_open',{})}catch(x){this.state='error';this.note('subscribe failed '+(x&&x.message))}});
+  for(const s of this.subs)es.addEventListener(s,e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}this.emit(s,d)});
+  es.onerror=()=>{if(es.readyState===2){this.note('dropped');this.state='off';this.es=null;clearTimeout(this.rt);this.rt=setTimeout(()=>this.start(),Math.min(15000,1000*2**this.retry++))}}},
+ stop(){if(this.es){this.es.close();this.es=null}this.state='off';this.id=''},
+ kick(){if(!AUTH)return;if(!this.es||this.es.readyState===2){this.stop();this.start()}}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)RT.kick()});
+window.addEventListener('online',()=>RT.kick());
+
+/* ---------- notifications ---------- */
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const Push={
+ state(){if(!pushOK())return isIOS()&&!standalone()?'ios':'unsupported';if(Notification.permission==='denied')return'blocked';return LS.get('paul2-push')===meId()&&Notification.permission==='granted'?'on':'off'},
+ reg:()=>navigator.serviceWorker.register('/sw.js'),
+ async enable(){if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Object.assign(new Error('blocked'),{blocked:1});
+  const reg=await Push.reg();await navigator.serviceWorker.ready;const {key}=await req('/api/p2/push/key');
+  const k=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=sub.toJSON();
+  await req('/api/p2/push/sub',{body:{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG}});LS.set('paul2-push',meId());return true},
+ async disable(){try{const reg=await navigator.serviceWorker.getRegistration('/');const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}LS.set('paul2-push',null)},
+ test:()=>req('/api/p2/push/test',{method:'POST'}),
+ async clear(tag){try{const reg=await navigator.serviceWorker.getRegistration('/');if(!reg)return;for(const n of await reg.getNotifications(tag?{tag}:{}))n.close()}catch(e){}}};
+if('serviceWorker' in navigator&&!window.P2_FAKE&&LS.get('paul2-push'))Push.reg().catch(()=>{});
+
+/* ---------- pictures ---------- */
+async function shrink(f,max,square){const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();let w=img.naturalWidth,h=img.naturalHeight,sx=0,sy=0,sw=w,sh=h;
+ if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;w=h=Math.min(m,max)}else{const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}

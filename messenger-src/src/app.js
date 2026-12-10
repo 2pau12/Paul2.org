@@ -167,7 +167,8 @@ async function startApp(isNew){if(!me().verified)return authScreen('verify',{isN
  if(isNew)setTimeout(()=>{go('#/settings/profile');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
 window.onAuthChange=()=>{if(!me()){S.convs.clear();S.loaded=false;S.read=null;CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
-(function(){const vv=window.visualViewport;if(!vv)return;const f=()=>{document.documentElement.style.setProperty('--vh',vv.height+'px');if(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))window.scrollTo(0,0)};vv.addEventListener('resize',f);f()})();
+/* iOS keeps the layout height when the keyboard opens, so only then size the app to the visible part. Otherwise the app fills the whole screen (a short --vh left a gap at the bottom). */
+(function(){const vv=window.visualViewport;if(!vv)return;const de=document.documentElement;const f=()=>{const kb=vv.scale<1.05&&vv.height<window.innerHeight-100;de.classList.toggle('kb',kb);if(kb){de.style.setProperty('--vh',vv.height+'px');window.scrollTo(0,0)}else{de.style.removeProperty('--vh');if(window.scrollY)window.scrollTo(0,0)}};vv.addEventListener('resize',f);window.addEventListener('focusout',()=>setTimeout(f,300));f()})();
 /* tapping a notification opens the right chat or call */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open'&&d.url){try{const h=new URL(d.url).hash;if(h)location.hash=h}catch(x){}}});
 async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=await CallAPI.history();S.calls=r.items||[];S.callsAt=Date.now();

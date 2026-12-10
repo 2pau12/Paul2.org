@@ -54,7 +54,8 @@ img{max-width:100%}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- layout ---------- */
-#app{position:fixed;inset:0;display:flex;height:var(--vh,100dvh)}
+#app{position:fixed;inset:0;display:flex}
+html.kb #app{bottom:auto;height:var(--vh,100dvh)}
 .rail{display:none}
 .side{width:100%;display:flex;flex-direction:column;background:var(--panel);min-width:0}
 .main{display:none;flex:1;min-width:0;flex-direction:column;background:var(--chatbg);position:relative}
@@ -73,6 +74,9 @@ body.open .main{display:flex}
 @media (min-width:760px) and (max-width:1099px){.side{width:320px}.drawer.on{position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(380px,calc(100vw - 72px));box-shadow:var(--shadow-lg)}}
 @media (min-width:1400px){.side{width:420px}}
 @media (max-width:759px){
+ html,body{background:var(--panel)}
+ #app{flex-direction:column}
+ .side,.main{flex:1;min-height:0}
  .drawer.on{display:flex;position:fixed;inset:0;z-index:40;background:var(--panel);flex-direction:column}
 }
 .rail .logo{width:40px;height:40px;margin-bottom:14px;border-radius:11px;overflow:hidden}
@@ -91,8 +95,7 @@ body.open .main{display:flex}
 .ibtn:hover{background:var(--hover)}
 .ibtn.acc{color:var(--accent)}
 .ibtn:disabled{opacity:.4;cursor:default}
-.sbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-@media (min-width:760px){.sbody{padding-bottom:12px}}
+.sbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
 .search{position:relative;margin:0 14px 8px}
 .search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint);width:18px;height:18px}
 .search input{width:100%;height:40px;border:0;border-radius:12px;background:var(--raise);padding:0 12px 0 38px;outline:0}
@@ -129,7 +132,8 @@ body.open .main{display:flex}
 .av .ic{width:55%;height:55%}
 
 /* bottom tabs (phone) */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs{flex:none;position:relative;z-index:20;display:flex;background:var(--panel);border-top:1px solid var(--line);padding:4px 6px max(6px,calc(env(safe-area-inset-bottom) - 12px))}
+html.kb .tabs{display:none}
 body.open .tabs{display:none}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;color:var(--muted);font-size:11.5px;font-weight:600;position:relative}
 .tab.on{color:var(--accent)}
@@ -182,7 +186,8 @@ body.open .tabs{display:none}
 .jumpdown{position:absolute;right:18px;bottom:84px;width:42px;height:42px;border-radius:50%;background:var(--panel);box-shadow:var(--shadow-lg);display:grid;place-items:center;color:var(--text);z-index:5}
 
 /* composer */
-.comp{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.comp{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px max(8px,calc(env(safe-area-inset-bottom) - 6px))}
+html.kb .comp{padding-bottom:8px}
 .comp .inner{max-width:880px;margin:0 auto;display:flex;align-items:flex-end;gap:6px}
 .comp .box{flex:1;display:flex;flex-direction:column;background:var(--raise);border-radius:22px;min-width:0}
 .comp textarea{border:0;outline:0;background:transparent;resize:none;padding:10px 14px;max-height:180px;min-height:42px;line-height:1.4;font-size:var(--fs);display:block;width:100%}
@@ -242,7 +247,7 @@ textarea.in{height:auto;min-height:80px;padding:10px 14px;resize:vertical}
 
 /* ---------- settings / lists ---------- */
 .pane{flex:1;overflow-y:auto;overscroll-behavior:contain}
-.pane .wrap{max-width:640px;margin:0 auto;padding:8px 16px calc(90px + env(safe-area-inset-bottom))}
+.pane .wrap{max-width:640px;margin:0 auto;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
 @media (min-width:760px){.pane .wrap{padding:18px 28px 40px}}
 .group{background:var(--surface);border-radius:16px;overflow:hidden;margin:0 0 18px;border:1px solid var(--line)}
 :root.dark .group{border-color:transparent}
@@ -920,7 +925,8 @@ async function startApp(isNew){if(!me().verified)return authScreen('verify',{isN
  if(isNew)setTimeout(()=>{go('#/settings/profile');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
 window.onAuthChange=()=>{if(!me()){S.convs.clear();S.loaded=false;S.read=null;CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
-(function(){const vv=window.visualViewport;if(!vv)return;const f=()=>{document.documentElement.style.setProperty('--vh',vv.height+'px');if(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName))window.scrollTo(0,0)};vv.addEventListener('resize',f);f()})();
+/* iOS keeps the layout height when the keyboard opens, so only then size the app to the visible part. Otherwise the app fills the whole screen (a short --vh left a gap at the bottom). */
+(function(){const vv=window.visualViewport;if(!vv)return;const de=document.documentElement;const f=()=>{const kb=vv.scale<1.05&&vv.height<window.innerHeight-100;de.classList.toggle('kb',kb);if(kb){de.style.setProperty('--vh',vv.height+'px');window.scrollTo(0,0)}else{de.style.removeProperty('--vh');if(window.scrollY)window.scrollTo(0,0)}};vv.addEventListener('resize',f);window.addEventListener('focusout',()=>setTimeout(f,300));f()})();
 /* tapping a notification opens the right chat or call */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open'&&d.url){try{const h=new URL(d.url).hash;if(h)location.hash=h}catch(x){}}});
 async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=await CallAPI.history();S.calls=r.items||[];S.callsAt=Date.now();

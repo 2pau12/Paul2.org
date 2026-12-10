@@ -1,4 +1,4 @@
-// Paul2 service worker: only shows call alerts. It does not cache the site.
+// Paul2 service worker: shows alerts for messages and calls. It does not cache the site.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
@@ -6,9 +6,10 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch (_) { d = { title: 'Paul2', body: e.data ? e.data.text() : '' }; }
   const call = d.type === 'call';
+  const tag = d.tag || (d.call ? 'call-' + d.call : 'paul2');
   const opts = {
     body: d.body || '',
-    tag: d.call ? 'call-' + d.call : 'paul2',
+    tag,
     renotify: true,
     requireInteraction: call,
     icon: '/icon-192.png',

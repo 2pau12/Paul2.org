@@ -1,0 +1,146 @@
+/* Fake Paul2 server for local testing: data in localStorage, live updates over BroadcastChannel.
+   Open index.html?as=paul2 (or mila, sam...) - each tab can be a different person. */
+(function(){
+const AS=new URLSearchParams(location.search).get('as')||'paul2';
+// every tab gets its own copy of the app's own storage, the fake server's data is shared
+const raw={get:Storage.prototype.getItem,set:Storage.prototype.setItem,rm:Storage.prototype.removeItem};
+const pk=k=>(/^p2fake|^paul2-e2e-/.test(k)?k:AS+':'+k);
+Storage.prototype.getItem=function(k){return raw.get.call(this,pk(k))};Storage.prototype.setItem=function(k,v){return raw.set.call(this,pk(k),v)};Storage.prototype.removeItem=function(k){return raw.rm.call(this,pk(k))};
+const J=k=>{try{return JSON.parse(raw.get.call(localStorage,k))}catch(e){return null}},W=(k,v)=>raw.set.call(localStorage,k,JSON.stringify(v));
+const bc=new BroadcastChannel('p2fake');let listener=null;
+const now=(o=0)=>new Date(Date.now()+o).toISOString().replace('T',' ');
+const rid=()=>Math.random().toString(36).slice(2,9)+Math.random().toString(36).slice(2,9);
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function sealFrom(privJwk,myPub,theirPub,text){const C=crypto.subtle;const priv=await C.importKey('jwk',privJwk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+ const pub=await C.importKey('raw',unb64(theirPub),{name:'ECDH',namedCurve:'P-256'},false,[]);const k=await C.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));return['e1',myPub,theirPub,b64(iv),b64(await C.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(text)))].join('.')}
+async function sealG(privJwk,myPub,pubs,text){const C=crypto.subtle;const priv=await C.importKey('jwk',privJwk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+ const raw32=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));const K=await C.importKey('raw',raw32,'AES-GCM',false,['encrypt']);const ct=await C.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(text));const keys={};
+ for(const [uid,p] of Object.entries(pubs)){const pub=await C.importKey('raw',unb64(p),{name:'ECDH',namedCurve:'P-256'},false,[]);const s=await C.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt']);const wi=crypto.getRandomValues(new Uint8Array(12));keys[uid]=b64(wi)+':'+b64(await C.encrypt({name:'AES-GCM',iv:wi},s,raw32))}
+ return['g1',myPub,b64(iv),b64(ct),btoa(JSON.stringify(keys))].join('.')}
+function pic(w,h,a,b,label){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<6;i++){x.beginPath();x.arc(w*(.15+i*.15),h*(.75-((i%2)*.2)),h*(.18+(i%3)*.05),0,7);x.fill()}
+ x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(0,h);x.lineTo(w*.35,h*.45);x.lineTo(w*.6,h*.8);x.lineTo(w*.8,h*.55);x.lineTo(w,h*.9);x.lineTo(w,h);x.fill();
+ if(label){x.fillStyle='#fff';x.font='bold '+Math.round(h/7)+'px sans-serif';x.fillText(label,w*.06,h*.2)}return c.toDataURL('image/jpeg',.85)}
+async function seed(){const C=crypto.subtle;
+ const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0]];
+ const db={users:{},messages:[],groups:{},follows:[],friend_requests:[],blocks:[],calls:[],signals:[],notices:[],reports:[],files:{},keys:{}};
+ for(const [un,name,pic1] of P){const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const pub=b64(await C.exportKey('raw',kp.publicKey));const id='u_'+un;
+  db.users[id]={id,collectionId:'_pb_users_auth_',collectionName:'users',username:un,name,email:un+'@example.com',verified:true,avatar:'',bio:'',pubkey:pub,twofa:false,prefs:{},created:now(-90*864e5)};
+  db.keys[id]={priv:await C.exportKey('jwk',kp.privateKey),pub};raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(db.keys[id]))}
+ db.users.u_paul2.bio='Making paul2.org';db.users.u_mila.bio='Coffee, books and long walks ☕';
+ db.files['u_noor/av.jpg']=pic(256,256,'#f07c1e','#e5407a');db.users.u_noor.avatar='av.jpg';
+ db.files['u_paul2/av.jpg']=pic(256,256,'#2b5cff','#7c3aed');db.users.u_paul2.avatar='av.jpg';
+ db.files['u_lucas/av.jpg']=pic(256,256,'#0f9d8a','#1fa855');db.users.u_lucas.avatar='av.jpg';
+ const fr=(a,b)=>{db.follows.push({id:rid(),follower:a,following:b},{id:rid(),follower:b,following:a})};
+ ['u_mila','u_sam','u_noor','u_lucas','u_emma','u_zoe'].forEach(u=>fr('u_paul2',u));fr('u_mila','u_sam');fr('u_mila','u_noor');
+ db.friend_requests.push({id:rid(),from:'u_jules',to:'u_paul2',created:now(-3600e3)});
+ const g1={id:'g_trip',collectionId:'groups',collectionName:'groups',name:'Weekend trip 🏕️',members:['u_paul2','u_mila','u_sam','u_noor'],admins:['u_paul2'],image:'',created:now(-6*864e5),updated:now(-864e5)};
+ const g2={id:'g_fam',collectionId:'groups',collectionName:'groups',name:'Study group',members:['u_paul2','u_lucas','u_emma','u_zoe'],admins:['u_lucas'],image:'',created:now(-20*864e5),updated:now(-2*864e5)};
+ db.files['g_trip/g.jpg']=pic(256,256,'#0ea5e9','#1fa855');g1.image='g.jpg';db.groups[g1.id]=g1;db.groups[g2.id]=g2;
+ const dm=async(from,to,text,ago,extra)=>{const k=db.keys[from];db.messages.push(Object.assign({id:rid(),collectionId:'messages',collectionName:'messages',from,to,group:'',text:text?await sealFrom(k.priv,k.pub,db.users[to].pubkey,text):'',image:'',video:'',created:now(-ago*60e3)},extra||{}))};
+ const gm=async(from,g,text,ago,extra)=>{const k=db.keys[from];const pubs={};for(const m of g.members)pubs[m]=db.users[m].pubkey;db.messages.push(Object.assign({id:rid(),collectionId:'messages',collectionName:'messages',from,to:'',group:g.id,text:text?await sealG(k.priv,k.pub,pubs,text):'',image:'',video:'',created:now(-ago*60e3)},extra||{}))};
+ const day=1440;
+ await dm('u_mila','u_paul2','Hey! Are you coming on Saturday?',day+200);await dm('u_paul2','u_mila','Yes! What time?',day+190);await dm('u_mila','u_paul2','Around 7. Bring snacks 😄',day+185);
+ await dm('u_paul2','u_mila','Deal 👍',day+180);await dm('u_mila','u_paul2','Did you finish the new website?',42);await dm('u_paul2','u_mila','Almost. It’s a proper messenger now, with calls and everything',40);
+ await dm('u_mila','u_paul2','No way, show me!',38);const im=rid();db.files[im+'/photo.jpg']=pic(900,640,'#1e3a8a','#7c3aed','Paul2');await dm('u_paul2','u_mila','Here’s a sneak peek',37,{id:im,image:'photo.jpg'});
+ await dm('u_mila','u_paul2','🔥🔥🔥',36);await dm('u_mila','u_paul2','That looks really clean. Can we try a video call tonight?',3);
+ await gm('u_sam',g1,'Who’s driving on Friday?',300);await gm('u_noor',g1,'I can take 3 people 🚗',290);await gm('u_paul2',g1,'I’ll bring the tent',250);
+ const ph=rid();db.files[ph+'/lake.jpg']=pic(800,600,'#0ea5e9','#22c55e');await gm('u_mila',g1,'Look at this lake, it’s right next to the campsite',25,{id:ph,image:'lake.jpg'});await gm('u_sam',g1,'Perfect for swimming',12);
+ await dm('u_sam','u_paul2','Can you send me the link to the playlist?',3*day);await dm('u_paul2','u_sam','Sure, here: https://example.com/playlist',3*day-5);
+ await dm('u_noor','u_paul2','Thanks for yesterday!',2*day);await dm('u_lucas','u_paul2','See you at practice',5*day);
+ await gm('u_lucas',g2,'Exam is moved to Thursday',2*day+30);await gm('u_emma',g2,'Ugh. Ok, library tomorrow at 2?',2*day+20);await gm('u_zoe',g2,'I’m in',2*day+10);
+ db.calls.push({id:rid(),collectionId:'calls',from:'u_mila',group:'',members:['u_mila','u_paul2'],joined:[],video:true,answered:true,ended:true,created:now(-day*1-300*60e3)},
+  {id:rid(),collectionId:'calls',from:'u_paul2',group:'',members:['u_paul2','u_sam'],joined:[],video:false,answered:true,ended:true,created:now(-2*day*60e3)},
+  {id:rid(),collectionId:'calls',from:'u_noor',group:'',members:['u_noor','u_paul2'],joined:[],video:false,answered:false,ended:true,created:now(-95*60e3)},
+  {id:rid(),collectionId:'calls',from:'u_sam',group:'g_trip',members:g1.members,joined:[],video:true,answered:true,ended:true,created:now(-4*day*60e3)});
+ return db}
+let DB=null;const ready=(async()=>{DB=J('p2fake-db');if(!DB||new URLSearchParams(location.search).has('reset')){DB=await seed();W('p2fake-db',DB)}
+ for(const [id,k] of Object.entries(DB.keys))if(!raw.get.call(localStorage,'paul2-e2e-'+id))raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(k))})();
+const save=()=>W('p2fake-db',DB),load=()=>{DB=J('p2fake-db')||DB};
+const err=(status,message,data)=>{const e=new Error(message);e.status=status;e.data=Object.assign({message},data||{});throw e};
+const emit=(topic,action,record,to)=>{const m={topic,action,record,to};bc.postMessage(m);deliver(m)};
+function deliver(m){if(!listener)return;const a=J(AS+':paul2-auth');const me=a&&a.record&&a.record.id;if(!me)return;if(m.to&&!m.to.includes(me))return;
+ setTimeout(()=>{if(m.topic==='p2')listener('p2',m.record);else listener(m.topic,{action:m.action,record:JSON.parse(JSON.stringify(m.record))})},window.P2_FAKE_LAG||30)}
+bc.onmessage=e=>{load();deliver(e.data)};
+const ids=s=>[...String(s||'').matchAll(/"([^"]*)"/g)].map(x=>x[1]);
+const mutual=(a,b)=>DB.follows.some(f=>f.follower===a&&f.following===b)&&DB.follows.some(f=>f.follower===b&&f.following===a);
+const uOut=u=>{const o=Object.assign({},u);return o};
+async function parseBody(b){if(!(b instanceof FormData))return{json:b||{},files:{}};const json={},files={};for(const [k,v] of b.entries()){if(v instanceof Blob){files[k]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r({name:(v.name||k)+'',data:fr.result});fr.readAsDataURL(v)})}else{if(json[k]!==undefined){json[k]=[].concat(json[k],v)}else json[k]=v}}
+ for(const k of ['members','admins'])if(json[k]!==undefined&&!Array.isArray(json[k]))json[k]=[json[k]];return{json,files}}
+window.P2_FAKE_FILE=(rec,name)=>(DB&&DB.files[rec.id+'/'+name])||'';
+window.P2_FAKE_RT=fn=>{listener=fn};
+window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setTimeout(r,window.P2_FAKE_DELAY||20));
+ const method=(o.method||(o.body?'POST':'GET')).toUpperCase();const me=AUTH&&AUTH.token&&DB.users[AUTH.token.replace('tok_','')];const MEID=me&&me.id;
+ const [p,qs]=path.split('?');const Q=new URLSearchParams(qs||'');const filter=Q.get('filter')||'';
+ const {json:B,files:F}=await parseBody(o.body);const res=v=>JSON.parse(JSON.stringify(v));
+ const auth=u=>({token:'tok_'+u.id,record:uOut(u)});
+ let m;
+ if(p==='/api/health')return{code:200,message:'API is healthy.'};
+ if(p==='/api/collections/users/auth-methods')return{password:{enabled:true},oauth2:{enabled:true,providers:[{name:'google',displayName:'Google',state:'s',codeVerifier:'v',authURL:'#'}]},mfa:{enabled:true,duration:600},otp:{enabled:true,duration:300}};
+ if(p==='/api/collections/users/auth-with-password'){const u=Object.values(DB.users).find(u=>u.email===B.identity||u.username===B.identity);if(!u||B.password!=='password')err(400,'Failed to authenticate.');if(u.twofa)err(401,'Please complete the second authentication step.',{mfaId:'mfa_'+u.id});return auth(u)}
+ if(p==='/api/collections/users/request-otp')return{otpId:'otp_'+(B.email||'')};
+ if(p==='/api/collections/users/auth-with-otp'){if(B.password!=='123456')err(400,'Failed to authenticate.');const u=Object.values(DB.users).find(u=>'otp_'+u.email===B.otpId);if(!u)err(400,'Failed to authenticate.');return auth(u)}
+ if(p==='/api/collections/users/auth-refresh'){if(!me)err(401,'');return auth(me)}
+ if(p==='/api/collections/users/request-verification'||p==='/api/collections/users/request-password-reset')return{};
+ if(p==='/api/files/token')return{token:'ft'};
+ if(p==='/api/realtime')return{};
+ if(p==='/api/collections/users/records'&&method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
+ if(!me)err(401,'The request requires valid record authorization token.');
+ if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
+ if(p==='/api/p2/push/sub')return{ok:true};
+ if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};
+ if(p==='/api/p2/rt/test'){emit('p2','',{t:'ping'},[MEID]);return{tabs:1}}
+ if(p==='/api/p2/call/ice')return{iceServers:[]};
+ if(p==='/api/p2/export')return{user:me,messages:DB.messages.filter(x=>x.from===MEID||x.to===MEID)};
+ if(p==='/api/p2/friend/request'){if(mutual(MEID,B.to))err(400,'You’re already connected.');const inc=DB.friend_requests.find(r=>r.from===B.to&&r.to===MEID);if(inc){acceptFr(inc);return{ok:true,accepted:true}}
+  if(!DB.friend_requests.some(r=>r.from===MEID&&r.to===B.to)){const r={id:rid(),from:MEID,to:B.to,created:now()};DB.friend_requests.push(r);save();emit('friend_requests','create',r,[MEID,B.to])}return{ok:true,pending:true}}
+ function acceptFr(r){DB.friend_requests=DB.friend_requests.filter(x=>x.id!==r.id);for(const [a,b] of [[r.from,r.to],[r.to,r.from]])if(!DB.follows.some(f=>f.follower===a&&f.following===b))DB.follows.push({id:rid(),follower:a,following:b});save();emit('friend_requests','delete',r,[r.from,r.to])}
+ if(p==='/api/p2/friend/accept'){const r=DB.friend_requests.find(x=>x.id===B.id);if(!r)err(404,'Not found');acceptFr(r);return{ok:true}}
+ if(p==='/api/p2/friend/decline'){const r=DB.friend_requests.find(x=>x.id===B.id);if(r){DB.friend_requests=DB.friend_requests.filter(x=>x.id!==B.id);save();emit('friend_requests','delete',r,[r.from,r.to])}return{ok:true}}
+ const callJSON=c=>res(c);
+ if(p==='/api/p2/call/start'){let members,group='';if(B.group){const g=DB.groups[B.group];members=g.members;const open=DB.calls.find(c=>c.group===g.id&&!c.ended&&c.joined.length);if(open)return callJSON(open);group=g.id}else{if(!mutual(MEID,B.to))err(403,'You can only call people who accepted your friend request.');members=[MEID,B.to]}
+  const c={id:rid(),collectionId:'calls',collectionName:'calls',from:MEID,group,members,joined:[MEID],video:!!B.video,answered:false,ended:false,created:now(),updated:now()};DB.calls.push(c);save();
+  emit('p2','',{t:'call',action:'create',record:c},members.filter(x=>x!==MEID));emit('calls','create',c,members);return callJSON(c)}
+ if(p==='/api/p2/call/join'){const c=DB.calls.find(x=>x.id===B.call);if(!c||c.ended)err(400,'This call has ended.');if(!c.joined.includes(MEID))c.joined.push(MEID);c.answered=true;c.updated=now();save();emit('calls','update',c,c.members);emit('p2','',{t:'call',action:'update',record:c},c.members);return callJSON(c)}
+ if(p==='/api/p2/call/leave'){const c=DB.calls.find(x=>x.id===B.call);if(!c)return{};c.joined=c.joined.filter(x=>x!==MEID);if(!c.group&&(c.joined.length<2||!c.answered))c.ended=true;if(c.group&&!c.joined.length)c.ended=true;c.updated=now();save();emit('calls','update',c,c.members);emit('p2','',{t:'call',action:'update',record:c},c.members);return callJSON(c)}
+ if(p==='/api/p2/call/signal'){const c=DB.calls.find(x=>x.id===B.call);if(!c)err(404,'');const s={id:rid(),call:B.call,from:MEID,to:B.to,kind:B.kind,data:B.data,created:now()};DB.signals.push(s);if(DB.signals.length>400)DB.signals=DB.signals.slice(-400);save();
+  if(!window.P2_FAKE_NOSIGRT)emit('p2','',{t:'sig',record:s},[B.to]);return{id:s.id}}
+ if((m=p.match(/^\/api\/collections\/(\w+)\/records(?:\/([\w]+))?$/))){const [,col,id]=m;
+  if(col==='users'){
+   if(method==='GET'&&id){const u=DB.users[id];if(!u)err(404,'The requested resource wasn\'t found.');return res(u)}
+   if(method==='GET'){const term=(filter.match(/username~"([^"]*)"/)||[])[1]||'';const items=Object.values(DB.users).filter(u=>u.id!==MEID&&(u.username.includes(term)||u.name.toLowerCase().includes(term)));return{items:res(items)}}
+   if(method==='PATCH'){const u=DB.users[id];Object.assign(u,B);if(B.avatar===null)u.avatar='';if(F.avatar){u.avatar='av'+rid()+'.jpg';DB.files[u.id+'/'+u.avatar]=F.avatar.data}save();return res(u)}
+   if(method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
+   if(method==='DELETE'){delete DB.users[id];save();return{}}}
+  if(col==='messages'){
+   if(method==='GET'){let items=DB.messages.filter(x=>x.from===MEID||x.to===MEID||(x.group&&DB.groups[x.group]&&DB.groups[x.group].members.includes(MEID)));
+    const gm=filter.match(/^group="([^"]+)"/);if(gm)items=items.filter(x=>x.group===gm[1]);else if(filter.startsWith('((from=')){const [a,b]=ids(filter);items=items.filter(x=>!x.group&&((x.from===a&&x.to===b)||(x.from===b&&x.to===a)))}
+    const bf=filter.match(/created<"([^"]+)"/);if(bf)items=items.filter(x=>x.created<bf[1]);
+    items.sort((a,b)=>b.created.localeCompare(a.created));return{items:res(items.slice(0,+(Q.get('perPage')||50)))}}
+   if(method==='POST'){if(!me.verified)err(403,'Confirm your email first.');if(B.text&&!/^(e1|g1)\./.test(B.text))err(400,'Messages must be encrypted. Reload the page and try again.');
+    if(!B.group&&!mutual(MEID,B.to))err(403,'You can only chat with people who accepted your friend request.');
+    const x={id:rid(),collectionId:'messages',collectionName:'messages',from:MEID,to:B.to||'',group:B.group||'',text:B.text||'',image:'',video:'',poster:'',created:now()};
+    for(const k of ['image','video'])if(F[k]){x[k]=k==='image'?'p.jpg':'v.mp4';DB.files[x.id+'/'+x[k]]=F[k].data}
+    DB.messages.push(x);save();const to=x.group?DB.groups[x.group].members:[x.from,x.to];emit('messages','create',x,to);return res(x)}
+   if(method==='DELETE'){const x=DB.messages.find(y=>y.id===id);if(!x||x.from!==MEID)err(404,'');DB.messages=DB.messages.filter(y=>y.id!==id);save();emit('messages','delete',x,x.group?DB.groups[x.group].members:[x.from,x.to]);return{}}}
+  if(col==='groups'){
+   if(method==='GET'&&id){const g=DB.groups[id];if(!g||!g.members.includes(MEID))err(404,'');return res(g)}
+   if(method==='GET')return{items:res(Object.values(DB.groups).filter(g=>g.members.includes(MEID)))};
+   if(method==='POST'){const g={id:'g_'+rid(),collectionId:'groups',collectionName:'groups',name:B.name,members:B.members,admins:B.admins,image:'',created:now(),updated:now()};if(F.image){g.image='g.jpg';DB.files[g.id+'/g.jpg']=F.image.data}DB.groups[g.id]=g;save();emit('groups','create',g,g.members);return res(g)}
+   if(method==='PATCH'){const g=DB.groups[id];const before=g.members.slice();Object.assign(g,B);if(F.image){g.image='g'+rid()+'.jpg';DB.files[g.id+'/'+g.image]=F.image.data}g.updated=now();if(!g.members.length){delete DB.groups[id]}save();emit('groups',g.members.length?'update':'delete',g,[...new Set(before.concat(g.members))]);return res(g)}}
+  if(col==='follows'){if(method==='GET'){const [v]=ids(filter);const items=filter.startsWith('follower=')&&filter.includes('following=')?DB.follows.filter(f=>f.follower===ids(filter)[0]&&f.following===ids(filter)[1]):filter.startsWith('follower=')?DB.follows.filter(f=>f.follower===v):DB.follows.filter(f=>f.following===v);return{items:res(items)}}
+   if(method==='DELETE'){DB.follows=DB.follows.filter(f=>f.id!==id);save();return{}}}
+  if(col==='friend_requests')return{items:res(DB.friend_requests.filter(r=>r.from===MEID||r.to===MEID))};
+  if(col==='blocks'){if(method==='GET')return{items:res(DB.blocks.filter(b=>b.blocker===MEID))};if(method==='POST'){const b={id:rid(),blocker:MEID,blocked:B.blocked};DB.blocks.push(b);save();return b}if(method==='DELETE'){DB.blocks=DB.blocks.filter(b=>b.id!==id);save();return{}}}
+  if(col==='notices')return{items:res(DB.notices.filter(n=>n.user===MEID))};
+  if(col==='reports'){DB.reports.push(B);save();return{id:rid()}}
+  if(col==='calls'){if(id){const c=DB.calls.find(x=>x.id===id);if(!c)err(404,'');return res(c)}let items=DB.calls.filter(c=>c.members.includes(MEID));
+   if(filter.includes('answered=false')){const since=(filter.match(/created>="([^"]+)"/)||[])[1]||'';items=items.filter(c=>!c.ended&&!c.answered&&c.from!==MEID&&c.created>=since)}
+   items.sort((a,b)=>b.created.localeCompare(a.created));return{items:res(items.slice(0,+(Q.get('perPage')||50)))}}
+  if(col==='signals'){const [call,to,since]=ids(filter);return{items:res(DB.signals.filter(s=>s.call===call&&s.to===to&&s.created>=since).sort((a,b)=>a.created.localeCompare(b.created)))}}}
+ console.warn('fake server: unknown',method,path);err(404,'Not found')};
+// log straight in as ?as=<username>
+const a=J(AS+':paul2-auth');if(!a||!a.token||a.token!=='tok_u_'+AS)raw.set.call(localStorage,AS+':paul2-auth',JSON.stringify({token:'tok_u_'+AS,record:{id:'u_'+AS,username:AS,verified:true}}));
+if(new URLSearchParams(location.search).has('loggedout'))raw.rm.call(localStorage,AS+':paul2-auth');
+})();

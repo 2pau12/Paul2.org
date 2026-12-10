@@ -1,0 +1,133 @@
+/* ================= calls (WebRTC, up to 4 people, directly between devices) ================= */
+const CALL={c:null,local:null,screen:null,pcs:new Map(),waiting:[],seen:new Set(),t0:0,muted:false,camOff:true,front:true,deaf:false,sink:LS.get('p2m-sink')||'',inc:null,rang:new Set(),mini:false};
+const inCall=()=>!!CALL.c;
+const Call={
+ async start(target,video){if(inCall())return toast(t('You’re already in a call.'));if(!me().verified)return toast(t('Confirm your email to make calls.'));
+  if(!navigator.mediaDevices||!window.RTCPeerConnection)return toast(t('This browser can’t make calls. Try Chrome, Safari or Firefox.'));
+  try{CALL.local=await media(video)}catch(e){return mediaErr(e)}CALL.camOff=!video;CALL.muted=false;CALL.deaf=false;
+  let c;try{c=await CallAPI.start(Object.assign({video:!!video},target))}catch(e){stopLocal();return toast(e.message)}
+  await Promise.all((c.members||[]).map(user));
+  if((c.joined||[]).length&&!(c.joined||[]).includes(meId()))return this.join(c,true);
+  CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
+  clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},45000)},
+ async join(c,have){stopTone();closeInc();
+  if(!have){if(!navigator.mediaDevices)return toast(t('This browser can’t make calls. Try Chrome, Safari or Firefox.'));try{CALL.local=await media(c.video)}catch(e){mediaErr(e);return this.decline(c)}CALL.camOff=!c.video;CALL.muted=false;CALL.deaf=false}
+  try{c=await CallAPI.join(c.id)}catch(e){stopLocal();CALL.c=null;draw();return toast(e.message)}
+  CALL.c=c;CALL.out=false;CALL.t0=Date.now();await Promise.all((c.members||[]).map(user));wake(1);draw();sigPoll();
+  for(const p of c.joined||[])if(p!==meId())peer(p);   // the newcomer calls everyone already in
+  for(const s of CALL.waiting.splice(0))this.onSignal(s)},
+ async decline(c){closeInc();stopTone();try{await CallAPI.leave(c.id)}catch(e){}},
+ async hangup(quiet){const c=CALL.c;if(!c)return;for(const p of CALL.pcs.keys())CallAPI.signal(c.id,p,'bye').catch(()=>{});if(!quiet)try{await CallAPI.leave(c.id)}catch(e){}else CallAPI.leave(c.id).catch(()=>{});end();S.callsAt=0},
+ async onEvent(d){const c=d&&d.record;if(!c||!me())return;const j=c.joined||[];
+  if(CALL.c&&c.id===CALL.c.id){CALL.c=Object.assign(CALL.c,c);
+   if(c.ended||(!c.group&&j.length<2&&c.answered&&CALL.t0)){end();toast(t('Call ended'));return}
+   if(j.length>1&&!CALL.t0){stopTone();CALL.t0=Date.now()}if(j.length>1)stopTone();
+   for(const p of [...CALL.pcs.keys()])if(!j.includes(p)){const x=CALL.pcs.get(p);x.pc&&x.pc.close();CALL.pcs.delete(p)}
+   await Promise.all(j.map(user));draw();return}
+  if(CALL.inc&&CALL.inc.id===c.id&&(c.ended||(!c.group&&c.answered&&!j.includes(meId())))){closeInc();stopTone();return}
+  const fresh=Date.now()-dt(c.created)<60e3;
+  if(c.from!==meId()&&!c.ended&&!j.includes(meId())&&fresh&&(d.action==='create'||!c.answered))this.ring(c)},
+ async ring(c){if(inCall()||CALL.rang.has(c.id)||S.blocks.has(c.from))return;CALL.rang.add(c.id);CALL.inc=c;const u=await user(c.from);let g=null;
+  if(c.group){g=S.groups.get(c.group);if(!g)try{g=await Chat.group(c.group);S.groups.set(g.id,g)}catch(e){}}
+  if(CALL.inc!==c)return;closeInc(true);const el=document.createElement('div');el.id='inc';el.className='call inc';
+  el.innerHTML=(g?gav(g):av(u))+'<b>'+esc(g?g.name:uname(u))+'</b><span>'+(g?esc(uname(u))+' · ':'')+(c.video?t('Incoming video call'):t('Incoming voice call'))+'</span>'+
+   '<div class="cbar"><span class="lab"><button class="cb big red" type="button" id="dec" aria-label="'+t('Decline')+'">'+I('phoneoff')+'</button>'+t('Decline')+'</span><span class="lab"><button class="cb big green" type="button" id="acc" aria-label="'+t('Accept')+'">'+I(c.video?'video':'phone')+'</button>'+t('Accept')+'</span></div>';
+  document.body.appendChild(el);tone('in');
+  $('#dec').onclick=()=>this.decline(c);$('#acc').onclick=()=>this.join(c);
+  setTimeout(()=>{if(CALL.inc===c){closeInc();stopTone()}},60000)},
+ async onSignal(s){if(!s||!s.id||CALL.seen.has(s.id))return;if(s.to&&s.to!==meId())return;
+  if(!CALL.c||s.call!==CALL.c.id){if(s.kind!=='bye'&&(!CALL.c||CALL.inc))CALL.waiting.push(s);return}
+  CALL.seen.add(s.id);
+  if(!CALL.local&&s.kind!=='bye'){CALL.waiting.push(s);return}
+  if(s.kind==='bye'){const st=CALL.pcs.get(s.from);if(st){st.pc&&st.pc.close();CALL.pcs.delete(s.from)}if(!CALL.c.group&&CALL.pcs.size===0&&CALL.t0){end();toast(t('Call ended'))}else draw();return}
+  const st=await peer(s.from),pc=st.pc;let d=null;try{d=s.data?JSON.parse(s.data):null}catch(e){return}
+  try{if(s.kind==='offer'||s.kind==='answer'){const clash=d.type==='offer'&&(st.making||pc.signalingState!=='stable');st.ignore=!st.polite&&clash;if(st.ignore)return;
+    await pc.setRemoteDescription(d);for(const c of st.q.splice(0))await pc.addIceCandidate(c).catch(()=>{});
+    if(d.type==='offer'){await pc.setLocalDescription();send(s.from,'offer',pc.localDescription)}}
+   else if(s.kind==='ice'&&d){if(!pc.remoteDescription)st.q.push(d);else await pc.addIceCandidate(d).catch(()=>{})}}catch(e){console.warn('signal',e)}},
+ // backup when the live connection misses a ringing call (phones pause it in the background)
+ async poll(){if(window.P2_FAKE_NOPOLL||!me()||document.hidden||inCall()||CALL.inc)return;
+  try{const r=await list('calls',{filter:'ended=false&&answered=false&&from!='+q(meId())+'&&created>='+q(pbDate(Date.now()-50e3)),sort:'-created',perPage:1});const c=(r.items||[])[0];if(c&&!(c.joined||[]).includes(meId()))this.onEvent({action:'create',record:c})}catch(e){}},
+ async openLink(id){if(!id)return;try{const c=await one('calls',id);if(c.ended){toast(t('This call has ended.'));return}if((c.joined||[]).includes(meId()))return;CALL.rang.delete(c.id);this.ring(c)}catch(e){toast(t('This call has ended.'))}}};
+setInterval(()=>Call.poll(),6000);
+
+function send(to,kind,data){if(!CALL.c)return;CallAPI.signal(CALL.c.id,to,kind,data).catch(e=>console.warn('send',e))}
+function sigPoll(){clearInterval(CALL.sp);CALL.since=pbDate(Date.now()-5000);CALL.sp=setInterval(async()=>{if(!CALL.c)return clearInterval(CALL.sp);
+ try{const r=await CallAPI.signalsSince(CALL.c.id,CALL.since);for(const s of r.items||[]){if(s.created>CALL.since)CALL.since=s.created;Call.onSignal(s)}}catch(e){}
+ // also keep the call record fresh (who joined/left)
+ CALL.pn=(CALL.pn||0)+1;if(CALL.pn%2===0||!CALL.t0)try{Call.onEvent({action:'update',record:await one('calls',CALL.c.id)})}catch(e){}},2500)}
+async function media(video){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{facingMode:CALL.front?'user':'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}:false})}
+async function peer(id){if(CALL.pcs.has(id)){const st=CALL.pcs.get(id);await st.ready;return st}let done;const st={pc:null,ready:new Promise(r=>done=r),stream:new MediaStream(),making:false,ignore:false,q:[],polite:meId()<id};CALL.pcs.set(id,st);
+ const pc=st.pc=new RTCPeerConnection({iceServers:await CallAPI.ice()});done();
+ if(CALL.local)CALL.local.getTracks().forEach(tr=>pc.addTrack(tr,CALL.local));
+ if(!CALL.local||!CALL.local.getVideoTracks().length)pc.addTransceiver('video',{direction:'recvonly'});
+ pc.onicecandidate=e=>{if(e.candidate)send(id,'ice',e.candidate)};
+ pc.ontrack=e=>{if(!st.stream.getTracks().includes(e.track))st.stream.addTrack(e.track);e.track.onunmute=()=>draw();e.track.onmute=()=>draw();e.track.onended=()=>draw();draw()};
+ pc.onnegotiationneeded=async()=>{try{st.making=true;await pc.setLocalDescription();send(id,'offer',pc.localDescription)}catch(e){}finally{st.making=false}};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='connected'){stopTone();if(!CALL.t0)CALL.t0=Date.now();clearTimeout(st.fail)}
+  if(s==='failed'){try{pc.restartIce()}catch(e){}}
+  if(s==='disconnected'){clearTimeout(st.fail);st.fail=setTimeout(()=>{if(pc.connectionState==='disconnected')try{pc.restartIce()}catch(e){}},4000)}draw()};
+ return st}
+function stopLocal(){for(const s of [CALL.local,CALL.screen])if(s)s.getTracks().forEach(x=>x.stop());CALL.local=CALL.screen=null}
+function end(){stopTone();clearTimeout(CALL.noAns);clearInterval(CALL.sp);for(const st of CALL.pcs.values())try{st.pc&&st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];CALL.t0=0;CALL.mini=false;wake(0);draw()}
+function closeInc(keep){const e=$('#inc');if(e)e.remove();if(!keep)CALL.inc=null}
+async function wake(on){try{if(on&&navigator.wakeLock&&!CALL.lock)CALL.lock=await navigator.wakeLock.request('screen');if(!on&&CALL.lock){CALL.lock.release();CALL.lock=null}}catch(e){}}
+function tone(kind){stopTone();try{const A=actx();A.resume&&A.resume();
+ const beep=(f1,f2,len)=>{const g=A.createGain();g.gain.value=0;g.connect(A.destination);[f1,f2].forEach(f=>{const o=A.createOscillator();o.frequency.value=f;o.connect(g);o.start();o.stop(A.currentTime+len+.05)});const t0=A.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.03);g.gain.setValueAtTime(.12,t0+len-.05);g.gain.linearRampToValueAtTime(0,t0+len)};
+ const play=()=>{if(kind==='in'){beep(660,880,.35);setTimeout(()=>beep(660,880,.35),450);if(navigator.vibrate)navigator.vibrate([400,200,400])}else beep(440,480,1.2)};play();CALL.ringing=setInterval(play,kind==='in'?2400:3600)}catch(e){}}
+function stopTone(){if(CALL.ringing){clearInterval(CALL.ringing);CALL.ringing=null}if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}}
+function mediaErr(e){const n=e&&e.name;if(n!=='NotAllowedError'&&n!=='SecurityError')return toast(t('Your microphone or camera isn’t working.'));
+ const ua=navigator.userAgent,ioApp=/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),an=/Android/i.test(ua);
+ const st=isIOS()&&ioApp?[t('Open your iPhone’s Settings app.'),t('Go to Apps and pick your browser (for example Chrome).'),t('Turn on Microphone and Camera.'),t('Come back and call again.')]
+  :an?[t('Tap the icon left of the address bar (lock or sliders).'),t('Tap Permissions and set Microphone and Camera to Allow.'),t('Already allowed? Go to Settings > Apps > Chrome > Permissions and allow them.'),t('Reload the page and call again.')]
+  :isIOS()?(standalone()?[t('Open your iPhone’s Settings app.'),t('Go to Apps > Safari.'),t('Set Microphone and Camera to Ask or Allow.'),t('Come back and call again.')]:[t('Tap aA (or the page icon) left of the address bar.'),t('Tap Website Settings.'),t('Set Microphone and Camera to Allow.'),t('Call again.')])
+  :[t('Click the lock or settings icon left of the address bar.'),t('Set Microphone and Camera to Allow.'),t('Reload the page and call again.')];
+ sheet('<h3>'+I('micoff')+' '+t('Microphone blocked')+'</h3><p>'+t('To call, Paul2 needs your microphone (and camera for video). Your browser is blocking it right now.')+'</p><ol>'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>')}
+
+/* ---------- call screen ---------- */
+function draw(){let el=$('#call');if(!inCall()){if(el)el.remove();clearInterval(CALL.tick);CALL.tick=0;return}
+ const c=CALL.c,g=c.group&&S.groups.get(c.group),others=(c.joined||[]).filter(x=>x!==meId()),connected=[...CALL.pcs.values()].some(s=>s.pc.connectionState==='connected');
+ const peers=others.length?others:(c.members||[]).filter(x=>x!==meId()).slice(0,1);
+ if(!el){el=document.createElement('div');el.id='call';el.className='call';el.innerHTML='<div class="ctop"><b id="ctitle"></b><span id="cstat"></span><div class="e2"></div></div><div class="grid" id="cgrid"></div><div class="cbar" id="cbar"></div>';document.body.appendChild(el);
+  el.querySelector('.e2').innerHTML=I('lock')+t('End-to-end encrypted');el.addEventListener('click',e=>{if(CALL.mini&&!e.target.closest('button')){CALL.mini=false;draw()}})}
+ el.classList.toggle('mini',CALL.mini);
+ $('#ctitle').textContent=g?g.name:uname(USERS.get(peers[0]));
+ const stat=()=>{const s=$('#cstat');if(!s||!CALL.c)return;s.textContent=!CALL.t0||!others.length?(CALL.out?t('Ringing…'):t('Connecting…')):connected?dur((Date.now()-CALL.t0)/1000):t('Connecting…')};stat();
+ if(!CALL.tick)CALL.tick=setInterval(()=>{const s=$('#cstat');if(!s){clearInterval(CALL.tick);CALL.tick=0;return}const on=CALL.c&&[...CALL.pcs.values()].some(x=>x.pc&&x.pc.connectionState==='connected');if(CALL.t0&&on)s.textContent=dur((Date.now()-CALL.t0)/1000)},1000);
+ // tiles: keep the same <video> elements so sound never stops while redrawing
+ const grid=$('#cgrid');const want=peers;grid.className='grid n'+Math.min(4,Math.max(1,want.length));
+ for(const tile of [...grid.querySelectorAll('.tile')])if(!want.includes(tile.dataset.u))tile.remove();
+ for(const id of want){let tile=grid.querySelector('.tile[data-u="'+id+'"]');const st=CALL.pcs.get(id),u=USERS.get(id);
+  if(!tile){tile=document.createElement('div');tile.className='tile';tile.dataset.u=id;tile.innerHTML=av(u)+'<video autoplay playsinline></video><span class="nm"></span>';grid.appendChild(tile)}
+  const v=tile.querySelector('video');if(st&&v.srcObject!==st.stream){v.srcObject=st.stream;v.play&&v.play().catch(()=>{})}
+  v.muted=CALL.deaf;if(CALL.sink&&v.setSinkId)v.setSinkId(CALL.sink).catch(()=>{});
+  const hasV=!!(st&&st.stream.getVideoTracks().some(x=>x.readyState==='live'&&!x.muted));tile.classList.toggle('vid',hasV);
+  const state=st&&st.pc?st.pc.connectionState:'';tile.querySelector('.nm').innerHTML=esc(uname(u))+(state&&state!=='connected'&&state!=='new'?' · '+(state==='failed'||state==='disconnected'?t('Reconnecting…'):t('Connecting…')):'')}
+ // self view
+ let self=$('#cself');const myV=CALL.screen||(CALL.local&&CALL.local.getVideoTracks().length&&!CALL.camOff?CALL.local:null);
+ if(myV){if(!self){self=document.createElement('div');self.id='cself';self.className='self';self.innerHTML='<video autoplay playsinline muted></video>';grid.appendChild(self)}const sv=self.querySelector('video');if(sv.srcObject!==myV)sv.srcObject=myV;self.classList.toggle('back',!CALL.front||!!CALL.screen)}
+ else if(self)self.remove();
+ const hasCamTrack=CALL.local&&CALL.local.getVideoTracks().length;
+ $('#cbar').innerHTML=
+  '<button class="cb'+(CALL.muted?' on':'')+'" type="button" data-k="mute" title="'+(CALL.muted?t('Unmute'):t('Mute'))+'" aria-label="'+(CALL.muted?t('Unmute'):t('Mute'))+'">'+I(CALL.muted?'micoff':'mic')+'</button>'+
+  '<button class="cb'+(!CALL.camOff&&hasCamTrack?' on':'')+'" type="button" data-k="cam" title="'+t('Camera')+'" aria-label="'+t('Camera')+'">'+I(!CALL.camOff&&hasCamTrack?'video':'videooff')+'</button>'+
+  (hasCamTrack&&!CALL.camOff&&matchMedia('(pointer:coarse)').matches?'<button class="cb" type="button" data-k="flip" title="'+t('Switch camera')+'" aria-label="'+t('Switch camera')+'">'+I('flip')+'</button>':'')+
+  (navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&!matchMedia('(pointer:coarse)').matches?'<button class="cb'+(CALL.screen?' on':'')+'" type="button" data-k="screen" title="'+t('Share screen')+'" aria-label="'+t('Share screen')+'">'+I('screen')+'</button>':'')+
+  '<button class="cb'+(CALL.deaf?' on':'')+'" type="button" data-k="sound" title="'+t('Sound')+'" aria-label="'+t('Sound')+'">'+I(CALL.deaf?'soundoff':'sound')+'</button>'+
+  (isWide()?'<button class="cb" type="button" data-k="mini" title="'+(CALL.mini?t('Full screen'):t('Minimize'))+'" aria-label="'+t('Minimize')+'">'+I(CALL.mini?'expand':'minimize')+'</button>':'')+
+  '<button class="cb red" type="button" data-k="end" title="'+t('Hang up')+'" aria-label="'+t('Hang up')+'">'+I('phoneoff')+'</button>';
+ $('#cbar').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>({mute:()=>{CALL.muted=!CALL.muted;CALL.local&&CALL.local.getAudioTracks().forEach(x=>x.enabled=!CALL.muted);draw()},cam:camToggle,flip:flipCam,screen:shareScreen,sound:soundPick,mini:()=>{CALL.mini=!CALL.mini;draw()},end:()=>Call.hangup()})[b.dataset.k]())}
+async function swapVideo(track){for(const st of CALL.pcs.values()){if(!st.pc)continue;const pc=st.pc,ts=pc.getTransceivers();const tr=ts.find(x=>x.sender.track&&x.sender.track.kind==='video')||ts.find(x=>x.receiver.track&&x.receiver.track.kind==='video');
+ if(tr){try{if(track&&(tr.direction==='recvonly'||tr.direction==='inactive'))tr.direction='sendrecv';await tr.sender.replaceTrack(track)}catch(e){}}else if(track)pc.addTrack(track,CALL.local)}}
+async function camToggle(){const v=CALL.local.getVideoTracks()[0];if(v){CALL.camOff=!CALL.camOff;v.enabled=!CALL.camOff;return draw()}
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:CALL.front?'user':'environment',width:{ideal:1280},height:{ideal:720}}});const tr=s.getVideoTracks()[0];CALL.local.addTrack(tr);CALL.camOff=false;await swapVideo(tr)}catch(e){mediaErr(e)}draw()}
+async function flipCam(){CALL.front=!CALL.front;const old=CALL.local.getVideoTracks()[0];
+ try{if(old)old.stop();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:CALL.front?'user':'environment',width:{ideal:1280},height:{ideal:720}}});const tr=s.getVideoTracks()[0];if(old)CALL.local.removeTrack(old);CALL.local.addTrack(tr);await swapVideo(tr)}catch(e){CALL.front=!CALL.front;mediaErr(e)}draw()}
+async function shareScreen(){if(CALL.screen){CALL.screen.getTracks().forEach(x=>x.stop());CALL.screen=null;await swapVideo(CALL.local.getVideoTracks()[0]||null);return draw()}
+ try{CALL.screen=await navigator.mediaDevices.getDisplayMedia({video:true});const tr=CALL.screen.getVideoTracks()[0];tr.onended=()=>{if(CALL.screen)shareScreen()};await swapVideo(tr)}catch(e){CALL.screen=null}draw()}
+async function soundPick(){let outs=[];try{if('setSinkId' in HTMLMediaElement.prototype)outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.label)}catch(e){}
+ if(outs.length<2){CALL.deaf=!CALL.deaf;toast(CALL.deaf?t('Sound off: you can’t hear the others'):t('Sound on'));return draw()}
+ const s=sheet('<h3>'+I('sound')+' '+t('Sound through')+'</h3><div class="menu">'+outs.map((d,i)=>'<button type="button" data-i="'+i+'">'+I('sound')+'<span>'+esc(d.label)+'</span>'+((CALL.sink||'default')===d.deviceId&&!CALL.deaf?I('check'):'')+'</button>').join('')+'<button type="button" data-i="off">'+I(CALL.deaf?'sound':'soundoff')+'<span>'+(CALL.deaf?t('Sound on'):t('Sound off'))+'</span></button></div>');
+ s.parentNode.style.zIndex=1100;
+ s.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeSheet();if(b.dataset.i==='off'){CALL.deaf=!CALL.deaf}else{const d=outs[+b.dataset.i];CALL.sink=d.deviceId;LS.set('p2m-sink',d.deviceId);CALL.deaf=false;toast(t('Sound through')+' '+d.label)}draw()}}
+window.addEventListener('beforeunload',()=>{if(CALL.c)Call.hangup(true)});

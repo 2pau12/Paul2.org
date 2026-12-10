@@ -1,0 +1,124 @@
+/* ================= settings ================= */
+const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
+const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
+ ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
+function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
+ el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
+  '<button class="row'+(sel==='profile'?' on':'')+'" type="button" data-go="#/settings/profile" style="min-height:84px">'+av(me(),'lg')+'<span class="mid"><span class="nm" style="font-size:17px">'+esc(uname(me()))+'</span><span class="sub"><span>@'+esc(me().username||'')+'</span></span></span>'+I('chev','muted-ic')+'</button>'+
+  SECTIONS.slice(1).map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm" style="background:transparent;color:var(--muted)">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s?'<span class="sub"><span>'+t(s)+'</span></span>':'')+'</span></button>').join('')+
+  '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm" style="background:transparent;color:var(--danger)">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
+  '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
+ $('#lo').onclick=logout}
+async function logout(){if(!await confirmBox(t('Log out?'),t('Your encryption key stays on this device, so your chats can still be read when you log back in here.'),t('Log out')))return;await Push.disable();setAuth(null)}
+function pageHead(title){return'<header class="chead"><button class="ibtn back" type="button" data-go="#/settings" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+esc(title)+'</b></span></header>'}
+const sw=(id,on)=>'<span class="sw"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><i></i></span>';
+const seg=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(([v,l])=>'<button type="button" data-v="'+v+'"'+(String(cur)===String(v)?' class="on"':'')+'>'+esc(l)+'</button>').join('')+'</div>';
+function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)})}
+
+function settingsPage(el,id){const sec=SECTIONS.find(s=>s[0]===id);if(!sec)return go('#/settings');
+ el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
+ ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,language:sLang,help:sHelp})[id](w)}
+
+function sProfile(w){const u=me();
+ w.innerHTML='<div class="profile-top"><label class="avpick">'+av(u,'xxl')+'<span class="cam">'+I('camera')+'</span><input type="file" accept="image/*" id="pimg" hidden></label>'+(u.avatar?'<button class="btn sm ghost" type="button" id="prm" style="margin-top:8px">'+t('Remove picture')+'</button>':'')+'</div>'+
+  '<div class="group" style="padding:16px"><label class="field"><span>'+t('Name')+'</span><input class="in" id="pn" maxlength="40" value="'+esc(u.name||'')+'" placeholder="'+t('Your name')+'"></label>'+
+  '<label class="field"><span>'+t('Username')+'</span><input class="in" id="pu" maxlength="20" value="'+esc(u.username||'')+'" autocapitalize="off" spellcheck="false"><span class="hint">'+t('Letters, numbers and _ only. You can change it once every 30 days.')+'</span></label>'+
+  '<label class="field"><span>'+t('About')+'</span><textarea class="in" id="pb" maxlength="160" rows="3" placeholder="'+t('A few words about you')+'">'+esc(u.bio||'')+'</textarea></label>'+
+  '<div class="err" id="perr"></div><button class="btn wide" type="button" id="psave">'+t('Save')+'</button></div>';
+ $('#pimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const fd=new FormData();fd.append('avatar',await shrink(f,512,true),'avatar.jpg');setMe(await edit('users',meId(),fd));railMe();sProfile(w);drawSide();toast(t('Picture updated'))}catch(x){toast(x.message)}};
+ const rm=$('#prm');if(rm)rm.onclick=async()=>{try{setMe(await edit('users',meId(),{avatar:null}));railMe();sProfile(w);drawSide()}catch(x){toast(x.message)}};
+ $('#psave').onclick=()=>busy($('#psave'),async()=>{$('#perr').textContent='';const b={name:$('#pn').value.trim(),bio:$('#pb').value.trim()};const un=$('#pu').value.trim().toLowerCase().replace(/^@/,'');if(un!==u.username)b.username=un;
+  try{setMe(await edit('users',meId(),b));railMe();drawSide();toast(t('Saved'))}catch(x){$('#perr').textContent=x.message}})}
+
+function sAccount(w){const u=me();
+ w.innerHTML='<div class="group"><div class="gt">'+t('Email')+'</div><div class="item">'+I('mail')+'<span class="t"><b>'+esc(u.email||'—')+'</b><small>'+(u.verified?t('Confirmed'):t('Not confirmed yet'))+'</small></span>'+(u.verified?'<span class="tag">'+I('check','s')+t('Confirmed')+'</span>':'<button class="btn sm" type="button" id="av">'+t('Send again')+'</button>')+'</div></div>'+
+  '<div class="group"><div class="gt">'+t('Two-step login')+'</div><label class="item">'+I('key')+'<span class="t"><b>'+t('Email code when logging in')+'</b><small>'+t('After your password or Google, you also type a 6-digit code we email you. This keeps your account safe even if someone learns your password.')+'</small></span>'+sw('tf',u.twofa)+'</label></div>'+
+  '<div class="group"><div class="gt">'+t('Password')+'</div><button class="item" type="button" id="pw">'+I('lock')+'<span class="t"><b>'+t('Change password')+'</b><small>'+t('We email you a link to set a new password.')+'</small></span>'+I('chev','chev')+'</button></div>'+
+  '<div class="group"><div class="gt">'+t('Your data')+'</div><button class="item" type="button" id="ex">'+I('download')+'<span class="t"><b>'+t('Download my data')+'</b><small>'+t('A file with your account, friends and messages (messages stay encrypted).')+'</small></span></button>'+
+  '<button class="item" type="button" id="lo2">'+I('logout')+'<span class="t"><b>'+t('Log out')+'</b></span></button><button class="item red" type="button" id="del">'+I('trash')+'<span class="t"><b>'+t('Delete account')+'</b><small>'+t('Removes your account, messages and pictures for good.')+'</small></span></button></div>';
+ const a=$('#av');if(a)a.onclick=()=>busy(a,async()=>{try{await Auth.verify(u.email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}});
+ $('#tf').onchange=async e=>{const on=e.target.checked;e.target.checked=!on;if(on)twofaOn(()=>sAccount(w));else{if(!await confirmBox(t('Turn off two-step login?'),t('You’ll only need your password or Google to log in.'),t('Turn off'),{danger:1}))return;try{setMe(await edit('users',meId(),{twofa:false}));sAccount(w);toast(t('Two-step login is off'))}catch(x){toast(x.message)}}};
+ $('#pw').onclick=async()=>{if(!u.email)return;if(!await confirmBox(t('Change password'),t('We’ll email a link to {e}.',{e:u.email}),t('Send link')))return;try{await Auth.reset(u.email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}};
+ $('#ex').onclick=()=>busy($('#ex'),async()=>{try{const d=await req('/api/p2/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='paul2-my-data.json';a.click()}catch(e){toast(e.message)}});
+ $('#lo2').onclick=logout;
+ $('#del').onclick=()=>{const s=sheet('<h3>'+t('Delete account')+'</h3><p>'+t('This removes your account, your messages and your pictures. It can’t be undone. Type DELETE to confirm.')+'</p><input class="in" id="dc" autocapitalize="characters" autofocus><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Cancel')+'</button><button class="btn danger" type="button" id="dg" disabled>'+t('Delete for good')+'</button></div>');
+  $('#dc').oninput=e=>{$('#dg').disabled=e.target.value.trim().toUpperCase()!=='DELETE'};
+  $('#dg').onclick=()=>busy($('#dg'),async()=>{try{await kill('users',meId());closeSheet();LS.set('paul2-e2e-'+meId(),null);await Push.disable();setAuth(null);toast(t('Your account was deleted.'))}catch(e){toast(e.message)}})}}
+
+/* turn on two-step login: prove the email codes arrive first */
+function twofaOn(done){const u=me();let otpId='';
+ const s=sheet('<h3>'+I('key')+' '+t('Two-step login')+'</h3><p>'+t('We’ll send a 6-digit code to {e}. Type it here to turn on two-step login.',{e:u.email})+'</p><div id="tfb"><button class="btn wide" type="button" id="tfs">'+t('Send code')+'</button></div><div class="err" id="tfe"></div>');
+ $('#tfs').onclick=()=>busy($('#tfs'),async()=>{try{otpId=(await Auth.otpRequest(u.email)).otpId;$('#tfb').innerHTML='<input class="in code" id="tfc" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······" autofocus><div class="btns"><button class="btn" type="button" id="tfv">'+t('Turn on')+'</button></div><p class="hint">'+t('No email? Check your spam folder. The code works for 5 minutes.')+'</p>';$('#tfc').focus();
+   const ok=()=>busy($('#tfv'),async()=>{$('#tfe').textContent='';try{const a=await Auth.otpLogin(otpId,$('#tfc').value.trim());AUTH.token=a.token;setMe(await edit('users',meId(),{twofa:true}));closeSheet();toast(t('Two-step login is on'));done()}catch(e){$('#tfe').textContent=e.status===400?t('That code isn’t right. Try again.'):e.message}});
+   $('#tfv').onclick=ok;$('#tfc').onkeydown=e=>{if(e.key==='Enter')ok()}}catch(e){$('#tfe').textContent=e.message}})}
+
+function sNotif(w){const st=Push.state();
+ const status={on:[t('On'),t('You’ll get alerts for new messages and calls on this device.')],off:[t('Off'),t('Turn on to get alerts for messages and calls, even when Paul2 is closed.')],blocked:[t('Blocked'),t('Your browser is blocking notifications for Paul2.')],ios:[t('Needs Home Screen'),t('On iPhone and iPad, notifications only work when Paul2 is added to your Home Screen.')],unsupported:[t('Not available'),t('This browser can’t show notifications.')]}[st];
+ let help='';
+ if(st==='ios')help='<div class="group" style="padding:16px"><b>'+t('Add Paul2 to your Home Screen')+'</b><ol style="margin:10px 0 0;padding-left:20px;color:var(--muted)"><li>'+t('In Safari, tap Share (the square with the arrow).')+'</li><li>'+t('Choose Add to Home Screen.')+'</li><li>'+t('Open Paul2 from the new icon and turn notifications on here.')+'</li></ol></div>';
+ if(st==='blocked')help='<div class="group" style="padding:16px"><b>'+t('How to allow notifications')+'</b><ol style="margin:10px 0 0;padding-left:20px;color:var(--muted)">'+(isIOS()?'<li>'+t('Open the Settings app, then Notifications.')+'</li><li>'+t('Find Paul2 and turn on Allow Notifications.')+'</li>':/Android/i.test(navigator.userAgent)?'<li>'+t('Tap the icon left of the address bar, then Permissions.')+'</li><li>'+t('Set Notifications to Allow, then reload.')+'</li>':'<li>'+t('Click the icon left of the address bar.')+'</li><li>'+t('Set Notifications to Allow, then reload the page.')+'</li>')+'</ol></div>';
+ w.innerHTML='<div class="group"><label class="item">'+I(st==='on'?'bell':'belloff')+'<span class="t"><b>'+t('Notifications on this device')+' · '+status[0]+'</b><small>'+status[1]+'</small></span>'+(st==='on'||st==='off'?sw('pn',st==='on'):'')+'</label>'+
+  (st==='on'?'<button class="item" type="button" id="pt">'+I('send')+'<span class="t"><b>'+t('Send a test notification')+'</b><small>'+t('Checks that alerts reach this device.')+'</small></span></button>':'')+'</div>'+help+
+  '<div class="group"><div class="gt">'+t('In the app')+'</div><label class="item">'+I('sound')+'<span class="t"><b>'+t('Message sounds')+'</b></span>'+sw('snd',PREFS.sounds)+'</label></div>'+
+  '<p class="hint" style="padding:0 4px">'+t('Notifications never show what a message says, because only you and the people you chat with can read it.')+'</p>';
+ const pn=$('#pn');if(pn)pn.onchange=async e=>{const on=e.target.checked;try{if(on)await Push.enable();else await Push.disable();toast(on?t('Notifications are on'):t('Notifications are off'))}catch(x){toast(x.blocked?t('Your browser is blocking notifications for Paul2.'):x.message)}sNotif(w);fillChats()};
+ const pt=$('#pt');if(pt)pt.onclick=()=>busy(pt,async()=>{try{const r=await Push.test();toast(r&&r.sent?t('Sent. It should appear in a few seconds.'):t('No device got it. Turn notifications off and on again.'))}catch(e){toast(e.status===404?t('The server needs an update for this test.'):e.message)}});
+ $('#snd').onchange=e=>savePrefs({sounds:e.target.checked})}
+
+function sLook(w){
+ w.innerHTML='<div class="group"><div class="gt">'+t('Preview')+'</div><div class="preview"><div class="m first"><div class="b">'+t('Hey! Did you see the new design?')+'<span class="meta">10:41</span></div></div><div class="m me first"><div class="b">'+t('Yes, it looks great')+' 🎉<span class="meta">10:42'+I('check')+'</span></div></div></div></div>'+
+  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['system',t('System')],['light',t('Light')],['dark',t('Dark')]],PREFS.theme)+'</div></div>'+
+  '<div class="group"><div class="gt">'+t('Colour')+'</div><div class="swatches">'+ACCENTS.map(([c,n])=>'<button class="swatch'+(PREFS.accent===c?' on':'')+'" type="button" data-c="'+c+'" style="background:'+c+'" title="'+t(n)+'" aria-label="'+t(n)+'"></button>').join('')+
+   '<label class="swatch" title="'+t('Custom')+'" style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);cursor:pointer"><input type="color" id="cc" value="'+PREFS.accent+'" style="opacity:0;width:100%;height:100%;cursor:pointer"></label></div></div>'+
+  '<div class="group"><div class="gt">'+t('Chat wallpaper')+'</div><div class="walls">'+Object.entries(WALLS).map(([k,v])=>'<button class="wall'+(PREFS.wall===k?' on':'')+'" type="button" data-w="'+k+'" style="background-color:var(--chatbg);background-image:'+(v[1]||'none')+';background-size:'+(v[2]||'auto')+'"><span>'+t(v[0])+'</span></button>').join('')+'</div></div>'+
+  '<div class="group"><div class="gt">'+t('Text size')+'</div><div style="padding:6px 16px 16px">'+seg('fs',[[14,t('Small')],[15,t('Normal')],[16,t('Large')],[18,t('Huge')]],PREFS.fs)+'</div></div>'+
+  '<div class="group"><div class="gt">'+t('Message bubbles')+'</div><div style="padding:6px 16px 16px">'+seg('bb',[['round',t('Round')],['soft',t('Soft')],['square',t('Square')]],PREFS.bubble)+'</div></div>'+
+  '<div class="group"><div class="gt">'+t('Chat list')+'</div><div style="padding:6px 16px 16px">'+seg('dn',[['normal',t('Comfortable')],['compact',t('Compact')]],PREFS.density)+'</div></div>'+
+  '<button class="btn ghost wide" type="button" id="rs">'+t('Reset to default')+'</button>';
+ wireSeg('th',v=>savePrefs({theme:v}));wireSeg('fs',v=>savePrefs({fs:+v}));wireSeg('bb',v=>savePrefs({bubble:v}));wireSeg('dn',v=>savePrefs({density:v}));
+ w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savePrefs({accent:b.dataset.c});sLook(w)});
+ $('#cc').onchange=e=>{savePrefs({accent:e.target.value});sLook(w)};
+ w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{savePrefs({wall:b.dataset.w});w.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#rs').onclick=()=>{const {muted}=PREFS;savePrefs(Object.assign({},PDEF,{muted}));sLook(w)}}
+
+function sChats(w){
+ w.innerHTML='<div class="group"><label class="item">'+I('send')+'<span class="t"><b>'+t('Enter sends the message')+'</b><small>'+t('Shift + Enter makes a new line.')+'</small></span>'+sw('en',PREFS.enter)+'</label>'+
+  '<label class="item">'+I('smile')+'<span class="t"><b>'+t('Big emoji')+'</b><small>'+t('Messages with only emoji are shown larger.')+'</small></span>'+sw('be',PREFS.bigemoji)+'</label>'+
+  '<label class="item">'+I('sound')+'<span class="t"><b>'+t('Message sounds')+'</b></span>'+sw('snd2',PREFS.sounds)+'</label></div>'+
+  '<div class="group"><button class="item" type="button" data-go="#/settings/appearance">'+I('palette')+'<span class="t"><b>'+t('Wallpaper and colours')+'</b></span>'+I('chev','chev')+'</button></div>';
+ $('#en').onchange=e=>savePrefs({enter:e.target.checked});$('#be').onchange=e=>savePrefs({bigemoji:e.target.checked});$('#snd2').onchange=e=>savePrefs({sounds:e.target.checked})}
+
+async function sPrivacy(w){await loadBlocks();await Promise.all([...S.blocks.keys()].map(user));
+ w.innerHTML='<div class="group"><div class="gt">'+t('Encryption')+'</div><div class="item">'+I('lock')+'<span class="t"><b>'+t('End-to-end encrypted')+'</b><small>'+t('Your messages are locked on your device with a key only you and the people you talk to have. Not even Paul2 can read them. Calls go directly between devices and are encrypted too.')+'</small></span></div>'+
+  '<div class="item">'+I('image')+'<span class="t"><b>'+t('Photos and videos')+'</b><small>'+t('Photos and videos are checked automatically for nudity before they’re shared, so they are not end-to-end encrypted.')+'</small></span></div>'+
+  '<div class="item">'+I('key')+'<span class="t"><b>'+t('Your key lives on this device')+'</b><small>'+t('If you log in on a new device, older messages can’t be read there.')+'</small></span></div></div>'+
+  '<div class="group"><div class="gt">'+t('Blocked')+' · '+S.blocks.size+'</div>'+([...S.blocks.entries()].map(([uid,bid])=>{const u=USERS.get(uid);return'<div class="item">'+av(u,'sm')+'<span class="t"><b>'+esc(uname(u))+'</b><small>'+(u&&u.username?'@'+esc(u.username):'')+'</small></span><button class="btn sm ghost" type="button" data-ub="'+bid+'" data-u="'+uid+'">'+t('Unblock')+'</button></div>'}).join('')||'<div class="item"><span class="t"><small>'+t('You haven’t blocked anyone.')+'</small></span></div>')+'</div>'+
+  '<div class="group"><button class="item" type="button" id="pp">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="rl">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button></div>';
+ w.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>busy(b,async()=>{try{await Friends.unblock(b.dataset.ub);S.blocks.delete(b.dataset.u);sPrivacy(w)}catch(e){toast(e.message)}}));
+ $('#pp').onclick=privacyDoc;$('#rl').onclick=rulesDoc}
+
+function sLang(w){w.innerHTML='<div class="group">'+LANGS.map(([k,n])=>'<button class="item" type="button" data-l="'+k+'">'+I('globe')+'<span class="t"><b>'+n+'</b></span>'+(LANG===k?I('check'):'')+'</button>').join('')+'</div>';
+ w.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);const a=$('#app');if(a)a.remove();shell();railMe();route();badges()})}
+
+async function sHelp(w){const row=(a,b,ok)=>'<div class="item"><span class="t"><b>'+a+'</b><small>'+b+'</small></span>'+(ok===true?'<span class="tag" style="color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)">'+I('check','s')+'OK</span>':ok===false?'<span class="tag" style="color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)">'+t('Problem')+'</span>':'')+'</div>';
+ w.innerHTML='<div class="group"><div class="gt">'+t('Connection check')+'</div><div id="hc">'+row(t('Checking…'),'')+'</div><button class="item" type="button" id="hr">'+I('refresh')+'<span class="t"><b>'+t('Run the check again')+'</b></span></button></div>'+
+  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><a class="item" href="mailto:'+esc(CONTACT)+'">'+I('mail')+'<span class="t"><b>'+t('Contact us')+'</b><small>'+esc(CONTACT)+'</small></span></a></div>'+
+  '<p class="hint" style="text-align:center">Paul2 · '+t('No ads, ever.')+'</p>';
+ $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#hr').onclick=()=>sHelp(w);
+ const out=[];let srv=false;try{await req('/api/health');srv=true}catch(e){}out.push(row(t('Server'),srv?t('Reachable'):t('Can’t reach the server. Check your internet.'),srv));
+ let live=null;if(srv){live=await new Promise(res=>{const tm=setTimeout(()=>{window._ping=null;res(false)},6000);window._ping=()=>{clearTimeout(tm);window._ping=null;res(true)};req('/api/p2/rt/test',{method:'POST'}).catch(e=>{clearTimeout(tm);res(e.status===404?'old':false)})})}
+ out.push(row(t('Live updates'),live===true?t('New messages and calls arrive instantly.'):live==='old'?t('The server needs an update for this test.'):t('Not connected. Messages still arrive, but a little later. Reload the page if this stays.'),live==='old'?undefined:live===true));
+ let ice=0;try{ice=(await req('/api/p2/call/ice')).iceServers.length}catch(e){}out.push(row(t('Calls'),ice?t('Call relay ready, so calls also work on mobile data.'):t('The call relay isn’t answering. Calls may fail on some networks.'),!!ice));
+ out.push(row(t('Microphone and camera'),navigator.mediaDevices?t('Your browser supports calls.'):t('This browser can’t make calls. Try Chrome, Safari or Firefox.'),!!navigator.mediaDevices));
+ const ps=Push.state();out.push(row(t('Notifications'),ps==='on'?t('On'):ps==='blocked'?t('Your browser is blocking notifications for Paul2.'):ps==='ios'?t('Add Paul2 to your Home Screen first.'):t('Off'),ps==='on'?true:ps==='blocked'?false:undefined));
+ if(ROUTE.id==='help'&&$('#hc'))$('#hc').innerHTML=out.join('')}
+
+function rulesDoc(){sheet('<h3>'+I('shield')+' '+t('Rules')+'</h3><p>'+t('Paul2 is for everyone aged 13 and up. Keep it kind:')+'</p><ol>'+[t('No bullying, hate, threats or discrimination.'),t('No nudity, sex, violence or gross pictures.'),t('No spam, ads or scams.'),t('Don’t share private info like addresses or phone numbers, not even someone else’s.'),t('Only share pictures you’re allowed to share.'),t('Don’t pretend to be someone else.'),t('Nothing illegal.')].map(x=>'<li>'+x+'</li>').join('')+'</ol><p>'+t('Press and hold a message (or use ⋯) to report it. Moderators can remove content and ban accounts.')+'</p>',{wide:1})}
+function privacyDoc(){sheet('<h3>'+I('doc')+' '+t('Privacy policy')+'</h3><p class="hint">'+t('Last updated: 10 December 2026')+'</p>'+
+ [[t('What we store'),t('Your email, username, name, picture and bio; who your friends are; your groups; and your messages in locked (encrypted) form. We also store the photos and videos you send, and a list of your calls (who and when, never what was said).')],
+  [t('What we can’t see'),t('The text of your messages. It is encrypted on your device and can only be opened by the people in the chat. Calls go directly between devices or through our relay, encrypted.')],
+  [t('Photos and videos'),t('These are checked automatically for nudity before they are shared, so they are stored on our server without end-to-end encryption. Only the people in the chat (and a moderator, if reported) can open them.')],
+  [t('Notifications'),t('If you turn them on, your browser gives us an address to send alerts to. Alerts never contain your message text.')],
+  [t('No ads, no selling'),t('There are no ads and we never sell or share your data. Everything is stored on our own server in the EU (Helsinki).')],
+  [t('Your choices'),t('You can download your data or delete your account at any time in Settings > Account & security.')],
+  [t('Contact'),t('Questions? Email us at')+' <a href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT)+'</a>.']].map(([h,p])=>'<b style="display:block;margin:14px 0 4px">'+h+'</b><p style="margin:0;color:var(--text)">'+p+'</p>').join(''),{wide:1})}

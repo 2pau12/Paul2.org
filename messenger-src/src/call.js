@@ -9,7 +9,7 @@ const Call={
   await Promise.all((c.members||[]).map(user));
   if((c.joined||[]).length&&!(c.joined||[]).includes(meId()))return this.join(c,true);
   CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
-  clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},45000)},
+  clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},60000)},
  async join(c,have){stopTone();closeInc();
   if(!have){if(!navigator.mediaDevices)return toast(t('This browser can’t make calls. Try Chrome, Safari or Firefox.'));try{CALL.local=await media(c.video)}catch(e){mediaErr(e);return this.decline(c)}CALL.camOff=!c.video;CALL.muted=false;CALL.deaf=false}
   try{c=await CallAPI.join(c.id)}catch(e){stopLocal();CALL.c=null;draw();return toast(e.message)}
@@ -25,8 +25,10 @@ const Call={
    for(const p of [...CALL.pcs.keys()])if(!j.includes(p)){const x=CALL.pcs.get(p);x.pc&&x.pc.close();CALL.pcs.delete(p)}
    await Promise.all(j.map(user));draw();return}
   if(CALL.inc&&CALL.inc.id===c.id&&(c.ended||(!c.group&&c.answered&&!j.includes(meId())))){closeInc();stopTone();return}
-  const fresh=Date.now()-dt(c.created)<60e3;
-  if(c.from!==meId()&&!c.ended&&!j.includes(meId())&&fresh&&(d.action==='create'||!c.answered))this.ring(c)},
+  // only ring for calls that are still ringing. The server ends unanswered calls after a minute,
+  // so no clock check here (a phone or PC clock that is a few minutes off used to hide every call)
+  const old=c.created&&Date.now()-dt(c.created)>15*60e3;
+  if(c.from!==meId()&&!c.ended&&!j.includes(meId())&&!old&&(d.action==='create'||!c.answered))this.ring(c)},
  async ring(c){if(inCall()||CALL.rang.has(c.id)||S.blocks.has(c.from))return;CALL.rang.add(c.id);CALL.inc=c;const u=await user(c.from);let g=null;
   if(c.group){g=S.groups.get(c.group);if(!g)try{g=await Chat.group(c.group);S.groups.set(g.id,g)}catch(e){}}
   if(CALL.inc!==c)return;closeInc(true);const el=document.createElement('div');el.id='inc';el.className='call inc';
@@ -47,8 +49,12 @@ const Call={
    else if(s.kind==='ice'&&d){if(!pc.remoteDescription)st.q.push(d);else await pc.addIceCandidate(d).catch(()=>{})}}catch(e){console.warn('signal',e)}},
  // backup when the live connection misses a ringing call (phones pause it in the background)
  async poll(){if(window.P2_FAKE_NOPOLL||!me()||document.hidden||inCall()||CALL.inc)return;
-  try{const r=await list('calls',{filter:'ended=false&&answered=false&&from!='+q(meId())+'&&created>='+q(pbDate(Date.now()-50e3)),sort:'-created',perPage:1});const c=(r.items||[])[0];if(c&&!(c.joined||[]).includes(meId()))this.onEvent({action:'create',record:c})}catch(e){}},
- async openLink(id){if(!id)return;try{const c=await one('calls',id);if(c.ended){toast(t('This call has ended.'));return}if((c.joined||[]).includes(meId()))return;CALL.rang.delete(c.id);this.ring(c)}catch(e){toast(t('This call has ended.'))}}};
+  try{const r=await list('calls',{filter:'ended=false&&answered=false&&from!='+q(meId()),sort:'-created',perPage:1});const c=(r.items||[])[0];if(c&&!(c.joined||[]).includes(meId()))this.onEvent({action:'create',record:c})}catch(e){}},
+ // tapped a call alert. A phone that just woke up may have no internet for a moment, so try a few times
+ async openLink(id){if(!id||(CALL.c&&CALL.c.id===id)||(CALL.inc&&CALL.inc.id===id))return;let c=null;
+  for(let i=0;i<4&&!c;i++){try{c=await one('calls',id)}catch(e){if(e&&e.status===404)break;await new Promise(r=>setTimeout(r,1200))}}
+  if(!c||c.ended){toast(c?t('This call has ended.'):t('Can’t reach the server. Check your connection.'));return}
+  if((c.joined||[]).includes(meId()))return;CALL.rang.delete(c.id);this.ring(c)}};
 setInterval(()=>Call.poll(),6000);
 
 function send(to,kind,data){if(!CALL.c)return;CallAPI.signal(CALL.c.id,to,kind,data).catch(e=>console.warn('send',e))}

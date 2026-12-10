@@ -28,7 +28,7 @@ html = f'''<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paul2">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Paul2">
 <meta property="og:description" content="Private messaging and calls. End-to-end encrypted, no ads.">
 <meta property="og:image" content="https://paul2.org/icon-512.png">

@@ -31,6 +31,13 @@ img{max-width:100%}
 .ic.s{width:18px;height:18px}.ic.l{width:26px;height:26px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+/* iPhones zoom into any text box under 16px, which cut the message bar off */
+@media (pointer:coarse){input,textarea,select{font-size:max(16px,var(--fs))!important}}
+/* iPhone home-screen app: the page runs under the status bar (black-translucent). This keeps the
+   app the full height of the screen (the "default" style left a strip at the bottom on iOS 26).
+   The status bar text is white there, so light mode gets a dark strip behind it. */
+html.iosapp::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--panel);z-index:1000;pointer-events:none}
+html.iosapp:not(.dark)::before{background:#15173a}
 /* ---------- layout ---------- */
 #app{position:fixed;inset:0;display:flex}
 html.kb #app{bottom:auto;height:var(--vh,100dvh)}

@@ -74,6 +74,11 @@ async function peer(id){if(CALL.pcs.has(id)){const st=CALL.pcs.get(id);await st.
   if(s==='failed'){try{pc.restartIce()}catch(e){}}
   if(s==='disconnected'){clearTimeout(st.fail);st.fail=setTimeout(()=>{if(pc.connectionState==='disconnected')try{pc.restartIce()}catch(e){}},4000)}draw()};
  return st}
+/* phones may refuse to play the other person's sound until the screen is tapped: then ask for a tap */
+function playOut(v){if(!v.play)return;const p=v.play();if(p&&p.catch)p.catch(()=>{CALL.mutedOut=true;soundHint()})}
+function unblockSound(){if(!CALL.mutedOut)return;CALL.mutedOut=false;$$('#call video').forEach(v=>{if(v.paused)v.play().catch(()=>{CALL.mutedOut=true})});setTimeout(soundHint,300)}
+function soundHint(){const c=$('#call');if(!c)return;let b=$('#sndhint');if(!CALL.mutedOut){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='sndhint';b.type='button';b.className='sndhint';b.innerHTML=I('sound')+'<span>'+t('Tap to turn on the sound')+'</span>';b.onclick=e=>{e.stopPropagation();unblockSound()};c.querySelector('.ctop').appendChild(b)}}
 function stopLocal(){for(const s of [CALL.local,CALL.screen])if(s)s.getTracks().forEach(x=>x.stop());CALL.local=CALL.screen=null}
 function end(){stopTone();clearTimeout(CALL.noAns);clearInterval(CALL.sp);for(const st of CALL.pcs.values())try{st.pc&&st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];CALL.t0=0;CALL.mini=false;wake(0);draw()}
 function closeInc(keep){const e=$('#inc');if(e)e.remove();if(!keep)CALL.inc=null;barColor()}
@@ -95,7 +100,7 @@ function draw(){let el=$('#call');if(!inCall()){if(el)el.remove();clearInterval(
  const c=CALL.c,g=c.group&&S.groups.get(c.group),others=(c.joined||[]).filter(x=>x!==meId()),connected=[...CALL.pcs.values()].some(s=>s.pc.connectionState==='connected');
  const peers=others.length?others:(c.members||[]).filter(x=>x!==meId()).slice(0,1);
  if(!el){el=document.createElement('div');el.id='call';el.className='call';el.innerHTML='<div class="ctop"><b id="ctitle"></b><span id="cstat"></span><div class="e2"></div></div><div class="grid" id="cgrid"></div><div class="cbar" id="cbar"></div>';document.body.appendChild(el);
-  el.querySelector('.e2').innerHTML=I('lock')+t('End-to-end encrypted');el.addEventListener('click',e=>{if(CALL.mini&&!e.target.closest('button')){CALL.mini=false;draw()}})}
+  el.querySelector('.e2').innerHTML=I('lock')+t('End-to-end encrypted');el.addEventListener('click',e=>{unblockSound();if(CALL.mini&&!e.target.closest('button')){CALL.mini=false;draw()}})}
  el.classList.toggle('mini',CALL.mini);barColor();
  $('#ctitle').textContent=g?g.name:uname(USERS.get(peers[0]));
  const stat=()=>{const s=$('#cstat');if(!s||!CALL.c)return;s.textContent=!CALL.t0||!others.length?(CALL.out?t('Ringing…'):t('Connecting…')):connected?dur((Date.now()-CALL.t0)/1000):t('Connecting…')};stat();
@@ -105,7 +110,7 @@ function draw(){let el=$('#call');if(!inCall()){if(el)el.remove();clearInterval(
  for(const tile of [...grid.querySelectorAll('.tile')])if(!want.includes(tile.dataset.u))tile.remove();
  for(const id of want){let tile=grid.querySelector('.tile[data-u="'+id+'"]');const st=CALL.pcs.get(id),u=USERS.get(id);
   if(!tile){tile=document.createElement('div');tile.className='tile';tile.dataset.u=id;tile.innerHTML=av(u)+'<video autoplay playsinline></video><span class="nm"></span>';grid.appendChild(tile)}
-  const v=tile.querySelector('video');if(st&&v.srcObject!==st.stream){v.srcObject=st.stream;v.play&&v.play().catch(()=>{})}
+  const v=tile.querySelector('video');if(st&&v.srcObject!==st.stream){v.srcObject=st.stream;playOut(v)}
   v.muted=CALL.deaf;if(CALL.sink&&v.setSinkId)v.setSinkId(CALL.sink).catch(()=>{});
   const hasV=!!(st&&st.stream.getVideoTracks().some(x=>x.readyState==='live'&&!x.muted));tile.classList.toggle('vid',hasV);
   const state=st&&st.pc?st.pc.connectionState:'';tile.querySelector('.nm').innerHTML=esc(uname(u))+(state&&state!=='connected'&&state!=='new'?' · '+(state==='failed'||state==='disconnected'?t('Reconnecting…'):t('Connecting…')):'')}

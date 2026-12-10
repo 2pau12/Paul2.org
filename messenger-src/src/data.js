@@ -142,7 +142,7 @@ const CallAPI={
   if(CallAPI.direct!==false){try{const r=await req('/api/p2/call/signal',{body:{call,to,kind,data:d},retry:3});CallAPI.direct=true;return r}catch(e){if(e.status!==404)throw e;CallAPI.direct=false}}
   return make('signals',{call,from:meId(),to,kind,data:d})},
  async ice(){if(CallAPI._ice&&CallAPI._ice.t>Date.now())return CallAPI._ice.v;let v=[];try{v=(await req('/api/p2/call/ice',{retry:4})).iceServers||[]}catch(e){}if(!v.length)return[{urls:'stun:stun.l.google.com:19302'}];CallAPI._ice={v,t:Date.now()+1800e3};return v},
- history:()=>list('calls',{sort:'-created',perPage:80}),
+ async history(){try{return await req('/api/p2/call/history',{retry:2})}catch(e){if(e.status!==404)throw e}return list('calls',{sort:'-created',perPage:80})},
  signalsSince:(call,since)=>list('signals',{filter:'call='+q(call)+'&&to='+q(meId())+'&&created>='+q(since),sort:'created',perPage:200})};
 
 /* ---------- realtime: one live connection, with automatic reconnect ---------- */

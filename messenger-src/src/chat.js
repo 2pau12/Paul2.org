@@ -96,7 +96,7 @@ const Conv={
   ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f&&/^image\//.test(f.type)){e.preventDefault();this.media(f)}});
   const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/^(image|video)\//.test(f.type))this.media(f)};
   this.replyBar();if(isWide())setTimeout(()=>ta.focus(),50)},
- async send(text,file){const c=CUR;if(!c)return;const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;
+ async send(text,file){const c=CUR;if(!c)return;const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;stat(c.kind==='g'?'message-group':'message','Message sent',1);
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   const re=c.re;const tmp={id:'tmp'+Date.now(),_tmp:1,from:meId(),plain:text,re,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''};
   if(!file){if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}c.re=null;this.replyBar();c.msgs.push(tmp);const l=$('#mlist');const prev=c.msgs[c.msgs.length-2];l.insertAdjacentHTML('beforeend',this.html(tmp,prev,''));l.lastElementChild.style.opacity=.6;this.bottom(true)}

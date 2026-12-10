@@ -662,6 +662,14 @@ async function shrink(f,max,square){const url=URL.createObjectURL(f);try{const i
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
  return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}
 
+/* ---------- visitor stats (GoatCounter): only on paul2.org. Screens and a few actions are counted,
+   never who you are, who you talk to, or what you write. No cookies. ---------- */
+const STATS={on:/(^|\.)paul2\.org$/.test(location.hostname),q:[],last:''};
+if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://paul2.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
+ s.onload=()=>{const q=STATS.q.splice(0);q.forEach(f=>f())};document.head.appendChild(s)}
+function stat(path,title,event){if(!STATS.on)return;if(path==='signup'){try{if(sessionStorage.p2su)return;sessionStorage.p2su=1}catch(e){}}if(!event){if(path===STATS.last)return;STATS.last=path}
+ const go=()=>{try{window.goatcounter.count({path,title:title||path,event:!!event})}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else STATS.q.push(go)}
+
 /* ================= language + personal settings ================= */
 const LANGS=[['en','English'],['nl','Nederlands'],['fr','Français'],['de','Deutsch'],['ro','Română']];
 let LANG=(()=>{const s=LS.get('p2m-lang')||LS.get('paul2-lang');if(s&&LANGS.some(l=>l[0]===s))return s;const n=(navigator.language||'en').slice(0,2).toLowerCase();return LANGS.some(l=>l[0]===n)?n:'en'})();
@@ -849,6 +857,7 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
  set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
 async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
+ stat('/'+(({u:'chat',g:'group',p:'profile',add:'add-friends',call:'call-link',new:'new-chat',newgroup:'new-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
  const detail=['u','g','p','add'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);
@@ -989,7 +998,7 @@ async function boot(){applyPrefs();document.body.insertAdjacentHTML('beforeend',
  if(back&&back.error)return authScreen('login',{error:back.error});
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
-async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();
+async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();
  if(window.crypto&&crypto.subtle)E2E.key().catch(()=>{});
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/profile');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
@@ -1103,7 +1112,7 @@ const Conv={
   ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f&&/^image\//.test(f.type)){e.preventDefault();this.media(f)}});
   const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/^(image|video)\//.test(f.type))this.media(f)};
   this.replyBar();if(isWide())setTimeout(()=>ta.focus(),50)},
- async send(text,file){const c=CUR;if(!c)return;const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;
+ async send(text,file){const c=CUR;if(!c)return;const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;stat(c.kind==='g'?'message-group':'message','Message sent',1);
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   const re=c.re;const tmp={id:'tmp'+Date.now(),_tmp:1,from:meId(),plain:text,re,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''};
   if(!file){if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}c.re=null;this.replyBar();c.msgs.push(tmp);const l=$('#mlist');const prev=c.msgs[c.msgs.length-2];l.insertAdjacentHTML('beforeend',this.html(tmp,prev,''));l.lastElementChild.style.opacity=.6;this.bottom(true)}
@@ -1268,7 +1277,7 @@ const Rem={
  // chats with a reminder that went off and isn't opened yet
  firedCount(){return new Set(REM.list.filter(r=>!r.done&&this.due(r)).map(r=>r.chat)).size},
  async add(key,msg,at){if(!me().verified)return toast(t('Confirm your email first.'));
-  try{const r=await make('reminders',{user:meId(),chat:key,msg:msg||'',at:pbDate(at.getTime())});REM.list.push(r);REM.list.sort((a,b)=>a.at.localeCompare(b.at));this.tick();fillChats();
+  try{const r=await make('reminders',{user:meId(),chat:key,msg:msg||'',at:pbDate(at.getTime())});stat('reminder-set','Reminder set',1);REM.list.push(r);REM.list.sort((a,b)=>a.at.localeCompare(b.at));this.tick();fillChats();
    toast(t('I’ll remind you {n}',{n:remWhen(at)}))}catch(e){toast(e.message)}},
  async clear(r){REM.list=REM.list.filter(x=>x.id!==r.id);REM.fired.delete(r.id);fillChats();badges();try{await kill('reminders',r.id)}catch(e){}},
  // opened the chat: reminders that went off are done
@@ -1447,7 +1456,7 @@ function privacyDoc(){sheet('<h3>'+I('doc')+' '+t('Privacy policy')+'</h3><p cla
   [t('Contact'),t('Questions? Email us at')+' <a href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT)+'</a>.']].map(([h,p])=>'<b style="display:block;margin:14px 0 4px">'+h+'</b><p style="margin:0;color:var(--text)">'+p+'</p>').join(''),{wide:1})}
 
 /* ================= log in, sign up, two-step code ================= */
-function authScreen(mode,o={}){let el=$('#auth');if(!el){el=document.createElement('div');el.id='auth';el.className='auth';document.body.appendChild(el)}
+function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=document.createElement('div');el.id='auth';el.className='auth';document.body.appendChild(el)}
  const langSel='<div class="langsel"><select id="al" aria-label="'+t('Language')+'">'+LANGS.map(([k,n])=>'<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
  const head=(h,p)=>'<div class="logo">'+logo()+'</div><h1>'+h+'</h1><p class="lead">'+p+'</p>';
  let h='';
@@ -1488,7 +1497,7 @@ function authScreen(mode,o={}){let el=$('#auth');if(!el){el=document.createEleme
     er(x.status===400?t('That email/username and password don’t match.'):x.message)}})}}
  if(mode==='signup')f.onsubmit=e=>{e.preventDefault();if(!$('#age').checked)return er(t('Please confirm you’re 13 or older first.'));const em=f.em.value.trim(),un=f.un.value.trim().toLowerCase().replace(/^@/,''),pw=f.pw.value;
   if(!/^\S+@\S+\.\S+$/.test(em))return er(t('That email doesn’t look right.'));if(!/^[a-z0-9_]{3,20}$/.test(un))return er(t('Usernames are 3 to 20 letters, numbers or _.'));if(pw.length<8)return er(t('Your password needs at least 8 characters.'));
-  busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:''});try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
+  busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:''});stat('signup','New account',1);try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
    catch(x){const d=x.data&&x.data.data||{};er(d.email?t('This email is already used. Try logging in.'):d.username?t('That username is taken. Try another one.'):x.message)}})};
  if(mode==='forgot')f.onsubmit=e=>{e.preventDefault();const em=f.em.value.trim();if(!em)return;busy($('#go'),async()=>{try{await Auth.reset(em);authScreen('sent',{title:t('Check your email'),text:t('If an account uses {e}, we sent it a link to set a new password.',{e:esc(em)})})}catch(x){er(x.message)}})};
  if(mode==='verify'){const ok=async()=>{await Auth.refresh();if(me()&&me().verified){startApp(o.isNew);return true}return false};
@@ -1512,12 +1521,12 @@ const Call={
   let c;try{c=await CallAPI.start(Object.assign({video:!!video},target))}catch(e){stopLocal();return toast(e.message)}
   await Promise.all((c.members||[]).map(user));
   if((c.joined||[]).length&&!(c.joined||[]).includes(meId()))return this.join(c,true);
-  CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
+  stat(video?'call-video':'call-voice',video?'Video call started':'Voice call started',1);CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
   clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},60000)},
  async join(c,have){stopTone();closeInc();
   if(!have){if(!navigator.mediaDevices)return toast(t('This browser can’t make calls. Try Chrome, Safari or Firefox.'));try{CALL.local=await media(c.video)}catch(e){mediaErr(e);return this.decline(c)}CALL.camOff=!c.video;CALL.muted=false;CALL.deaf=false}
   try{c=await CallAPI.join(c.id)}catch(e){stopLocal();CALL.c=null;draw();return toast(e.message)}
-  CALL.c=c;CALL.out=false;CALL.t0=Date.now();await Promise.all((c.members||[]).map(user));wake(1);draw();sigPoll();
+  stat('call-answered','Call answered',1);CALL.c=c;CALL.out=false;CALL.t0=Date.now();await Promise.all((c.members||[]).map(user));wake(1);draw();sigPoll();
   for(const p of c.joined||[])if(p!==meId())peer(p);   // the newcomer calls everyone already in
   for(const s of CALL.waiting.splice(0))this.onSignal(s)},
  async decline(c){closeInc();stopTone();try{await CallAPI.leave(c.id)}catch(e){}},

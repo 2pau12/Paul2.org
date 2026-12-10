@@ -9,7 +9,7 @@ const Rem={
  // chats with a reminder that went off and isn't opened yet
  firedCount(){return new Set(REM.list.filter(r=>!r.done&&this.due(r)).map(r=>r.chat)).size},
  async add(key,msg,at){if(!me().verified)return toast(t('Confirm your email first.'));
-  try{const r=await make('reminders',{user:meId(),chat:key,msg:msg||'',at:pbDate(at.getTime())});REM.list.push(r);REM.list.sort((a,b)=>a.at.localeCompare(b.at));this.tick();fillChats();
+  try{const r=await make('reminders',{user:meId(),chat:key,msg:msg||'',at:pbDate(at.getTime())});stat('reminder-set','Reminder set',1);REM.list.push(r);REM.list.sort((a,b)=>a.at.localeCompare(b.at));this.tick();fillChats();
    toast(t('I’ll remind you {n}',{n:remWhen(at)}))}catch(e){toast(e.message)}},
  async clear(r){REM.list=REM.list.filter(x=>x.id!==r.id);REM.fired.delete(r.id);fillChats();badges();try{await kill('reminders',r.id)}catch(e){}},
  // opened the chat: reminders that went off are done

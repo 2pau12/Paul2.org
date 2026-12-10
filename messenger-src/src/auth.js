@@ -1,5 +1,5 @@
 /* ================= log in, sign up, two-step code ================= */
-function authScreen(mode,o={}){let el=$('#auth');if(!el){el=document.createElement('div');el.id='auth';el.className='auth';document.body.appendChild(el)}
+function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=document.createElement('div');el.id='auth';el.className='auth';document.body.appendChild(el)}
  const langSel='<div class="langsel"><select id="al" aria-label="'+t('Language')+'">'+LANGS.map(([k,n])=>'<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
  const head=(h,p)=>'<div class="logo">'+logo()+'</div><h1>'+h+'</h1><p class="lead">'+p+'</p>';
  let h='';
@@ -40,7 +40,7 @@ function authScreen(mode,o={}){let el=$('#auth');if(!el){el=document.createEleme
     er(x.status===400?t('That email/username and password don’t match.'):x.message)}})}}
  if(mode==='signup')f.onsubmit=e=>{e.preventDefault();if(!$('#age').checked)return er(t('Please confirm you’re 13 or older first.'));const em=f.em.value.trim(),un=f.un.value.trim().toLowerCase().replace(/^@/,''),pw=f.pw.value;
   if(!/^\S+@\S+\.\S+$/.test(em))return er(t('That email doesn’t look right.'));if(!/^[a-z0-9_]{3,20}$/.test(un))return er(t('Usernames are 3 to 20 letters, numbers or _.'));if(pw.length<8)return er(t('Your password needs at least 8 characters.'));
-  busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:''});try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
+  busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:''});stat('signup','New account',1);try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
    catch(x){const d=x.data&&x.data.data||{};er(d.email?t('This email is already used. Try logging in.'):d.username?t('That username is taken. Try another one.'):x.message)}})};
  if(mode==='forgot')f.onsubmit=e=>{e.preventDefault();const em=f.em.value.trim();if(!em)return;busy($('#go'),async()=>{try{await Auth.reset(em);authScreen('sent',{title:t('Check your email'),text:t('If an account uses {e}, we sent it a link to set a new password.',{e:esc(em)})})}catch(x){er(x.message)}})};
  if(mode==='verify'){const ok=async()=>{await Auth.refresh();if(me()&&me().verified){startApp(o.isNew);return true}return false};

@@ -182,3 +182,11 @@ async function shrink(f,max,square){const url=URL.createObjectURL(f);try{const i
  if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;w=h=Math.min(m,max)}else{const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
  return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}
+
+/* ---------- visitor stats (GoatCounter): only on paul2.org. Screens and a few actions are counted,
+   never who you are, who you talk to, or what you write. No cookies. ---------- */
+const STATS={on:/(^|\.)paul2\.org$/.test(location.hostname),q:[],last:''};
+if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://paul2.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
+ s.onload=()=>{const q=STATS.q.splice(0);q.forEach(f=>f())};document.head.appendChild(s)}
+function stat(path,title,event){if(!STATS.on)return;if(path==='signup'){try{if(sessionStorage.p2su)return;sessionStorage.p2su=1}catch(e){}}if(!event){if(path===STATS.last)return;STATS.last=path}
+ const go=()=>{try{window.goatcounter.count({path,title:title||path,event:!!event})}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else STATS.q.push(go)}

@@ -8,12 +8,12 @@ const Call={
   let c;try{c=await CallAPI.start(Object.assign({video:!!video},target))}catch(e){stopLocal();return toast(e.message)}
   await Promise.all((c.members||[]).map(user));
   if((c.joined||[]).length&&!(c.joined||[]).includes(meId()))return this.join(c,true);
-  CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
+  stat(video?'call-video':'call-voice',video?'Video call started':'Voice call started',1);CALL.c=c;CALL.t0=0;CALL.out=true;tone('out');wake(1);draw();sigPoll();
   clearTimeout(CALL.noAns);CALL.noAns=setTimeout(()=>{if(CALL.c&&CALL.c.id===c.id&&!CALL.t0&&(CALL.c.joined||[]).length<2){toast(t('No answer'));this.hangup()}},60000)},
  async join(c,have){stopTone();closeInc();
   if(!have){if(!navigator.mediaDevices)return toast(t('This browser can’t make calls. Try Chrome, Safari or Firefox.'));try{CALL.local=await media(c.video)}catch(e){mediaErr(e);return this.decline(c)}CALL.camOff=!c.video;CALL.muted=false;CALL.deaf=false}
   try{c=await CallAPI.join(c.id)}catch(e){stopLocal();CALL.c=null;draw();return toast(e.message)}
-  CALL.c=c;CALL.out=false;CALL.t0=Date.now();await Promise.all((c.members||[]).map(user));wake(1);draw();sigPoll();
+  stat('call-answered','Call answered',1);CALL.c=c;CALL.out=false;CALL.t0=Date.now();await Promise.all((c.members||[]).map(user));wake(1);draw();sigPoll();
   for(const p of c.joined||[])if(p!==meId())peer(p);   // the newcomer calls everyone already in
   for(const s of CALL.waiting.splice(0))this.onSignal(s)},
  async decline(c){closeInc();stopTone();try{await CallAPI.leave(c.id)}catch(e){}},

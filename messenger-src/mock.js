@@ -99,6 +99,12 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/link/new'){const id=Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z2-9]/g,'X');localStorage.setItem('mocklink:'+id,JSON.stringify({epub:B.epub}));return{id}}
  {const lm=/^\/api\/p2\/link\/([A-Z0-9]{6})(\/fill)?$/.exec(p);if(lm){const L=JSON.parse(localStorage.getItem('mocklink:'+lm[1])||'null');if(!L)throw Object.assign(new Error('This code has expired. Make a new one.'),{status:404});
   if(lm[2]){Object.assign(L,B);localStorage.setItem('mocklink:'+lm[1],JSON.stringify(L));return{ok:true}}return{epub:L.epub,done:!!L.ct,opub:L.opub,iv:L.iv,ct:L.ct}}}
+ if(p==='/api/p2/route'){if(window.P2_FAKE_ROUTE)return window.P2_FAKE_ROUTE(B);await new Promise(r=>setTimeout(r,500));
+  // an L-shaped walk: east along the start street, then north/south to the place
+  const a=[B.from.lat,B.from.lon],z=[B.to.lat,B.to.lon],c=[a[0],z[1]],line=[];for(let i=0;i<=10;i++)line.push([a[0],a[1]+(c[1]-a[1])*i/10]);for(let i=1;i<=10;i++)line.push([c[0]+(z[0]-c[0])*i/10,c[1]]);
+  const dm=(p,q)=>Math.hypot((q[0]-p[0])*111000,(q[1]-p[1])*111000*Math.cos(p[0]*Math.PI/180)),d1=dm(a,c),d2=dm(c,z),sp={foot:1.3,bike:4.5,car:8}[B.mode]||1.3;
+  return{mode:B.mode,dist:Math.round(d1+d2),dur:Math.round((d1+d2)/sp),line,steps:[{type:'depart',mod:'',name:'Rue du Marché aux Herbes',ref:'',dist:Math.round(d1),dur:0,at:a,bear:c[1]>a[1]?90:270},
+   {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};

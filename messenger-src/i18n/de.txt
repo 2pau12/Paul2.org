@@ -682,3 +682,61 @@
 680|Nutze Paul2 auf mehr Handys und Computern
 681|Dieser Code ist abgelaufen. Erstell einen neuen.
 682|Dieses Gerät ist schon verknüpft.
+683|Erlaube den Standort, um die Route zu bekommen.
+684|Ankunft bei {n}
+685|Ankunft {t}
+686|Im Kreisverkehr die {n}. Ausfahrt nehmen
+687|Fahrrad
+688|Dein Standort wurde nicht gefunden. Versuch es draußen noch mal.
+689|Auto
+690|Weiterfahren
+691|Weiter auf {r}
+692|Routen in der App brauchen ein Server-Update. Nutze vorerst In Karten öffnen.
+693|Beenden
+694|In den Kreisverkehr fahren
+695|Route wird gesucht…
+696|Standort wird gesucht…
+697|Geradeaus
+698|Richtung {d}
+699|Richtung {d} auf {r}
+700|Ich habe keine Wörter gehört. Sprich etwas lauter oder näher am Handy.
+701|In {d} {a}
+702|Es kann Fehler machen, prüfe also Wichtiges nach. Wetter von Open-Meteo. Fakten von Wikipedia, Wikidata, der Weltbank und Wiktionary. Karten, Restaurants und Routen von OpenStreetMap.
+703|Kreisverkehr verlassen
+704|Wenden
+705|Kein Weg dorthin gefunden.
+706|Es wurde nichts aufgenommen. Prüfe, ob Paul2 das Mikrofon nutzen darf, und versuch es noch mal.
+707|Von der Route abgekommen. Neue Route wird gesucht…
+708|In Karten öffnen
+709|Zentrieren
+710|Restaurants überall, mit Route
+711|Routen von FOSSGIS
+712|Dann
+713|Dann {a}
+714|Zu Fuß
+715|Du bist angekommen
+716|{a} auf {r}
+717|{h} Std. {m} Min.
+718|{m} Min.
+719|Norden
+720|Nordosten
+721|Osten
+722|Südosten
+723|Süden
+724|Südwesten
+725|Westen
+726|Nordwesten
+727|Links abbiegen
+728|Rechts abbiegen
+729|Leicht links abbiegen
+730|Leicht rechts abbiegen
+731|Scharf links abbiegen
+732|Scharf rechts abbiegen
+733|Links halten
+734|Rechts halten
+735|Sprachansagen an
+736|Sprachansagen aus
+737|Die Routenplanung ist gerade beschäftigt. Versuch es gleich noch mal.
+738|Die Routenplanung macht kurz Pause. Versuch es in einer Minute noch mal.
+739|Unbekannter Ort.
+740|Die Aufnahme konnte nicht gelesen werden. Versuch es noch mal.

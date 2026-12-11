@@ -660,8 +660,8 @@ html.iosapp.storyon::before{background:#000!important}
 .rbtn.inst .rl{font-weight:700}
 .inststep{background:var(--raise);border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-weight:500}
 
-.updbar{position:fixed;z-index:120;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow-lg);border:1px solid var(--line);max-width:calc(100vw - 24px);font-weight:600;font-size:14px;animation:up .25s ease}
-.updbar .btn{height:36px;padding:0 14px;font-size:14px}.updbar .ibtn{width:34px;height:34px;color:var(--muted)}
+.updbar{position:fixed;z-index:120;left:0;right:0;margin:0 auto;width:fit-content;top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow-lg);border:1px solid var(--line);max-width:calc(100vw - 24px);font-weight:600;font-size:14px;animation:up .25s ease}
+.updbar span{flex:1 1 auto;min-width:0;line-height:1.3}.updbar .btn{height:36px;padding:0 14px;font-size:14px;white-space:nowrap;flex:none}.updbar .ibtn{flex:none}.updbar .ibtn{width:34px;height:34px;color:var(--muted)}
 @media (min-width:760px){.updbar{top:auto;bottom:20px}}
 /* ---------- Paul2 AI ---------- */
 .av.ai{background:var(--accent);color:var(--accent-ink,#fff)}
@@ -779,3 +779,29 @@ textarea.dict{caret-color:var(--danger)}
 .scanbox video{width:100%;height:100%;object-fit:cover;display:block}
 .scframe{position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgb(0 0 0 / .35)}
 .scmsg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:13.5px;text-shadow:0 1px 3px #000}
+/* directions inside the app */
+.navov{position:fixed;inset:0;z-index:310;background:var(--panel);display:flex;flex-direction:column}
+.navmapw{position:relative;flex:1;min-height:0}
+.navmap{position:absolute;inset:0;background:#e9e6df}
+.navtop{position:absolute;z-index:500;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.navturn{pointer-events:auto;display:flex;align-items:center;gap:14px;width:100%;max-width:520px;background:#14532d;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow-lg)}
+.navic{flex:none;width:52px;height:52px;display:grid;place-items:center}.navic svg{width:46px;height:46px;stroke-width:2.4}
+.navtx{display:flex;flex-direction:column;min-width:0}.navtx b{font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.01em}.navtx b:empty{display:none}
+.navtx span{font-size:17px;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.navthen[hidden],.navfab[hidden]{display:none!important}
+.navthen{pointer-events:auto;display:flex;align-items:center;gap:6px;background:#0f3d21;color:#fff;border-radius:12px;padding:6px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}.navthen svg{width:20px;height:20px}
+.navfab{position:absolute;z-index:500;right:12px;bottom:14px;display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:21px;background:var(--surface);color:var(--accent);font-weight:600;font-size:14px;box-shadow:var(--shadow-lg);border:1px solid var(--line)}.navfab svg{width:20px;height:20px}
+.navbot{flex:none;background:var(--panel);border-top:1px solid var(--line);padding:14px 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 20px rgb(16 24 40 / .08)}
+.navsum{display:flex;align-items:center;gap:12px}.navsum>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.navsum b{font-size:20px;font-weight:700;color:#15803d}.navsum span{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navsnd{flex:none;width:44px;height:44px;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--text)}.navsnd svg{width:22px;height:22px}
+.navmodes{display:flex;background:var(--raise);border-radius:14px;padding:4px;gap:4px}
+.navmodes button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+.navmodes button svg{width:20px;height:20px}.navmodes button.on{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.navacts{display:flex;gap:10px}.navacts .btn{flex:1;height:46px;justify-content:center}
+.navme span{position:relative;display:block;width:26px;height:26px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 6px rgb(0 0 0 / .35)}
+.navme i{position:absolute;left:50%;top:50%;width:0;height:0;margin:-24px 0 0 -8px;border:8px solid transparent;border-bottom:14px solid #1a73e8;transform-origin:8px 24px}
+.navpin span{display:block;width:30px;height:30px;border-radius:50% 50% 50% 0;background:#d93025;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgb(0 0 0 / .35)}
+.navov .leaflet-control-attribution{font-size:10px;background:rgb(255 255 255 / .85)}
+html.dark .navmap .leaflet-tile-pane{filter:brightness(.78) contrast(1.1) saturate(.8)}
+@media (min-width:760px){.navov{inset:24px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line)}.navbot{padding-bottom:16px}}

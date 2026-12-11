@@ -613,27 +613,27 @@
 611|Cite tous les continents
 612|Quelle heure est-il à Tokyo ?
 613|Pose des questions rapides, comme une recherche en ligne. Gratuit et sans pub.
-614|Paul2 AI réfléchit…
-615|Un instant, Paul2 AI répond encore.
-616|Paul2 AI n’est pas encore activé. Réessaie un peu plus tard.
+614|Vega réfléchit…
+615|Un instant, Vega répond encore.
+616|Vega n’est pas encore activé. Réessaie un peu plus tard.
 617|La météo partout, aujourd’hui et demain
 618|Calculs et pourcentages
 619|L’heure dans n’importe quelle ville
 620|Infos rapides : pays, histoire, sciences, mots
-621|Paul2 AI tourne sur notre propre serveur dans l’UE. Tes questions ne sont pas enregistrées et cette discussion reste sur cet appareil.
+621|Vega tourne sur notre propre serveur dans l’UE. Tes questions ne sont pas enregistrées et cette discussion reste sur cet appareil.
 622|Il peut se tromper, vérifie donc les choses importantes. Météo par Open-Meteo, infos avec l’aide de Wikipédia.
 623|Effacer cette discussion
 624|Effacer cette discussion ?
 625|Toutes les questions et réponses sont supprimées de cet appareil.
 626|Effacer
 627|Discussion effacée
-628|Demande à Paul2 AI
-629|Paul2 AI répond aux questions rapides et peut se tromper. Tes questions vont sur notre propre serveur dans l’UE et ne sont pas enregistrées. Cette discussion reste sur cet appareil.
+628|Demande à Vega
+629|Vega répond aux questions rapides et peut se tromper. Tes questions vont sur notre propre serveur dans l’UE et ne sont pas enregistrées. Cette discussion reste sur cet appareil.
 630|Météo, calculs, infos rapides. Demande ce que tu veux.
-631|Tu as posé beaucoup de questions cette heure-ci. Paul2 AI pourra répondre de nouveau dans un moment.
-632|C’est la limite pour aujourd’hui. Paul2 AI pourra répondre de nouveau demain.
+631|Tu as posé beaucoup de questions cette heure-ci. Vega pourra répondre de nouveau dans un moment.
+632|C’est la limite pour aujourd’hui. Vega pourra répondre de nouveau demain.
 633|Écris d’abord une question.
-634|Paul2 AI fait une pause. Réessaie dans une minute.
+634|Vega fait une pause. Réessaie dans une minute.
 635|Pose des questions rapides, comme une recherche en ligne.
 636|Ce navigateur ne permet pas la dictée. Essaie Chrome, Edge ou Safari.
 637|Arrêter la dictée

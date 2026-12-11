@@ -47,7 +47,7 @@ function chatList(el){
   $('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
-function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Paul2 AI';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
+function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Vega';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
 function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
@@ -68,7 +68,7 @@ function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').f
  if(!cs.length&&S.filter==='later'&&!term){box.innerHTML='<div class="blank">'+I('clock')+'<b>'+t('Nothing for later')+'</b>'+t('Tap ⋯ on a message, or open a chat’s info, and pick Remind me later. It comes back right on time.')+'</div>';return}
  if(S.filter!=='all'||term?false:!cs.some(c=>c.kind!=='a'||c.last))cs=[];
  if(!cs.length){box.innerHTML=term||S.filter!=='all'?'<div class="blank">'+I('search')+'<b>'+t('Nothing found')+'</b></div>':
-  '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div><button class="row airow" type="button" data-go="#/a/ai" style="margin-top:22px;text-align:left">'+aiAv('lg')+'<span class="mid"><span class="top"><span class="nm">Paul2 AI</span></span><span class="sub"><span>'+t('Weather, sums, quick facts. Ask anything.')+'</span></span></span></button></div>';return}
+  '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div><button class="row airow" type="button" data-go="#/a/ai" style="margin-top:22px;text-align:left">'+aiAv('lg')+'<span class="mid"><span class="top"><span class="nm">Vega</span></span><span class="sub"><span>'+t('Weather, sums, quick facts. Ask anything.')+'</span></span></span></button></div>';return}
  const cur=ROUTE.view+':'+ROUTE.id;
  box.innerHTML=cs.map(c=>{const muted=PREFS.muted[c.key],rm=remOf(c.key),rd=rm&&Rem.due(rm);return'<button class="row'+(c.unread||rd?' unread':'')+(rd?' remdue':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
   '<span class="mid"><span class="top"><span class="nm">'+esc(convName(c))+'</span>'+(c.kind==='o'?VB:c.kind==='u'?vb(USERS.get(c.id)):'')+'<span class="tm">'+(c.at?shortWhen(c.at):'')+'</span></span><span class="sub">'+snippet(c.last,c)+

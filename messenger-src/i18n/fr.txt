@@ -805,3 +805,5 @@
 803|Colle la clé
 804|La recherche de GIF est activée
 805|La recherche de GIF est désactivée
+806|Dicter
+807|Parle maintenant. Touche à nouveau le micro quand tu as fini.

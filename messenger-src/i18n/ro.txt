@@ -805,3 +805,5 @@
 803|Lipește cheia
 804|Căutarea de GIF-uri e pornită
 805|Căutarea de GIF-uri e oprită
+806|Dictează
+807|Vorbește acum. Atinge din nou microfonul când ai terminat.

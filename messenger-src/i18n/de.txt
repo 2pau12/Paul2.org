@@ -805,3 +805,5 @@
 803|Schlüssel einfügen
 804|GIF-Suche ist an
 805|GIF-Suche ist aus
+806|Diktieren
+807|Sprich jetzt. Tippe noch einmal auf das Mikrofon, wenn du fertig bist.

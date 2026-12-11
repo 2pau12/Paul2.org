@@ -7,7 +7,7 @@ const NAVSVG={walk:'<path d="M419-378 345-63q-2 11-10.33 17t-19.19 6Q301-40 291.
 const navI=(k,c)=>'<svg class="mi'+(c?' '+c:'')+'" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">'+NAVSVG[k]+'</svg>';
 // the map: OpenFreeMap (free, no key, OpenStreetMap data), drawn with MapLibre
 const MAPSTYLE='https://tiles.openfreemap.org/styles/liberty';
-const VOICE_LANG={en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO'};
+const VOICE_LANG={en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'};
 
 const Nav={on:false,
  lib(){if(window.maplibregl)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/maplibre.js?v=1';s.onload=ok;s.onerror=()=>no(new Error(t('Can’t reach the server. Check your connection.')));document.head.appendChild(s)})},

@@ -89,7 +89,7 @@ function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g._src)return'<span
 const nameColor=id=>hue(id);
 
 /* time */
-const LOC=()=>({en:'en-GB',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO'})[LANG]||'en-GB';
+const LOC=()=>({en:'en-GB',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'})[LANG]||'en-GB';
 const hhmm=s=>dt(s).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
 const sameDay=(a,b)=>a.toDateString()===b.toDateString();
 function shortWhen(s){const d=dt(s),n=new Date();if(sameDay(d,n))return hhmm(s);const y=new Date(n);y.setDate(n.getDate()-1);if(sameDay(d,y))return t('Yesterday');

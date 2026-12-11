@@ -584,3 +584,4 @@ html.iosapp.storyon::before{background:#000!important}
 #jc .btn .ic{width:20px;height:20px;margin:0}
 #jc .av .ic{width:55%;height:55%;margin:0;color:#fff}
 #jc .btn{margin-top:6px}
+#jgo{width:100%;max-width:420px;height:auto;min-height:54px;padding:12px 20px;font-size:clamp(17px,4.6vw,19px);font-weight:700;white-space:normal;line-height:1.2;text-align:center}

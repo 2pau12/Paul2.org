@@ -1,8 +1,8 @@
-/* ================= GIF search (KLIPY) + animated emoji stickers =================
+/* ================= GIF search (KLIPY) =================
    Searches go straight from this device to KLIPY (their rules), with the key a moderator saved in
    Admin. The GIF you pick is downloaded here, then sent like a photo: locked on this device
    (end-to-end encrypted), so our server and KLIPY never learn who got which GIF.
-   Without a key the picker shows the animated emoji stickers only. */
+   Without a key the picker says GIF search is coming soon. (The old animated-emoji stickers were removed, Paul2 Dec 11.) */
 const GIF={key:null,at:0,cust:null,
  async getKey(){if(this.key!==null&&Date.now()-this.at<10*60e3)return this.key;try{const r=await req('/api/p2/gif/key');this.key=r.key||''}catch(e){this.key=this.key||''}this.at=Date.now();return this.key},
  // a random id for this device so KLIPY can rank results (never your account)
@@ -24,13 +24,11 @@ const GIF={key:null,at:0,cust:null,
 const isGif=m=>/^(klipy-|gif[-_])/i.test((m&&(m.image||(m.f&&m.f.n)))||'');
 const GIF_IDEAS=['lol','bruh','cat','dance','yes','no','facepalm','wow','thank you','sad','hello','good night'];
 
-async function gifPick(){if(!CUR||CUR.kind==='o'||CUR.kind==='a')return;const key=await GIF.getKey();const tab=LS.get('p2m-giftab')||'gif';
- const s=sheet('<div class="gpk"><div class="gtop"><div class="seg sm" id="gtab"><button type="button" data-v="gif">'+t('GIFs')+'</button><button type="button" data-v="emo">'+t('Stickers')+'</button></div><button class="ibtn" type="button" data-close aria-label="'+t('Close')+'">'+I('x')+'</button></div><div id="gbody"></div></div>',{x:false});
+async function gifPick(){if(!CUR||CUR.kind==='o'||CUR.kind==='a')return;const key=await GIF.getKey();
+ const s=sheet('<div class="gpk"><div class="gtop"><h3 style="margin:0;flex:1">'+t('GIFs')+'</h3><button class="ibtn" type="button" data-close aria-label="'+t('Close')+'">'+I('x')+'</button></div><div id="gbody"></div></div>',{x:false});
  s.classList.add('gsheet');
- const body=$('#gbody');let mode='',q='',pg=1,more=false,busyL=false,gen=0;
+ const body=$('#gbody');let q='',pg=1,more=false,busyL=false,gen=0;
  const sendBlob=async(b,blob,name,done)=>{if(s.classList.contains('sending'))return;s.classList.add('sending');busy(b,async()=>{try{closeSheet();await Conv.send('',{kind:'image',blob,name});done&&done()}catch(e){s.classList.remove('sending');toast(e.message)}})};
- const stickers=()=>{body.innerHTML='<div class="gifs">'+GIFS.map(g=>'<button type="button" data-g="'+g+'" aria-label="'+gifChar(g)+'"><img src="/gif/'+g+'.gif" alt="" loading="lazy" decoding="async"></button>').join('')+'</div><p class="hint gcred">'+t('Animated emoji: Google Noto, CC BY 4.0')+'</p>';
-  body.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{try{const r=await fetch('/gif/'+b.dataset.g+'.gif');if(!r.ok)throw new Error(t('Something went wrong'));sendBlob(b,new Blob([await r.blob()],{type:'image/gif'}),'gif-'+b.dataset.g+'.gif',()=>stat('gif','GIF sent',1))}catch(e){toast(e.message)}})};
  const tile=g=>'<button type="button" class="gt" data-i="'+esc(g.slug)+'" title="'+esc(g.title)+'" aria-label="'+esc(g.title||t('GIF'))+'" style="aspect-ratio:'+g.prev.w+'/'+g.prev.h+';background:'+hue(g.slug||'x')+'"><img src="'+esc(g.prev.url)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>';
  const items=new Map();
  const load=async(reset)=>{if(busyL&&!reset)return;const my=++gen;busyL=true;const grid=$('#gg');if(!grid)return;if(reset){pg=1;items.clear();grid.innerHTML='<div class="gload">'+'<i></i>'.repeat(8)+'</div>';grid.scrollTop=0}
@@ -38,7 +36,7 @@ async function gifPick(){if(!CUR||CUR.kind==='o'||CUR.kind==='a')return;const ke
    for(const g of r.items){if(items.has(g.slug))continue;items.set(g.slug,g);grid.insertAdjacentHTML('beforeend',tile(g))}more=r.more;pg++;
    if(!items.size)grid.innerHTML='<div class="blank" style="padding:28px 8px">'+I('search')+'<b>'+t('No GIFs found')+'</b>'+t('Try another word.')+'</div>'}
   catch(e){if(my===gen&&$('#gg'))grid.innerHTML='<div class="blank" style="padding:28px 8px"><b>'+esc(e.message)+'</b></div>'}finally{if(my===gen)busyL=false}};
- const search=()=>{if(!key){body.innerHTML='<div class="blank" style="padding:28px 12px">'+I('search')+'<b>'+t('GIF search is coming soon')+'</b>'+(me().mod?t('Add a KLIPY key in Settings › Admin to turn it on.'):t('For now, pick an animated sticker.'))+'</div>';return}
+ const search=()=>{if(!key){body.innerHTML='<div class="blank" style="padding:28px 12px">'+I('search')+'<b>'+t('GIF search is coming soon')+'</b>'+(me().mod?t('Add a KLIPY key in Settings › Admin to turn it on.'):'')+'</div>';return}
   body.innerHTML='<label class="search gq">'+I('search')+'<input type="search" id="gq" placeholder="'+t('Search KLIPY')+'" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>'+
    '<div class="gchips">'+GIF_IDEAS.map(w=>'<button type="button" class="chip" data-w="'+esc(w)+'">'+esc(w)+'</button>').join('')+'</div><div class="ggrid" id="gg"></div><p class="hint gcred">'+t('Powered by KLIPY')+'</p>';
   const inp=$('#gq'),grid=$('#gg');let tm=0;inp.value=q;
@@ -52,8 +50,7 @@ async function gifPick(){if(!CUR||CUR.kind==='o'||CUR.kind==='a')return;const ke
      sendBlob(b,new Blob([bl],{type}),'klipy-'+(g.slug||'gif').replace(/[^a-z0-9-]/gi,'').slice(0,40)+'.'+(type==='image/webp'?'webp':'gif'),()=>{GIF.shared(g,q);stat('gif-search','GIF sent',1)})}
     catch(x){b.classList.remove('busy');toast(t('Couldn’t load that GIF. Try another one.'))}})()};
   load(true);if(matchMedia('(pointer:fine)').matches)setTimeout(()=>inp.focus(),60)};
- const show=v=>{mode=v;LS.set('p2m-giftab',v);$$('#gtab button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='emo')stickers();else search()};
- $$('#gtab button').forEach(b=>b.onclick=()=>{if(b.dataset.v!==mode)show(b.dataset.v)});show(tab==='emo'?'emo':'gif')}
+ search()}
 
 /* Admin: the KLIPY key */
 async function adminGifKey(box){if(!box)return;const k=await GIF.getKey();

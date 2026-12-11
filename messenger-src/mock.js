@@ -211,10 +211,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
 const a=J(AS+':paul2-auth');if(!a||!a.token||a.token!=='tok_u_'+AS)raw.set.call(localStorage,AS+':paul2-auth',JSON.stringify({token:'tok_u_'+AS,record:{id:'u_'+AS,username:AS,verified:true}}));
 if(new URLSearchParams(location.search).has('loggedout'))raw.rm.call(localStorage,AS+':paul2-auth');
 })();
-/* fake KLIPY results (the real API isn't reachable in tests): drawn pictures with captions */
+/* fake KLIPY results for local tests only (the real API isn't reachable here): plain grey boxes, never shipped */
 window.P2_FAKE_GIFS=window.P2_FAKE_GIFS||(async(q,p)=>{await new Promise(r=>setTimeout(r,250));
- const caps=[['😂','me reading the group chat','#f59e0b','#ef4444'],['🐱','cat vibing','#8b5cf6','#ec4899'],['😐','bruh','#64748b','#0f172a'],['💃','when it’s finally friday','#06b6d4','#3b82f6'],['🤦','facepalm','#f97316','#b91c1c'],['👍','sounds good','#22c55e','#15803d'],['😱','WAIT WHAT','#e11d48','#7c3aed'],['🙈','pretend you didn’t see that','#eab308','#f97316'],['🐶','doggo approves','#a16207','#facc15'],['🥳','LET’S GOOO','#db2777','#f59e0b'],['😴','monday mood','#1e40af','#312e81'],['🙃','it’s fine. everything’s fine','#ea580c','#facc15']];
- const list=caps.filter(c=>!q||c[1].includes(q)||q.length<3||Math.random()<.5).map((c,i)=>{const w=[480,360,400][i%3],h=[270,360,300][(i+p)%3];const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,c[2]);g.addColorStop(1,c[3]);x.fillStyle=g;x.fillRect(0,0,w,h);
-  x.font=Math.round(h*.42)+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c[0],w/2,h*.42);x.font='bold '+Math.round(h*.1)+'px Impact, Arial Black, sans-serif';x.lineWidth=Math.max(3,h/60);x.strokeStyle='#000';x.fillStyle='#fff';const tx=c[1].toUpperCase();x.strokeText(tx,w/2,h*.85,w*.92);x.fillText(tx,w/2,h*.85,w*.92);
-  const u=cv.toDataURL('image/webp',.8);return{slug:'fake-'+p+'-'+i,title:c[1],prev:{url:u,w,h},full:{url:u,w,h,fmt:'webp'}}});
- return{items:list,more:p<3}});
+ return{items:Array.from({length:12},(_,i)=>{const w=[480,360,400][i%3],h=[270,360,300][(i+p)%3];const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=i%2?'#cbd5e1':'#d6dde6';x.fillRect(0,0,w,h);
+  x.fillStyle='#64748b';x.font='600 '+Math.round(h/9)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('test GIF '+(i+1+(p-1)*12),w/2,h/2);const u=cv.toDataURL('image/webp',.8);
+  return{slug:'fake-'+p+'-'+i,title:'test '+(i+1),prev:{url:u,w,h},full:{url:u,w,h,fmt:'webp'}}}),more:p<3}});

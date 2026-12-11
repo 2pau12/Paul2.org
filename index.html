@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="70bec2fc50">
+<meta name="p2-build" content="7377a681e2">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -687,8 +687,7 @@ html.iosapp.storyon::before{background:#000!important}
 .updbar .btn{height:36px;padding:0 14px;font-size:14px}.updbar .ibtn{width:34px;height:34px;color:var(--muted)}
 @media (min-width:760px){.updbar{top:auto;bottom:20px}}
 /* ---------- Paul2 AI ---------- */
-.av.ai{background:#111318;color:#fff}
-html.dark .av.ai{background:#f4f5f7;color:#111318}
+.av.ai{background:var(--accent);color:var(--accent-ink,#fff)}
 .av.ai svg{width:66%;height:66%;display:block}
 .aihero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:26px auto 8px;max-width:440px;padding:0 8px}
 .aihero h2{margin:12px 0 4px;font-size:21px}
@@ -1850,7 +1849,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='70bec2fc50';let updLast=0,updShown=false;
+const BUILD='7377a681e2';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

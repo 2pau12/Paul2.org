@@ -575,3 +575,19 @@
 573|Les stories sont visibles par les amis que tu as au moment de la publication et sont supprimées après 24 heures. Comme les photos, elles sont vérifiées pour la sécurité et ne sont pas chiffrées de bout en bout.
 574|Quand tu envoies un lien, notre serveur récupère une fois le titre et l’image de la page, pour que ton message affiche un aperçu. L’aperçu voyage ensuite chiffré dans ton message. Tu peux désactiver ceci dans Réglages > Discussions.
 575|Nous gardons jusqu’à quelle heure tu as reçu et lu chaque discussion, jamais les messages eux-mêmes. Tu peux désactiver les confirmations de lecture dans Réglages > Confidentialité.
+576|Lien d’invitation
+577|Toute personne avec le lien peut rejoindre ce groupe
+578|Toute personne avec ce lien peut rejoindre {n}. Partage-le seulement avec des personnes de confiance.
+579|Copier le lien
+580|Partager
+581|Créer un nouveau lien
+582|L’ancien lien ne marchera plus. Les membres actuels restent dans le groupe.
+583|Créer un nouveau lien ?
+584|Rejoins {n} sur Paul2
+585|Rejoindre le groupe
+586|Le lien ne marche pas
+587|Aller aux discussions
+588|Ouvrir la discussion
+589|Ce groupe est complet (20 personnes).
+590|Tout le monde dans le groupe verra ton nom et ton nom d’utilisateur.
+591|Tu as rejoint {n}

@@ -575,3 +575,19 @@
 573|Verhalen zijn zichtbaar voor de vrienden die je hebt als je ze plaatst, en worden na 24 uur verwijderd. Net als foto’s worden ze op veiligheid gecontroleerd en zijn ze niet end-to-end versleuteld.
 574|Als je een link stuurt, haalt onze server één keer de titel en afbeelding van die pagina op, zodat je bericht een voorbeeld kan tonen. Dat voorbeeld gaat daarna versleuteld mee in je bericht. Je kunt dit uitzetten via Instellingen > Chats.
 575|We bewaren tot welk tijdstip je elke chat hebt ontvangen en gelezen, nooit de berichten zelf. Je kunt leesbevestigingen uitzetten via Instellingen > Privacy.
+576|Uitnodigingslink
+577|Iedereen met de link kan lid worden
+578|Iedereen met deze link kan lid worden van {n}. Deel hem alleen met mensen die je vertrouwt.
+579|Link kopiëren
+580|Delen
+581|Nieuwe link maken
+582|De oude link werkt dan niet meer. Wie al in de groep zit, blijft erin.
+583|Nieuwe link maken?
+584|Word lid van {n} op Paul2
+585|Lid worden
+586|Link werkt niet
+587|Naar chats
+588|Chat openen
+589|Deze groep is vol (20 mensen).
+590|Iedereen in de groep ziet je naam en gebruikersnaam.
+591|Je bent lid van {n}

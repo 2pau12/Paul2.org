@@ -575,3 +575,19 @@
 573|Storys sehen die Freunde, die du beim Posten hast, und sie werden nach 24 Stunden gelöscht. Wie Fotos werden sie auf Sicherheit geprüft und sind nicht Ende-zu-Ende-verschlüsselt.
 574|Wenn du einen Link sendest, holt unser Server einmal Titel und Bild der Seite, damit deine Nachricht eine Vorschau zeigen kann. Die Vorschau reist dann verschlüsselt in deiner Nachricht mit. Du kannst das unter Einstellungen > Chats ausschalten.
 575|Wir speichern, bis zu welcher Uhrzeit du jeden Chat empfangen und gelesen hast, nie die Nachrichten selbst. Du kannst Lesebestätigungen unter Einstellungen > Datenschutz ausschalten.
+576|Einladungslink
+577|Jeder mit dem Link kann der Gruppe beitreten
+578|Jeder mit diesem Link kann {n} beitreten. Teile ihn nur mit Leuten, denen du vertraust.
+579|Link kopieren
+580|Teilen
+581|Neuen Link erstellen
+582|Der alte Link funktioniert dann nicht mehr. Wer schon in der Gruppe ist, bleibt drin.
+583|Neuen Link erstellen?
+584|Tritt {n} auf Paul2 bei
+585|Gruppe beitreten
+586|Link funktioniert nicht
+587|Zu den Chats
+588|Chat öffnen
+589|Diese Gruppe ist voll (20 Leute).
+590|Alle in der Gruppe sehen deinen Namen und Benutzernamen.
+591|Du bist {n} beigetreten

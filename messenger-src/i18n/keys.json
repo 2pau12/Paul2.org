@@ -574,5 +574,21 @@
 "Reported accounts, message everyone",
 "Stories are shown to the friends you have when you post them and are deleted after 24 hours. Like photos, they are checked for safety and are not end-to-end encrypted.",
 "When you send a link, our server fetches that page’s title and picture once, so your message can show a preview. The preview then travels encrypted inside your message. You can turn this off in Settings > Chats.",
-"We keep up to what time you have received and read each chat, never the messages themselves. You can turn read receipts off in Settings > Privacy."
+"We keep up to what time you have received and read each chat, never the messages themselves. You can turn read receipts off in Settings > Privacy.",
+"Invite link",
+"Anyone with the link can join this group",
+"Anyone with this link can join {n}. Only share it with people you trust.",
+"Copy link",
+"Share",
+"Make a new link",
+"The old link stops working. People already in the group stay.",
+"Make a new link?",
+"Join {n} on Paul2",
+"Join group",
+"Link not working",
+"Go to chats",
+"Open chat",
+"This group is full (20 people).",
+"Everyone in the group will see your name and username.",
+"You joined {n}"
 ]

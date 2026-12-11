@@ -575,3 +575,19 @@
 573|Poveștile sunt vizibile pentru prietenii pe care îi ai când le postezi și se șterg după 24 de ore. Ca fotografiile, sunt verificate pentru siguranță și nu sunt criptate end-to-end.
 574|Când trimiți un link, serverul nostru preia o dată titlul și imaginea paginii, ca mesajul să poată arăta o previzualizare. Previzualizarea călătorește apoi criptată în mesaj. Poți dezactiva asta din Setări > Conversații.
 575|Păstrăm până la ce oră ai primit și citit fiecare conversație, niciodată mesajele. Poți dezactiva confirmările de citire din Setări > Confidențialitate.
+576|Link de invitație
+577|Oricine are linkul poate intra în grup
+578|Oricine are acest link poate intra în {n}. Trimite-l doar oamenilor în care ai încredere.
+579|Copiază linkul
+580|Distribuie
+581|Fă un link nou
+582|Linkul vechi nu va mai funcționa. Cei care sunt deja în grup rămân.
+583|Faci un link nou?
+584|Intră în {n} pe Paul2
+585|Intră în grup
+586|Linkul nu funcționează
+587|Mergi la conversații
+588|Deschide conversația
+589|Grupul e plin (20 de persoane).
+590|Toți cei din grup îți vor vedea numele și numele de utilizator.
+591|Ai intrat în {n}

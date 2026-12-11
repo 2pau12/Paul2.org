@@ -162,3 +162,21 @@ async function missedCard(c){const other=c.from===meId()?(c.members||[]).find(x=
  const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+(g?gav(g,'xl'):av(u,'xl'))+'<h3 style="margin:14px 0 4px">'+t('Missed call')+'</h3><p class="hint" style="margin:0">'+esc(g?g.name:uname(u))+' · '+esc(shortWhen(c.created))+'</p></div>'+
   '<p style="text-align:center">'+t('The call ended before you could join. Call back now?')+'</p><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Not now')+'</button><button class="btn" type="button" id="cbk">'+I(c.video?'video':'phone','s')+t('Call back')+'</button></div>',{x:false});
  $('#cbk').onclick=()=>{closeSheet();Call.start(c.group?{group:c.group}:{to:other},!!c.video)}}
+
+/* ---------- secret group invite links ---------- */
+const inviteUrl=tok=>location.origin+'/#/join/'+tok;
+async function inviteSheet(g,adm,reset){let tok;try{tok=(await req('/api/p2/group/invite',{body:{group:g.id,reset:!!reset}})).token}catch(e){return toast(e.message)}
+ const url=inviteUrl(tok);
+ sheet('<h3>'+I('link')+' '+t('Invite link')+'</h3><p>'+t('Anyone with this link can join {n}. Only share it with people you trust.',{n:esc(g.name)})+'</p>'+
+  '<div class="invbox"><span id="invu">'+esc(url)+'</span></div>'+
+  '<div class="btns"><button class="btn ghost" type="button" id="invc">'+I('copy','s')+t('Copy link')+'</button>'+(navigator.share?'<button class="btn" type="button" id="invs">'+I('send','s')+t('Share')+'</button>':'')+'</div>'+
+  (adm?'<button class="btn wide line" type="button" id="invr" style="margin-top:10px">'+I('refresh','s')+t('Make a new link')+'</button><p class="hint">'+t('The old link stops working. People already in the group stay.')+'</p>':''));
+ $('#invc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast(t('Copied')),()=>toast(url))};
+ const sh=$('#invs');if(sh)sh.onclick=()=>navigator.share({title:g.name,text:t('Join {n} on Paul2',{n:g.name}),url}).catch(()=>{});
+ const rr=$('#invr');if(rr)rr.onclick=async()=>{if(!await confirmBox(t('Make a new link?'),t('The old link stops working. People already in the group stay.'),t('Make a new link')))return;inviteSheet(g,adm,true)};stat('group-invite','Invite link opened',1)}
+async function joinPage(el,tok){el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Join group')+'</b></span></header><div class="empty"><div class="card" id="jc"><p>'+t('Loading…')+'</p></div></div>';
+ let p;try{p=await req('/api/p2/group/peek?t='+encodeURIComponent(tok))}catch(e){const c=$('#jc');if(c)c.innerHTML=I('link')+'<h2>'+t('Link not working')+'</h2><p>'+esc(e.message)+'</p><button class="btn" type="button" data-go="#/chats">'+t('Go to chats')+'</button>';return}
+ const c=$('#jc');if(!c)return;
+ c.innerHTML='<span class="av xl" style="background:'+hue(p.id)+';margin:0 auto 12px">'+I('users')+'</span><h2>'+esc(p.name)+'</h2><p>'+t('Group')+' · '+t('{n} members',{n:p.members})+'</p>'+
+  (p.member?'<button class="btn wide" type="button" data-go="#/g/'+esc(p.id)+'">'+t('Open chat')+'</button>':p.full?'<p class="hint">'+t('This group is full (20 people).')+'</p>':'<button class="btn wide" type="button" id="jgo">'+I('userplus','s')+t('Join group')+'</button><p class="hint" style="margin-top:10px">'+t('Everyone in the group will see your name and username.')+'</p>');
+ const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}

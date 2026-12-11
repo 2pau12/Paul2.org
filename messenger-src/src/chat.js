@@ -35,7 +35,7 @@ const Conv={
   if(nu.length||gone.length){const keep=c.msgs.filter(m=>!gone.includes(m)&&m.created<(ms[0]||{}).created);c.msgs=keep.concat(ms);await this.paint();this.bottom()}if(ms.length)markRead(c.key,ms[ms.length-1].created)}catch(e){}},
  async older(){const c=CUR;if(!c.msgs.length)return;c.loading=true;try{const r=await fetchMsgs(c,c.msgs[0].created);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));
   c.more=(r.items||[]).length>=60;const box=$('#msgs'),h0=box.scrollHeight;c.msgs=ms.concat(c.msgs);await this.paint();box.scrollTop+=box.scrollHeight-h0}catch(e){}finally{c.loading=false}},
- async paint(){const l=$('#mlist');if(!l||!CUR)return;const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
+ async paint(){const l=$('#mlist');if(!l||!CUR)return;for(const x of CUR.msgs)if(x.from!==meId()&&!x._tmp)Rcpt.saw(CUR.key,x.from,x.created);const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
   let h=topNote();
   if(!CUR.msgs.length)h+='<div class="sys" style="margin-top:30px">'+t('No messages yet. Say hi!')+' 👋</div>';
   let prev=null;for(const m of CUR.msgs){h+=this.html(m,prev,tok);prev=m}l.innerHTML=h;this.wire(l)},
@@ -62,7 +62,7 @@ const Conv={
    const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
- async add(m){if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;await E2E.openMsg(m);await user(m.from);
+ async add(m){if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;if(m.from!==meId()){Rcpt.saw(CUR.key,m.from,m.created);setTimeout(()=>Conv.ticks(),0)}await E2E.openMsg(m);await user(m.from);
   const pend=CUR.msgs.findIndex(x=>x._tmp&&x.from===m.from&&x.plain===m.plain);if(pend>=0){CUR.msgs.splice(pend,1)}
   const prev=CUR.msgs[CUR.msgs.length-1];CUR.msgs.push(m);const l=$('#mlist');if(!l)return;
   if(pend>=0||(prev&&prev.created>m.created)){CUR.msgs.sort((a,b)=>a.created.localeCompare(b.created));return this.paint().then(()=>this.bottom(true))}

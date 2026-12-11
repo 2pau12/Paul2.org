@@ -671,6 +671,18 @@ html.iosapp.storyon::before{background:#000!important}
 .quote.sq .sqt{flex:1;min-width:0;display:flex;flex-direction:column}
 .quote.sq .sqo{flex:none;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgb(127 127 127 / .16)}
 
+.sviews{max-width:calc(100% - 32px);white-space:nowrap;min-width:0}
+.sviews #svn{display:flex;align-items:center;gap:8px;min-width:0}
+.sviews .svt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sviews .slc{margin-left:0;flex:none;padding-left:8px;border-left:1px solid rgb(255 255 255 / .3)}
+
+/* iPhone home-screen app on iOS 26 keeps a strip under the page that the page can't draw into:
+   there the bar sits docked at the bottom so it flows into that strip instead of floating above it */
+@media (max-width:759px){
+ html.shortvp .tabs{position:relative;left:auto;right:auto;bottom:auto;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:6px 10px 2px}
+ html.shortvp .side .sbody{padding-bottom:12px}
+}
+
 </style>
 </head>
 <body>
@@ -1168,7 +1180,7 @@ async function onLive(topic,d){
  if(topic==='messages'){const m=d.record;if(!m)return;
   if(d.action==='create'){await E2E.openMsg(m);if(m.group&&!S.groups.has(m.group)){try{S.groups.set(m.group,await Chat.group(m.group))}catch(e){return}}
    await user(m.from);const k=convKey(m);let c=S.convs.get(k);if(!c){c={key:k,kind:m.group?'g':'u',id:m.group||(m.from===meId()?m.to:m.from),unread:0};S.convs.set(k,c);await user(c.id)}
-   if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}
+   if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}Rcpt.saw(k,m.from,m.created);
    const open=CUR&&CUR.key===k&&!document.hidden;if(m.from!==meId())Rcpt.mark(k,m.created);
    if(open){Conv.add(m);markRead(k,m.created)}
    else if(m.from!==meId()){c.unread=(c.unread||0)+1;if(!PREFS.muted[k]){blip('in');if(CUR&&CUR.key===k&&document.hidden){}else if(!document.hidden)inAppNote(c,m)}}
@@ -1264,7 +1276,7 @@ const Conv={
   if(nu.length||gone.length){const keep=c.msgs.filter(m=>!gone.includes(m)&&m.created<(ms[0]||{}).created);c.msgs=keep.concat(ms);await this.paint();this.bottom()}if(ms.length)markRead(c.key,ms[ms.length-1].created)}catch(e){}},
  async older(){const c=CUR;if(!c.msgs.length)return;c.loading=true;try{const r=await fetchMsgs(c,c.msgs[0].created);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));
   c.more=(r.items||[]).length>=60;const box=$('#msgs'),h0=box.scrollHeight;c.msgs=ms.concat(c.msgs);await this.paint();box.scrollTop+=box.scrollHeight-h0}catch(e){}finally{c.loading=false}},
- async paint(){const l=$('#mlist');if(!l||!CUR)return;const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
+ async paint(){const l=$('#mlist');if(!l||!CUR)return;for(const x of CUR.msgs)if(x.from!==meId()&&!x._tmp)Rcpt.saw(CUR.key,x.from,x.created);const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
   let h=topNote();
   if(!CUR.msgs.length)h+='<div class="sys" style="margin-top:30px">'+t('No messages yet. Say hi!')+' 👋</div>';
   let prev=null;for(const m of CUR.msgs){h+=this.html(m,prev,tok);prev=m}l.innerHTML=h;this.wire(l)},
@@ -1291,7 +1303,7 @@ const Conv={
    const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
- async add(m){if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;await E2E.openMsg(m);await user(m.from);
+ async add(m){if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;if(m.from!==meId()){Rcpt.saw(CUR.key,m.from,m.created);setTimeout(()=>Conv.ticks(),0)}await E2E.openMsg(m);await user(m.from);
   const pend=CUR.msgs.findIndex(x=>x._tmp&&x.from===m.from&&x.plain===m.plain);if(pend>=0){CUR.msgs.splice(pend,1)}
   const prev=CUR.msgs[CUR.msgs.length-1];CUR.msgs.push(m);const l=$('#mlist');if(!l)return;
   if(pend>=0||(prev&&prev.created>m.created)){CUR.msgs.sort((a,b)=>a.created.localeCompare(b.created));return this.paint().then(()=>this.bottom(true))}
@@ -1565,7 +1577,9 @@ function wireRemind(key){const b=$('#remB');if(b)b.onclick=()=>remindPick(key,''
 /* ================= round 3: ticks, official Paul2 chat, link previews, stories, admin ================= */
 
 /* ---------- ✓ sent  ✓✓ delivered  ✓✓ read ---------- */
-const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
+const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},said:new Map(),
+ // someone who wrote after my message has seen it
+ saw(key,from,at){if(!key||!from||from===meId())return;at=String(at||'').replace('T',' ');let m=this.said.get(key);if(!m){m=new Map();this.said.set(key,m)}if(at>(m.get(from)||''))m.set(from,at)},
  key:x=>x.group?'g:'+x.group:'u:'+x.user,
  async load(){try{const rs=await all('receipts',{filter:'user!='+q(meId()),fields:'id,user,peer,group,delivered,read'});this.map.clear();rs.forEach(x=>this.put(x))}catch(e){}},
  put(x){if(!x||x.user===meId())return;const k=this.key(x);let m=this.map.get(k);if(!m){m=new Map();this.map.set(k,m)}
@@ -1573,8 +1587,8 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
  // my message m in chat `key`: 'wait' | 'sent' | 'dlv' | 'read'
  state(m,key){if(!m||m._tmp)return'wait';if(!/^[ug]:/.test(key||''))return'sent';const mm=this.map.get(key);let ids;
   if(key[0]==='g'){const g=S.groups.get(key.slice(2));ids=((g&&g.members)||[]).filter(x=>x!==meId())}else ids=[key.slice(2)];
-  if(!ids.length||!mm)return'sent';const c=String(m.created||'').replace('T',' ');let dl=true,rd=PREFS.receipts!==false;
-  for(const id of ids){const x=mm.get(id);if(!x||!(x.d>=c||x.r>=c))dl=false;if(!x||!(x.r>=c))rd=false}
+  const sd=this.said.get(key);if(!ids.length||(!mm&&!sd))return'sent';const c=String(m.created||'').replace('T',' ');let dl=true,rd=true;
+  for(const id of ids){const x=(mm&&mm.get(id))||{d:'',r:''},w=(sd&&sd.get(id))||'';const xr=PREFS.receipts!==false?x.r:'',r=w>xr?w:xr;if(!(x.d>=c||r>=c))dl=false;if(!(r>=c))rd=false}
   return rd?'read':dl?'dlv':'sent'},
  icon(st,cls){const tl={wait:t('Sending…'),sent:t('Sent'),dlv:t('Delivered'),read:t('Read')}[st];
   return'<span class="tk '+st+(cls?' '+cls:'')+'" title="'+esc(tl)+'" aria-label="'+esc(tl)+'">'+I(st==='wait'?'clock':st==='sent'?'check':'checks')+'</span>'},
@@ -1680,9 +1694,9 @@ async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by
   $('#sx').onclick=close;el.querySelector('.sp').onclick=prev;el.querySelector('.sn').onclick=next;
   const hold=el.querySelector('.snav');hold.addEventListener('pointerdown',()=>pause(true));['pointerup','pointercancel','pointerleave'].forEach(k=>hold.addEventListener(k,()=>pause(false)));
   if(mine){$('#sdel').onclick=async()=>{pause(true);if(!await confirmBox(t('Delete this story?'),'',t('Delete'),{danger:1}))return pause(false);try{await Story.del(s.id);ST.list=ST.list.filter(x=>x.id!==s.id);by.get(order[ui]).splice(si,1);if(si>=by.get(order[ui]).length)si--;if(si<0)return close();show()}catch(e){toast(e.message)}};
-   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML=esc(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+(vs.some(v=>v.liked)?' <span class="slc">'+I('heart','s')+vs.filter(v=>v.liked).length+'</span>':'')}).catch(()=>{});
+   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML='<span class="svt">'+esc(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</span>'+(vs.some(v=>v.liked)?'<span class="slc">'+I('heart','s')+cnum(vs.filter(v=>v.liked).length)+'</span>':'')}).catch(()=>{});
    $('#svw').onclick=async()=>{pause(true);const vs=ST.views.get(s.id)||[];await Promise.all(vs.map(v=>user(v.viewer)));
-    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
+    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
     sh.parentNode.addEventListener('click',e=>{if(e.target===sh.parentNode||e.target.closest('[data-close]'))pause(false)})}}
   else{const inp=$('#srp');inp.onfocus=()=>pause(true);inp.onblur=()=>{if(!inp.value)pause(false)};
    const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.text||(s.video?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
@@ -1772,6 +1786,9 @@ function sav(u,cls){const a=av(u,cls);if(!u||!ST.list.length||!Story.active(u.id
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.sring[data-st],.quote[data-st]');if(!r||r.closest('.stories'))return;e.preventDefault();e.stopPropagation();const uid=r.dataset.st;
  if(r.classList.contains('quote')&&!ST.list.some(x=>x.id===r.dataset.sid&&Date.now()-dt(x.created)<864e5))return toast(t('This story has expired.'));
  if(!Story.active(uid))return toast(t('This story has expired.'));storyView(uid)},true);
+
+/* 1234 -> 1.2K, 25000 -> 25K, in the user's language */
+function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return n>=1e6?(Math.floor(n/1e5)/10)+'M':n>=1e3?(Math.floor(n/100)/10)+'K':String(n)}}
 
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'dev@paul2.org';

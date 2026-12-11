@@ -136,7 +136,7 @@ async function onLive(topic,d){
  if(topic==='messages'){const m=d.record;if(!m)return;
   if(d.action==='create'){await E2E.openMsg(m);if(m.group&&!S.groups.has(m.group)){try{S.groups.set(m.group,await Chat.group(m.group))}catch(e){return}}
    await user(m.from);const k=convKey(m);let c=S.convs.get(k);if(!c){c={key:k,kind:m.group?'g':'u',id:m.group||(m.from===meId()?m.to:m.from),unread:0};S.convs.set(k,c);await user(c.id)}
-   if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}
+   if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}Rcpt.saw(k,m.from,m.created);
    const open=CUR&&CUR.key===k&&!document.hidden;if(m.from!==meId())Rcpt.mark(k,m.created);
    if(open){Conv.add(m);markRead(k,m.created)}
    else if(m.from!==meId()){c.unread=(c.unread||0)+1;if(!PREFS.muted[k]){blip('in');if(CUR&&CUR.key===k&&document.hidden){}else if(!document.hidden)inAppNote(c,m)}}

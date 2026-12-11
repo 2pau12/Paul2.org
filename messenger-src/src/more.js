@@ -1,7 +1,9 @@
 /* ================= round 3: ticks, official Paul2 chat, link previews, stories, admin ================= */
 
 /* ---------- ✓ sent  ✓✓ delivered  ✓✓ read ---------- */
-const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
+const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},said:new Map(),
+ // someone who wrote after my message has seen it
+ saw(key,from,at){if(!key||!from||from===meId())return;at=String(at||'').replace('T',' ');let m=this.said.get(key);if(!m){m=new Map();this.said.set(key,m)}if(at>(m.get(from)||''))m.set(from,at)},
  key:x=>x.group?'g:'+x.group:'u:'+x.user,
  async load(){try{const rs=await all('receipts',{filter:'user!='+q(meId()),fields:'id,user,peer,group,delivered,read'});this.map.clear();rs.forEach(x=>this.put(x))}catch(e){}},
  put(x){if(!x||x.user===meId())return;const k=this.key(x);let m=this.map.get(k);if(!m){m=new Map();this.map.set(k,m)}
@@ -9,8 +11,8 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
  // my message m in chat `key`: 'wait' | 'sent' | 'dlv' | 'read'
  state(m,key){if(!m||m._tmp)return'wait';if(!/^[ug]:/.test(key||''))return'sent';const mm=this.map.get(key);let ids;
   if(key[0]==='g'){const g=S.groups.get(key.slice(2));ids=((g&&g.members)||[]).filter(x=>x!==meId())}else ids=[key.slice(2)];
-  if(!ids.length||!mm)return'sent';const c=String(m.created||'').replace('T',' ');let dl=true,rd=PREFS.receipts!==false;
-  for(const id of ids){const x=mm.get(id);if(!x||!(x.d>=c||x.r>=c))dl=false;if(!x||!(x.r>=c))rd=false}
+  const sd=this.said.get(key);if(!ids.length||(!mm&&!sd))return'sent';const c=String(m.created||'').replace('T',' ');let dl=true,rd=true;
+  for(const id of ids){const x=(mm&&mm.get(id))||{d:'',r:''},w=(sd&&sd.get(id))||'';const xr=PREFS.receipts!==false?x.r:'',r=w>xr?w:xr;if(!(x.d>=c||r>=c))dl=false;if(!(r>=c))rd=false}
   return rd?'read':dl?'dlv':'sent'},
  icon(st,cls){const tl={wait:t('Sending…'),sent:t('Sent'),dlv:t('Delivered'),read:t('Read')}[st];
   return'<span class="tk '+st+(cls?' '+cls:'')+'" title="'+esc(tl)+'" aria-label="'+esc(tl)+'">'+I(st==='wait'?'clock':st==='sent'?'check':'checks')+'</span>'},
@@ -116,9 +118,9 @@ async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by
   $('#sx').onclick=close;el.querySelector('.sp').onclick=prev;el.querySelector('.sn').onclick=next;
   const hold=el.querySelector('.snav');hold.addEventListener('pointerdown',()=>pause(true));['pointerup','pointercancel','pointerleave'].forEach(k=>hold.addEventListener(k,()=>pause(false)));
   if(mine){$('#sdel').onclick=async()=>{pause(true);if(!await confirmBox(t('Delete this story?'),'',t('Delete'),{danger:1}))return pause(false);try{await Story.del(s.id);ST.list=ST.list.filter(x=>x.id!==s.id);by.get(order[ui]).splice(si,1);if(si>=by.get(order[ui]).length)si--;if(si<0)return close();show()}catch(e){toast(e.message)}};
-   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML=esc(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+(vs.some(v=>v.liked)?' <span class="slc">'+I('heart','s')+vs.filter(v=>v.liked).length+'</span>':'')}).catch(()=>{});
+   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML='<span class="svt">'+esc(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</span>'+(vs.some(v=>v.liked)?'<span class="slc">'+I('heart','s')+cnum(vs.filter(v=>v.liked).length)+'</span>':'')}).catch(()=>{});
    $('#svw').onclick=async()=>{pause(true);const vs=ST.views.get(s.id)||[];await Promise.all(vs.map(v=>user(v.viewer)));
-    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
+    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
     sh.parentNode.addEventListener('click',e=>{if(e.target===sh.parentNode||e.target.closest('[data-close]'))pause(false)})}}
   else{const inp=$('#srp');inp.onfocus=()=>pause(true);inp.onblur=()=>{if(!inp.value)pause(false)};
    const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.text||(s.video?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
@@ -208,3 +210,6 @@ function sav(u,cls){const a=av(u,cls);if(!u||!ST.list.length||!Story.active(u.id
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.sring[data-st],.quote[data-st]');if(!r||r.closest('.stories'))return;e.preventDefault();e.stopPropagation();const uid=r.dataset.st;
  if(r.classList.contains('quote')&&!ST.list.some(x=>x.id===r.dataset.sid&&Date.now()-dt(x.created)<864e5))return toast(t('This story has expired.'));
  if(!Story.active(uid))return toast(t('This story has expired.'));storyView(uid)},true);
+
+/* 1234 -> 1.2K, 25000 -> 25K, in the user's language */
+function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return n>=1e6?(Math.floor(n/1e5)/10)+'M':n>=1e3?(Math.floor(n/100)/10)+'K':String(n)}}

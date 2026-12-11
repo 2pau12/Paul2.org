@@ -699,3 +699,48 @@ textarea.dict{caret-color:var(--danger)}
  .comp .send .ic{width:20px;height:20px}
  .comp{padding-left:6px;padding-right:8px}
 }
+/* ---------- Vega has its own look, so it never reads as a normal chat (Paul2, Dec 11) ---------- */
+.av.ai{border-radius:30%}
+.vcard{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:6px 12px 10px;padding:12px 12px 12px 12px;border-radius:16px;background:var(--accent-soft);color:var(--text);text-align:left;border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);transition:background .15s,border-color .15s}
+.vcard:hover{background:color-mix(in srgb,var(--accent) 17%,transparent)}
+.vcard.on{border-color:var(--accent)}
+.vcard .av.vga{width:46px;height:46px}
+.vcard .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vcard .mid b{font-weight:650;font-size:15.5px}
+.vcard .mid span{color:var(--muted);font-size:.9em;line-height:1.35}
+.main.vega .e2e .ic{display:none}
+.vcard .vgo{width:20px;height:20px;color:var(--accent);flex:none}
+.blank .vcard{max-width:360px;margin:0 auto}
+.main.vega{background:var(--panel)}
+.main.vega .chead{border-bottom-color:transparent}
+.main.vega .msgs{background-image:none}
+.main.vega .msgs .inner{max-width:760px}
+.main.vega .e2e{background:none;box-shadow:none;color:var(--faint);max-width:520px;margin-bottom:6px}
+.main.vega .day{background:none;box-shadow:none;color:var(--faint);font-weight:500}
+.main.vega .b .meta{display:none}
+.main.vega .m.me{max-width:min(80%,560px);margin-top:20px}
+.main.vega .m.me .b{background:var(--accent-soft);color:var(--text);box-shadow:none;border-radius:20px;padding:9px 15px}
+.main.vega .m:not(.me){max-width:100%;width:100%;padding-left:42px;margin-top:16px;min-height:32px}
+.main.vega .m:not(.me) .b{background:none;box-shadow:none;padding:4px 36px 0 0;border-radius:0;line-height:1.6;font-size:15.5px;min-width:0;color:var(--text)}
+.main.vega .m:not(.me) .b.aierr{color:var(--muted)}
+.main.vega .vav{position:absolute;left:0;top:0}
+.main.vega .vav .av{width:30px;height:30px}
+.main.vega .m:not(.me) .mact{right:0;top:0;transform:none}
+.main.vega .aityping{padding:11px 0 0}
+.av.spin svg{animation:vspin 1.3s linear infinite}
+@keyframes vspin{to{transform:rotate(360deg)}}
+.main.vega .comp{border-top:0;padding-top:2px}
+.main.vega .comp .inner{max-width:760px;border:1px solid var(--line);border-radius:26px;padding:5px;background:var(--panel);box-shadow:0 2px 12px rgb(16 24 40 / .08);gap:4px;transition:border-color .15s}
+.main.vega .comp .inner:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.main.vega .comp .box{background:transparent}
+.main.vega .comp .send{width:40px;height:40px;margin-left:0}
+.main.vega .aihero{margin-top:7vh}
+.main.vega .aihero h2{font-size:24px}
+.main.vega .aiidea{box-shadow:none;border:1px solid var(--line);background:var(--panel)}
+.main.vega .aiidea:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+:root.dark .main.vega .comp .inner{box-shadow:0 2px 12px rgb(0 0 0 / .35)}
+@media (max-width:759px){
+ .main.vega .comp{padding-left:10px;padding-right:10px}
+ .main.vega .m:not(.me){padding-left:38px}
+ .main.vega .vav .av{width:28px;height:28px}
+}

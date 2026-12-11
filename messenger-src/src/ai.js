@@ -19,7 +19,7 @@ const AI={wait:false,
  hero(){return'<div class="aihero">'+aiAv('xl')+'<h2>Vega</h2><p>'+t('Ask quick questions, like you would search online.')+'</p><div class="aiideas">'+
   this.ideas().map(x=>'<button class="aiidea" type="button">'+esc(x)+'</button>').join('')+'</div></div>'},
  wireHero(root){root.querySelectorAll('.aiidea').forEach(b=>b.onclick=()=>this.send(b.textContent))},
- typing(on){const l=$('#mlist');if(!l)return;const x=$('#aityp');if(x)x.remove();if(on&&CUR&&CUR.kind==='a'){l.insertAdjacentHTML('beforeend','<div class="m first" id="aityp" aria-label="'+t('Vega is thinking…')+'"><div class="b aityping"><span></span><span></span><span></span></div></div>')}},
+ typing(on){const l=$('#mlist');if(!l)return;const x=$('#aityp');if(x)x.remove();if(on&&CUR&&CUR.kind==='a'){l.insertAdjacentHTML('beforeend','<div class="m first" id="aityp" aria-label="'+t('Vega is thinking…')+'"><span class="vav">'+aiAv('xs spin')+'</span><div class="b aityping"><span></span><span></span><span></span></div></div>')}},
  async send(text){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   if(this.wait){toast(t('One moment, Vega is still answering.'));return}

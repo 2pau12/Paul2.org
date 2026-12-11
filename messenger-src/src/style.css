@@ -713,10 +713,13 @@ html.iosapp.storyon::before{background:#000!important}
 .comp .mic.rec{color:#fff;background:var(--danger);animation:micpulse 1.4s infinite}
 @keyframes micpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 45%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
 textarea.dict{caret-color:var(--danger)}
-.comp .box.dwon textarea{padding-right:128px}
-.dwave{position:absolute;right:46px;bottom:3px;height:36px;width:76px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.dwave i{display:block;width:2px;height:26px;border-radius:2px;background:var(--danger);transform:scaleY(.12);transition:transform 80ms linear}
-.dwave i:nth-last-child(n+20){opacity:.55}.dwave i:nth-last-child(n+24){opacity:.3}
+.comp .box.dwon textarea::placeholder{color:transparent}
+.comp .box.dwon:has(.dwave.side) textarea{padding-right:118px}
+/* dictation sound bars: thin rounded bars in the text colour, quiet = small dots, newest on the right */
+.dwave{position:absolute;left:16px;right:50px;bottom:3px;height:36px;display:flex;align-items:center;justify-content:flex-end;gap:3px;pointer-events:none;overflow:hidden;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+.dwave.side{left:auto;width:66px}
+.dwave i{flex:none;display:block;width:3px;height:3px;border-radius:3px;background:var(--text);opacity:.8;transition:height 70ms linear}
 /* phones: smaller composer buttons so the text box gets the room (Paul2, Dec 11) */
 @media (max-width:759px){
  .comp .inner{gap:2px}

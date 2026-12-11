@@ -6,15 +6,19 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* live loudness bars in the message box while dictating (newest bar on the right, like a voice memo).
    With a microphone stream we measure the real sound. Android's speech engine needs the microphone for
    itself, so there the bars jump each time it hears words instead. */
-const Wave={el:null,n:28,lv:[],raf:0,an:null,src:null,own:null,kickv:0,
+const Wave={el:null,lv:[],raf:0,an:null,src:null,own:null,kickv:0,sm:0,
  async start(ta,stream){this.stop();const box=ta.closest('.box');if(!box)return;const el=this.el=document.createElement('div');el.className='dwave';el.setAttribute('aria-hidden','true');
-  el.innerHTML='<i></i>'.repeat(this.n);box.appendChild(el);box.classList.add('dwon');this.lv=new Array(this.n).fill(0);
+  box.appendChild(el);box.classList.add('dwon');this.ta=ta;this.lv=[];this.sm=0;
   if(!stream&&!/Android/i.test(navigator.userAgent)&&navigator.mediaDevices)try{stream=this.own=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){}
   if(this.el!==el){if(this.own){this.own.getTracks().forEach(x=>x.stop());this.own=null}return}
-  if(stream)try{const A=actx();A.resume&&A.resume();this.src=A.createMediaStreamSource(stream);this.an=A.createAnalyser();this.an.fftSize=512;this.src.connect(this.an);this.buf=new Float32Array(this.an.fftSize)}catch(e){this.an=null}
-  let last=0;const tick=now=>{if(this.el!==el)return;this.raf=requestAnimationFrame(tick);if(now-last<55)return;last=now;
-   let v;if(this.an){this.an.getFloatTimeDomainData(this.buf);let q=0;for(const x of this.buf)q+=x*x;v=Math.min(1,Math.sqrt(q/this.buf.length)*6.5)}else{this.kickv*=.82;v=this.kickv*(.6+Math.random()*.4)}
-   this.lv.push(v);this.lv.shift();const bars=el.children;for(let i=0;i<bars.length;i++)bars[i].style.transform='scaleY('+Math.max(.12,this.lv[i]).toFixed(3)+')'};
+  if(stream)try{const A=actx();A.resume&&A.resume();this.src=A.createMediaStreamSource(stream);this.an=A.createAnalyser();this.an.fftSize=1024;this.src.connect(this.an);this.buf=new Float32Array(this.an.fftSize)}catch(e){this.an=null}
+  let last=0;const tick=now=>{if(this.el!==el)return;this.raf=requestAnimationFrame(tick);
+   el.classList.toggle('side',!!this.ta.value.trim());
+   const n=Math.max(8,Math.floor((el.clientWidth+3)/6));if(el.children.length!==n){el.innerHTML='<i></i>'.repeat(n);while(this.lv.length<n)this.lv.unshift(0);this.lv=this.lv.slice(-n)}
+   if(now-last<70)return;last=now;
+   let v;if(this.an){this.an.getFloatTimeDomainData(this.buf);let q=0;for(const x of this.buf)q+=x*x;v=Math.min(1,Math.pow(Math.sqrt(q/this.buf.length)*5,.8))}else{this.kickv*=.8;v=this.kickv*(.7+Math.random()*.3)}
+   this.sm=this.sm*.35+v*.65;this.lv.push(this.sm);this.lv.shift();
+   const bars=el.children;for(let i=0;i<bars.length;i++)bars[i].style.height=(3+Math.round(this.lv[i]*22))+'px'};
   this.raf=requestAnimationFrame(tick)},
  kick(){this.kickv=.55+Math.random()*.45},
  stop(){cancelAnimationFrame(this.raf);if(this.src)try{this.src.disconnect()}catch(e){}this.src=this.an=null;if(this.own){this.own.getTracks().forEach(x=>x.stop());this.own=null}

@@ -400,7 +400,31 @@ button.item:hover,a.item:hover,label.item:hover{background:var(--hover)}
 .inc .lab{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#aab3c0}
 .callbar{display:flex;align-items:center;gap:10px;background:var(--ok);color:#fff;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .callbar span{flex:1}
-@media (min-width:760px){.call.mini{inset:auto 20px 20px auto;width:340px;height:240px;border-radius:20px;padding:10px;box-shadow:var(--shadow-lg)}}
+@media (min-width:760px){
+ .call.mini{inset:auto;left:calc(100vw - 360px);top:76px;width:320px;height:250px;border-radius:20px;padding:10px;box-shadow:var(--shadow-lg);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+ .call.mini.drag{cursor:grabbing;box-shadow:0 18px 50px rgb(0 0 0 / .35)}
+ .call.mini .ctop{padding:2px 0 6px}.call.mini .ctop b{font-size:15px}.call.mini .ctop span{font-size:12px}
+ .call.mini .ctop .e2,.call.mini .ctop .shr span{display:none}.call.mini .ctop .shr{padding:0;margin:4px 0 0 6px}.call.mini .ctop .shr button{padding:3px 10px;font-size:12px}
+ .call.mini .grid{gap:6px}.call.mini .tile{border-radius:12px}.call.mini .tile .av{width:54px;height:54px;font-size:20px}.call.mini .tile .nm{font-size:11px;left:6px;bottom:6px;padding:2px 6px}
+ .call.mini .self{width:84px;top:6px;right:6px;border-radius:10px}
+ .call.mini .cbar{gap:8px;padding:8px 0 0;flex-wrap:nowrap}.call.mini .cb{width:38px;height:38px}.call.mini .cb .ic{width:18px;height:18px}
+}
+/* screen sharing */
+.tile.scr{background:#000}.tile.scr video{object-fit:contain}
+.grid.hasscr .tile.scr{grid-column:1/-1;grid-row:span 2}
+.call .ctop .shr:empty{display:none}
+.call .ctop .shr{display:inline-flex;align-items:center;gap:10px;margin-top:8px;background:rgb(31 168 85 / .16);color:#3ccf7a;border-radius:20px;padding:5px 6px 5px 12px;font-size:13px;font-weight:600}
+.call .ctop .shr span{display:inline-flex;align-items:center;gap:6px;color:inherit;font-size:13px}.call .ctop .shr .ic{width:15px;height:15px}
+.call .ctop .shr button{background:#e5484d;color:#fff;border-radius:14px;padding:4px 12px;font-size:13px;font-weight:600}
+html:not(.dark) .call .ctop .shr{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+/* pop-out window (Chrome/Edge): the whole call, small */
+html.pipdoc,html.pipdoc body{margin:0;height:100%;overflow:hidden;background:#0b0e13}
+html.pipdoc:not(.dark),html.pipdoc:not(.dark) body{background:var(--bg)}
+.pipdoc .call{padding:8px}.pipdoc .call .ctop{padding:2px 0 6px}.pipdoc .call .ctop b{font-size:15px}.pipdoc .call .ctop span{font-size:12px}
+.pipdoc .call .ctop .e2,.pipdoc .call .ctop .shr span{display:none}.pipdoc .call .ctop .shr{padding:0;margin:4px 0 0 6px}.pipdoc .call .ctop .shr button{padding:3px 10px;font-size:12px}
+.pipdoc .grid{gap:6px}.pipdoc .tile{border-radius:12px}.pipdoc .tile .av{width:60px;height:60px;font-size:22px}.pipdoc .tile .nm{font-size:11px;left:6px;bottom:6px}
+.pipdoc .self{width:80px;top:6px;right:6px;border-radius:10px}
+.pipdoc .cbar{gap:8px;padding:8px 0 0;flex-wrap:nowrap}.pipdoc .cb{width:40px;height:40px}.pipdoc .cb .ic{width:18px;height:18px}
 
 /* scrollbars */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 18%,transparent) transparent}
@@ -689,6 +713,13 @@ html.iosapp.storyon::before{background:#000!important}
 .comp .mic.rec{color:#fff;background:var(--danger);animation:micpulse 1.4s infinite}
 @keyframes micpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 45%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
 textarea.dict{caret-color:var(--danger)}
+.comp .box.dwon textarea::placeholder{color:transparent}
+.comp .box.dwon:has(.dwave.side) textarea{padding-right:118px}
+/* dictation sound bars: thin rounded bars in the text colour, quiet = small dots, newest on the right */
+.dwave{position:absolute;left:16px;right:50px;bottom:3px;height:36px;display:flex;align-items:center;justify-content:flex-end;gap:3px;pointer-events:none;overflow:hidden;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+.dwave.side{left:auto;width:66px}
+.dwave i{flex:none;display:block;width:3px;height:3px;border-radius:3px;background:var(--text);opacity:.8;transition:height 70ms linear}
 /* phones: smaller composer buttons so the text box gets the room (Paul2, Dec 11) */
 @media (max-width:759px){
  .comp .inner{gap:2px}
@@ -807,6 +838,17 @@ textarea.dict{caret-color:var(--danger)}
 .navpin{width:40px;height:48px;position:relative;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35))}.navpin svg{width:40px;height:48px;fill:#d93025;display:block}
 .navov .maplibregl-ctrl-attrib{font-size:10px;background:rgb(255 255 255 / .8)}.navov .maplibregl-ctrl-bottom-left{bottom:20px}
 @media (min-width:760px){.navov{inset:24px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line)}.navbot{padding-bottom:16px}}
+html:not(.dark) .call .ctop .shr span{color:inherit}
+.call .tile.vid .nm{color:#fff;background:rgb(0 0 0 / .55)}
+/* iPad home-screen app (iPadOS 26): the clock strip blurs whatever is drawn just under it, so start the
+   side rail and the top bars a bit lower than the bare safe area */
+@media (min-width:760px){
+ html.iosapp .rail{padding-top:calc(env(safe-area-inset-top) + 18px)}
+ html.iosapp .shead{padding-top:calc(env(safe-area-inset-top) + 16px)}
+ html.iosapp .chead{padding-top:calc(env(safe-area-inset-top) + 12px)}
+ html.iosapp::before{height:calc(env(safe-area-inset-top) + 6px)}
+ html.iosapp .call:not(.mini){padding-top:calc(env(safe-area-inset-top) + 14px)}
+}
 /* end-to-end encrypted photos / videos: blurry preview until the file is unlocked on this device */
 .b .pic.eimg,.b .pic.evid{position:relative;overflow:hidden;display:grid;place-items:center;max-height:380px;aspect-ratio:4/3;padding:0}
 .b .pic.evid{cursor:default}

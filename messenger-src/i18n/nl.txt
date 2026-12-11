@@ -754,3 +754,10 @@
 752|Je e-mail, gebruikersnaam, naam, foto en bio; wie je vrienden zijn; je groepen; en je berichten, foto's, video's en verhalen in vergrendelde (versleutelde) vorm. We bewaren ook een lijst van je oproepen (wie en wanneer, nooit wat er gezegd werd).
 753|Deze worden vergrendeld op je toestel voordat ze geüpload worden, dus onze server bewaart alleen onleesbare bestanden die enkel de mensen in de chat kunnen openen. Je toestel controleert ze op naakt voor het verzenden, en het toestel van de ontvanger vervaagt alles wat op naakt lijkt. Als iemand een foto of video meldt, stuurt hun app die naar onze moderators. Foto's en video's verzonden vóór 11 december 2026 werden bewaard zonder end-to-end versleuteling.
 754|Verhalen worden getoond aan de vrienden die je hebt wanneer je ze plaatst en worden na 24 uur verwijderd. Ze zijn end-to-end versleuteld voor die vrienden.
+755|Scherm delen
+756|Je deelt je scherm
+757|Stoppen met delen
+758|Los venster
+759|Terug naar Paul2
+760|Telefoons kunnen hun scherm niet delen vanuit een browser. Gebruik een computer.
+761|In deze browser werkt een los venster alleen met video. Op een computer kunnen Chrome en Edge ook spraakoproepen los zetten.

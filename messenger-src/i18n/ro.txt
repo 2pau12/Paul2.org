@@ -754,3 +754,10 @@
 752|E-mailul, numele de utilizator, numele, poza și descrierea ta; cine sunt prietenii tăi; grupurile tale; și mesajele, fotografiile, videoclipurile și poveștile tale în formă blocată (criptată). Păstrăm și o listă a apelurilor tale (cine și când, niciodată ce s-a spus).
 753|Acestea sunt blocate pe dispozitivul tău înainte de a fi încărcate, așa că serverul nostru păstrează doar fișiere ilizibile pe care doar persoanele din chat le pot deschide. Dispozitivul tău verifică dacă există nuditate înainte de trimitere, iar dispozitivul destinatarului estompează tot ce pare nuditate. Dacă cineva raportează o fotografie sau un videoclip, aplicația lui îl trimite moderatorilor noștri. Fotografiile și videoclipurile trimise înainte de 11 decembrie 2026 au fost stocate fără criptare integrală.
 754|Poveștile sunt arătate prietenilor pe care îi ai când le publici și sunt șterse după 24 de ore. Sunt criptate integral pentru acești prieteni.
+755|Partajează ecranul
+756|Îți partajezi ecranul
+757|Oprește partajarea
+758|Fereastră separată
+759|Înapoi la Paul2
+760|Telefoanele nu își pot partaja ecranul dintr-un browser. Folosește un computer.
+761|În acest browser fereastra separată merge doar cu video. Pe computer, Chrome sau Edge pot separa și apelurile vocale.

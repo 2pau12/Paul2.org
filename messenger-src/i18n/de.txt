@@ -754,3 +754,10 @@
 752|Deine E-Mail, dein Benutzername, Name, Bild und Bio; wer deine Freunde sind; deine Gruppen; und deine Nachrichten, Fotos, Videos und Storys in gesperrter (verschlüsselter) Form. Außerdem speichern wir eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde).
 753|Sie werden auf deinem Gerät gesperrt, bevor sie hochgeladen werden, daher speichert unser Server nur unlesbare Dateien, die nur die Personen im Chat öffnen können. Dein Gerät prüft sie vor dem Senden auf Nacktheit, und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht. Wenn jemand ein Foto oder Video meldet, schickt seine App es an unsere Moderatoren. Fotos und Videos, die vor dem 11. Dezember 2026 gesendet wurden, wurden ohne Ende-zu-Ende-Verschlüsselung gespeichert.
 754|Storys werden den Freunden gezeigt, die du beim Posten hast, und nach 24 Stunden gelöscht. Sie sind für diese Freunde Ende-zu-Ende-verschlüsselt.
+755|Teilt Bildschirm
+756|Du teilst deinen Bildschirm
+757|Teilen beenden
+758|Ausklappen
+759|Zurück zu Paul2
+760|Handys können ihren Bildschirm nicht aus einem Browser teilen. Nutze einen Computer.
+761|In diesem Browser klappt das nur mit Video. Auf einem Computer können Chrome und Edge auch Sprachanrufe ausklappen.

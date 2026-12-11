@@ -3,6 +3,26 @@
 // browser maker's speech service). Afterwards we tidy it up: no "um"/"uh", no stutters or repeated
 // words, spoken punctuation ("comma", "question mark", "new line") and capitals.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* live loudness bars in the message box while dictating (newest bar on the right, like a voice memo).
+   With a microphone stream we measure the real sound. Android's speech engine needs the microphone for
+   itself, so there the bars jump each time it hears words instead. */
+const Wave={el:null,lv:[],raf:0,an:null,src:null,own:null,kickv:0,sm:0,
+ async start(ta,stream){this.stop();const box=ta.closest('.box');if(!box)return;const el=this.el=document.createElement('div');el.className='dwave';el.setAttribute('aria-hidden','true');
+  box.appendChild(el);box.classList.add('dwon');this.ta=ta;this.lv=[];this.sm=0;
+  if(!stream&&!/Android/i.test(navigator.userAgent)&&navigator.mediaDevices)try{stream=this.own=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){}
+  if(this.el!==el){if(this.own){this.own.getTracks().forEach(x=>x.stop());this.own=null}return}
+  if(stream)try{const A=actx();A.resume&&A.resume();this.src=A.createMediaStreamSource(stream);this.an=A.createAnalyser();this.an.fftSize=1024;this.src.connect(this.an);this.buf=new Float32Array(this.an.fftSize)}catch(e){this.an=null}
+  let last=0;const tick=now=>{if(this.el!==el)return;this.raf=requestAnimationFrame(tick);
+   el.classList.toggle('side',!!this.ta.value.trim());
+   const n=Math.max(8,Math.floor((el.clientWidth+3)/6));if(el.children.length!==n){el.innerHTML='<i></i>'.repeat(n);while(this.lv.length<n)this.lv.unshift(0);this.lv=this.lv.slice(-n)}
+   if(now-last<70)return;last=now;
+   let v;if(this.an){this.an.getFloatTimeDomainData(this.buf);let q=0;for(const x of this.buf)q+=x*x;v=Math.min(1,Math.pow(Math.sqrt(q/this.buf.length)*5,.8))}else{this.kickv*=.8;v=this.kickv*(.7+Math.random()*.3)}
+   this.sm=this.sm*.35+v*.65;this.lv.push(this.sm);this.lv.shift();
+   const bars=el.children;for(let i=0;i<bars.length;i++)bars[i].style.height=(3+Math.round(this.lv[i]*22))+'px'};
+  this.raf=requestAnimationFrame(tick)},
+ kick(){this.kickv=.55+Math.random()*.45},
+ stop(){cancelAnimationFrame(this.raf);if(this.src)try{this.src.disconnect()}catch(e){}this.src=this.an=null;if(this.own){this.own.getTracks().forEach(x=>x.stop());this.own=null}
+  if(this.el){const b=this.el.parentNode;this.el.remove();if(b)b.classList.remove('dwon')}this.el=null}};
 function cleanSpeech(s){s=' '+String(s||'')+' ';
  // spoken punctuation
  s=s.replace(/\s+(new paragraph)\s+/gi,'\n\n').replace(/\s+(new line|next line)\s+/gi,'\n')
@@ -39,12 +59,12 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   const chunks=[];this.mr=mr;this.ta=ta;this.btn=btn;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
-  mr.start();btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
+  mr.start();Wave.start(ta,stream);btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
   if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
   this.timer=setTimeout(()=>this.stop(),60000)},
  release(){clearTimeout(this.idle);if(this.active)return;if(this.keep)this.keep.getTracks().forEach(x=>x.stop());this.keep=null},
  stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
- async done(blob,ta,btn){Dict.on=false;if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
+ async done(blob,ta,btn){Dict.on=false;Wave.stop();if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
   if(this.skip){ta.placeholder=this.ph;return}
   if(blob.size<800){ta.placeholder=this.ph;toast(t('Nothing was recorded. Check that Paul2 may use the microphone, then try again.'));return}
   this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
@@ -63,7 +83,7 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
   if(!SR){toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}
   this.ta=ta;this.btn=btn;this.want=true;this.on=true;this.done='';this.fails=0;this.skip=false;this.last=Date.now();
   const s=ta.selectionStart??ta.value.length;this.base=[ta.value.slice(0,s),ta.value.slice(ta.selectionEnd??s)];
-  btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.classList.add('dict');
+  btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.classList.add('dict');Wave.start(ta,null);
   if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
   this.round()},
  show(cur){const ta=this.ta;if(!ta)return;const mid=cleanSpeech(this.done+' '+cur);const pre=this.base[0],post=this.base[1];
@@ -73,14 +93,14 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
   if(!this.want)return;
   let text='',started=Date.now(),heard=false,fatal=false;this.rec=r;
   // rebuild from all results each time: iPhone repeats earlier results, so appending would double words
-  r.onresult=e=>{if(this.skip)return;heard=true;this.last=Date.now();let f='',x='';for(let i=0;i<e.results.length;i++){const q=e.results[i];if(q.isFinal)f+=' '+q[0].transcript;else x+=' '+q[0].transcript}text=f+' '+x;this.show(text)};
+  r.onresult=e=>{if(this.skip)return;heard=true;Wave.kick();this.last=Date.now();let f='',x='';for(let i=0;i<e.results.length;i++){const q=e.results[i];if(q.isFinal)f+=' '+q[0].transcript;else x+=' '+q[0].transcript}text=f+' '+x;this.show(text)};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){fatal=true;toast(t('Allow the microphone to use dictation.'))}else if(e.error==='network'){fatal=true;toast(t('Dictation needs an internet connection.'))}};
   r.onend=()=>{if(this.rec===r)this.rec=null;if(text.trim())this.done+=' '+text;
    if(this.want&&!fatal&&Date.now()-this.last<30000){this.fails=heard||Date.now()-started>1500?0:this.fails+1;
     if(this.fails<6){setTimeout(()=>this.round(),this.fails?300:60);return}toast(t('Dictation stopped. Try again.'))}
    this.finish()};
   try{r.start()}catch(e){this.rec=null;this.fails++;if(this.fails<6)setTimeout(()=>this.round(),300);else this.finish()}},
- finish(){const ta=this.ta,btn=this.btn;this.want=false;this.on=false;this.rec=null;
+ finish(){Wave.stop();const ta=this.ta,btn=this.btn;this.want=false;this.on=false;this.rec=null;
   if(btn){btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'))}
   if(ta){ta.classList.remove('dict');if(!this.skip)this.show('');ta.focus()}this.skip=false},
  stop(skip){if(Rec.active)return Rec.stop(skip);if(!this.want&&!this.rec)return;this.skip=!!skip;this.want=false;const r=this.rec;

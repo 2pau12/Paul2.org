@@ -754,3 +754,10 @@
 752|Ton e-mail, nom d’utilisateur, nom, photo et bio ; qui sont tes amis ; tes groupes ; et tes messages, photos, vidéos et stories sous forme verrouillée (chiffrée). Nous gardons aussi une liste de tes appels (qui et quand, jamais ce qui a été dit).
 753|Ils sont verrouillés sur ton appareil avant d’être envoyés, donc notre serveur ne garde que des fichiers illisibles que seules les personnes de la discussion peuvent ouvrir. Ton appareil vérifie l’absence de nudité avant l’envoi, et l’appareil du destinataire floute tout ce qui ressemble à de la nudité. Si quelqu’un signale une photo ou une vidéo, son app l’envoie à nos modérateurs. Les photos et vidéos envoyées avant le 11 décembre 2026 ont été stockées sans chiffrement de bout en bout.
 754|Les stories sont montrées aux amis que tu as au moment de la publication et sont supprimées après 24 heures. Elles sont chiffrées de bout en bout pour ces amis.
+755|Partage d’écran
+756|Vous partagez votre écran
+757|Arrêter le partage
+758|Fenêtre flottante
+759|Retour à Paul2
+760|Les téléphones ne peuvent pas partager leur écran depuis un navigateur. Utilisez un ordinateur.
+761|Dans ce navigateur, la fenêtre flottante ne marche qu’avec la vidéo. Sur ordinateur, Chrome ou Edge peuvent aussi détacher les appels vocaux.

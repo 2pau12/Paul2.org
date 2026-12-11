@@ -101,25 +101,27 @@ const E2E={_k:null,_s:new Map(),
   return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:unb64(p[2])},K,unb64(p[3])))}catch(e){return null}},
  // m.plain: decrypted text ('' if none, null if this device can't read it); m.re: reply info
  async openMsg(m){if(m.plain!==undefined)return m;let p='';if(m.text)p=m.text.startsWith('g1.')?await this.openG(m.text):await this.open(m.text);
-  m.plain=p;m.re=null;m.lp=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null}catch(e){}}return m},
+  m.plain=p;m.re=null;m.lp=null;m.f=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null;if(o.f&&m.enc&&o.f.k)m.f=o.f}catch(e){}}return m},
  openAll(ms){return Promise.all(ms.map(m=>this.openMsg(m)))}};
 
 /* ---------- chats ---------- */
 const convKey=m=>m.group?'g:'+m.group:'u:'+(m.from===meId()?m.to:m.from);
 const Chat={
- recent:()=>list('messages',{sort:'-created',perPage:300,fields:'id,from,to,group,text,image,video,created,collectionId'}),
+ recent:()=>list('messages',{sort:'-created',perPage:300,fields:'id,from,to,group,text,image,video,enc,created,collectionId'}),
  groups:()=>all('groups',{sort:'-updated'}),
  dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
- async send({to,group,text,re,file,lp}){let body={from:meId()};let plain=text||'';
-  if(plain&&(re||lp))plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined});
+ async send({to,group,text,re,file,lp}){let body={from:meId()};let plain=text||'',sealed=null;
+  // photos/videos are locked on this device; the key rides inside the encrypted text
+  if(file&&await Media.ok()){await Safe.check(file.blob,file.kind);sealed=await Media.seal(file.blob,file.kind,file.name)}
+  if((plain&&(re||lp))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined});
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
    else{const u=await user(to);let pub=u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}
     if(!pub)throw new Error(t('This person needs to open Paul2 once before you can message them.'));body.text=await E2E.seal(plain,pub)}}
   if(group)body.group=group.id;else body.to=to;
-  if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);fd.append(file.kind,file.blob,file.name);body=fd}
-  return make('messages',body)},
+  if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);if(sealed)fd.append('enc',sealed.blob,'file.bin');else fd.append(file.kind,file.blob,file.name);body=fd}
+  const r=await make('messages',body);if(sealed){r.f=sealed.meta;Media.prime(r,'enc',file.blob)}return r},
  del:id=>kill('messages',id),
  group:id=>one('groups',id),
  createGroup:(name,members,img)=>{const fd=new FormData();fd.append('name',name);[meId(),...members].forEach(m=>fd.append('members',m));fd.append('admins',meId());if(img)fd.append('image',img,'group.jpg');return make('groups',fd)},

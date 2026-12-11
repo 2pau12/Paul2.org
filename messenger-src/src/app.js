@@ -51,8 +51,8 @@ function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Kovi';
 function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
- else if(m.video)s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
- else if(m.image)s=I('image')+'<span>'+esc(m.plain||t('Photo'))+'</span>';
+ else if(isVid(m))s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
+ else if(isPic(m))s=I('image')+'<span>'+esc(m.plain||t('Photo'))+'</span>';
  else s='<span>'+esc(m.plain||'')+'</span>';
  if(m.from===meId())s=Rcpt.icon(Rcpt.state(m,c.key))+s;else if(c.kind==='g'){const u=USERS.get(m.from);if(u)s='<span style="flex:none;max-width:40%">'+esc((u.name||u.username||'').split(' ')[0])+':</span>'+s}
  return s}
@@ -165,7 +165,7 @@ async function onLive(topic,d){
  else if(topic==='_open'){/* reconnected: catch up on anything missed */catchUp()}}
 let catchT=0;function catchUp(){clearTimeout(catchT);catchT=setTimeout(async()=>{if(!me())return;try{await loadConvs();fillChats();badges();if(CUR)Conv.refresh()}catch(e){}},400)}
 function inAppNote(c,m){const n=$('#note')||document.body.appendChild(Object.assign(document.createElement('button'),{id:'note',type:'button'}));
- n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(m.video?t('Video'):m.image?t('Photo'):'')))+'</span></span>';
+ n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
  n.onclick=()=>{n.classList.remove('on');go('#/'+c.kind+'/'+c.id)};requestAnimationFrame(()=>n.classList.add('on'));clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 
 /* backup for the live connection: phones pause it in the background */

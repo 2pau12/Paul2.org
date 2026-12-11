@@ -1,7 +1,7 @@
 import json,pathlib
 k=json.load(open(pathlib.Path(__file__).resolve().parent/'i18n'/'keys.json'))
 out='/* translations: English text is the key */\n'
-for lang in ['nl','fr','de','ro']:
+for lang in ['nl','fr','de','ro','it']:
     d={}
     for line in pathlib.Path(pathlib.Path(__file__).resolve().parent/'i18n'/f'{lang}.txt').read_text().split('\n'):
         if not line.strip():continue

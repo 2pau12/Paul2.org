@@ -1,5 +1,5 @@
 /* ================= language + personal settings ================= */
-const LANGS=[['en','English'],['nl','Nederlands'],['fr','Français'],['de','Deutsch'],['ro','Română']];
+const LANGS=[['en','English'],['nl','Nederlands'],['fr','Français'],['de','Deutsch'],['ro','Română'],['it','Italiano']];
 let LANG=(()=>{const s=LS.get('p2m-lang')||LS.get('paul2-lang');if(s&&LANGS.some(l=>l[0]===s))return s;const n=(navigator.language||'en').slice(0,2).toLowerCase();return LANGS.some(l=>l[0]===n)?n:'en'})();
 function t(s,vars){let r=(LANG!=='en'&&TR[LANG]&&TR[LANG][s])||s;if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return r}
 function setLang(l){LANG=l;LS.set('p2m-lang',l);document.documentElement.lang=l;savePrefs({lang:l})}

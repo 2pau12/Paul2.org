@@ -571,7 +571,7 @@
 569|Confirmations de lecture
 570|Envoyer les confirmations de lecture
 571|Les coches colorées ✓✓ montrent que ton message a été lu. Si tu désactives ceci, les autres ne verront pas quand tu as lu leurs messages, et tu ne verras pas les leurs. ✓ envoyé et ✓✓ distribué restent visibles.
-572|Comptes signalés, écrire à tout le monde
+572|Avis, signalements, écrire à tout le monde
 573|Les stories sont visibles par les amis que tu as au moment de la publication et sont supprimées après 24 heures. Comme les photos, elles sont vérifiées pour la sécurité et ne sont pas chiffrées de bout en bout.
 574|Quand tu envoies un lien, notre serveur récupère une fois le titre et l’image de la page, pour que ton message affiche un aperçu. L’aperçu voyage ensuite chiffré dans ton message. Tu peux désactiver ceci dans Réglages > Discussions.
 575|Nous gardons jusqu’à quelle heure tu as reçu et lu chaque discussion, jamais les messages eux-mêmes. Tu peux désactiver les confirmations de lecture dans Réglages > Confidentialité.
@@ -761,3 +761,47 @@
 759|Retour à Paul2
 760|Les téléphones ne peuvent pas partager leur écran depuis un navigateur. Utilisez un ordinateur.
 761|Dans ce navigateur, la fenêtre flottante ne marche qu’avec la vidéo. Sur ordinateur, Chrome ou Edge peuvent aussi détacher les appels vocaux.
+762|écrit…
+763|{n} écrit…
+764|{n} écrivent…
+765|Plusieurs personnes écrivent…
+766|Montrer quand j’écris
+767|Les autres voient des points animés pendant que tu écris. Si tu désactives ceci, tu ne verras pas non plus les leurs.
+768|Envoyer un avis
+769|Idées, bugs, tout. Paul2 lit chaque message.
+770|Idée
+771|Bug
+772|J’adore
+773|Autre
+774|Qu’est-ce que tu veux nous dire ?
+775|Ton avis est envoyé à l’équipe Paul2 et n’est pas chiffré de bout en bout. N’y mets pas de mots de passe ni de choses privées.
+776|Écris d’abord quelques mots.
+777|Merci ! Ton avis a été envoyé.
+778|Les avis ne sont pas encore prêts sur le serveur. Réessaie plus tard.
+779|app
+780|Avis
+781|Nouveaux
+782|Lance p2update sur le serveur pour activer les avis.
+783|Aucun nouvel avis
+784|Quand quelqu’un envoie un avis, il apparaît ici.
+785|Marquer comme traité
+786|Remettre dans nouveaux
+787|Supprimer cet avis ?
+788|Stickers
+789|Rechercher sur KLIPY
+790|Fourni par KLIPY
+791|Aucun GIF trouvé
+792|Essaie un autre mot.
+793|La recherche de GIF arrive bientôt
+794|Ajoute une clé KLIPY dans Réglages › Admin pour l’activer.
+795|En attendant, choisis un sticker animé.
+796|Trop de recherches. Attends une minute et réessaie.
+797|La recherche de GIF ne marche pas pour le moment.
+798|Impossible de charger ce GIF. Essaie-en un autre.
+799|GIF
+800|Recherche de GIF
+801|Clé KLIPY
+802|La recherche de GIF utilise KLIPY (gratuit, sans pub). Crée un compte sur partner.klipy.com, crée une app et colle sa clé API ici.
+803|Colle la clé
+804|La recherche de GIF est activée
+805|La recherche de GIF est désactivée

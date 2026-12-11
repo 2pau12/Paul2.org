@@ -571,7 +571,7 @@
 569|Lesebestätigungen
 570|Lesebestätigungen senden
 571|Farbige Haken ✓✓ zeigen, dass deine Nachricht gelesen wurde. Wenn du das ausschaltest, sehen andere nicht, wann du ihre Nachrichten gelesen hast, und du siehst es bei ihnen auch nicht. ✓ gesendet und ✓✓ zugestellt bleiben sichtbar.
-572|Gemeldete Konten, allen schreiben
+572|Feedback, Meldungen, allen schreiben
 573|Storys sehen die Freunde, die du beim Posten hast, und sie werden nach 24 Stunden gelöscht. Wie Fotos werden sie auf Sicherheit geprüft und sind nicht Ende-zu-Ende-verschlüsselt.
 574|Wenn du einen Link sendest, holt unser Server einmal Titel und Bild der Seite, damit deine Nachricht eine Vorschau zeigen kann. Die Vorschau reist dann verschlüsselt in deiner Nachricht mit. Du kannst das unter Einstellungen > Chats ausschalten.
 575|Wir speichern, bis zu welcher Uhrzeit du jeden Chat empfangen und gelesen hast, nie die Nachrichten selbst. Du kannst Lesebestätigungen unter Einstellungen > Datenschutz ausschalten.
@@ -761,3 +761,47 @@
 759|Zurück zu Paul2
 760|Handys können ihren Bildschirm nicht aus einem Browser teilen. Nutze einen Computer.
 761|In diesem Browser klappt das nur mit Video. Auf einem Computer können Chrome und Edge auch Sprachanrufe ausklappen.
+762|schreibt…
+763|{n} schreibt…
+764|{n} schreiben…
+765|Mehrere Leute schreiben…
+766|Zeigen, wenn ich schreibe
+767|Andere sehen hüpfende Punkte, während du schreibst. Wenn du das ausschaltest, siehst du ihre auch nicht.
+768|Feedback senden
+769|Ideen, Fehler, alles. Paul2 liest jede Nachricht.
+770|Idee
+771|Fehler
+772|Super
+773|Sonstiges
+774|Was möchtest du uns sagen?
+775|Feedback geht an das Paul2-Team und ist nicht Ende-zu-Ende-verschlüsselt. Schreib keine Passwörter oder privaten Dinge hinein.
+776|Schreib zuerst ein paar Wörter.
+777|Danke! Dein Feedback wurde gesendet.
+778|Feedback ist auf dem Server noch nicht bereit. Versuch es später noch einmal.
+779|App
+780|Feedback
+781|Neu
+782|Führe p2update auf dem Server aus, um Feedback einzuschalten.
+783|Kein neues Feedback
+784|Wenn jemand Feedback sendet, erscheint es hier.
+785|Als erledigt markieren
+786|Zurück zu neu
+787|Dieses Feedback löschen?
+788|Sticker
+789|KLIPY durchsuchen
+790|Bereitgestellt von KLIPY
+791|Keine GIFs gefunden
+792|Versuch ein anderes Wort.
+793|GIF-Suche kommt bald
+794|Füge unter Einstellungen › Admin einen KLIPY-Schlüssel hinzu, um sie einzuschalten.
+795|Wähl vorerst einen animierten Sticker.
+796|Zu viele Suchen. Warte eine Minute und versuch es erneut.
+797|Die GIF-Suche funktioniert gerade nicht.
+798|Dieses GIF konnte nicht geladen werden. Versuch ein anderes.
+799|GIF
+800|GIF-Suche
+801|KLIPY-Schlüssel
+802|Die GIF-Suche nutzt KLIPY (kostenlos, ohne Werbung). Erstelle ein Konto auf partner.klipy.com, lege eine App an und füge ihren API-Schlüssel hier ein.
+803|Schlüssel einfügen
+804|GIF-Suche ist an
+805|GIF-Suche ist aus

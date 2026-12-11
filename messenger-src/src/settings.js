@@ -2,7 +2,7 @@
 const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Use Paul2 on more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
-const ADMIN_SEC=['admin','flag','Admin','Reported accounts, message everyone'];
+const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
 const secs=()=>me()&&me().mod?[SECTIONS[0],ADMIN_SEC].concat(SECTIONS.slice(1)):SECTIONS;
 function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
@@ -95,11 +95,13 @@ async function sPrivacy(w){await loadBlocks();await Promise.all([...S.blocks.key
  w.innerHTML='<div class="group"><div class="gt">'+t('Encryption')+'</div><div class="item">'+I('lock')+'<span class="t"><b>'+t('End-to-end encrypted')+'</b><small>'+t('Your messages are locked on your device with a key only you and the people you talk to have. Not even Paul2 can read them. Calls go directly between devices and are encrypted too.')+'</small></span></div>'+
   '<div class="item">'+I('image')+'<span class="t"><b>'+t('Photos and videos')+'</b><small>'+t('Photos, videos, GIFs and stories are end-to-end encrypted too. Your device checks them for nudity before sending (nothing is uploaded for that check), and the receiver’s device blurs anything that looks like nudity.')+'</small></span></div>'+
   '<div class="item">'+I('key')+'<span class="t"><b>'+t('Your key lives on this device')+'</b><small>'+t('If you log in on a new device, older messages can’t be read there.')+'</small></span></div></div>'+
-  '<div class="group"><div class="gt">'+t('Read receipts')+'</div><label class="item">'+I('checks')+'<span class="t"><b>'+t('Send read receipts')+'</b><small>'+t('Coloured ticks ✓✓ show when your message was read. If you turn this off, people won’t see when you’ve read their messages, and you won’t see theirs. ✓ sent and ✓✓ delivered still show.')+'</small></span>'+sw('rcp',PREFS.receipts!==false)+'</label></div>'+
+  '<div class="group"><div class="gt">'+t('Read receipts')+'</div><label class="item">'+I('checks')+'<span class="t"><b>'+t('Send read receipts')+'</b><small>'+t('Coloured ticks ✓✓ show when your message was read. If you turn this off, people won’t see when you’ve read their messages, and you won’t see theirs. ✓ sent and ✓✓ delivered still show.')+'</small></span>'+sw('rcp',PREFS.receipts!==false)+'</label>'+
+  '<label class="item">'+I('text')+'<span class="t"><b>'+t('Show when I’m typing')+'</b><small>'+t('Others see bouncing dots while you type. If you turn this off, you won’t see theirs either.')+'</small></span>'+sw('typ',PREFS.typing!==false)+'</label></div>'+
   '<div class="group"><div class="gt">'+t('Blocked')+' · '+S.blocks.size+'</div>'+([...S.blocks.entries()].map(([uid,bid])=>{const u=USERS.get(uid);return'<div class="item">'+av(u,'sm')+'<span class="t"><b>'+esc(uname(u))+'</b><small>'+(u&&u.username?'@'+esc(u.username):'')+'</small></span><button class="btn sm ghost" type="button" data-ub="'+bid+'" data-u="'+uid+'">'+t('Unblock')+'</button></div>'}).join('')||'<div class="item"><span class="t"><small>'+t('You haven’t blocked anyone.')+'</small></span></div>')+'</div>'+
   '<div class="group"><button class="item" type="button" id="pp">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="rl">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button></div>';
  w.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>busy(b,async()=>{try{await Friends.unblock(b.dataset.ub);S.blocks.delete(b.dataset.u);sPrivacy(w)}catch(e){toast(e.message)}}));
  $('#rcp').onchange=e=>{savePrefs({receipts:e.target.checked});if(CUR)Conv.ticks()};
+ $('#typ').onchange=e=>{savePrefs({typing:e.target.checked});if(!e.target.checked){Typing.m.clear();fillChats();if(CUR)Typing.paint(CUR.key)}};
  $('#pp').onclick=privacyDoc;$('#rl').onclick=rulesDoc}
 
 function sLang(w){w.innerHTML='<div class="group">'+LANGS.map(([k,n])=>'<button class="item" type="button" data-l="'+k+'">'+I('globe')+'<span class="t"><b>'+n+'</b></span>'+(LANG===k?I('check'):'')+'</button>').join('')+'</div>';

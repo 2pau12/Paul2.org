@@ -571,7 +571,7 @@
 569|Confirmări de citire
 570|Trimite confirmări de citire
 571|Bifele colorate ✓✓ arată că mesajul tău a fost citit. Dacă dezactivezi asta, ceilalți nu vor vedea când le-ai citit mesajele și nici tu nu le vei vedea pe ale lor. ✓ trimis și ✓✓ livrat rămân vizibile.
-572|Conturi raportate, scrie tuturor
+572|Feedback, raportări, scrie tuturor
 573|Poveștile sunt vizibile pentru prietenii pe care îi ai când le postezi și se șterg după 24 de ore. Ca fotografiile, sunt verificate pentru siguranță și nu sunt criptate end-to-end.
 574|Când trimiți un link, serverul nostru preia o dată titlul și imaginea paginii, ca mesajul să poată arăta o previzualizare. Previzualizarea călătorește apoi criptată în mesaj. Poți dezactiva asta din Setări > Conversații.
 575|Păstrăm până la ce oră ai primit și citit fiecare conversație, niciodată mesajele. Poți dezactiva confirmările de citire din Setări > Confidențialitate.
@@ -761,3 +761,47 @@
 759|Înapoi la Paul2
 760|Telefoanele nu își pot partaja ecranul dintr-un browser. Folosește un computer.
 761|În acest browser fereastra separată merge doar cu video. Pe computer, Chrome sau Edge pot separa și apelurile vocale.
+762|scrie…
+763|{n} scrie…
+764|{n} scriu…
+765|Mai multe persoane scriu…
+766|Arată când scriu
+767|Ceilalți văd puncte care sar în timp ce scrii. Dacă dezactivezi asta, nici tu nu le vei vedea pe ale lor.
+768|Trimite feedback
+769|Idei, buguri, orice. Paul2 le citește pe toate.
+770|Idee
+771|Bug
+772|Îmi place
+773|Altceva
+774|Ce vrei să ne spui?
+775|Feedbackul ajunge la echipa Paul2 și nu este criptat end-to-end. Nu pune parole sau lucruri private în el.
+776|Scrie mai întâi câteva cuvinte.
+777|Mulțumim! Feedbackul tău a fost trimis.
+778|Feedbackul nu este încă pregătit pe server. Încearcă mai târziu.
+779|aplicație
+780|Feedback
+781|Noi
+782|Rulează p2update pe server ca să pornești feedbackul.
+783|Niciun feedback nou
+784|Când cineva trimite feedback, apare aici.
+785|Marchează ca rezolvat
+786|Mută înapoi la noi
+787|Ștergi acest feedback?
+788|Stickere
+789|Caută pe KLIPY
+790|Oferit de KLIPY
+791|Niciun GIF găsit
+792|Încearcă alt cuvânt.
+793|Căutarea de GIF-uri vine în curând
+794|Adaugă o cheie KLIPY în Setări › Admin ca s-o pornești.
+795|Deocamdată, alege un sticker animat.
+796|Prea multe căutări. Așteaptă un minut și încearcă din nou.
+797|Căutarea de GIF-uri nu merge acum.
+798|GIF-ul nu s-a putut încărca. Încearcă altul.
+799|GIF
+800|Căutare GIF
+801|Cheie KLIPY
+802|Căutarea de GIF-uri folosește KLIPY (gratuit, fără reclame). Fă-ți cont pe partner.klipy.com, creează o aplicație și lipește aici cheia API.
+803|Lipește cheia
+804|Căutarea de GIF-uri e pornită
+805|Căutarea de GIF-uri e oprită

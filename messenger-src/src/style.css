@@ -48,7 +48,7 @@ html.shortvp .call{padding-bottom:18px}
 html.shortvp .sheet{padding-bottom:20px}
 /* ---------- layout ---------- */
 #app{position:fixed;inset:0;display:flex}
-html.kb #app{bottom:auto;height:var(--vh,100dvh)}
+html.kb #app{bottom:auto;height:var(--vh,100dvh);transform:translateY(var(--vtop,0px))}
 .rail{display:none}
 .side{width:100%;display:flex;flex-direction:column;background:var(--panel);min-width:0}
 .main{display:none;flex:1;min-width:0;flex-direction:column;background:var(--chatbg);position:relative}

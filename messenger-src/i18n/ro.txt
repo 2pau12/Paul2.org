@@ -741,3 +741,4 @@
 739|Loc necunoscut.
 740|Nu am putut citi înregistrarea. Încearcă din nou.
 741|Acest dispozitiv nu poate afișa harta. Folosește Deschide în Hărți.
+742|Raportează o eroare pe hartă

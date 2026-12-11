@@ -62,7 +62,7 @@ const Nav={on:false,
   if(!this.on)return;
   let map;try{map=this.map=new maplibregl.Map({container:'navmap',style:MAPSTYLE,center:[this.dest.lon,this.dest.lat],zoom:15.5,attributionControl:false,maxPitch:65,fadeDuration:0})}
   catch(e){this.msg(t('This device can’t show the map. Use Open in Maps.'));return}
-  map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:t('Routes by FOSSGIS')}),'bottom-left');
+  map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">'+t('Routes by FOSSGIS')+'</a> | <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+t('Report a map error')+'</a>'}),'bottom-left');
   const pin=document.createElement('div');pin.className='navpin';pin.innerHTML='<svg viewBox="0 -960 960 960" aria-hidden="true">'+NAVSVG.pin+'</svg>';
   this.destM=new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat([this.dest.lon,this.dest.lat]).addTo(map);
   // you move the map yourself: stop following until Re-center

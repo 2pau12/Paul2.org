@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="a3ff3a263f">
+<meta name="p2-build" content="7a9c09afb9">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1897,7 +1897,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='a3ff3a263f';let updLast=0,updShown=false;
+const BUILD='7a9c09afb9';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -1966,21 +1966,37 @@ function cleanSpeech(s){s=' '+String(s||'')+' ';
  s=s.replace(/(^|[.?!]\s+|\n)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
  return s.trim()}
 
-const Dict={rec:null,on:false,base:'',fin:'',
+// Phones (iPhone Safari above all) end recognition on their own after a pause, a few seconds, or a
+// short glitch. We keep listening until the person taps the mic again: each time the browser stops,
+// the text so far is kept and a new round starts straight away.
+const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,fails:0,
  ok:()=>!!SR,
- async start(ta,btn){if(this.on)return this.stop();
+ async start(ta,btn){if(this.on||this.want)return this.stop();
   if(!SR){toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}
-  const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-  try{if(SR.available&&'processLocally' in r&&await SR.available({langs:['en-US'],processLocally:true})==='available')r.processLocally=true}catch(e){}
-  this.rec=r;this.on=true;this.fin='';const s=ta.selectionStart??ta.value.length;this.base=[ta.value.slice(0,s),ta.value.slice(ta.selectionEnd??s)];
+  this.ta=ta;this.btn=btn;this.want=true;this.on=true;this.done='';this.fails=0;this.skip=false;this.last=Date.now();
+  const s=ta.selectionStart??ta.value.length;this.base=[ta.value.slice(0,s),ta.value.slice(ta.selectionEnd??s)];
   btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.classList.add('dict');
-  const show=(interim)=>{const mid=cleanSpeech(this.fin+' '+interim);const pre=this.base[0],post=this.base[1];
-   ta.value=pre+(pre&&!/\s$/.test(pre)&&mid?' ':'')+mid+(post&&mid&&!/^\s/.test(post)?' ':'')+post;ta.dispatchEvent(new Event('input'))};
-  r.onresult=e=>{if(this.skip)return;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)this.fin+=' '+x[0].transcript;else interim+=' '+x[0].transcript}show(interim)};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast(t('Allow the microphone to use dictation.'));else if(e.error==='network')toast(t('Dictation needs an internet connection.'));else if(e.error!=='no-speech'&&e.error!=='aborted')toast(t('Dictation stopped. Try again.'))};
-  r.onend=()=>{this.on=false;btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));ta.classList.remove('dict');if(!this.skip)show('');this.skip=false;this.rec=null;ta.focus()};
-  try{r.start();if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}}catch(e){r.onend()}},
- stop(skip){if(!this.rec)return;this.skip=!!skip;try{skip?this.rec.abort():this.rec.stop()}catch(e){}}};
+  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
+  this.round()},
+ show(cur){const ta=this.ta;if(!ta)return;const mid=cleanSpeech(this.done+' '+cur);const pre=this.base[0],post=this.base[1];
+  ta.value=pre+(pre&&!/\s$/.test(pre)&&mid?' ':'')+mid+(post&&mid&&!/^\s/.test(post)?' ':'')+post;ta.dispatchEvent(new Event('input'))},
+ async round(){if(!this.want)return;const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  try{if(SR.available&&'processLocally' in r&&await SR.available({langs:['en-US'],processLocally:true})==='available')r.processLocally=true}catch(e){}
+  if(!this.want)return;
+  let text='',started=Date.now(),heard=false,fatal=false;this.rec=r;
+  // rebuild from all results each time: iPhone repeats earlier results, so appending would double words
+  r.onresult=e=>{if(this.skip)return;heard=true;this.last=Date.now();let f='',x='';for(let i=0;i<e.results.length;i++){const q=e.results[i];if(q.isFinal)f+=' '+q[0].transcript;else x+=' '+q[0].transcript}text=f+' '+x;this.show(text)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){fatal=true;toast(t('Allow the microphone to use dictation.'))}else if(e.error==='network'){fatal=true;toast(t('Dictation needs an internet connection.'))}};
+  r.onend=()=>{if(this.rec===r)this.rec=null;if(text.trim())this.done+=' '+text;
+   if(this.want&&!fatal&&Date.now()-this.last<30000){this.fails=heard||Date.now()-started>1500?0:this.fails+1;
+    if(this.fails<6){setTimeout(()=>this.round(),this.fails?300:60);return}toast(t('Dictation stopped. Try again.'))}
+   this.finish()};
+  try{r.start()}catch(e){this.rec=null;this.fails++;if(this.fails<6)setTimeout(()=>this.round(),300);else this.finish()}},
+ finish(){const ta=this.ta,btn=this.btn;this.want=false;this.on=false;this.rec=null;
+  if(btn){btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'))}
+  if(ta){ta.classList.remove('dict');if(!this.skip)this.show('');ta.focus()}this.skip=false},
+ stop(skip){if(!this.want&&!this.rec)return;this.skip=!!skip;this.want=false;const r=this.rec;
+  if(r){try{skip?r.abort():r.stop()}catch(e){this.finish()}}else this.finish()}};
 
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'dev@paul2.org';

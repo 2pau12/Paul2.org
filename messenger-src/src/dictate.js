@@ -29,19 +29,24 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 const CANREC=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
  async toggle(ta,btn){if(this.busy)return;if(this.active)return this.stop();
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  // iPhone home-screen apps ask for the microphone every time it is opened again, so we keep it for a few
+  // minutes after dictating (muted in between) and only then let it go
+  clearTimeout(this.idle);let stream=this.keep&&this.keep.getAudioTracks().some(x=>x.readyState==='live')?this.keep:null;if(stream)stream.getAudioTracks().forEach(x=>x.enabled=true);
+  else try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});this.keep=stream}
   catch(e){toast(t('Allow the microphone to use dictation.'));return}
   const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];const type=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
   let mr;try{mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:32000}):new MediaRecorder(stream)}catch(e){try{mr=new MediaRecorder(stream)}catch(e2){stream.getTracks().forEach(x=>x.stop());toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}}
-  const chunks=[];this.mr=mr;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
+  const chunks=[];this.mr=mr;this.ta=ta;this.btn=btn;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
-  mr.start(1000);btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
+  mr.start();btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
   if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
   this.timer=setTimeout(()=>this.stop(),60000)},
- stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){}if(this.stream)this.stream.getTracks().forEach(x=>x.stop());this.stream=null},
- async done(blob,ta,btn){Dict.on=false;btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
-  if(this.skip||blob.size<1500){ta.placeholder=this.ph;return}
+ release(){clearTimeout(this.idle);if(this.active)return;if(this.keep)this.keep.getTracks().forEach(x=>x.stop());this.keep=null},
+ stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.requestData&&this.mr.requestData()}catch(e){}try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
+ async done(blob,ta,btn){Dict.on=false;if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
+  if(this.skip){ta.placeholder=this.ph;return}
+  if(blob.size<800){ta.placeholder=this.ph;toast(t("Couldn't hear that. Try again."));return}
   this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
   try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
    const r=await req('/api/p2/stt',{body:{audio:b64}});const mid=cleanSpeech(r.text||'');
@@ -80,3 +85,4 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
   if(ta){ta.classList.remove('dict');if(!this.skip)this.show('');ta.focus()}this.skip=false},
  stop(skip){if(Rec.active)return Rec.stop(skip);if(!this.want&&!this.rec)return;this.skip=!!skip;this.want=false;const r=this.rec;
   if(r){try{skip?r.abort():r.stop()}catch(e){this.finish()}}else this.finish()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Rec.release()});

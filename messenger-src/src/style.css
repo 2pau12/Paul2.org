@@ -744,3 +744,6 @@ textarea.dict{caret-color:var(--danger)}
  .main.vega .m:not(.me){padding-left:38px}
  .main.vega .vav .av{width:28px;height:28px}
 }
+
+.comp .mic.busy{color:var(--accent);animation:micbusy .9s ease-in-out infinite alternate}
+@keyframes micbusy{from{opacity:1}to{opacity:.35}}

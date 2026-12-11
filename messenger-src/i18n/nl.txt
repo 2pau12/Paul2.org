@@ -642,3 +642,12 @@
 640|Dicteren is gestopt. Probeer het opnieuw.
 641|Dicteren (Engels)
 642|Spreek in het Engels. Tik nog eens op de microfoon als je klaar bent.
+643|Dicteren neemt even pauze. Probeer het over een minuut opnieuw.
+644|Dicteren is even bezet. Probeer het zo opnieuw.
+645|Die opname is te lang. Houd het onder een minuut.
+646|Dat was niet te verstaan. Probeer het opnieuw.
+647|Je hebt veel gedicteerd. Probeer het straks opnieuw.
+648|Er is niets opgenomen.
+649|Bezig met uitschrijven…
+650|Dicteren staat nog niet aan. Probeer het later opnieuw.
+651|Luisteren…

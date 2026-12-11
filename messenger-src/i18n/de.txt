@@ -642,3 +642,12 @@
 640|Diktat gestoppt. Versuch es nochmal.
 641|Diktieren (Englisch)
 642|Sprich Englisch. Tippe wieder aufs Mikrofon, wenn du fertig bist.
+643|Die Diktierfunktion macht kurz Pause. Versuch es in einer Minute noch mal.
+644|Die Diktierfunktion ist gerade beschäftigt. Versuch es gleich noch mal.
+645|Die Aufnahme ist zu lang. Bleib unter einer Minute.
+646|Das war nicht zu verstehen. Versuch es noch mal.
+647|Du hast viel diktiert. Versuch es etwas später noch mal.
+648|Es wurde nichts aufgenommen.
+649|Wird aufgeschrieben…
+650|Die Diktierfunktion ist noch nicht eingeschaltet. Versuch es später noch mal.
+651|Ich höre zu…

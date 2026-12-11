@@ -952,3 +952,4 @@ textarea.in.fbt{width:100%;min-height:110px;resize:vertical;font:inherit;line-he
 .ibtn.fbb{width:42px;height:42px;color:var(--text);background:var(--raise)}
 .ibtn.fbb .ic{width:23px;height:23px}
 .fbk button{flex-direction:row;justify-content:center;padding:12px 4px;font-size:14px}
+.fbk{grid-template-columns:repeat(3,minmax(0,1fr))}

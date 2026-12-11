@@ -9,7 +9,7 @@ function fbDevice(){const ua=navigator.userAgent;const os=isIOS()?(/iPad/.test(u
  return [os,standalone()?t('app'):br,LANG,innerWidth+'×'+innerHeight].filter(Boolean).join(' · ').slice(0,120)}
 function feedbackSheet(){let kind='idea';const where=(ROUTE.view==='u'||ROUTE.view==='g'?'chat':ROUTE.view==='a'?'kovi':ROUTE.view||ROUTE.tab)+(ROUTE.view==='settings'&&ROUTE.id?'/'+ROUTE.id:'');
  const s=sheet('<h3>'+t('Send feedback')+'</h3><p class="hint" style="margin:-4px 0 12px">'+t('Ideas, bugs, anything. Paul2 reads every one.')+'</p>'+
-  '<div class="fbk" role="radiogroup">'+FB_KINDS().map(([k,e,l])=>'<button type="button" role="radio" data-k="'+k+'" class="'+(k===kind?'on':'')+'" aria-checked="'+(k===kind)+'">'+esc(l)+'</button>').join('')+'</div>'+
+  '<div class="fbk" role="radiogroup">'+FB_KINDS().filter(x=>x[0]!=='love').map(([k,e,l])=>'<button type="button" role="radio" data-k="'+k+'" class="'+(k===kind?'on':'')+'" aria-checked="'+(k===kind)+'">'+esc(l)+'</button>').join('')+'</div>'+
   '<textarea class="in fbt" id="fbt" rows="4" maxlength="2000" placeholder="'+t('What’s on your mind?')+'" autofocus></textarea>'+
   '<p class="hint fbn">'+I('info','s')+t('Feedback goes to the Paul2 team and isn’t end-to-end encrypted. Don’t put passwords or private things in it.')+'</p>'+
   '<div class="btns"><button class="btn ghost" type="button" data-close>'+t('Cancel')+'</button><button class="btn" type="button" id="fbgo">'+I('send','s')+t('Send')+'</button></div>');

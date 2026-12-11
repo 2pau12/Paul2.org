@@ -26,6 +26,8 @@ async function req(path,o={}){
   if(r.status===401&&AUTH&&!o.noAuth&&!j.mfaId){setAuth(null)}throw er}
  return j}
 const list=(c,o={})=>req('/api/collections/'+c+'/records?'+qs(Object.assign({page:1,perPage:50,skipTotal:1},o)));
+// a new record id in PocketBase's format (15 letters/digits), made on this device
+const newId=()=>{const a='abcdefghijklmnopqrstuvwxyz0123456789',b=crypto.getRandomValues(new Uint8Array(15));let s='';for(const x of b)s+=a[x%36];return s};
 const one=(c,id,o={})=>req('/api/collections/'+c+'/records/'+id+(o.expand?'?expand='+o.expand:''));
 const make=(c,b)=>req('/api/collections/'+c+'/records',{method:'POST',body:b});
 const edit=(c,id,b)=>req('/api/collections/'+c+'/records/'+id,{method:'PATCH',body:b});
@@ -111,7 +113,8 @@ const Chat={
  groups:async()=>Grp.openAll(await all('groups',{sort:'-updated'})),
  dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
- async send({to,group,text,re,file,lp}){let body={from:meId()};let plain=text||'',sealed=null;
+ // cid: our own record id, so sending the same message again (after a dropped connection) can't store it twice
+ async send({to,group,text,re,file,lp,cid}){let body={from:meId()};if(cid)body.id=cid;let plain=text||'',sealed=null;
   // photos/videos are locked on this device; the key rides inside the encrypted text
   if(file&&await Media.ok()){await Safe.check(file.blob,file.kind);sealed=await Media.seal(file.blob,file.kind,file.name)}
   if((plain&&(re||lp))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined});
@@ -121,7 +124,10 @@ const Chat={
     if(!pub)throw new Error(t('This person needs to open Paul2 once before you can message them.'));body.text=await E2E.seal(plain,pub)}}
   if(group)body.group=group.id;else body.to=to;
   if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);if(sealed)fd.append('enc',sealed.blob,'file.bin');else fd.append(file.kind,file.blob,file.name);body=fd}
-  const r=await make('messages',body);if(sealed){r.f=sealed.meta;Media.prime(r,'enc',file.blob)}return r},
+  let r;try{r=await make('messages',body)}catch(e){
+   // already stored by an earlier try (the reply got lost): use that one instead of a copy
+   if(cid&&e.status>=400&&e.status<500){let x=null;try{x=await one('messages',cid)}catch(e2){}if(x&&x.from===meId())r=x}if(!r)throw e}
+  if(sealed){r.f=sealed.meta;Media.prime(r,'enc',file.blob)}return r},
  del:id=>kill('messages',id),
  group:async id=>Grp.open(await one('groups',id)),
  // new groups get a locked name + picture once the server can take them

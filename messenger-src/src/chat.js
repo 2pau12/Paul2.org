@@ -1,5 +1,9 @@
 /* ================= one conversation ================= */
 let CUR=null;
+// last text sent (per chat) so a double tap or a doubled Enter doesn't send it twice
+const SENT={k:'',at:0};
+// one bubble per message id: the live event and the send reply can both bring the same message in
+function dedupe(c){if(!c||!c.msgs)return;const seen=new Set();c.msgs=c.msgs.filter(x=>{if(!x.id||x._tmp)return true;if(seen.has(x.id))return false;seen.add(x.id);return true})}
 const EMOJI='😀 😂 🥲 😊 😍 😘 😎 🤔 🙄 😴 😭 😡 🥳 🤯 😅 🙏 👍 👎 👏 🙌 💪 👀 🔥 ✨ 🎉 ❤️ 💙 💜 💯 ✅ ❌ ⭐ ☕ 🍕 🎮 ⚽ 📚 🎵 🌙'.split(' ');
 
 async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
@@ -36,7 +40,7 @@ const Conv={
   if(nu.length||gone.length){const keep=c.msgs.filter(m=>!gone.includes(m)&&m.created<(ms[0]||{}).created);c.msgs=keep.concat(ms);await this.paint();this.bottom()}if(ms.length)markRead(c.key,ms[ms.length-1].created)}catch(e){}},
  async older(){const c=CUR;if(!c.msgs.length)return;c.loading=true;try{const r=await fetchMsgs(c,c.msgs[0].created);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));
   c.more=(r.items||[]).length>=60;const box=$('#msgs'),h0=box.scrollHeight;c.msgs=ms.concat(c.msgs);await this.paint();box.scrollTop+=box.scrollHeight-h0}catch(e){}finally{c.loading=false}},
- async paint(){const l=$('#mlist');if(!l||!CUR)return;for(const x of CUR.msgs)if(x.from!==meId()&&!x._tmp)Rcpt.saw(CUR.key,x.from,x.created);const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
+ async paint(){const l=$('#mlist');if(!l||!CUR)return;dedupe(CUR);for(const x of CUR.msgs)if(x.from!==meId()&&!x._tmp)Rcpt.saw(CUR.key,x.from,x.created);const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
   let h=topNote();
   if(!CUR.msgs.length)h+=CUR.kind==='a'?AI.hero():'<div class="sys" style="margin-top:30px">'+t('No messages yet. Say hi!')+' 👋</div>';
   let prev=null;for(const m of CUR.msgs){h+=this.html(m,prev,tok);prev=m}l.innerHTML=h;this.wire(l);if(CUR.kind==='u'||CUR.kind==='g')Typing.paint(CUR.key);if(CUR.kind==='a'){AI.wireHero(l);if(AI.wait)AI.typing(true)}},
@@ -68,6 +72,7 @@ const Conv={
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
  async add(m){if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;if(m.from!==meId()){Rcpt.saw(CUR.key,m.from,m.created);setTimeout(()=>Conv.ticks(),0)}await E2E.openMsg(m);await user(m.from);
+  if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;
   const pend=CUR.msgs.findIndex(x=>x._tmp&&x.from===m.from&&x.plain===m.plain);if(pend>=0){CUR.msgs.splice(pend,1)}
   const prev=CUR.msgs[CUR.msgs.length-1];CUR.msgs.push(m);const l=$('#mlist');if(!l)return;
   if(pend>=0||(prev&&prev.created>m.created)){CUR.msgs.sort((a,b)=>a.created.localeCompare(b.created));return this.paint().then(()=>this.bottom(true))}
@@ -101,7 +106,7 @@ const Conv={
    '<button class="send" type="button" id="snd" aria-label="'+t('Send')+'">'+I('send')+'</button><input type="file" id="file" accept="image/*,video/*" hidden></div>';
   const ta=$('#ta');ta.value=CUR.draft||'';const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px'};fit();
   ta.oninput=()=>{fit();const d=LS.get('p2m-drafts')||{};if(ta.value)d[CUR.key]=ta.value;else delete d[CUR.key];LS.set('p2m-drafts',d);CUR.draft=ta.value;Typing.me(ta)};
-  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();this.send()}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)this.send()}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
   $('#snd').onclick=()=>{this.send();ta.focus()};if($('#att'))$('#att').onclick=()=>$('#file').click();if($('#gifb'))$('#gifb').onclick=()=>gifPick();if($('#mic'))$('#mic').onclick=()=>Dict.start(ta,$('#mic'));lpWatch(ta);
   $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)this.media(f)};
   if($('#emo'))$('#emo').onclick=e=>{e.stopPropagation();let p=$('.emoji');if(p){p.remove();return}p=document.createElement('div');p.className='emoji';p.innerHTML=EMOJI.map(x=>'<button type="button">'+x+'</button>').join('');$('#main').appendChild(p);
@@ -111,17 +116,22 @@ const Conv={
   const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/^(image|video)\//.test(f.type))this.media(f)};
   this.replyBar();if(isWide())setTimeout(()=>ta.focus(),50)},
  async send(text,file){const c=CUR;if(!c)return;Typing.sentNow();if(Dict.on)Dict.stop(true);const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;
+  // the same text twice within a moment (double tap, Enter + send button, iPad keyboard firing twice) is sent once
+  if(!file){const k=c.key+'\n'+text,now=Date.now();if(SENT.k===k&&now-SENT.at<2500){if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}return}SENT.k=k;SENT.at=now}
   if(c.kind==='o')return this.broadcast(text);if(c.kind==='a')return AI.send(text);stat(c.kind==='g'?'message-group':'message','Message sent',1);
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   let lp=null;const url=!file&&PREFS.linkprev!==false&&LP.first(text);
   if(url&&url!==c.lpOff){lp=c.lp&&c.lp.u===url?c.lp:await Promise.race([LP.get(url),new Promise(r=>setTimeout(()=>r(null),2500))])}
   c.lp=null;c.lpOff='';const lb=$('#lpbar');if(lb)lb.innerHTML='';
+  const cid=!file&&c.retry&&c.retry.text===text?c.retry.id:newId();c.retry=null;
   const re=c.re;const tmp={id:'tmp'+Date.now(),_tmp:1,from:meId(),plain:text,re,lp,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''};
   if(!file){if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}c.re=null;this.replyBar();c.msgs.push(tmp);const l=$('#mlist');const prev=c.msgs[c.msgs.length-2];l.insertAdjacentHTML('beforeend',this.html(tmp,prev,''));l.lastElementChild.style.opacity=.6;this.bottom(true)}
-  try{const m=await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?(S.groups.get(c.id)||c.group):null,text,re,file,lp});m.plain=text;m.re=re||null;m.lp=lp||null;blip('send');
-   if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);if(!c.msgs.some(x=>x.id===m.id)){c.msgs.push(m)}await this.paint();this.bottom()}
+  try{let m;try{m=await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?(S.groups.get(c.id)||c.group):null,text,re,file,lp,cid})}
+   catch(e){const got=c.msgs.find(x=>x.id===cid);if(got)m=got;else{if(!file)c.retry={text,id:cid};throw e}}
+   m.plain=text;m.re=re||null;m.lp=lp||null;blip('send');
+   if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);if(!c.msgs.some(x=>x.id===m.id)){c.msgs.push(m)}dedupe(c);await this.paint();this.bottom()}
    const cv=S.convs.get(c.key)||{key:c.key,kind:c.kind,id:c.id,unread:0};cv.last=m;cv.at=m.created;S.convs.set(c.key,cv);markRead(c.key,m.created);fillChats()}
-  catch(e){if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);await this.paint();if(!file&&ta&&!ta.value){ta.value=text;ta.dispatchEvent(new Event('input'))}}toast(e.message);throw e}},
+  catch(e){SENT.k='';if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);await this.paint();if(!file&&ta&&!ta.value){ta.value=text;ta.dispatchEvent(new Event('input'))}}toast(e.message);throw e}},
  async broadcast(text){const c=CUR;if(!await confirmBox(t('Send to everyone?'),t('Every Paul2 user gets this message from the official Paul2 account, with a notification.'),t('Send to everyone')))return;
   const ta=$('#ta');try{const r=await Official.send(text);if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}stat('broadcast','Announcement sent',1);
    toast(t('Sent to everyone')+(r&&r.devices?' · '+t('{n} devices notified',{n:r.devices}):''));if(CUR===c&&!c.msgs.some(x=>x.id===r.id)){c.msgs.push(Official.msg(r));await this.paint();this.bottom(true)}markRead(OFFKEY,r.created)}

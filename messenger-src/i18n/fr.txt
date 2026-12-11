@@ -651,3 +651,7 @@
 649|Transcription en cours…
 650|La dictée n’est pas encore activée. Réessaie plus tard.
 651|J’écoute…
+652|Itinéraire
+653|Menu
+654|Site web
+655|Pour ça j’ai besoin de ta position. Autorise-la, ou dis-moi la ville.

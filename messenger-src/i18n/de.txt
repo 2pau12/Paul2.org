@@ -651,3 +651,7 @@
 649|Wird aufgeschrieben…
 650|Die Diktierfunktion ist noch nicht eingeschaltet. Versuch es später noch mal.
 651|Ich höre zu…
+652|Route
+653|Speisekarte
+654|Website
+655|Dafür brauche ich deinen Standort. Erlaube ihn oder nenn mir die Stadt.

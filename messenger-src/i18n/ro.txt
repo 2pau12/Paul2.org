@@ -651,3 +651,7 @@
 649|Se transcrie…
 650|Dictarea nu este încă pornită. Încearcă din nou mai târziu.
 651|Ascult…
+652|Traseu
+653|Meniu
+654|Site
+655|Pentru asta am nevoie de locația ta. Permite-o sau spune-mi orașul.

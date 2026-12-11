@@ -651,3 +651,7 @@
 649|Bezig met uitschrijven…
 650|Dicteren staat nog niet aan. Probeer het later opnieuw.
 651|Luisteren…
+652|Route
+653|Menu
+654|Website
+655|Daarvoor heb ik je locatie nodig. Sta die toe, of zeg in welke stad.

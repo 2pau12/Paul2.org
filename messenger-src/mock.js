@@ -96,6 +96,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/realtime')return{};
  if(p==='/api/collections/users/records'&&method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
  if(!me)err(401,'The request requires valid record authorization token.');
+ if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
  if(p==='/api/p2/push/sub')return{ok:true};
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};

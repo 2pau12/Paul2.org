@@ -606,3 +606,31 @@
 604|Paul2 este instalat pe acest calculator.
 605|O versiune nouă de Paul2 este gata.
 606|Actualizează
+607|Răspunsuri rapide
+608|Cum e vremea azi în Bruxelles?
+609|Cât face 15 × 24?
+610|Care este cea mai mare țară din lume?
+611|Numește toate continentele
+612|Cât e ceasul în Tokyo?
+613|Pune întrebări rapide, ca într-o căutare online. Gratuit și fără reclame.
+614|Paul2 AI se gândește…
+615|O clipă, Paul2 AI încă răspunde.
+616|Paul2 AI nu e pornit încă. Încearcă puțin mai târziu.
+617|Vremea oriunde, azi și mâine
+618|Calcule și procente
+619|Ora în orice oraș
+620|Informații rapide: țări, istorie, știință, cuvinte
+621|Paul2 AI rulează pe serverul nostru din UE. Întrebările tale nu sunt salvate, iar acest chat rămâne pe acest dispozitiv.
+622|Poate greși, așa că verifică lucrurile importante. Vremea de la Open-Meteo, informații cu ajutorul Wikipedia.
+623|Șterge acest chat
+624|Ștergi acest chat?
+625|Toate întrebările și răspunsurile sunt șterse de pe acest dispozitiv.
+626|Șterge
+627|Chat șters
+628|Întreabă Paul2 AI
+629|Paul2 AI răspunde la întrebări rapide și poate greși. Întrebările tale ajung pe serverul nostru din UE și nu sunt salvate. Acest chat rămâne pe acest dispozitiv.
+630|Vreme, calcule, informații rapide. Întreabă orice.
+631|Ai întrebat mult în ora asta. Paul2 AI poate răspunde din nou în curând.
+632|Asta e limita pentru azi. Paul2 AI poate răspunde din nou mâine.
+633|Scrie mai întâi o întrebare.
+634|Paul2 AI ia o pauză. Încearcă din nou peste un minut.

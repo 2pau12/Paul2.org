@@ -9,7 +9,7 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
  put(x){if(!x||x.user===meId())return;const k=this.key(x);let m=this.map.get(k);if(!m){m=new Map();this.map.set(k,m)}
   const o=m.get(x.user)||{d:'',r:''};if((x.delivered||'')>o.d)o.d=x.delivered;if((x.read||'')>o.r)o.r=x.read;m.set(x.user,o)},
  // my message m in chat `key`: 'wait' | 'sent' | 'dlv' | 'read'
- state(m,key){if(!m||m._tmp)return'wait';if(!/^[ug]:/.test(key||''))return'sent';const mm=this.map.get(key);let ids;
+ state(m,key){if(!m||m._tmp)return'wait';if(key===AIKEY)return'read';if(!/^[ug]:/.test(key||''))return'sent';const mm=this.map.get(key);let ids;
   if(key[0]==='g'){const g=S.groups.get(key.slice(2));ids=((g&&g.members)||[]).filter(x=>x!==meId())}else ids=[key.slice(2)];
   const sd=this.said.get(key);if(!ids.length||(!mm&&!sd))return'sent';const c=String(m.created||'').replace('T',' ');let dl=true,rd=true;
   for(const id of ids){const x=(mm&&mm.get(id))||{d:'',r:''},w=(sd&&sd.get(id))||'';const xr=PREFS.receipts!==false?x.r:'',r=w>xr?w:xr;if(!(x.d>=c||r>=c))dl=false;if(!(r>=c))rd=false}

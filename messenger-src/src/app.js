@@ -7,7 +7,7 @@ const go=h=>{if(location.hash===h)route();else location.hash=h};
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
- if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add')r.tab='contacts';
+ if(p[0]==='u'||p[0]==='g'||p[0]==='o'||p[0]==='a')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add')r.tab='contacts';
  else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join')r.tab='chats';
  return r}
 
@@ -26,9 +26,9 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
  set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
 async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
- stat('/'+(({u:'chat',g:'group',o:'official',p:'profile',add:'add-friends',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
+ stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
- const detail=['u','g','o','p','add','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ const detail=['u','g','o','a','p','add','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -47,9 +47,9 @@ function chatList(el){
   $('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
-function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
-function convAv(c,cls){return c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
-function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):'';let s;
+function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Paul2 AI';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
+function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
+function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
  else if(m.video)s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
  else if(m.image)s=I('image')+'<span>'+esc(m.plain||t('Photo'))+'</span>';
@@ -66,8 +66,9 @@ function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').f
  else cs.sort((a,b)=>!!(remOf(b.key)&&Rem.due(remOf(b.key)))-!!(remOf(a.key)&&Rem.due(remOf(a.key))));
  const term=S.term.trim().toLowerCase();if(term)cs=cs.filter(c=>convName(c).toLowerCase().includes(term)||(c.kind==='u'&&(USERS.get(c.id)||{}).username||'').includes(term));
  if(!cs.length&&S.filter==='later'&&!term){box.innerHTML='<div class="blank">'+I('clock')+'<b>'+t('Nothing for later')+'</b>'+t('Tap ⋯ on a message, or open a chat’s info, and pick Remind me later. It comes back right on time.')+'</div>';return}
+ if(S.filter!=='all'||term?false:!cs.some(c=>c.kind!=='a'||c.last))cs=[];
  if(!cs.length){box.innerHTML=term||S.filter!=='all'?'<div class="blank">'+I('search')+'<b>'+t('Nothing found')+'</b></div>':
-  '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div></div>';return}
+  '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div><button class="row airow" type="button" data-go="#/a/ai" style="margin-top:22px;text-align:left">'+aiAv('lg')+'<span class="mid"><span class="top"><span class="nm">Paul2 AI</span></span><span class="sub"><span>'+t('Weather, sums, quick facts. Ask anything.')+'</span></span></span></button></div>';return}
  const cur=ROUTE.view+':'+ROUTE.id;
  box.innerHTML=cs.map(c=>{const muted=PREFS.muted[c.key],rm=remOf(c.key),rd=rm&&Rem.due(rm);return'<button class="row'+(c.unread||rd?' unread':'')+(rd?' remdue':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
   '<span class="mid"><span class="top"><span class="nm">'+esc(convName(c))+'</span>'+(c.kind==='o'?VB:c.kind==='u'?vb(USERS.get(c.id)):'')+'<span class="tm">'+(c.at?shortWhen(c.at):'')+'</span></span><span class="sub">'+snippet(c.last,c)+
@@ -86,8 +87,8 @@ function wireBanners(){$$('#banners [data-b]').forEach(b=>b.onclick=async()=>{co
 
 /* ---------- main area ---------- */
 async function drawMain(){const el=$('#main'),r=ROUTE;
- if(r.view!=='u'&&r.view!=='g'&&r.view!=='o')CUR=null;
- if(r.view==='u'||r.view==='g'||r.view==='o')return openChat(r.view,r.view==='o'?'paul2':r.id);
+ if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
+ if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
  if(r.view==='p')return profilePage(el,r.id);
  if(r.view==='join')return joinPage(el,r.id);
  if(r.view==='add')return addFriends(el);
@@ -123,6 +124,7 @@ async function loadConvs(){const [r,gs,an]=await Promise.all([Chat.recent(),Chat
  await Promise.all([...map.values()].filter(c=>c.kind==='u').map(c=>user(c.id)));
  const gUsers=new Set();ms.forEach(m=>{if(m.group)gUsers.add(m.from)});await Promise.all([...gUsers].map(user));
  // keep the open chat's unread at 0
+ map.set(AIKEY,AI.conv());
  if(CUR&&map.has(CUR.key))map.get(CUR.key).unread=0;
  S.convs=map}
 async function loadFriends(){try{S.friends=await Friends.list()}catch(e){S.friends=S.friends||[]}}

@@ -63,7 +63,7 @@ const LONG=s=>s&&(s.length>700||(s.match(/\n/g)||[]).length>13);
 /* ---------- stories ---------- */
 const ST={list:[],loaded:false,seen:LS.get('p2m-sseen')||{},views:new Map(),mine:new Map()};
 const Story={
- async load(){try{const r=await all('stories',{sort:'created',filter:'created>='+q(pbDate(Date.now()-864e5))});ST.list=r;all('story_views',{filter:'viewer='+q(meId())+'&&created>='+q(pbDate(Date.now()-864e5))}).then(vs=>{for(const v of vs)ST.mine.set(v.story,v)}).catch(()=>{});await Promise.all([...new Set(r.map(s=>s.user))].map(user))}catch(e){if(!ST.loaded)ST.list=[]}ST.loaded=true;
+ async load(){try{const r=await all('stories',{sort:'created',filter:'created>='+q(pbDate(Date.now()-864e5))});await Promise.all(r.map(x=>SealS.open(x)));ST.list=r;all('story_views',{filter:'viewer='+q(meId())+'&&created>='+q(pbDate(Date.now()-864e5))}).then(vs=>{for(const v of vs)ST.mine.set(v.story,v)}).catch(()=>{});await Promise.all([...new Set(r.map(s=>s.user))].map(user))}catch(e){if(!ST.loaded)ST.list=[]}ST.loaded=true;
   const now=Date.now(),keep={};for(const [k,v] of Object.entries(ST.seen))if(now-v<2*864e5)keep[k]=v;ST.seen=keep;LS.set('p2m-sseen',keep)},
  byUser(){const m=new Map();for(const s of ST.list){if(Date.now()-dt(s.created)>864e5)continue;if(!m.has(s.user))m.set(s.user,[]);m.get(s.user).push(s)}return m},
  seen:s=>s.user===meId()||!!ST.seen[s.id],
@@ -87,15 +87,19 @@ function storyNew(){const s=sheet('<h3>'+t('Add to your story')+'</h3><p class="
  $('#sn1').onclick=()=>$('#snf').click();$('#sn2').onclick=storyText;$('#snf').onchange=e=>{const f=e.target.files[0];if(f)storyMedia(f)}}
 function storyMedia(f){const isV=/^video\//.test(f.type);if(isV&&f.size>60*1024*1024)return toast(t('That video is too big (max 60 MB).'));if(!isV&&f.size>25*1024*1024)return toast(t('That picture is too big.'));
  const url=URL.createObjectURL(f);sheet('<h3>'+t('Add to your story')+'</h3><div class="spv">'+(isV?'<video src="'+url+'" controls playsinline></video>':'<img src="'+url+'" alt="">')+'</div>'+
-  '<input class="in" id="scap" placeholder="'+t('Add a caption')+'" maxlength="700"><p class="hint">'+t('Your friends can see it for 24 hours. Photos and videos are checked for safety and are not end-to-end encrypted.')+(isV?' '+t('Videos can be up to 30 seconds.'):'')+'</p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
- $('#sgo').onclick=()=>busy($('#sgo'),async()=>{try{const fd=new FormData();fd.append('user',meId());const cap=$('#scap').value.trim();if(cap)fd.append('text',cap);
-  if(isV)fd.append('video',f,f.name||'video.mp4');else if(f.type==='image/gif')fd.append('image',f,'story.gif');else fd.append('image',await shrink(f,1600),'story.jpg');
+  '<input class="in" id="scap" placeholder="'+t('Add a caption')+'" maxlength="700"><p class="hint" id="shint"></p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
+ const hint=()=>{const h=$('#shint');if(h)h.innerHTML=(Media._ok===false?t('Your friends can see it for 24 hours. Photos and videos are checked for safety and are not end-to-end encrypted.'):t('Your friends can see it for 24 hours.')+' '+mediaHint())+(isV?' '+t('Videos can be up to 30 seconds.'):'')};hint();
+ Media.ok().then(ok=>{hint();if(ok)Safe.load().catch(()=>{})});
+ $('#sgo').onclick=()=>busy($('#sgo'),async()=>{try{const fd=new FormData();fd.append('user',meId());const cap=$('#scap').value.trim();
+  const blob=isV||f.type==='image/gif'?f:await shrink(f,1600),kind=isV?'video':'image';
+  if(await Media.ok()){await Safe.check(blob,kind);const sl=await Media.seal(blob,kind,isV?'video':'photo');fd.append('sealed',await E2E.sealG(JSON.stringify({v:1,t:cap,f:sl.meta}),await SealS.pubs()));fd.append('enc',sl.blob,'file.bin')}
+  else{if(cap)fd.append('text',cap);if(isV)fd.append('video',f,f.name||'video.mp4');else fd.append('image',blob,f.type==='image/gif'?'story.gif':'story.jpg')}
   await make('stories',fd);closeSheet();URL.revokeObjectURL(url);toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
 function storyText(){let bg=SBG[0];const s=sheet('<h3>'+t('Text story')+'</h3><div class="stxt" id="stb" style="background:'+bg+'"><textarea id="stt" maxlength="700" placeholder="'+t('Type something')+'" autofocus></textarea></div>'+
  '<div class="sbg">'+SBG.map((c,i)=>'<button type="button" data-c="'+c+'" style="background:'+c+'"'+(i?'':' class="on"')+' aria-label="'+c+'"></button>').join('')+'</div>'+
  '<p class="hint">'+t('Your friends can see it for 24 hours.')+'</p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
  s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{bg=b.dataset.c;$('#stb').style.background=bg;s.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#sgo').onclick=()=>busy($('#sgo'),async()=>{const tx=$('#stt').value.trim();if(!tx)return toast(t('Type something first.'));try{await make('stories',{user:meId(),text:tx,bg});closeSheet();toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
+ $('#sgo').onclick=()=>busy($('#sgo'),async()=>{const tx=$('#stt').value.trim();if(!tx)return toast(t('Type something first.'));try{await make('stories',await Media.ok()?{user:meId(),bg,sealed:await E2E.sealG(JSON.stringify({v:1,t:tx,bg}),await SealS.pubs())}:{user:meId(),text:tx,bg});closeSheet();toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
 
 // full-screen viewer: tap right = next, tap left = back, hold = pause
 async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by.keys()].filter(u=>u!==uid&&u!==meId()&&!S.blocks.has(u)&&by.get(u).some(s=>!Story.seen(s)))];
@@ -106,12 +110,12 @@ async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by
  const cur=()=>(by.get(order[ui])||[])[si];
  const show=()=>{clearTimeout(timer);const ss=by.get(order[ui])||[];if(!ss.length)return close();if(si===0&&order[ui]!==meId()){const f=ss.findIndex(s=>!Story.seen(s));if(f>0&&!el.dataset.moved)si=f}
   const s=ss[si],u=USERS.get(s.user),mine=s.user===meId();Story.markSeen(s);
-  let media='';if(s.video)media='<video src="'+esc(fileUrl(s,s.video,'',tok))+'" playsinline autoplay'+(s.poster?' poster="'+esc(fileUrl(s,s.poster,'',tok))+'"':'')+'></video>';
+  let media='';if(s.f)media=Media.html(s.f,'smedia');else if(s.video)media='<video src="'+esc(fileUrl(s,s.video,'',tok))+'" playsinline autoplay'+(s.poster?' poster="'+esc(fileUrl(s,s.poster,'',tok))+'"':'')+'></video>';
   else if(s.image)media='<img src="'+esc(fileUrl(s,s.image,/\.gif$/i.test(s.image)?'':'1080x0',tok))+'" alt="">';
-  const textOnly=!s.image&&!s.video;
+  const textOnly=!s.image&&!s.video&&!s.f,cap=s.plain==null?'🔒 '+t('This story can’t be read on this device.'):s.plain;
   el.innerHTML='<div class="sframe" style="'+(textOnly?'background:'+esc(s.bg||SBG[0]):'')+'"><div class="sbars">'+ss.map((x,i)=>'<i><b style="width:'+(i<si?100:0)+'%"></b></i>').join('')+'</div>'+
    '<div class="shd">'+av(u,'sm')+'<span><b>'+(mine?t('Your story'):esc(uname(u)))+vb(u)+'</b><small>'+esc(ago(s.created))+'</small></span>'+(mine?'<button class="ibtn" type="button" id="sdel" aria-label="'+t('Delete')+'">'+I('trash')+'</button>':'')+'<button class="ibtn" type="button" id="sx" aria-label="'+t('Close')+'">'+I('x')+'</button></div>'+
-   '<div class="sbody2">'+(textOnly?'<div class="stext">'+rich(s.text)+'</div>':media)+'</div>'+(!textOnly&&s.text?'<div class="scap">'+rich(s.text)+'</div>':'')+
+   '<div class="sbody2">'+(textOnly?'<div class="stext">'+rich(cap)+'</div>':media)+'</div>'+(!textOnly&&cap?'<div class="scap">'+rich(cap)+'</div>':'')+
    '<div class="snav"><button type="button" class="sp" aria-label="'+t('Back')+'"></button><button type="button" class="sn" aria-label="'+t('Next')+'"></button></div>'+
    (mine?'<button class="sviews" type="button" id="svw">'+I('eye','s')+'<span id="svn">'+t('Seen by …')+'</span></button>':
     '<div class="sreply"><button class="slike'+(Story.liked(s)?' on':'')+'" type="button" id="slk" aria-label="'+t('Like')+'" aria-pressed="'+Story.liked(s)+'">'+I('heart')+'</button><input class="in" id="srp" placeholder="'+esc(t('Reply to {n}…',{n:(uname(u)||'').split(' ')[0]}))+'" maxlength="1000" enterkeyhint="send"><button class="send" type="button" id="srs" aria-label="'+t('Send')+'">'+I('send')+'</button></div>')+'</div>';
@@ -123,11 +127,13 @@ async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by
     vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
     sh.parentNode.addEventListener('click',e=>{if(e.target===sh.parentNode||e.target.closest('[data-close]'))pause(false)})}}
   else{const inp=$('#srp');inp.onfocus=()=>pause(true);inp.onblur=()=>{if(!inp.value)pause(false)};
-   const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.text||(s.video?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
+   const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.plain||(isVid(s)?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
    $('#srs').onclick=send;const lk=$('#slk');lk.onclick=async()=>{const on=!lk.classList.contains('on');lk.classList.toggle('on',on);lk.setAttribute('aria-pressed',on);if(on){lk.classList.remove('pop');void lk.offsetWidth;lk.classList.add('pop')}try{await Story.like(s,on)}catch(e){lk.classList.toggle('on',!on);toast(e.message)}};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}
   const v=el.querySelector('video');paused=false;
   if(v){v.onloadedmetadata=()=>{left=Math.min(31,(v.duration||8))*1000;run()};v.onended=next;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});left=0}
-  else{left=6000+(textOnly?Math.min(6000,(s.text||'').length*40):0);run()}};
+  else if(s.f){left=0;const vid=v=>{v.onloadedmetadata=()=>{if(cur()!==s)return;left=Math.min(31,(v.duration||8))*1000;run()};v.onended=()=>{if(cur()===s)next()}};
+   Media.fill(el,()=>({rec:s,meta:s.f,mine}),{bare:1,autoplay:1,video:vid,loaded:()=>{if(cur()===s&&!left){left=6000;run()}}})}
+  else{left=6000+(textOnly?Math.min(6000,(cap||'').length*40):0);run()}};
  const bar=()=>{const b=el.querySelectorAll('.sbars b')[si];return b};
  const run=()=>{if(paused||!left)return;t0=Date.now();const b=bar();if(b){b.style.transition='none';const done=parseFloat(b.dataset.done||0);b.style.width=done+'%';void b.offsetWidth;b.style.transition='width '+left+'ms linear';b.style.width='100%'}timer=setTimeout(next,left)};
  const pause=p=>{if(p===paused)return;paused=p;const v=el.querySelector('video');const b=bar();
@@ -150,10 +156,10 @@ async function adminReports(status){const box=$('#replist');if(!box)return;let r
  if(!$('#replist'))return;
  if(!rs.length){box.innerHTML='<div class="blank" style="padding:28px 16px">'+I('shield')+'<b>'+(status==='open'?t('No open reports'):t('Nothing here yet'))+'</b>'+(status==='open'?t('When someone reports an account or a message, it shows up here.'):'')+'</div>';return}
  const by=new Map();for(const r of rs){const k=r.target||'?';if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
- const RS=Object.fromEntries(REASONS());
+ const RS=Object.fromEntries(REASONS());const tok=rs.some(r=>r.media)?await fileToken():'';
  box.innerHTML=[...by.entries()].map(([tid,list])=>{const tu=(list[0].expand||{}).target||USERS.get(tid);if(tu&&tu.id)USERS.set(tu.id,Object.assign(USERS.get(tu.id)||{},tu));
   return'<div class="rep"><div class="rephd">'+av(tu,'sm')+'<span class="t"><b>'+(tu?esc(uname(tu)):t('Unknown account'))+vb(tu)+'</b><small>'+(tu&&tu.username?'@'+esc(tu.username)+' · ':'')+t('{n} reports',{n:list.length})+(tu&&tu.banned?' · <span class="tag red">'+t('Banned')+'</span>':'')+'</small></span></div>'+
-   list.map(r=>{const rp=(r.expand||{}).reporter;return'<div class="repit"><div class="rr"><span class="tag">'+esc(RS[r.reason]||r.reason)+'</span><small>'+esc(shortWhen(r.created))+' · '+t('by {n}',{n:rp?'@'+esc(rp.username||''):'?'})+'</small></div>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+(r.snapshot?'<pre>'+esc(r.snapshot)+'</pre>':'')+'</div>'}).join('')+
+   list.map(r=>{const rp=(r.expand||{}).reporter;return'<div class="repit"><div class="rr"><span class="tag">'+esc(RS[r.reason]||r.reason)+'</span><small>'+esc(shortWhen(r.created))+' · '+t('by {n}',{n:rp?'@'+esc(rp.username||''):'?'})+'</small></div>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+(r.snapshot?'<pre>'+esc(r.snapshot)+'</pre>':'')+(r.media?(/\.(mp4|mov|webm|m4v|3gp)$/i.test(r.media)?'<video class="repmedia" controls playsinline preload="metadata" src="'+esc(fileUrl(r,r.media,'',tok))+'"></video>':'<img class="repmedia" src="'+esc(fileUrl(r,r.media,'',tok))+'" alt="" loading="lazy">'):'')+'</div>'}).join('')+
    '<div class="repact">'+(tid!=='?'?'<button class="btn sm ghost" type="button" data-go="#/p/'+esc(tid)+'">'+t('Profile')+'</button>':'')+
    (status==='open'?'<button class="btn sm ghost" type="button" data-done="'+esc(list.map(r=>r.id).join(','))+'">'+I('check','s')+t('Mark handled')+'</button>':'')+
    (tid!=='?'&&!(tu&&tu.mod)?(tu&&tu.banned?'<button class="btn sm ghost" type="button" data-ban="'+esc(tid)+'" data-v="0">'+t('Unban')+'</button>':'<button class="btn sm danger" type="button" data-ban="'+esc(tid)+'" data-v="1">'+I('block','s')+t('Ban account')+'</button>'):'')+'</div></div>'}).join('');
@@ -170,9 +176,10 @@ async function missedCard(c){const other=c.from===meId()?(c.members||[]).find(x=
  $('#cbk').onclick=()=>{closeSheet();Call.start(c.group?{group:c.group}:{to:other},!!c.video)}}
 
 /* ---------- secret group invite links ---------- */
-const inviteUrl=tok=>location.origin+'/#/join/'+tok;
+// a locked group's link carries its secret after the token (the part after # never reaches any server)
+const inviteUrl=(tok,G)=>location.origin+'/#/join/'+tok+(G?'/'+G:'');
 async function inviteSheet(g,adm,reset){let tok;try{tok=(await req('/api/p2/group/invite',{body:{group:g.id,reset:!!reset}})).token}catch(e){return toast(e.message)}
- const url=inviteUrl(tok);
+ const raw=g.meta?await Grp.key(g):null;const url=inviteUrl(tok,raw?Grp.b64u(raw):'');
  sheet('<h3>'+I('link')+' '+t('Invite link')+'</h3><p>'+t('Anyone with this link can join {n}. Only share it with people you trust.',{n:esc(g.name)})+'</p>'+
   '<div class="invbox"><span id="invu">'+esc(url)+'</span></div>'+
   '<div class="btns"><button class="btn ghost" type="button" id="invc">'+I('copy','s')+t('Copy link')+'</button>'+(navigator.share?'<button class="btn" type="button" id="invs">'+I('send','s')+t('Share')+'</button>':'')+'</div>'+
@@ -180,12 +187,13 @@ async function inviteSheet(g,adm,reset){let tok;try{tok=(await req('/api/p2/grou
  $('#invc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast(t('Copied')),()=>toast(url))};
  const sh=$('#invs');if(sh)sh.onclick=()=>navigator.share({title:g.name,text:t('Join {n} on Paul2',{n:g.name}),url}).catch(()=>{});
  const rr=$('#invr');if(rr)rr.onclick=async()=>{if(!await confirmBox(t('Make a new link?'),t('The old link stops working. People already in the group stay.'),t('Make a new link')))return;inviteSheet(g,adm,true)};stat('group-invite','Invite link opened',1)}
-async function joinPage(el,tok){el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Join group')+'</b></span></header><div class="empty"><div class="card" id="jc"><p>'+t('Loading…')+'</p></div></div>';
+async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test(ROUTE.sub)?ROUTE.sub:'';el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Join group')+'</b></span></header><div class="empty"><div class="card" id="jc"><p>'+t('Loading…')+'</p></div></div>';
  let p;try{p=await req('/api/p2/group/peek?t='+encodeURIComponent(tok))}catch(e){const c=$('#jc');if(c)c.innerHTML=I('link')+'<h2>'+t('Link not working')+'</h2><p>'+esc(e.message)+'</p><button class="btn" type="button" data-go="#/chats">'+t('Go to chats')+'</button>';return}
+ if(p.meta){let o=null;if(G)try{o=await Grp.unlock(Grp.unb64u(G),p.meta)}catch(e){}p.name=o&&o.n?o.n:t('Group')}
  const c=$('#jc');if(!c)return;
  c.innerHTML='<span class="av xl" style="background:'+hue(p.id)+';margin:0 auto 12px">'+I('users')+'</span><h2>'+esc(p.name)+'</h2><p>'+t('Group')+' · '+t('{n} members',{n:p.members})+'</p>'+
   (p.member?'<button class="btn wide" type="button" data-go="#/g/'+esc(p.id)+'">'+t('Open chat')+'</button>':p.full?'<p class="hint">'+t('This group is full (20 people).')+'</p>':'<button class="btn wide" type="button" id="jgo">'+t('Join group')+'</button><p class="hint" style="margin-top:10px">'+t('Everyone in the group will see your name and username.')+'</p>');
- const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}
+ const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});if(G)Grp.linkKey(r.id,G);const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}
 
 /* GIF presets: Noto animated emoji (Google, CC BY 4.0), files in /gif/ */
 const GIFS=['1f602','1f923','2764_fe0f','1f60d','1f618','1f973','1f389','1f44d','1f44f','1f64f','1f525','1f4af','1f44b','1f917','1f60e','1f60f','1f92a','1f914','1f644','1f62e','1f92f','1f631','1f97a','1f972','1f62d','1f621','1f634','1f480'];

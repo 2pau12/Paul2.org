@@ -49,8 +49,9 @@ const Conv={
   else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
+   if(m.f)media=Media.html(m.f);
    const big=PREFS.bigemoji&&!media&&!quote&&onlyEmoji(m.plain);
-   if(media){cls+=' media'+(m.plain?' withtext':'')+(m.image&&!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image)?' sticker':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
+   if(media){cls+=' media'+(m.plain?' withtext':'')+(!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' sticker':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
    else if(m.from==='ai')body=txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
    else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+esc(m.plain)+'</span>':txt(m.plain))+meta;
    if(lpc)cls+=' haslp';
@@ -63,6 +64,7 @@ const Conv={
    let lp=0;el.addEventListener('touchstart',e=>{if(e.target.closest('a,video'))return;lp=setTimeout(()=>{lp=0;if(navigator.vibrate)navigator.vibrate(10);this.actions(id)},480)},{passive:true});
    ['touchend','touchmove','touchcancel'].forEach(k=>el.addEventListener(k,()=>{clearTimeout(lp)},{passive:true}));
    const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
+   if(el.querySelector('[data-e]'))Media.fill(el,()=>{const m=CUR&&CUR.msgs.find(x=>x.id===id);return m&&m.f?{rec:m,meta:m.f,mine:m.from===meId()}:null},{video:v=>v.classList.add('pic')});
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
  async add(m){if(!CUR||CUR.msgs.some(x=>x.id===m.id))return;if(m.from!==meId()){Rcpt.saw(CUR.key,m.from,m.created);setTimeout(()=>Conv.ticks(),0)}await E2E.openMsg(m);await user(m.from);
@@ -83,9 +85,10 @@ const Conv={
    {icon:'clock',label:REM.list.some(r=>r.chat===CUR.key&&r.msg===m.id&&!r.done)?t('Change reminder'):t('Remind me later'),run:()=>remindPick(CUR.key,m.id)},
    m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},
    (m.image||m.video)&&{icon:'download',label:t('Open full size'),run:async()=>window.open(fileUrl(m,m.image||m.video,'',await fileToken()),'_blank','noopener')},
+   m.f&&{icon:'download',label:t('Save'),run:async()=>{try{const u=await Media.url(m,'enc',m.f);const a=document.createElement('a');a.href=u;a.download=(m.f.t==='video'?'Paul2 video':'Paul2 photo')+'.'+((m.f.m||'').split('/')[1]||'jpg').replace('quicktime','mov');document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message)}}},
    mine&&{icon:'trash',label:t('Delete for everyone'),red:1,run:async()=>{if(!await confirmBox(t('Delete this message?'),t('It will be removed for everyone in this chat.'),t('Delete'),{danger:1}))return;try{await Chat.del(m.id);this.remove(m.id);loadConvs().then(()=>{fillChats()})}catch(e){toast(e.message)}}},
    !mine&&{icon:'flag',label:t('Report'),red:1,run:()=>report(m)}])},
- reply(m){const u=USERS.get(m.from);CUR.re={id:m.id,n:m.from===meId()?t('You'):uname(u),s:(m.plain||(m.video?t('Video'):m.image?t('Photo'):'')).slice(0,120)};this.replyBar();$('#ta').focus()},
+ reply(m){const u=USERS.get(m.from);CUR.re={id:m.id,n:m.from===meId()?t('You'):uname(u),s:(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')).slice(0,120)};this.replyBar();$('#ta').focus()},
  replyBar(){const b=$('#rbar');if(!b)return;if(!CUR.re){b.innerHTML='';return}
   b.innerHTML='<div class="replybar">'+I('reply','s')+'<div><b>'+esc(CUR.re.n)+'</b><span>'+esc(CUR.re.s)+'</span></div><button class="ibtn" type="button" id="rx" aria-label="'+t('Cancel reply')+'">'+I('x','s')+'</button></div>';$('#rx').onclick=()=>{CUR.re=null;this.replyBar()}},
  composer(){const c=$('#comp');if(!c||!CUR)return;
@@ -126,7 +129,8 @@ const Conv={
  async media(f){if(CUR&&(CUR.kind==='o'||CUR.kind==='a'))return;const isV=/^video\//.test(f.type),isGif=f.type==='image/gif';
   if(isV&&f.size>30*1024*1024)return toast(t('That video is too big (max 30 MB).'));if(!isV&&f.size>25*1024*1024)return toast(t('That picture is too big.'));
   const url=URL.createObjectURL(f);const s=sheet('<h3>'+I(isV?'film':'image')+' '+t(isV?'Send video':'Send photo')+'</h3><div style="border-radius:14px;overflow:hidden;background:var(--raise);margin:0 0 12px;display:grid;place-items:center;max-height:50vh">'+(isV?'<video src="'+url+'" controls playsinline style="max-width:100%;max-height:50vh"></video>':'<img src="'+url+'" alt="" style="max-width:100%;max-height:50vh;object-fit:contain">')+'</div>'+
-   '<input class="in" id="cap" placeholder="'+t('Add a caption')+'" maxlength="2000" autofocus><p class="hint">'+t('Photos and videos are checked for safety and are not end-to-end encrypted.')+'</p><div class="btns"><button class="btn" type="button" id="go">'+I('send','s')+t('Send')+'</button></div>');
+   '<input class="in" id="cap" placeholder="'+t('Add a caption')+'" maxlength="2000" autofocus><p class="hint" id="mhint">'+mediaHint()+'</p><div class="btns"><button class="btn" type="button" id="go">'+I('send','s')+t('Send')+'</button></div>');
+  Media.ok().then(ok=>{const h=$('#mhint');if(h)h.innerHTML=mediaHint();if(ok)Safe.load().catch(()=>{})});
   const cap=$('#cap');cap.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#go').click()}};
   $('#go').onclick=async()=>{const b=$('#go');await busy(b,async()=>{try{let blob=f,name=f.name||'file';if(!isV&&!isGif){blob=await shrink(f,1600);name='photo.jpg'}
    await this.send(cap.value.trim(),{kind:isV?'video':'image',blob,name});closeSheet();URL.revokeObjectURL(url)}catch(e){}})};
@@ -139,9 +143,12 @@ const REASONS=()=>[['spam',t('Spam or scam')],['mean',t('Bullying, hate or threa
 function report(m,uid){const s=sheet('<h3>'+I('flag')+' '+t('Report')+'</h3><p>'+(m?t('A moderator will see this message so they can check it. The person won’t know who reported it.'):t('A moderator will look at this account. The person won’t know who reported it.'))+'</p>'+
  '<div class="menu" style="margin-top:0">'+REASONS().map(([k,l])=>'<button type="button" data-r="'+k+'">'+I('chev')+'<span>'+esc(l)+'</span></button>').join('')+'</div>');
  s.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const body={reporter:meId(),reason:b.dataset.r};if(m){body.message=m.id;body.quote=(m.plain||'').slice(0,1000)}else{body.target=uid}
-  try{await make('reports',body);closeSheet();toast(t('Thanks. A moderator will look at it.'))}catch(e){toast(e.message)}})}
+  // an encrypted photo/video: the person reporting sends the readable file along, only moderators can open it
+  let send=body;if(m&&m.f&&Media.ok&&await Media.ok()){try{const u=await Media.url(m,'enc',m.f);const blob=await (await fetch(u)).blob();send=new FormData();for(const [k,v] of Object.entries(body))send.append(k,v);send.append('media',blob,m.f.t==='video'?'video.'+(((m.f.m||'').split('/')[1]||'mp4').replace('quicktime','mov')):'photo.'+((m.f.m||'').split('/')[1]||'jpg'))}catch(e){}}
+  try{await make('reports',send);closeSheet();toast(t('Thanks. A moderator will look at it.'))}catch(e){toast(e.message)}})}
 
 function topNote(){if(CUR&&CUR.kind==='a')return'<div class="e2e">'+I('info')+'<span>'+t('Kovi answers quick questions and can make mistakes. Your questions go to our own server in the EU and aren’t saved. This chat stays on this device.')+'</span></div>';
  if(CUR&&CUR.kind==='o')return'<div class="e2e">'+I('info')+'<span>'+t('Official messages from the Paul2 team. Only Paul2 can post here.')+'</span></div>';
- return'<div class="e2e">'+I('lock')+'<span>'+t('Messages and calls are end-to-end encrypted. Only the people in this chat can read them. Photos and videos are checked for safety and are not end-to-end encrypted.')+'</span></div>'}
+ return'<div class="e2e">'+I('lock')+'<span>'+(Media._ok===false?t('Messages and calls are end-to-end encrypted. Only the people in this chat can read them. Photos and videos are checked for safety and are not end-to-end encrypted.'):t('Messages, photos, videos and calls are end-to-end encrypted. Only the people in this chat can see them.'))+'</span></div>'}
+function mediaHint(){return Media._ok===false?t('Photos and videos are checked for safety and are not end-to-end encrypted.'):t('End-to-end encrypted. Your device checks it for nudity before sending; nothing is uploaded for that check.')}
 async function fetchMsgs(c,before){if(c.kind==='a')return before?{items:[]}:AI.list();if(c.kind==='o'){const r=await Official.list(before);return{items:(r.items||[]).map(Official.msg)}}return c.kind==='g'?Chat.grp(c.id,before):Chat.dm(c.id,before)}

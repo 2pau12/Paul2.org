@@ -741,5 +741,17 @@
 "Unknown place.",
 "Couldn't read the recording. Try again.",
 "This device can’t show the map. Use Open in Maps.",
-"Report a map error"
+"Report a map error",
+"Messages, photos, videos and calls are end-to-end encrypted. Only the people in this chat can see them.",
+"End-to-end encrypted. Your device checks it for nudity before sending; nothing is uploaded for that check.",
+"This may contain nudity",
+"Show anyway",
+"Play",
+"Couldn’t check this file on your device. Try again.",
+"This can’t be sent: it looks like it contains nudity.",
+"This story can’t be read on this device.",
+"Photos, videos, GIFs and stories are end-to-end encrypted too. Your device checks them for nudity before sending (nothing is uploaded for that check), and the receiver’s device blurs anything that looks like nudity.",
+"Your email, username, name, picture and bio; who your friends are; your groups; and your messages, photos, videos and stories in locked (encrypted) form. We also store a list of your calls (who and when, never what was said).",
+"These are locked on your device before they are uploaded, so our server only stores scrambled files that only the people in the chat can open. Your device checks them for nudity before sending, and the receiver’s device blurs anything that looks like nudity. If someone reports a photo or video, their app sends it to our moderators. Photos and videos sent before 11 December 2026 were stored without end-to-end encryption.",
+"Stories are shown to the friends you have when you post them and are deleted after 24 hours. They are end-to-end encrypted for those friends."
 ]

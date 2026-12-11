@@ -742,3 +742,15 @@
 740|Nu am putut citi înregistrarea. Încearcă din nou.
 741|Acest dispozitiv nu poate afișa harta. Folosește Deschide în Hărți.
 742|Raportează o eroare pe hartă
+743|Mesajele, fotografiile, videoclipurile și apelurile sunt criptate integral. Doar persoanele din acest chat le pot vedea.
+744|Criptat integral. Dispozitivul tău verifică dacă există nuditate înainte de trimitere; nu se încarcă nimic pentru această verificare.
+745|Acest conținut poate conține nuditate
+746|Arată oricum
+747|Redă
+748|Fișierul nu a putut fi verificat pe dispozitivul tău. Încearcă din nou.
+749|Nu se poate trimite: pare să conțină nuditate.
+750|Această poveste nu poate fi citită pe acest dispozitiv.
+751|Fotografiile, videoclipurile, GIF-urile și poveștile sunt și ele criptate integral. Dispozitivul tău verifică dacă există nuditate înainte de trimitere (nu se încarcă nimic pentru asta), iar dispozitivul destinatarului estompează tot ce pare nuditate.
+752|E-mailul, numele de utilizator, numele, poza și descrierea ta; cine sunt prietenii tăi; grupurile tale; și mesajele, fotografiile, videoclipurile și poveștile tale în formă blocată (criptată). Păstrăm și o listă a apelurilor tale (cine și când, niciodată ce s-a spus).
+753|Acestea sunt blocate pe dispozitivul tău înainte de a fi încărcate, așa că serverul nostru păstrează doar fișiere ilizibile pe care doar persoanele din chat le pot deschide. Dispozitivul tău verifică dacă există nuditate înainte de trimitere, iar dispozitivul destinatarului estompează tot ce pare nuditate. Dacă cineva raportează o fotografie sau un videoclip, aplicația lui îl trimite moderatorilor noștri. Fotografiile și videoclipurile trimise înainte de 11 decembrie 2026 au fost stocate fără criptare integrală.
+754|Poveștile sunt arătate prietenilor pe care îi ai când le publici și sunt șterse după 24 de ore. Sunt criptate integral pentru acești prieteni.

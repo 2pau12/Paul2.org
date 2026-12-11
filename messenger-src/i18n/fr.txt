@@ -655,3 +655,30 @@
 653|Menu
 654|Site web
 655|Pour ça j’ai besoin de ta position. Autorise-la, ou dis-moi la ville.
+656|Associer cet appareil
+657|Tes discussions sont chiffrées de bout en bout, et la clé est sur ton autre téléphone ou ordinateur. Associe cet appareil pour lire tes messages ici.
+658|Ouvre Paul2 sur un appareil que tu utilises déjà.
+659|Va dans Réglages, puis Appareils associés, puis Associer un appareil.
+660|Scanne ce code, ou tape le code en dessous.
+661|En attente de ton autre appareil…
+662|Je n’ai pas mon autre appareil
+663|Commencer sans tes anciens messages ?
+664|Cet appareil reçoit une nouvelle clé. Les anciens messages restent illisibles ici, et tes autres appareils devront être associés à nouveau pour lire les nouveaux.
+665|Repartir de zéro
+666|Associé ! Chargement de tes discussions…
+667|Ça n’a pas marché. Réessaie.
+668|Cet appareil n’a pas non plus ta clé de discussion.
+669|Associer un appareil
+670|Pointe ta caméra vers le code QR du nouvel appareil, ou tape le code en dessous.
+671|Associer
+672|Appareil associé. Tes discussions y sont aussi maintenant.
+673|Le code a 12 lettres et chiffres.
+674|Ce code ne correspond pas. Vérifie-le et réessaie.
+675|Association…
+676|Pas de caméra ? Tape plutôt le code.
+677|Utilise Paul2 sur ton téléphone et ton ordinateur en même temps. Tes messages, envoyés et reçus, apparaissent sur chaque appareil associé, toujours chiffrés de bout en bout.
+678|Sur le nouvel appareil, connecte-toi à Paul2. Il affiche un code QR : scanne-le ici.
+679|Appareils associés
+680|Utilise Paul2 sur plus de téléphones et d’ordinateurs
+681|Ce code a expiré. Crées-en un nouveau.
+682|Cet appareil est déjà associé.

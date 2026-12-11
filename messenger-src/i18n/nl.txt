@@ -655,3 +655,30 @@
 653|Menu
 654|Website
 655|Daarvoor heb ik je locatie nodig. Sta die toe, of zeg in welke stad.
+656|Koppel dit apparaat
+657|Je chats zijn end-to-end versleuteld en de sleutel staat op je andere telefoon of computer. Koppel dit apparaat om je berichten hier te lezen.
+658|Open Paul2 op een apparaat dat je al gebruikt.
+659|Ga naar Instellingen, dan Gekoppelde apparaten, dan Apparaat koppelen.
+660|Scan deze code, of typ de code eronder.
+661|Wachten op je andere apparaat…
+662|Ik heb mijn andere apparaat niet
+663|Beginnen zonder je oude berichten?
+664|Dit apparaat krijgt een nieuwe sleutel. Oude berichten blijven hier onleesbaar, en je andere apparaten moet je opnieuw koppelen om nieuwe te lezen.
+665|Opnieuw beginnen
+666|Gekoppeld! Je chats worden geladen…
+667|Dat lukte niet. Probeer het opnieuw.
+668|Dit apparaat heeft je chatsleutel ook niet.
+669|Apparaat koppelen
+670|Richt je camera op de QR-code op het nieuwe apparaat, of typ de code eronder.
+671|Koppelen
+672|Apparaat gekoppeld. Je chats staan er nu ook op.
+673|De code heeft 12 letters en cijfers.
+674|Die code klopt niet. Controleer hem en probeer opnieuw.
+675|Koppelen…
+676|Geen camera? Typ dan de code.
+677|Gebruik Paul2 tegelijk op je telefoon en je computer. Je berichten, verstuurd en ontvangen, verschijnen op elk gekoppeld apparaat, nog steeds end-to-end versleuteld.
+678|Log op het nieuwe apparaat in bij Paul2. Het toont een QR-code: scan die hier.
+679|Gekoppelde apparaten
+680|Gebruik Paul2 op meer telefoons en computers
+681|Deze code is verlopen. Maak een nieuwe.
+682|Dit apparaat is al gekoppeld.

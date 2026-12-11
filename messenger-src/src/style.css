@@ -762,3 +762,20 @@ textarea.dict{caret-color:var(--danger)}
 .aiplace .pi small .ic{width:13px;height:13px;margin-top:2px;flex:none}
 .aiplace .pb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .aiplace .aibtn{padding:5px 11px;font-size:13px}
+/* linking a new device */
+.linkov{position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto;display:flex;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 16px 32px}
+.linkov .lcard{max-width:440px;width:100%;margin:auto;background:var(--panel);border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);text-align:center}
+.linkov .logo svg{width:56px;height:56px}
+.linkov h2{margin:10px 0 6px;font-size:22px}
+.linkov p{color:var(--muted);margin:0 0 16px;line-height:1.45}
+.qrbox{width:220px;height:220px;margin:0 auto;background:#fff;border-radius:16px;display:grid;place-items:center;padding:8px;border:1px solid var(--line)}
+.qrbox svg{width:100%;height:100%;display:block}
+.qrbox .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:vspin .8s linear infinite}
+.lcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;letter-spacing:.12em;font-weight:600;margin:12px 0 4px}
+.lsteps{text-align:left;margin:14px 0;padding-left:22px;color:var(--text);line-height:1.5;font-size:14.5px}
+.lwait{color:var(--accent);font-weight:500;margin:6px 0 14px;font-size:14.5px}
+.linkov .btns{display:flex;flex-direction:column;gap:8px}
+.scanbox{position:relative;width:100%;aspect-ratio:1;max-height:300px;background:#000;border-radius:16px;overflow:hidden}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scframe{position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgb(0 0 0 / .35)}
+.scmsg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:13.5px;text-shadow:0 1px 3px #000}

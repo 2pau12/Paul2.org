@@ -1,7 +1,7 @@
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
- ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
+ ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Use Paul2 on more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
 const ADMIN_SEC=['admin','flag','Admin','Reported accounts, message everyone'];
 const secs=()=>me()&&me().mod?[SECTIONS[0],ADMIN_SEC].concat(SECTIONS.slice(1)):SECTIONS;
 function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
@@ -19,7 +19,7 @@ function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').fo
 
 function settingsPage(el,id){const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
  el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
- ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,language:sLang,help:sHelp,admin:sAdmin})[id](w)}
+ ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin})[id](w)}
 
 function sProfile(w){const u=me();
  w.innerHTML='<div class="profile-top"><label class="avpick">'+av(u,'xxl')+'<span class="cam">'+I('camera')+'</span><input type="file" accept="image/*" id="pimg" hidden></label>'+(u.avatar?'<button class="btn sm ghost" type="button" id="prm" style="margin-top:8px">'+t('Remove picture')+'</button>':'')+'</div>'+

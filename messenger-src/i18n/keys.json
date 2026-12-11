@@ -641,5 +641,14 @@
 "Dictation needs an internet connection.",
 "Dictation stopped. Try again.",
 "Dictate (English)",
-"Speak in English. Tap the microphone again when you’re done."
+"Speak in English. Tap the microphone again when you’re done.",
+"Dictation is taking a break. Try again in a minute.",
+"Dictation is busy. Try again in a moment.",
+"That recording is too long. Keep it under a minute.",
+"Couldn't hear that. Try again.",
+"You dictated a lot. Try again in a little while.",
+"Nothing was recorded.",
+"Writing it down…",
+"Dictation isn’t switched on yet. Try again a bit later.",
+"Listening…"
 ]

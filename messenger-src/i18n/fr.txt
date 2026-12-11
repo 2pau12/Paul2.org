@@ -642,3 +642,12 @@
 640|La dictée s’est arrêtée. Réessaie.
 641|Dicter (anglais)
 642|Parle en anglais. Touche à nouveau le micro quand tu as fini.
+643|La dictée fait une pause. Réessaie dans une minute.
+644|La dictée est occupée. Réessaie dans un instant.
+645|Cet enregistrement est trop long. Reste sous une minute.
+646|Je n’ai pas compris. Réessaie.
+647|Tu as beaucoup dicté. Réessaie un peu plus tard.
+648|Rien n’a été enregistré.
+649|Transcription en cours…
+650|La dictée n’est pas encore activée. Réessaie plus tard.
+651|J’écoute…

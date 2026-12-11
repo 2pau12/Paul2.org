@@ -22,9 +22,39 @@ function cleanSpeech(s){s=' '+String(s||'')+' ';
 // Phones (iPhone Safari above all) end recognition on their own after a pause, a few seconds, or a
 // short glitch. We keep listening until the person taps the mic again: each time the browser stops,
 // the text so far is kept and a new round starts straight away.
+// iPhone/iPad (and browsers without speech recognition): Apple's engine keeps cutting out inside web
+// and home-screen apps, so there we record the audio and our own server writes it down (open Whisper
+// model, English only). The recording is never stored.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const CANREC=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
+ async toggle(ta,btn){if(this.busy)return;if(this.active)return this.stop();
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){toast(t('Allow the microphone to use dictation.'));return}
+  const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];const type=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
+  let mr;try{mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:32000}):new MediaRecorder(stream)}catch(e){try{mr=new MediaRecorder(stream)}catch(e2){stream.getTracks().forEach(x=>x.stop());toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}}
+  const chunks=[];this.mr=mr;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
+  mr.start(1000);btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
+  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
+  this.timer=setTimeout(()=>this.stop(),60000)},
+ stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){}if(this.stream)this.stream.getTracks().forEach(x=>x.stop());this.stream=null},
+ async done(blob,ta,btn){Dict.on=false;btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
+  if(this.skip||blob.size<1500){ta.placeholder=this.ph;return}
+  this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
+  try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
+   const r=await req('/api/p2/stt',{body:{audio:b64}});const mid=cleanSpeech(r.text||'');
+   if(!mid)toast(t("Couldn't hear that. Try again."));
+   else if(ta.isConnected){const s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,pre=ta.value.slice(0,s),post=ta.value.slice(en);
+    const ins=(pre&&!/\s$/.test(pre)?' ':'')+mid+(post&&!/^\s/.test(post)?' ':'');ta.value=pre+ins+post;const c=(pre+ins).length;ta.setSelectionRange(c,c);ta.dispatchEvent(new Event('input'));ta.focus()}}
+  catch(e){toast(e.status===404?t('Dictation isn’t switched on yet. Try again a bit later.'):e.message)}
+  finally{this.busy=false;btn.classList.remove('busy');ta.placeholder=this.ph}}};
+
 const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,fails:0,
- ok:()=>!!SR,
- async start(ta,btn){if(this.on||this.want)return this.stop();
+ srv:()=>CANREC&&(IOS||!SR),
+ ok:()=>!!SR||CANREC,
+ async start(ta,btn){if(this.srv())return Rec.toggle(ta,btn);if(this.on||this.want)return this.stop();
   if(!SR){toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}
   this.ta=ta;this.btn=btn;this.want=true;this.on=true;this.done='';this.fails=0;this.skip=false;this.last=Date.now();
   const s=ta.selectionStart??ta.value.length;this.base=[ta.value.slice(0,s),ta.value.slice(ta.selectionEnd??s)];
@@ -48,5 +78,5 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
  finish(){const ta=this.ta,btn=this.btn;this.want=false;this.on=false;this.rec=null;
   if(btn){btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'))}
   if(ta){ta.classList.remove('dict');if(!this.skip)this.show('');ta.focus()}this.skip=false},
- stop(skip){if(!this.want&&!this.rec)return;this.skip=!!skip;this.want=false;const r=this.rec;
+ stop(skip){if(Rec.active)return Rec.stop(skip);if(!this.want&&!this.rec)return;this.skip=!!skip;this.want=false;const r=this.rec;
   if(r){try{skip?r.abort():r.stop()}catch(e){this.finish()}}else this.finish()}};

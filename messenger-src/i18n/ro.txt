@@ -642,3 +642,12 @@
 640|Dictarea s-a oprit. Încearcă din nou.
 641|Dictează (engleză)
 642|Vorbește în engleză. Atinge din nou microfonul când ai terminat.
+643|Dictarea ia o pauză. Încearcă din nou peste un minut.
+644|Dictarea este ocupată. Încearcă din nou imediat.
+645|Înregistrarea e prea lungă. Ține-o sub un minut.
+646|Nu s-a auzit. Încearcă din nou.
+647|Ai dictat mult. Încearcă din nou puțin mai târziu.
+648|Nu s-a înregistrat nimic.
+649|Se transcrie…
+650|Dictarea nu este încă pornită. Încearcă din nou mai târziu.
+651|Ascult…

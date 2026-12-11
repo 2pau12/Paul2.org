@@ -594,3 +594,5 @@
 592|Trimite un GIF
 593|GIF-uri
 594|Emoji animate: Google Noto, CC BY 4.0
+595|Îmi place
+596|Această poveste a expirat.

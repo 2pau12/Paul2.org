@@ -19,7 +19,7 @@ const Conv={
  head(){if(!CUR)return;const h=$('#chead');if(!h)return;let name,sub,avh;
   if(CUR.kind==='o'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+officialAv('sm')+'<span style="min-width:0"><b class="vbn">Paul2'+VB+'</b><small>'+t('Official announcements')+'</small></span></button>';$('#whoB').onclick=officialInfo;return}
   if(CUR.kind==='g'){const g=CUR.group=S.groups.get(CUR.id)||CUR.group;name=g.name;avh=gav(g,'sm');const ns=(g.members||[]).map(id=>id===meId()?t('You'):(uname(USERS.get(id))||'').split(' ')[0]);sub=ns.join(', ')}
-  else{const u=USERS.get(CUR.id);name=uname(u);avh=av(u,'sm');sub=u&&u.username?'@'+u.username:''}
+  else{const u=USERS.get(CUR.id);name=uname(u);avh=sav(u,'sm');sub=u&&u.username?'@'+u.username:''}
   const blocked=CUR.kind==='u'&&S.blocks.has(CUR.id);
   h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+avh+'<span style="min-width:0"><b class="vbn">'+esc(name)+(CUR.kind==='u'?vb(USERS.get(CUR.id)):'')+'</b><small>'+esc(sub)+'</small></span></button>'+
    (blocked?'':'<button class="ibtn" type="button" data-call="1" title="'+t('Video call')+'" aria-label="'+t('Video call')+'">'+I('video')+'</button><button class="ibtn" type="button" data-call="0" title="'+t('Voice call')+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button>')+
@@ -45,7 +45,7 @@ const Conv={
   const meta='<span class="meta">'+hhmm(m.created)+(mine?Rcpt.icon(Rcpt.state(m,CUR.key)):'')+'</span>';const lpc=m.lp&&PREFS.linkprev!==false?LP.card(m.lp):'';const long=LONG(m.plain);const txt=s=>long?'<span class="tx clip">'+rich(s)+'</span><button class="more" type="button">'+t('Show more')+'</button>':rich(s);
   let body,cls='b';
   if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
-  else{let quote='';if(m.re)quote='<span class="quote" data-q="'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
+  else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
    const big=PREFS.bigemoji&&!media&&!quote&&onlyEmoji(m.plain);

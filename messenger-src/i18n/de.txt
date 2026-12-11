@@ -594,3 +594,5 @@
 592|GIF senden
 593|GIFs
 594|Animierte Emojis: Google Noto, CC BY 4.0
+595|Gefällt mir
+596|Diese Story ist abgelaufen.

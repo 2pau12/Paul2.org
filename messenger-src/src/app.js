@@ -48,7 +48,7 @@ function chatList(el){
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
 function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
-function convAv(c,cls){return c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):av(USERS.get(c.id),cls)}
+function convAv(c,cls){return c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
  else if(m.video)s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';

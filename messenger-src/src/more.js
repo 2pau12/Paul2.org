@@ -59,13 +59,17 @@ function lpWatch(ta){let tm=0;const run=async()=>{if(!CUR||PREFS.linkprev===fals
 const LONG=s=>s&&(s.length>700||(s.match(/\n/g)||[]).length>13);
 
 /* ---------- stories ---------- */
-const ST={list:[],loaded:false,seen:LS.get('p2m-sseen')||{},views:new Map()};
+const ST={list:[],loaded:false,seen:LS.get('p2m-sseen')||{},views:new Map(),mine:new Map()};
 const Story={
- async load(){try{const r=await all('stories',{sort:'created',filter:'created>='+q(pbDate(Date.now()-864e5))});ST.list=r;await Promise.all([...new Set(r.map(s=>s.user))].map(user))}catch(e){if(!ST.loaded)ST.list=[]}ST.loaded=true;
+ async load(){try{const r=await all('stories',{sort:'created',filter:'created>='+q(pbDate(Date.now()-864e5))});ST.list=r;all('story_views',{filter:'viewer='+q(meId())+'&&created>='+q(pbDate(Date.now()-864e5))}).then(vs=>{for(const v of vs)ST.mine.set(v.story,v)}).catch(()=>{});await Promise.all([...new Set(r.map(s=>s.user))].map(user))}catch(e){if(!ST.loaded)ST.list=[]}ST.loaded=true;
   const now=Date.now(),keep={};for(const [k,v] of Object.entries(ST.seen))if(now-v<2*864e5)keep[k]=v;ST.seen=keep;LS.set('p2m-sseen',keep)},
  byUser(){const m=new Map();for(const s of ST.list){if(Date.now()-dt(s.created)>864e5)continue;if(!m.has(s.user))m.set(s.user,[]);m.get(s.user).push(s)}return m},
  seen:s=>s.user===meId()||!!ST.seen[s.id],
- markSeen(s){if(this.seen(s))return;ST.seen[s.id]=Date.now();LS.set('p2m-sseen',ST.seen);make('story_views',{story:s.id,viewer:meId()}).catch(()=>{})},
+ markSeen(s){if(s.user===meId())return;if(!ST.seen[s.id]){ST.seen[s.id]=Date.now();LS.set('p2m-sseen',ST.seen)}if(!ST.mine.has(s.id)){const p=make('story_views',{story:s.id,viewer:meId()}).then(v=>{if(v&&v.id)ST.mine.set(s.id,v);return v}).catch(()=>null);ST.mine.set(s.id,{p})}},
+ liked:s=>{const v=ST.mine.get(s.id);return!!(v&&v.liked)},
+ async like(s,on){let v=ST.mine.get(s.id);if(v&&v.p)v=await v.p;if(!v||!v.id)v=await make('story_views',{story:s.id,viewer:meId(),liked:on});else v=await edit('story_views',v.id,{liked:on});ST.mine.set(s.id,v);return v},
+ active:uid=>ST.list.some(s=>s.user===uid&&Date.now()-dt(s.created)<864e5),
+ unseen:uid=>ST.list.some(s=>s.user===uid&&Date.now()-dt(s.created)<864e5&&!Story.seen(s)),
  views:id=>all('story_views',{filter:'story='+q(id),sort:'-created'}),
  del:id=>kill('stories',id)};
 const SBG=['#2b5cff','#7c3aed','#db2777','#ea580c','#16a34a','#0f766e','#111827'];
@@ -108,17 +112,17 @@ async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by
    '<div class="sbody2">'+(textOnly?'<div class="stext">'+rich(s.text)+'</div>':media)+'</div>'+(!textOnly&&s.text?'<div class="scap">'+rich(s.text)+'</div>':'')+
    '<div class="snav"><button type="button" class="sp" aria-label="'+t('Back')+'"></button><button type="button" class="sn" aria-label="'+t('Next')+'"></button></div>'+
    (mine?'<button class="sviews" type="button" id="svw">'+I('eye','s')+'<span id="svn">'+t('Seen by …')+'</span></button>':
-    '<div class="sreply"><input class="in" id="srp" placeholder="'+esc(t('Reply to {n}…',{n:(uname(u)||'').split(' ')[0]}))+'" maxlength="1000" enterkeyhint="send"><button class="send" type="button" id="srs" aria-label="'+t('Send')+'">'+I('send')+'</button></div>')+'</div>';
+    '<div class="sreply"><button class="slike'+(Story.liked(s)?' on':'')+'" type="button" id="slk" aria-label="'+t('Like')+'" aria-pressed="'+Story.liked(s)+'">'+I('heart')+'</button><input class="in" id="srp" placeholder="'+esc(t('Reply to {n}…',{n:(uname(u)||'').split(' ')[0]}))+'" maxlength="1000" enterkeyhint="send"><button class="send" type="button" id="srs" aria-label="'+t('Send')+'">'+I('send')+'</button></div>')+'</div>';
   $('#sx').onclick=close;el.querySelector('.sp').onclick=prev;el.querySelector('.sn').onclick=next;
   const hold=el.querySelector('.snav');hold.addEventListener('pointerdown',()=>pause(true));['pointerup','pointercancel','pointerleave'].forEach(k=>hold.addEventListener(k,()=>pause(false)));
   if(mine){$('#sdel').onclick=async()=>{pause(true);if(!await confirmBox(t('Delete this story?'),'',t('Delete'),{danger:1}))return pause(false);try{await Story.del(s.id);ST.list=ST.list.filter(x=>x.id!==s.id);by.get(order[ui]).splice(si,1);if(si>=by.get(order[ui]).length)si--;if(si<0)return close();show()}catch(e){toast(e.message)}};
-   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.textContent=vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet')}).catch(()=>{});
+   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML=esc(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+(vs.some(v=>v.liked)?' <span class="slc">'+I('heart','s')+vs.filter(v=>v.liked).length+'</span>':'')}).catch(()=>{});
    $('#svw').onclick=async()=>{pause(true);const vs=ST.views.get(s.id)||[];await Promise.all(vs.map(v=>user(v.viewer)));
-    const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span></div>'}).join(''));
+    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:vs.length}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
     sh.parentNode.addEventListener('click',e=>{if(e.target===sh.parentNode||e.target.closest('[data-close]'))pause(false)})}}
   else{const inp=$('#srp');inp.onfocus=()=>pause(true);inp.onblur=()=>{if(!inp.value)pause(false)};
-   const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',n:t('Story')+' · '+uname(u),s:(s.text||(s.video?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
-   $('#srs').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}
+   const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.text||(s.video?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
+   $('#srs').onclick=send;const lk=$('#slk');lk.onclick=async()=>{const on=!lk.classList.contains('on');lk.classList.toggle('on',on);lk.setAttribute('aria-pressed',on);if(on){lk.classList.remove('pop');void lk.offsetWidth;lk.classList.add('pop')}try{await Story.like(s,on)}catch(e){lk.classList.toggle('on',!on);toast(e.message)}};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}
   const v=el.querySelector('video');paused=false;
   if(v){v.onloadedmetadata=()=>{left=Math.min(31,(v.duration||8))*1000;run()};v.onended=next;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});left=0}
   else{left=6000+(textOnly?Math.min(6000,(s.text||'').length*40):0);run()}};
@@ -198,3 +202,9 @@ function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,d=0,on
  const end=async()=>{if(!sb||run)return;if(!on||d<TH)return reset();run=true;const el=ind();sb.style.transition='transform .2s';sb.style.transform='translateY(56px)';place(el,56);el.classList.add('spin');el.style.opacity=1;
   try{await Promise.all([loadAll(),new Promise(r=>setTimeout(r,600))]);drawSide();stat('pull-refresh','Pull to refresh',1)}catch(x){}const s1=$('.side .sbody');if(s1)sb=s1;reset();run=false};
  document.addEventListener('touchend',end);document.addEventListener('touchcancel',()=>{if(!run)reset()})}
+
+/* blue story ring around profile pictures */
+function sav(u,cls){const a=av(u,cls);if(!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.sring[data-st],.quote[data-st]');if(!r||r.closest('.stories'))return;e.preventDefault();e.stopPropagation();const uid=r.dataset.st;
+ if(r.classList.contains('quote')&&!ST.list.some(x=>x.id===r.dataset.sid&&Date.now()-dt(x.created)<864e5))return toast(t('This story has expired.'));
+ if(!Story.active(uid))return toast(t('This story has expired.'));storyView(uid)},true);

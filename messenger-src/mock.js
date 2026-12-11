@@ -173,8 +173,9 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
     if(F.image){x.image='s.jpg';DB.files[x.id+'/s.jpg']=F.image.data}if(F.video){x.video='v.mp4';DB.files[x.id+'/v.mp4']=F.video.data}DB.stories.push(x);save();emit('p2','',{t:'story',user:MEID,id:x.id},fr);return res(x)}
    if(method==='DELETE'){DB.stories=DB.stories.filter(x=>x.id!==id);save();return{}}}
   if(col==='story_views'){DB.story_views=DB.story_views||[];
-   if(method==='POST'){const st=DB.stories.find(x=>x.id===B.story);if(!st||st.user===MEID)err(400,'');if(!DB.story_views.some(v=>v.story===B.story&&v.viewer===MEID)){const v={id:rid(),story:B.story,viewer:MEID,created:now()};DB.story_views.push(v);save();emit('p2','',{t:'sview',story:st.id,viewer:MEID},[st.user])}return{}}
-   const sid=ids(filter)[0];return{items:res(DB.story_views.filter(v=>v.story===sid).sort((a,b)=>b.created.localeCompare(a.created)))}}
+   if(method==='POST'){const st=DB.stories.find(x=>x.id===B.story);if(!st||st.user===MEID)err(400,'');let v=DB.story_views.find(v=>v.story===B.story&&v.viewer===MEID);if(!v){v={id:rid(),collectionId:'story_views',story:B.story,viewer:MEID,liked:!!B.liked,created:now(),updated:now()};DB.story_views.push(v);save();emit('p2','',{t:'sview',story:st.id,viewer:MEID},[st.user])}return res(v)}
+   if(method==='PATCH'){const v=DB.story_views.find(v=>v.id===id&&v.viewer===MEID);if(!v)err(404,'');v.liked=!!B.liked;v.updated=now();save();const st=DB.stories.find(x=>x.id===v.story);if(st)emit('p2','',{t:'sview',story:st.id,viewer:MEID},[st.user]);return res(v)}
+   if(/viewer=/.test(filter||''))return{items:res(DB.story_views.filter(v=>v.viewer===MEID))};const sid=ids(filter)[0];const st=DB.stories.find(x=>x.id===sid);return{items:res(DB.story_views.filter(v=>v.story===sid&&(v.viewer===MEID||(st&&st.user===MEID))).sort((a,b)=>b.created.localeCompare(a.created)))}}
   if(col==='calls'){if(id){const c=DB.calls.find(x=>x.id===id);if(!c)err(404,'');return res(c)}let items=DB.calls.filter(c=>c.members.includes(MEID));
    if(filter.includes('answered=false')){const since=(filter.match(/created>="([^"]+)"/)||[])[1]||'';items=items.filter(c=>!c.ended&&!c.answered&&c.from!==MEID&&c.created>=since)}
    items.sort((a,b)=>b.created.localeCompare(a.created));return{items:res(items.slice(0,+(Q.get('perPage')||50)))}}

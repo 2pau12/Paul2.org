@@ -594,3 +594,5 @@
 592|Stuur een GIF
 593|GIF's
 594|Bewegende emoji: Google Noto, CC BY 4.0
+595|Vind ik leuk
+596|Deze story is verlopen.

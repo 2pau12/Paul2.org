@@ -682,3 +682,62 @@
 680|Gebruik Paul2 op meer telefoons en computers
 681|Deze code is verlopen. Maak een nieuwe.
 682|Dit apparaat is al gekoppeld.
+683|Sta je locatie toe om de route te krijgen.
+684|Aankomst bij {n}
+685|Aankomst {t}
+686|Neem op de rotonde afslag {n}
+687|Fiets
+688|Je locatie is niet te vinden. Probeer het buiten opnieuw.
+689|Auto
+690|Ga verder
+691|Ga verder op {r}
+692|Routes in de app hebben een serverupdate nodig. Gebruik voorlopig Openen in Kaarten.
+693|Stoppen
+694|Rij de rotonde op
+695|Route zoeken…
+696|Je locatie zoeken…
+697|Ga rechtdoor
+698|Ga richting het {d}
+699|Ga richting het {d} op {r}
+700|Ik hoorde geen woorden. Spreek wat luider of dichter bij de telefoon.
+701|Over {d}: {a}
+702|Het kan fouten maken, dus controleer belangrijke dingen. Weer van Open-Meteo. Feiten van Wikipedia, Wikidata, de Wereldbank en Wiktionary. Kaarten, restaurants en routes van OpenStreetMap.
+703|Verlaat de rotonde
+704|Keer om
+705|Geen route gevonden om daar te komen.
+706|Er is niets opgenomen. Controleer of Paul2 de microfoon mag gebruiken en probeer het opnieuw.
+707|Van de route af. Nieuwe route zoeken…
+708|Openen in Kaarten
+709|Centreren
+710|Restaurants overal, met de route erheen
+711|Routes door FOSSGIS
+712|Daarna
+713|Daarna: {a}
+714|Lopen
+715|Je bent er
+716|{a} naar {r}
+717|{h} u {m} min
+718|{m} min
+719|noorden
+720|noordoosten
+721|oosten
+722|zuidoosten
+723|zuiden
+724|zuidwesten
+725|westen
+726|noordwesten
+727|Sla linksaf
+728|Sla rechtsaf
+729|Sla flauw linksaf
+730|Sla flauw rechtsaf
+731|Sla scherp linksaf
+732|Sla scherp rechtsaf
+733|Houd links aan
+734|Houd rechts aan
+735|Gesproken route aan
+736|Gesproken route uit
+737|De routeplanner is druk. Probeer het zo opnieuw.
+738|De routeplanner neemt even pauze. Probeer het over een minuut opnieuw.
+739|Onbekende plek.
+740|De opname kon niet gelezen worden. Probeer het opnieuw.
+741|Dit apparaat kan de kaart niet tonen. Gebruik Openen in Kaarten.

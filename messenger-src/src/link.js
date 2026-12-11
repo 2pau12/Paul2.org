@@ -4,7 +4,10 @@
 // one scans it and sends the chat key sealed for that one-time key. The server only passes it along.
 const Link={
  kn:()=>'paul2-e2e-'+meId(),
- needed(){return !!(me()&&me().pubkey&&!LS.get(this.kn())&&!LS.get('p2m-fresh-'+meId()))},
+ needed(){const st=LS.get(this.kn());return !!(me()&&me().pubkey&&!LS.get('p2m-fresh-'+meId())&&(!st||!st.priv||st.pub!==me().pubkey))},
+ // keep every key this device had, so messages sent to an older key still open
+ keep(nw){const cur=LS.get(this.kn())||{},seen=new Set([nw.pub]),old=[];for(const o of [...(nw.old||[]),cur,...(cur.old||[])])if(o&&o.priv&&o.pub&&!seen.has(o.pub)){seen.add(o.pub);old.push({priv:o.priv,pub:o.pub})}
+  LS.set(this.kn(),{priv:nw.priv,pub:nw.pub,old:old.slice(0,8)})},
  lib(){if(window.qrcode&&window.jsQR)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/qr.js?v=1';s.onload=ok;s.onerror=()=>no(new Error(t('Can’t reach the server. Check your connection.')));document.head.appendChild(s)})},
  async hash(epub){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',unb64(epub)));const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let i=0;i<6;i++)o+=A[h[i]&31];return o},
  fmt:c=>c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8),
@@ -31,7 +34,7 @@ const Link={
    if(!r.done)return;this.stop();
    try{const k=await this.aes(kp.privateKey,r.opub);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv)},k,unb64(r.ct));const st=JSON.parse(new TextDecoder().decode(pt));
     if(!st||!st.priv||st.pub!==me().pubkey)throw new Error('mismatch');
-    LS.set(this.kn(),{priv:st.priv,pub:st.pub});E2E._k=null;$('#lwait').textContent=t('Linked! Loading your chats…');setTimeout(()=>location.reload(),700)}
+    this.keep(st);E2E._k=null;E2E._o=null;$('#lwait').textContent=t('Linked! Loading your chats…');setTimeout(()=>location.reload(),700)}
    catch(e){$('#lwait').textContent=t('That didn’t work. Try again.');setTimeout(()=>this.run(),1500)}},2000)},
  stop(){clearInterval(this.timer);this.timer=0},
  // ---- on the device that already has the key
@@ -45,15 +48,18 @@ const Link={
   const finish=async(id,epub)=>{if(done)return;end();$('#lerr').textContent='';try{await this.send(id,epub,st);closeSheet();toast(t('Device linked. Your chats are now on it too.'))}catch(e){done=false;$('#lerr').textContent=e.message}};
   $('#lgo').onclick=()=>busy($('#lgo'),async()=>{const c=$('#lcin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==12){$('#lerr').textContent=t('The code has 12 letters and numbers.');return}
    try{const r=await req('/api/p2/link/'+c.slice(0,6));if(await this.hash(r.epub)!==c.slice(6))throw new Error(t('That code doesn’t match. Check it and try again.'));await finish(c.slice(0,6),r.epub)}catch(e){$('#lerr').textContent=e.message}});
-  try{await this.lib();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#scv');if(!v){end();return}v.srcObject=stream;await v.play();
+  try{await this.lib();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});const v=$('#scv');if(!v){end();return}v.setAttribute('playsinline','');v.setAttribute('autoplay','');v.muted=true;v.srcObject=stream;try{await v.play()}catch(e){}
+   let last=0;
    const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-   const tick=()=>{if(done)return;if(v.videoWidth){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);
-     const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});const m=r&&/^p2link:([A-Z0-9]{6})\.([A-Za-z0-9+/=]{80,100})$/.exec(r.data);
+   const tick=()=>{if(done)return;const now=performance.now();if(v.videoWidth&&now-last>180){last=now;
+     // the middle of the picture, where the frame is, at a size the phone can check quickly
+     const sz=Math.min(v.videoWidth,v.videoHeight),sx=(v.videoWidth-sz)/2,sy=(v.videoHeight-sz)/2,w=Math.min(720,sz),h=w;cv.width=w;cv.height=h;cx.drawImage(v,sx,sy,sz,sz,0,0,w,h);
+     const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});const m=r&&/^p2link:([A-Z0-9]{6})\.([A-Za-z0-9+/=]{80,100})$/.exec(r.data);
      if(m){$('#scmsg').textContent=t('Linking…');req('/api/p2/link/'+m[1]).then(x=>{if(x.epub!==m[2])throw new Error(t('That code doesn’t match. Check it and try again.'));return finish(m[1],m[2])}).catch(e=>{$('#lerr').textContent=e.message});return}}
     raf=requestAnimationFrame(tick)};tick()}
   catch(e){const m=$('#scmsg');if(m)m.textContent=t('No camera? Type the code instead.')}},
  async send(id,epub,st){const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);const opub=b64(await crypto.subtle.exportKey('raw',kp.publicKey));
-  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await this.aes(kp.privateKey,epub),new TextEncoder().encode(JSON.stringify({priv:st.priv,pub:st.pub})));
+  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await this.aes(kp.privateKey,epub),new TextEncoder().encode(JSON.stringify({priv:st.priv,pub:st.pub,old:(st.old||[]).slice(0,8)})));
   await req('/api/p2/link/'+id+'/fill',{body:{opub,iv:b64(iv),ct:b64(ct)}})}};
 
 function sDevices(w){w.innerHTML='<div class="group" style="padding:16px"><p style="margin:0 0 12px">'+t('Use Paul2 on your phone and your computer at the same time. Your messages, sent and received, show up on every linked device, still end-to-end encrypted.')+'</p>'+

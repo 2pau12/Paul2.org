@@ -682,3 +682,62 @@
 680|Folosește Paul2 pe mai multe telefoane și calculatoare
 681|Acest cod a expirat. Fă unul nou.
 682|Acest dispozitiv este deja conectat.
+683|Permite accesul la locație ca să primești traseul.
+684|Ajungi la {n}
+685|Sosire {t}
+686|La sensul giratoriu, ia ieșirea {n}
+687|Bicicletă
+688|Nu îți găsesc locația. Încearcă din nou afară.
+689|Mașină
+690|Continuă
+691|Continuă pe {r}
+692|Traseele în aplicație au nevoie de o actualizare a serverului. Deocamdată folosește Deschide în Hărți.
+693|Oprește
+694|Intră în sensul giratoriu
+695|Caut drumul…
+696|Îți caut locația…
+697|Mergi drept înainte
+698|Mergi spre {d}
+699|Mergi spre {d} pe {r}
+700|N-am auzit niciun cuvânt. Vorbește mai tare sau mai aproape de telefon.
+701|Peste {d}, {a}
+702|Poate greși, așa că verifică lucrurile importante. Vremea de la Open-Meteo. Informații de pe Wikipedia, Wikidata, Banca Mondială și Wiktionary. Hărți, restaurante și trasee de la OpenStreetMap.
+703|Ieși din sensul giratoriu
+704|Întoarce-te
+705|Nu am găsit niciun drum până acolo.
+706|Nu s-a înregistrat nimic. Verifică dacă Paul2 poate folosi microfonul, apoi încearcă din nou.
+707|Ai ieșit de pe traseu. Caut un drum nou…
+708|Deschide în Hărți
+709|Centrează
+710|Restaurante oriunde, cu traseu
+711|Trasee de la FOSSGIS
+712|Apoi
+713|Apoi {a}
+714|Pe jos
+715|Ai ajuns
+716|{a} pe {r}
+717|{h} h {m} min
+718|{m} min
+719|nord
+720|nord-est
+721|est
+722|sud-est
+723|sud
+724|sud-vest
+725|vest
+726|nord-vest
+727|Virează la stânga
+728|Virează la dreapta
+729|Virează ușor la stânga
+730|Virează ușor la dreapta
+731|Virează strâns la stânga
+732|Virează strâns la dreapta
+733|Ține stânga
+734|Ține dreapta
+735|Voce pornită
+736|Voce oprită
+737|Traseele sunt ocupate. Încearcă din nou imediat.
+738|Traseele iau o pauză. Încearcă din nou peste un minut.
+739|Loc necunoscut.
+740|Nu am putut citi înregistrarea. Încearcă din nou.
+741|Acest dispozitiv nu poate afișa harta. Folosește Deschide în Hărți.

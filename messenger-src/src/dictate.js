@@ -35,7 +35,7 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   else try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});this.keep=stream}
   catch(e){toast(t('Allow the microphone to use dictation.'));return}
   const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];const type=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
-  let mr;try{mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:32000}):new MediaRecorder(stream)}catch(e){try{mr=new MediaRecorder(stream)}catch(e2){stream.getTracks().forEach(x=>x.stop());toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}}
+  let mr;try{mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream)}catch(e){try{mr=new MediaRecorder(stream)}catch(e2){stream.getTracks().forEach(x=>x.stop());toast(t('This browser can’t do dictation. Try Chrome, Edge or Safari.'));return}}
   const chunks=[];this.mr=mr;this.ta=ta;this.btn=btn;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
@@ -43,14 +43,14 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
   this.timer=setTimeout(()=>this.stop(),60000)},
  release(){clearTimeout(this.idle);if(this.active)return;if(this.keep)this.keep.getTracks().forEach(x=>x.stop());this.keep=null},
- stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.requestData&&this.mr.requestData()}catch(e){}try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
+ stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
  async done(blob,ta,btn){Dict.on=false;if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
   if(this.skip){ta.placeholder=this.ph;return}
-  if(blob.size<800){ta.placeholder=this.ph;toast(t("Couldn't hear that. Try again."));return}
+  if(blob.size<800){ta.placeholder=this.ph;toast(t('Nothing was recorded. Check that Paul2 may use the microphone, then try again.'));return}
   this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
   try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
    const r=await req('/api/p2/stt',{body:{audio:b64}});const mid=cleanSpeech(r.text||'');
-   if(!mid)toast(t("Couldn't hear that. Try again."));
+   if(!mid)toast(t('I didn’t catch any words. Speak a bit louder or closer to the phone.'));
    else if(ta.isConnected){const s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,pre=ta.value.slice(0,s),post=ta.value.slice(en);
     const ins=(pre&&!/\s$/.test(pre)?' ':'')+mid+(post&&!/^\s/.test(post)?' ':'');ta.value=pre+ins+post;const c=(pre+ins).length;ta.setSelectionRange(c,c);ta.dispatchEvent(new Event('input'));ta.focus()}}
   catch(e){toast(e.status===404?t('Dictation isn’t switched on yet. Try again a bit later.'):e.message)}

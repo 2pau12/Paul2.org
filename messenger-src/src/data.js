@@ -72,24 +72,32 @@ const Auth={
 /* ---------- end-to-end encryption (same format as before, so old chats still open) ---------- */
 const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const E2E={_k:null,_s:new Map(),
- async key(){if(this._k&&this._k.uid===meId())return this._k;const C=crypto.subtle,kn='paul2-e2e-'+meId();let st=LS.get(kn),priv,pub;
+ async key(){if(this._k&&this._k.uid===meId())return this._k;const C=crypto.subtle,kn='paul2-e2e-'+meId(),fk='p2m-fresh-'+meId();let st=LS.get(kn),priv,pub;const fresh=LS.get(fk);
+  // a device whose key isn't the account's key (made before linking existed, or replaced since) must be linked again
+  if(me().pubkey&&!fresh&&(!st||!st.priv||st.pub!==me().pubkey)){const e=new Error(t('This message can’t be read on this device.'));e.link=1;throw e}
   if(st&&st.priv&&st.pub){priv=await C.importKey('jwk',st.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);pub=st.pub}
-  else if(me().pubkey&&!LS.get('p2m-fresh-'+meId())){const e=new Error(t('This message can’t be read on this device.'));e.link=1;throw e}
-  else{const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);priv=kp.privateKey;pub=b64(await C.exportKey('raw',kp.publicKey));LS.set(kn,{priv:await C.exportKey('jwk',kp.privateKey),pub})}
-  this._k={uid:meId(),priv,pub};this._s.clear();
-  if(me().pubkey!==pub){try{setMe(await edit('users',meId(),{pubkey:pub}))}catch(e){}}
+  else{const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);priv=kp.privateKey;pub=b64(await C.exportKey('raw',kp.publicKey));st={priv:await C.exportKey('jwk',kp.privateKey),pub,old:(st&&st.old)||[]};LS.set(kn,st)}
+  this._k={uid:meId(),priv,pub};this._s.clear();this._o=null;
+  if(me().pubkey!==pub){try{setMe(await edit('users',meId(),{pubkey:pub}));LS.set(fk,null)}catch(e){}}else if(fresh){LS.set(fk,null)}
   return this._k},
+ // keys this device used before (kept so older messages still open)
+ async olds(){if(this._o)return this._o;const st=LS.get('paul2-e2e-'+meId())||{},out=new Map();
+  for(const o of st.old||[]){try{if(o&&o.priv&&o.pub&&!out.has(o.pub))out.set(o.pub,await crypto.subtle.importKey('jwk',o.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']))}catch(e){}}
+  return this._o=out},
+ async sharedWith(priv,mine,other){const k=mine+'>'+other;if(this._s.has(k))return this._s.get(k);const p=await crypto.subtle.importKey('raw',unb64(other),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const s=await crypto.subtle.deriveKey({name:'ECDH',public:p},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);this._s.set(k,s);return s},
  async shared(other){if(this._s.has(other))return this._s.get(other);const k=await this.key();const p=await crypto.subtle.importKey('raw',unb64(other),{name:'ECDH',namedCurve:'P-256'},false,[]);
   const s=await crypto.subtle.deriveKey({name:'ECDH',public:p},k.priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);this._s.set(other,s);return s},
  async seal(text,theirPub){const k=await this.key(),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await this.shared(theirPub),new TextEncoder().encode(text));return['e1',k.pub,theirPub,b64(iv),b64(ct)].join('.')},
- async open(env){const p=String(env||'').split('.');if(p[0]!=='e1'||p.length!==5)return null;try{const k=await this.key();const other=p[1]===k.pub?p[2]:p[2]===k.pub?p[1]:null;if(!other)return null;
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(p[3])},await this.shared(other),unb64(p[4]));return new TextDecoder().decode(pt)}catch(e){return null}},
+ async open(env){const p=String(env||'').split('.');if(p[0]!=='e1'||p.length!==5)return null;try{const k=await this.key();let priv=k.priv,mine=k.pub,other=p[1]===k.pub?p[2]:p[2]===k.pub?p[1]:null;
+  if(!other){const o=await this.olds();if(o.has(p[1])){mine=p[1];other=p[2]}else if(o.has(p[2])){mine=p[2];other=p[1]}else return null;priv=o.get(mine)}
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(p[3])},await this.sharedWith(priv,mine,other),unb64(p[4]));return new TextDecoder().decode(pt)}catch(e){return null}},
  async sealG(text,pubs){const k=await this.key(),C=crypto.subtle,raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
   const K=await C.importKey('raw',raw,'AES-GCM',false,['encrypt']);const ct=await C.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(text));const keys={};
   for(const [uid,pub] of Object.entries(pubs)){try{const wi=crypto.getRandomValues(new Uint8Array(12));keys[uid]=b64(wi)+':'+b64(await C.encrypt({name:'AES-GCM',iv:wi},await this.shared(pub),raw))}catch(e){}}
   return['g1',k.pub,b64(iv),b64(ct),btoa(JSON.stringify(keys))].join('.')},
- async openG(env){const p=String(env||'').split('.');if(p[0]!=='g1'||p.length!==5)return null;try{const w=JSON.parse(atob(p[4]))[meId()];if(!w)return null;const [wi,wk]=w.split(':'),C=crypto.subtle;
-  const raw=await C.decrypt({name:'AES-GCM',iv:unb64(wi)},await this.shared(p[1]),unb64(wk));const K=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ async openG(env){const p=String(env||'').split('.');if(p[0]!=='g1'||p.length!==5)return null;try{const w=JSON.parse(atob(p[4]))[meId()];if(!w)return null;const [wi,wk]=w.split(':'),C=crypto.subtle;const k=await this.key();let raw=null;
+  for(const [mine,priv] of [[k.pub,k.priv],...(await this.olds())]){try{raw=await C.decrypt({name:'AES-GCM',iv:unb64(wi)},await this.sharedWith(priv,mine,p[1]),unb64(wk));break}catch(e){}}if(!raw)return null;const K=await C.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:unb64(p[2])},K,unb64(p[3])))}catch(e){return null}},
  // m.plain: decrypted text ('' if none, null if this device can't read it); m.re: reply info
  async openMsg(m){if(m.plain!==undefined)return m;let p='';if(m.text)p=m.text.startsWith('g1.')?await this.openG(m.text):await this.open(m.text);

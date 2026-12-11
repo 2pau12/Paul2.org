@@ -682,3 +682,62 @@
 680|Utilise Paul2 sur plus de téléphones et d’ordinateurs
 681|Ce code a expiré. Crées-en un nouveau.
 682|Cet appareil est déjà associé.
+683|Autorise la localisation pour avoir l’itinéraire.
+684|Arrivée à {n}
+685|Arrivée {t}
+686|Au rond-point, prends la sortie {n}
+687|Vélo
+688|Impossible de trouver ta position. Réessaie dehors.
+689|Voiture
+690|Continue
+691|Continue sur {r}
+692|L’itinéraire dans l’app demande une mise à jour du serveur. Utilise Ouvrir dans Plans pour l’instant.
+693|Terminer
+694|Entre dans le rond-point
+695|Recherche du chemin…
+696|Recherche de ta position…
+697|Va tout droit
+698|Va vers le {d}
+699|Va vers le {d} sur {r}
+700|Je n’ai entendu aucun mot. Parle un peu plus fort ou plus près du téléphone.
+701|Dans {d}, {a}
+702|Il peut se tromper, alors vérifie les choses importantes. Météo par Open-Meteo. Faits de Wikipédia, Wikidata, la Banque mondiale et Wiktionary. Cartes, restaurants et itinéraires d’OpenStreetMap.
+703|Sors du rond-point
+704|Fais demi-tour
+705|Aucun chemin trouvé pour y aller.
+706|Rien n’a été enregistré. Vérifie que Paul2 peut utiliser le micro, puis réessaie.
+707|Hors itinéraire. Recherche d’un nouveau chemin…
+708|Ouvrir dans Plans
+709|Recentrer
+710|Des restaurants partout, avec l’itinéraire
+711|Itinéraires par FOSSGIS
+712|Ensuite
+713|Ensuite, {a}
+714|À pied
+715|Tu es arrivé
+716|{a} sur {r}
+717|{h} h {m} min
+718|{m} min
+719|nord
+720|nord-est
+721|est
+722|sud-est
+723|sud
+724|sud-ouest
+725|ouest
+726|nord-ouest
+727|Tourne à gauche
+728|Tourne à droite
+729|Tourne légèrement à gauche
+730|Tourne légèrement à droite
+731|Tourne fortement à gauche
+732|Tourne fortement à droite
+733|Reste à gauche
+734|Reste à droite
+735|Voix activée
+736|Voix désactivée
+737|L’itinéraire est occupé. Réessaie dans un instant.
+738|L’itinéraire fait une pause. Réessaie dans une minute.
+739|Lieu inconnu.
+740|Impossible de lire l’enregistrement. Réessaie.
+741|Cet appareil ne peut pas afficher la carte. Utilise Ouvrir dans Plans.

@@ -1788,8 +1788,8 @@ function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'com
 const CONTACT=window.P2_CONTACT||'dev@paul2.org';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
-const ADMIN_SEC=['admin','shield','Admin','Reported accounts, message everyone'];
-const secs=()=>me()&&me().mod?SECTIONS.concat([ADMIN_SEC]):SECTIONS;
+const ADMIN_SEC=['admin','flag','Admin','Reported accounts, message everyone'];
+const secs=()=>me()&&me().mod?[SECTIONS[0],ADMIN_SEC].concat(SECTIONS.slice(1)):SECTIONS;
 function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
   '<button class="row'+(sel==='profile'?' on':'')+'" type="button" data-go="#/settings/profile" style="min-height:84px">'+av(me(),'lg')+'<span class="mid"><span class="nm" style="font-size:17px">'+esc(uname(me()))+'</span><span class="sub"><span>@'+esc(me().username||'')+'</span></span></span>'+I('chev','muted-ic')+'</button>'+

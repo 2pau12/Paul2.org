@@ -833,3 +833,12 @@ textarea.dict{caret-color:var(--danger)}
 @media (min-width:760px){.navov{inset:24px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line)}.navbot{padding-bottom:16px}}
 html:not(.dark) .call .ctop .shr span{color:inherit}
 .call .tile.vid .nm{color:#fff;background:rgb(0 0 0 / .55)}
+/* iPad home-screen app (iPadOS 26): the clock strip blurs whatever is drawn just under it, so start the
+   side rail and the top bars a bit lower than the bare safe area */
+@media (min-width:760px){
+ html.iosapp .rail{padding-top:calc(env(safe-area-inset-top) + 18px)}
+ html.iosapp .shead{padding-top:calc(env(safe-area-inset-top) + 16px)}
+ html.iosapp .chead{padding-top:calc(env(safe-area-inset-top) + 12px)}
+ html.iosapp::before{height:calc(env(safe-area-inset-top) + 6px)}
+ html.iosapp .call:not(.mini){padding-top:calc(env(safe-area-inset-top) + 14px)}
+}

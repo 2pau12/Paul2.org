@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="c73dbd991e">
+<meta name="p2-build" content="cac2e9eff7">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -856,6 +856,15 @@ textarea.dict{caret-color:var(--danger)}
 @media (min-width:760px){.navov{inset:24px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line)}.navbot{padding-bottom:16px}}
 html:not(.dark) .call .ctop .shr span{color:inherit}
 .call .tile.vid .nm{color:#fff;background:rgb(0 0 0 / .55)}
+/* iPad home-screen app (iPadOS 26): the clock strip blurs whatever is drawn just under it, so start the
+   side rail and the top bars a bit lower than the bare safe area */
+@media (min-width:760px){
+ html.iosapp .rail{padding-top:calc(env(safe-area-inset-top) + 18px)}
+ html.iosapp .shead{padding-top:calc(env(safe-area-inset-top) + 16px)}
+ html.iosapp .chead{padding-top:calc(env(safe-area-inset-top) + 12px)}
+ html.iosapp::before{height:calc(env(safe-area-inset-top) + 6px)}
+ html.iosapp .call:not(.mini){padding-top:calc(env(safe-area-inset-top) + 14px)}
+}
 
 </style>
 </head>
@@ -2007,7 +2016,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='c73dbd991e';let updLast=0,updShown=false;
+const BUILD='cac2e9eff7';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

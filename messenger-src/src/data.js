@@ -74,6 +74,7 @@ const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8
 const E2E={_k:null,_s:new Map(),
  async key(){if(this._k&&this._k.uid===meId())return this._k;const C=crypto.subtle,kn='paul2-e2e-'+meId();let st=LS.get(kn),priv,pub;
   if(st&&st.priv&&st.pub){priv=await C.importKey('jwk',st.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);pub=st.pub}
+  else if(me().pubkey&&!LS.get('p2m-fresh-'+meId())){const e=new Error(t('This message can’t be read on this device.'));e.link=1;throw e}
   else{const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);priv=kp.privateKey;pub=b64(await C.exportKey('raw',kp.publicKey));LS.set(kn,{priv:await C.exportKey('jwk',kp.privateKey),pub})}
   this._k={uid:meId(),priv,pub};this._s.clear();
   if(me().pubkey!==pub){try{setMe(await edit('users',meId(),{pubkey:pub}))}catch(e){}}

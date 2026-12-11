@@ -65,7 +65,7 @@ async function seed(){const C=crypto.subtle;
   {id:rid(),collectionId:'calls',from:'u_sam',group:'g_trip',members:g1.members,joined:[],video:true,answered:true,ended:true,created:now(-4*day*60e3)});
  return db}
 let DB=null;const ready=(async()=>{DB=J('p2fake-db');if(!DB||new URLSearchParams(location.search).has('reset')){DB=await seed();W('p2fake-db',DB)}
- for(const [id,k] of Object.entries(DB.keys))if(!raw.get.call(localStorage,'paul2-e2e-'+id))raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(k))})();
+ for(const [id,k] of Object.entries(DB.keys))if(!raw.get.call(localStorage,'paul2-e2e-'+id)&&raw.get.call(localStorage,'p2fake-nokey')!==id)raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(k))})();
 const save=()=>W('p2fake-db',DB),load=()=>{DB=J('p2fake-db')||DB};
 const err=(status,message,data)=>{const e=new Error(message);e.status=status;e.data=Object.assign({message},data||{});throw e};
 const emit=(topic,action,record,to)=>{const m={topic,action,record,to};bc.postMessage(m);deliver(m)};
@@ -96,6 +96,9 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/realtime')return{};
  if(p==='/api/collections/users/records'&&method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
  if(!me)err(401,'The request requires valid record authorization token.');
+ if(p==='/api/p2/link/new'){const id=Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z2-9]/g,'X');localStorage.setItem('mocklink:'+id,JSON.stringify({epub:B.epub}));return{id}}
+ {const lm=/^\/api\/p2\/link\/([A-Z0-9]{6})(\/fill)?$/.exec(p);if(lm){const L=JSON.parse(localStorage.getItem('mocklink:'+lm[1])||'null');if(!L)throw Object.assign(new Error('This code has expired. Make a new one.'),{status:404});
+  if(lm[2]){Object.assign(L,B);localStorage.setItem('mocklink:'+lm[1],JSON.stringify(L));return{ok:true}}return{epub:L.epub,done:!!L.ct,opub:L.opub,iv:L.iv,ct:L.ct}}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};

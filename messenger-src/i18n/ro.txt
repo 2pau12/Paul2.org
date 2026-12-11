@@ -651,3 +651,30 @@
 649|Se transcrie…
 650|Dictarea nu este încă pornită. Încearcă din nou mai târziu.
 651|Ascult…
+652|Conectează acest dispozitiv
+653|Conversațiile tale sunt criptate end-to-end, iar cheia este pe celălalt telefon sau calculator. Conectează acest dispozitiv ca să-ți citești mesajele aici.
+654|Deschide Paul2 pe un dispozitiv pe care îl folosești deja.
+655|Mergi la Setări, apoi Dispozitive conectate, apoi Conectează un dispozitiv.
+656|Scanează acest cod sau tastează codul de sub el.
+657|Se așteaptă celălalt dispozitiv…
+658|Nu am celălalt dispozitiv
+659|Începi fără mesajele vechi?
+660|Acest dispozitiv primește o cheie nouă. Mesajele vechi rămân necitibile aici, iar celelalte dispozitive trebuie conectate din nou ca să citească mesajele noi.
+661|Începe de la zero
+662|Conectat! Se încarcă conversațiile…
+663|Nu a mers. Încearcă din nou.
+664|Nici acest dispozitiv nu are cheia conversațiilor.
+665|Conectează un dispozitiv
+666|Îndreaptă camera spre codul QR de pe dispozitivul nou sau tastează codul de sub el.
+667|Conectează
+668|Dispozitiv conectat. Conversațiile tale sunt acum și acolo.
+669|Codul are 12 litere și cifre.
+670|Codul nu se potrivește. Verifică-l și încearcă din nou.
+671|Se conectează…
+672|Nu ai cameră? Tastează codul.
+673|Folosește Paul2 pe telefon și pe calculator în același timp. Mesajele tale, trimise și primite, apar pe fiecare dispozitiv conectat, în continuare criptate end-to-end.
+674|Pe dispozitivul nou, conectează-te la Paul2. Va afișa un cod QR: scanează-l aici.
+675|Dispozitive conectate
+676|Folosește Paul2 pe mai multe telefoane și calculatoare
+677|Acest cod a expirat. Fă unul nou.
+678|Acest dispozitiv este deja conectat.

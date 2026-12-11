@@ -591,3 +591,6 @@
 589|Deze groep is vol (20 mensen).
 590|Iedereen in de groep ziet je naam en gebruikersnaam.
 591|Je bent lid van {n}
+592|Stuur een GIF
+593|GIF's
+594|Bewegende emoji: Google Noto, CC BY 4.0

@@ -168,11 +168,11 @@ setInterval(()=>{if(!me()||document.hidden)return;if(RT.state!=='open'||Date.now
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){catchUp();Call.poll();if(CUR)Push.clear('chat-'+CUR.id)}});
 
 /* ---------- start ---------- */
-async function boot(){applyPrefs();document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="logo">'+logo()+'</div></div>');
+async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">Paul2</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  if(AUTH)await Auth.refresh();
- $('#loading').remove();
+ {const L=$('#loading');L.classList.add('out');setTimeout(()=>L.remove(),260)}
  if(back&&back.mfaId)return authScreen('mfa',{mfaId:back.mfaId});
  if(back&&back.error)return authScreen('login',{error:back.error});
  const jm=/^#\/join\/([A-Za-z0-9]{16,40})/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);

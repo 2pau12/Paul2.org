@@ -141,7 +141,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    if(method==='POST'){if(!me.verified)err(403,'Confirm your email first.');if(B.text&&!/^(e1|g1)\./.test(B.text))err(400,'Messages must be encrypted. Reload the page and try again.');
     if(!B.group&&!mutual(MEID,B.to))err(403,'You can only chat with people who accepted your friend request.');
     const x={id:rid(),collectionId:'messages',collectionName:'messages',from:MEID,to:B.to||'',group:B.group||'',text:B.text||'',image:'',video:'',poster:'',created:now()};
-    for(const k of ['image','video'])if(F[k]){x[k]=k==='image'?'p.jpg':'v.mp4';DB.files[x.id+'/'+x[k]]=F[k].data}
+    for(const k of ['image','video'])if(F[k]){x[k]=k==='image'?(/\.gif$/i.test(F[k].name)?F[k].name.replace(/\.gif$/i,'').replace(/[^A-Za-z0-9]+/g,'_')+'_'+rid().slice(0,8)+'.gif':'p.jpg'):'v.mp4';DB.files[x.id+'/'+x[k]]=F[k].data}
     DB.messages.push(x);save();const to=x.group?DB.groups[x.group].members:[x.from,x.to];emit('messages','create',x,to);return res(x)}
    if(method==='DELETE'){const x=DB.messages.find(y=>y.id===id);if(!x||x.from!==MEID)err(404,'');DB.messages=DB.messages.filter(y=>y.id!==id);save();emit('messages','delete',x,x.group?DB.groups[x.group].members:[x.from,x.to]);return{}}}
   if(col==='groups'){

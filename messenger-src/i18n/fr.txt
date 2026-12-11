@@ -591,3 +591,6 @@
 589|Ce groupe est complet (20 personnes).
 590|Tout le monde dans le groupe verra ton nom et ton nom d’utilisateur.
 591|Tu as rejoint {n}
+592|Envoyer un GIF
+593|GIF
+594|Emoji animés : Google Noto, CC BY 4.0

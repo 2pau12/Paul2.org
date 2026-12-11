@@ -42,6 +42,7 @@ html = f'''<!DOCTYPE html>
 </style>
 </head>
 <body>
+<div class="loading" id="loading"><div class="lmid"><div class="logo">{logo}</div><div class="lname">Paul2</div></div><div class="lbar"><i></i></div></div>
 <noscript>Paul2 needs JavaScript to run.</noscript>
 <script>
 {js}

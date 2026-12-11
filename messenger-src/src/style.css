@@ -747,3 +747,18 @@ textarea.dict{caret-color:var(--danger)}
 
 .comp .mic.busy{color:var(--accent);animation:micbusy .9s ease-in-out infinite alternate}
 @keyframes micbusy{from{opacity:1}to{opacity:.35}}
+/* Kovi: buttons, restaurant cards */
+.aiacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.aibtn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none!important;background:var(--raise);color:var(--text);border:1px solid var(--line);white-space:nowrap}
+.aibtn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.aibtn .ic{width:15px;height:15px}
+.aiplaces{display:flex;flex-direction:column;gap:8px;margin-top:10px;white-space:normal}
+.aiplace{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.aiplace.go{border-color:var(--accent);background:var(--accent-soft)}
+.aiplace .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700}
+.aiplace .pi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.aiplace .pi b{font-weight:600}
+.aiplace .pi small{color:var(--muted);font-size:13px;line-height:1.4;display:flex;gap:5px;align-items:flex-start}
+.aiplace .pi small .ic{width:13px;height:13px;margin-top:2px;flex:none}
+.aiplace .pb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.aiplace .aibtn{padding:5px 11px;font-size:13px}

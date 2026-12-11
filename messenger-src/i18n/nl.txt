@@ -742,10 +742,22 @@
 740|De opname kon niet gelezen worden. Probeer het opnieuw.
 741|Dit apparaat kan de kaart niet tonen. Gebruik Openen in Kaarten.
 742|Kaartfout melden
-743|Scherm delen
-744|Je deelt je scherm
-745|Stoppen met delen
-746|Los venster
-747|Terug naar Paul2
-748|Telefoons kunnen hun scherm niet delen vanuit een browser. Gebruik een computer.
-749|In deze browser werkt een los venster alleen met video. Op een computer kunnen Chrome en Edge ook spraakoproepen los zetten.
+743|Berichten, foto's, video's en oproepen zijn end-to-end versleuteld. Alleen de mensen in deze chat kunnen ze zien.
+744|End-to-end versleuteld. Je toestel controleert het op naakt voor het verzenden; daarvoor wordt niets geüpload.
+745|Dit kan naakt bevatten
+746|Toch tonen
+747|Afspelen
+748|Dit bestand kon niet gecontroleerd worden op je toestel. Probeer het opnieuw.
+749|Dit kan niet verzonden worden: het lijkt naakt te bevatten.
+750|Dit verhaal kan niet gelezen worden op dit toestel.
+751|Foto's, video's, GIF's en verhalen zijn ook end-to-end versleuteld. Je toestel controleert ze op naakt voor het verzenden (daarvoor wordt niets geüpload), en het toestel van de ontvanger vervaagt alles wat op naakt lijkt.
+752|Je e-mail, gebruikersnaam, naam, foto en bio; wie je vrienden zijn; je groepen; en je berichten, foto's, video's en verhalen in vergrendelde (versleutelde) vorm. We bewaren ook een lijst van je oproepen (wie en wanneer, nooit wat er gezegd werd).
+753|Deze worden vergrendeld op je toestel voordat ze geüpload worden, dus onze server bewaart alleen onleesbare bestanden die enkel de mensen in de chat kunnen openen. Je toestel controleert ze op naakt voor het verzenden, en het toestel van de ontvanger vervaagt alles wat op naakt lijkt. Als iemand een foto of video meldt, stuurt hun app die naar onze moderators. Foto's en video's verzonden vóór 11 december 2026 werden bewaard zonder end-to-end versleuteling.
+754|Verhalen worden getoond aan de vrienden die je hebt wanneer je ze plaatst en worden na 24 uur verwijderd. Ze zijn end-to-end versleuteld voor die vrienden.
+755|Scherm delen
+756|Je deelt je scherm
+757|Stoppen met delen
+758|Los venster
+759|Terug naar Paul2
+760|Telefoons kunnen hun scherm niet delen vanuit een browser. Gebruik een computer.
+761|In deze browser werkt een los venster alleen met video. Op een computer kunnen Chrome en Edge ook spraakoproepen los zetten.

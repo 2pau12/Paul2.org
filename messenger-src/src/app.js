@@ -51,8 +51,8 @@ function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Kovi';
 function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
- else if(m.video)s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
- else if(m.image)s=I('image')+'<span>'+esc(m.plain||t('Photo'))+'</span>';
+ else if(isVid(m))s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
+ else if(isPic(m))s=I('image')+'<span>'+esc(m.plain||t('Photo'))+'</span>';
  else s='<span>'+esc(m.plain||'')+'</span>';
  if(m.from===meId())s=Rcpt.icon(Rcpt.state(m,c.key))+s;else if(c.kind==='g'){const u=USERS.get(m.from);if(u)s='<span style="flex:none;max-width:40%">'+esc((u.name||u.username||'').split(' ')[0])+':</span>'+s}
  return s}
@@ -155,7 +155,7 @@ async function onLive(topic,d){
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
  else if(topic==='groups'){const g=d.record;if(d.action==='delete'||!(g.members||[]).includes(meId())){S.groups.delete(g.id);S.convs.delete('g:'+g.id);if(CUR&&CUR.key==='g:'+g.id)go('#/chats')}
-  else{S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
+  else{await Grp.open(g);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
   fillChats()}
  else if(topic==='announcements'){const a=d.record;if(!a)return;
   if(d.action==='create'){const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
@@ -165,7 +165,7 @@ async function onLive(topic,d){
  else if(topic==='_open'){/* reconnected: catch up on anything missed */catchUp()}}
 let catchT=0;function catchUp(){clearTimeout(catchT);catchT=setTimeout(async()=>{if(!me())return;try{await loadConvs();fillChats();badges();if(CUR)Conv.refresh()}catch(e){}},400)}
 function inAppNote(c,m){const n=$('#note')||document.body.appendChild(Object.assign(document.createElement('button'),{id:'note',type:'button'}));
- n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(m.video?t('Video'):m.image?t('Photo'):'')))+'</span></span>';
+ n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
  n.onclick=()=>{n.classList.remove('on');go('#/'+c.kind+'/'+c.id)};requestAnimationFrame(()=>n.classList.add('on'));clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 
 /* backup for the live connection: phones pause it in the background */
@@ -180,7 +180,7 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
  {const L=$('#loading');L.classList.add('out');setTimeout(()=>L.remove(),260)}
  if(back&&back.mfaId)return authScreen('mfa',{mfaId:back.mfaId});
  if(back&&back.error)return authScreen('login',{error:back.error});
- const jm=/^#\/join\/([A-Za-z0-9]{16,40})/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
+ const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
 async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();

@@ -107,6 +107,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
+ if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
  if(p==='/api/p2/push/sub')return{ok:true};
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};
@@ -119,7 +120,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/broadcast'){if(!me.mod)err(403,'Only moderators can do this.');const a={id:rid(),collectionId:'announcements',collectionName:'announcements',author:MEID,text:String(B.text||'').trim(),created:now()};if(!a.text)err(400,'Write a message first.');DB.announcements.push(a);save();emit('announcements','create',a);return Object.assign(res(a),{devices:7})}
  if(p.startsWith('/api/p2/preview')){const u=Q.get('url')||'';if(/youtu/.test(u))return{url:u,title:'Paul2 – private messaging, no ads',desc:'Paul2',image:'https://img.test/yt.jpg',site:'YouTube'};if(/example\.com/.test(u))return{url:u,title:'Example Domain',desc:'This domain is for use in illustrative examples in documents.',image:'https://img.test/ex.jpg',site:'example.com'};err(400,'This link can’t be previewed.')}
  if(p==='/api/p2/group/invite'){const g=DB.groups[B.group];if(!g||!g.members.includes(MEID))err(403,'You’re not in this group.');if(B.reset&&!g.admins.includes(MEID))err(403,'Only group admins can make a new link.');if(B.reset||!g.invite){g.invite=rid()+rid()+'x';save()}return{token:g.invite}}
- if(p.startsWith('/api/p2/group/peek')){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===Q.get('t'));if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');return{id:g.id,name:g.name,members:g.members.length,member:g.members.includes(MEID),full:g.members.length>=20}}
+ if(p.startsWith('/api/p2/group/peek')){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===Q.get('t'));if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');return{id:g.id,name:g.name,meta:g.meta||'',members:g.members.length,member:g.members.includes(MEID),full:g.members.length>=20}}
  if(p==='/api/p2/group/join'){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===B.t);if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');if(!g.members.includes(MEID)){g.members.push(MEID);save();emit('groups','update',g,g.members)}return{id:g.id}}
  if(p==='/api/p2/mod/ban'){if(!me.mod)err(403,'Only moderators can do this.');const u=DB.users[B.user];if(!u)err(404,'');u.banned=!!B.banned;DB.reports.forEach(r=>{if(r.target===u.id)r.status='done'});save();return{ok:true}}
  if(p==='/api/p2/export')return{user:me,messages:DB.messages.filter(x=>x.from===MEID||x.to===MEID)};
@@ -151,15 +152,16 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
     items.sort((a,b)=>b.created.localeCompare(a.created));return{items:res(items.slice(0,+(Q.get('perPage')||50)))}}
    if(method==='POST'){if(!me.verified)err(403,'Confirm your email first.');if(B.text&&!/^(e1|g1)\./.test(B.text))err(400,'Messages must be encrypted. Reload the page and try again.');
     if(!B.group&&!mutual(MEID,B.to))err(403,'You can only chat with people who accepted your friend request.');
-    const x={id:rid(),collectionId:'messages',collectionName:'messages',from:MEID,to:B.to||'',group:B.group||'',text:B.text||'',image:'',video:'',poster:'',created:now()};
+    const x={id:rid(),collectionId:'messages',collectionName:'messages',from:MEID,to:B.to||'',group:B.group||'',text:B.text||'',image:'',video:'',poster:'',enc:'',created:now()};
+    if(F.enc){if(!x.text)err(400,'Reload the page and try again.');x.enc='file_'+rid().slice(0,10)+'.bin';DB.files[x.id+'/'+x.enc]=F.enc.data}
     for(const k of ['image','video'])if(F[k]){x[k]=k==='image'?(/\.gif$/i.test(F[k].name)?F[k].name.replace(/\.gif$/i,'').replace(/[^A-Za-z0-9]+/g,'_')+'_'+rid().slice(0,8)+'.gif':'p.jpg'):'v.mp4';DB.files[x.id+'/'+x[k]]=F[k].data}
     DB.messages.push(x);save();const to=x.group?DB.groups[x.group].members:[x.from,x.to];emit('messages','create',x,to);return res(x)}
    if(method==='DELETE'){const x=DB.messages.find(y=>y.id===id);if(!x||x.from!==MEID)err(404,'');DB.messages=DB.messages.filter(y=>y.id!==id);save();emit('messages','delete',x,x.group?DB.groups[x.group].members:[x.from,x.to]);return{}}}
   if(col==='groups'){
    if(method==='GET'&&id){const g=DB.groups[id];if(!g||!g.members.includes(MEID))err(404,'');return res(g)}
    if(method==='GET')return{items:res(Object.values(DB.groups).filter(g=>g.members.includes(MEID)))};
-   if(method==='POST'){const g={id:'g_'+rid(),collectionId:'groups',collectionName:'groups',name:B.name,members:B.members,admins:B.admins,image:'',created:now(),updated:now()};if(F.image){g.image='g.jpg';DB.files[g.id+'/g.jpg']=F.image.data}DB.groups[g.id]=g;save();emit('groups','create',g,g.members);return res(g)}
-   if(method==='PATCH'){const g=DB.groups[id];const before=g.members.slice();Object.assign(g,B);if(F.image){g.image='g'+rid()+'.jpg';DB.files[g.id+'/'+g.image]=F.image.data}g.updated=now();if(!g.members.length){delete DB.groups[id]}save();emit('groups',g.members.length?'update':'delete',g,[...new Set(before.concat(g.members))]);return res(g)}}
+   if(method==='POST'){const gk=typeof B.gkeys==='string'?JSON.parse(B.gkeys||'{}'):(B.gkeys||{});const g={id:'g_'+rid(),collectionId:'groups',collectionName:'groups',name:B.meta?'':B.name,meta:B.meta||'',gfp:B.gfp||'',gkeys:gk,enc:'',members:B.members,admins:B.admins,image:'',created:now(),updated:now()};if(!g.meta&&!g.name)err(400,'Give the group a name.');if(F.image&&!g.meta){g.image='g.jpg';DB.files[g.id+'/g.jpg']=F.image.data}if(F.enc&&g.meta){g.enc='file_'+rid().slice(0,10)+'.bin';DB.files[g.id+'/'+g.enc]=F.enc.data}DB.groups[g.id]=g;save();emit('groups','create',g,g.members);return res(g)}
+   if(method==='PATCH'){const g=DB.groups[id];const before=g.members.slice();if(typeof B.gkeys==='string')B.gkeys=JSON.parse(B.gkeys||'{}');if(B.gkeys)B.gkeys=Object.assign({},g.gkeys||{},B.gkeys);if(g.meta&&B.meta===undefined&&B.name)delete B.name;Object.assign(g,B);if(g.meta){g.name='';g.image=''}if(F.enc){g.enc='file_'+rid().slice(0,10)+'.bin';DB.files[g.id+'/'+g.enc]=F.enc.data}if(F.image){g.image='g'+rid()+'.jpg';DB.files[g.id+'/'+g.image]=F.image.data}g.updated=now();if(!g.members.length){delete DB.groups[id]}save();emit('groups',g.members.length?'update':'delete',g,[...new Set(before.concat(g.members))]);return res(g)}}
   if(col==='follows'){if(method==='GET'){const [v]=ids(filter);const items=filter.startsWith('follower=')&&filter.includes('following=')?DB.follows.filter(f=>f.follower===ids(filter)[0]&&f.following===ids(filter)[1]):filter.startsWith('follower=')?DB.follows.filter(f=>f.follower===v):DB.follows.filter(f=>f.following===v);return{items:res(items)}}
    if(method==='DELETE'){DB.follows=DB.follows.filter(f=>f.id!==id);save();return{}}}
   if(col==='reminders'){DB.reminders=DB.reminders||[];
@@ -170,7 +172,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   if(col==='friend_requests')return{items:res(DB.friend_requests.filter(r=>r.from===MEID||r.to===MEID))};
   if(col==='blocks'){if(method==='GET')return{items:res(DB.blocks.filter(b=>b.blocker===MEID))};if(method==='POST'){const b={id:rid(),blocker:MEID,blocked:B.blocked};DB.blocks.push(b);save();return b}if(method==='DELETE'){DB.blocks=DB.blocks.filter(b=>b.id!==id);save();return{}}}
   if(col==='notices')return{items:res(DB.notices.filter(n=>n.user===MEID))};
-  if(col==='reports'){if(method==='POST'){DB.reports.push(Object.assign({id:rid(),status:'open',created:now()},B));save();return{id:rid()}}
+  if(col==='reports'){if(method==='POST'){const r=Object.assign({id:rid(),collectionId:'reports',status:'open',created:now(),media:''},B);if(B.message&&!r.target){const mm=DB.messages.find(x=>x.id===B.message);if(mm)r.target=mm.from}if(F.media){r.media=F.media.name;DB.files[r.id+'/'+r.media]=F.media.data;r.snapshot='(chat message, as shown to the reporter)\n'+(B.quote||'[not readable]')+'\n[encrypted photo/video: the reporter attached it below]'}DB.reports.push(r);save();return{id:rid()}}
    if(!me.mod)err(403,'Only superusers can perform this action.');
    if(method==='PATCH'){const r=DB.reports.find(x=>x.id===id);Object.assign(r,B);save();return res(r)}
    const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.reports.filter(r=>!st||r.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(r=>Object.assign({},r,{expand:{reporter:DB.users[r.reporter],target:DB.users[r.target]}})))}}
@@ -180,7 +182,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   if(col==='stories'){DB.stories=DB.stories||[];
    if(method==='GET'){const since=(filter.match(/created>="([^"]+)"/)||[])[1]||'';return{items:res(DB.stories.filter(x=>(x.user===MEID||x.viewers.includes(MEID))&&x.created>=since).sort((a,b)=>a.created.localeCompare(b.created)))}}
    if(method==='POST'){const fr=DB.follows.filter(f=>f.follower===MEID).map(f=>f.following).filter(v=>DB.follows.some(f=>f.follower===v&&f.following===MEID));
-    const x={id:rid(),collectionId:'stories',collectionName:'stories',user:MEID,image:'',video:'',poster:'',text:B.text||'',bg:B.bg||'',viewers:fr,created:now()};if(!x.text&&!F.image&&!F.video)err(400,'Add a photo, a video or some text.');
+    const x={id:rid(),collectionId:'stories',collectionName:'stories',user:MEID,image:'',video:'',poster:'',enc:'',sealed:B.sealed||'',text:B.sealed?'':(B.text||''),bg:B.bg||'',viewers:fr,created:now()};if(!x.text&&!x.sealed&&!F.image&&!F.video)err(400,'Add a photo, a video or some text.');
+    if(F.enc){x.enc='file_'+rid().slice(0,10)+'.bin';DB.files[x.id+'/'+x.enc]=F.enc.data}
     if(F.image){x.image='s.jpg';DB.files[x.id+'/s.jpg']=F.image.data}if(F.video){x.video='v.mp4';DB.files[x.id+'/v.mp4']=F.video.data}DB.stories.push(x);save();emit('p2','',{t:'story',user:MEID,id:x.id},fr);return res(x)}
    if(method==='DELETE'){DB.stories=DB.stories.filter(x=>x.id!==id);save();return{}}}
   if(col==='story_views'){DB.story_views=DB.story_views||[];

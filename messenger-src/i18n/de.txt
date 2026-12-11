@@ -742,10 +742,22 @@
 740|Die Aufnahme konnte nicht gelesen werden. Versuch es noch mal.
 741|Dieses Gerät kann die Karte nicht anzeigen. Nutze In Karten öffnen.
 742|Kartenfehler melden
-743|Teilt Bildschirm
-744|Du teilst deinen Bildschirm
-745|Teilen beenden
-746|Ausklappen
-747|Zurück zu Paul2
-748|Handys können ihren Bildschirm nicht aus einem Browser teilen. Nutze einen Computer.
-749|In diesem Browser klappt das nur mit Video. Auf einem Computer können Chrome und Edge auch Sprachanrufe ausklappen.
+743|Nachrichten, Fotos, Videos und Anrufe sind Ende-zu-Ende-verschlüsselt. Nur die Personen in diesem Chat können sie sehen.
+744|Ende-zu-Ende-verschlüsselt. Dein Gerät prüft es vor dem Senden auf Nacktheit; dafür wird nichts hochgeladen.
+745|Das könnte Nacktheit enthalten
+746|Trotzdem anzeigen
+747|Abspielen
+748|Diese Datei konnte auf deinem Gerät nicht geprüft werden. Versuch es noch einmal.
+749|Das kann nicht gesendet werden: Es scheint Nacktheit zu enthalten.
+750|Diese Story kann auf diesem Gerät nicht gelesen werden.
+751|Fotos, Videos, GIFs und Storys sind ebenfalls Ende-zu-Ende-verschlüsselt. Dein Gerät prüft sie vor dem Senden auf Nacktheit (dafür wird nichts hochgeladen), und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht.
+752|Deine E-Mail, dein Benutzername, Name, Bild und Bio; wer deine Freunde sind; deine Gruppen; und deine Nachrichten, Fotos, Videos und Storys in gesperrter (verschlüsselter) Form. Außerdem speichern wir eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde).
+753|Sie werden auf deinem Gerät gesperrt, bevor sie hochgeladen werden, daher speichert unser Server nur unlesbare Dateien, die nur die Personen im Chat öffnen können. Dein Gerät prüft sie vor dem Senden auf Nacktheit, und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht. Wenn jemand ein Foto oder Video meldet, schickt seine App es an unsere Moderatoren. Fotos und Videos, die vor dem 11. Dezember 2026 gesendet wurden, wurden ohne Ende-zu-Ende-Verschlüsselung gespeichert.
+754|Storys werden den Freunden gezeigt, die du beim Posten hast, und nach 24 Stunden gelöscht. Sie sind für diese Freunde Ende-zu-Ende-verschlüsselt.
+755|Teilt Bildschirm
+756|Du teilst deinen Bildschirm
+757|Teilen beenden
+758|Ausklappen
+759|Zurück zu Paul2
+760|Handys können ihren Bildschirm nicht aus einem Browser teilen. Nutze einen Computer.
+761|In diesem Browser klappt das nur mit Video. Auf einem Computer können Chrome und Edge auch Sprachanrufe ausklappen.

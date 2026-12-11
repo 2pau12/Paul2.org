@@ -654,9 +654,3 @@ html.iosapp.storyon::before{background:#000!important}
 .sviews .svt{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sviews .slc{margin-left:0;flex:none;padding-left:8px;border-left:1px solid rgb(255 255 255 / .3)}
 
-/* iPhone home-screen app on iOS 26 keeps a strip under the page that the page can't draw into:
-   there the bar sits docked at the bottom so it flows into that strip instead of floating above it */
-@media (max-width:759px){
- html.shortvp .tabs{position:relative;left:auto;right:auto;bottom:auto;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:6px 10px 2px}
- html.shortvp .side .sbody{padding-bottom:12px}
-}

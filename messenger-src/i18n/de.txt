@@ -606,3 +606,39 @@
 604|Paul2 ist auf diesem Computer installiert.
 605|Eine neue Version von Paul2 ist bereit.
 606|Aktualisieren
+607|Schnelle Antworten
+608|Wie ist das Wetter heute in Brüssel?
+609|Was ist 15 × 24?
+610|Was ist das größte Land der Welt?
+611|Nenne alle Kontinente
+612|Wie spät ist es in Tokio?
+613|Stell schnelle Fragen, wie bei einer Suche im Netz. Kostenlos und ohne Werbung.
+614|Vega denkt nach…
+615|Einen Moment, Vega antwortet noch.
+616|Vega ist noch nicht eingeschaltet. Versuch es etwas später nochmal.
+617|Wetter überall, heute und morgen
+618|Rechnen und Prozente
+619|Die Uhrzeit in jeder Stadt
+620|Schnelle Fakten: Länder, Geschichte, Wissenschaft, Wörter
+621|Vega läuft auf unserem eigenen Server in der EU. Deine Fragen werden nicht gespeichert und dieser Chat bleibt auf diesem Gerät.
+622|Es kann Fehler machen, prüfe also Wichtiges nach. Wetter von Open-Meteo, Fakten mit Hilfe von Wikipedia.
+623|Diesen Chat leeren
+624|Diesen Chat leeren?
+625|Alle Fragen und Antworten werden von diesem Gerät entfernt.
+626|Leeren
+627|Chat geleert
+628|Frag Vega
+629|Vega beantwortet schnelle Fragen und kann Fehler machen. Deine Fragen gehen an unseren eigenen Server in der EU und werden nicht gespeichert. Dieser Chat bleibt auf diesem Gerät.
+630|Wetter, Rechnen, schnelle Fakten. Frag einfach.
+631|Du hast in dieser Stunde viel gefragt. Vega kann gleich wieder antworten.
+632|Das ist das Limit für heute. Vega kann morgen wieder antworten.
+633|Schreib zuerst eine Frage.
+634|Vega macht kurz Pause. Versuch es in einer Minute nochmal.
+635|Stell schnelle Fragen, wie bei einer Suche im Netz.
+636|Dieser Browser kann nicht diktieren. Versuch Chrome, Edge oder Safari.
+637|Diktat beenden
+638|Erlaube das Mikrofon, um zu diktieren.
+639|Diktieren braucht eine Internetverbindung.
+640|Diktat gestoppt. Versuch es nochmal.
+641|Diktieren (Englisch)
+642|Sprich Englisch. Tippe wieder aufs Mikrofon, wenn du fertig bist.

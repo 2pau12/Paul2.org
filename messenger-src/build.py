@@ -11,7 +11,7 @@ logo = logo.replace('<svg ', '<svg aria-hidden="true" ', 1)
 old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
 m = re.search(r"window\.P2_CONTACT\|\|'([^']+)'", old) or re.search(r'mailto:([^"]+)"', old)
 contact = m.group(1) if m else ''
-order = ['data.js', 'prefs.js', 'ui.js', 'app.js', 'chat.js', 'people.js', 'remind.js', 'more.js', 'settings.js', 'auth.js', 'call.js', 'i18n.js']
+order = ['data.js', 'prefs.js', 'ui.js', 'app.js', 'chat.js', 'people.js', 'remind.js', 'more.js', 'ai.js', 'dictate.js', 'settings.js', 'auth.js', 'call.js', 'i18n.js']
 js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
 js = js.replace('/*LOGO*/', logo).replace('/*CONTACT*/', contact)
 js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"

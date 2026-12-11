@@ -606,3 +606,39 @@
 604|Paul2 is geïnstalleerd op deze computer.
 605|Er is een nieuwe versie van Paul2.
 606|Bijwerken
+607|Snelle antwoorden
+608|Wat voor weer is het vandaag in Brussel?
+609|Hoeveel is 15 × 24?
+610|Wat is het grootste land ter wereld?
+611|Noem alle continenten
+612|Hoe laat is het in Tokio?
+613|Stel snelle vragen, zoals je online zou zoeken. Gratis en zonder advertenties.
+614|Vega denkt na…
+615|Even geduld, Vega is nog aan het antwoorden.
+616|Vega staat nog niet aan. Probeer het wat later opnieuw.
+617|Het weer overal, vandaag en morgen
+618|Sommen en procenten
+619|De tijd in elke stad
+620|Snelle weetjes: landen, geschiedenis, wetenschap, woorden
+621|Vega draait op onze eigen server in de EU. Je vragen worden niet bewaard en deze chat blijft op dit apparaat.
+622|Het kan fouten maken, dus controleer belangrijke dingen. Weer via Open-Meteo, weetjes met hulp van Wikipedia.
+623|Deze chat wissen
+624|Deze chat wissen?
+625|Alle vragen en antwoorden worden van dit apparaat verwijderd.
+626|Wissen
+627|Chat gewist
+628|Vraag Vega
+629|Vega beantwoordt snelle vragen en kan fouten maken. Je vragen gaan naar onze eigen server in de EU en worden niet bewaard. Deze chat blijft op dit apparaat.
+630|Weer, sommen, snelle weetjes. Vraag maar raak.
+631|Je hebt dit uur veel gevraagd. Vega kan straks weer antwoorden.
+632|Dat is de limiet voor vandaag. Vega kan morgen weer antwoorden.
+633|Typ eerst een vraag.
+634|Vega neemt even pauze. Probeer het over een minuut opnieuw.
+635|Stel snelle vragen, zoals je online zou zoeken.
+636|Deze browser kan niet dicteren. Probeer Chrome, Edge of Safari.
+637|Dicteren stoppen
+638|Sta de microfoon toe om te dicteren.
+639|Dicteren heeft een internetverbinding nodig.
+640|Dicteren is gestopt. Probeer het opnieuw.
+641|Dicteren (Engels)
+642|Spreek in het Engels. Tik nog eens op de microfoon als je klaar bent.

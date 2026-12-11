@@ -51,7 +51,7 @@ const Conv={
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
    const big=PREFS.bigemoji&&!media&&!quote&&onlyEmoji(m.plain);
    if(media){cls+=' media'+(m.plain?' withtext':'')+(m.image&&!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image)?' sticker':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
-   else if(m.from==='ai'&&m.src&&/^https:\/\//.test(m.src.url||''))body=txt(m.plain)+'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>'+meta;
+   else if(m.from==='ai')body=txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
    else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+esc(m.plain)+'</span>':txt(m.plain))+meta;
    if(lpc)cls+=' haslp';
    if(big)cls+='" style="background:transparent;box-shadow:none;padding:0 2px;color:var(--text)'}

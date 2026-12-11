@@ -651,30 +651,34 @@
 649|Wird aufgeschrieben…
 650|Die Diktierfunktion ist noch nicht eingeschaltet. Versuch es später noch mal.
 651|Ich höre zu…
-652|Dieses Gerät verknüpfen
-653|Deine Chats sind Ende-zu-Ende-verschlüsselt, und der Schlüssel ist auf deinem anderen Handy oder Computer. Verknüpfe dieses Gerät, um deine Nachrichten hier zu lesen.
-654|Öffne Paul2 auf einem Gerät, das du schon benutzt.
-655|Geh zu Einstellungen, dann Verknüpfte Geräte, dann Gerät verknüpfen.
-656|Scanne diesen Code oder tippe den Code darunter ein.
-657|Warte auf dein anderes Gerät…
-658|Ich habe mein anderes Gerät nicht
-659|Ohne deine alten Nachrichten starten?
-660|Dieses Gerät bekommt einen neuen Schlüssel. Alte Nachrichten bleiben hier unlesbar, und deine anderen Geräte musst du neu verknüpfen, um neue zu lesen.
-661|Neu starten
-662|Verknüpft! Deine Chats werden geladen…
-663|Das hat nicht geklappt. Versuch es noch mal.
-664|Dieses Gerät hat deinen Chat-Schlüssel auch nicht.
-665|Gerät verknüpfen
-666|Richte deine Kamera auf den QR-Code auf dem neuen Gerät oder tippe den Code darunter ein.
-667|Verknüpfen
-668|Gerät verknüpft. Deine Chats sind jetzt auch dort.
-669|Der Code hat 12 Buchstaben und Zahlen.
-670|Der Code passt nicht. Prüf ihn und versuch es noch mal.
-671|Wird verknüpft…
-672|Keine Kamera? Tipp stattdessen den Code ein.
-673|Nutze Paul2 gleichzeitig auf Handy und Computer. Deine Nachrichten, gesendet und empfangen, erscheinen auf jedem verknüpften Gerät, weiterhin Ende-zu-Ende-verschlüsselt.
-674|Melde dich auf dem neuen Gerät bei Paul2 an. Es zeigt einen QR-Code: Scanne ihn hier.
-675|Verknüpfte Geräte
-676|Nutze Paul2 auf mehr Handys und Computern
-677|Dieser Code ist abgelaufen. Erstell einen neuen.
-678|Dieses Gerät ist schon verknüpft.
+652|Route
+653|Speisekarte
+654|Website
+655|Dafür brauche ich deinen Standort. Erlaube ihn oder nenn mir die Stadt.
+656|Dieses Gerät verknüpfen
+657|Deine Chats sind Ende-zu-Ende-verschlüsselt, und der Schlüssel ist auf deinem anderen Handy oder Computer. Verknüpfe dieses Gerät, um deine Nachrichten hier zu lesen.
+658|Öffne Paul2 auf einem Gerät, das du schon benutzt.
+659|Geh zu Einstellungen, dann Verknüpfte Geräte, dann Gerät verknüpfen.
+660|Scanne diesen Code oder tippe den Code darunter ein.
+661|Warte auf dein anderes Gerät…
+662|Ich habe mein anderes Gerät nicht
+663|Ohne deine alten Nachrichten starten?
+664|Dieses Gerät bekommt einen neuen Schlüssel. Alte Nachrichten bleiben hier unlesbar, und deine anderen Geräte musst du neu verknüpfen, um neue zu lesen.
+665|Neu starten
+666|Verknüpft! Deine Chats werden geladen…
+667|Das hat nicht geklappt. Versuch es noch mal.
+668|Dieses Gerät hat deinen Chat-Schlüssel auch nicht.
+669|Gerät verknüpfen
+670|Richte deine Kamera auf den QR-Code auf dem neuen Gerät oder tippe den Code darunter ein.
+671|Verknüpfen
+672|Gerät verknüpft. Deine Chats sind jetzt auch dort.
+673|Der Code hat 12 Buchstaben und Zahlen.
+674|Der Code passt nicht. Prüf ihn und versuch es noch mal.
+675|Wird verknüpft…
+676|Keine Kamera? Tipp stattdessen den Code ein.
+677|Nutze Paul2 gleichzeitig auf Handy und Computer. Deine Nachrichten, gesendet und empfangen, erscheinen auf jedem verknüpften Gerät, weiterhin Ende-zu-Ende-verschlüsselt.
+678|Melde dich auf dem neuen Gerät bei Paul2 an. Es zeigt einen QR-Code: Scanne ihn hier.
+679|Verknüpfte Geräte
+680|Nutze Paul2 auf mehr Handys und Computern
+681|Dieser Code ist abgelaufen. Erstell einen neuen.
+682|Dieses Gerät ist schon verknüpft.

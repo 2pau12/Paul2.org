@@ -1,8 +1,9 @@
-/* ================= dictation (English): talk, and the text appears cleaned up ================= */
+/* ================= dictation (in the app's language): talk, and the text appears cleaned up ================= */
 // Uses the browser's own speech recognition (on the device when the browser can, otherwise the
 // browser maker's speech service). Afterwards we tidy it up: no "um"/"uh", no stutters or repeated
 // words, spoken punctuation ("comma", "question mark", "new line") and capitals.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SRLANG=()=>({en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'})[LANG]||'en-US';
 /* live loudness bars in the message box while dictating (newest bar on the right, like a voice memo).
    With a microphone stream we measure the real sound. Android's speech engine needs the microphone for
    itself, so there the bars jump each time it hears words instead. */
@@ -24,18 +25,22 @@ const Wave={el:null,lv:[],raf:0,an:null,src:null,own:null,kickv:0,sm:0,
  stop(){cancelAnimationFrame(this.raf);if(this.src)try{this.src.disconnect()}catch(e){}this.src=this.an=null;if(this.own){this.own.getTracks().forEach(x=>x.stop());this.own=null}
   if(this.el){const b=this.el.parentNode;this.el.remove();if(b)b.classList.remove('dwon')}this.el=null}};
 function cleanSpeech(s){s=' '+String(s||'')+' ';
- // spoken punctuation
+ // spoken punctuation (Italian: "virgola", "punto interrogativo", "a capo" ...)
+ if(LANG==='it')s=s.replace(/\s+(nuovo paragrafo)\s+/gi,'\n\n').replace(/\s+(a capo|nuova riga)\s+/gi,'\n')
+  .replace(/\s+punto interrogativo\b/gi,'?').replace(/\s+punto esclamativo\b/gi,'!').replace(/\s+virgola\b/gi,',').replace(/\s+due punti\b/gi,':')
+  .replace(/\s+punto(?=\s*(?:\n|$))/gi,'.');
  s=s.replace(/\s+(new paragraph)\s+/gi,'\n\n').replace(/\s+(new line|next line)\s+/gi,'\n')
   .replace(/\s+(question mark)\b/gi,'?').replace(/\s+(exclamation (?:mark|point))\b/gi,'!')
   .replace(/\s+(full stop|period)(?=\s*(?:\n|$))/gi,'.').replace(/\s+full stop\b/gi,'.').replace(/\s+comma\b/gi,',').replace(/\s+colon\b/gi,':');
  // filler sounds
- s=s.replace(/(^|[\s,])(?:u+m+|u+h+m*|e+r+m+|e+r+|a+h+|h+m+|m+h*m+|e+h+)(?=[\s,.?!]|$)[,]?/gi,'$1');
+ s=s.replace(/(^|[\s,])(?:u+m+|u+h+m*|a+h+|h+m+|m+h*m+|e+h+m*)(?=[\s,.?!]|$)[,]?/gi,'$1');
+ if(LANG==='en')s=s.replace(/(^|[\s,])(?:e+r+m+|e+r+)(?=[\s,.?!]|$)[,]?/gi,'$1');
  // "w- want", "I- I"  -> keep the full word
  s=s.replace(/\b([a-z]{1,4})-\s+(?=\1)/gi,'');
  // stutters: the same word or two words said again ("I I I want", "can you can you")
  for(let i=0;i<3;i++){s=s.replace(/\b(\w+(?:'\w+)?)(?:[\s,]+\1\b)+/gi,'$1').replace(/\b(\w+\s+\w+)(?:[\s,]+\1\b)+/gi,'$1')}
  s=s.replace(/[ \t]+/g,' ').replace(/\s+([,.?!:])/g,'$1').replace(/([,.?!:])(?=\w)/g,'$1 ').replace(/,{2,}/g,',').replace(/^[\s,]+|[\s,]+$/g,'');
- s=s.replace(/\bi\b/g,'I').replace(/\bi'(m|ll|ve|d)\b/gi,"I'$1");
+ if(LANG==='en')s=s.replace(/\bi\b/g,'I').replace(/\bi'(m|ll|ve|d)\b/gi,"I'$1");
  s=s.replace(/(^|[.?!]\s+|\n)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
  return s.trim()}
 
@@ -44,7 +49,7 @@ function cleanSpeech(s){s=' '+String(s||'')+' ';
 // the text so far is kept and a new round starts straight away.
 // iPhone/iPad (and browsers without speech recognition): Apple's engine keeps cutting out inside web
 // and home-screen apps, so there we record the audio and our own server writes it down (open Whisper
-// model, English only). The recording is never stored.
+// model, in the app's language). The recording is never stored.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const CANREC=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
@@ -60,16 +65,16 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
   mr.start();Wave.start(ta,stream);btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
-  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
+  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak now. Tap the microphone again when you’re done.'))}
   this.timer=setTimeout(()=>this.stop(),60000)},
  release(){clearTimeout(this.idle);if(this.active)return;if(this.keep)this.keep.getTracks().forEach(x=>x.stop());this.keep=null},
  stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
- async done(blob,ta,btn){Dict.on=false;Wave.stop();if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'));
+ async done(blob,ta,btn){Dict.on=false;Wave.stop();if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate'));
   if(this.skip){ta.placeholder=this.ph;return}
   if(blob.size<800){ta.placeholder=this.ph;toast(t('Nothing was recorded. Check that Paul2 may use the microphone, then try again.'));return}
   this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
   try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
-   const r=await req('/api/p2/stt',{body:{audio:b64}});const mid=cleanSpeech(r.text||'');
+   const r=await req('/api/p2/stt',{body:{audio:b64,lang:LANG}});const mid=cleanSpeech(r.text||'');
    if(!mid)toast(t('I didn’t catch any words. Speak a bit louder or closer to the phone.'));
    else if(ta.isConnected){const s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,pre=ta.value.slice(0,s),post=ta.value.slice(en);
     const ins=(pre&&!/\s$/.test(pre)?' ':'')+mid+(post&&!/^\s/.test(post)?' ':'');ta.value=pre+ins+post;const c=(pre+ins).length;ta.setSelectionRange(c,c);ta.dispatchEvent(new Event('input'));ta.focus()}}
@@ -84,12 +89,12 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
   this.ta=ta;this.btn=btn;this.want=true;this.on=true;this.done='';this.fails=0;this.skip=false;this.last=Date.now();
   const s=ta.selectionStart??ta.value.length;this.base=[ta.value.slice(0,s),ta.value.slice(ta.selectionEnd??s)];
   btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.classList.add('dict');Wave.start(ta,null);
-  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak in English. Tap the microphone again when you’re done.'))}
+  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak now. Tap the microphone again when you’re done.'))}
   this.round()},
  show(cur){const ta=this.ta;if(!ta)return;const mid=cleanSpeech(this.done+' '+cur);const pre=this.base[0],post=this.base[1];
   ta.value=pre+(pre&&!/\s$/.test(pre)&&mid?' ':'')+mid+(post&&mid&&!/^\s/.test(post)?' ':'')+post;ta.dispatchEvent(new Event('input'))},
- async round(){if(!this.want)return;const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-  try{if(SR.available&&'processLocally' in r&&await SR.available({langs:['en-US'],processLocally:true})==='available')r.processLocally=true}catch(e){}
+ async round(){if(!this.want)return;const r=new SR();r.lang=SRLANG();r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  try{if(SR.available&&'processLocally' in r&&await SR.available({langs:[SRLANG()],processLocally:true})==='available')r.processLocally=true}catch(e){}
   if(!this.want)return;
   let text='',started=Date.now(),heard=false,fatal=false;this.rec=r;
   // rebuild from all results each time: iPhone repeats earlier results, so appending would double words
@@ -101,7 +106,7 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
    this.finish()};
   try{r.start()}catch(e){this.rec=null;this.fails++;if(this.fails<6)setTimeout(()=>this.round(),300);else this.finish()}},
  finish(){Wave.stop();const ta=this.ta,btn=this.btn;this.want=false;this.on=false;this.rec=null;
-  if(btn){btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate (English)'))}
+  if(btn){btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate'))}
   if(ta){ta.classList.remove('dict');if(!this.skip)this.show('');ta.focus()}this.skip=false},
  stop(skip){if(Rec.active)return Rec.stop(skip);if(!this.want&&!this.rec)return;this.skip=!!skip;this.want=false;const r=this.rec;
   if(r){try{skip?r.abort():r.stop()}catch(e){this.finish()}}else this.finish()}};

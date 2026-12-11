@@ -805,3 +805,5 @@
 803|Plak de sleutel
 804|GIF’s zoeken staat aan
 805|GIF’s zoeken staat uit
+806|Dicteren
+807|Spreek nu. Tik opnieuw op de microfoon als je klaar bent.

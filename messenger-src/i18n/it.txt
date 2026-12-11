@@ -1,0 +1,808 @@
+0|Impossibile raggiungere il server. Controlla la connessione.
+1|Qualcosa è andato storto.
+2|Account eliminato
+3|Sconosciuto
+4|L’accesso con Google non è disponibile al momento.
+5|Google ha detto: 
+6|L’accesso con Google si è interrotto. Riprova nello stesso browser.
+7|Questa persona deve aprire Paul2 almeno una volta prima che tu possa scriverle.
+8|Ieri
+9|Oggi
+10|Chiudi
+11|Annulla
+12|Principale
+13|Impostazioni
+14|Profilo
+15|Chat
+16|Nuovo gruppo
+17|Nuova chat
+18|Cerca nelle chat
+19|Gruppo
+20|Gruppo creato
+21|Messaggio crittografato
+22|Video
+23|Foto
+24|Nessun risultato
+25|Ancora nessuna chat
+26|Aggiungi amici, poi inizia una chat o un gruppo.
+27|Aggiungi amici
+28|Conferma la tua email
+29|Fino ad allora non puoi inviare messaggi né chiamare. Tocca per inviare di nuovo l’email.
+30|Attiva le notifiche
+31|Ricevi avvisi per nuovi messaggi e chiamate.
+32|Messaggio da Paul2
+33|Email inviata. Controlla la posta in arrivo (e lo spam).
+34|Chiamate
+35|Chiama i tuoi amici e gruppi. Le chiamate sono crittografate end-to-end.
+36|Contatti
+37|Trova amici tramite il loro @nomeutente e invia una richiesta di amicizia.
+38|Scegli una chat a sinistra o iniziane una nuova.
+39|I tuoi messaggi sono crittografati end-to-end
+40|{n} ti ha inviato una richiesta di amicizia
+41|Benvenuto su Paul2! Scegli un nome e un’immagine.
+42|Gruppo non trovato
+43|Forse hai lasciato questo gruppo.
+44|Scorri in basso
+45|Messaggi e chiamate sono crittografati end-to-end. Solo le persone in questa chat possono leggerli. Foto e video vengono controllati per sicurezza e non sono crittografati end-to-end.
+46|Tu
+47|Indietro
+48|Videochiamata
+49|Chiamata vocale
+50|Info
+51|Ancora nessun messaggio. Saluta!
+52|Questo messaggio non può essere letto su questo dispositivo.
+53|Altro
+54|Rispondi
+55|Copia testo
+56|Copiato
+57|Apri a grandezza intera
+58|Elimina per tutti
+59|Eliminare questo messaggio?
+60|Verrà rimosso per tutti in questa chat.
+61|Elimina
+62|Segnala
+63|Annulla risposta
+64|Hai bloccato questa persona.
+65|Sblocca
+66|Potete scrivervi quando sarete amici.
+67|Vedi profilo
+68|Conferma la tua email per inviare messaggi.
+69|Emoji
+70|Allega una foto o un video
+71|Messaggio
+72|Invia
+73|Il video è troppo grande (max 30 MB).
+74|L’immagine è troppo grande.
+75|Aggiungi una didascalia
+76|Foto e video vengono controllati per sicurezza e non sono crittografati end-to-end.
+77|Spam o truffa
+78|Bullismo, odio o minacce
+79|Nudità, violenza o contenuti disgustosi
+80|Condivisione di informazioni private
+81|Altro motivo
+82|Un moderatore vedrà questo messaggio per poterlo controllare. La persona non saprà chi l’ha segnalato.
+83|Un moderatore controllerà questo account. La persona non saprà chi l’ha segnalato.
+84|Grazie. Un moderatore lo controllerà.
+85|Cerca contatti
+86|Cerca per @nomeutente
+87|Richieste di amicizia
+88|Accetta
+89|Rifiuta
+90|Richieste inviate
+91|Amici
+92|Ancora nessun amico.
+93|Ora siete amici
+94|Richiesta inviata
+95|Aggiungi
+96|Richiesta di amicizia inviata
+97|Cerca il @nomeutente o il nome di qualcuno. Deve accettare la tua richiesta prima che possiate chattare o chiamarvi.
+98|Il tuo nome utente
+99|Condividilo così gli amici possono trovarti.
+100|Copia
+101|Nessuno trovato con quel nome.
+102|Modifica
+103|Voce
+104|Aggiungi amico
+105|Rimuovi amico
+106|Blocca
+107|Non potrà scriverti, chiamarti o inviarti richieste.
+108|Rimuovere {n} dagli amici?
+109|Non potrete scrivervi o chiamarvi finché uno di voi non invierà una nuova richiesta.
+110|Rimuovi
+111|Bloccare {n}?
+112|Non potrà scriverti, chiamarti o inviarti richieste di amicizia.
+113|Sbloccato
+114|Bloccato
+115|Silenzia notifiche
+116|Nessun suono o banner su questo dispositivo
+117|Info contatto
+118|Info gruppo
+119|{n} membri
+120|Rinomina
+121|Aggiungi membri
+122|Admin
+123|Lascia il gruppo
+124|Rinomina gruppo
+125|Salva
+126|Aggiunto
+127|Rendi admin
+128|Rimuovi come admin
+129|Rimuovi dal gruppo
+130|Rimuovere {n} dal gruppo?
+131|Lasciare {n}?
+132|Non riceverai più messaggi da questo gruppo.
+133|Esci
+134|Cerca
+135|Fatto
+136|Nessun amico da aggiungere.
+137|Un gruppo può avere fino a 20 persone.
+138|Cerca amici
+139|Nome del gruppo
+140|Crea gruppo
+141|Prima aggiungi amici, poi crea un gruppo con loro.
+142|Prima conferma la tua email.
+143|Nuova chiamata
+144|Persa
+145|In uscita
+146|In entrata
+147|Richiama
+148|Ancora nessuna chiamata
+149|Avvia una chiamata da una chat o con il pulsante qui sopra.
+150|Esci dall’account
+151|Niente pubblicità, mai.
+152|Uscire dall’account?
+153|La tua chiave di crittografia resta su questo dispositivo, così potrai ancora leggere le chat quando rientri qui.
+154|Rimuovi immagine
+155|Nome
+156|Il tuo nome
+157|Nome utente
+158|Solo lettere, numeri e _. Puoi cambiarlo una volta ogni 30 giorni.
+159|Info
+160|Qualche parola su di te
+161|Immagine aggiornata
+162|Salvato
+163|Email
+164|Confermata
+165|Non ancora confermata
+166|Invia di nuovo
+167|Accesso in due passaggi
+168|Codice via email all’accesso
+169|Dopo la password o Google, inserisci anche un codice di 6 cifre che ti inviamo via email. Così il tuo account resta al sicuro anche se qualcuno scopre la tua password.
+170|Password
+171|Cambia password
+172|Ti inviamo via email un link per impostare una nuova password.
+173|I tuoi dati
+174|Scarica i miei dati
+175|Un file con il tuo account, gli amici e i messaggi (i messaggi restano crittografati).
+176|Elimina account
+177|Rimuove per sempre il tuo account, i messaggi e le immagini.
+178|Disattivare l’accesso in due passaggi?
+179|Per accedere ti basteranno la password o Google.
+180|Disattiva
+181|L’accesso in due passaggi è disattivato
+182|Invieremo un link a {e}.
+183|Invia link
+184|Questo rimuove il tuo account, i tuoi messaggi e le tue immagini. Non si può annullare. Scrivi DELETE per confermare.
+185|Elimina per sempre
+186|Il tuo account è stato eliminato.
+187|Invieremo un codice di 6 cifre a {e}. Scrivilo qui per attivare l’accesso in due passaggi.
+188|Invia codice
+189|Attiva
+190|Nessuna email? Controlla la cartella spam. Il codice vale 5 minuti.
+191|L’accesso in due passaggi è attivo
+192|Il codice non è corretto. Riprova.
+193|Attivo
+194|Riceverai avvisi per nuovi messaggi e chiamate su questo dispositivo.
+195|Disattivato
+196|Attiva per ricevere avvisi per messaggi e chiamate, anche quando Paul2 è chiuso.
+197|Il tuo browser blocca le notifiche di Paul2.
+198|Serve la schermata Home
+199|Su iPhone e iPad le notifiche funzionano solo se Paul2 è aggiunto alla schermata Home.
+200|Non disponibile
+201|Questo browser non può mostrare notifiche.
+202|Aggiungi Paul2 alla schermata Home
+203|In Safari tocca Condividi (il quadrato con la freccia).
+204|Scegli Aggiungi alla schermata Home.
+205|Apri Paul2 dalla nuova icona e attiva qui le notifiche.
+206|Come consentire le notifiche
+207|Apri l’app Impostazioni, poi Notifiche.
+208|Trova Paul2 e attiva Consenti notifiche.
+209|Tocca l’icona a sinistra della barra degli indirizzi, poi Autorizzazioni.
+210|Imposta Notifiche su Consenti, poi ricarica.
+211|Fai clic sull’icona a sinistra della barra degli indirizzi.
+212|Imposta Notifiche su Consenti, poi ricarica la pagina.
+213|Notifiche su questo dispositivo
+214|Invia una notifica di prova
+215|Verifica che gli avvisi arrivino su questo dispositivo.
+216|Nell’app
+217|Suoni dei messaggi
+218|Le notifiche non mostrano mai il contenuto di un messaggio, perché solo tu e le persone con cui chatti potete leggerlo.
+219|Le notifiche sono attive
+220|Le notifiche sono disattivate
+221|Inviata. Dovrebbe comparire tra qualche secondo.
+222|Nessun dispositivo l’ha ricevuta. Disattiva e riattiva le notifiche.
+223|Il server deve essere aggiornato per questa prova.
+224|Anteprima
+225|Ehi! Hai visto il nuovo design?
+226|Sì, è bellissimo
+227|Tema
+228|Sistema
+229|Chiaro
+230|Scuro
+231|Colore
+232|Personalizzato
+233|Sfondo della chat
+234|Dimensione testo
+235|Piccolo
+236|Normale
+237|Grande
+238|Enorme
+239|Fumetti dei messaggi
+240|Rotondi
+241|Morbidi
+242|Quadrati
+243|Elenco chat
+244|Comodo
+245|Compatto
+246|Ripristina predefiniti
+247|Invio manda il messaggio
+248|Maiusc + Invio va a capo.
+249|Emoji grandi
+250|I messaggi con solo emoji vengono mostrati più grandi.
+251|Sfondo e colori
+252|Crittografia
+253|Crittografia end-to-end
+254|I tuoi messaggi sono bloccati sul tuo dispositivo con una chiave che hanno solo tu e le persone con cui parli. Nemmeno Paul2 può leggerli. Le chiamate vanno direttamente tra i dispositivi e sono anch’esse crittografate.
+255|Foto e video
+256|Foto e video vengono controllati automaticamente per la nudità prima di essere condivisi, quindi non sono crittografati end-to-end.
+257|La tua chiave vive su questo dispositivo
+258|Se accedi da un nuovo dispositivo, lì i messaggi più vecchi non potranno essere letti.
+259|Non hai bloccato nessuno.
+260|Informativa sulla privacy
+261|Regole
+262|Problema
+263|Controllo connessione
+264|Controllo in corso…
+265|Ripeti il controllo
+266|Contattaci
+267|Server
+268|Raggiungibile
+269|Impossibile raggiungere il server. Controlla la tua connessione internet.
+270|Aggiornamenti in tempo reale
+271|I nuovi messaggi e le chiamate arrivano subito.
+272|Non connesso. I messaggi arrivano comunque, ma un po’ più tardi. Ricarica la pagina se resta così.
+273|Relay delle chiamate pronto, quindi le chiamate funzionano anche con i dati mobili.
+274|Il relay delle chiamate non risponde. Le chiamate potrebbero non funzionare su alcune reti.
+275|Microfono e fotocamera
+276|Il tuo browser supporta le chiamate.
+277|Questo browser non può fare chiamate. Prova Chrome, Safari o Firefox.
+278|Notifiche
+279|Prima aggiungi Paul2 alla schermata Home.
+280|Paul2 è per tutti dai 13 anni in su. Sii gentile:
+281|Niente bullismo, odio, minacce o discriminazione.
+282|Niente nudità, sesso, violenza o immagini disgustose.
+283|Niente spam, pubblicità o truffe.
+284|Non condividere informazioni private come indirizzi o numeri di telefono, nemmeno quelli di altri.
+285|Condividi solo immagini che hai il diritto di condividere.
+286|Non fingere di essere qualcun altro.
+287|Niente di illegale.
+288|Tieni premuto un messaggio (o usa ⋯) per segnalarlo. I moderatori possono rimuovere contenuti e bannare account.
+289|Ultimo aggiornamento: 10 dicembre 2026
+290|Cosa conserviamo
+291|La tua email, il nome utente, il nome, l’immagine e la bio; chi sono i tuoi amici; i tuoi gruppi; e i tuoi messaggi in forma bloccata (crittografata). Conserviamo anche le foto e i video che invii e un elenco delle tue chiamate (chi e quando, mai cosa è stato detto).
+292|Cosa non possiamo vedere
+293|Il testo dei tuoi messaggi. Viene crittografato sul tuo dispositivo e può essere aperto solo dalle persone nella chat. Le chiamate vanno direttamente tra i dispositivi o passano dal nostro relay, crittografate.
+294|Vengono controllati automaticamente per la nudità prima di essere condivisi, quindi sono salvati sul nostro server senza crittografia end-to-end. Solo le persone nella chat (e un moderatore, in caso di segnalazione) possono aprirli.
+295|Se le attivi, il tuo browser ci dà un indirizzo a cui inviare gli avvisi. Gli avvisi non contengono mai il testo dei messaggi.
+296|Niente pubblicità, niente vendita
+297|Non ci sono pubblicità e non vendiamo né condividiamo mai i tuoi dati. Tutto è salvato sul nostro server nell’UE (Helsinki).
+298|Le tue scelte
+299|Puoi scaricare i tuoi dati o eliminare il tuo account in qualsiasi momento in Impostazioni > Account e sicurezza.
+300|Contatto
+301|Domande? Scrivici a
+302|Lingua
+303|Messaggi e chiamate privati. Niente pubblicità, mai.
+304|Continua con Google
+305|oppure
+306|Email o nome utente
+307|Accedi
+308|Password dimenticata?
+309|Sei nuovo?
+310|Crea un account
+311|Crea il tuo account
+312|Gratis, privato e senza pubblicità.
+313|Ho almeno 13 anni e accetto le regole e l’informativa sulla privacy.
+314|Leggile
+315|Registrati con Google
+316|oppure con email
+317|es. sam_23
+318|Solo lettere, numeri e _. Gli amici ti trovano con questo.
+319|Almeno 8 caratteri.
+320|Crea account
+321|Reimposta la password
+322|Ti invieremo via email un link per impostare una nuova password.
+323|Abbiamo inviato un codice di 6 cifre a {e}.
+324|Il tuo account ha l’accesso in due passaggi. Inserisci la tua email e ti invieremo un codice.
+325|Codice
+326|Invia un nuovo codice
+327|Torna all’accesso
+328|Continuando accetti le regole e l’informativa sulla privacy.
+329|Prima conferma di avere almeno 13 anni.
+330|Inserisci email e password.
+331|Email/nome utente e password non corrispondono.
+332|Questa email non sembra corretta.
+333|I nomi utente hanno da 3 a 20 lettere, numeri o _.
+334|La password deve avere almeno 8 caratteri.
+335|Questa email è già in uso. Prova ad accedere.
+336|Questo nome utente è già preso. Provane un altro.
+337|Controlla la tua email
+338|Se un account usa {e}, gli abbiamo inviato un link per impostare una nuova password.
+339|Nuovo codice inviato
+340|Il codice non è corretto o è scaduto.
+341|Sei già in una chiamata.
+342|Conferma la tua email per fare chiamate.
+343|Nessuna risposta
+344|Chiamata terminata
+345|Videochiamata in arrivo
+346|Chiamata vocale in arrivo
+347|Questa chiamata è terminata.
+348|Il microfono o la fotocamera non funzionano.
+349|Apri l’app Impostazioni del tuo iPhone.
+350|Vai su App e scegli il tuo browser (per esempio Chrome).
+351|Attiva Microfono e Fotocamera.
+352|Torna qui e chiama di nuovo.
+353|Tocca l’icona a sinistra della barra degli indirizzi (lucchetto o cursori).
+354|Tocca Autorizzazioni e imposta Microfono e Fotocamera su Consenti.
+355|Già consentiti? Vai su Impostazioni > App > Chrome > Autorizzazioni e consentili.
+356|Ricarica la pagina e chiama di nuovo.
+357|Vai su App > Safari.
+358|Imposta Microfono e Fotocamera su Chiedi o Consenti.
+359|Tocca aA (o l’icona della pagina) a sinistra della barra degli indirizzi.
+360|Tocca Impostazioni sito web.
+361|Imposta Microfono e Fotocamera su Consenti.
+362|Chiama di nuovo.
+363|Fai clic sull’icona del lucchetto o delle impostazioni a sinistra della barra degli indirizzi.
+364|Microfono bloccato
+365|Per chiamare, Paul2 ha bisogno del microfono (e della fotocamera per i video). Il tuo browser lo sta bloccando.
+366|Sta squillando…
+367|Connessione…
+368|Riconnessione…
+369|Riattiva microfono
+370|Silenzia
+371|Fotocamera
+372|Cambia fotocamera
+373|Condividi schermo
+374|Audio
+375|Schermo intero
+376|Riduci
+377|Riaggancia
+378|Audio disattivato: non senti gli altri
+379|Audio attivo
+380|Audio attraverso
+381|Audio disattivato
+382|Tutte
+383|Non lette
+384|Gruppi
+385|Account e sicurezza
+386|Aspetto
+387|Privacy
+388|Aiuto
+389|Nome, immagine, nome utente
+390|Accesso in due passaggi, password, email
+391|Avvisi per messaggi e chiamate
+392|Tema, colore, sfondo, dimensione testo
+393|Invio per mandare, suoni, emoji
+394|Persone bloccate, crittografia
+395|Controllo connessione, regole, contatti
+396|Paul2
+397|Blu
+398|Verde acqua
+399|Verde
+400|Viola
+401|Rosa
+402|Arancione
+403|Rosso
+404|Grafite
+405|Nessuno
+406|Puntini
+407|Griglia
+408|Onde
+409|Cielo
+410|Menta
+411|Tramonto
+412|Notte
+413|Rallenta un po’ e riprova.
+414|Questa persona non può ricevere messaggi.
+415|Puoi aggiungere solo persone che hanno accettato la tua richiesta di amicizia.
+416|Il controllo immagini è occupato. Riprova tra un minuto.
+417|Questa immagine non è consentita qui. Scegline un’altra.
+418|Solo i moderatori possono farlo.
+419|Il controllo video è occupato. Riprova tra un minuto.
+420|I video possono durare al massimo 30 secondi.
+421|Il caricamento dei video è sospeso per ora perché il server è pieno. Le foto funzionano ancora.
+422|Tanti video in questo momento. Riprova tra un minuto.
+423|Questo video non può essere letto. Provane un altro.
+424|Questo video non è consentito qui.
+425|Devi avere almeno 13 anni per creare un account.
+426|Scegli un nome utente con almeno 3 lettere o numeri.
+427|Questo account è bannato.
+428|Scrivi qualcosa o aggiungi un’immagine o un video.
+429|Aggiungi un’immagine o un video, non entrambi.
+430|Il limite di video per oggi è stato raggiunto. Riprova domani.
+431|I messaggi devono essere crittografati. Ricarica la pagina e riprova.
+432|Azione sconosciuta.
+433|Non fai (più) parte di questo gruppo.
+434|Non puoi scrivere a questa persona.
+435|Puoi chattare solo con persone che hanno accettato la tua richiesta di amicizia.
+436|Dai un nome al gruppo.
+437|Un gruppo può avere al massimo 20 persone.
+438|Solo gli admin del gruppo possono farlo.
+439|Non è la tua chat.
+440|Cosa vuoi segnalare?
+441|Non puoi segnalare te stesso.
+442|L’hai già segnalato. Grazie!
+443|Non puoi bannare un moderatore.
+444|Non puoi aggiungere questa persona.
+445|Siete già collegati.
+446|Gli avvisi di chiamata non sono ancora pronti.
+447|Puoi chiamare solo persone che hanno accettato la tua richiesta di amicizia.
+448|Questa chiamata è piena (max 4 persone).
+449|Ha lasciato la chiamata.
+450|Puoi pubblicare 3 video al giorno. Riprova domani.
+451|Wow, sono tanti post. Aspetta un minuto.
+452|Hai pubblicato molto in quest’ora. Fai una pausa e torna più tardi.
+453|Sono tanti cuori. Fai una piccola pausa.
+454|Hai seguito molte persone in quest’ora. Riprova più tardi.
+455|Stai scrivendo velocissimo! Aspetta qualche secondo.
+456|Hai inviato molti messaggi oggi. Riprova domani.
+457|Hai inviato molte immagini oggi. Riprova domani.
+458|Hai inviato molti video oggi. Riprova domani.
+459|Hai inviato molte segnalazioni. Un moderatore le controllerà presto.
+460|Hai inviato molte richieste. Riprova più tardi.
+461|Hai avviato molte chiamate in quest’ora. Riprova più tardi.
+462|Abbiamo inviato un link a {e}. Aprilo per confermare che questa email è tua, poi torna qui.
+463|L’ho confermata
+464|Invia di nuovo l’email
+465|Nessuna email? Controlla la cartella spam.
+466|Usa un altro account
+467|Non ancora confermata. Prima apri il link nell’email.
+468|Più tardi
+469|Ricordamelo più tardi
+470|Ricordami questo messaggio
+471|Ricordami questa chat
+472|Tra 1 ora
+473|Tra 3 ore
+474|Stasera
+475|Domani mattina
+476|La prossima settimana
+477|Scegli data e ora
+478|Annulla promemoria
+479|Promemoria rimosso
+480|Scegli un orario nel futuro.
+481|Promemoria
+482|Adesso
+483|Domani
+484|oggi alle {n}
+485|domani alle {n}
+486|Te lo ricorderò {n}
+487|Niente per dopo
+488|Tocca ⋯ su un messaggio, oppure apri le info di una chat, e scegli Ricordamelo più tardi. Torna proprio al momento giusto.
+489|Cambia promemoria
+490|Prossimo promemoria: {n}
+491|Ricevi un promemoria per questa chat
+492|Sono tanti promemoria per un giorno. Riprova domani.
+493|Hai troppi promemoria. Prima cancellane qualcuno.
+494|Impossibile caricare le chiamate
+495|Riprova
+496|Tocca per attivare l’audio
+497|Annunci ufficiali
+498|Mostra di più
+499|Verrà rimosso per tutti.
+500|Solo Paul2 può inviare messaggi qui.
+501|Tutto ciò che invii qui arriva a ogni utente di Paul2.
+502|Inviare a tutti?
+503|Ogni utente di Paul2 riceve questo messaggio dall’account ufficiale di Paul2, con una notifica.
+504|Invia a tutti
+505|Inviato a tutti
+506|{n} dispositivi avvisati
+507|Messaggi ufficiali del team di Paul2. Solo Paul2 può pubblicare qui.
+508|Invio…
+509|Inviato
+510|Consegnato
+511|Letto
+512|Questo è l’account ufficiale di Paul2. Solo il team di Paul2 può pubblicare qui, e questi messaggi arrivano a tutti. La spunta blu significa che siamo davvero noi.
+513|Gli annunci non sono crittografati end-to-end, perché sono pensati per tutti.
+514|Rimuovi anteprima
+515|Storie
+516|La tua storia
+517|Guarda la tua storia
+518|Aggiungi alla tua storia
+519|I tuoi amici possono vederla per 24 ore.
+520|Foto o video
+521|Testo
+522|Il video è troppo grande (max 60 MB).
+523|I tuoi amici possono vederla per 24 ore. Foto e video vengono controllati per sicurezza e non sono crittografati end-to-end.
+524|I video possono durare fino a 30 secondi.
+525|Condividi nella tua storia
+526|Aggiunto alla tua storia
+527|Storia di testo
+528|Scrivi qualcosa
+529|Prima scrivi qualcosa.
+530|Avanti
+531|Visto da …
+532|Rispondi a {n}…
+533|Eliminare questa storia?
+534|Visto da {n}
+535|Ancora nessuna visualizzazione
+536|Storia
+537|Risposta inviata
+538|Proprio ora
+539|{n} min fa
+540|{n} h fa
+541|Scrivi a tutti
+542|Invia un annuncio a ogni utente di Paul2. Compare nelle loro chat dall’account ufficiale di Paul2, con la spunta blu.
+543|Scrivi a tutti
+544|Account segnalati
+545|Aperte
+546|Gestite
+547|Caricamento…
+548|Nessuna segnalazione aperta
+549|Ancora niente qui
+550|Quando qualcuno segnala un account o un messaggio, compare qui.
+551|Account sconosciuto
+552|{n} segnalazioni
+553|Bannato
+554|da {n}
+555|Segna come gestita
+556|Rimuovi ban
+557|Banna account
+558|Segnata come gestita
+559|Bannare questo account?
+560|Non potrà più accedere né inviare messaggi. Riceverà un avviso con il tuo motivo.
+561|Motivo (lo vedrà)
+562|Account bannato
+563|Ban rimosso
+564|Chiamata persa
+565|La chiamata è finita prima che potessi entrare. Richiamare ora?
+566|Non ora
+567|Anteprime dei link
+568|Mostra una scheda con il titolo e l’immagine dei link che invii. L’anteprima viene creata quando invii e viaggia crittografata con il messaggio.
+569|Conferme di lettura
+570|Invia conferme di lettura
+571|Le spunte colorate ✓✓ mostrano quando il tuo messaggio è stato letto. Se lo disattivi, gli altri non vedranno quando hai letto i loro messaggi e tu non vedrai i loro. ✓ inviato e ✓✓ consegnato restano visibili.
+572|Feedback, segnalazioni, scrivi a tutti
+573|Le storie vengono mostrate agli amici che hai quando le pubblichi e vengono eliminate dopo 24 ore. Come le foto, vengono controllate per sicurezza e non sono crittografate end-to-end.
+574|Quando invii un link, il nostro server recupera una volta il titolo e l’immagine di quella pagina, così il tuo messaggio può mostrare un’anteprima. L’anteprima poi viaggia crittografata dentro il tuo messaggio. Puoi disattivarlo in Impostazioni > Chat.
+575|Conserviamo fino a che ora hai ricevuto e letto ogni chat, mai i messaggi stessi. Puoi disattivare le conferme di lettura in Impostazioni > Privacy.
+576|Link d’invito
+577|Chiunque abbia il link può entrare in questo gruppo
+578|Chiunque abbia questo link può entrare in {n}. Condividilo solo con persone di cui ti fidi.
+579|Copia link
+580|Condividi
+581|Crea un nuovo link
+582|Il vecchio link smette di funzionare. Chi è già nel gruppo resta.
+583|Creare un nuovo link?
+584|Entra in {n} su Paul2
+585|Entra nel gruppo
+586|Il link non funziona
+587|Vai alle chat
+588|Apri chat
+589|Questo gruppo è pieno (20 persone).
+590|Tutti nel gruppo vedranno il tuo nome e nome utente.
+591|Sei entrato in {n}
+592|Invia una GIF
+593|GIF
+594|Emoji animate: Google Noto, CC BY 4.0
+595|Mi piace
+596|Questa storia è scaduta.
+597|Scarica l’app
+598|Scarica Paul2 per il tuo computer
+599|Paul2 si apre in una sua finestra, come una normale app, e ha la sua icona.
+600|In Edge: fai clic su ⋯ in alto a destra, poi App, poi Installa Paul2.
+601|In Chrome: fai clic sull’icona di installazione a destra della barra degli indirizzi, oppure ⋮ poi Trasmetti, salva e condividi, poi Installa pagina come app.
+602|In Safari: scegli File, poi Aggiungi al Dock.
+603|Questo browser non può installare app. Apri paul2.org in Microsoft Edge o Google Chrome.
+604|Paul2 è installato su questo computer.
+605|Una nuova versione di Paul2 è pronta.
+606|Aggiorna
+607|Risposte rapide
+608|Che tempo fa oggi a Roma?
+609|Quanto fa 15 × 24?
+610|Qual è il paese più grande del mondo?
+611|Elenca tutti i continenti
+612|Che ore sono a Tokyo?
+613|Fai domande veloci, come faresti cercando online. Gratis e senza pubblicità.
+614|Kovi sta pensando…
+615|Un momento, Kovi sta ancora rispondendo.
+616|Kovi non è ancora attivo. Riprova un po’ più tardi.
+617|Meteo ovunque, oggi e domani
+618|Calcoli e percentuali
+619|L’ora in qualsiasi città
+620|Info veloci: paesi, storia, scienza, parole
+621|Kovi funziona sul nostro server nell’UE. Non salva le tue domande e questa chat resta su questo dispositivo.
+622|Può sbagliare, quindi controlla le cose importanti. Meteo di Open-Meteo, informazioni con l’aiuto di Wikipedia.
+623|Cancella questa chat
+624|Cancellare questa chat?
+625|Tutte le domande e le risposte vengono rimosse da questo dispositivo.
+626|Cancella
+627|Chat cancellata
+628|Chiedi a Kovi
+629|Kovi risponde a domande veloci e può sbagliare. Le tue domande vanno al nostro server nell’UE e non vengono salvate. Questa chat resta su questo dispositivo.
+630|Meteo, calcoli, info veloci. Chiedi quello che vuoi.
+631|Hai chiesto molto in quest’ora. Kovi potrà rispondere di nuovo tra poco.
+632|Hai raggiunto il limite di oggi. Kovi potrà rispondere di nuovo domani.
+633|Prima scrivi una domanda.
+634|Kovi si sta prendendo una pausa. Riprova tra un minuto.
+635|Fai domande veloci, come faresti cercando online.
+636|Questo browser non supporta la dettatura. Prova Chrome, Edge o Safari.
+637|Ferma la dettatura
+638|Consenti il microfono per usare la dettatura.
+639|La dettatura ha bisogno di una connessione internet.
+640|Dettatura interrotta. Riprova.
+641|Detta (inglese)
+642|Parla in inglese. Tocca di nuovo il microfono quando hai finito.
+643|La dettatura si sta prendendo una pausa. Riprova tra un minuto.
+644|La dettatura è occupata. Riprova tra un attimo.
+645|La registrazione è troppo lunga. Resta sotto il minuto.
+646|Non ho sentito bene. Riprova.
+647|Hai dettato molto. Riprova tra poco.
+648|Non è stato registrato niente.
+649|Lo sto scrivendo…
+650|La dettatura non è ancora attiva. Riprova un po’ più tardi.
+651|In ascolto…
+652|Indicazioni
+653|Menu
+654|Sito web
+655|Per questo mi serve la tua posizione. Consentila, oppure dimmi la città.
+656|Collega questo dispositivo
+657|Le tue chat sono crittografate end-to-end e la chiave è sull’altro telefono o computer. Collega questo dispositivo per leggere qui i tuoi messaggi.
+658|Apri Paul2 su un dispositivo che usi già.
+659|Vai su Impostazioni, poi Dispositivi collegati, poi Collega un dispositivo.
+660|Scansiona questo codice, oppure scrivi il codice sotto.
+661|In attesa dell’altro dispositivo…
+662|Non ho l’altro dispositivo
+663|Iniziare senza i vecchi messaggi?
+664|Questo dispositivo riceve una nuova chiave. I vecchi messaggi restano illeggibili qui e gli altri tuoi dispositivi dovranno essere collegati di nuovo per leggere quelli nuovi.
+665|Ricomincia da capo
+666|Collegato! Carico le tue chat…
+667|Non ha funzionato. Riprova.
+668|Neanche questo dispositivo ha la chiave delle tue chat.
+669|Collega un dispositivo
+670|Inquadra con la fotocamera il codice QR sul nuovo dispositivo, oppure scrivi il codice sotto.
+671|Collega
+672|Dispositivo collegato. Ora le tue chat sono anche lì.
+673|Il codice ha 12 lettere e numeri.
+674|Il codice non corrisponde. Controllalo e riprova.
+675|Collegamento…
+676|Niente fotocamera? Scrivi il codice.
+677|Usa Paul2 sul telefono e sul computer allo stesso tempo. I tuoi messaggi, inviati e ricevuti, compaiono su ogni dispositivo collegato, sempre crittografati end-to-end.
+678|Sul nuovo dispositivo, accedi a Paul2. Mostra un codice QR: scansionalo qui.
+679|Dispositivi collegati
+680|Usa Paul2 su più telefoni e computer
+681|Il codice è scaduto. Creane uno nuovo.
+682|Questo dispositivo è già collegato.
+683|Consenti la posizione per avere le indicazioni.
+684|Arrivo a {n}
+685|Arrivo {t}
+686|Alla rotonda, prendi l’uscita {n}
+687|Bici
+688|Impossibile trovare la tua posizione. Riprova all’aperto.
+689|Auto
+690|Continua
+691|Continua su {r}
+692|Le indicazioni nell’app richiedono un aggiornamento del server. Per ora usa Apri in Mappe.
+693|Fine
+694|Entra nella rotonda
+695|Cerco la strada…
+696|Cerco la tua posizione…
+697|Vai dritto
+698|Vai verso {d}
+699|Vai verso {d} su {r}
+700|Non ho sentito nessuna parola. Parla un po’ più forte o più vicino al telefono.
+701|Tra {d}, {a}
+702|Può sbagliare, quindi controlla le cose importanti. Meteo di Open-Meteo. Informazioni da Wikipedia, Wikidata, Banca Mondiale e Wiktionary. Mappe, ristoranti e percorsi da OpenStreetMap.
+703|Esci dalla rotonda
+704|Fai inversione a U
+705|Nessuna strada trovata per arrivarci.
+706|Non è stato registrato niente. Controlla che Paul2 possa usare il microfono, poi riprova.
+707|Fuori percorso. Cerco una nuova strada…
+708|Apri in Mappe
+709|Ricentra
+710|Ristoranti ovunque, con indicazioni
+711|Percorsi di FOSSGIS
+712|Poi
+713|Poi {a}
+714|A piedi
+715|Sei arrivato
+716|{a} su {r}
+717|{h} h {m} min
+718|{m} min
+719|nord
+720|nord-est
+721|est
+722|sud-est
+723|sud
+724|sud-ovest
+725|ovest
+726|nord-ovest
+727|Gira a sinistra
+728|Gira a destra
+729|Tieni leggermente la sinistra
+730|Tieni leggermente la destra
+731|Gira tutto a sinistra
+732|Gira tutto a destra
+733|Tieni la sinistra
+734|Tieni la destra
+735|Voce attiva
+736|Voce disattivata
+737|Le indicazioni sono occupate. Riprova tra un attimo.
+738|Le indicazioni si stanno prendendo una pausa. Riprova tra un minuto.
+739|Luogo sconosciuto.
+740|Impossibile leggere la registrazione. Riprova.
+741|Questo dispositivo non può mostrare la mappa. Usa Apri in Mappe.
+742|Segnala un errore sulla mappa
+743|Messaggi, foto, video e chiamate sono crittografati end-to-end. Solo le persone in questa chat possono vederli.
+744|Crittografato end-to-end. Il tuo dispositivo lo controlla per la nudità prima dell’invio; per quel controllo non viene caricato niente.
+745|Potrebbe contenere nudità
+746|Mostra comunque
+747|Riproduci
+748|Impossibile controllare questo file sul tuo dispositivo. Riprova.
+749|Non si può inviare: sembra contenere nudità.
+750|Questa storia non può essere letta su questo dispositivo.
+751|Anche foto, video, GIF e storie sono crittografati end-to-end. Il tuo dispositivo li controlla per la nudità prima dell’invio (per quel controllo non viene caricato niente) e il dispositivo di chi riceve sfoca tutto ciò che sembra nudità.
+752|La tua email, il nome utente, il nome, l’immagine e la bio; chi sono i tuoi amici; i tuoi gruppi; e i tuoi messaggi, foto, video e storie in forma bloccata (crittografata). Conserviamo anche un elenco delle tue chiamate (chi e quando, mai cosa è stato detto).
+753|Vengono bloccati sul tuo dispositivo prima di essere caricati, quindi il nostro server conserva solo file criptati che possono aprire solo le persone nella chat. Il tuo dispositivo li controlla per la nudità prima dell’invio e il dispositivo di chi riceve sfoca tutto ciò che sembra nudità. Se qualcuno segnala una foto o un video, la sua app lo invia ai nostri moderatori. Le foto e i video inviati prima dell’11 dicembre 2026 sono stati salvati senza crittografia end-to-end.
+754|Le storie vengono mostrate agli amici che hai quando le pubblichi e vengono eliminate dopo 24 ore. Sono crittografate end-to-end per quegli amici.
+755|Condivisione schermo
+756|Stai condividendo lo schermo
+757|Interrompi condivisione
+758|Finestra separata
+759|Torna a Paul2
+760|I telefoni non possono condividere lo schermo da un browser. Usa un computer.
+761|La finestra separata funziona con i video in questo browser. Su un computer, Chrome o Edge possono staccare anche le chiamate vocali.
+762|sta scrivendo…
+763|{n} sta scrivendo…
+764|{n} stanno scrivendo…
+765|Più persone stanno scrivendo…
+766|Mostra quando sto scrivendo
+767|Gli altri vedono dei puntini animati mentre scrivi. Se lo disattivi, non vedrai nemmeno i loro.
+768|Invia feedback
+769|Idee, bug, qualsiasi cosa. Paul2 li legge tutti.
+770|Idea
+771|Bug
+772|Lo adoro
+773|Altro
+774|Cosa ne pensi?
+775|Il feedback va al team di Paul2 e non è crittografato end-to-end. Non scriverci password o cose private.
+776|Prima scrivi qualche parola.
+777|Grazie! Il tuo feedback è stato inviato.
+778|Il feedback non è ancora pronto sul server. Riprova più tardi.
+779|app
+780|Feedback
+781|Nuovi
+782|Esegui p2update sul server per attivare il feedback.
+783|Nessun nuovo feedback
+784|Quando qualcuno invia un feedback, compare qui.
+785|Segna come fatto
+786|Rimetti tra i nuovi
+787|Eliminare questo feedback?
+788|Sticker
+789|Cerca su KLIPY
+790|Powered by KLIPY
+791|Nessuna GIF trovata
+792|Prova un’altra parola.
+793|La ricerca GIF arriva presto
+794|Aggiungi una chiave KLIPY in Impostazioni › Admin per attivarla.
+795|Per ora scegli uno sticker animato.
+796|Troppe ricerche. Aspetta un minuto e riprova.
+797|La ricerca GIF non funziona al momento.
+798|Impossibile caricare quella GIF. Provane un’altra.
+799|GIF
+800|Ricerca GIF
+801|Chiave KLIPY
+802|La ricerca GIF usa KLIPY (gratis, senza pubblicità). Crea un account su partner.klipy.com, crea un’app e incolla qui la sua chiave API.
+803|Incolla la chiave
+804|La ricerca GIF è attiva
+805|La ricerca GIF è disattivata
+806|Detta
+807|Parla ora. Tocca di nuovo il microfono quando hai finito.

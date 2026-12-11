@@ -54,7 +54,7 @@ const uname=u=>u?(u.name||(u.username?'@'+u.username:t('Unknown'))):t('Unknown')
 const Auth={
  methods:()=>req('/api/collections/users/auth-methods',{noAuth:1}),
  async password(identity,password){return req('/api/collections/users/auth-with-password',{body:{identity,password},noAuth:1})},
- otpRequest:email=>req('/api/collections/users/request-otp',{body:{email},noAuth:1}),
+ otpRequest:email=>req('/api/collections/users/request-otp',{body:{email,lang:LANG},noAuth:1}),
  otpLogin:(otpId,code,mfaId)=>req('/api/collections/users/auth-with-otp',{body:Object.assign({otpId,password:code},mfaId?{mfaId}:{}),noAuth:1}),
  async google(age){const m=await Auth.methods();const p=((m.oauth2||{}).providers||[]).find(x=>x.name==='google');if(!p)throw new Error(t('Google login isn’t available right now.'));
   LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});location.href=p.authURL+encodeURIComponent(location.origin+'/')},
@@ -65,8 +65,8 @@ const Auth={
   try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/',createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});return{auth:a}}
   catch(e){if(e.data&&e.data.mfaId)return{mfaId:e.data.mfaId};return{error:e.message}}},
  signup:(b)=>req('/api/collections/users/records',{body:Object.assign({emailVisibility:false},b),noAuth:1}),
- verify:email=>req('/api/collections/users/request-verification',{body:{email},noAuth:1}),
- reset:email=>req('/api/collections/users/request-password-reset',{body:{email},noAuth:1}),
+ verify:email=>req('/api/collections/users/request-verification',{body:{email,lang:LANG},noAuth:1}),
+ reset:email=>req('/api/collections/users/request-password-reset',{body:{email,lang:LANG},noAuth:1}),
  async refresh(){if(!AUTH)return;try{const a=await req('/api/collections/users/auth-refresh',{method:'POST'});setAuth(a)}catch(e){if(e.status===401||e.status===403||e.status===404)setAuth(null)}}};
 
 /* ---------- end-to-end encryption (same format as before, so old chats still open) ---------- */

@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="7377a681e2">
+<meta name="p2-build" content="e20143f080">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -786,7 +786,7 @@ const uname=u=>u?(u.name||(u.username?'@'+u.username:t('Unknown'))):t('Unknown')
 const Auth={
  methods:()=>req('/api/collections/users/auth-methods',{noAuth:1}),
  async password(identity,password){return req('/api/collections/users/auth-with-password',{body:{identity,password},noAuth:1})},
- otpRequest:email=>req('/api/collections/users/request-otp',{body:{email},noAuth:1}),
+ otpRequest:email=>req('/api/collections/users/request-otp',{body:{email,lang:LANG},noAuth:1}),
  otpLogin:(otpId,code,mfaId)=>req('/api/collections/users/auth-with-otp',{body:Object.assign({otpId,password:code},mfaId?{mfaId}:{}),noAuth:1}),
  async google(age){const m=await Auth.methods();const p=((m.oauth2||{}).providers||[]).find(x=>x.name==='google');if(!p)throw new Error(t('Google login isn’t available right now.'));
   LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});location.href=p.authURL+encodeURIComponent(location.origin+'/')},
@@ -797,8 +797,8 @@ const Auth={
   try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/',createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});return{auth:a}}
   catch(e){if(e.data&&e.data.mfaId)return{mfaId:e.data.mfaId};return{error:e.message}}},
  signup:(b)=>req('/api/collections/users/records',{body:Object.assign({emailVisibility:false},b),noAuth:1}),
- verify:email=>req('/api/collections/users/request-verification',{body:{email},noAuth:1}),
- reset:email=>req('/api/collections/users/request-password-reset',{body:{email},noAuth:1}),
+ verify:email=>req('/api/collections/users/request-verification',{body:{email,lang:LANG},noAuth:1}),
+ reset:email=>req('/api/collections/users/request-password-reset',{body:{email,lang:LANG},noAuth:1}),
  async refresh(){if(!AUTH)return;try{const a=await req('/api/collections/users/auth-refresh',{method:'POST'});setAuth(a)}catch(e){if(e.status===401||e.status===403||e.status===404)setAuth(null)}}};
 
 /* ---------- end-to-end encryption (same format as before, so old chats still open) ---------- */
@@ -1849,7 +1849,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='7377a681e2';let updLast=0,updShown=false;
+const BUILD='e20143f080';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

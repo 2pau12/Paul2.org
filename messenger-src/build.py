@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the single-file messenger index.html from src/."""
-import re, sys, pathlib
+import re, sys, pathlib, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 REPO = ROOT.parent
@@ -16,6 +16,8 @@ js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
 js = js.replace('/*LOGO*/', logo).replace('/*CONTACT*/', contact)
 js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"
 css = (SRC / 'style.css').read_text()
+build_id = hashlib.sha1((js + css).encode()).hexdigest()[:10]
+js = js.replace('/*BUILD*/', build_id)
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,6 +26,7 @@ html = f'''<!DOCTYPE html>
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
+<meta name="p2-build" content="{build_id}">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

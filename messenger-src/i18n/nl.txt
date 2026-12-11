@@ -596,3 +596,13 @@
 594|Bewegende emoji: Google Noto, CC BY 4.0
 595|Vind ik leuk
 596|Deze story is verlopen.
+597|App downloaden
+598|Paul2 op je computer
+599|Paul2 opent in een eigen venster, zoals een gewone app, en krijgt een eigen icoon.
+600|In Edge: klik rechtsboven op ⋯, dan Apps, dan Paul2 installeren.
+601|In Chrome: klik op het installatie-icoon rechts in de adresbalk, of ⋮ dan Casten, opslaan en delen, dan Pagina installeren als app.
+602|In Safari: kies Archief, dan Voeg toe aan Dock.
+603|Deze browser kan geen apps installeren. Open paul2.org in Microsoft Edge of Google Chrome.
+604|Paul2 is geïnstalleerd op deze computer.
+605|Er is een nieuwe versie van Paul2.
+606|Bijwerken

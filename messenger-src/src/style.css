@@ -654,3 +654,12 @@ html.iosapp.storyon::before{background:#000!important}
 .sviews .svt{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sviews .slc{margin-left:0;flex:none;padding-left:8px;border-left:1px solid rgb(255 255 255 / .3)}
 
+
+.rbtn.inst{color:var(--accent);background:var(--accent-soft);margin-bottom:10px}
+.rbtn.inst:hover{filter:brightness(.97)}
+.rbtn.inst .rl{font-weight:700}
+.inststep{background:var(--raise);border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-weight:500}
+
+.updbar{position:fixed;z-index:120;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow-lg);border:1px solid var(--line);max-width:calc(100vw - 24px);font-weight:600;font-size:14px;animation:up .25s ease}
+.updbar .btn{height:36px;padding:0 14px;font-size:14px}.updbar .ibtn{width:34px;height:34px;color:var(--muted)}
+@media (min-width:760px){.updbar{top:auto;bottom:20px}}

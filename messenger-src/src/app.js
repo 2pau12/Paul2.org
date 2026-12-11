@@ -11,8 +11,8 @@ function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?
  else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join')r.tab='chats';
  return r}
 
-function shell(){if($('#app'))return;ptrInit();document.body.insertAdjacentHTML('beforeend',
- '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div>'+
+function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);document.body.insertAdjacentHTML('beforeend',
+ '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
  [['chats','chat','Chats'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+t(l)+'">'+I(i)+'<span class="rl">'+t(l)+'</span><span class="badge hidden"></span></button>').join('')+
  '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+

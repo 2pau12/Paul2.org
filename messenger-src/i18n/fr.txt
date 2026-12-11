@@ -596,3 +596,13 @@
 594|Emoji animés : Google Noto, CC BY 4.0
 595|J’aime
 596|Cette story a expiré.
+597|Installer
+598|Paul2 sur votre ordinateur
+599|Paul2 s’ouvre dans sa propre fenêtre, comme une vraie application, avec sa propre icône.
+600|Dans Edge : cliquez sur ⋯ en haut à droite, puis Applications, puis Installer Paul2.
+601|Dans Chrome : cliquez sur l’icône d’installation à droite de la barre d’adresse, ou ⋮ puis Caster, enregistrer et partager, puis Installer la page en tant qu’application.
+602|Dans Safari : choisissez Fichier, puis Ajouter au Dock.
+603|Ce navigateur ne peut pas installer d’applications. Ouvrez paul2.org dans Microsoft Edge ou Google Chrome.
+604|Paul2 est installé sur cet ordinateur.
+605|Une nouvelle version de Paul2 est prête.
+606|Mettre à jour

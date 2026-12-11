@@ -596,3 +596,13 @@
 594|Emoji animate: Google Noto, CC BY 4.0
 595|Îmi place
 596|Această poveste a expirat.
+597|Descarcă
+598|Paul2 pe calculatorul tău
+599|Paul2 se deschide într-o fereastră proprie, ca o aplicație obișnuită, și primește propria pictogramă.
+600|În Edge: apasă ⋯ sus în dreapta, apoi Aplicații, apoi Instalează Paul2.
+601|În Chrome: apasă pictograma de instalare din dreapta barei de adrese, sau ⋮, apoi Proiectează, salvează și trimite, apoi Instalează pagina ca aplicație.
+602|În Safari: alege Fișier, apoi Adaugă în Dock.
+603|Acest browser nu poate instala aplicații. Deschide paul2.org în Microsoft Edge sau Google Chrome.
+604|Paul2 este instalat pe acest calculator.
+605|O versiune nouă de Paul2 este gata.
+606|Actualizează

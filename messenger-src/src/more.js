@@ -213,3 +213,24 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
 
 /* 1234 -> 1.2K, 25000 -> 25K, in the user's language */
 function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return n>=1e6?(Math.floor(n/1e5)/10)+'M':n>=1e3?(Math.floor(n/100)/10)+'K':String(n)}}
+
+/* install as a computer app (Chrome / Edge install prompt, otherwise short steps) */
+const INST={ev:null};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;instBtn()});
+addEventListener('appinstalled',()=>{INST.ev=null;LS.set('p2m-installed',1);instBtn();closeSheet();toast(t('Paul2 is installed on this computer.'));stat('app-installed-pc','Installed on computer',1)});
+const instOK=()=>!standalone()&&!isIOS()&&!/Android|Mobile/i.test(navigator.userAgent)&&!LS.get('p2m-installed');
+function instBtn(){const b=$('#rinst');if(!b)return;b.classList.toggle('hidden',!instOK());b.onclick=instGo}
+async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){LS.set('p2m-installed',1);instBtn()}}catch(x){}return}
+ const ua=navigator.userAgent,edge=/Edg\//.test(ua),chrome=!edge&&/Chrome\//.test(ua)&&!/OPR\//.test(ua),safari=!/Chrome|Chromium|Edg/.test(ua)&&/Safari\//.test(ua);
+ const step=edge?t('In Edge: click ⋯ at the top right, then Apps, then Install Paul2.'):chrome?t('In Chrome: click the install icon at the right of the address bar, or ⋮ then Cast, save and share, then Install page as app.'):safari?t('In Safari: choose File, then Add to Dock.'):t('This browser can’t install apps. Open paul2.org in Microsoft Edge or Google Chrome.');
+ sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
+
+/* new version check: tabs and installed apps can stay open for days */
+const BUILD='/*BUILD*/';let updLast=0,updShown=false;
+async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
+ try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
+  const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
+  if(document.hidden&&!busyNow){location.reload();return}
+  updShown=true;const el=document.createElement('div');el.className='updbar';el.setAttribute('role','status');el.innerHTML='<span>'+t('A new version of Paul2 is ready.')+'</span><button class="btn" type="button">'+I('refresh','s')+t('Update')+'</button><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x','s')+'</button>';
+  el.querySelector('.btn').onclick=()=>location.reload();el.querySelector('.ibtn').onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(()=>checkUpdate(true),20*60e3);setTimeout(()=>checkUpdate(true),15e3);

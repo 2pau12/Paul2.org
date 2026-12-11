@@ -186,3 +186,15 @@ const GIFS=['1f602','1f923','2764_fe0f','1f60d','1f618','1f973','1f389','1f44d',
 const gifChar=c=>c.split('_').map(h=>String.fromCodePoint(parseInt(h,16))).join('');
 function gifPick(){if(!CUR||CUR.kind==='o')return;const s=sheet('<h3>'+t('GIFs')+'</h3><div class="gifs">'+GIFS.map(g=>'<button type="button" data-g="'+g+'" aria-label="'+gifChar(g)+'"><img src="/gif/'+g+'.gif" alt="" loading="lazy" decoding="async"></button>').join('')+'</div><p class="hint gcred">'+t('Animated emoji: Google Noto, CC BY 4.0')+'</p>');
  s.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(s.classList.contains('sending'))return;s.classList.add('sending');busy(b,async()=>{try{const r=await fetch('/gif/'+b.dataset.g+'.gif');if(!r.ok)throw new Error(t('Something went wrong'));const blob=new Blob([await r.blob()],{type:'image/gif'});closeSheet();await Conv.send('',{kind:'image',blob,name:'gif-'+b.dataset.g+'.gif'});stat('gif','GIF sent',1)}catch(e){s.classList.remove('sending');toast(e.message)}})})}
+
+/* pull down to refresh (touch, side lists) */
+function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,d=0,on=false,run=false,bx=0,bt=0;const TH=64;
+ const ind=()=>{let e=$('#ptr');if(!e){e=document.createElement('div');e.id='ptr';e.setAttribute('aria-hidden','true');e.innerHTML='<i></i>';document.body.appendChild(e)}return e};
+ const place=(el,y)=>{el.style.left=bx+'px';el.style.top=(bt+y/2-20)+'px'};
+ const reset=()=>{const el=$('#ptr');if(sb){sb.style.transition='transform .25s';sb.style.transform=''}if(el){el.classList.remove('show','spin','ready');el.style.opacity=0}const s0=sb;setTimeout(()=>{if(s0)s0.style.transition=''},260);sb=null;on=false;d=0};
+ document.addEventListener('touchstart',e=>{if(run||e.touches.length>1)return;const s=e.target.closest&&e.target.closest('.side .sbody');if(!s||s.scrollTop>0||document.body.classList.contains('open')||$('#scrim'))return;sb=s;y0=e.touches[0].clientY;d=0;on=false;const r=s.getBoundingClientRect();bx=r.left+r.width/2;bt=r.top},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!sb||run)return;const dy=e.touches[0].clientY-y0;if(!on&&(dy<=4||sb.scrollTop>0)){if(dy<0)sb=null;return}
+  on=true;if(e.cancelable)e.preventDefault();d=Math.max(0,Math.min(120,dy*.5));sb.style.transition='';sb.style.transform='translateY('+d+'px)';const el=ind();el.classList.add('show');el.classList.toggle('ready',d>=TH);el.style.opacity=Math.min(1,d/TH);el.querySelector('i').style.transform='rotate('+(d*5)+'deg)';place(el,d)},{passive:false});
+ const end=async()=>{if(!sb||run)return;if(!on||d<TH)return reset();run=true;const el=ind();sb.style.transition='transform .2s';sb.style.transform='translateY(56px)';place(el,56);el.classList.add('spin');el.style.opacity=1;
+  try{await Promise.all([loadAll(),new Promise(r=>setTimeout(r,600))]);drawSide();stat('pull-refresh','Pull to refresh',1)}catch(x){}const s1=$('.side .sbody');if(s1)sb=s1;reset();run=false};
+ document.addEventListener('touchend',end);document.addEventListener('touchcancel',()=>{if(!run)reset()})}

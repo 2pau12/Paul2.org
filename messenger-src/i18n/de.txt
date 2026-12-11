@@ -742,3 +742,10 @@
 740|Die Aufnahme konnte nicht gelesen werden. Versuch es noch mal.
 741|Dieses Gerät kann die Karte nicht anzeigen. Nutze In Karten öffnen.
 742|Kartenfehler melden
+743|Teilt Bildschirm
+744|Du teilst deinen Bildschirm
+745|Teilen beenden
+746|Ausklappen
+747|Zurück zu Paul2
+748|Handys können ihren Bildschirm nicht aus einem Browser teilen. Nutze einen Computer.
+749|In diesem Browser klappt das nur mit Video. Auf einem Computer können Chrome und Edge auch Sprachanrufe ausklappen.

@@ -66,6 +66,7 @@ const IC={
  arrowdown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
  minimize:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
  expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+ pip:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="12" y="11.5" width="7" height="5.5" rx="1.2"/>',
  crown:'<path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/>',
  leave:'<path d="M14 4h5v16h-5"/><path d="m9 8-4 4 4 4"/><path d="M5 12h10"/>',
  refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',

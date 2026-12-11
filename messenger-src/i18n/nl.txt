@@ -742,3 +742,10 @@
 740|De opname kon niet gelezen worden. Probeer het opnieuw.
 741|Dit apparaat kan de kaart niet tonen. Gebruik Openen in Kaarten.
 742|Kaartfout melden
+743|Scherm delen
+744|Je deelt je scherm
+745|Stoppen met delen
+746|Los venster
+747|Terug naar Paul2
+748|Telefoons kunnen hun scherm niet delen vanuit een browser. Gebruik een computer.
+749|In deze browser werkt een los venster alleen met video. Op een computer kunnen Chrome en Edge ook spraakoproepen los zetten.

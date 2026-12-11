@@ -742,3 +742,10 @@
 740|Impossible de lire l’enregistrement. Réessaie.
 741|Cet appareil ne peut pas afficher la carte. Utilise Ouvrir dans Plans.
 742|Signaler une erreur sur la carte
+743|Partage d’écran
+744|Vous partagez votre écran
+745|Arrêter le partage
+746|Fenêtre flottante
+747|Retour à Paul2
+748|Les téléphones ne peuvent pas partager leur écran depuis un navigateur. Utilisez un ordinateur.
+749|Dans ce navigateur, la fenêtre flottante ne marche qu’avec la vidéo. Sur ordinateur, Chrome ou Edge peuvent aussi détacher les appels vocaux.

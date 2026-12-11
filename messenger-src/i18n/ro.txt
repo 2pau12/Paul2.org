@@ -742,3 +742,10 @@
 740|Nu am putut citi înregistrarea. Încearcă din nou.
 741|Acest dispozitiv nu poate afișa harta. Folosește Deschide în Hărți.
 742|Raportează o eroare pe hartă
+743|Partajează ecranul
+744|Îți partajezi ecranul
+745|Oprește partajarea
+746|Fereastră separată
+747|Înapoi la Paul2
+748|Telefoanele nu își pot partaja ecranul dintr-un browser. Folosește un computer.
+749|În acest browser fereastra separată merge doar cu video. Pe computer, Chrome sau Edge pot separa și apelurile vocale.

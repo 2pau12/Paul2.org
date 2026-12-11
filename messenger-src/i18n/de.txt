@@ -807,3 +807,61 @@
 805|GIF-Suche ist aus
 806|Diktieren
 807|Sprich jetzt. Tippe noch einmal auf das Mikrofon, wenn du fertig bist.
+808|Deine Chats auf diesem Gerät
+809|Gib deine 4-stellige PIN ein, um dein Chat-Backup zu entsperren. Dann siehst du alle deine Nachrichten, wie auf deinen anderen Geräten.
+810|PIN
+811|Meine Chats entsperren
+812|Lieber mit einem anderen Gerät verknüpfen
+813|Dieses Gerät verknüpfen?
+814|Dein Backup ist entsperrt, aber du hast auf einem anderen Gerät einen neueren Schlüssel. Verknüpfe dich damit, um auch deine neuesten Nachrichten zu lesen.
+815|Du hast Paul2 auf einem anderen Gerät eingerichtet, ohne es zu verknüpfen. Verknüpfe dieses Gerät damit, um deine Chats hier weiter zu lesen.
+816|Um deine früheren Nachrichten hier zu sehen, verknüpfe es mit einem Handy oder Computer, auf dem du Paul2 schon nutzt. Das ist freiwillig.
+817|Ohne Verknüpfen weiter
+818|Du kannst sofort chatten. Nachrichten aus deinem Backup bleiben lesbar, neuere können auf diesem Gerät nicht gelesen werden.
+819|Du kannst sofort chatten, aber frühere Nachrichten können auf diesem Gerät nicht gelesen werden.
+820|Ohne Verknüpfen weiter?
+821|Dieses Gerät bekommt einen neuen Sicherheitsschlüssel. Frühere Nachrichten kannst du hier nicht lesen. Deine anderen Geräte müssen neu mit diesem verknüpft werden, und deine Kontakte sehen, dass sich dein Schlüssel geändert hat.
+822|Die PIN hat 4 Ziffern.
+823|Entsperrt! Deine Chats werden geladen…
+824|Chat-Backup
+825|Backup ist an
+826|Backup ist aus
+827|Deine Chat-Schlüssel sind gesichert, gesperrt mit deiner PIN. Melde dich auf einem neuen Gerät an und gib deine PIN ein, um alle deine Nachrichten zu sehen.
+828|Es gibt ein Backup, aber dieses Gerät kennt die PIN noch nicht. Gib sie ein, damit das Backup aktuell bleibt und du ältere Nachrichten hier lesen kannst.
+829|Erstelle eine PIN, um deine Chat-Schlüssel zu sichern. Ein neues Handy oder ein neuer Computer braucht dann nur deine PIN, um alle deine Nachrichten zu zeigen.
+830|PIN ändern
+831|Gib deine PIN ein
+832|Backup ausschalten
+833|PIN erstellen
+834|Chat-Backup ausschalten?
+835|Das Backup wird vom Server gelöscht. Ein neues Gerät sieht deine Nachrichten dann nur, wenn du es mit einem Gerät verknüpfst, das du schon nutzt.
+836|Chat-Backup ist aus
+837|Falsche PIN. Noch {n} Versuche.
+838|Falsche PIN. Das Backup wurde nach 10 falschen Versuchen gelöscht.
+839|Zu viele Versuche. Warte eine Stunde und versuch es dann noch mal.
+840|Noch einmal eingeben
+841|Die beiden PINs sind nicht gleich.
+842|Wähle 4 Ziffern. Deine Chat-Schlüssel werden gesichert, gesperrt mit dieser PIN. Melde dich auf einem neuen Handy oder Computer an und gib sie ein, um alle deine Nachrichten zu sehen. Paul2 kann deine PIN weder sehen noch zurücksetzen, also wähle eine, die du dir merkst.
+843|Backup einschalten
+844|Chat-Backup ist an
+845|Entsperre dein Chat-Backup auf diesem Gerät. Nachrichten aus dem Backup werden hier lesbar, und das Backup bleibt aktuell.
+846|Entsperren
+847|PIN vergessen?
+848|Neue PIN erstellen?
+849|Das alte Backup wird durch die Schlüssel auf diesem Gerät ersetzt. Ältere Nachrichten, die nur das alte Backup öffnen konnte, gehen verloren.
+850|Neue PIN erstellen
+851|Backup entsperrt
+852|Wähle 4 neue Ziffern. Deine alte PIN funktioniert dann nicht mehr.
+853|PIN geändert
+854|Verliere nie deine Chats
+855|Erstelle eine 4-stellige PIN, um deine Chat-Schlüssel zu sichern. Wenn du ein neues Handy oder einen neuen Computer hast, melde dich an und gib deine PIN ein, um alle deine Nachrichten zu sehen.
+856|{n} Nachrichten können auf diesem Gerät nicht gelesen werden.
+857|So liest du sie
+858|{n} hat einen neuen Sicherheitsschlüssel. Wahrscheinlich auf einem neuen Gerät angemeldet, ohne es zu verknüpfen.
+859|Gesperrte Nachrichten
+860|Diese Nachrichten wurden gesendet, bevor dieses Gerät deinen Chat-Schlüssel bekam, deshalb können sie hier nicht geöffnet werden.
+861|Gib deine 4-stellige PIN ein, um dein Chat-Backup zu entsperren, oder verknüpfe dieses Gerät mit einem, das du schon nutzt.
+862|Verknüpfe dieses Gerät mit einem, das du schon nutzt, um sie hier zu lesen.
+863|Gib auf einem neuen Gerät deine Backup-PIN ein oder verknüpfe es mit einem Gerät, das du schon nutzt, um deine Chats mitzunehmen. Wenn du beides überspringst, können ältere Nachrichten dort nicht gelesen werden.
+864|Backup-PIN, weitere Handys und Computer
+865|Für dieses Konto gibt es kein Backup.

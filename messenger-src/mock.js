@@ -99,6 +99,11 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/realtime')return{};
  if(p==='/api/collections/users/records'&&method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
  if(!me)err(401,'The request requires valid record authorization token.');
+ if(p.startsWith('/api/p2/backup')){if(window.P2_OLD_SERVER)err(404,'Not found');DB.keybackups=DB.keybackups||{};const k=DB.keybackups[MEID];
+  if(p==='/api/p2/backup/open'){if(!k)err(404,'There’s no backup for this account.');if(B.auth===k.auth){k.tries=0;save();return{iv:k.iv,ct:k.ct}}k.tries=(k.tries||0)+1;if(k.tries>=10){delete DB.keybackups[MEID];save();err(403,'Wrong PIN. The backup was deleted after 10 wrong tries.',{left:0})}save();err(403,'Wrong PIN.',{left:10-k.tries})}
+  if(method==='DELETE'){delete DB.keybackups[MEID];save();return{ok:true}}
+  if(method==='POST'){DB.keybackups[MEID]={salt:B.salt,iters:B.iters,auth:B.auth,iv:B.iv,ct:B.ct,tries:0,updated:now()};save();return{ok:true}}
+  return k?{has:true,salt:k.salt,iters:k.iters,left:10-(k.tries||0),updated:k.updated}:{has:false}}
  if(p==='/api/p2/link/new'){const id=Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z2-9]/g,'X');localStorage.setItem('mocklink:'+id,JSON.stringify({epub:B.epub}));return{id}}
  {const lm=/^\/api\/p2\/link\/([A-Z0-9]{6})(\/fill)?$/.exec(p);if(lm){const L=JSON.parse(localStorage.getItem('mocklink:'+lm[1])||'null');if(!L)throw Object.assign(new Error('This code has expired. Make a new one.'),{status:404});
   if(lm[2]){Object.assign(L,B);localStorage.setItem('mocklink:'+lm[1],JSON.stringify(L));return{ok:true}}return{epub:L.epub,done:!!L.ct,opub:L.opub,iv:L.iv,ct:L.ct}}}

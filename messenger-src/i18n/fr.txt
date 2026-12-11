@@ -807,3 +807,61 @@
 805|La recherche de GIF est désactivée
 806|Dicter
 807|Parle maintenant. Touche à nouveau le micro quand tu as fini.
+808|Tes discussions sur cet appareil
+809|Entre ton code PIN à 4 chiffres pour déverrouiller ta sauvegarde. Tu verras tous tes messages, comme sur tes autres appareils.
+810|Code PIN
+811|Déverrouiller mes discussions
+812|Associer plutôt un autre appareil
+813|Associer cet appareil ?
+814|Ta sauvegarde est déverrouillée, mais tu as une clé plus récente sur un autre appareil. Associe-le pour lire aussi tes derniers messages.
+815|Tu as configuré Paul2 sur un autre appareil sans l’associer. Associe cet appareil à celui-là pour continuer à lire tes discussions ici.
+816|Pour voir tes anciens messages ici, associe cet appareil à un téléphone ou un ordinateur où tu utilises déjà Paul2. C’est facultatif.
+817|Continuer sans associer
+818|Tu peux discuter tout de suite. Les messages de ta sauvegarde restent lisibles, les plus récents ne peuvent pas être lus sur cet appareil.
+819|Tu peux discuter tout de suite, mais les anciens messages ne pourront pas être lus sur cet appareil.
+820|Continuer sans associer ?
+821|Cet appareil reçoit une nouvelle clé de sécurité. Les anciens messages ne peuvent pas être lus ici. Tes autres appareils devront être associés de nouveau à celui-ci, et tes contacts verront que ta clé a changé.
+822|Le code PIN fait 4 chiffres.
+823|Déverrouillé ! Chargement de tes discussions…
+824|Sauvegarde des discussions
+825|Sauvegarde activée
+826|Sauvegarde désactivée
+827|Tes clés de discussion sont sauvegardées, verrouillées par ton code PIN. Sur un nouvel appareil, connecte-toi et tape ton code PIN pour voir tous tes messages.
+828|Il y a une sauvegarde, mais cet appareil ne connaît pas encore le code PIN. Entre-le pour garder la sauvegarde à jour et lire les anciens messages ici.
+829|Crée un code PIN pour sauvegarder tes clés de discussion. Un nouveau téléphone ou ordinateur n’aura alors besoin que de ton code PIN pour afficher tous tes messages.
+830|Changer le code PIN
+831|Entre ton code PIN
+832|Désactiver la sauvegarde
+833|Créer un code PIN
+834|Désactiver la sauvegarde ?
+835|La sauvegarde est supprimée du serveur. Un nouvel appareil ne verra tes messages que si tu l’associes à un appareil que tu utilises déjà.
+836|Sauvegarde désactivée
+837|Code PIN incorrect. Encore {n} essais.
+838|Code PIN incorrect. La sauvegarde a été supprimée après 10 essais ratés.
+839|Trop d’essais. Attends une heure et réessaie.
+840|Tape-le encore une fois
+841|Les deux codes PIN ne sont pas identiques.
+842|Choisis 4 chiffres. Tes clés de discussion sont sauvegardées, verrouillées par ce code PIN. Sur un nouveau téléphone ou ordinateur, connecte-toi et tape-le pour voir tous tes messages. Paul2 ne peut ni voir ni réinitialiser ton code PIN, alors choisis-en un dont tu te souviendras.
+843|Activer la sauvegarde
+844|Sauvegarde activée
+845|Déverrouille ta sauvegarde sur cet appareil. Les messages de la sauvegarde deviennent lisibles ici, et la sauvegarde reste à jour.
+846|Déverrouiller
+847|Code PIN oublié ?
+848|Créer un nouveau code PIN ?
+849|L’ancienne sauvegarde est remplacée par les clés de cet appareil. Les anciens messages que seule l’ancienne sauvegarde pouvait ouvrir sont perdus.
+850|Créer un nouveau code PIN
+851|Sauvegarde déverrouillée
+852|Choisis 4 nouveaux chiffres. Ton ancien code PIN ne marchera plus.
+853|Code PIN changé
+854|Ne perds jamais tes discussions
+855|Crée un code PIN à 4 chiffres pour sauvegarder tes clés de discussion. Quand tu as un nouveau téléphone ou ordinateur, connecte-toi et tape ton code PIN pour voir tous tes messages.
+856|{n} messages ne peuvent pas être lus sur cet appareil.
+857|Comment les lire
+858|{n} a une nouvelle clé de sécurité. Probablement une connexion sur un nouvel appareil sans l’associer.
+859|Messages verrouillés
+860|Ces messages ont été envoyés avant que cet appareil reçoive ta clé de discussion, donc ils ne peuvent pas être ouverts ici.
+861|Tape ton code PIN à 4 chiffres pour déverrouiller ta sauvegarde, ou associe cet appareil à un appareil que tu utilises déjà.
+862|Associe cet appareil à un appareil que tu utilises déjà pour les lire ici.
+863|Sur un nouvel appareil, tape ton code PIN de sauvegarde ou associe-le à un appareil que tu utilises déjà pour retrouver tes discussions. Si tu ne fais ni l’un ni l’autre, les anciens messages ne pourront pas y être lus.
+864|Code PIN de sauvegarde, autres téléphones et ordinateurs
+865|Il n’y a pas de sauvegarde pour ce compte.

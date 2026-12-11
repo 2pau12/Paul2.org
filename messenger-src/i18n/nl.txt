@@ -807,3 +807,61 @@
 805|GIF’s zoeken staat uit
 806|Dicteren
 807|Spreek nu. Tik opnieuw op de microfoon als je klaar bent.
+808|Je chats op dit apparaat
+809|Vul je pincode van 4 cijfers in om je chatback-up te ontgrendelen. Je ziet dan al je berichten, net als op je andere apparaten.
+810|Pincode
+811|Mijn chats ontgrendelen
+812|Koppel liever met een ander apparaat
+813|Dit apparaat koppelen?
+814|Je back-up is ontgrendeld, maar je hebt een nieuwere sleutel op een ander apparaat. Koppel met dat apparaat om ook je nieuwste berichten te lezen.
+815|Je hebt Paul2 op een ander apparaat ingesteld zonder het te koppelen. Koppel dit apparaat ermee om je chats hier te blijven lezen.
+816|Koppel dit apparaat met een telefoon of computer waarop je Paul2 al gebruikt om je eerdere berichten hier te zien. Dit is niet verplicht.
+817|Doorgaan zonder koppelen
+818|Je kunt meteen chatten. Berichten uit je back-up blijven leesbaar, nieuwere kunnen op dit apparaat niet gelezen worden.
+819|Je kunt meteen chatten, maar eerdere berichten kunnen op dit apparaat niet gelezen worden.
+820|Doorgaan zonder koppelen?
+821|Dit apparaat krijgt een nieuwe beveiligingssleutel. Eerdere berichten kun je hier niet lezen. Je andere apparaten moeten opnieuw aan dit apparaat gekoppeld worden, en je contacten zien dat je sleutel veranderd is.
+822|De pincode bestaat uit 4 cijfers.
+823|Ontgrendeld! Je chats worden geladen…
+824|Chatback-up
+825|Back-up staat aan
+826|Back-up staat uit
+827|Je chatsleutels zijn geback-upt, op slot met je pincode. Log op een nieuw apparaat in en typ je pincode om al je berichten te zien.
+828|Er is een back-up, maar dit apparaat kent de pincode nog niet. Vul hem in om de back-up bij te houden en oudere berichten hier te lezen.
+829|Maak een pincode om je chatsleutels te back-uppen. Een nieuwe telefoon of computer heeft dan alleen je pincode nodig om al je berichten te tonen.
+830|Pincode wijzigen
+831|Vul je pincode in
+832|Back-up uitzetten
+833|Pincode maken
+834|Chatback-up uitzetten?
+835|De back-up wordt van de server verwijderd. Een nieuw apparaat ziet je berichten dan alleen als je het koppelt aan een apparaat dat je al gebruikt.
+836|Chatback-up staat uit
+837|Verkeerde pincode. Nog {n} pogingen.
+838|Verkeerde pincode. De back-up is verwijderd na 10 verkeerde pogingen.
+839|Te veel pogingen. Wacht een uur en probeer het opnieuw.
+840|Typ hem nog een keer
+841|De twee pincodes zijn niet hetzelfde.
+842|Kies 4 cijfers. Je chatsleutels worden geback-upt, op slot met deze pincode. Log op een nieuwe telefoon of computer in en typ hem om al je berichten te zien. Paul2 kan je pincode niet zien of herstellen, dus kies er een die je onthoudt.
+843|Back-up aanzetten
+844|Chatback-up staat aan
+845|Ontgrendel je chatback-up op dit apparaat. Berichten uit de back-up worden hier leesbaar, en de back-up blijft bijgewerkt.
+846|Ontgrendelen
+847|Pincode vergeten?
+848|Nieuwe pincode maken?
+849|De oude back-up wordt vervangen door de sleutels op dit apparaat. Oudere berichten die alleen de oude back-up kon openen, gaan verloren.
+850|Nieuwe pincode maken
+851|Back-up ontgrendeld
+852|Kies 4 nieuwe cijfers. Je oude pincode werkt dan niet meer.
+853|Pincode gewijzigd
+854|Raak je chats nooit kwijt
+855|Maak een pincode van 4 cijfers om je chatsleutels te back-uppen. Krijg je een nieuwe telefoon of computer, log dan in en typ je pincode om al je berichten te zien.
+856|{n} berichten kunnen op dit apparaat niet gelezen worden.
+857|Zo lees je ze
+858|{n} heeft een nieuwe beveiligingssleutel. Waarschijnlijk ingelogd op een nieuw apparaat zonder het te koppelen.
+859|Vergrendelde berichten
+860|Deze berichten zijn verstuurd voordat dit apparaat je chatsleutel kreeg, dus ze kunnen hier niet geopend worden.
+861|Typ je pincode van 4 cijfers om je chatback-up te ontgrendelen, of koppel dit apparaat aan een apparaat dat je al gebruikt.
+862|Koppel dit apparaat aan een apparaat dat je al gebruikt om ze hier te lezen.
+863|Typ op een nieuw apparaat je back-uppincode of koppel het aan een apparaat dat je al gebruikt om je chats mee te nemen. Sla je allebei over, dan kun je oudere berichten daar niet lezen.
+864|Back-uppincode, meer telefoons en computers
+865|Er is geen back-up voor dit account.

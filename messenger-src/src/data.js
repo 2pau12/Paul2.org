@@ -49,7 +49,7 @@ function fileUrl(rec,name,thumb,tok){if(!rec||!name)return'';if(window.P2_FAKE_F
 
 /* ---------- people cache ---------- */
 const USERS=new Map();
-async function user(id){if(!id)return null;if(USERS.has(id))return USERS.get(id);try{const u=await one('users',id);USERS.set(id,u);return u}catch(e){const u={id,username:'',name:t('Deleted account'),gone:1};USERS.set(id,u);return u}}
+async function user(id){if(!id)return null;if(USERS.has(id))return USERS.get(id);try{const u=await one('users',id);USERS.set(id,u);Keys.check(u);return u}catch(e){const u={id,username:'',name:t('Deleted account'),gone:1};USERS.set(id,u);return u}}
 const uname=u=>u?(u.name||(u.username?'@'+u.username:t('Unknown'))):t('Unknown');
 
 /* ---------- auth ---------- */
@@ -106,6 +106,21 @@ const E2E={_k:null,_s:new Map(),
   m.plain=p;m.re=null;m.lp=null;m.f=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null;if(o.f&&m.enc&&o.f.k)m.f=o.f}catch(e){}}return m},
  openAll(ms){return Promise.all(ms.map(m=>this.openMsg(m)))}};
 
+/* ---------- other people's keys ---------- */
+// Someone who logs in on a new device without linking it gets a new key. Always lock messages for their newest key
+// (an open app could still have the old one), and show a note in the chat when a key changed, like Signal's safety number.
+const Keys={_at:new Map(),
+ ln:()=>'p2m-keys-'+meId(),cn:()=>'p2m-keych-'+meId(),
+ async fresh(ids){const now=Date.now(),need=[...new Set(ids)].filter(id=>id&&id!==meId()&&id!=='ai'&&now-(this._at.get(id)||0)>20000);
+  if(need.length){try{const r=await list('users',{filter:need.map(id=>'id='+q(id)).join('||'),perPage:50,fields:'id,pubkey'});
+   for(const x of r.items||[]){this._at.set(x.id,now);const u=USERS.get(x.id);if(u)u.pubkey=x.pubkey;else await user(x.id)}}catch(e){}}
+  let ch=false;for(const id of ids)if(this.check(USERS.get(id)))ch=true;return ch},
+ // true when this person's key is different from the one we saw before
+ check(u){if(!u||!u.id||!u.pubkey||u.id===meId()||u.id==='ai'||!AUTH)return false;const seen=LS.get(this.ln())||{},o=seen[u.id];if(o===u.pubkey)return false;
+  seen[u.id]=u.pubkey;LS.set(this.ln(),seen);if(!o)return false;
+  const c=LS.get(this.cn())||{};c[u.id]=(c[u.id]||[]).concat(new Date().toISOString()).slice(-5);LS.set(this.cn(),c);return true},
+ changes(uid){return(LS.get(this.cn())||{})[uid]||[]}};
+
 /* ---------- chats ---------- */
 const convKey=m=>m.group?'g:'+m.group:'u:'+(m.from===meId()?m.to:m.from);
 const Chat={
@@ -118,6 +133,7 @@ const Chat={
   // photos/videos are locked on this device; the key rides inside the encrypted text
   if(file&&await Media.ok()){await Safe.check(file.blob,file.kind);sealed=await Media.seal(file.blob,file.kind,file.name)}
   if((plain&&(re||lp))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined});
+  if(plain)await Keys.fresh(group?group.members:[to]);
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
    else{const u=await user(to);let pub=u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}

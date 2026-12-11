@@ -155,7 +155,7 @@ async function onLive(topic,d){
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
  else if(topic==='groups'){const g=d.record;if(d.action==='delete'||!(g.members||[]).includes(meId())){S.groups.delete(g.id);S.convs.delete('g:'+g.id);if(CUR&&CUR.key==='g:'+g.id)go('#/chats')}
-  else{S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
+  else{await Grp.open(g);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
   fillChats()}
  else if(topic==='announcements'){const a=d.record;if(!a)return;
   if(d.action==='create'){const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
@@ -180,7 +180,7 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
  {const L=$('#loading');L.classList.add('out');setTimeout(()=>L.remove(),260)}
  if(back&&back.mfaId)return authScreen('mfa',{mfaId:back.mfaId});
  if(back&&back.error)return authScreen('login',{error:back.error});
- const jm=/^#\/join\/([A-Za-z0-9]{16,40})/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
+ const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
 async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();

@@ -74,7 +74,7 @@ async function groupInfo(d,id){let g=S.groups.get(id);if(!g)return;await Promise
  closeDrawerBtn();wireMute('g:'+id);wireRemind('g:'+id);$('#ginv').onclick=()=>inviteSheet(g,adm);
  d.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>Call.start({group:id},b.dataset.gc==='1'));
  const upd=async(body,msg)=>{try{const r=await Chat.updateGroup(id,body);S.groups.set(id,r);if(CUR&&CUR.key==='g:'+id){CUR.group=r;Conv.head()}fillChats();groupInfo(d,id);if(msg)toast(msg)}catch(e){toast(e.message)}};
- const gi=$('#gimg');if(gi)gi.onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('image',await shrink(f,512,true),'group.jpg');upd(fd)};
+ const gi=$('#gimg');if(gi)gi.onchange=async e=>{const f=e.target.files[0];if(!f)return;upd({pic:await shrink(f,512,true)})};
  const rn=$('#gren');if(rn)rn.onclick=()=>{const s=sheet('<h3>'+t('Rename group')+'</h3><input class="in" id="gn" maxlength="40" value="'+esc(g.name)+'" autofocus><div class="btns"><button class="btn" type="button" id="gs">'+t('Save')+'</button></div>');$('#gs').onclick=()=>{const v=$('#gn').value.trim();if(v){closeSheet();upd({name:v})}}};
  const ga=$('#gadd');if(ga)ga.onclick=()=>pickPeople(t('Add members'),(S.friends||[]).filter(f=>!(g.members||[]).includes(f.id)),20-ms.length,async ids=>{if(ids.length)await upd({members:[...g.members,...ids]},t('Added'))});
  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const mid=b.dataset.m;if(mid===meId())return;const u=USERS.get(mid),isA=(g.admins||[]).includes(mid);

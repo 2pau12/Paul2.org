@@ -108,7 +108,7 @@ const E2E={_k:null,_s:new Map(),
 const convKey=m=>m.group?'g:'+m.group:'u:'+(m.from===meId()?m.to:m.from);
 const Chat={
  recent:()=>list('messages',{sort:'-created',perPage:300,fields:'id,from,to,group,text,image,video,enc,created,collectionId'}),
- groups:()=>all('groups',{sort:'-updated'}),
+ groups:async()=>Grp.openAll(await all('groups',{sort:'-updated'})),
  dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  async send({to,group,text,re,file,lp}){let body={from:meId()};let plain=text||'',sealed=null;
@@ -123,9 +123,12 @@ const Chat={
   if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);if(sealed)fd.append('enc',sealed.blob,'file.bin');else fd.append(file.kind,file.blob,file.name);body=fd}
   const r=await make('messages',body);if(sealed){r.f=sealed.meta;Media.prime(r,'enc',file.blob)}return r},
  del:id=>kill('messages',id),
- group:id=>one('groups',id),
- createGroup:(name,members,img)=>{const fd=new FormData();fd.append('name',name);[meId(),...members].forEach(m=>fd.append('members',m));fd.append('admins',meId());if(img)fd.append('image',img,'group.jpg');return make('groups',fd)},
- updateGroup:(id,b)=>edit('groups',id,b)};
+ group:async id=>Grp.open(await one('groups',id)),
+ // new groups get a locked name + picture once the server can take them
+ async createGroup(name,members,img){if(await Media.caps('egroups'))return Grp.create(name,members,img);const fd=new FormData();fd.append('name',name);[meId(),...members].forEach(m=>fd.append('members',m));fd.append('admins',meId());if(img)fd.append('image',img,'group.jpg');return make('groups',fd)},
+ // b: {name} / {pic: blob} / {members, admins} ...
+ async updateGroup(id,b){const g=S.groups.get(id)||await this.group(id);if(g&&g.meta)return Grp.patch(g,b);
+  if(b.pic){const fd=new FormData();fd.append('image',b.pic,'group.jpg');b=fd}return Grp.open(await edit('groups',id,b))}};
 
 /* ---------- friends ---------- */
 const Friends={

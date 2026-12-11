@@ -83,7 +83,7 @@ const initials=s=>{s=String(s||'').replace(/^@/,'').trim();if(!s)return'?';const
 function av(u,cls){cls=cls||'';if(!u)return'<span class="av '+cls+'">'+I('user')+'</span>';
  if(u.avatar&&!u.gone)return'<span class="av '+cls+'" style="background:'+hue(u.id)+'"><img src="'+esc(fileUrl(u,u.avatar,'100x100'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
  return'<span class="av '+cls+'" style="background:'+hue(u.id)+'">'+esc(initials(u.name||u.username))+'</span>'}
-function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g.image)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(fileUrl(g,g.image,'96x96'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g._src)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(g._src)+'" alt="" onerror="this.remove()"></span>';if(g.image&&!g.meta)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(fileUrl(g,g.image,'96x96'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
  return'<span class="av '+cls+'" style="background:'+hue(g.id)+'">'+I('users')+'</span>'}
 const nameColor=id=>hue(id);
 

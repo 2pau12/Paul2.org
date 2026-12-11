@@ -176,9 +176,10 @@ async function missedCard(c){const other=c.from===meId()?(c.members||[]).find(x=
  $('#cbk').onclick=()=>{closeSheet();Call.start(c.group?{group:c.group}:{to:other},!!c.video)}}
 
 /* ---------- secret group invite links ---------- */
-const inviteUrl=tok=>location.origin+'/#/join/'+tok;
+// a locked group's link carries its secret after the token (the part after # never reaches any server)
+const inviteUrl=(tok,G)=>location.origin+'/#/join/'+tok+(G?'/'+G:'');
 async function inviteSheet(g,adm,reset){let tok;try{tok=(await req('/api/p2/group/invite',{body:{group:g.id,reset:!!reset}})).token}catch(e){return toast(e.message)}
- const url=inviteUrl(tok);
+ const raw=g.meta?await Grp.key(g):null;const url=inviteUrl(tok,raw?Grp.b64u(raw):'');
  sheet('<h3>'+I('link')+' '+t('Invite link')+'</h3><p>'+t('Anyone with this link can join {n}. Only share it with people you trust.',{n:esc(g.name)})+'</p>'+
   '<div class="invbox"><span id="invu">'+esc(url)+'</span></div>'+
   '<div class="btns"><button class="btn ghost" type="button" id="invc">'+I('copy','s')+t('Copy link')+'</button>'+(navigator.share?'<button class="btn" type="button" id="invs">'+I('send','s')+t('Share')+'</button>':'')+'</div>'+
@@ -186,12 +187,13 @@ async function inviteSheet(g,adm,reset){let tok;try{tok=(await req('/api/p2/grou
  $('#invc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast(t('Copied')),()=>toast(url))};
  const sh=$('#invs');if(sh)sh.onclick=()=>navigator.share({title:g.name,text:t('Join {n} on Paul2',{n:g.name}),url}).catch(()=>{});
  const rr=$('#invr');if(rr)rr.onclick=async()=>{if(!await confirmBox(t('Make a new link?'),t('The old link stops working. People already in the group stay.'),t('Make a new link')))return;inviteSheet(g,adm,true)};stat('group-invite','Invite link opened',1)}
-async function joinPage(el,tok){el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Join group')+'</b></span></header><div class="empty"><div class="card" id="jc"><p>'+t('Loading…')+'</p></div></div>';
+async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test(ROUTE.sub)?ROUTE.sub:'';el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Join group')+'</b></span></header><div class="empty"><div class="card" id="jc"><p>'+t('Loading…')+'</p></div></div>';
  let p;try{p=await req('/api/p2/group/peek?t='+encodeURIComponent(tok))}catch(e){const c=$('#jc');if(c)c.innerHTML=I('link')+'<h2>'+t('Link not working')+'</h2><p>'+esc(e.message)+'</p><button class="btn" type="button" data-go="#/chats">'+t('Go to chats')+'</button>';return}
+ if(p.meta){let o=null;if(G)try{o=await Grp.unlock(Grp.unb64u(G),p.meta)}catch(e){}p.name=o&&o.n?o.n:t('Group')}
  const c=$('#jc');if(!c)return;
  c.innerHTML='<span class="av xl" style="background:'+hue(p.id)+';margin:0 auto 12px">'+I('users')+'</span><h2>'+esc(p.name)+'</h2><p>'+t('Group')+' · '+t('{n} members',{n:p.members})+'</p>'+
   (p.member?'<button class="btn wide" type="button" data-go="#/g/'+esc(p.id)+'">'+t('Open chat')+'</button>':p.full?'<p class="hint">'+t('This group is full (20 people).')+'</p>':'<button class="btn wide" type="button" id="jgo">'+t('Join group')+'</button><p class="hint" style="margin-top:10px">'+t('Everyone in the group will see your name and username.')+'</p>');
- const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}
+ const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});if(G)Grp.linkKey(r.id,G);const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}
 
 /* GIF presets: Noto animated emoji (Google, CC BY 4.0), files in /gif/ */
 const GIFS=['1f602','1f923','2764_fe0f','1f60d','1f618','1f973','1f389','1f44d','1f44f','1f64f','1f525','1f4af','1f44b','1f917','1f60e','1f60f','1f92a','1f914','1f644','1f62e','1f92f','1f631','1f97a','1f972','1f62d','1f621','1f634','1f480'];

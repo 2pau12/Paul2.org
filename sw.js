@@ -2,9 +2,47 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
+// Group names are end-to-end encrypted: the app keeps each group's key in IndexedDB so the alert
+// can show the real name. The server only sends the locked name ("gm").
+function groupKey(gid) {
+  return new Promise((ok) => {
+    try {
+      const o = indexedDB.open('p2m', 1);
+      o.onupgradeneeded = () => o.result.createObjectStore('gk');
+      o.onerror = () => ok(null);
+      o.onsuccess = () => {
+        try {
+          const r = o.result.transaction('gk').objectStore('gk').get(gid);
+          r.onsuccess = () => ok(r.result || null);
+          r.onerror = () => ok(null);
+        } catch (_) { ok(null); }
+      };
+    } catch (_) { ok(null); }
+  });
+}
+async function groupName(gid, gm) {
+  try {
+    const raw = await groupKey(gid);
+    const p = String(gm || '').split('.');
+    if (!raw || p[0] !== 'gm1' || p.length !== 3) return '';
+    const u = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', u(raw), 'AES-GCM', false, ['decrypt']);
+    const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u(p[1]) }, k, u(p[2]))));
+    return String((o && o.n) || '').slice(0, 40);
+  } catch (_) { return ''; }
+}
+
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch (_) { d = { title: 'Paul2', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(show(d));
+});
+
+async function show(d) {
+  if (d.gid && d.gm) {
+    const n = await groupName(d.gid, d.gm);
+    if (n) { if (d.type === 'rem') d.body = n; else d.title = n; }
+  }
   const call = d.type === 'call';
   const tag = d.tag || (d.call ? 'call-' + d.call : 'paul2');
   const opts = {
@@ -20,8 +58,8 @@ self.addEventListener('push', (e) => {
     opts.vibrate = [500, 250, 500, 250, 500, 250, 500];
     opts.actions = [{ action: 'answer', title: d.answer || 'Answer' }];
   }
-  e.waitUntil(self.registration.showNotification(d.title || 'Paul2', opts));
-});
+  return self.registration.showNotification(d.title || 'Paul2', opts);
+}
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

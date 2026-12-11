@@ -664,8 +664,7 @@ html.iosapp.storyon::before{background:#000!important}
 .updbar .btn{height:36px;padding:0 14px;font-size:14px}.updbar .ibtn{width:34px;height:34px;color:var(--muted)}
 @media (min-width:760px){.updbar{top:auto;bottom:20px}}
 /* ---------- Paul2 AI ---------- */
-.av.ai{background:#111318;color:#fff}
-html.dark .av.ai{background:#f4f5f7;color:#111318}
+.av.ai{background:var(--accent);color:var(--accent-ink,#fff)}
 .av.ai svg{width:66%;height:66%;display:block}
 .aihero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:26px auto 8px;max-width:440px;padding:0 8px}
 .aihero h2{margin:12px 0 4px;font-size:21px}

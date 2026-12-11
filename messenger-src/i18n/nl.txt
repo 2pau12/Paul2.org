@@ -634,3 +634,11 @@
 632|Dat is de limiet voor vandaag. Paul2 AI kan morgen weer antwoorden.
 633|Typ eerst een vraag.
 634|Paul2 AI neemt even pauze. Probeer het over een minuut opnieuw.
+635|Stel snelle vragen, zoals je online zou zoeken.
+636|Deze browser kan niet dicteren. Probeer Chrome, Edge of Safari.
+637|Dicteren stoppen
+638|Sta de microfoon toe om te dicteren.
+639|Dicteren heeft een internetverbinding nodig.
+640|Dicteren is gestopt. Probeer het opnieuw.
+641|Dicteren (Engels)
+642|Spreek in het Engels. Tik nog eens op de microfoon als je klaar bent.

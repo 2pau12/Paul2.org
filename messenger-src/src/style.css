@@ -664,8 +664,8 @@ html.iosapp.storyon::before{background:#000!important}
 .updbar .btn{height:36px;padding:0 14px;font-size:14px}.updbar .ibtn{width:34px;height:34px;color:var(--muted)}
 @media (min-width:760px){.updbar{top:auto;bottom:20px}}
 /* ---------- Paul2 AI ---------- */
-.av.ai{background:linear-gradient(135deg,var(--accent) 0%,color-mix(in srgb,var(--accent) 45%,#a855f7) 100%);color:#fff}
-.av.ai svg{width:54%;height:54%;display:block}
+.av.ai{background:var(--accent);color:var(--accent-ink,#fff)}
+.av.ai svg{width:60%;height:60%;display:block}
 .aihero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:26px auto 8px;max-width:440px;padding:0 8px}
 .aihero h2{margin:12px 0 4px;font-size:21px}
 .aihero p{margin:0 0 18px;color:var(--muted);font-size:14.5px;line-height:1.45}
@@ -681,3 +681,11 @@ html.iosapp.storyon::before{background:#000!important}
 .aisrc .ic{width:13px;height:13px}
 .b.aierr{color:var(--muted)}
 .blank .airow{display:flex;width:100%;max-width:360px;margin-left:auto;margin-right:auto;border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.comp .box{position:relative}
+.comp .box:has(.mic) textarea{padding-right:44px}
+.comp .mic{position:absolute;right:4px;bottom:3px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s}
+.comp .mic:hover{color:var(--text)}
+.comp .mic .ic{width:21px;height:21px}
+.comp .mic.rec{color:#fff;background:var(--danger);animation:micpulse 1.4s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 45%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+textarea.dict{caret-color:var(--danger)}

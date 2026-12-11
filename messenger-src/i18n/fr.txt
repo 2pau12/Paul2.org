@@ -634,3 +634,11 @@
 632|C’est la limite pour aujourd’hui. Paul2 AI pourra répondre de nouveau demain.
 633|Écris d’abord une question.
 634|Paul2 AI fait une pause. Réessaie dans une minute.
+635|Pose des questions rapides, comme une recherche en ligne.
+636|Ce navigateur ne permet pas la dictée. Essaie Chrome, Edge ou Safari.
+637|Arrêter la dictée
+638|Autorise le micro pour utiliser la dictée.
+639|La dictée a besoin d’une connexion internet.
+640|La dictée s’est arrêtée. Réessaie.
+641|Dicter (anglais)
+642|Parle en anglais. Touche à nouveau le micro quand tu as fini.

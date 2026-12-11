@@ -2,7 +2,7 @@
 // The chat lives only on this device (localStorage). Each question goes to /api/p2/ai/ask on our own
 // server, which answers it and keeps nothing.
 const AIKEY='a:ai';
-const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.2 3.2c.3-.9 1.6-.9 1.9 0l1.2 3.6a4.8 4.8 0 0 0 3 3l3.6 1.2c.9.3.9 1.6 0 1.9l-3.6 1.2a4.8 4.8 0 0 0-3 3l-1.2 3.6c-.3.9-1.6.9-1.9 0L9 17.1a4.8 4.8 0 0 0-3-3l-3.6-1.2c-.9-.3-.9-1.6 0-1.9L6 9.8a4.8 4.8 0 0 0 3-3z"/><path fill="currentColor" opacity=".75" d="M18.6 1.6c.1-.4.7-.4.8 0l.4 1.2c.2.6.6 1 1.2 1.2l1.2.4c.4.1.4.7 0 .8l-1.2.4c-.6.2-1 .6-1.2 1.2l-.4 1.2c-.1.4-.7.4-.8 0l-.4-1.2a1.9 1.9 0 0 0-1.2-1.2L16.6 5c-.4-.1-.4-.7 0-.8l1.2-.4c.6-.2 1-.6 1.2-1.2z"/></svg>';
+const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 17.2 9.4 6.8h.8l4.2 10.4M6.9 13.3h6.2M18.3 6.8v10.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 IC.calc='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>';
 const aiAv=cls=>'<span class="av ai '+(cls||'')+'">'+SPARK+'</span>';
 const AI={wait:false,
@@ -16,7 +16,7 @@ const AI={wait:false,
  list(){this.me();return{items:this.all().slice().reverse()}},
  sync(){const cv=this.conv();S.convs.set(AIKEY,cv);fillChats()},
  ideas:()=>[t('What’s the weather in Brussels today?'),t('What is 15 × 24?'),t('What’s the biggest country in the world?'),t('Name all the continents'),t('What time is it in Tokyo?')],
- hero(){return'<div class="aihero">'+aiAv('xl')+'<h2>Paul2 AI</h2><p>'+t('Ask quick questions, like you would search online. Free, and no ads.')+'</p><div class="aiideas">'+
+ hero(){return'<div class="aihero">'+aiAv('xl')+'<h2>Paul2 AI</h2><p>'+t('Ask quick questions, like you would search online.')+'</p><div class="aiideas">'+
   this.ideas().map(x=>'<button class="aiidea" type="button">'+esc(x)+'</button>').join('')+'</div></div>'},
  wireHero(root){root.querySelectorAll('.aiidea').forEach(b=>b.onclick=()=>this.send(b.textContent))},
  typing(on){const l=$('#mlist');if(!l)return;const x=$('#aityp');if(x)x.remove();if(on&&CUR&&CUR.kind==='a'){l.insertAdjacentHTML('beforeend','<div class="m first" id="aityp" aria-label="'+t('Paul2 AI is thinking…')+'"><div class="b aityping"><span></span><span></span><span></span></div></div>')}},

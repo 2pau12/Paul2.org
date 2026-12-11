@@ -634,3 +634,11 @@
 632|Asta e limita pentru azi. Paul2 AI poate răspunde din nou mâine.
 633|Scrie mai întâi o întrebare.
 634|Paul2 AI ia o pauză. Încearcă din nou peste un minut.
+635|Pune întrebări rapide, ca într-o căutare online.
+636|Acest browser nu poate dicta. Încearcă Chrome, Edge sau Safari.
+637|Oprește dictarea
+638|Permite microfonul ca să poți dicta.
+639|Dictarea are nevoie de internet.
+640|Dictarea s-a oprit. Încearcă din nou.
+641|Dictează (engleză)
+642|Vorbește în engleză. Atinge din nou microfonul când ai terminat.

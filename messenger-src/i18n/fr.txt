@@ -740,3 +740,4 @@
 738|L’itinéraire fait une pause. Réessaie dans une minute.
 739|Lieu inconnu.
 740|Impossible de lire l’enregistrement. Réessaie.
+741|Cet appareil ne peut pas afficher la carte. Utilise Ouvrir dans Plans.

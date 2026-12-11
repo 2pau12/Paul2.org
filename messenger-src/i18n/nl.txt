@@ -740,3 +740,4 @@
 738|De routeplanner neemt even pauze. Probeer het over een minuut opnieuw.
 739|Onbekende plek.
 740|De opname kon niet gelezen worden. Probeer het opnieuw.
+741|Dit apparaat kan de kaart niet tonen. Gebruik Openen in Kaarten.

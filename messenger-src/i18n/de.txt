@@ -740,3 +740,4 @@
 738|Die Routenplanung macht kurz Pause. Versuch es in einer Minute noch mal.
 739|Unbekannter Ort.
 740|Die Aufnahme konnte nicht gelesen werden. Versuch es noch mal.
+741|Dieses Gerät kann die Karte nicht anzeigen. Nutze In Karten öffnen.

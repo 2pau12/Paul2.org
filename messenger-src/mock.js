@@ -59,6 +59,9 @@ async function seed(){const C=crypto.subtle;
  sto('u_sam',25,{text:'New playlist is out 🎧',bg:'#7c3aed'});sto('u_noor',300,{pic:pic(720,1280,'#0ea5e9','#1e3a8a','Beach')});
  db.reports.push({id:rid(),collectionId:'reports',reporter:'u_mila',target:'u_kevin',message:'',post:'',reason:'spam',note:'Keeps sending me crypto links',snapshot:'(chat message, as shown to the reporter)\nInvest 100 euro now and get 10x back!! https://crypto-deals.example',status:'open',created:now(-50*60e3)},
   {id:rid(),collectionId:'reports',reporter:'u_sam',target:'u_kevin',message:'',post:'',reason:'mean',note:'',snapshot:'@kevin · Kevin Deals\nDM me for deals',status:'open',created:now(-20*60e3)});
+ db.feedback=[{id:rid(),collectionId:'feedback',user:'u_mila',kind:'idea',text:'Could you add voice messages? Like hold the mic button and it records 🎤',screen:'chat',device:'iPhone · app · nl · 390×844',status:'open',created:now(-35*60e3)},
+  {id:rid(),collectionId:'feedback',user:'u_sam',kind:'bug',text:'When I rotate my phone during a video call the picture goes black for a second.',screen:'chat',device:'Android · Chrome · en · 412×915',status:'open',created:now(-3*3600e3)},
+  {id:rid(),collectionId:'feedback',user:'u_noor',kind:'love',text:'Love that there are no ads. Told my whole class about it!',screen:'chats',device:'Windows · Edge · en · 1536×730',status:'open',created:now(-26*3600e3)}];
  db.calls.push({id:rid(),collectionId:'calls',from:'u_mila',group:'',members:['u_mila','u_paul2'],joined:[],video:true,answered:true,ended:true,created:now(-day*1-300*60e3)},
   {id:rid(),collectionId:'calls',from:'u_paul2',group:'',members:['u_paul2','u_sam'],joined:[],video:false,answered:true,ended:true,created:now(-2*day*60e3)},
   {id:rid(),collectionId:'calls',from:'u_noor',group:'',members:['u_noor','u_paul2'],joined:[],video:false,answered:false,ended:true,created:now(-95*60e3)},
@@ -107,6 +110,9 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
+ if(p==='/api/p2/viewing'){window.__viewing=B.chat;return{ok:true}}
+ if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
+ if(p==='/api/p2/gif/key'){if(window.P2_OLD_SERVER)err(404,'Not found');if(method==='POST'){if(!me.mod)err(403,'Only moderators can do this.');DB.gifkey=String(B.key||'');save();return{ok:true,key:DB.gifkey}}return{key:DB.gifkey===undefined?'test-key':DB.gifkey}}
  if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
  if(p==='/api/p2/push/sub')return{ok:true};
@@ -176,6 +182,12 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    if(!me.mod)err(403,'Only superusers can perform this action.');
    if(method==='PATCH'){const r=DB.reports.find(x=>x.id===id);Object.assign(r,B);save();return res(r)}
    const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.reports.filter(r=>!st||r.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(r=>Object.assign({},r,{expand:{reporter:DB.users[r.reporter],target:DB.users[r.target]}})))}}
+  if(col==='feedback'){DB.feedback=DB.feedback||[];if(window.P2_OLD_SERVER)err(404,'Not found');
+   if(method==='POST'){if(B.user!==MEID)err(400,'Failed to create record.');const f={id:rid(),collectionId:'feedback',collectionName:'feedback',user:MEID,kind:B.kind,text:B.text,screen:B.screen||'',device:B.device||'',status:'open',created:now()};DB.feedback.push(f);save();emit('p2','',{t:'fb',id:f.id},Object.values(DB.users).filter(u=>u.mod).map(u=>u.id));return res(f)}
+   if(!me.mod)err(403,'Only superusers can perform this action.');
+   if(method==='PATCH'){const f=DB.feedback.find(x=>x.id===id);Object.assign(f,B);save();return res(f)}
+   if(method==='DELETE'){DB.feedback=DB.feedback.filter(x=>x.id!==id);save();return{}}
+   const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.feedback.filter(f=>!st||f.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(f=>Object.assign({},f,{expand:{user:DB.users[f.user]}})))}}
   if(col==='receipts'){const my=new Set(Object.values(DB.groups).filter(g=>g.members.includes(MEID)).map(g=>g.id));return{items:res((DB.receipts||[]).filter(r=>r.user!==MEID&&(r.peer===MEID||my.has(r.group))))}}
   if(col==='announcements'){DB.announcements=DB.announcements||[];if(method==='DELETE'){if(!me.mod)err(403,'');const a=DB.announcements.find(x=>x.id===id);DB.announcements=DB.announcements.filter(x=>x.id!==id);save();if(a)emit('announcements','delete',a);return{}}
    const bf=(filter.match(/created<"([^"]+)"/)||[])[1];return{items:res(DB.announcements.filter(a=>!bf||a.created<bf).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,+(Q.get('perPage')||50)))}}
@@ -199,3 +211,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
 const a=J(AS+':paul2-auth');if(!a||!a.token||a.token!=='tok_u_'+AS)raw.set.call(localStorage,AS+':paul2-auth',JSON.stringify({token:'tok_u_'+AS,record:{id:'u_'+AS,username:AS,verified:true}}));
 if(new URLSearchParams(location.search).has('loggedout'))raw.rm.call(localStorage,AS+':paul2-auth');
 })();
+/* fake KLIPY results for local tests only (the real API isn't reachable here): plain grey boxes, never shipped */
+window.P2_FAKE_GIFS=window.P2_FAKE_GIFS||(async(q,p)=>{await new Promise(r=>setTimeout(r,250));
+ return{items:Array.from({length:12},(_,i)=>{const w=[480,360,400][i%3],h=[270,360,300][(i+p)%3];const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=i%2?'#cbd5e1':'#d6dde6';x.fillRect(0,0,w,h);
+  x.fillStyle='#64748b';x.font='600 '+Math.round(h/9)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('test GIF '+(i+1+(p-1)*12),w/2,h/2);const u=cv.toDataURL('image/webp',.8);
+  return{slug:'fake-'+p+'-'+i,title:'test '+(i+1),prev:{url:u,w,h},full:{url:u,w,h,fmt:'webp'}}}),more:p<3}});

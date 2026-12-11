@@ -148,9 +148,9 @@ function ago(s){const m=Math.round((Date.now()-dt(s))/60000);if(m<1)return t('Ju
 /* ---------- admin (moderators) ---------- */
 async function sAdmin(w){if(!me().mod){w.innerHTML='';return go('#/settings')}
  w.innerHTML='<div class="group"><div class="gt">'+t('Message everyone')+'</div><div class="item">'+officialAv('sm')+'<span class="t"><b style="display:flex;gap:5px;align-items:center">Paul2'+VB+'</b><small>'+t('Send an announcement to every Paul2 user. It shows up in their chats from the official Paul2 account, with the blue check.')+'</small></span></div>'+
-  '<div style="padding:4px 16px 16px"><button class="btn wide" type="button" data-go="#/o/paul2">'+I('send','s')+t('Write to everyone')+'</button></div></div>'+
-  '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div>';
- wireSeg('rst',v=>adminReports(v));adminReports('open')}
+  '<div style="padding:4px 16px 16px"><button class="btn wide" type="button" data-go="#/o/paul2">'+I('send','s')+t('Write to everyone')+'</button></div></div><div id="admfb"></div>'+
+  '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div><div id="admgif"></div>';
+ wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'))}
 async function adminReports(status){const box=$('#replist');if(!box)return;let rs=[];
  try{rs=await all('reports',{filter:'status='+q(status),sort:'-created',expand:'reporter,target'})}catch(e){box.innerHTML='<div class="item"><span class="t"><small>'+esc(e.message)+'</small></span></div>';return}
  if(!$('#replist'))return;
@@ -195,11 +195,7 @@ async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test
   (p.member?'<button class="btn wide" type="button" data-go="#/g/'+esc(p.id)+'">'+t('Open chat')+'</button>':p.full?'<p class="hint">'+t('This group is full (20 people).')+'</p>':'<button class="btn wide" type="button" id="jgo">'+t('Join group')+'</button><p class="hint" style="margin-top:10px">'+t('Everyone in the group will see your name and username.')+'</p>');
  const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});if(G)Grp.linkKey(r.id,G);const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}
 
-/* GIF presets: Noto animated emoji (Google, CC BY 4.0), files in /gif/ */
-const GIFS=['1f602','1f923','2764_fe0f','1f60d','1f618','1f973','1f389','1f44d','1f44f','1f64f','1f525','1f4af','1f44b','1f917','1f60e','1f60f','1f92a','1f914','1f644','1f62e','1f92f','1f631','1f97a','1f972','1f62d','1f621','1f634','1f480'];
-const gifChar=c=>c.split('_').map(h=>String.fromCodePoint(parseInt(h,16))).join('');
-function gifPick(){if(!CUR||CUR.kind==='o')return;const s=sheet('<h3>'+t('GIFs')+'</h3><div class="gifs">'+GIFS.map(g=>'<button type="button" data-g="'+g+'" aria-label="'+gifChar(g)+'"><img src="/gif/'+g+'.gif" alt="" loading="lazy" decoding="async"></button>').join('')+'</div><p class="hint gcred">'+t('Animated emoji: Google Noto, CC BY 4.0')+'</p>');
- s.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(s.classList.contains('sending'))return;s.classList.add('sending');busy(b,async()=>{try{const r=await fetch('/gif/'+b.dataset.g+'.gif');if(!r.ok)throw new Error(t('Something went wrong'));const blob=new Blob([await r.blob()],{type:'image/gif'});closeSheet();await Conv.send('',{kind:'image',blob,name:'gif-'+b.dataset.g+'.gif'});stat('gif','GIF sent',1)}catch(e){s.classList.remove('sending');toast(e.message)}})})}
+// gifPick() (GIF search + these stickers) lives in gifs.js
 
 /* pull down to refresh (touch, side lists) */
 function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,d=0,on=false,run=false,bx=0,bt=0;const TH=64;

@@ -40,11 +40,11 @@ function drawSide(){const el=$('#side'),r=ROUTE;
  if(r.tab==='chats')return chatList(el);if(r.tab==='calls')return callList(el);if(r.tab==='contacts')return contactList(el);if(r.tab==='settings')return settingsMenu(el)}
 
 function chatList(el){
- if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1><button class="pbtn" type="button" data-go="#/new">'+I('plus')+'<span>'+t('New chat')+'</span></button></div>'+
+ if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1>'+fbBtn()+'<button class="pbtn" type="button" data-go="#/new">'+I('plus')+'<span>'+t('New chat')+'</span></button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="cq" placeholder="'+t('Search chats')+'" autocomplete="off" spellcheck="false"></label>'+
   '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups'],['later','Later']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+(k==='later'?I('clock','s'):'')+t(l)+'</button>').join('')+'</div>'+
   '<div class="sbody chatlist"><div id="strow"></div><div id="banners"></div><div id="clist" role="list"></div></div>';
-  $('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
+  $('#fbB').onclick=feedbackSheet;$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
 function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Kovi';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
@@ -52,7 +52,7 @@ function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
  else if(isVid(m))s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
- else if(isPic(m))s=I('image')+'<span>'+esc(m.plain||t('Photo'))+'</span>';
+ else if(isPic(m))s=(isGif(m)?'<span class="gtag">GIF</span>':I('image'))+'<span>'+esc(m.plain||(isGif(m)?t('GIF'):t('Photo')))+'</span>';
  else s='<span>'+esc(m.plain||'')+'</span>';
  if(m.from===meId())s=Rcpt.icon(Rcpt.state(m,c.key))+s;else if(c.kind==='g'){const u=USERS.get(m.from);if(u)s='<span style="flex:none;max-width:40%">'+esc((u.name||u.username||'').split(' ')[0])+':</span>'+s}
  return s}
@@ -71,7 +71,7 @@ function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').f
   '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div><div style="margin-top:22px">'+vegaCard()+'</div></div>';return}
  const cur=ROUTE.view+':'+ROUTE.id;
  box.innerHTML=vc+cs.map(c=>{const muted=PREFS.muted[c.key],rm=remOf(c.key),rd=rm&&Rem.due(rm);return'<button class="row'+(c.unread||rd?' unread':'')+(rd?' remdue':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
-  '<span class="mid"><span class="top"><span class="nm">'+esc(convName(c))+'</span>'+(c.kind==='o'?VB:c.kind==='u'?vb(USERS.get(c.id)):'')+'<span class="tm">'+(c.at?shortWhen(c.at):'')+'</span></span><span class="sub">'+snippet(c.last,c)+
+  '<span class="mid"><span class="top"><span class="nm">'+esc(convName(c))+'</span>'+(c.kind==='o'?VB:c.kind==='u'?vb(USERS.get(c.id)):'')+'<span class="tm">'+(c.at?shortWhen(c.at):'')+'</span></span><span class="sub">'+(Typing.who(c.key).length?'<span class="ctyp">'+Typing.dots()+esc(Typing.label(c.key))+'</span>':snippet(c.last,c))+
   '<span class="end" style="flex:none">'+(rm?'<span class="remtag'+(rd?' due':'')+'" title="'+esc(t('Reminder'))+'">'+I('clock','s')+(rd?t('Now'):esc(remShort(dt(rm.at))))+'</span>':'')+(muted?I('belloff','muted-ic'):'')+(c.unread?'<span class="badge'+(muted?'" style="background:var(--faint)':'')+'">'+(c.unread>99?'99+':c.unread)+'</span>':'')+'</span></span></span></button>'}).join('')}
 // Kovi gets its own card pinned on top of the chat list, so it doesn't look like a normal chat (Paul2, Dec 11)
 const vegaCard=on=>'<button class="vcard'+(on?' on':'')+'" type="button" data-go="#/a/ai">'+aiAv('vga')+'<span class="mid"><b>Kovi</b><span>'+t('Weather, sums, quick facts. Ask anything.')+'</span></span>'+I('chev','vgo')+'</button>';
@@ -141,7 +141,7 @@ async function onLive(topic,d){
  if(topic==='messages'){const m=d.record;if(!m)return;
   if(d.action==='create'){await E2E.openMsg(m);if(m.group&&!S.groups.has(m.group)){try{S.groups.set(m.group,await Chat.group(m.group))}catch(e){return}}
    await user(m.from);const k=convKey(m);let c=S.convs.get(k);if(!c){c={key:k,kind:m.group?'g':'u',id:m.group||(m.from===meId()?m.to:m.from),unread:0};S.convs.set(k,c);await user(c.id)}
-   if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}Rcpt.saw(k,m.from,m.created);
+   if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}Rcpt.saw(k,m.from,m.created);Typing.clear(k,m.from);
    const open=CUR&&CUR.key===k&&!document.hidden;if(m.from!==meId())Rcpt.mark(k,m.created);
    if(open){Conv.add(m);markRead(k,m.created)}
    else if(m.from!==meId()){c.unread=(c.unread||0)+1;if(!PREFS.muted[k]){blip('in');if(CUR&&CUR.key===k&&document.hidden){}else if(!document.hidden)inAppNote(c,m)}}
@@ -150,7 +150,7 @@ async function onLive(topic,d){
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats())}
+ else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive()}
  else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
@@ -183,7 +183,7 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
  const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
-async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();
+async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
  if(window.crypto&&crypto.subtle){if(Link.needed())Link.screen();else E2E.key().catch(()=>{})}
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();

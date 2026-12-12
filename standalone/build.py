@@ -1,14 +1,25 @@
 """Repack the Paul2 server with the standalone page embedded in setup.sh."""
-import io, tarfile, pathlib, sys
+import base64, io, tarfile, pathlib, sys
 page=pathlib.Path(__file__).with_name('page.html.in').read_text()
 assert '\nTHALEON_HTML\n' not in page
+def assets():
+ commands=[]
+ for name in ['manifest.webmanifest','sw.js','thaleon-180.png','thaleon-192.png','thaleon-512.png']:
+  data=base64.encodebytes(pathlib.Path(__file__).with_name(name).read_bytes()).decode()
+  commands.append(f"""  asset_next=$(mktemp /var/www/thaleon/asset.XXXXXX)
+  base64 -d > "$asset_next" <<'THALEON_ASSET'
+{data}THALEON_ASSET
+  chmod 644 "$asset_next"
+  mv -f "$asset_next" /var/www/thaleon/{name}
+""")
+ return ''.join(commands)
 def setup(s):
  a=s.index("  cat >> \"$caddy_next\" <<'THALEON'")
  if '  install -d -m 755 /var/www/thaleon' in s:
   a=s.index('  install -d -m 755 /var/www/thaleon')
  b=s.index('\nTHALEON\n',a)
  return s[:a].replace("# Test the new hostname before connecting the standalone Thaleon app.", "# Serve the standalone Thaleon preview on the Paul2 server only.")+"""  install -d -m 755 /var/www/thaleon
-  page_next=$(mktemp /var/www/thaleon/index.XXXXXX)
+"""+assets()+"""  page_next=$(mktemp /var/www/thaleon/index.XXXXXX)
   cat > "$page_next" <<'THALEON_HTML'
 """+page+"""THALEON_HTML
   chmod 644 "$page_next"
@@ -21,16 +32,17 @@ thaleon.paul2.org {
         Cache-Control "no-store"
         X-Content-Type-Options nosniff
         Referrer-Policy no-referrer
-        Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data: https://api.paul2.org; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' data: https://api.paul2.org; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     }
     @preview {
         method POST
-        path /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/p2/thaleon/ask /api/p2/thaleon/stt
+        path /api/collections/users/auth-refresh /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/p2/thaleon/ask /api/p2/thaleon/stt
     }
     handle @preview {
         reverse_proxy 127.0.0.1:8090
     }
-    handle / {
+    @app path / /manifest.webmanifest /sw.js /thaleon-180.png /thaleon-192.png /thaleon-512.png
+    handle @app {
         root * /var/www/thaleon
         file_server
     }

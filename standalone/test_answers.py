@@ -31,6 +31,18 @@ class Answers(unittest.TestCase):
         self.assertEqual(ai.wiki_notes("Debug my Python code"), (None, None))
         self.fetch.assert_not_called()
 
+    def test_conversation_has_no_source(self):
+        for q in ["I hate you", "I hate it", "I love this", "Why are you so annoying?",
+                  "Ik haat je", "Ich hasse dich", "Je te déteste", "Te urăsc", "Ti odio"]:
+            self.assertEqual(ai.wiki_notes(q), (None, None))
+        with patch.object(ai, "try_pc", return_value="I'm sorry. What went wrong?"):
+            result = ai.ask_llm("I hate you", [], "en", use_pc=True)
+            self.assertIsNone(result.get("src"))
+            follow = ai.answer("Where did you get that information from?", [], "en", has_source=False)
+            self.assertEqual(follow["kind"], "source")
+            self.assertNotIn("Wikipedia", follow["text"])
+        self.fetch.assert_not_called()
+
     def test_grounding(self):
         self.fetch.return_value = {"query":{"pages":[
             {"title":"Gravity", "index":1, "extract":"Gravity attracts masses."},

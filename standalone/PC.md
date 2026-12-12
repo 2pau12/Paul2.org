@@ -1,6 +1,6 @@
 # Use your Windows PC with Thaleon
 
-Optional. The default installation keeps using the existing server model. Only the owner on thaleon.paul2.org can use the PC. A model request includes the question, up to six recent messages and any reference notes. Account credentials and microphone recordings stay out of this request. Messenger, arithmetic, dictation and direct lookups keep their existing routes.
+The standalone preview is owner-only. Every verified Messenger user can open Thaleon, tap its name and turn on **Use Qwen3 8B when available**. This defaults to off per account on each device. A model request can send the question, up to six recent Thaleon messages and reference notes to Paul Zatschler’s PC. The PC must be awake and online with Ollama running and WireGuard active. Both windows can close. Keep user prompts private and avoid request logging.
 
 ## 1. Prepare Windows
 
@@ -79,6 +79,8 @@ Run the following on Hetzner
 The separate configuration file survives normal updates.
 
 ## 4. Verify automatic switching
+
+In Messenger with the toggle on, check the label on each new answer. Qwen3 8B · PC means the PC answered. Basic means the server model answered. Built-in tool covers direct answers such as menu instructions and calculations. The header shows the preference.
 
 Ask Thaleon to explain how a rainbow forms. Quit Ollama from the Windows tray and repeat the question. Start Ollama and repeat once more. On Hetzner check the route labels
 

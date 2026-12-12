@@ -902,3 +902,9 @@
 900|En attente de la confirmation de son e-mail
 901|Un ami compte dès qu’il a confirmé son e-mail. Tu ne peux pas t’inviter toi-même ni inviter un compte qui existe déjà.
 902|Rejoins-moi sur Paul2, je l’utilise pour discuter et appeler. Inscris-toi avec mon invitation :
+903|Base
+904|Outil intégré
+905|Préférer Qwen3 8B
+906|Utiliser Qwen3 8B si disponible
+907|Si tu actives cette option, ta question et jusqu’à six messages récents de Thaleon peuvent être traités sur le PC de Paul Zatschler. Le modèle de base prend le relais si le PC est indisponible. Ce choix vaut pour cet appareil.
+908|Thaleon peut se tromper. Touche son nom pour choisir un modèle. Des termes de recherche peuvent être transmis à des sources externes. Évite les données sensibles.

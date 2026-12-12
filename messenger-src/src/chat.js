@@ -21,7 +21,7 @@ async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
 
 const Conv={
  head(){if(!CUR)return;const h=$('#chead');if(!h)return;let name,sub,avh;
-  if(CUR.kind==='a'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+aiAv('sm')+'<span style="min-width:0"><b class="vbn">Thaleon</b><small>'+t('Quick answers')+'</small></span></button><button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';$('#whoB').onclick=()=>AI.info();$('#infoB').onclick=()=>AI.info();return}
+  if(CUR.kind==='a'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+aiAv('sm')+'<span style="min-width:0"><b class="vbn">Thaleon</b><small>'+esc(AI.preference())+'</small></span></button><button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';$('#whoB').onclick=()=>AI.info();$('#infoB').onclick=()=>AI.info();return}
   if(CUR.kind==='o'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+officialAv('sm')+'<span style="min-width:0"><b class="vbn">Paul2'+VB+'</b><small>'+t('Official announcements')+'</small></span></button>';$('#whoB').onclick=officialInfo;return}
   if(CUR.kind==='g'){const g=CUR.group=S.groups.get(CUR.id)||CUR.group;name=g.name;avh=gav(g,'sm');const ns=(g.members||[]).map(id=>id===meId()?t('You'):(uname(USERS.get(id))||'').split(' ')[0]);sub=ns.join(', ')}
   else{const u=USERS.get(CUR.id);name=uname(u);avh=sav(u,'sm');sub=u&&u.username?'@'+u.username:''}
@@ -67,7 +67,7 @@ const Conv={
    if(m.f)media=Media.html(m.f);
    const big=PREFS.bigemoji&&!media&&!quote&&onlyEmoji(m.plain);
    if(media){cls+=' media'+(m.plain?' withtext':'')+(!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' sticker':'')+(!m.plain&&isGif(m)&&!/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' gifm':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
-   else if(m.from==='ai')body=txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
+   else if(m.from==='ai')body=AI.badge(m)+txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
    else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+esc(m.plain)+'</span>':txt(m.plain))+meta;
    if(lpc)cls+=' haslp';
    if(big)cls+='" style="background:transparent;box-shadow:none;padding:0 2px;color:var(--text)'}
@@ -190,7 +190,7 @@ function report(m,uid){const s=sheet('<h3>'+I('flag')+' '+t('Report')+'</h3><p>'
   let send=body;if(m&&m.f&&Media.ok&&await Media.ok()){try{const u=await Media.url(m,'enc',m.f);const blob=await (await fetch(u)).blob();send=new FormData();for(const [k,v] of Object.entries(body))send.append(k,v);send.append('media',blob,m.f.t==='video'?'video.'+(((m.f.m||'').split('/')[1]||'mp4').replace('quicktime','mov')):'photo.'+((m.f.m||'').split('/')[1]||'jpg'))}catch(e){}}
   try{await make('reports',send);closeSheet();toast(t('Thanks. A moderator will look at it.'))}catch(e){toast(e.message)}})}
 
-function topNote(){if(CUR&&CUR.kind==='a')return'<div class="e2e">'+I('info')+'<span>'+t('Thaleon answers quick questions and can make mistakes. Your questions go to our own server in the EU and aren’t saved. This chat stays on this device.')+'</span></div>';
+function topNote(){if(CUR&&CUR.kind==='a')return'<div class="e2e">'+I('info')+'<span>'+t('Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.')+'</span></div>';
  if(CUR&&CUR.kind==='o')return'<div class="e2e">'+I('info')+'<span>'+t('Official messages from the Paul2 team. Only Paul2 can post here.')+'</span></div>';
  return'<div class="e2e">'+I('lock')+'<span>'+(Media._ok===false?t('Messages and calls are end-to-end encrypted. Only the people in this chat can read them. Photos and videos are checked for safety and are not end-to-end encrypted.'):t('Messages, photos, videos and calls are end-to-end encrypted. Only the people in this chat can see them.'))+'</span></div>'}
 function mediaHint(){return Media._ok===false?t('Photos and videos are checked for safety and are not end-to-end encrypted.'):t('End-to-end encrypted. Your device checks it for nudity before sending; nothing is uploaded for that check.')}

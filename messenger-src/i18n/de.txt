@@ -902,3 +902,9 @@
 900|Wartet auf die Bestätigung der E-Mail
 901|Ein Freund zählt, sobald er seine E-Mail bestätigt hat. Du kannst weder dich selbst noch ein bestehendes Konto einladen.
 902|Komm zu Paul2, darüber chatte und telefoniere ich. Melde dich mit meiner Einladung an:
+903|Basis
+904|Integrierte Funktion
+905|Qwen3 8B bevorzugen
+906|Qwen3 8B verwenden, wenn verfügbar
+907|Wenn aktiviert, können deine Frage und bis zu sechs letzte Thaleon-Nachrichten auf dem PC von Paul Zatschler verarbeitet werden. Ist der PC nicht verfügbar, übernimmt Basis. Diese Wahl gilt für dieses Gerät.
+908|Thaleon kann Fehler machen. Tippe auf den Namen, um ein Modell auszuwählen. Suchbegriffe können an externe Quellen gesendet werden. Teile keine sensiblen Daten.

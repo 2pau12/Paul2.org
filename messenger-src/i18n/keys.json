@@ -901,5 +901,11 @@
 "Friends you invited",
 "Waiting for them to confirm their email",
 "A friend counts once they’ve confirmed their email. You can’t invite yourself or an account that already exists.",
-"Join me on Paul2, I use it to chat and call. Sign up with my invite:"
+"Join me on Paul2, I use it to chat and call. Sign up with my invite:",
+"Basic",
+"Built-in tool",
+"Prefer Qwen3 8B",
+"Use Qwen3 8B when available",
+"When enabled, your question and up to six recent Thaleon messages may be processed on Paul Zatschler’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.",
+"Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details."
 ]

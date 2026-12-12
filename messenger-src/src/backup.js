@@ -1,30 +1,35 @@
 /* ================= chat backup with a PIN ================= */
 // Your chat keys, locked with a PIN and kept on the server, so a new phone or computer can read everything
 // after you log in and type the PIN (like Signal's PIN or WhatsApp's encrypted backup).
-// PBKDF2 (600,000 rounds) turns the PIN into two keys: "k" locks the backup here, "auth" proves the PIN to the
-// server. The server never gets the PIN or "k", and deletes the backup after 10 wrong PINs in a row.
-const Backup={ITERS:600000,
- ln:()=>'p2m-bk-'+meId(),   // {salt,iters,auth,k,fp}: lets this device keep the backup up to date without asking for the PIN again
+// PBKDF2 (1,000,000 rounds) turns the 4-digit PIN into two keys: "auth" proves the PIN to the server, "k" stays here.
+// The backup is locked with k mixed with a "share" the server only gives out after the right PIN, made with a
+// server secret that isn't in the database. So the server never gets the PIN or the chat key, a stolen copy of
+// the database can't be used to guess PINs, and 10 wrong PINs in a row delete the backup.
+const Backup={ITERS:1000000,
+ ln:()=>'p2m-bk-'+meId(),   // {salt,iters,auth,k,share,fp}: lets this device keep the backup up to date without asking for the PIN again
  // {has,...} / null if the server doesn't do backups yet
  async info(){try{return await req('/api/p2/backup')}catch(e){return null}},
  async derive(pin,salt,iters){const C=crypto.subtle,base=await C.importKey('raw',new TextEncoder().encode(String(pin).normalize('NFKC')),'PBKDF2',false,['deriveBits']);
   const bits=new Uint8Array(await C.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unb64(salt),iterations:iters},base,512));return{auth:b64(bits.slice(0,32)),k:b64(bits.slice(32))}},
- async lock(k,obj){const K=await crypto.subtle.importKey('raw',unb64(k),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ // the lock key: HKDF of the PIN key and the server's share
+ async key(k,share,use){const C=crypto.subtle,base=await C.importKey('raw',unb64(k),'HKDF',false,['deriveKey']),sh=new Uint8Array(String(share).match(/../g).map(h=>parseInt(h,16)));
+  return C.deriveKey({name:'HKDF',hash:'SHA-256',salt:sh,info:new TextEncoder().encode('paul2-backup-v1')},base,{name:'AES-GCM',length:256},false,[use])},
+ async lock(k,share,obj){const K=await this.key(k,share,'encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
   return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(JSON.stringify(obj))))}},
- async unlock(k,iv,ct){const K=await crypto.subtle.importKey('raw',unb64(k),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},K,unb64(ct))))},
+ async unlock(k,share,iv,ct){const K=await this.key(k,share,'decrypt');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},K,unb64(ct))))},
  keys(){const st=LS.get(Link.kn())||{};return{priv:st.priv,pub:st.pub,old:(st.old||[]).slice(0,16)}},
  fp:st=>[st.pub,...(st.old||[]).map(o=>o.pub)].join(','),
  has(){return !!(LS.get(this.ln())||{}).k},
  // make or replace the backup with a new PIN
  async set(pin){const st=this.keys();if(!st.priv)throw new Error(t('This device doesn’t have your chat key either.'));
-  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),d=await this.derive(pin,salt,this.ITERS),L=await this.lock(d.k,st);
-  await req('/api/p2/backup',{body:{salt,iters:this.ITERS,auth:d.auth,iv:L.iv,ct:L.ct}});LS.set(this.ln(),{salt,iters:this.ITERS,auth:d.auth,k:d.k,fp:this.fp(st)})},
+  const {salt,share}=await req('/api/p2/backup/new',{method:'POST'}),d=await this.derive(pin,salt,this.ITERS),L=await this.lock(d.k,share,st);
+  await req('/api/p2/backup',{body:{salt,iters:this.ITERS,auth:d.auth,iv:L.iv,ct:L.ct}});LS.set(this.ln(),{salt,iters:this.ITERS,auth:d.auth,k:d.k,share,fp:this.fp(st)})},
  // the keys in the backup (throws "Wrong PIN" with the tries left)
  async open(pin,info){const d=await this.derive(pin,info.salt,info.iters);let r;
   try{r=await req('/api/p2/backup/open',{body:{auth:d.auth}})}
   catch(e){if(e.status===403){const left=e.data&&e.data.left,x=new Error(left?t('Wrong PIN. {n} tries left.',{n:left}):t('Wrong PIN. The backup was deleted after 10 wrong tries.'));if(!left)x.gone=1;throw x}
    if(e.status===429)throw new Error(t('Too many tries. Wait an hour and try again.'));throw e}
-  const st=await this.unlock(d.k,r.iv,r.ct);LS.set(this.ln(),{salt:info.salt,iters:info.iters,auth:d.auth,k:d.k,fp:''});return st},
+  const st=await this.unlock(d.k,r.share,r.iv,r.ct);LS.set(this.ln(),{salt:info.salt,iters:info.iters,auth:d.auth,k:d.k,share:r.share,fp:''});return st},
  // put the backup's keys on this device, next to the ones it already has
  restore(bk){const cur=LS.get(Link.kn())||{},mine=me().pubkey,list=[{priv:bk.priv,pub:bk.pub},...(bk.old||[])].filter(o=>o&&o.priv&&o.pub);
   const now=cur.priv&&cur.pub===mine?cur:list.find(o=>o.pub===mine);
@@ -32,8 +37,8 @@ const Backup={ITERS:600000,
   else{const seen=new Set(),old=[];for(const o of [...list,...(cur.priv?[cur]:[]),...(cur.old||[])])if(o&&o.priv&&!seen.has(o.pub)){seen.add(o.pub);old.push({priv:o.priv,pub:o.pub})}LS.set(Link.kn(),{old:old.slice(0,16)})}
   E2E._k=null;E2E._o=null},
  // keep the backup up to date when this device's keys change
- async sync(){const b=LS.get(this.ln());if(!b||!b.k)return;const st=this.keys();if(!st.priv||st.pub!==(me()||{}).pubkey)return;const fp=this.fp(st);if(fp===b.fp)return;
-  try{const L=await this.lock(b.k,st);await req('/api/p2/backup',{body:{salt:b.salt,iters:b.iters,auth:b.auth,iv:L.iv,ct:L.ct}});b.fp=fp;LS.set(this.ln(),b)}catch(e){}},
+ async sync(){const b=LS.get(this.ln());if(!b||!b.k||!b.share)return;const st=this.keys();if(!st.priv||st.pub!==(me()||{}).pubkey)return;const fp=this.fp(st);if(fp===b.fp)return;
+  try{const L=await this.lock(b.k,b.share,st);await req('/api/p2/backup',{body:{salt:b.salt,iters:b.iters,auth:b.auth,iv:L.iv,ct:L.ct}});b.fp=fp;LS.set(this.ln(),b)}catch(e){}},
  async off(){await req('/api/p2/backup',{method:'DELETE'});LS.set(this.ln(),null)},
  // ---- screens
  pinSheet(o){return new Promise(res=>{const s=sheet('<h3>'+esc(o.title)+'</h3><p class="hint" style="margin-top:0">'+esc(o.text)+'</p><form id="bkf" novalidate>'+

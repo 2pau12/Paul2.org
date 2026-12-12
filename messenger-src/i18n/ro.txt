@@ -807,3 +807,61 @@
 805|Căutarea de GIF-uri e oprită
 806|Dictează
 807|Vorbește acum. Atinge din nou microfonul când ai terminat.
+808|Conversațiile tale pe acest dispozitiv
+809|Introdu PIN-ul de 4 cifre ca să deblochezi backupul conversațiilor. Vei vedea toate mesajele, ca pe celelalte dispozitive.
+810|PIN
+811|Deblochează conversațiile
+812|Conectează mai bine alt dispozitiv
+813|Conectezi acest dispozitiv?
+814|Backupul tău a fost deblocat, dar ai o cheie mai nouă pe alt dispozitiv. Conectează-te la el ca să citești și cele mai noi mesaje.
+815|Ai configurat Paul2 pe alt dispozitiv fără să-l conectezi. Conectează acest dispozitiv la el ca să citești în continuare conversațiile aici.
+816|Ca să vezi mesajele mai vechi aici, conectează-l la un telefon sau calculator unde folosești deja Paul2. Este opțional.
+817|Continuă fără conectare
+818|Poți discuta imediat. Mesajele din backup rămân lizibile, cele mai noi nu pot fi citite pe acest dispozitiv.
+819|Poți discuta imediat, dar mesajele mai vechi nu pot fi citite pe acest dispozitiv.
+820|Continui fără conectare?
+821|Acest dispozitiv primește o cheie de securitate nouă. Mesajele de dinainte nu pot fi citite aici. Celelalte dispozitive vor trebui conectate din nou la acesta, iar contactele tale vor vedea că ți s-a schimbat cheia.
+822|PIN-ul are 4 cifre.
+823|Deblocat! Se încarcă conversațiile…
+824|Backupul conversațiilor
+825|Backupul este pornit
+826|Backupul este oprit
+827|Cheile conversațiilor tale sunt salvate, blocate cu PIN-ul tău. Pe un dispozitiv nou, conectează-te și scrie PIN-ul ca să vezi toate mesajele.
+828|Există un backup, dar acest dispozitiv nu știe încă PIN-ul. Introdu-l ca backupul să rămână la zi și să citești aici mesajele mai vechi.
+829|Creează un PIN ca să salvezi cheile conversațiilor. Un telefon sau calculator nou va avea nevoie doar de PIN-ul tău ca să-ți arate toate mesajele.
+830|Schimbă PIN-ul
+831|Introdu PIN-ul
+832|Oprește backupul
+833|Creează un PIN
+834|Oprești backupul conversațiilor?
+835|Backupul este șters de pe server. Un dispozitiv nou îți va vedea mesajele doar dacă îl conectezi la unul pe care îl folosești deja.
+836|Backupul conversațiilor este oprit
+837|PIN greșit. Mai ai {n} încercări.
+838|PIN greșit. Backupul a fost șters după 10 încercări greșite.
+839|Prea multe încercări. Așteaptă o oră și încearcă din nou.
+840|Scrie-l din nou
+841|Cele două PIN-uri nu sunt la fel.
+842|Alege 4 cifre. Cheile conversațiilor tale sunt salvate, blocate cu acest PIN. Pe un telefon sau calculator nou, conectează-te și scrie-l ca să vezi toate mesajele. Paul2 nu îți poate vedea sau reseta PIN-ul, așa că alege unul pe care să-l ții minte.
+843|Pornește backupul
+844|Backupul conversațiilor este pornit
+845|Deblochează backupul pe acest dispozitiv. Mesajele din backup devin lizibile aici, iar backupul rămâne la zi.
+846|Deblochează
+847|Ai uitat PIN-ul?
+848|Creezi un PIN nou?
+849|Backupul vechi este înlocuit cu cheile de pe acest dispozitiv. Mesajele mai vechi pe care doar backupul vechi le putea deschide se pierd.
+850|Creează un PIN nou
+851|Backup deblocat
+852|Alege 4 cifre noi. PIN-ul vechi nu va mai funcționa.
+853|PIN schimbat
+854|Nu-ți pierde niciodată conversațiile
+855|Creează un PIN de 4 cifre ca să salvezi cheile conversațiilor. Când ai un telefon sau calculator nou, conectează-te și scrie PIN-ul ca să vezi toate mesajele.
+856|{n} mesaje nu pot fi citite pe acest dispozitiv.
+857|Cum le citești
+858|{n} are o cheie de securitate nouă. Probabil s-a conectat pe un dispozitiv nou fără să-l lege.
+859|Mesaje blocate
+860|Aceste mesaje au fost trimise înainte ca acest dispozitiv să primească cheia ta, așa că nu pot fi deschise aici.
+861|Scrie PIN-ul de 4 cifre ca să deblochezi backupul, sau conectează acest dispozitiv la unul pe care îl folosești deja.
+862|Conectează acest dispozitiv la unul pe care îl folosești deja ca să le citești aici.
+863|Pe un dispozitiv nou, scrie PIN-ul de backup sau conectează-l la unul pe care îl folosești deja ca să-ți iei conversațiile cu tine. Dacă le sari pe amândouă, mesajele mai vechi nu pot fi citite acolo.
+864|PIN de backup, mai multe telefoane și calculatoare
+865|Nu există backup pentru acest cont.

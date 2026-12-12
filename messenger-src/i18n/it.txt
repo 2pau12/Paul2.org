@@ -806,3 +806,61 @@
 805|La ricerca GIF è disattivata
 806|Detta
 807|Parla ora. Tocca di nuovo il microfono quando hai finito.
+808|Le tue chat su questo dispositivo
+809|Inserisci il PIN di 4 cifre per sbloccare il backup delle chat. Vedrai tutti i tuoi messaggi, come sugli altri dispositivi.
+810|PIN
+811|Sblocca le mie chat
+812|Collega invece un altro dispositivo
+813|Collegare questo dispositivo?
+814|Il backup è sbloccato, ma hai una chiave più recente su un altro dispositivo. Collegati a quello per leggere anche i messaggi più nuovi.
+815|Hai configurato Paul2 su un altro dispositivo senza collegarlo. Collega questo dispositivo a quello per continuare a leggere le chat qui.
+816|Per vedere qui i messaggi precedenti, collegalo a un telefono o computer dove usi già Paul2. È facoltativo.
+817|Continua senza collegare
+818|Puoi chattare subito. I messaggi del backup restano leggibili, quelli più nuovi non si possono leggere su questo dispositivo.
+819|Puoi chattare subito, ma i messaggi precedenti non si possono leggere su questo dispositivo.
+820|Continuare senza collegare?
+821|Questo dispositivo riceve una nuova chiave di sicurezza. I messaggi di prima non si possono leggere qui. Gli altri dispositivi dovranno essere collegati di nuovo a questo, e i tuoi contatti vedranno che la tua chiave è cambiata.
+822|Il PIN è di 4 cifre.
+823|Sbloccato! Caricamento delle chat…
+824|Backup delle chat
+825|Backup attivo
+826|Backup disattivato
+827|Le chiavi delle tue chat sono salvate, bloccate con il tuo PIN. Su un nuovo dispositivo, accedi e digita il PIN per vedere tutti i messaggi.
+828|C’è un backup, ma questo dispositivo non conosce ancora il PIN. Inseriscilo per tenere aggiornato il backup e leggere qui i messaggi più vecchi.
+829|Crea un PIN per salvare le chiavi delle chat. Un nuovo telefono o computer avrà poi bisogno solo del PIN per mostrarti tutti i messaggi.
+830|Cambia PIN
+831|Inserisci il PIN
+832|Disattiva il backup
+833|Crea un PIN
+834|Disattivare il backup delle chat?
+835|Il backup viene eliminato dal server. Un nuovo dispositivo vedrà i tuoi messaggi solo se lo colleghi a uno che usi già.
+836|Backup delle chat disattivato
+837|PIN sbagliato. Ancora {n} tentativi.
+838|PIN sbagliato. Il backup è stato eliminato dopo 10 tentativi sbagliati.
+839|Troppi tentativi. Aspetta un’ora e riprova.
+840|Digitalo di nuovo
+841|I due PIN non sono uguali.
+842|Scegli 4 cifre. Le chiavi delle tue chat vengono salvate, bloccate con questo PIN. Su un nuovo telefono o computer, accedi e digitalo per vedere tutti i messaggi. Paul2 non può vedere né reimpostare il tuo PIN, quindi scegline uno che ricorderai.
+843|Attiva il backup
+844|Backup delle chat attivo
+845|Sblocca il backup delle chat su questo dispositivo. I messaggi del backup diventano leggibili qui, e il backup resta aggiornato.
+846|Sblocca
+847|PIN dimenticato?
+848|Creare un nuovo PIN?
+849|Il vecchio backup viene sostituito dalle chiavi di questo dispositivo. I messaggi più vecchi che solo il vecchio backup poteva aprire vanno persi.
+850|Crea un nuovo PIN
+851|Backup sbloccato
+852|Scegli 4 nuove cifre. Il vecchio PIN non funzionerà più.
+853|PIN cambiato
+854|Non perdere mai le tue chat
+855|Crea un PIN di 4 cifre per salvare le chiavi delle chat. Quando avrai un nuovo telefono o computer, accedi e digita il PIN per vedere tutti i messaggi.
+856|{n} messaggi non si possono leggere su questo dispositivo.
+857|Come leggerli
+858|{n} ha una nuova chiave di sicurezza. Probabilmente ha effettuato l’accesso su un nuovo dispositivo senza collegarlo.
+859|Messaggi bloccati
+860|Questi messaggi sono stati inviati prima che questo dispositivo ricevesse la tua chiave, quindi non si possono aprire qui.
+861|Digita il PIN di 4 cifre per sbloccare il backup delle chat, oppure collega questo dispositivo a uno che usi già.
+862|Collega questo dispositivo a uno che usi già per leggerli qui.
+863|Su un nuovo dispositivo, digita il PIN del backup o collegalo a uno che usi già per portare con te le chat. Se salti entrambi, lì non si potranno leggere i messaggi più vecchi.
+864|PIN del backup, altri telefoni e computer
+865|Non c’è nessun backup per questo account.

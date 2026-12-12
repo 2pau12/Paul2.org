@@ -33,7 +33,9 @@ const Conv={
   $('#whoB').onclick=info;$('#infoB').onclick=info;
   h.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>Call.start(CUR.kind==='g'?{group:CUR.id}:{to:CUR.id},b.dataset.call==='1'));Typing.paint(CUR.key)},
  async load(){const c=CUR;try{const r=await fetchMsgs(c);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));if(CUR!==c)return;
-   c.msgs=ms;c.more=(r.items||[]).length>=60;c.loading=false;await this.paint();this.bottom();if(ms.length)markRead(c.key,ms[ms.length-1].created);else markRead(c.key)}
+   c.msgs=ms;c.more=(r.items||[]).length>=60;c.loading=false;await this.paint();this.bottom();if(ms.length)markRead(c.key,ms[ms.length-1].created);else markRead(c.key);
+   // their newest key: a note appears if it changed since we last looked
+   if(c.kind==='u'||c.kind==='g')Keys.fresh(c.kind==='u'?[c.id]:((c.group||{}).members||[])).then(ch=>{if(ch&&CUR===c){this.paint();this.bottom()}})}
   catch(e){c.loading=false;const l=$('#mlist');if(l)l.insertAdjacentHTML('beforeend','<div class="sys">'+esc(e.message)+'</div>')}},
  async refresh(){const c=CUR;if(!c||c.loading)return;try{const r=await fetchMsgs(c);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));
   const have=new Set(c.msgs.map(m=>m.id));const nu=ms.filter(m=>!have.has(m.id));const gone=c.msgs.length&&ms.length?c.msgs.filter(m=>m.created>=ms[0].created&&!ms.some(x=>x.id===m.id)):[];
@@ -43,7 +45,16 @@ const Conv={
  async paint(){const l=$('#mlist');if(!l||!CUR)return;dedupe(CUR);for(const x of CUR.msgs)if(x.from!==meId()&&!x._tmp)Rcpt.saw(CUR.key,x.from,x.created);const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';
   let h=topNote();
   if(!CUR.msgs.length)h+=CUR.kind==='a'?AI.hero():'<div class="sys" style="margin-top:30px">'+t('No messages yet. Say hi!')+' 👋</div>';
-  let prev=null;for(const m of CUR.msgs){h+=this.html(m,prev,tok);prev=m}l.innerHTML=h;this.wire(l);if(CUR.kind==='u'||CUR.kind==='g')Typing.paint(CUR.key);if(CUR.kind==='a'){AI.wireHero(l);if(AI.wait)AI.typing(true)}},
+  const kc=this.keyNotes();let prev=null;const ms=CUR.msgs;for(let i=0;i<ms.length;i++){const m=ms[i];while(kc.length&&kc[0].at<dt(m.created))h+=this.keyNote(kc.shift());
+   // a row of messages this device can't open (sent before it got its key) becomes one line instead of a wall of locks
+   if(m.plain===null&&ms[i+1]&&ms[i+1].plain===null){let j=i;while(j+1<ms.length&&ms[j+1].plain===null)j++;const n=j-i+1;
+    if(!prev||!sameDay(dt(prev.created),dt(m.created)))h+='<div class="day">'+esc(dayLabel(dt(m.created)))+'</div>';
+    h+='<div class="sys lockrun">'+I('lock','s')+'<span>'+t('{n} messages can’t be read on this device.',{n})+'</span><button type="button" class="lkhow">'+t('How to read them')+'</button></div>';prev=ms[j];i=j;continue}
+   h+=this.html(m,prev,tok);prev=m}while(kc.length)h+=this.keyNote(kc.shift());l.innerHTML=h;this.wire(l);for(const b of l.querySelectorAll('.lkhow'))b.onclick=()=>lockHelp();if(CUR.kind==='u'||CUR.kind==='g')Typing.paint(CUR.key);if(CUR.kind==='a'){AI.wireHero(l);if(AI.wait)AI.typing(true)}},
+ // "Mila has a new security key" notes, in time order
+ keyNotes(){if(!CUR||(CUR.kind!=='u'&&CUR.kind!=='g'))return[];const ids=CUR.kind==='u'?[CUR.id]:((CUR.group||{}).members||[]).filter(x=>x!==meId());const out=[];
+  for(const id of ids)for(const a of Keys.changes(id))out.push({id,at:new Date(a)});return out.sort((a,b)=>a.at-b.at)},
+ keyNote(k){return'<div class="sys keych">'+I('key','s')+'<span>'+t('{n} has a new security key. They probably logged in on a new device without linking it.',{n:esc(uname(USERS.get(k.id)))})+'</span></div>'},
  html(m,prev,tok){const d=dt(m.created);let h='';if(!prev||!sameDay(dt(prev.created),d))h+='<div class="day">'+esc(dayLabel(d))+'</div>';
   const mine=m.from===meId(),first=!prev||prev.from!==m.from||h||(d-dt(prev.created))>5*60e3;
   let who='';if(!mine&&CUR.kind==='a')who='<span class="vav">'+aiAv('xs')+'</span>';if(first&&!mine&&CUR.kind==='g'){const u=USERS.get(m.from);who='<div class="who" style="color:'+nameColor(m.from)+'">'+esc(uname(u))+'</div>'}
@@ -162,3 +173,10 @@ function topNote(){if(CUR&&CUR.kind==='a')return'<div class="e2e">'+I('info')+'<
  return'<div class="e2e">'+I('lock')+'<span>'+(Media._ok===false?t('Messages and calls are end-to-end encrypted. Only the people in this chat can read them. Photos and videos are checked for safety and are not end-to-end encrypted.'):t('Messages, photos, videos and calls are end-to-end encrypted. Only the people in this chat can see them.'))+'</span></div>'}
 function mediaHint(){return Media._ok===false?t('Photos and videos are checked for safety and are not end-to-end encrypted.'):t('End-to-end encrypted. Your device checks it for nudity before sending; nothing is uploaded for that check.')}
 async function fetchMsgs(c,before){if(c.kind==='a')return before?{items:[]}:AI.list();if(c.kind==='o'){const r=await Official.list(before);return{items:(r.items||[]).map(Official.msg)}}return c.kind==='g'?Chat.grp(c.id,before):Chat.dm(c.id,before)}
+
+/* why some messages are locked, and how to open them here */
+async function lockHelp(){const info=await Backup.info(),bk=info&&info.has&&!Backup.has();
+ const s=sheet('<h3>'+t('Locked messages')+'</h3><p>'+t('These messages were sent before this device got your chat key, so they can’t be opened here.')+'</p>'+
+  '<p>'+(bk?t('Type your 4-digit PIN to unlock your chat backup, or link this device to one you already use.'):t('Link this device to one you already use to read them here.'))+'</p>'+
+  '<div class="btns">'+(bk?'<button class="btn ghost" type="button" id="lhl">'+t('Link a device')+'</button><button class="btn" type="button" id="lhp">'+t('Enter your PIN')+'</button>':'<button class="btn" type="button" id="lhl">'+t('Linked devices')+'</button>')+'</div>');
+ $('#lhl').onclick=()=>{closeSheet();go('#/settings/devices')};const p=$('#lhp');if(p)p.onclick=()=>{closeSheet();Backup.enter(info)}}

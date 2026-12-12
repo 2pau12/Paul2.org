@@ -23,7 +23,7 @@ function pic(w,h,a,b,label){const c=document.createElement('canvas');c.width=w;c
  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(0,h);x.lineTo(w*.35,h*.45);x.lineTo(w*.6,h*.8);x.lineTo(w*.8,h*.55);x.lineTo(w,h*.9);x.lineTo(w,h);x.fill();
  if(label){x.fillStyle='#fff';x.font='bold '+Math.round(h/7)+'px sans-serif';x.fillText(label,w*.06,h*.2)}return c.toDataURL('image/jpeg',.85)}
 async function seed(){const C=crypto.subtle;
- const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0],['kevin','Kevin Deals',0],['cla','Cla',0]];
+ const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0],['kevin','Kevin Deals',0],['cla','claudio spagnoli',0]];
  const db={users:{},messages:[],groups:{},follows:[],friend_requests:[],blocks:[],calls:[],signals:[],notices:[],reports:[],files:{},keys:{},receipts:[],announcements:[],stories:[],story_views:[]};
  for(const [un,name,pic1] of P){const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const pub=b64(await C.exportKey('raw',kp.publicKey));const id='u_'+un;
   db.users[id]={id,collectionId:'_pb_users_auth_',collectionName:'users',username:un,name,email:un+'@example.com',verified:true,avatar:'',bio:'',pubkey:pub,twofa:false,prefs:{},created:now(-90*864e5)};

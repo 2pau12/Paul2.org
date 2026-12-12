@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="1ee1f649d2">
+<meta name="p2-build" content="c421181096">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -542,6 +542,8 @@ html.iosapp:not(.dark).incall::before{background:var(--bg)}
 .row .top:has(.vb) .nm{flex:0 1 auto}
 .row .top:has(.vb) .tm{margin-left:auto}
 .vbn{display:inline-flex!important;align-items:center;gap:2px;max-width:100%}
+.vbn .vbt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbn .vb{flex:none}
 h2.vbn{display:flex!important;justify-content:center}
 h2.vbn .vb svg{width:22px;height:22px}
 .av.off{background:transparent;overflow:hidden}
@@ -1778,7 +1780,7 @@ const Conv={
   if(CUR.kind==='g'){const g=CUR.group=S.groups.get(CUR.id)||CUR.group;name=g.name;avh=gav(g,'sm');const ns=(g.members||[]).map(id=>id===meId()?t('You'):(uname(USERS.get(id))||'').split(' ')[0]);sub=ns.join(', ')}
   else{const u=USERS.get(CUR.id);name=uname(u);avh=sav(u,'sm');sub=u&&u.username?'@'+u.username:''}
   const blocked=CUR.kind==='u'&&S.blocks.has(CUR.id);
-  h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+avh+'<span style="min-width:0"><b class="vbn">'+esc(name)+(CUR.kind==='u'?vb(USERS.get(CUR.id)):'')+'</b><small>'+esc(sub)+'</small></span></button>'+
+  h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+avh+'<span style="min-width:0"><b class="vbn"><span class="vbt">'+esc(name)+'</span>'+(CUR.kind==='u'?vb(USERS.get(CUR.id)):'')+'</b><small>'+esc(sub)+'</small></span></button>'+
    (blocked?'':'<button class="ibtn" type="button" data-call="1" title="'+t('Video call')+'" aria-label="'+t('Video call')+'">'+I('video')+'</button><button class="ibtn" type="button" data-call="0" title="'+t('Voice call')+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button>')+
    '<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';
   const info=()=>go('#/'+CUR.kind+'/'+CUR.id+(ROUTE.sub==='i'&&isWide()?'':'/i'));
@@ -2364,7 +2366,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='1ee1f649d2';let updLast=0,updShown=false;
+const BUILD='c421181096';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

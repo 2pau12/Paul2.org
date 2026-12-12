@@ -1,6 +1,7 @@
 /* ================= small UI helpers ================= */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const IC={
+ kovi:'<path d="M20.7 9.6a9 9 0 1 1-6.3-6.3"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/><circle cx="18.4" cy="5.6" r="1.8" fill="currentColor" stroke="none"/>',
  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/>',
  phone:'<path d="M5 4h3.5l1.5 4.5-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>',
  phonein:'<path d="M5 4h3.5l1.5 4.5-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/><path d="M20 4l-5 5M15 5v4h4"/>',

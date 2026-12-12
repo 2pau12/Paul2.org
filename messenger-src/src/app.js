@@ -7,19 +7,21 @@ const go=h=>{if(location.hash===h)route();else location.hash=h};
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
- if(p[0]==='u'||p[0]==='g'||p[0]==='o'||p[0]==='a')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add')r.tab='contacts';
+ if(p[0]==='a')r.tab='kovi';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add')r.tab='contacts';
  else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join')r.tab='chats';
  return r}
 
 function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
- [['chats','chat','Chats'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+t(l)+'">'+I(i)+'<span class="rl">'+t(l)+'</span><span class="badge hidden"></span></button>').join('')+
+ [['chats','chat','Chats'],['kovi','kovi','Kovi'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
  '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
- '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'">'+I(i)+'<span>'+t(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
- $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;go(k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
+ '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['kovi','kovi','Kovi'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
+ $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;go(k==='kovi'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}})}
 
+// Kovi is a name, the same in every language; its tooltip says "Ask Kovi" in the user's language
+const tabL=l=>l==='Kovi'?'Kovi':t(l),tabT=l=>l==='Kovi'?t('Ask Kovi'):t(l);
 function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
@@ -28,8 +30,8 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
 async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
- const detail=['u','g','o','a','p','add','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
- document.body.classList.toggle('open',!!detail);
+ const detail=['u','g','o','p','add','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ document.body.classList.toggle('open',!!detail);document.body.classList.toggle('kovi',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
 window.addEventListener('resize',()=>{if(ROUTE.view==='settings'&&!ROUTE.id&&isWide())go('#/settings/profile')});
@@ -66,15 +68,12 @@ function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').f
  else cs.sort((a,b)=>!!(remOf(b.key)&&Rem.due(remOf(b.key)))-!!(remOf(a.key)&&Rem.due(remOf(a.key))));
  const term=S.term.trim().toLowerCase();if(term)cs=cs.filter(c=>convName(c).toLowerCase().includes(term)||(c.kind==='u'&&(USERS.get(c.id)||{}).username||'').includes(term));
  if(!cs.length&&S.filter==='later'&&!term){box.innerHTML='<div class="blank">'+I('clock')+'<b>'+t('Nothing for later')+'</b>'+t('Tap ⋯ on a message, or open a chat’s info, and pick Remind me later. It comes back right on time.')+'</div>';return}
- const vc=S.filter==='all'&&(!term||'kovi'.startsWith(term))?vegaCard(ROUTE.view==='a'):'';
- if(!cs.length){box.innerHTML=term||S.filter!=='all'?vc+(vc?'':'<div class="blank">'+I('search')+'<b>'+t('Nothing found')+'</b></div>'):
-  '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div><div style="margin-top:22px">'+vegaCard()+'</div></div>';return}
+ if(!cs.length){box.innerHTML=term||S.filter!=='all'?'<div class="blank">'+I('search')+'<b>'+t('Nothing found')+'</b></div>':
+  '<div class="blank">'+I('bubbles')+'<b>'+t('No chats yet')+'</b>'+t('Add friends, then start a chat or a group.')+'<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" type="button" data-go="#/add">'+I('userplus','s')+t('Add friends')+'</button><button class="btn sm ghost" type="button" data-go="#/new">'+t('New chat')+'</button></div></div>';return}
  const cur=ROUTE.view+':'+ROUTE.id;
- box.innerHTML=vc+cs.map(c=>{const muted=PREFS.muted[c.key],rm=remOf(c.key),rd=rm&&Rem.due(rm);return'<button class="row'+(c.unread||rd?' unread':'')+(rd?' remdue':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
+ box.innerHTML=cs.map(c=>{const muted=PREFS.muted[c.key],rm=remOf(c.key),rd=rm&&Rem.due(rm);return'<button class="row'+(c.unread||rd?' unread':'')+(rd?' remdue':'')+(c.key===cur?' on':'')+'" type="button" role="listitem" data-go="#/'+c.kind+'/'+c.id+'">'+convAv(c,'lg')+
   '<span class="mid"><span class="top"><span class="nm">'+esc(convName(c))+'</span>'+(c.kind==='o'?VB:c.kind==='u'?vb(USERS.get(c.id)):'')+'<span class="tm">'+(c.at?shortWhen(c.at):'')+'</span></span><span class="sub">'+(Typing.who(c.key).length?'<span class="ctyp">'+Typing.dots()+esc(Typing.label(c.key))+'</span>':snippet(c.last,c))+
   '<span class="end" style="flex:none">'+(rm?'<span class="remtag'+(rd?' due':'')+'" title="'+esc(t('Reminder'))+'">'+I('clock','s')+(rd?t('Now'):esc(remShort(dt(rm.at))))+'</span>':'')+(muted?I('belloff','muted-ic'):'')+(c.unread?'<span class="badge'+(muted?'" style="background:var(--faint)':'')+'">'+(c.unread>99?'99+':c.unread)+'</span>':'')+'</span></span></span></button>'}).join('')}
-// Kovi gets its own card pinned on top of the chat list, so it doesn't look like a normal chat (Paul2, Dec 11)
-const vegaCard=on=>'<button class="vcard'+(on?' on':'')+'" type="button" data-go="#/a/ai">'+aiAv('vga')+'<span class="mid"><b>Kovi</b><span>'+t('Weather, sums, quick facts. Ask anything.')+'</span></span>'+I('chev','vgo')+'</button>';
 const skeleton=()=>'<div aria-hidden="true">'+'<div class="row"><span class="av" style="background:var(--raise)"></span><span class="mid"><span style="height:12px;width:45%;background:var(--raise);border-radius:6px"></span><span style="height:10px;width:70%;background:var(--raise);border-radius:6px;margin-top:8px"></span></span></div>'.repeat(6)+'</div>';
 
 function banners(){let h='';if(!me())return'';

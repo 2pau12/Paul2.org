@@ -733,15 +733,7 @@ textarea.dict{caret-color:var(--danger)}
 }
 /* ---------- Vega has its own look, so it never reads as a normal chat (Paul2, Dec 11) ---------- */
 .av.ai{border-radius:30%}
-.vcard{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:6px 12px 10px;padding:12px 12px 12px 12px;border-radius:16px;background:var(--accent-soft);color:var(--text);text-align:left;border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);transition:background .15s,border-color .15s}
-.vcard:hover{background:color-mix(in srgb,var(--accent) 17%,transparent)}
-.vcard.on{border-color:var(--accent)}
-.vcard .av.vga{width:46px;height:46px}
-.vcard .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.vcard .mid b{font-weight:650;font-size:15.5px}
-.vcard .mid span{color:var(--muted);font-size:.9em;line-height:1.35}
 .main.vega .e2e .ic{display:none}
-.vcard .vgo{width:20px;height:20px;color:var(--accent);flex:none}
 .blank .vcard{max-width:360px;margin:0 auto}
 .main.vega{background:var(--panel)}
 .main.vega .chead{border-bottom-color:transparent}
@@ -968,3 +960,20 @@ textarea.in.fbt{width:100%;min-height:110px;resize:vertical;font:inherit;line-he
 .ibtn.fbb .ic{width:23px;height:23px}
 .fbk button{flex-direction:row;justify-content:center;padding:12px 4px;font-size:14px}
 .fbk{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Kovi has its own tab (Paul2, Dec 12): no chat list next to it, no back button, the tab bar stays */
+body.kovi .side{display:none!important}
+body.kovi .main{display:flex}
+body.kovi .main.vega .chead .back{display:none}
+/* rail icons in the text colour, like the phone tab bar */
+.rbtn{color:var(--text)}
+.rbtn.on{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text)}
+.rbtn.on .rl{font-weight:700}
+.rbtn.on>.ic{stroke-width:2.2}
+@media (min-width:760px){body.kovi .main.vega .chead{padding-left:24px}}
+@media (max-width:759px){
+ body.kovi .main.vega .comp{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+ html.shortvp body.kovi .main.vega .comp{padding-bottom:90px}
+ html.kb body.kovi .main.vega .comp{padding-bottom:8px}
+ body.kovi .main.vega .chead{padding-left:16px}
+}

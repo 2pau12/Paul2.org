@@ -7,7 +7,7 @@ const fbBtn=()=>'<button class="ibtn fbb" type="button" id="fbB" title="'+t('Sen
 function fbDevice(){const ua=navigator.userAgent;const os=isIOS()?(/iPad/.test(ua)||navigator.maxTouchPoints>1&&/Mac/.test(ua)?'iPad':'iPhone'):/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'?';
  const br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'';
  return [os,standalone()?t('app'):br,LANG,innerWidth+'×'+innerHeight].filter(Boolean).join(' · ').slice(0,120)}
-function feedbackSheet(){let kind='idea';const where=(ROUTE.view==='u'||ROUTE.view==='g'?'chat':ROUTE.view==='a'?'kovi':ROUTE.view||ROUTE.tab)+(ROUTE.view==='settings'&&ROUTE.id?'/'+ROUTE.id:'');
+function feedbackSheet(){let kind='idea';const where=(ROUTE.view==='u'||ROUTE.view==='g'?'chat':ROUTE.view==='a'?'thaleon':ROUTE.view||ROUTE.tab)+(ROUTE.view==='settings'&&ROUTE.id?'/'+ROUTE.id:'');
  const s=sheet('<h3>'+t('Send feedback')+'</h3><p class="hint" style="margin:-4px 0 12px">'+t('Ideas, bugs, anything. Paul2 reads every one.')+'</p>'+
   '<div class="fbk" role="radiogroup">'+FB_KINDS().filter(x=>x[0]!=='love').map(([k,e,l])=>'<button type="button" role="radio" data-k="'+k+'" class="'+(k===kind?'on':'')+'" aria-checked="'+(k===kind)+'">'+esc(l)+'</button>').join('')+'</div>'+
   '<textarea class="in fbt" id="fbt" rows="4" maxlength="2000" placeholder="'+t('What’s on your mind?')+'" autofocus></textarea>'+

@@ -773,7 +773,7 @@ textarea.dict{caret-color:var(--danger)}
 
 .comp .mic.busy{color:var(--accent);animation:micbusy .9s ease-in-out infinite alternate}
 @keyframes micbusy{from{opacity:1}to{opacity:.35}}
-/* Kovi: buttons, restaurant cards */
+/* Thaleon: buttons, restaurant cards */
 .aiacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .aibtn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none!important;background:var(--raise);color:var(--text);border:1px solid var(--line);white-space:nowrap}
 .aibtn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent}
@@ -963,21 +963,21 @@ textarea.in.fbt{width:100%;min-height:110px;resize:vertical;font:inherit;line-he
 .fbk button{flex-direction:row;justify-content:center;padding:12px 4px;font-size:14px}
 .fbk{grid-template-columns:repeat(3,minmax(0,1fr))}
 
-/* Kovi has its own tab (Paul2, Dec 12): no chat list next to it, no back button, the tab bar stays */
-body.kovi .side{display:none!important}
-body.kovi .main{display:flex}
-body.kovi .main.vega .chead .back{display:none}
+/* Thaleon has its own tab (Paul2, Dec 12): no chat list next to it, no back button, the tab bar stays */
+body.thaleon .side{display:none!important}
+body.thaleon .main{display:flex}
+body.thaleon .main.vega .chead .back{display:none}
 /* rail icons in the text colour, like the phone tab bar */
 .rbtn{color:var(--text)}
 .rbtn.on{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text)}
 .rbtn.on .rl{font-weight:700}
 .rbtn.on>.ic{stroke-width:2.2}
-@media (min-width:760px){body.kovi .main.vega .chead{padding-left:24px}}
+@media (min-width:760px){body.thaleon .main.vega .chead{padding-left:24px}}
 @media (max-width:759px){
- body.kovi .main.vega .comp{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
- html.shortvp body.kovi .main.vega .comp{padding-bottom:90px}
- html.kb body.kovi .main.vega .comp{padding-bottom:8px}
- body.kovi .main.vega .chead{padding-left:16px}
+ body.thaleon .main.vega .comp{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+ html.shortvp body.thaleon .main.vega .comp{padding-bottom:90px}
+ html.kb body.thaleon .main.vega .comp{padding-bottom:8px}
+ body.thaleon .main.vega .chead{padding-left:16px}
 }
 /* official Paul2 broadcast: photo / video for everyone */
 .b video.pic{object-fit:contain;background:#000}

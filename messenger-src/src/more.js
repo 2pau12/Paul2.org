@@ -35,7 +35,9 @@ const Official={
  del:id=>kill('announcements',id)};
 const officialAv=cls=>'<span class="av off '+(cls||'')+'">'+logo()+'</span>';
 const VB='<span class="vb" title="Paul2" aria-label="'+'Paul2'+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-const vb=u=>u&&(u.mod||u.reviewer)?VB:'';
+// moderators (reviewer) get a yellow check so they stand apart from Paul2's blue one
+const VBY=VB.replace('class="vb" title="Paul2" aria-label="Paul2"','class="vb mod" title="Moderator" aria-label="Moderator"');
+const vb=u=>u&&u.mod?VB:u&&u.reviewer?VBY:'';
 function officialInfo(){sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+officialAv('xl')+'<h3 style="margin:12px 0 4px;display:flex;gap:6px;justify-content:center;align-items:center">Paul2'+VB+'</h3><p class="hint" style="margin:0 0 14px">'+t('Official announcements')+'</p></div>'+
  '<p>'+t('This is the official Paul2 account. Only the Paul2 team can post here, and these messages go to everyone. The blue check means it’s really us.')+'</p>'+
  '<p class="hint">'+t('Announcements are not end-to-end encrypted, because they are meant for everyone.')+'</p>')}
@@ -153,7 +155,7 @@ async function sAdmin(w){if(!me().mod){w.innerHTML='';return go('#/settings')}
  wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'))}
 // moderators (users.reviewer): reports only, no broadcast, feedback or keys
 async function sReports(w){if(!me().reviewer&&!me().mod){w.innerHTML='';return go('#/settings')}
- w.innerHTML='<div class="group"><div class="item"><span class="av sm sico">'+I('shield')+'</span><span class="t"><b style="display:flex;gap:5px;align-items:center">'+t('You’re a moderator')+VB+'</b><small>'+t('Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.')+'</small></span></div></div>'+
+ w.innerHTML='<div class="group"><div class="item"><span class="av sm sico">'+I('shield')+'</span><span class="t"><b style="display:flex;gap:5px;align-items:center">'+t('You’re a moderator')+VBY+'</b><small>'+t('Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.')+'</small></span></div></div>'+
   '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div>';
  wireSeg('rst',v=>adminReports(v));adminReports('open')}
 async function adminReports(status){const box=$('#replist');if(!box)return;let rs=[];

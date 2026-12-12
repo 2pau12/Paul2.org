@@ -144,8 +144,8 @@ const Conv={
    const cv=S.convs.get(c.key)||{key:c.key,kind:c.kind,id:c.id,unread:0};cv.last=m;cv.at=m.created;S.convs.set(c.key,cv);markRead(c.key,m.created);fillChats()}
   catch(e){SENT.k='';if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);await this.paint();if(!file&&ta&&!ta.value){ta.value=text;ta.dispatchEvent(new Event('input'))}}toast(e.message);throw e}},
  async broadcast(text,file){const c=CUR;if(!file&&!await confirmBox(t('Send to everyone?'),t('Every Paul2 user gets this message from the official Paul2 account, with a notification.'),t('Send to everyone')))return;
-  const ta=$('#ta');try{const r=await Official.send(text,file);if(ta&&!file){ta.value='';ta.dispatchEvent(new Event('input'))}stat('broadcast','Announcement sent',1);
-   toast(t('Sent to everyone')+(r&&r.devices?' · '+t('{n} devices notified',{n:r.devices}):''));if(CUR===c&&!c.msgs.some(x=>x.id===r.id)){c.msgs.push(Official.msg(r));await this.paint();this.bottom(true)}markRead(OFFKEY,r.created)}
+  const ta=$('#ta');try{const r=await Official.send(text,file);if(file&&r&&!r.image&&!r.video)toast(t('The server needs an update before you can send photos or videos to everyone.'));if(ta&&!file){ta.value='';ta.dispatchEvent(new Event('input'))}stat('broadcast','Announcement sent',1);
+   if(!(file&&r&&!r.image&&!r.video))toast(t('Sent to everyone')+(r&&r.devices?' · '+t('{n} devices notified',{n:r.devices}):''));if(CUR===c&&!c.msgs.some(x=>x.id===r.id)){c.msgs.push(Official.msg(r));await this.paint();this.bottom(true)}markRead(OFFKEY,r.created)}
   catch(e){toast(e.message);if(file)throw e}},
  // official Paul2 chat: a photo or video for everyone (not encrypted, it's public), Paul2 / full admins only
  async offMedia(f){if(!me().mod)return;const isV=/^video\//.test(f.type),isGif=f.type==='image/gif';
@@ -155,7 +155,10 @@ const Conv={
    '<textarea class="in" id="cap" rows="2" placeholder="'+t('Add a caption')+'" maxlength="4000"></textarea><div class="offto">'+officialAv('sm')+'<span><b class="vbn">Paul2'+VB+'</b><small>'+t(isV?'This video goes to every Paul2 user, with a notification.':'This photo goes to every Paul2 user, with a notification.')+'</small></span></div>'+
    '<div class="btns"><button class="btn" type="button" id="go">'+I('send','s')+t('Send to everyone')+'</button></div>');
   const cap=$('#cap');setTimeout(()=>cap.focus(),50);
-  $('#go').onclick=async()=>{const b=$('#go');await busy(b,async()=>{try{let blob=f,name=f.name||(isV?'video.mp4':'photo.jpg'),poster=null;
+  $('#go').onclick=async()=>{const b=$('#go');await busy(b,async()=>{try{
+   // an old server would drop the file and send only the text, so check first
+   Media._ok=null;await Media.ok();if(!(Media._caps&&Media._caps.bmedia)){toast(t('The server needs an update before you can send photos or videos to everyone.'));return}
+   let blob=f,name=f.name||(isV?'video.mp4':'photo.jpg'),poster=null;
    if(isV)poster=await vidPoster(url);else if(!isGif){blob=await shrink(f,2048);name='photo.jpg'}
    b.lastChild.textContent=t('Sending to everyone…');
    await this.broadcast(cap.value.trim(),{kind:isV?'video':'image',blob,name,poster});closeSheet();URL.revokeObjectURL(url)}catch(e){b.lastChild.textContent=t('Send to everyone')}})};

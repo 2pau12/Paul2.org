@@ -878,3 +878,4 @@
 876|Această fotografie ajunge la toți utilizatorii Paul2, cu o notificare.
 877|Acest videoclip ajunge la toți utilizatorii Paul2, cu o notificare.
 878|Trimite câte o fotografie sau un videoclip pe rând.
+879|Serverul are nevoie de o actualizare înainte să poți trimite fotografii sau videoclipuri tuturor.

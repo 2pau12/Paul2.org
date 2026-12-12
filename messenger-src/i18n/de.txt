@@ -878,3 +878,4 @@
 876|Dieses Foto geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
 877|Dieses Video geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
 878|Sende ein Foto oder ein Video auf einmal.
+879|Der Server braucht erst ein Update, bevor du Fotos oder Videos an alle senden kannst.

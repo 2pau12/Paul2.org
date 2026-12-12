@@ -113,6 +113,29 @@ header{position:relative}
 @keyframes vspin{to{transform:rotate(360deg)}}
 @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.9;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){#pending svg,#pending i{animation:none}}
+#login{min-width:0}
+#login>*{min-width:0}
+#error:empty{display:none}
+#verifyIntro{text-align:center}
+#verified{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:13px;font-weight:600}
+#verifyIntro h2{margin:8px 0;font-size:23px;line-height:1.2;letter-spacing:-.6px}
+#delivery{font-size:14px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+#masked{color:var(--ink);font-weight:600}
+#mailIcon{margin:0 auto 12px;width:54px;height:54px;border-radius:17px;background:var(--wash);display:grid;place-items:center;color:var(--blue)}
+#mailIcon svg{width:28px;height:28px}
+#login.verify{position:relative;gap:16px}
+.verify #cancel{position:absolute;right:-12px;top:-12px}
+#otpBox{font-size:14px;font-weight:600;margin-top:3px}
+#otp{font:600 26px/1.3 ui-monospace,monospace;text-align:center;letter-spacing:.35em;padding-left:calc(12px + .35em);background:var(--bg);margin-top:7px}
+#otp::placeholder{color:var(--muted);opacity:.55}
+#otp:focus{outline:2px solid var(--blue);outline-offset:1px}
+#otp[aria-invalid=true]{border-color:#e75050}
+#enter{min-height:46px}
+#verifyActions{display:grid;gap:4px}
+#verifyActions button{padding:7px 4px;color:var(--blue)}
+#verifyActions #backLogin{color:var(--muted)}
+#login #error{color:#bd3039}
+.dark #login #error{color:#ff979d}
 </style>
 <div id="shade" hidden></div>
 <aside hidden>
@@ -147,27 +170,37 @@ header{position:relative}
 
 <footer data-i="10"></footer>
 </main>
-<dialog>
+<dialog aria-labelledby="loginTitle">
 <form id="login">
-<div class="row"><h2 data-i="11"></h2><button class="icon" type="button" id="cancel" data-label="3" data-icon="cross"></button></div>
-<div class="small" data-i="44"></div>
-<label><span data-i="13"></span><input id="email" type="email" autocomplete="username" required></label>
+<div class="row"><h2 id="loginTitle" data-i="11"></h2><button class="icon" type="button" id="cancel" data-label="3" data-icon="cross"></button></div>
+<div id="verifyIntro" hidden>
+<div id="mailIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg></div>
+<div id="verified"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span data-i="49"></span></div>
+<h2 id="verifyTitle" data-i="48"></h2>
+<p id="delivery" role="status"><span id="deliveryText"></span><br><span id="masked"></span></p>
+</div>
+<div class="small" id="loginIntro" data-i="44"></div>
+<label id="emailBox"><span data-i="13"></span><input id="email" type="email" autocomplete="username" required></label>
 <label id="passwordBox"><span data-i="14"></span><input type="password" id="password" autocomplete="current-password" required></label>
-<label id="otpBox" hidden><span data-i="15"></span><input id="otp" autocomplete="one-time-code" inputmode="numeric" disabled></label>
+<label id="otpBox" hidden><span data-i="51"></span><input id="otp" type="text" required maxlength="6" pattern="[0-9]{6}" placeholder="······" aria-describedby="delivery error" autocomplete="one-time-code" inputmode="numeric" disabled></label>
 <p id="error" role="alert"></p>
-<button class="solid" data-i="11" id="enter"></button>
+<button class="solid" type="submit" id="enter"></button>
 <a id="signup" href="https://paul2.org/#/signup" target="_blank" rel="noopener noreferrer" data-i="43"></a>
+<div id="verifyActions" hidden>
+<button type="button" id="resend" data-i="57"></button>
+<button type="button" id="backLogin" data-i="53"></button>
+</div>
 </form>
 </dialog>
 <script>
 'use strict';
 const strings={
-en:"How can I help?|Ask Thaleon…|Chat history|Close|New chat|Saved only in this browser.|Delete all chats|Language|Switch theme|Send|Thaleon can make mistakes. Check important answers.|Sign in|Private preview for the Paul2 owner. Use your Paul2 account.|Email|Password|Code sent by email|Sign out|Couldn’t sign in. Check your details and try again.|Only the Paul2 owner can use this preview.|Please try again later.|Delete all chats on this device?|Thinking…|Weather|Local time|Calculate|Geography|What’s the weather in Brussels today?|What time is it in Tokyo?|What is 15 × 24?|What is the capital of Italy?|No chats yet|History could not be saved.|Please include a city in your question.|You’ve reached the question limit. Try again later.|Dictate|Stop and transcribe|Discard recording|Transcribing…|Microphone unavailable. Check your permissions.|Couldn’t transcribe that. Please try again.|500 character limit. Review your message.|Waiting for microphone…|Audio goes to Paul2 for transcription when you stop.|Create a Paul2 account|Use your Paul2 account and photo. Only the owner can ask questions during testing.|Explain this|Explain your last answer step by step with an example.|Profile",
-it:"Come posso aiutarti?|Chiedi a Thaleon…|Cronologia|Chiudi|Nuova chat|Salvate solo in questo browser.|Elimina tutte le chat|Lingua|Cambia tema|Invia|Thaleon può sbagliare. Verifica le risposte importanti.|Accedi|Anteprima privata per il titolare di Paul2. Usa il tuo account Paul2.|Email|Password|Codice inviato via email|Esci|Accesso non riuscito. Controlla i dati e riprova.|Anteprima riservata al titolare di Paul2.|Riprova più tardi.|Eliminare tutte le chat su questo dispositivo?|Sto pensando…|Meteo|Ora locale|Calcoli|Geografia|Che tempo fa oggi a Roma?|Che ore sono a Tokyo?|Quanto fa 15 × 24?|Qual è la capitale della Francia?|Nessuna chat|Impossibile salvare la cronologia.|Aggiungi una città alla domanda.|Hai raggiunto il limite di domande. Riprova più tardi.|Detta|Ferma e trascrivi|Scarta registrazione|Trascrizione…|Microfono non disponibile. Controlla i permessi.|Trascrizione non riuscita. Riprova.|Limite di 500 caratteri. Controlla il messaggio.|In attesa del microfono…|Quando ti fermi, Paul2 riceve l’audio per trascriverlo.|Crea un account Paul2|Usa il tuo account e la tua foto Paul2. Durante il test solo il titolare può fare domande.|Spiega|Spiega la tua ultima risposta passo dopo passo con un esempio.|Profilo",
-nl:"Hoe kan ik helpen?|Vraag het Thaleon…|Geschiedenis|Sluiten|Nieuwe chat|Alleen in deze browser opgeslagen.|Alle chats wissen|Taal|Thema wijzigen|Versturen|Thaleon kan fouten maken. Controleer belangrijke antwoorden.|Inloggen|Privétest voor de eigenaar van Paul2. Gebruik je Paul2-account.|E-mail|Wachtwoord|Code uit de e-mail|Uitloggen|Inloggen mislukt. Controleer je gegevens en probeer opnieuw.|Alleen de eigenaar van Paul2 heeft toegang.|Probeer het later opnieuw.|Alle chats op dit apparaat wissen?|Even denken…|Weer|Lokale tijd|Rekenen|Aardrijkskunde|Wat is het weer vandaag in Brussel?|Hoe laat is het in Tokio?|Hoeveel is 15 × 24?|Wat is de hoofdstad van Italië?|Nog geen chats|Opslaan is mislukt.|Noem een stad in je vraag.|Je hebt de limiet bereikt. Probeer het later opnieuw.|Dicteren|Stoppen en omzetten|Opname verwijderen|Bezig met omzetten…|Microfoon niet beschikbaar. Controleer je toestemming.|Kon dit niet omzetten. Probeer opnieuw.|Maximaal 500 tekens. Controleer je bericht.|Wachten op de microfoon…|Na het stoppen zet Paul2 de opname om in tekst.|Paul2-account maken|Gebruik je Paul2-account en foto. Alleen de eigenaar kan tijdens de test vragen stellen.|Leg dit uit|Leg je vorige antwoord stap voor stap uit met een voorbeeld.|Profiel",
-fr:"Comment puis-je vous aider ?|Demandez à Thaleon…|Historique|Fermer|Nouvelle discussion|Enregistrées dans ce navigateur uniquement.|Tout supprimer|Langue|Changer de thème|Envoyer|Thaleon peut se tromper. Vérifiez les réponses importantes.|Connexion|Aperçu réservé au propriétaire de Paul2. Utilisez votre compte Paul2.|E-mail|Mot de passe|Code reçu par e-mail|Déconnexion|Connexion impossible. Vérifiez vos informations et réessayez.|Accès réservé au propriétaire de Paul2.|Réessayez plus tard.|Supprimer toutes les discussions sur cet appareil ?|Réflexion…|Météo|Heure locale|Calcul|Géographie|Quel temps fait-il à Bruxelles aujourd’hui ?|Quelle heure est-il à Tokyo ?|Combien font 15 × 24 ?|Quelle est la capitale de l’Italie ?|Aucune discussion|Enregistrement impossible.|Précisez une ville dans votre question.|Limite de questions atteinte. Réessayez plus tard.|Dicter|Arrêter et transcrire|Annuler l’enregistrement|Transcription…|Micro indisponible. Vérifiez les autorisations.|Transcription impossible. Réessayez.|Limite de 500 caractères. Vérifiez votre message.|En attente du micro…|À l’arrêt, Paul2 reçoit l’audio pour le transcrire.|Créer un compte Paul2|Utilisez votre compte et votre photo Paul2. Seul le propriétaire peut poser des questions pendant le test.|Expliquer|Explique ta dernière réponse étape par étape avec un exemple.|Profil",
-de:"Wie kann ich helfen?|Frag Thaleon…|Chatverlauf|Schließen|Neuer Chat|Nur in diesem Browser gespeichert.|Alle Chats löschen|Sprache|Design wechseln|Senden|Thaleon kann Fehler machen. Prüfe wichtige Antworten.|Anmelden|Private Vorschau für den Inhaber von Paul2. Nutze dein Paul2-Konto.|E-Mail|Passwort|Code aus der E-Mail|Abmelden|Anmeldung fehlgeschlagen. Prüfe deine Angaben.|Nur der Inhaber von Paul2 hat Zugriff.|Versuche es später erneut.|Alle Chats auf diesem Gerät löschen?|Denke nach…|Wetter|Ortszeit|Rechnen|Geografie|Wie ist das Wetter heute in Wien?|Wie spät ist es in Tokio?|Was ist 15 × 24?|Was ist die Hauptstadt von Italien?|Noch keine Chats|Speichern fehlgeschlagen.|Nenne bitte eine Stadt in deiner Frage.|Fragenlimit erreicht. Versuche es später erneut.|Diktieren|Stoppen und umwandeln|Aufnahme verwerfen|Transkription läuft…|Mikrofon nicht verfügbar. Prüfe die Berechtigungen.|Umwandlung fehlgeschlagen. Versuche es erneut.|Maximal 500 Zeichen. Prüfe deine Nachricht.|Warten auf das Mikrofon…|Beim Stoppen geht die Aufnahme zur Transkription an Paul2.|Paul2-Konto erstellen|Verwende dein Paul2-Konto und Profilbild. Nur der Inhaber darf während des Tests Fragen stellen.|Erklären|Erkläre deine letzte Antwort Schritt für Schritt mit einem Beispiel.|Profil",
-ro:"Cum te pot ajuta?|Întreabă-l pe Thaleon…|Istoric|Închide|Chat nou|Salvate doar în acest browser.|Șterge toate chaturile|Limbă|Schimbă tema|Trimite|Thaleon poate greși. Verifică răspunsurile importante.|Conectare|Test privat pentru proprietarul Paul2. Folosește contul Paul2.|E-mail|Parolă|Cod primit prin e-mail|Deconectare|Conectarea a eșuat. Verifică datele și încearcă din nou.|Doar proprietarul Paul2 are acces.|Încearcă mai târziu.|Ștergi toate chaturile de pe acest dispozitiv?|Mă gândesc…|Vreme|Ora locală|Calcule|Geografie|Cum este vremea azi în București?|Cât este ceasul în Tokyo?|Cât face 15 × 24?|Care este capitala Italiei?|Niciun chat|Istoricul nu a putut fi salvat.|Include un oraș în întrebare.|Ai atins limita de întrebări. Încearcă mai târziu.|Dictează|Oprește și transcrie|Renunță la înregistrare|Se transcrie…|Microfon indisponibil. Verifică permisiunile.|Transcriere eșuată. Încearcă din nou.|Limita este de 500 de caractere. Verifică mesajul.|Se așteaptă microfonul…|La oprire, înregistrarea merge la Paul2 pentru transcriere.|Creează un cont Paul2|Folosește contul și fotografia Paul2. Doar proprietarul poate pune întrebări în timpul testului.|Explică|Explică ultimul răspuns pas cu pas cu un exemplu.|Profil"
+en:"How can I help?|Ask Thaleon…|Chat history|Close|New chat|Saved only in this browser.|Delete all chats|Language|Switch theme|Send|Thaleon can make mistakes. Check important answers.|Sign in|Private preview for the Paul2 owner. Use your Paul2 account.|Email|Password|Code sent by email|Sign out|Couldn’t sign in. Check your details and try again.|Only the Paul2 owner can use this preview.|Please try again later.|Delete all chats on this device?|Thinking…|Weather|Local time|Calculate|Geography|What’s the weather in Brussels today?|What time is it in Tokyo?|What is 15 × 24?|What is the capital of Italy?|No chats yet|History could not be saved.|Please include a city in your question.|You’ve reached the question limit. Try again later.|Dictate|Stop and transcribe|Discard recording|Transcribing…|Microphone unavailable. Check your permissions.|Couldn’t transcribe that. Please try again.|500 character limit. Review your message.|Waiting for microphone…|Audio goes to Paul2 for transcription when you stop.|Create a Paul2 account|Use your Paul2 account and photo. Only the owner can ask questions during testing.|Explain this|Explain your last answer step by step with an example.|Profile|Check your email|Password accepted|We sent a 6-digit code to|Verification code|Verify code|Back to sign in|This code is incorrect or expired. Try again or request a new code.|Sending your code…|We couldn’t send the code. Try again.|Send a new code|We couldn’t check the code. Try again.",
+it:"Come posso aiutarti?|Chiedi a Thaleon…|Cronologia|Chiudi|Nuova chat|Salvate solo in questo browser.|Elimina tutte le chat|Lingua|Cambia tema|Invia|Thaleon può sbagliare. Verifica le risposte importanti.|Accedi|Anteprima privata per il titolare di Paul2. Usa il tuo account Paul2.|Email|Password|Codice inviato via email|Esci|Accesso non riuscito. Controlla i dati e riprova.|Anteprima riservata al titolare di Paul2.|Riprova più tardi.|Eliminare tutte le chat su questo dispositivo?|Sto pensando…|Meteo|Ora locale|Calcoli|Geografia|Che tempo fa oggi a Roma?|Che ore sono a Tokyo?|Quanto fa 15 × 24?|Qual è la capitale della Francia?|Nessuna chat|Impossibile salvare la cronologia.|Aggiungi una città alla domanda.|Hai raggiunto il limite di domande. Riprova più tardi.|Detta|Ferma e trascrivi|Scarta registrazione|Trascrizione…|Microfono non disponibile. Controlla i permessi.|Trascrizione non riuscita. Riprova.|Limite di 500 caratteri. Controlla il messaggio.|In attesa del microfono…|Quando ti fermi, Paul2 riceve l’audio per trascriverlo.|Crea un account Paul2|Usa il tuo account e la tua foto Paul2. Durante il test solo il titolare può fare domande.|Spiega|Spiega la tua ultima risposta passo dopo passo con un esempio.|Profilo|Controlla la tua email|Password accettata|Abbiamo inviato un codice di 6 cifre a|Codice di verifica|Verifica codice|Torna all’accesso|Il codice è errato o scaduto. Riprova o richiedi un nuovo codice.|Invio del codice…|Impossibile inviare il codice. Riprova.|Invia un nuovo codice|Impossibile verificare il codice. Riprova.",
+nl:"Hoe kan ik helpen?|Vraag het Thaleon…|Geschiedenis|Sluiten|Nieuwe chat|Alleen in deze browser opgeslagen.|Alle chats wissen|Taal|Thema wijzigen|Versturen|Thaleon kan fouten maken. Controleer belangrijke antwoorden.|Inloggen|Privétest voor de eigenaar van Paul2. Gebruik je Paul2-account.|E-mail|Wachtwoord|Code uit de e-mail|Uitloggen|Inloggen mislukt. Controleer je gegevens en probeer opnieuw.|Alleen de eigenaar van Paul2 heeft toegang.|Probeer het later opnieuw.|Alle chats op dit apparaat wissen?|Even denken…|Weer|Lokale tijd|Rekenen|Aardrijkskunde|Wat is het weer vandaag in Brussel?|Hoe laat is het in Tokio?|Hoeveel is 15 × 24?|Wat is de hoofdstad van Italië?|Nog geen chats|Opslaan is mislukt.|Noem een stad in je vraag.|Je hebt de limiet bereikt. Probeer het later opnieuw.|Dicteren|Stoppen en omzetten|Opname verwijderen|Bezig met omzetten…|Microfoon niet beschikbaar. Controleer je toestemming.|Kon dit niet omzetten. Probeer opnieuw.|Maximaal 500 tekens. Controleer je bericht.|Wachten op de microfoon…|Na het stoppen zet Paul2 de opname om in tekst.|Paul2-account maken|Gebruik je Paul2-account en foto. Alleen de eigenaar kan tijdens de test vragen stellen.|Leg dit uit|Leg je vorige antwoord stap voor stap uit met een voorbeeld.|Profiel|Controleer je e-mail|Wachtwoord geaccepteerd|We hebben een 6-cijferige code gestuurd naar|Verificatiecode|Code verifiëren|Terug naar inloggen|Deze code is onjuist of verlopen. Probeer opnieuw of vraag een nieuwe code aan.|Je code wordt verstuurd…|We konden de code niet versturen. Probeer opnieuw.|Nieuwe code sturen|We konden de code niet controleren. Probeer opnieuw.",
+fr:"Comment puis-je vous aider ?|Demandez à Thaleon…|Historique|Fermer|Nouvelle discussion|Enregistrées dans ce navigateur uniquement.|Tout supprimer|Langue|Changer de thème|Envoyer|Thaleon peut se tromper. Vérifiez les réponses importantes.|Connexion|Aperçu réservé au propriétaire de Paul2. Utilisez votre compte Paul2.|E-mail|Mot de passe|Code reçu par e-mail|Déconnexion|Connexion impossible. Vérifiez vos informations et réessayez.|Accès réservé au propriétaire de Paul2.|Réessayez plus tard.|Supprimer toutes les discussions sur cet appareil ?|Réflexion…|Météo|Heure locale|Calcul|Géographie|Quel temps fait-il à Bruxelles aujourd’hui ?|Quelle heure est-il à Tokyo ?|Combien font 15 × 24 ?|Quelle est la capitale de l’Italie ?|Aucune discussion|Enregistrement impossible.|Précisez une ville dans votre question.|Limite de questions atteinte. Réessayez plus tard.|Dicter|Arrêter et transcrire|Annuler l’enregistrement|Transcription…|Micro indisponible. Vérifiez les autorisations.|Transcription impossible. Réessayez.|Limite de 500 caractères. Vérifiez votre message.|En attente du micro…|À l’arrêt, Paul2 reçoit l’audio pour le transcrire.|Créer un compte Paul2|Utilisez votre compte et votre photo Paul2. Seul le propriétaire peut poser des questions pendant le test.|Expliquer|Explique ta dernière réponse étape par étape avec un exemple.|Profil|Consultez vos e-mails|Mot de passe accepté|Nous avons envoyé un code à 6 chiffres à|Code de vérification|Vérifier le code|Retour à la connexion|Ce code est incorrect ou expiré. Réessayez ou demandez un nouveau code.|Envoi du code…|Impossible d’envoyer le code. Réessayez.|Envoyer un nouveau code|Impossible de vérifier le code. Réessayez.",
+de:"Wie kann ich helfen?|Frag Thaleon…|Chatverlauf|Schließen|Neuer Chat|Nur in diesem Browser gespeichert.|Alle Chats löschen|Sprache|Design wechseln|Senden|Thaleon kann Fehler machen. Prüfe wichtige Antworten.|Anmelden|Private Vorschau für den Inhaber von Paul2. Nutze dein Paul2-Konto.|E-Mail|Passwort|Code aus der E-Mail|Abmelden|Anmeldung fehlgeschlagen. Prüfe deine Angaben.|Nur der Inhaber von Paul2 hat Zugriff.|Versuche es später erneut.|Alle Chats auf diesem Gerät löschen?|Denke nach…|Wetter|Ortszeit|Rechnen|Geografie|Wie ist das Wetter heute in Wien?|Wie spät ist es in Tokio?|Was ist 15 × 24?|Was ist die Hauptstadt von Italien?|Noch keine Chats|Speichern fehlgeschlagen.|Nenne bitte eine Stadt in deiner Frage.|Fragenlimit erreicht. Versuche es später erneut.|Diktieren|Stoppen und umwandeln|Aufnahme verwerfen|Transkription läuft…|Mikrofon nicht verfügbar. Prüfe die Berechtigungen.|Umwandlung fehlgeschlagen. Versuche es erneut.|Maximal 500 Zeichen. Prüfe deine Nachricht.|Warten auf das Mikrofon…|Beim Stoppen geht die Aufnahme zur Transkription an Paul2.|Paul2-Konto erstellen|Verwende dein Paul2-Konto und Profilbild. Nur der Inhaber darf während des Tests Fragen stellen.|Erklären|Erkläre deine letzte Antwort Schritt für Schritt mit einem Beispiel.|Profil|Prüfe deine E-Mails|Passwort akzeptiert|Wir haben einen 6-stelligen Code an diese Adresse gesendet|Bestätigungscode|Code bestätigen|Zurück zur Anmeldung|Der Code ist falsch oder abgelaufen. Versuche es erneut oder fordere einen neuen Code an.|Dein Code wird gesendet…|Der Code konnte nicht gesendet werden. Versuche es erneut.|Neuen Code senden|Der Code konnte nicht geprüft werden. Versuche es erneut.",
+ro:"Cum te pot ajuta?|Întreabă-l pe Thaleon…|Istoric|Închide|Chat nou|Salvate doar în acest browser.|Șterge toate chaturile|Limbă|Schimbă tema|Trimite|Thaleon poate greși. Verifică răspunsurile importante.|Conectare|Test privat pentru proprietarul Paul2. Folosește contul Paul2.|E-mail|Parolă|Cod primit prin e-mail|Deconectare|Conectarea a eșuat. Verifică datele și încearcă din nou.|Doar proprietarul Paul2 are acces.|Încearcă mai târziu.|Ștergi toate chaturile de pe acest dispozitiv?|Mă gândesc…|Vreme|Ora locală|Calcule|Geografie|Cum este vremea azi în București?|Cât este ceasul în Tokyo?|Cât face 15 × 24?|Care este capitala Italiei?|Niciun chat|Istoricul nu a putut fi salvat.|Include un oraș în întrebare.|Ai atins limita de întrebări. Încearcă mai târziu.|Dictează|Oprește și transcrie|Renunță la înregistrare|Se transcrie…|Microfon indisponibil. Verifică permisiunile.|Transcriere eșuată. Încearcă din nou.|Limita este de 500 de caractere. Verifică mesajul.|Se așteaptă microfonul…|La oprire, înregistrarea merge la Paul2 pentru transcriere.|Creează un cont Paul2|Folosește contul și fotografia Paul2. Doar proprietarul poate pune întrebări în timpul testului.|Explică|Explică ultimul răspuns pas cu pas cu un exemplu.|Profil|Verifică e-mailul|Parolă acceptată|Am trimis un cod din 6 cifre la|Cod de verificare|Verifică codul|Înapoi la conectare|Codul este greșit sau a expirat. Încearcă din nou sau cere alt cod.|Se trimite codul…|Nu am putut trimite codul. Încearcă din nou.|Trimite alt cod|Nu am putut verifica acest cod. Încearcă din nou."
 };
 const $=s=>document.querySelector(s), panel=$('aside'), input=$('textarea'), modal=$('dialog');
 const paths={
@@ -311,12 +344,50 @@ async function post(path,body){
  }finally{clearTimeout(timeout)}
 }
 function signOut(){account=null;threads=[];choose(null)}
-function showLogin(){
- challenge=null;$('#login').reset();$('#email').readOnly=false;
- $('#otpBox').hidden=$('#otp').disabled=true;
- $('#passwordBox').hidden=$('#password').disabled=false;
- $('#error').textContent='';modal.showModal()
+function loginStep(verify){
+ $('#login').classList.toggle('verify',verify);
+ modal.setAttribute('aria-labelledby',verify?'verifyTitle':'loginTitle');
+ for(const id of ['loginTitle','loginIntro','emailBox','passwordBox','signup'])$('#'+id).hidden=verify;
+ $('#email').disabled=$('#password').disabled=verify;
+ $('#verifyIntro').hidden=$('#verifyActions').hidden=!verify;
+ $('#otpBox').hidden=$('#otp').disabled=!verify||!challenge?.otpId;
+ $('#enter').hidden=verify&&!challenge?.otpId;
+ $('#enter').textContent=t(verify?52:11);
+ $('#password').value=$('#otp').value=$('#error').textContent='';
+ $('#otp').removeAttribute('aria-invalid');
+ if(!verify)$('#masked').textContent='';
 }
+function showLogin(){
+ challenge=null;$('#login').reset();loginStep(false);modal.showModal();$('#email').focus()
+}
+function loginBusy(busy){
+ for(const id of ['enter','cancel','resend','backLogin'])$('#'+id).disabled=busy
+}
+async function sendCode(){
+ const email=$('#email').value.trim(),at=email.lastIndexOf('@');
+ $('#masked').textContent=email.slice(0,1)+'•••'+email.slice(at);
+ $('#deliveryText').textContent=t(55);
+ loginBusy(true);$('#error').textContent='';
+ try{
+  const {otpId}=await post('/api/collections/users/request-otp',{email,lang});
+  if(!otpId)throw Error();
+  challenge.otpId=otpId;loginStep(true);
+  $('#deliveryText').textContent=t(50);$('#otp').focus()
+ }catch(err){
+  $('#deliveryText').textContent=challenge.otpId?t(50):'';
+  $('#error').textContent=t(err.status===429?33:56)
+ }finally{loginBusy(false)}
+}
+$('#resend').onclick=sendCode;
+$('#backLogin').onclick=()=>{challenge=null;loginStep(false);$('#password').focus()};
+$('#otp').oninput=e=>{
+ e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6);
+ e.target.removeAttribute('aria-invalid');$('#error').textContent=''
+};
+$('#otp').onpaste=e=>{
+ const digits=e.clipboardData?.getData('text').replace(/[ -]/g,'').trim();
+ if(/^\d{6}$/.test(digits)){e.preventDefault();$('#otp').value=digits;$('#otp').dispatchEvent(new Event('input'))}
+};
 function toggleProfile(open){
  $('#profileMenu').hidden=!open;
  $('#account').setAttribute('aria-expanded',String(open))
@@ -329,10 +400,10 @@ document.addEventListener('keydown',e=>{
 });
 $('#cancel').onclick=()=>modal.close();
 modal.oncancel=e=>{if($('#enter').disabled)e.preventDefault()};
-modal.onclose=()=>{$('#login').reset();challenge=null};
+modal.onclose=()=>{$('#login').reset();challenge=null;loginStep(false)};
 $('#login').onsubmit=async e=>{
- e.preventDefault();if($('#enter').disabled)return;
- $('#enter').disabled=$('#cancel').disabled=true;$('#error').textContent='';
+ e.preventDefault();if($('#enter').disabled||(challenge&&!challenge.otpId))return;
+ loginBusy(true);$('#error').textContent='';
  const base='/api/collections/users/',email=$('#email').value.trim();
  try{
   let result;
@@ -341,10 +412,8 @@ $('#login').onsubmit=async e=>{
    try{result=await post(base+'auth-with-password',{identity:email,password:$('#password').value})}
    catch(err){
     if(!err.mfaId)throw err;
-    const {otpId}=await post(base+'request-otp',{email,lang});
-    challenge={otpId,mfaId:err.mfaId};$('#email').readOnly=true;
-    $('#passwordBox').hidden=$('#password').disabled=true;$('#password').value='';
-    $('#otpBox').hidden=$('#otp').disabled=false;$('#otp').required=true;$('#otp').focus();return
+    challenge={mfaId:err.mfaId};loginStep(true);
+    await sendCode();return
    }
   }
   if(!result.token||!result.record?.verified||result.record.banned){
@@ -353,8 +422,11 @@ $('#login').onsubmit=async e=>{
   const {id,username,name,avatar,mod}=result.record;
   account={token:result.token,record:{id,username,name,avatar,mod}};
   threads=read(key(),[]);modal.close();render();$('#notice').textContent=owner()?'':t(18);input.focus()
- }catch(err){$('#error').textContent=t(err.status===429?33:17)}
- finally{$('#enter').disabled=$('#cancel').disabled=false}
+ }catch(err){
+  const invalid=challenge&&[400,401].includes(err.status);
+  $('#error').textContent=t(err.status===429?33:invalid?54:challenge?58:17);
+  if(invalid){$('#otp').setAttribute('aria-invalid','true');$('#otp').focus();$('#otp').select()}
+ }finally{loginBusy(false)}
 };
 $('#compose').onsubmit=async e=>{
  e.preventDefault();

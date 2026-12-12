@@ -11,7 +11,7 @@ page = pathlib.Path(__file__).with_name('page.html.in').read_text()
 for l,q in zip(langs,questions):
     assert 'Thaleon' in a.answer(q,[],l)['text']
     labels = page.split('\n'+l+':"')[1].split('"')[0].split('|')
-    assert len(labels)==48
+    assert len(labels)==59
     history = [{'r':'u','t':labels[28]}, {'r':'a','t':'15 × 24 = 360'}]
     with patch.object(a,'ask_llm',side_effect=AssertionError):
         ans = a.answer(labels[46],history,l)['text']

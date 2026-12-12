@@ -21,7 +21,7 @@ thaleon.paul2.org {
         Cache-Control "no-store"
         X-Content-Type-Options nosniff
         Referrer-Policy no-referrer
-        Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src https://api.paul2.org; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data: https://api.paul2.org; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     }
     @preview {
         method POST

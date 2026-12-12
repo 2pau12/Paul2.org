@@ -906,5 +906,6 @@
 904|Ingebouwd hulpmiddel
 905|Bij voorkeur Qwen3 8B
 906|Qwen3 8B gebruiken indien beschikbaar
-907|Als je dit aanzet, kunnen je vraag en maximaal zes recente Thaleon-berichten op de pc van Paul Zatschler worden verwerkt. Als de pc niet beschikbaar is, neemt Basis het over. Je keuze geldt op dit apparaat.
+907|Als je dit aanzet, kunnen je vraag en maximaal zes recente Thaleon-berichten op de pc van Paul2 worden verwerkt. Als de pc niet beschikbaar is, neemt Basis het over. Je keuze geldt op dit apparaat.
 908|Thaleon kan fouten maken. Tik op de naam om een model te kiezen. Zoektermen kunnen naar externe bronnen gaan. Deel geen gevoelige gegevens.
+909|Qwen3 8B · Draait op de pc van Paul2

@@ -10,7 +10,7 @@ const AI={wait:false,
  pc(){return this.choice()!==false},
  chooseModel(text){
   const c=CUR,id=meId();
-  const el=sheet('<h3>'+t('Use Qwen3 8B when available')+'</h3><p>'+t('When enabled, your question and up to six recent Thaleon messages may be processed on Paul Zatschler’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.')+'</p><div class="btns"><button type="button" class="btn ghost" data-basic>'+t('Basic')+'</button><button type="button" class="btn" data-pc>Qwen3 8B</button></div>');
+  const el=sheet('<h3>'+t('Use Qwen3 8B when available')+'</h3><p>'+t('When enabled, your question and up to six recent Thaleon messages may be processed on Paul2’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.')+'</p><div class="btns"><button type="button" class="btn ghost" data-basic>'+t('Basic')+'</button><button type="button" class="btn" data-pc>Qwen3 8B</button></div>');
   const pick=pc=>{
    closeSheet();if(CUR!==c||meId()!==id)return;
    LS.set('p2m-thaleon-pc-'+id,pc);Conv.head();this.send(text,pc)
@@ -19,7 +19,7 @@ const AI={wait:false,
   el.querySelector('[data-basic]').onclick=()=>pick(false)
  },
  preference(){return this.pc()?t('Prefer Qwen3 8B'):t('Basic')},
- badge(m){const label={pc:'Qwen3 8B · PC',basic:t('Basic'),tool:t('Built-in tool')}[m.mode];return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
+ badge(m){const label={pc:t('Qwen3 8B · Runs on Paul2’s PC'),basic:t('Basic'),tool:t('Built-in tool')}[m.mode];return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
  k:()=>'p2m-ai-'+meId(),
  all(){return LS.get(this.k())||[]},
  save(ms){LS.set(this.k(),ms.slice(-200))},
@@ -69,7 +69,7 @@ const AI={wait:false,
    /^#\/[a-z0-9\/]*$/.test(a.go||'')?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+t('Open')+': '+esc(t(a.label||''))+'</a>':'').join('')+'</span>';
   return h},
  info(){const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+aiAv('xl')+'<h3 style="margin:12px 0 4px">Thaleon</h3><p class="hint" style="margin:0 0 14px">'+t('Quick answers')+'</p></div>'+
-  '<div class="group"><label class="item"><span class="t"><b>'+t('Use Qwen3 8B when available')+'</b><small>'+t('When enabled, your question and up to six recent Thaleon messages may be processed on Paul Zatschler’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.')+'</small></span>'+sw('aipc',this.pc())+'</label></div>'+
+  '<div class="group"><label class="item"><span class="t"><b>'+t('Use Qwen3 8B when available')+'</b><small>'+t('When enabled, your question and up to six recent Thaleon messages may be processed on Paul2’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.')+'</small></span>'+sw('aipc',this.pc())+'</label></div>'+
   '<div class="group">'+[['sun',t('Weather anywhere, today and tomorrow')],['calc',t('Sums and percentages')],['clock',t('The time in any city')],['globe',t('Quick facts: countries, history, science, words')],['send',t('Restaurants anywhere, with directions')]].map(([i,l])=>'<div class="item">'+I(i)+'<span class="t"><b style="font-weight:500">'+l+'</b></span></div>').join('')+'</div>'+
   '<p>'+t('Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.')+'</p>'+
   '<p class="hint">'+t('It can make mistakes, so check important things. Weather by MET Norway + GeoNames (CC BY 4.0). Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+

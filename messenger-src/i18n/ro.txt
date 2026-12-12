@@ -906,5 +906,6 @@
 904|Instrument integrat
 905|Preferă Qwen3 8B
 906|Folosește Qwen3 8B când este disponibil
-907|Dacă activezi opțiunea, întrebarea și până la șase mesaje recente din Thaleon pot fi procesate pe PC-ul lui Paul Zatschler. Dacă nu este disponibil, răspunde modelul de bază. Alegerea se aplică acestui dispozitiv.
+907|Dacă activezi opțiunea, întrebarea și până la șase mesaje recente din Thaleon pot fi procesate pe PC-ul lui Paul2. Dacă nu este disponibil, răspunde modelul de bază. Alegerea se aplică acestui dispozitiv.
 908|Thaleon poate greși. Apasă pe nume pentru a alege un model. Termenii de căutare pot fi trimiși către surse externe. Evită datele sensibile.
+909|Qwen3 8B · Rulează pe PC-ul lui Paul2

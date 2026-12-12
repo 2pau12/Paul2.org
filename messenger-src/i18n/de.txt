@@ -879,3 +879,26 @@
 877|Dieses Video geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
 878|Sende ein Foto oder ein Video auf einmal.
 879|Der Server braucht erst ein Update, bevor du Fotos oder Videos an alle senden kannst.
+880|Botschafter
+881|Hat Freunde zu Paul2 gebracht
+882|Eingeladen von (optional)
+883|Der @Benutzername der Person, die dir von Paul2 erzählt hat.
+884|Du kannst dich nicht selbst einladen.
+885|Niemand hat diesen Benutzernamen. Prüfe ihn oder lass das Feld leer.
+886|Dieser Einladungslink funktioniert nicht mehr.
+887|Du bist jetzt Botschafter. Danke, dass du Freunde mitgebracht hast!
+888|Freunde einladen
+889|Teile deinen Einladungslink
+890|Lade 2 Freunde ein und erhalte das Botschafter-Abzeichen
+891|Du bist Botschafter
+892|Hol dir das Botschafter-Abzeichen
+893|Alle sehen das Abzeichen neben deinem Namen. Danke, dass du Freunde zu Paul2 gebracht hast.
+894|Wenn 2 Freunde über deine Einladung zu Paul2 kommen, bekommst du dieses Abzeichen neben deinem Namen.
+895|{n} beigetreten
+896|Dein Einladungslink
+897|Freunde können bei der Anmeldung auch @{u} eingeben.
+898|Link teilen
+899|Freunde, die du eingeladen hast
+900|Wartet auf die Bestätigung der E-Mail
+901|Ein Freund zählt, sobald er seine E-Mail bestätigt hat. Du kannst weder dich selbst noch ein bestehendes Konto einladen.
+902|Komm zu Paul2, darüber chatte und telefoniere ich. Melde dich mit meiner Einladung an:

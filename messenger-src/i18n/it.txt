@@ -878,3 +878,26 @@
 877|Questo video arriva a tutti gli utenti di Paul2, con una notifica.
 878|Invia una foto o un video alla volta.
 879|Il server ha bisogno di un aggiornamento prima di poter inviare foto o video a tutti.
+880|Ambasciatore
+881|Ha portato amici su Paul2
+882|Invitato da (facoltativo)
+883|Lo @username dell’amico che ti ha parlato di Paul2.
+884|Non puoi invitare te stesso.
+885|Nessuno ha questo username. Controllalo o lascia vuoto il campo.
+886|Questo link di invito non funziona più.
+887|Ora sei un Ambasciatore. Grazie per aver portato i tuoi amici!
+888|Invita amici
+889|Condividi il tuo link di invito
+890|Invita 2 amici per ottenere il badge Ambasciatore
+891|Sei un Ambasciatore
+892|Ottieni il badge Ambasciatore
+893|Tutti vedono il badge accanto al tuo nome. Grazie per aver portato amici su Paul2.
+894|Quando 2 amici si iscrivono a Paul2 con il tuo invito, ricevi questo badge accanto al tuo nome.
+895|{n} iscritti
+896|Il tuo link di invito
+897|Gli amici possono anche scrivere @{u} quando si iscrivono.
+898|Condividi link
+899|Amici che hai invitato
+900|In attesa che confermi l’email
+901|Un amico conta dopo aver confermato l’email. Non puoi invitare te stesso o un account che esiste già.
+902|Vieni su Paul2, lo uso per chattare e chiamare. Iscriviti con il mio invito:

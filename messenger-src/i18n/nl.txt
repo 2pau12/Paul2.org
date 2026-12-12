@@ -879,3 +879,26 @@
 877|Deze video gaat naar elke Paul2-gebruiker, met een melding.
 878|Stuur één foto of één video tegelijk.
 879|De server heeft eerst een update nodig voordat je foto’s of video’s naar iedereen kunt sturen.
+880|Ambassadeur
+881|Bracht vrienden naar Paul2
+882|Uitgenodigd door (optioneel)
+883|De @gebruikersnaam van de vriend die je over Paul2 vertelde.
+884|Je kunt jezelf niet uitnodigen.
+885|Niemand heeft die gebruikersnaam. Controleer hem, of laat het veld leeg.
+886|Deze uitnodigingslink werkt niet meer.
+887|Je bent nu Ambassadeur. Bedankt dat je vrienden meebracht!
+888|Vrienden uitnodigen
+889|Deel je uitnodigingslink
+890|Nodig 2 vrienden uit voor de Ambassadeur-badge
+891|Je bent Ambassadeur
+892|Verdien de Ambassadeur-badge
+893|Iedereen ziet de badge naast je naam. Bedankt dat je vrienden naar Paul2 bracht.
+894|Als 2 vrienden via jouw uitnodiging lid worden van Paul2, krijg je deze badge naast je naam.
+895|{n} aangemeld
+896|Je uitnodigingslink
+897|Vrienden kunnen ook @{u} invullen als ze zich aanmelden.
+898|Link delen
+899|Vrienden die je uitnodigde
+900|Wacht tot die zijn e-mail bevestigt
+901|Een vriend telt mee zodra die zijn e-mail heeft bevestigd. Je kunt jezelf of een bestaand account niet uitnodigen.
+902|Kom ook op Paul2, daar chat en bel ik. Meld je aan met mijn uitnodiging:

@@ -7,7 +7,7 @@ const go=h=>{if(location.hash===h)route();else location.hash=h};
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
- if(p[0]==='a')r.tab='kovi';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add')r.tab='contacts';
+ if(p[0]==='a')r.tab='kovi';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
  else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join')r.tab='chats';
  return r}
 
@@ -28,9 +28,9 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
  set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
 async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
- stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
+ stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
- const detail=['u','g','o','p','add','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ const detail=['u','g','o','p','add','invite','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('kovi',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -94,6 +94,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
  if(r.view==='p')return profilePage(el,r.id);
  if(r.view==='join')return joinPage(el,r.id);
  if(r.view==='add')return addFriends(el);
+ if(r.view==='invite')return invitePage(el);
  if(r.view==='settings'&&r.id)return settingsPage(el,r.id);
  if(r.view==='call'){Call.openLink(r.id,r.sub==='a');history.replaceState(null,'','#/chats');ROUTE=parseRoute();document.body.classList.remove('open');return emptyMain(el)}
  emptyMain(el)}
@@ -149,7 +150,7 @@ async function onLive(topic,d){
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive()}
+ else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='inv')Invite.live(d)}
  else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
@@ -180,6 +181,7 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
  if(back&&back.mfaId)return authScreen('mfa',{mfaId:back.mfaId});
  if(back&&back.error)return authScreen('login',{error:back.error});
  const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
+ const im=/^#\/invite\/([A-Za-z0-9_]{3,20})/.exec(location.hash);if(im&&!me()){LS.set('p2m-inv',{c:im[1]});history.replaceState(null,'','#/chats');return authScreen('signup')}
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
 async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();

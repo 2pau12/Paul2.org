@@ -986,3 +986,27 @@ body.kovi .main.vega .chead .back{display:none}
 #cap.in{min-height:56px;resize:none;font:inherit;line-height:1.4}
 .offto{display:flex;gap:10px;align-items:center;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--raise)}
 .offto>span{display:flex;flex-direction:column;min-width:0}.offto b{display:flex;gap:5px;align-items:center}.offto small{color:var(--muted);line-height:1.35}
+/* ---------- invite friends / Ambassador badge ---------- */
+.vb.amb{color:#7c5cff}
+.vb+.vb{margin-left:1px}
+.row .top .vb+.vb{margin-left:-2px}
+.ambline{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:600;color:#6a4ae6;background:rgba(124,92,255,.1);border-radius:999px;padding:4px 12px 4px 6px}
+.ambline .vb{margin:0}
+:root.dark .ambline{color:#b5a4ff;background:rgba(124,92,255,.18)}
+.invhero{text-align:center;padding:18px 8px 22px}
+.invhero .invbig .vb{margin:0}
+.invhero .invbig .vb svg{width:64px;height:64px}
+.invhero h2{margin:12px 0 6px;font-size:21px}
+.invhero p{margin:0 auto;max-width:380px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.invprog{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:18px}
+.invprog b{font-size:14px;font-weight:650}
+.invbar{display:flex;gap:6px;width:180px}
+.invbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.invbar i.on{background:#7c5cff}
+.invme{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.invme b{font-weight:600}
+.invlink .t b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invacts{display:flex;gap:8px;padding:0 16px 14px}
+.invacts .btn{flex:1;justify-content:center}
+.invok{color:#16a34a;flex:none}.invwait{color:var(--faint);flex:none}
+.invok .ic,.invwait .ic{color:inherit}

@@ -28,7 +28,7 @@ async function seed(){const C=crypto.subtle;
  for(const [un,name,pic1] of P){const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const pub=b64(await C.exportKey('raw',kp.publicKey));const id='u_'+un;
   db.users[id]={id,collectionId:'_pb_users_auth_',collectionName:'users',username:un,name,email:un+'@example.com',verified:true,avatar:'',bio:'',pubkey:pub,twofa:false,prefs:{},created:now(-90*864e5)};
   db.keys[id]={priv:await C.exportKey('jwk',kp.privateKey),pub};raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(db.keys[id]))}
- db.users.u_paul2.bio='Making paul2.org';db.users.u_paul2.mod=true;db.users.u_cla.reviewer=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
+ db.users.u_paul2.bio='Making paul2.org';db.users.u_paul2.mod=true;db.users.u_cla.reviewer=true;db.users.u_mila.ambassador=true;db.users.u_sam.invited_by='u_paul2';db.users.u_jules.invited_by='u_paul2';db.users.u_jules.verified=false;db.users.u_noor.ambassador=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
  db.files['u_noor/av.jpg']=pic(256,256,'#f07c1e','#e5407a');db.users.u_noor.avatar='av.jpg';
  db.files['u_paul2/av.jpg']=pic(256,256,'#2b5cff','#7c3aed');db.users.u_paul2.avatar='av.jpg';
  db.files['u_lucas/av.jpg']=pic(256,256,'#0f9d8a','#1fa855');db.users.u_lucas.avatar='av.jpg';
@@ -71,6 +71,8 @@ let DB=null;const ready=(async()=>{DB=J('p2fake-db');if(!DB||new URLSearchParams
  for(const [id,k] of Object.entries(DB.keys))if(!raw.get.call(localStorage,'paul2-e2e-'+id)&&raw.get.call(localStorage,'p2fake-nokey')!==id)raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(k))})();
 const save=()=>W('p2fake-db',DB),load=()=>{DB=J('p2fake-db')||DB};
 const err=(status,message,data)=>{const e=new Error(message);e.status=status;e.data=Object.assign({message},data||{});throw e};
+const invFind=v=>{v=String(v||'').replace(/^.*#\/invite\//,'').replace(/^@/,'').toLowerCase();return DB.users[v]||Object.values(DB.users).find(u=>u.username===v&&u.verified&&!u.banned)||null};
+const invCount=id=>{const u=DB.users[id];if(!u)return;const n=Object.values(DB.users).filter(x=>x.invited_by===id&&x.verified&&!x.banned).length;const earn=n>=2&&!u.ambassador;if(earn)u.ambassador=true;save();emit('p2','create',{t:'inv',n,ambassador:!!u.ambassador},[id])};
 const emit=(topic,action,record,to)=>{const m={topic,action,record,to};bc.postMessage(m);deliver(m)};
 function deliver(m){if(!listener)return;const a=J(AS+':paul2-auth');const me=a&&a.record&&a.record.id;if(!me)return;if(m.to&&!m.to.includes(me))return;
  setTimeout(()=>{if(m.topic==='p2')listener('p2',m.record);else listener(m.topic,{action:m.action,record:JSON.parse(JSON.stringify(m.record))})},window.P2_FAKE_LAG||30)}
@@ -93,11 +95,13 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/collections/users/auth-with-password'){const u=Object.values(DB.users).find(u=>u.email===B.identity||u.username===B.identity);if(!u||B.password!=='password')err(400,'Failed to authenticate.');if(u.twofa)err(401,'Please complete the second authentication step.',{mfaId:'mfa_'+u.id});return auth(u)}
  if(p==='/api/collections/users/request-otp')return{otpId:'otp_'+(B.email||'')};
  if(p==='/api/collections/users/auth-with-otp'){if(B.password!=='123456')err(400,'Failed to authenticate.');const u=Object.values(DB.users).find(u=>'otp_'+u.email===B.otpId);if(!u)err(400,'Failed to authenticate.');return auth(u)}
- if(p==='/api/collections/users/auth-refresh'){if(!me)err(401,'');return auth(me)}
+ if(p==='/api/collections/users/auth-refresh'){if(!me)err(401,'');if(!me.verified){me.verified=true;save();invCount(me.invited_by)}return auth(me)}
+ if(p==='/api/p2/invite/peek'){const r=invFind(Q.get('c'));if(!r)err(404,'This invite link doesn’t work any more.');return{id:r.id,username:r.username,name:r.name}}
+ if(p==='/api/p2/invite/me'){const fr=Object.values(DB.users).filter(u=>u.invited_by===MEID&&!u.banned).map(u=>({id:u.id,username:u.username,name:u.name,verified:!!u.verified}));return{code:MEID,n:fr.filter(f=>f.verified).length,need:2,ambassador:!!me.ambassador,friends:fr}}
  if(p==='/api/collections/users/request-verification'||p==='/api/collections/users/request-password-reset')return{};
  if(p==='/api/files/token')return{token:'ft'};
  if(p==='/api/realtime')return{};
- if(p==='/api/collections/users/records'&&method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
+ if(p==='/api/collections/users/records'&&method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});let by='';if(B.inviter){const r=invFind(B.inviter);if(!r)err(400,'Nobody has that username. Check it, or leave the field empty.');if(r.username===B.username||r.email===B.email)err(400,'You can’t invite yourself.');by=r.id}const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{},invited_by:by};DB.users[u.id]=u;save();return res(u)}
  if(!me)err(401,'The request requires valid record authorization token.');
  if(p.startsWith('/api/p2/backup')){if(window.P2_OLD_SERVER)err(404,'Not found');DB.keybackups=DB.keybackups||{};const k=DB.keybackups[MEID];
   if(p==='/api/p2/backup/open'){if(!k)err(404,'There’s no backup for this account.');if(B.auth===k.auth){k.tries=0;save();return{iv:k.iv,ct:k.ct,share:k.share}}k.tries=(k.tries||0)+1;if(k.tries>=10){delete DB.keybackups[MEID];save();err(403,'Wrong PIN. The backup was deleted after 10 wrong tries.',{left:0})}save();err(403,'Wrong PIN.',{left:10-k.tries})}

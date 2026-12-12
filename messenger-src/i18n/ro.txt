@@ -879,3 +879,26 @@
 877|Acest videoclip ajunge la toți utilizatorii Paul2, cu o notificare.
 878|Trimite câte o fotografie sau un videoclip pe rând.
 879|Serverul are nevoie de o actualizare înainte să poți trimite fotografii sau videoclipuri tuturor.
+880|Ambasador
+881|A adus prieteni pe Paul2
+882|Invitat de (opțional)
+883|@numele de utilizator al prietenului care ți-a spus de Paul2.
+884|Nu te poți invita pe tine.
+885|Nimeni nu are acest nume de utilizator. Verifică-l sau lasă câmpul gol.
+886|Acest link de invitație nu mai funcționează.
+887|Acum ești Ambasador. Mulțumim că ți-ai adus prietenii!
+888|Invită prieteni
+889|Trimite linkul tău de invitație
+890|Invită 2 prieteni ca să primești insigna de Ambasador
+891|Ești Ambasador
+892|Primește insigna de Ambasador
+893|Toată lumea vede insigna lângă numele tău. Mulțumim că ți-ai adus prietenii pe Paul2.
+894|Când 2 prieteni intră pe Paul2 prin invitația ta, primești această insignă lângă nume.
+895|{n} înscriși
+896|Linkul tău de invitație
+897|Prietenii pot scrie și @{u} când se înscriu.
+898|Trimite linkul
+899|Prieteni invitați de tine
+900|Așteptăm să-și confirme e-mailul
+901|Un prieten contează după ce își confirmă e-mailul. Nu te poți invita pe tine și nici un cont care există deja.
+902|Vino pe Paul2, acolo scriu și sun. Înscrie-te cu invitația mea:

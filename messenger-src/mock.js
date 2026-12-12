@@ -119,7 +119,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/viewing'){window.__viewing=B.chat;return{ok:true}}
  if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
  if(p==='/api/p2/gif/key'){if(window.P2_OLD_SERVER)err(404,'Not found');if(method==='POST'){if(!me.mod)err(403,'Only moderators can do this.');DB.gifkey=String(B.key||'');save();return{ok:true,key:DB.gifkey}}return{key:DB.gifkey===undefined?'test-key':DB.gifkey}}
- if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1}}
+ if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1,bmedia:window.P2_OLD_BCAST?0:1}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
  if(p==='/api/p2/push/sub')return{ok:true};
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};

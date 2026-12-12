@@ -878,3 +878,4 @@
 876|Deze foto gaat naar elke Paul2-gebruiker, met een melding.
 877|Deze video gaat naar elke Paul2-gebruiker, met een melding.
 878|Stuur één foto of één video tegelijk.
+879|De server heeft eerst een update nodig voordat je foto’s of video’s naar iedereen kunt sturen.

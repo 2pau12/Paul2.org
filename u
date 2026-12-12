@@ -3,7 +3,8 @@
 set -euo pipefail
 D=/root/paul2-server
 rm -rf "$D.new" && mkdir -p "$D.new"
-wget -q -O /tmp/p2server.tgz https://paul2.org/p2server.tgz
+# ?t=... skips the GitHub Pages cache (up to 10 min old), so a fresh merge is picked up right away
+wget -q -O /tmp/p2server.tgz "https://paul2.org/p2server.tgz?t=$(date +%s)"
 tar -xzf /tmp/p2server.tgz -C "$D.new"
 rm -rf "$D" && mv "$D.new" "$D"
 echo "Updating, this takes a few minutes..."

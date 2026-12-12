@@ -1,0 +1,14 @@
+# Thaleon standalone preview
+
+The public page on thaleon.paul2.org uses the Paul2 email/password login and supports email MFA. Only the verified, unbanned paul2 account with the mod flag can use the standalone question route. Messenger keeps its own route and both share the existing question limits. There is no Google sign-in in this preview.
+
+Sessions remain in page memory. Chat history stays in the browser per account, up to 40 conversations of 100 messages each. Sign-out hides the history. Use Delete all chats before signing out to remove it on a shared device.
+
+Edit page.html.in, then rebuild from the repository root with a different temporary output path.
+
+    python3 standalone/build.py p2server.tgz p2server-next.tgz
+    tar xOzf p2server-next.tgz setup.sh | bash -n
+    tar xOzf p2server-next.tgz pb_hooks/p2_ai.pb.js | node --check
+    mv p2server-next.tgz p2server.tgz
+
+After deployment and p2update, check both Messenger and the standalone page. Test owner login, a calculation, chat history and sign-out. Verify a non-owner cannot use the preview. The installer validates the Caddy configuration before replacing it.

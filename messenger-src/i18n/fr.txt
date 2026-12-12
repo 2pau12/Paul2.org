@@ -621,7 +621,7 @@
 619|L’heure dans n’importe quelle ville
 620|Infos rapides : pays, histoire, sciences, mots
 621|Thaleon tourne sur notre propre serveur dans l’UE. Tes questions ne sont pas enregistrées et cette discussion reste sur cet appareil.
-622|Il peut se tromper, vérifie donc les choses importantes. Météo par Open-Meteo, infos avec l’aide de Wikipédia.
+622|Il peut se tromper, vérifie donc les choses importantes. Météo par MET Norway + GeoNames (CC BY 4.0), infos avec l’aide de Wikipédia.
 623|Effacer cette discussion
 624|Effacer cette discussion ?
 625|Toutes les questions et réponses sont supprimées de cet appareil.
@@ -701,7 +701,7 @@
 699|Va vers le {d} sur {r}
 700|Je n’ai entendu aucun mot. Parle un peu plus fort ou plus près du téléphone.
 701|Dans {d}, {a}
-702|Il peut se tromper, alors vérifie les choses importantes. Météo par Open-Meteo. Faits de Wikipédia, Wikidata, la Banque mondiale et Wiktionary. Cartes, restaurants et itinéraires d’OpenStreetMap.
+702|Il peut se tromper, alors vérifie les choses importantes. Météo par MET Norway + GeoNames (CC BY 4.0). Faits de Wikipédia, Wikidata, la Banque mondiale et Wiktionary. Cartes, restaurants et itinéraires d’OpenStreetMap.
 703|Sors du rond-point
 704|Fais demi-tour
 705|Aucun chemin trouvé pour y aller.

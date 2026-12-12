@@ -621,7 +621,7 @@
 619|De tijd in elke stad
 620|Snelle weetjes: landen, geschiedenis, wetenschap, woorden
 621|Thaleon draait op onze eigen server in de EU. Je vragen worden niet bewaard en deze chat blijft op dit apparaat.
-622|Het kan fouten maken, dus controleer belangrijke dingen. Weer via Open-Meteo, weetjes met hulp van Wikipedia.
+622|Het kan fouten maken, dus controleer belangrijke dingen. Weer via MET Norway + GeoNames (CC BY 4.0), weetjes met hulp van Wikipedia.
 623|Deze chat wissen
 624|Deze chat wissen?
 625|Alle vragen en antwoorden worden van dit apparaat verwijderd.
@@ -701,7 +701,7 @@
 699|Ga richting het {d} op {r}
 700|Ik hoorde geen woorden. Spreek wat luider of dichter bij de telefoon.
 701|Over {d}: {a}
-702|Het kan fouten maken, dus controleer belangrijke dingen. Weer van Open-Meteo. Feiten van Wikipedia, Wikidata, de Wereldbank en Wiktionary. Kaarten, restaurants en routes van OpenStreetMap.
+702|Het kan fouten maken, dus controleer belangrijke dingen. Weer van MET Norway + GeoNames (CC BY 4.0). Feiten van Wikipedia, Wikidata, de Wereldbank en Wiktionary. Kaarten, restaurants en routes van OpenStreetMap.
 703|Verlaat de rotonde
 704|Keer om
 705|Geen route gevonden om daar te komen.

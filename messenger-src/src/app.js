@@ -182,6 +182,7 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
  if(back&&back.error)return authScreen('login',{error:back.error});
  const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
  const im=/^#\/invite\/([A-Za-z0-9_]{3,20})/.exec(location.hash);if(im&&!me()){LS.set('p2m-inv',{c:im[1]});history.replaceState(null,'','#/chats');return authScreen('signup')}
+ if(!me()&&location.hash==='#/signup'){history.replaceState(null,'','#/chats');return authScreen('signup')}
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
 async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();

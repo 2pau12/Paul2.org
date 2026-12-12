@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="robots" content="noindex,nofollow">
+<title>Thaleon</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#fafbff;--surface:#fff;--ink:#131c36;--muted:#626d85;--line:#dde3ef;--accent:#2b5cff;--wash:#edf2ff;--soft:#f4f6fb;--blue:#2453ed;--glow:#dce7ff}
+:root.dark{color-scheme:dark;--bg:#0e1220;--surface:#191f31;--ink:#f4f6ff;--muted:#adb7d0;--line:#303951;--soft:#151b2a;--blue:#96b6ff;--wash:#23325a;--glow:#192955}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;display:flex;height:100vh;height:100dvh}
+button,textarea,select,input{font:inherit;color:inherit;background:none;border:none}
+button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;font-size:14px;padding:10px 14px;border-radius:12px}
+button:hover{background:var(--wash);color:var(--blue)}
+button:disabled{opacity:.55;cursor:default}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon{padding:9px}
+header,footer,.row{display:flex;align-items:center;gap:10px}
+header{padding:18px 28px;gap:12px}
+header strong{font-size:21px;letter-spacing:-.8px;display:flex;align-items:center;gap:9px;margin-right:auto}
+#logo{background:#2b5cff;color:white;width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+#logo svg{width:24px;height:24px}
+select{font-size:14px;width:100%;position:absolute;inset:0;opacity:0}
+#language{display:flex;align-items:center;gap:6px;position:relative;font-size:13px;font-weight:600;padding:8px}
+#language:focus-within{outline:2px solid var(--blue)}
+.solid,.solid:hover{background:var(--accent);color:white}.solid:hover{filter:brightness(1.1)}
+#account{border-radius:24px;padding:10px 20px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 52% 50% at 50% 42%,var(--wash),transparent 90%)}
+main.chat{background:var(--bg)}
+#home{margin:auto 0 0;text-align:center;padding:10px 14px 30px}
+#orb{width:96px;height:96px;display:grid;place-items:center;background:#2b5cff;color:#fff;border-radius:30%;margin:auto}
+#logo svg,#orb svg{width:66%;height:66%;stroke:none}
+#voice{display:flex;align-items:center;gap:12px;height:56px;color:var(--blue)}
+#bars{height:45px;display:flex;flex:1;align-items:center;justify-content:space-between}
+#bars i{width:3px;height:3px;border-radius:4px;background:currentColor}
+#elapsed{font-size:14px;font-variant-numeric:tabular-nums}
+#mic{margin-left:auto;border-radius:50%;width:42px;height:42px;background:var(--soft);color:var(--ink)}
+#mic.live{color:#dc283f;background:#ffe8ec}
+#mic.live svg{fill:currentColor}
+#account.photo{padding:0;width:38px;height:38px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+#signup{font-size:14px;text-align:center}
+#explain{color:var(--blue);padding:6px 12px;border:1px solid var(--line);margin-bottom:12px}
+h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.055em;font-weight:600;margin:18px 0 0;line-height:1.2}
+#compose,#choices,#log{width:min(738px,calc(100% - 36px));margin-inline:auto}
+#compose{background:var(--surface);border:1px solid var(--line);border-radius:25px;padding:19px 16px 14px 21px;box-shadow:0 12px 40px #395ea111,0 2px 6px #395ea10a}
+#compose:focus-within{border-color:#82a2ff}
+textarea{outline:0;display:block;width:100%;font-size:17px;padding:0;resize:none;line-height:1.5;height:56px;max-height:120px}
+textarea::placeholder{color:var(--muted)}
+.row{justify-content:space-between}
+#counter,footer,.small{color:var(--muted);font-size:12px}
+#send{width:42px;height:42px;border-radius:50%}
+#send svg{width:23px;height:23px}
+#choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px;margin-bottom:auto}
+#choices button{font-weight:500;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:10px 16px}
+#choices button:hover{border-color:var(--blue)}
+#choices svg{color:var(--blue);width:18px;height:18px}
+#choices button:first-child svg{color:#dc8b10}
+#choices button:nth-child(3) svg{color:#159c91}
+#choices button:last-child svg{color:#9367ef}
+footer{justify-content:center;padding:15px 20px 20px;text-align:center}
+aside{width:256px;background:var(--soft);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:12px}
+aside .row{padding-left:9px}
+#history{overflow:auto;flex:1}
+#history button{width:100%;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+#history .active,#new{background:var(--wash);color:var(--blue)}
+#log{flex:1;overflow:auto;min-height:0;padding:16px 6px;scrollbar-width:thin}
+article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:16px;margin:0 0 28px}
+article b{display:block;color:var(--blue);font-size:14px;margin-bottom:5px}
+article.user{background:var(--wash);width:fit-content;max-width:85%;margin-left:auto;border-radius:19px 19px 4px 19px;padding:12px 18px}
+a{color:var(--blue)}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);width:min(390px,92vw);border-radius:24px;padding:24px}
+dialog::backdrop,#shade{background:#08122e66}
+dialog form{display:grid;gap:14px}
+input{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;margin-top:5px;font-size:16px}
+h2{font-size:19px;margin:0}
+#error,#notice{color:var(--blue);font-size:14px;margin:0;text-align:center}
+#notice:not(:empty){padding:10px}
+[hidden]{display:none!important}
+@media(max-width:820px){
+aside,#shade{position:fixed;inset:0;z-index:3}
+#shade{z-index:2}
+header{padding:14px 10px;gap:3px}
+#logo{display:none}
+header strong{font-size:19px}
+#account{padding:9px 13px;font-size:13px}
+#language{padding:5px}
+#language svg{display:none}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(325px,calc(100% - 36px))}
+#choices button{font-size:13px;padding:11px 6px}
+#orb{width:84px;height:84px}
+#home{padding-bottom:25px}
+footer{font-size:11px}
+}
+@media(max-height:570px){#orb,footer{display:none}#home{padding:2px 0 10px}h1{font-size:23px;margin:0}#choices{margin-top:8px}main{overflow:auto}#compose{padding:10px 14px}textarea{height:36px}.chat #compose{margin-bottom:5px}}
+</style>
+<div id="shade" hidden></div>
+<aside hidden>
+<div class="row"><b data-i="2"></b><button class="icon" id="close" data-icon="cross" data-label="3"></button></div>
+<button id="new" data-icon="plus" data-i="4"></button>
+<div id="history"></div>
+<span class="small" data-i="5"></span>
+<button id="clear" data-i="6"></button>
+</aside>
+<main>
+<header>
+<button id="menu" class="icon" data-icon="panel" data-label="2"></button>
+<strong><span id="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>Thaleon</strong>
+<label id="language"><span data-icon="globe"></span><span id="code"></span><select data-label="7"></select></label>
+<button id="theme" class="icon" data-label="8"></button>
+<button id="account" class="solid"></button>
+</header>
+<section id="home">
+<span id="orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>
+<h1 data-i="0"></h1>
+</section>
+<section id="log" role="log" hidden></section>
+<p id="notice" role="status"></p>
+<form id="compose">
+<textarea maxlength="500" required></textarea>
+<div id="voice" hidden><div id="bars" aria-hidden="true"></div><span id="elapsed">0:00</span></div>
+<div class="row"><span id="counter"></span>
+<button type="button" class="icon" hidden id="discard" data-icon="cross" data-label="36"></button>
+<button type="button" id="mic" class="icon"></button><button id="send" class="solid" data-icon="send" data-label="9"></button></div>
+</form>
+<div id="choices"></div>
+<footer data-i="10"></footer>
+</main>
+<dialog>
+<form id="login">
+<div class="row"><h2 data-i="11"></h2><button class="icon" type="button" id="cancel" data-label="3" data-icon="cross"></button></div>
+<div class="small" data-i="44"></div>
+<label><span data-i="13"></span><input id="email" type="email" autocomplete="username" required></label>
+<label id="passwordBox"><span data-i="14"></span><input type="password" id="password" autocomplete="current-password" required></label>
+<label id="otpBox" hidden><span data-i="15"></span><input id="otp" autocomplete="one-time-code" inputmode="numeric" disabled></label>
+<p id="error" role="alert"></p>
+<button class="solid" data-i="11" id="enter"></button>
+<a id="signup" href="https://paul2.org/#/signup" target="_blank" rel="noopener noreferrer" data-i="43"></a>
+</form>
+</dialog>
+<script>
+'use strict';
+const strings={
+en:"How can I help?|Ask Thaleon…|Chat history|Close|New chat|Saved only in this browser.|Delete all chats|Language|Switch theme|Send|Thaleon can make mistakes. Check important answers.|Sign in|Private preview for the Paul2 owner. Use your Paul2 account.|Email|Password|Code sent by email|Sign out|Couldn’t sign in. Check your details and try again.|Only the Paul2 owner can use this preview.|Please try again later.|Delete all chats on this device?|Thinking…|Weather|Local time|Calculate|Geography|What’s the weather in Brussels today?|What time is it in Tokyo?|What is 15 × 24?|What is the capital of Italy?|No chats yet|History could not be saved.|Please include a city in your question.|You’ve reached the question limit. Try again later.|Dictate|Stop and transcribe|Discard recording|Transcribing…|Microphone unavailable. Check your permissions.|Couldn’t transcribe that. Please try again.|500 character limit. Review your message.|Waiting for microphone…|Audio goes to Paul2 for transcription when you stop.|Create a Paul2 account|Use your Paul2 account and photo. Only the owner can ask questions during testing.|Explain this|Explain your last answer step by step with an example.|Profile",
+it:"Come posso aiutarti?|Chiedi a Thaleon…|Cronologia|Chiudi|Nuova chat|Salvate solo in questo browser.|Elimina tutte le chat|Lingua|Cambia tema|Invia|Thaleon può sbagliare. Verifica le risposte importanti.|Accedi|Anteprima privata per il titolare di Paul2. Usa il tuo account Paul2.|Email|Password|Codice inviato via email|Esci|Accesso non riuscito. Controlla i dati e riprova.|Anteprima riservata al titolare di Paul2.|Riprova più tardi.|Eliminare tutte le chat su questo dispositivo?|Sto pensando…|Meteo|Ora locale|Calcoli|Geografia|Che tempo fa oggi a Roma?|Che ore sono a Tokyo?|Quanto fa 15 × 24?|Qual è la capitale della Francia?|Nessuna chat|Impossibile salvare la cronologia.|Aggiungi una città alla domanda.|Hai raggiunto il limite di domande. Riprova più tardi.|Detta|Ferma e trascrivi|Scarta registrazione|Trascrizione…|Microfono non disponibile. Controlla i permessi.|Trascrizione non riuscita. Riprova.|Limite di 500 caratteri. Controlla il messaggio.|In attesa del microfono…|Quando ti fermi, Paul2 riceve l’audio per trascriverlo.|Crea un account Paul2|Usa il tuo account e la tua foto Paul2. Durante il test solo il titolare può fare domande.|Spiega|Spiega la tua ultima risposta passo dopo passo con un esempio.|Profilo",
+nl:"Hoe kan ik helpen?|Vraag het Thaleon…|Geschiedenis|Sluiten|Nieuwe chat|Alleen in deze browser opgeslagen.|Alle chats wissen|Taal|Thema wijzigen|Versturen|Thaleon kan fouten maken. Controleer belangrijke antwoorden.|Inloggen|Privétest voor de eigenaar van Paul2. Gebruik je Paul2-account.|E-mail|Wachtwoord|Code uit de e-mail|Uitloggen|Inloggen mislukt. Controleer je gegevens en probeer opnieuw.|Alleen de eigenaar van Paul2 heeft toegang.|Probeer het later opnieuw.|Alle chats op dit apparaat wissen?|Even denken…|Weer|Lokale tijd|Rekenen|Aardrijkskunde|Wat is het weer vandaag in Brussel?|Hoe laat is het in Tokio?|Hoeveel is 15 × 24?|Wat is de hoofdstad van Italië?|Nog geen chats|Opslaan is mislukt.|Noem een stad in je vraag.|Je hebt de limiet bereikt. Probeer het later opnieuw.|Dicteren|Stoppen en omzetten|Opname verwijderen|Bezig met omzetten…|Microfoon niet beschikbaar. Controleer je toestemming.|Kon dit niet omzetten. Probeer opnieuw.|Maximaal 500 tekens. Controleer je bericht.|Wachten op de microfoon…|Na het stoppen zet Paul2 de opname om in tekst.|Paul2-account maken|Gebruik je Paul2-account en foto. Alleen de eigenaar kan tijdens de test vragen stellen.|Leg dit uit|Leg je vorige antwoord stap voor stap uit met een voorbeeld.|Profiel",
+fr:"Comment puis-je vous aider ?|Demandez à Thaleon…|Historique|Fermer|Nouvelle discussion|Enregistrées dans ce navigateur uniquement.|Tout supprimer|Langue|Changer de thème|Envoyer|Thaleon peut se tromper. Vérifiez les réponses importantes.|Connexion|Aperçu réservé au propriétaire de Paul2. Utilisez votre compte Paul2.|E-mail|Mot de passe|Code reçu par e-mail|Déconnexion|Connexion impossible. Vérifiez vos informations et réessayez.|Accès réservé au propriétaire de Paul2.|Réessayez plus tard.|Supprimer toutes les discussions sur cet appareil ?|Réflexion…|Météo|Heure locale|Calcul|Géographie|Quel temps fait-il à Bruxelles aujourd’hui ?|Quelle heure est-il à Tokyo ?|Combien font 15 × 24 ?|Quelle est la capitale de l’Italie ?|Aucune discussion|Enregistrement impossible.|Précisez une ville dans votre question.|Limite de questions atteinte. Réessayez plus tard.|Dicter|Arrêter et transcrire|Annuler l’enregistrement|Transcription…|Micro indisponible. Vérifiez les autorisations.|Transcription impossible. Réessayez.|Limite de 500 caractères. Vérifiez votre message.|En attente du micro…|À l’arrêt, Paul2 reçoit l’audio pour le transcrire.|Créer un compte Paul2|Utilisez votre compte et votre photo Paul2. Seul le propriétaire peut poser des questions pendant le test.|Expliquer|Explique ta dernière réponse étape par étape avec un exemple.|Profil",
+de:"Wie kann ich helfen?|Frag Thaleon…|Chatverlauf|Schließen|Neuer Chat|Nur in diesem Browser gespeichert.|Alle Chats löschen|Sprache|Design wechseln|Senden|Thaleon kann Fehler machen. Prüfe wichtige Antworten.|Anmelden|Private Vorschau für den Inhaber von Paul2. Nutze dein Paul2-Konto.|E-Mail|Passwort|Code aus der E-Mail|Abmelden|Anmeldung fehlgeschlagen. Prüfe deine Angaben.|Nur der Inhaber von Paul2 hat Zugriff.|Versuche es später erneut.|Alle Chats auf diesem Gerät löschen?|Denke nach…|Wetter|Ortszeit|Rechnen|Geografie|Wie ist das Wetter heute in Wien?|Wie spät ist es in Tokio?|Was ist 15 × 24?|Was ist die Hauptstadt von Italien?|Noch keine Chats|Speichern fehlgeschlagen.|Nenne bitte eine Stadt in deiner Frage.|Fragenlimit erreicht. Versuche es später erneut.|Diktieren|Stoppen und umwandeln|Aufnahme verwerfen|Transkription läuft…|Mikrofon nicht verfügbar. Prüfe die Berechtigungen.|Umwandlung fehlgeschlagen. Versuche es erneut.|Maximal 500 Zeichen. Prüfe deine Nachricht.|Warten auf das Mikrofon…|Beim Stoppen geht die Aufnahme zur Transkription an Paul2.|Paul2-Konto erstellen|Verwende dein Paul2-Konto und Profilbild. Nur der Inhaber darf während des Tests Fragen stellen.|Erklären|Erkläre deine letzte Antwort Schritt für Schritt mit einem Beispiel.|Profil",
+ro:"Cum te pot ajuta?|Întreabă-l pe Thaleon…|Istoric|Închide|Chat nou|Salvate doar în acest browser.|Șterge toate chaturile|Limbă|Schimbă tema|Trimite|Thaleon poate greși. Verifică răspunsurile importante.|Conectare|Test privat pentru proprietarul Paul2. Folosește contul Paul2.|E-mail|Parolă|Cod primit prin e-mail|Deconectare|Conectarea a eșuat. Verifică datele și încearcă din nou.|Doar proprietarul Paul2 are acces.|Încearcă mai târziu.|Ștergi toate chaturile de pe acest dispozitiv?|Mă gândesc…|Vreme|Ora locală|Calcule|Geografie|Cum este vremea azi în București?|Cât este ceasul în Tokyo?|Cât face 15 × 24?|Care este capitala Italiei?|Niciun chat|Istoricul nu a putut fi salvat.|Include un oraș în întrebare.|Ai atins limita de întrebări. Încearcă mai târziu.|Dictează|Oprește și transcrie|Renunță la înregistrare|Se transcrie…|Microfon indisponibil. Verifică permisiunile.|Transcriere eșuată. Încearcă din nou.|Limita este de 500 de caractere. Verifică mesajul.|Se așteaptă microfonul…|La oprire, înregistrarea merge la Paul2 pentru transcriere.|Creează un cont Paul2|Folosește contul și fotografia Paul2. Doar proprietarul poate pune întrebări în timpul testului.|Explică|Explică ultimul răspuns pas cu pas cu un exemplu.|Profil"
+};
+const $=s=>document.querySelector(s), panel=$('aside'), input=$('textarea'), modal=$('dialog');
+const paths={
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6',
+ stop:'M6 6h12v12H6z',
+ panel:'M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19Z M9 3V21',
+ plus:'M5 12H19M12 5V19',cross:'M6 6L18 18M6 18L18 6',
+ globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12H21M12 3Q4 12 12 21Q20 12 12 3',
+ moon:'M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M4 20L5.5 18.5M18.5 5.5L20 4',
+ send:'M12 20V4M5 11L12 4 19 11',
+ time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6V12L16 14',
+ calc:'M3 6H10M6.5 2.5V9.5M14 6H21M4 15L9 20M4 20L9 15M14 16H21M14 19H21'
+};
+const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+function read(k,d){try{return JSON.parse(localStorage.getItem('th-'+k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem('th-'+k,JSON.stringify(v))}catch{$('#notice').textContent=t(31)}}
+let lang=read('language',navigator.language.slice(0,2)),dark=read('dark',matchMedia('(prefers-color-scheme:dark)').matches);
+if(!Object.hasOwn(strings,lang))lang='en';
+const t=i=>strings[lang].split('|')[i];
+let account=null,threads=[],current=null,waiting=false,challenge=null;
+const key=()=> 'chats-'+account.record.id;
+function drawer(open){panel.hidden=!open;$('#shade').hidden=!open}
+$('#menu').onclick=()=>drawer(panel.hidden);
+$('#shade').onclick=$('#close').onclick=()=>drawer(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+function choose(thread){
+ if(waiting||recording)return;
+ current=thread;input.value='';resize();drawer(false);$('#notice').textContent='';render()
+}
+$('#new').onclick=()=>choose(null);
+$('#clear').onclick=()=>{
+ if(!recording&&!waiting&&account&&confirm(t(20))){threads=[];save(key(),threads);choose(null)}
+};
+function owner(){return account?.record.mod&&account.record.username==='paul2'}
+function profile(){
+ const b=$('#account'),u=account?.record;
+ b.classList.toggle('photo',!!u);
+ b.setAttribute('aria-label',u?t(47)+' · '+u.username+' · '+t(16):t(11));
+ b.title=b.getAttribute('aria-label');
+ if(!u){b.textContent=t(11);return}
+ if(b.dataset.avatar===u.id+':'+u.avatar&&b.firstElementChild)return;
+ b.dataset.avatar=u.id+':'+u.avatar;
+ b.textContent=(u.name||u.username).slice(0,1).toUpperCase();
+ if(u.avatar){
+  const photo=new Image();photo.alt=u.username;
+  photo.src='https://api.paul2.org/api/files/users/'+encodeURIComponent(u.id)+'/'+encodeURIComponent(u.avatar)+'?thumb=100x100';
+  photo.onerror=()=>{if(b.contains(photo))b.textContent=(u.name||u.username)[0].toUpperCase()};
+  b.replaceChildren(photo)
+ }
+}
+function render(){
+ document.documentElement.lang=lang;
+ document.documentElement.classList.toggle('dark',dark);
+ document.querySelectorAll('[data-i]').forEach(n=>n.textContent=t(+n.dataset.i));
+ document.querySelectorAll('[data-label]').forEach(n=>n.setAttribute('aria-label',t(+n.dataset.label)));
+ $('#theme').dataset.icon=dark?'sun':'moon';
+ document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=svg(n.dataset.icon)+(n.dataset.i?t(+n.dataset.i):''));
+ $('#code').textContent=lang.toUpperCase();$('select').value=lang;
+ profile();input.placeholder=t(1);input.setAttribute('aria-label',t(1));
+ $('#home').hidden=$('#choices').hidden=!!current;
+ $('main').classList.toggle('chat',!!current);
+ $('#choices').replaceChildren();
+ ['sun','time','calc','globe'].forEach((icon,i)=>{
+  const b=document.createElement('button');b.innerHTML=svg(icon)+t(22+i);b.title=t(26+i);
+  b.onclick=()=>{input.value=t(26+i);resize();input.focus()};
+  $('#choices').append(b)
+ });
+ const list=$('#history');list.replaceChildren();
+ for(const thread of threads){
+  const b=document.createElement('button');b.textContent=thread[0].t;b.onclick=()=>choose(thread);
+  if(thread===current)b.className='active';list.append(b)
+ }
+ if(!threads.length)list.textContent=t(30);
+ $('#clear').hidden=!threads.length;
+ const log=$('#log');log.hidden=!current;log.replaceChildren();
+ for(const m of current||[]){
+  const el=document.createElement('article');
+  if(m.r==='u')el.className='user';
+  else{const name=document.createElement('b');name.textContent='Thaleon';el.append(name)}
+  el.append(document.createTextNode(m.t));
+  if(m.src&&/^https:\/\//.test(m.src.url)){
+   const a=document.createElement('a');a.textContent=m.src.name||m.src.url;a.href=m.src.url;a.target='_blank';a.rel='noopener noreferrer';el.append(document.createElement('br'),a)
+  }
+  log.append(el)
+ }
+ if(current?.at(-1)?.r==='a'){
+  const explain=document.createElement('button');explain.id='explain';explain.textContent=t(45);
+  explain.onclick=()=>{if(!waiting&&!recording){input.value=t(46);resize();input.focus()}};
+  log.append(explain)
+ }
+ log.scrollTop=log.scrollHeight;
+ $('#counter').textContent=input.value.length+' / 500';
+ controls();
+ if(waiting)$('#notice').textContent=t(21)
+}
+for(const [id,name] of Object.entries({en:'English',nl:'Nederlands',fr:'Français',de:'Deutsch',ro:'Română',it:'Italiano'}))$('select').add(new Option(name,id));
+$('select').onchange=e=>{lang=e.target.value;save('language',lang);$('#notice').textContent='';render()};
+$('#theme').onclick=()=>{dark=!dark;save('dark',dark);render()};
+function resize(){
+ input.style.height='auto';input.style.height=Math.min(120,Math.max(56,input.scrollHeight))+'px';
+ $('#counter').textContent=input.value.length+' / 500'
+}
+input.oninput=resize;
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#compose').requestSubmit()}};
+async function post(path,body){
+ if(location.origin!=='https://thaleon.paul2.org')throw Error();
+ const headers={'Content-Type':'application/json'};
+ if(account)headers.Authorization=account.token;
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),125000);
+ try{
+  const response=await fetch(path,{method:'POST',headers,body:JSON.stringify(body),signal:ctl.signal,credentials:'omit',redirect:'error'});
+  const data=await response.json();
+  if(!response.ok)throw {status:response.status,mfaId:data.mfaId};
+  return data
+ }finally{clearTimeout(timeout)}
+}
+function signOut(){account=null;threads=[];choose(null)}
+function showLogin(){
+ challenge=null;$('#login').reset();$('#email').readOnly=false;
+ $('#otpBox').hidden=$('#otp').disabled=true;
+ $('#passwordBox').hidden=$('#password').disabled=false;
+ $('#error').textContent='';modal.showModal()
+}
+$('#account').onclick=()=>account?signOut():showLogin();
+$('#cancel').onclick=()=>modal.close();
+modal.oncancel=e=>{if($('#enter').disabled)e.preventDefault()};
+modal.onclose=()=>{$('#login').reset();challenge=null};
+$('#login').onsubmit=async e=>{
+ e.preventDefault();if($('#enter').disabled)return;
+ $('#enter').disabled=$('#cancel').disabled=true;$('#error').textContent='';
+ const base='/api/collections/users/',email=$('#email').value.trim();
+ try{
+  let result;
+  if(challenge)result=await post(base+'auth-with-otp',{...challenge,password:$('#otp').value.trim()});
+  else{
+   try{result=await post(base+'auth-with-password',{identity:email,password:$('#password').value})}
+   catch(err){
+    if(!err.mfaId)throw err;
+    const {otpId}=await post(base+'request-otp',{email,lang});
+    challenge={otpId,mfaId:err.mfaId};$('#email').readOnly=true;
+    $('#passwordBox').hidden=$('#password').disabled=true;$('#password').value='';
+    $('#otpBox').hidden=$('#otp').disabled=false;$('#otp').required=true;$('#otp').focus();return
+   }
+  }
+  if(!result.token||!result.record?.verified||result.record.banned){
+   $('#error').textContent=t(17);return
+  }
+  const {id,username,name,avatar,mod}=result.record;
+  account={token:result.token,record:{id,username,name,avatar,mod}};
+  threads=read(key(),[]);modal.close();render();$('#notice').textContent=owner()?'':t(18);input.focus()
+ }catch(err){$('#error').textContent=t(err.status===429?33:17)}
+ finally{$('#enter').disabled=$('#cancel').disabled=false}
+};
+$('#compose').onsubmit=async e=>{
+ e.preventDefault();
+ const q=input.value.trim();if(!q||waiting||recording)return;
+ if(!account){showLogin();return}
+ if(!owner())return $('#notice').textContent=t(18)
+ const history=(current||[]).slice(-6).map(({r,t})=>({r,t}));
+ if(!current){current=[];threads.unshift(current)}
+ current.push({r:'u',t:q});waiting=true;input.value='';resize();render();
+ try{
+  const reply=await post('/api/p2/thaleon/ask',{q,history,lang});
+  if(!reply.text||reply.retry)throw Error();
+  current.push({r:'a',t:reply.need==='loc'?t(32):reply.text,src:reply.src});
+  if(threads[0]!==current){threads.splice(threads.indexOf(current),1);threads.unshift(current)}
+  threads.length=Math.min(threads.length,40);
+  if(current.length>100)current.splice(0,current.length-100);
+  $('#notice').textContent='';save(key(),threads)
+ }catch(err){
+  current.pop();if(!current.length){threads.shift();current=null}
+  if(!input.value)input.value=q;
+  if(err.status===401){account=null;threads=[];current=null;showLogin()}
+  $('#notice').textContent=t(err.status===403?18:err.status===429?33:19)
+ }finally{waiting=false;resize();render()}
+};
+// One microphone capture feeds both the volume meter and the transcription service.
+let recording=null;
+function controls(){
+ const r=recording,active=!!r,live=r?.recorder?.state==='recording';
+ $('#voice').hidden=!live;input.hidden=!!live;
+ $('#explain')?.toggleAttribute('disabled',active||waiting);
+ $('#counter').hidden=!!live;
+ $('#discard').hidden=!live;
+ $('#mic').disabled=waiting||(active&&!live);
+ $('#mic').innerHTML=svg(live?'stop':'mic');
+ $('#mic').classList.toggle('live',!!live);
+ $('#mic').title=t(live?35:34);$('#mic').setAttribute('aria-label',$('#mic').title);
+ for(const id of ['#account','#clear','#new','#send','#menu','select'])$(id).disabled=waiting||active;
+ $('#choices').querySelectorAll('button').forEach(b=>b.disabled=waiting||active);
+ input.readOnly=active;
+}
+function release(r){
+ clearTimeout(r.timer);cancelAnimationFrame(r.frame);
+ r.stream?.getTracks().forEach(track=>track.stop());
+ if(r.audio&&r.audio.state!=='closed')r.audio.close().catch(()=>{});
+}
+function finish(r,message){
+ if(recording!==r)return;
+ recording=null;release(r);controls();$('#notice').textContent=message||'';resize()
+}
+function cancelRecording(){
+ const r=recording;if(!r)return;
+ if(r.recorder?.state==='recording')r.recorder.stop();
+ finish(r)
+}
+window.addEventListener('pagehide',cancelRecording);
+$('#discard').onclick=cancelRecording;
+function meter(r){
+ const source=r.audio.createMediaStreamSource(r.stream),an=r.audio.createAnalyser();
+ r.source=source;an.fftSize=1024;source.connect(an);
+ const samples=new Float32Array(an.fftSize),bars=$('#bars');
+ const n=Math.max(15,Math.floor(bars.clientWidth/6));
+ bars.replaceChildren(...Array.from({length:n},()=>document.createElement('i')));
+ const start=performance.now();let last=-100;
+ function tick(now){
+  if(recording!==r||r.recorder.state!=='recording')return;
+  r.frame=requestAnimationFrame(tick);
+  if(now-last<65)return;
+  last=now;an.getFloatTimeDomainData(samples);
+  let energy=0;for(const sample of samples)energy+=sample*sample;
+  const level=Math.min(1,Math.sqrt(energy/samples.length)*6);
+  const bar=bars.firstChild;bar.style.height=(3+Math.sqrt(level)*38)+'px';bars.append(bar);
+  $('#elapsed').textContent='0:'+String(Math.min(59,Math.floor((now-start)/1000))).padStart(2,'0')
+ }
+ r.frame=requestAnimationFrame(tick)
+}
+async function transcribe(r){
+ if(recording!==r)return;
+ release(r);controls();$('#notice').textContent=t(37);
+ try{
+  const blob=new Blob(r.chunks,{type:r.recorder.mimeType});
+  if(!blob.size||blob.size>3150000)throw Error();
+  const audio=await new Promise((ok,fail)=>{
+   const reader=new FileReader();reader.onerror=fail;
+   reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)
+  });
+  if(recording!==r)return;
+  const reply=await post('/api/p2/thaleon/stt',{audio,lang});
+  if(recording!==r)return;
+  const text=(reply.text||'').trim();
+  if(!text)return finish(r,t(39));
+  const result=[input.value.trim(),text].filter(Boolean).join(' ');
+  input.value=result.slice(0,500);finish(r,result.length>500?t(40):'');input.focus()
+ }catch(err){
+  if(recording!==r)return;
+  finish(r,t(err.status===429?33:39));
+  if(err.status===401){signOut();showLogin()}
+ }
+}
+$('#mic').onclick=async()=>{
+ if(waiting)return;
+ if(!account)return showLogin();
+ if(!owner())return $('#notice').textContent=t(18);
+ if(recording){
+  if(recording.recorder?.state==='recording'){recording.recorder.stop();controls()}
+  return
+ }
+ if(input.value.length>=500)return $('#notice').textContent=t(40);
+ $('#elapsed').textContent='0:00';const r=recording={chunks:[]};controls();drawer(false);$('#notice').textContent=t(41);
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error();
+  r.audio=new Audio();
+  const started=r.audio.resume().catch(()=>{});
+  r.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(recording!==r)return release(r);
+  await started;
+  if(recording!==r)return release(r);
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
+  const rec=r.recorder=new MediaRecorder(r.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{});
+  rec.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data)};
+  rec.onerror=()=>finish(r,t(39));rec.onstop=()=>transcribe(r);
+  rec.start();controls();meter(r);$('#notice').textContent=t(42);
+  r.timer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},55000)
+ }catch{finish(r,t(38))}
+};
+
+render();
+</script>
+</html>

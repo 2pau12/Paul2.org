@@ -979,3 +979,10 @@ body.kovi .main.vega .chead .back{display:none}
  html.kb body.kovi .main.vega .comp{padding-bottom:8px}
  body.kovi .main.vega .chead{padding-left:16px}
 }
+/* official Paul2 broadcast: photo / video for everyone */
+.b video.pic{object-fit:contain;background:#000}
+.offprev{border-radius:14px;overflow:hidden;background:#000;margin:0 0 12px;display:grid;place-items:center;max-height:46vh}
+.offprev img,.offprev video{display:block;max-width:100%;max-height:46vh;object-fit:contain}
+#cap.in{min-height:56px;resize:none;font:inherit;line-height:1.4}
+.offto{display:flex;gap:10px;align-items:center;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--raise)}
+.offto>span{display:flex;flex-direction:column;min-width:0}.offto b{display:flex;gap:5px;align-items:center}.offto small{color:var(--muted);line-height:1.35}

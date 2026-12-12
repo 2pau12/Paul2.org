@@ -30,8 +30,9 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
 const OFFKEY='o:paul2';
 const Official={
  list:(before)=>list('announcements',{sort:'-created',perPage:60,filter:before?'created<'+q(before):''}),
- msg:a=>({id:a.id,from:'paul2',to:'',group:'',plain:a.text||'',re:null,created:a.created,_o:1}),
- send:text=>req('/api/p2/broadcast',{body:{text}}),
+ msg:a=>({id:a.id,collectionId:a.collectionId||'announcements',collectionName:'announcements',from:'paul2',to:'',group:'',plain:a.text||'',re:null,created:a.created,image:a.image||'',video:a.video||'',poster:a.poster||'',_o:1}),
+ // text alone goes as JSON; a photo or video (+ a poster frame for videos) as a form
+ send:(text,file)=>{if(!file)return req('/api/p2/broadcast',{body:{text}});const fd=new FormData();fd.append('text',text||'');fd.append(file.kind,file.blob,file.name);if(file.poster)fd.append('poster',file.poster,'poster.jpg');return req('/api/p2/broadcast',{body:fd})},
  del:id=>kill('announcements',id)};
 const officialAv=cls=>'<span class="av off '+(cls||'')+'">'+logo()+'</span>';
 const VB='<span class="vb" title="Paul2" aria-label="'+'Paul2'+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';

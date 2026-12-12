@@ -869,5 +869,13 @@
 "Check reported accounts",
 "You’re a moderator",
 "Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.",
-"Questions? Use Send feedback in the app, or email us at"
+"Questions? Use Send feedback in the app, or email us at",
+"Send photo",
+"Send video",
+"That video is too big (max 100 MB).",
+"This video can’t be read. Try another one.",
+"Sending to everyone…",
+"This photo goes to every Paul2 user, with a notification.",
+"This video goes to every Paul2 user, with a notification.",
+"Send one photo or one video at a time."
 ]

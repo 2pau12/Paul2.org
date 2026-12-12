@@ -514,6 +514,7 @@ html.iosapp:not(.dark).incall::before{background:var(--bg)}
 .row .sub .tk.read{color:var(--accent)}
 .vb{display:inline-grid;place-items:center;flex:none;color:#1d9bf0;margin-left:4px;vertical-align:-3px}
 .vb svg{width:17px;height:17px;display:block}
+.vb.mod{color:#f2b600}
 .row .top .vb{margin-left:-4px;align-self:center}
 .row .top:has(.vb) .nm{flex:0 1 auto}
 .row .top:has(.vb) .tm{margin-left:auto}

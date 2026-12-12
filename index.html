@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="3d0d3c161f">
+<meta name="p2-build" content="fa4e0d1491">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2375,7 +2375,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='3d0d3c161f';let updLast=0,updShown=false;
+const BUILD='fa4e0d1491';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -3026,7 +3026,7 @@ const Backup={ITERS:1000000,
    $('#bkno').onclick=closeSheet;$('#bkyes').onclick=()=>{closeSheet();this.setup()}},2500)}};
 
 /* ================= settings ================= */
-const CONTACT=window.P2_CONTACT||'dev@paul2.org';
+const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
 const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];

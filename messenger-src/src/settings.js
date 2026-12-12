@@ -1,5 +1,5 @@
 /* ================= settings ================= */
-const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
+const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
 const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];

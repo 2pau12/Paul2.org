@@ -26,3 +26,9 @@ The server downloads the GeoNames cities500 dataset once and builds a local SQLi
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 Run the local tests with PYTHONPATH set to the extracted server ai directory and invoke python3 standalone/test_ai.py. They use fixture forecasts and a small sample city database.
+
+## Language and chat display
+
+The interface setting controls menus and labels. Answers use the current question's language cues, recent user turns for ambiguous follow-ups, and the interface locale as fallback. Standalone voice input asks the multilingual Whisper model to detect speech automatically. Messenger retains its existing explicit dictation locale. Short clips can be misidentified.
+
+Tap the profile to reveal the separate sign-out action. Ask for explanations in the conversation. Returned HTTPS links are stored with new messages. Messages saved by older builds may lack the URL, so ask again to get a new link.

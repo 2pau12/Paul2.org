@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
 <title>Thaleon</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iMTAiIGZpbGw9IiMyYjVjZmYiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2IDYpIiBjb2xvcj0id2hpdGUiPjxwYXRoIGQ9Ik0xOS4zNCAxMC4wM0E3LjYgNy42IDAgMSAxIDEzLjk3IDQuNjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMi43IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48Y2lyY2xlIGN4PSIxNy4zNyIgY3k9IjYuNjMiIHI9IjEuNTUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvZz48L3N2Zz4=">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--bg:#fafbff;--surface:#fff;--ink:#131c36;--muted:#626d85;--line:#dde3ef;--accent:#2b5cff;--wash:#edf2ff;--soft:#f4f6fb;--blue:#2453ed;--glow:#dce7ff}
@@ -40,9 +41,9 @@ main.chat{background:var(--bg)}
 #account.photo{padding:0;width:38px;height:38px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
 #signup{font-size:14px;text-align:center}
-#explain{color:var(--blue);padding:6px 12px;border:1px solid var(--line);margin-bottom:12px}
+
 h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.055em;font-weight:600;margin:18px 0 0;line-height:1.2}
-#compose,#choices,#log{width:min(738px,calc(100% - 36px));margin-inline:auto}
+#compose,#log{width:min(738px,calc(100% - 36px));margin-inline:auto}
 #compose{background:var(--surface);border:1px solid var(--line);border-radius:25px;padding:19px 16px 14px 21px;box-shadow:0 12px 40px #395ea111,0 2px 6px #395ea10a}
 #compose:focus-within{border-color:#82a2ff}
 textarea{outline:0;display:block;width:100%;font-size:17px;padding:0;resize:none;line-height:1.5;height:56px;max-height:120px}
@@ -51,13 +52,13 @@ textarea::placeholder{color:var(--muted)}
 #counter,footer,.small{color:var(--muted);font-size:12px}
 #send{width:42px;height:42px;border-radius:50%}
 #send svg{width:23px;height:23px}
-#choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px;margin-bottom:auto}
-#choices button{font-weight:500;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:10px 16px}
-#choices button:hover{border-color:var(--blue)}
-#choices svg{color:var(--blue);width:18px;height:18px}
-#choices button:first-child svg{color:#dc8b10}
-#choices button:nth-child(3) svg{color:#159c91}
-#choices button:last-child svg{color:#9367ef}
+
+
+
+
+
+
+
 footer{justify-content:center;padding:15px 20px 20px;text-align:center}
 aside{width:256px;background:var(--soft);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:12px}
 aside .row{padding-left:9px}
@@ -81,18 +82,37 @@ h2{font-size:19px;margin:0}
 aside,#shade{position:fixed;inset:0;z-index:3}
 #shade{z-index:2}
 header{padding:14px 10px;gap:3px}
-#logo{display:none}
+#logo{width:28px;height:28px}
+header strong{gap:6px}
+@media(max-width:365px){header strong{font-size:16px!important}header .icon{padding:5px}#account{padding:8px 9px!important}}
 header strong{font-size:19px}
 #account{padding:9px 13px;font-size:13px}
 #language{padding:5px}
 #language svg{display:none}
-#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(325px,calc(100% - 36px))}
-#choices button{font-size:13px;padding:11px 6px}
+
+
 #orb{width:84px;height:84px}
 #home{padding-bottom:25px}
 footer{font-size:11px}
 }
-@media(max-height:570px){#orb,footer{display:none}#home{padding:2px 0 10px}h1{font-size:23px;margin:0}#choices{margin-top:8px}main{overflow:auto}#compose{padding:10px 14px}textarea{height:36px}.chat #compose{margin-bottom:5px}}
+@media(max-height:570px){#orb,footer{display:none}#home{padding:2px 0 10px}h1{font-size:23px;margin:0}main{overflow:auto}#compose{padding:10px 14px}textarea{height:36px}.chat #compose{margin-bottom:5px}}
+main:not(.chat) #compose{margin-bottom:auto}
+header{position:relative}
+#profileMenu{position:absolute;z-index:2;right:18px;top:calc(100% - 5px);width:225px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 34px #0e23441c}
+#profileMenu strong,#handle{display:block;overflow-wrap:anywhere;padding:0 8px;font-size:15px;letter-spacing:normal}
+#handle{font-size:13px;color:var(--muted)}
+#logout{width:100%;margin-top:12px;background:var(--soft);justify-content:flex-start}
+#logout:hover{color:var(--blue)}
+#log a{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+#pending{display:flex;align-items:center;gap:4px;padding-bottom:15px}
+#pending .mark{display:grid;place-items:center;width:34px;height:34px;margin-right:6px;background:#2b5cff;border-radius:30%;color:white}
+#pending svg{width:66%;height:66%;stroke:none;animation:vspin 1.3s linear infinite}
+#pending i{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.35;animation:aidot 1.2s infinite}
+#pending i:nth-of-type(2){animation-delay:.18s}
+#pending i:nth-of-type(3){animation-delay:.36s}
+@keyframes vspin{to{transform:rotate(360deg)}}
+@keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.9;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#pending svg,#pending i{animation:none}}
 </style>
 <div id="shade" hidden></div>
 <aside hidden>
@@ -108,7 +128,8 @@ footer{font-size:11px}
 <strong><span id="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>Thaleon</strong>
 <label id="language"><span data-icon="globe"></span><span id="code"></span><select data-label="7"></select></label>
 <button id="theme" class="icon" data-label="8"></button>
-<button id="account" class="solid"></button>
+<button id="account" class="solid" aria-controls="profileMenu" aria-expanded="false"></button>
+<div id="profileMenu" hidden><strong id="profileName"></strong><span id="handle"></span><button id="logout" data-i="16"></button></div>
 </header>
 <section id="home">
 <span id="orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>
@@ -123,7 +144,7 @@ footer{font-size:11px}
 <button type="button" class="icon" hidden id="discard" data-icon="cross" data-label="36"></button>
 <button type="button" id="mic" class="icon"></button><button id="send" class="solid" data-icon="send" data-label="9"></button></div>
 </form>
-<div id="choices"></div>
+
 <footer data-i="10"></footer>
 </main>
 <dialog>
@@ -175,7 +196,7 @@ $('#shade').onclick=$('#close').onclick=()=>drawer(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
 function choose(thread){
  if(waiting||recording)return;
- current=thread;input.value='';resize();drawer(false);$('#notice').textContent='';render()
+ current=thread;spoken=null;input.value='';resize();drawer(false);$('#notice').textContent='';render()
 }
 $('#new').onclick=()=>choose(null);
 $('#clear').onclick=()=>{
@@ -185,9 +206,11 @@ function owner(){return account?.record.mod&&account.record.username==='paul2'}
 function profile(){
  const b=$('#account'),u=account?.record;
  b.classList.toggle('photo',!!u);
- b.setAttribute('aria-label',u?t(47)+' · '+u.username+' · '+t(16):t(11));
+ b.setAttribute('aria-label',u?t(47)+' · '+u.username:t(11));
  b.title=b.getAttribute('aria-label');
- if(!u){b.textContent=t(11);return}
+ if(!u){toggleProfile(false);b.textContent=t(11);return}
+ $('#profileName').textContent=u.name||u.username;
+ $('#handle').textContent='@'+u.username;
  if(b.dataset.avatar===u.id+':'+u.avatar&&b.firstElementChild)return;
  b.dataset.avatar=u.id+':'+u.avatar;
  b.textContent=(u.name||u.username).slice(0,1).toUpperCase();
@@ -198,6 +221,25 @@ function profile(){
   b.replaceChildren(photo)
  }
 }
+function addLink(el,value,label){
+ try{
+  const url=new URL(value);
+  if(url.protocol!=='https:'||url.username||url.password)return false;
+  const a=document.createElement('a');
+  a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
+  a.textContent=label||url.href;a.title=url.hostname;el.append(a);return true
+ }catch{return false}
+}
+function answerText(el,text){
+ let offset=0;
+ for(const match of text.matchAll(/https:\/\/[^\s<>"']+/gi)){
+  const value=match[0].replace(/[.,;:!?\])]+$/,'');
+  el.append(text.slice(offset,match.index));
+  if(!addLink(el,value))el.append(value);
+  offset=match.index+value.length
+ }
+ el.append(text.slice(offset))
+}
 function render(){
  document.documentElement.lang=lang;
  document.documentElement.classList.toggle('dark',dark);
@@ -207,14 +249,8 @@ function render(){
  document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=svg(n.dataset.icon)+(n.dataset.i?t(+n.dataset.i):''));
  $('#code').textContent=lang.toUpperCase();$('select').value=lang;
  profile();input.placeholder=t(1);input.setAttribute('aria-label',t(1));
- $('#home').hidden=$('#choices').hidden=!!current;
+ $('#home').hidden=!!current;
  $('main').classList.toggle('chat',!!current);
- $('#choices').replaceChildren();
- ['sun','time','calc','globe'].forEach((icon,i)=>{
-  const b=document.createElement('button');b.innerHTML=svg(icon)+t(22+i);b.title=t(26+i);
-  b.onclick=()=>{input.value=t(26+i);resize();input.focus()};
-  $('#choices').append(b)
- });
  const list=$('#history');list.replaceChildren();
  for(const thread of threads){
   const b=document.createElement('button');b.textContent=thread[0].t;b.onclick=()=>choose(thread);
@@ -227,21 +263,31 @@ function render(){
   const el=document.createElement('article');
   if(m.r==='u')el.className='user';
   else{const name=document.createElement('b');name.textContent='Thaleon';el.append(name)}
-  el.append(document.createTextNode(m.t));
-  if(m.src&&/^https:\/\//.test(m.src.url)){
-   const a=document.createElement('a');a.textContent=m.src.name||m.src.url;a.href=m.src.url;a.target='_blank';a.rel='noopener noreferrer';el.append(document.createElement('br'),a)
+  if(m.r==='u')el.append(m.t);
+  else{
+   answerText(el,m.t);
+   for(const action of m.acts||[]){
+    if(!action.url||m.t.includes(action.url))continue;
+    const line=document.createElement('div');
+    if(addLink(line,action.url))el.append(line)
+   }
+   if(m.src?.url){
+    const line=document.createElement('div');
+    if(addLink(line,m.src.url,m.src.name))el.append(line)
+   }
   }
   log.append(el)
  }
- if(current?.at(-1)?.r==='a'){
-  const explain=document.createElement('button');explain.id='explain';explain.textContent=t(45);
-  explain.onclick=()=>{if(!waiting&&!recording){input.value=t(46);resize();input.focus()}};
-  log.append(explain)
+ if(waiting){
+  const pending=document.createElement('div');pending.id='pending';
+  pending.setAttribute('role','status');pending.setAttribute('aria-label',t(21));
+  pending.innerHTML='<span class="mark"></span><i></i><i></i><i></i>';
+  pending.firstChild.append($('#logo svg').cloneNode(true));log.append(pending)
  }
  log.scrollTop=log.scrollHeight;
  $('#counter').textContent=input.value.length+' / 500';
  controls();
- if(waiting)$('#notice').textContent=t(21)
+
 }
 for(const [id,name] of Object.entries({en:'English',nl:'Nederlands',fr:'Français',de:'Deutsch',ro:'Română',it:'Italiano'}))$('select').add(new Option(name,id));
 $('select').onchange=e=>{lang=e.target.value;save('language',lang);$('#notice').textContent='';render()};
@@ -271,7 +317,16 @@ function showLogin(){
  $('#passwordBox').hidden=$('#password').disabled=false;
  $('#error').textContent='';modal.showModal()
 }
-$('#account').onclick=()=>account?signOut():showLogin();
+function toggleProfile(open){
+ $('#profileMenu').hidden=!open;
+ $('#account').setAttribute('aria-expanded',String(open))
+}
+$('#account').onclick=()=>account?toggleProfile($('#profileMenu').hidden):showLogin();
+$('#logout').onclick=()=>{toggleProfile(false);signOut();$('#account').focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('#account,#profileMenu'))toggleProfile(false)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('#profileMenu').hidden){toggleProfile(false);$('#account').focus()}
+});
 $('#cancel').onclick=()=>modal.close();
 modal.oncancel=e=>{if($('#enter').disabled)e.preventDefault()};
 modal.onclose=()=>{$('#login').reset();challenge=null};
@@ -308,11 +363,11 @@ $('#compose').onsubmit=async e=>{
  if(!owner())return $('#notice').textContent=t(18)
  const history=(current||[]).slice(-6).map(({r,t})=>({r,t}));
  if(!current){current=[];threads.unshift(current)}
- current.push({r:'u',t:q});waiting=true;input.value='';resize();render();
+ current.push({r:'u',t:q});waiting=true;$('#notice').textContent='';input.value='';resize();render();
  try{
-  const reply=await post('/api/p2/thaleon/ask',{q,history,lang});
+  const reply=await post('/api/p2/thaleon/ask',{q,history,lang:q===spoken?.text?spoken.lang:lang});spoken=null;
   if(!reply.text||reply.retry)throw Error();
-  current.push({r:'a',t:reply.need==='loc'?t(32):reply.text,src:reply.src});
+  current.push({r:'a',t:reply.need==='loc'?t(32):reply.text,src:reply.src,acts:Array.isArray(reply.acts)?reply.acts.filter(a=>a&&typeof a.url==='string'):[]});
   if(threads[0]!==current){threads.splice(threads.indexOf(current),1);threads.unshift(current)}
   threads.length=Math.min(threads.length,40);
   if(current.length>100)current.splice(0,current.length-100);
@@ -325,11 +380,10 @@ $('#compose').onsubmit=async e=>{
  }finally{waiting=false;resize();render()}
 };
 // One microphone capture feeds both the volume meter and the transcription service.
-let recording=null;
+let recording=null,spoken=null;
 function controls(){
  const r=recording,active=!!r,live=r?.recorder?.state==='recording';
  $('#voice').hidden=!live;input.hidden=!!live;
- $('#explain')?.toggleAttribute('disabled',active||waiting);
  $('#counter').hidden=!!live;
  $('#discard').hidden=!live;
  $('#mic').disabled=waiting||(active&&!live);
@@ -337,7 +391,6 @@ function controls(){
  $('#mic').classList.toggle('live',!!live);
  $('#mic').title=t(live?35:34);$('#mic').setAttribute('aria-label',$('#mic').title);
  for(const id of ['#account','#clear','#new','#send','#menu','select'])$(id).disabled=waiting||active;
- $('#choices').querySelectorAll('button').forEach(b=>b.disabled=waiting||active);
  input.readOnly=active;
 }
 function release(r){
@@ -386,11 +439,12 @@ async function transcribe(r){
    reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)
   });
   if(recording!==r)return;
-  const reply=await post('/api/p2/thaleon/stt',{audio,lang});
+  const reply=await post('/api/p2/thaleon/stt',{audio,lang:'auto'});
   if(recording!==r)return;
   const text=(reply.text||'').trim();
   if(!text)return finish(r,t(39));
   const result=[input.value.trim(),text].filter(Boolean).join(' ');
+  spoken=Object.hasOwn(strings,reply.lang)&&!input.value.trim()?{text:result.slice(0,500),lang:reply.lang}:null;
   input.value=result.slice(0,500);finish(r,result.length>500?t(40):'');input.focus()
  }catch(err){
   if(recording!==r)return;

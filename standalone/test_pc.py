@@ -1,0 +1,87 @@
+"""Run against the ai directory unpacked from p2server.tgz. No external calls."""
+import json
+import threading
+import time
+import unittest
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import patch
+
+import p2ai as ai
+
+
+class Stub(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers['content-length'])))
+        self.server.calls.append((self.path, body, self.headers.get('Authorization')))
+        if self.path == '/api/chat':
+            if self.server.mode == 'disconnect':
+                return
+            if self.server.mode == 'stall':
+                time.sleep(0.7)
+                return
+            status, data = {
+                'ok': (200, {'message': {'content': '**PC**'}, 'done': True}),
+                'empty': (200, {'message': {'content': '  '}, 'done': True}),
+                'partial': (200, {'message': {'content': 'partial'}, 'done': False}),
+                'missing': (404, {}),
+                'bad': (200, None)
+            }[self.server.mode]
+        else:
+            status, data = 200, {'choices': [{'message': {'content': 'basic'}}]}
+        self.send_response(status)
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode())
+
+
+class Routing(unittest.TestCase):
+    def setUp(self):
+        ai.p2more.H = ai.p2facts.H = ai
+        self.server = srv = ThreadingHTTPServer(('127.0.0.1', 0), Stub)
+        srv.calls = []
+        srv.mode = 'ok'
+        threading.Thread(target=srv.serve_forever, args=(.02,), daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        opts = patch.multiple(ai, PC_IP='100.90.80.70', PC_LIMIT=.3,
+                              LLM_URL='http://127.0.0.1:%s/v1/chat/completions' % srv.server_port,
+                              LLM_KEY='test-only', wiki_notes=lambda *a: (None, None),
+                              PCConnection=lambda host, port, timeout: HTTPConnection(
+                                  '127.0.0.1', srv.server_port, timeout=timeout))
+        opts.start()
+        self.addCleanup(opts.stop)
+
+    def ask(self, owner=True):
+        return ai.answer('Explain how a rainbow forms', [], 'en', owner_preview=owner)['text']
+
+    def test_isolation_and_recovery(self):
+        self.assertEqual(self.ask(False), 'basic')
+        self.assertEqual(self.ask(), 'PC')
+        self.assertEqual(self.server.calls[-1][1]['model'], 'qwen3:8b')
+        self.assertIsNone(self.server.calls[-1][2])
+        for mode in ('disconnect', 'missing', 'bad', 'empty', 'partial'):
+            self.server.mode = mode
+            self.assertEqual(self.ask(), 'basic')
+            self.assertEqual(self.server.calls[-2][1]['messages'], self.server.calls[-1][1]['messages'])
+            self.server.mode = 'ok'
+            self.assertEqual(self.ask(), 'PC')
+        self.assertEqual(self.ask(False), 'basic')
+
+    def test_disabled_or_wrong_address(self):
+        for addr in ('', 'invalid', '192.168.1.1'):
+            with patch.object(ai, 'PC_IP', addr):
+                self.assertEqual(self.ask(), 'basic')
+        self.assertFalse(any(c[0] == '/api/chat' for c in self.server.calls))
+
+    def test_timeout(self):
+        self.server.mode = 'stall'
+        start = time.monotonic()
+        self.assertEqual(self.ask(), 'basic')
+        self.assertLess(time.monotonic() - start, .65)
+
+
+if __name__ == '__main__':
+    unittest.main()

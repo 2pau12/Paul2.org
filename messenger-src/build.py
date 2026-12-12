@@ -18,13 +18,15 @@ js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"
 css = (SRC / 'style.css').read_text()
 build_id = hashlib.sha1((js + css).encode()).hexdigest()[:10]
 js = js.replace('/*BUILD*/', build_id)
+description = ('Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, '
+               'start group conversations, and make voice and video calls without ads.')
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Paul2</title>
-<meta name="description" content="Paul2: private messaging and calls. End-to-end encrypted, no ads.">
+<meta name="description" content="{description}">
 <meta name="theme-color" content="#ffffff">
 <meta name="p2-build" content="{build_id}">
 <meta name="color-scheme" content="light dark">
@@ -33,7 +35,7 @@ html = f'''<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Paul2">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Paul2">
-<meta property="og:description" content="Private messaging and calls. End-to-end encrypted, no ads.">
+<meta property="og:description" content="{description}">
 <meta property="og:image" content="https://paul2.org/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">

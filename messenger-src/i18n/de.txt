@@ -393,7 +393,7 @@
 392|Design, Farbe, Hintergrund, Textgröße
 393|Enter zum Senden, Töne, Emoji
 394|Blockierte Personen, Verschlüsselung
-395|Verbindungstest, Regeln, Kontakt
+395|Verbindungstest, Regeln, Feedback
 396|Paul2
 397|Blau
 398|Petrol
@@ -869,3 +869,4 @@
 867|Gemeldete Konten prüfen
 868|Du bist Moderator
 869|Prüfe, was gemeldet wird. Markiere es als erledigt, wenn alles in Ordnung ist, oder sperre ein Konto, das gegen die Regeln verstößt.
+870|Fragen? Nutze Feedback senden in der App oder schreib uns an

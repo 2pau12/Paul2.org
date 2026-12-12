@@ -393,7 +393,7 @@
 392|Tema, colore, sfondo, dimensione testo
 393|Invio per mandare, suoni, emoji
 394|Persone bloccate, crittografia
-395|Controllo connessione, regole, contatti
+395|Controllo connessione, regole, feedback
 396|Paul2
 397|Blu
 398|Verde acqua
@@ -868,3 +868,4 @@
 867|Controlla gli account segnalati
 868|Sei un moderatore
 869|Controlla cosa segnalano le persone. Segna come gestita se va tutto bene, oppure banna un account che infrange le regole.
+870|Domande? Usa Invia feedback nell’app, oppure scrivici a

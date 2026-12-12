@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 import p2ai as ai
 
+ai_original_connection = ai.PCConnection
+
 
 class Stub(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -46,7 +48,7 @@ class Routing(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, args=(.02,), daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
-        opts = patch.multiple(ai, PC_IP='100.90.80.70', PC_LIMIT=.3,
+        opts = patch.multiple(ai, PC_IP='10.77.38.2', PC_LIMIT=.3,
                               LLM_URL='http://127.0.0.1:%s/v1/chat/completions' % srv.server_port,
                               LLM_KEY='test-only', wiki_notes=lambda *a: (None, None),
                               PCConnection=lambda host, port, timeout: HTTPConnection(
@@ -71,10 +73,20 @@ class Routing(unittest.TestCase):
         self.assertEqual(self.ask(False), 'basic')
 
     def test_disabled_or_wrong_address(self):
-        for addr in ('', 'invalid', '192.168.1.1'):
+        for addr in ('', 'invalid', '192.168.1.1', '100.90.80.70', '10.77.38.3'):
             with patch.object(ai, 'PC_IP', addr):
                 self.assertEqual(self.ask(), 'basic')
         self.assertFalse(any(c[0] == '/api/chat' for c in self.server.calls))
+
+    def test_wireguard_only(self):
+        with patch.object(ai, 'PCConnection', ai_original_connection), patch.object(ai.socket, 'socket') as sock:
+            conn = ai.PCConnection('10.77.38.2', 11435, timeout=1.5)
+            sock.return_value.setsockopt.side_effect = OSError('interface down')
+            with self.assertRaises(OSError):
+                conn.connect()
+            sock.return_value.setsockopt.assert_called_once_with(
+                ai.socket.SOL_SOCKET, ai.socket.SO_BINDTODEVICE, b'wg-thaleon\0')
+            sock.return_value.connect.assert_not_called()
 
     def test_timeout(self):
         self.server.mode = 'stall'

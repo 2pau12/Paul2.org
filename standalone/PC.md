@@ -12,19 +12,51 @@ Install [Ollama for Windows](https://ollama.com/download/windows). Open a new Po
 
 Check that the model answers and look for GPU usage under PROCESSOR. Leave Ollama running in the background. Make sure it starts at sign-in if you want automatic recovery after a reboot.
 
-## 2. Connect only your two machines
+## 2. Connect the two machines with WireGuard
 
-Install [Tailscale for Windows](https://tailscale.com/download/windows) and [Tailscale for Linux](https://tailscale.com/download/linux) on Hetzner. Sign in to the same private network on both devices. On Linux use the normal kernel networking mode with tailscale0. Keep your existing console open during setup.
+Use [WireGuard for Windows](https://www.wireguard.com/install/). Select the arrow beside Add Tunnel, then Add empty tunnel. Name it Thaleon. Keep the generated PrivateKey line on this PC. Copy only the Public key field to the server when prompted. Never share a private key or an editor screenshot.
 
-Tailscale Serve below shares the whole local Ollama API with permitted peers. Use a dedicated private network containing only these two trusted machines, or restrict access to TCP 11435 on the PC to just the Hetzner machine in your [access policy](https://tailscale.com/docs/features/access-control) before proceeding. Check for broader allow rules. Keep Ollama on localhost. Do not enable Funnel, open public ports or configure router port forwarding.
+These steps assume 10.77.38.1 and 10.77.38.2 are unused on both machines and UDP 51820 is available on the server. Use the Hetzner console as root. Install the tools
 
-In Windows PowerShell run
+    apt-get update && apt-get install -y wireguard-tools
 
-    tailscale serve --bg --tcp=11435 tcp://localhost:11434
-    tailscale serve status
-    tailscale ip -4
+Create a new server configuration once. This block refuses to replace an existing configuration and displays only the server public key.
 
-Keep the Windows 100.x address for the next step. [Serve documentation](https://tailscale.com/kb/1242/tailscale-serve).
+    (
+      set -eu
+      umask 077
+      install -d -m 700 /etc/wireguard
+      config=/etc/wireguard/wg-thaleon.conf
+      test ! -e "$config" || { echo "Configuration exists. Stop here."; exit 1; }
+      read -r -p "Paste the Windows PUBLIC key: " peer
+      [[ "$peer" =~ ^[A-Za-z0-9+/]{43}=$ ]] || exit 1
+      key=$(wg genkey)
+      printf '[Interface]\nAddress = 10.77.38.1/32\nListenPort = 51820\nPrivateKey = %s\n\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.77.38.2/32\n' "$key" "$peer" > "$config"
+      ufw allow 51820/udp
+      systemctl enable --now wg-quick@wg-thaleon
+      wg show wg-thaleon public-key
+    )
+
+If a Hetzner Cloud Firewall is attached, allow inbound UDP 51820 there as well. Keep TCP 11434 and 11435 closed to the internet. No home router changes are needed.
+
+In Windows append the following **below** the existing PrivateKey line. Replace SERVER_PUBLIC_KEY with the output from the server. Check that api.paul2.org still points directly to your Hetzner server.
+
+    Address = 10.77.38.2/32
+
+    [Peer]
+    PublicKey = SERVER_PUBLIC_KEY
+    Endpoint = api.paul2.org:51820
+    AllowedIPs = 10.77.38.1/32
+    PersistentKeepalive = 25
+
+Save and activate. Check for a recent handshake using wg show wg-thaleon on Hetzner. Only this one peer address should go through the tunnel. See [WireGuard Quick Start](https://www.wireguard.com/quickstart/).
+
+Leave Ollama on localhost. In Windows PowerShell as Administrator run once with the tunnel active
+
+    netsh interface portproxy add v4tov4 listenaddress=10.77.38.2 listenport=11435 connectaddress=127.0.0.1 connectport=11434
+    New-NetFirewallRule -Name ThaleonWG -DisplayName "Thaleon from Hetzner" -Direction Inbound -Action Allow -Protocol TCP -InterfaceAlias Thaleon -LocalAddress 10.77.38.2 -LocalPort 11435 -RemoteAddress 10.77.38.1
+
+This gives the trusted server access to the whole Ollama API via the private tunnel. Keep the Windows firewall enabled. Confirm the tunnel and Ollama come back after Windows sign-in.
 
 ## 3. Enable after publishing
 
@@ -32,14 +64,14 @@ Wait about ten minutes after merging, run p2update in the Hetzner console as roo
 
     curl -fsS http://127.0.0.1:8096/health
 
-Use the Windows Tailscale address in place of 100.x.y.z below. Check that the output includes qwen3:8b before continuing
+Check that the output includes qwen3:8b before continuing
 
-    curl --interface tailscale0 --max-time 5 -fsS http://100.x.y.z:11435/api/tags
+    curl --interface wg-thaleon --max-time 5 -fsS http://10.77.38.2:11435/api/tags
 
-Run the following on Hetzner, replacing 100.x.y.z again
+Run the following on Hetzner
 
     install -d /etc/systemd/system/paul2-ai.service.d
-    printf '%s\n' '[Service]' 'Environment=THALEON_PC_IP=100.x.y.z' > /etc/systemd/system/paul2-ai.service.d/thaleon-pc.conf
+    printf '%s\n' '[Service]' 'Environment=THALEON_PC_IP=10.77.38.2' > /etc/systemd/system/paul2-ai.service.d/thaleon-pc.conf
     systemctl daemon-reload
     systemctl restart paul2-ai.service
     systemctl is-active paul2-ai.service
@@ -62,9 +94,10 @@ On Hetzner remove only this optional setting
     systemctl daemon-reload
     systemctl restart paul2-ai.service
 
-On Windows stop sharing Ollama
+To retire this dedicated tunnel on Hetzner, run systemctl disable --now wg-quick@wg-thaleon and remove the UDP 51820 rule only if added solely for this tunnel. On Windows run as Administrator and then deactivate Thaleon
 
-    tailscale serve --tcp=11435 off
+    Remove-NetFirewallRule -Name ThaleonWG
+    netsh interface portproxy delete v4tov4 listenaddress=10.77.38.2 listenport=11435
 
 ## Tests
 

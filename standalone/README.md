@@ -2,7 +2,7 @@
 
 The public page on thaleon.paul2.org uses the Paul2 email/password login and supports email MFA. Only the verified, unbanned paul2 account with the mod flag can use the standalone question route. Messenger keeps its own route and both share the existing question limits. There is no Google sign-in in this preview.
 
-Sessions remain in page memory. Chat history stays in the browser per account, up to 40 conversations of 100 messages each. Sign-out hides the history. Use Delete all chats before signing out to remove it on a shared device.
+The app stores the Paul2 login token in local storage on this origin and validates it through auth-refresh on reload. Passwords and email codes are never persisted by the app. Sign out on shared devices. Chat history stays in the browser per account, up to 40 conversations of 100 messages each. Sign-out hides the history. Use Delete all chats before signing out to remove it on a shared device.
 
 Edit page.html.in, then rebuild from the repository root with a different temporary output path.
 
@@ -12,6 +12,10 @@ Edit page.html.in, then rebuild from the repository root with a different tempor
     mv p2server-next.tgz p2server.tgz
 
 After deployment and p2update, check both Messenger and the standalone page. Test owner login, a calculation, chat history and sign-out. Verify a non-owner cannot use the preview. The installer validates the Caddy configuration before replacing it.
+
+## Install Thaleon
+
+Choose Install Thaleon from the chat history panel. Use the browser install prompt or the share menu on iOS. The standalone app needs a connection. It has no offline copy of private messages beyond existing local history. The installer writes the manifest, service worker and PNGs alongside the page. App icons derive from the existing Thaleon SVG. Rebuild icons with python3 standalone/icons.py on a machine with PyGObject, librsvg and GdkPixbuf.
 
 ## Accounts and voice
 

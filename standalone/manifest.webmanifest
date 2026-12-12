@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Thaleon",
+  "short_name": "Thaleon",
+  "description": "Chat with Thaleon, the Paul2 AI assistant.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafbff",
+  "theme_color": "#2b5cff",
+  "icons": [
+    {"src": "/thaleon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/thaleon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/thaleon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

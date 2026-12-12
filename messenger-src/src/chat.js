@@ -12,7 +12,7 @@ async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
  if(kind==='o'||kind==='a'){if(kind==='a')AI.me()}else if(kind==='g'){CUR.group=S.groups.get(id);if(!CUR.group){try{CUR.group=await Chat.group(id);S.groups.set(id,CUR.group)}catch(e){el.innerHTML='<div class="empty"><div class="card"><h2>'+t('Group not found')+'</h2><p>'+t('You may have left this group.')+'</p></div></div>';return}}
   await Promise.all((CUR.group.members||[]).map(user))}else await user(id);
  if(!CUR||CUR.key!==key)return;
- el.innerHTML='<header class="chead" id="chead"></header><div class="msgs" id="msgs"><div class="inner" id="mlist"></div></div><button class="jumpdown hidden" type="button" id="jump" aria-label="'+t('Scroll down')+'">'+I('arrowdown')+'</button><div id="comp"></div>';
+ el.innerHTML='<header class="chead" id="chead"></header><div class="msgs'+(kind==='a'?' ai-scroll':'')+'" id="msgs"><div class="inner" id="mlist"></div></div><button class="jumpdown hidden" type="button" id="jump" aria-label="'+t('Scroll down')+'">'+I('arrowdown')+'</button><div id="comp"></div>';
  Conv.head();Conv.composer();
  $('#mlist').innerHTML=topNote();
  const ms=$('#msgs');ms.addEventListener('scroll',()=>{const near=ms.scrollHeight-ms.scrollTop-ms.clientHeight<160;$('#jump').classList.toggle('hidden',near);if(ms.scrollTop<120&&CUR&&CUR.more&&!CUR.loading)Conv.older()},{passive:true});

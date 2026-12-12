@@ -1010,3 +1010,9 @@ body.thaleon .main.vega .chead .back{display:none}
 .invacts .btn{flex:1;justify-content:center}
 .invok{color:#16a34a;flex:none}.invwait{color:var(--faint);flex:none}
 .invok .ic,.invwait .ic{color:inherit}
+
+/* Thaleon conversation */
+#msgs.ai-scroll{overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 23%,transparent) transparent}
+#msgs.ai-scroll:hover{scrollbar-color:color-mix(in srgb,var(--text) 38%,transparent) transparent}
+#msgs.ai-scroll::-webkit-scrollbar-thumb{border-radius:1em}
+#msgs.ai-scroll::-webkit-scrollbar-button{display:none}

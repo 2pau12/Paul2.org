@@ -6,7 +6,18 @@ const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7
 IC.calc='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>';
 const aiAv=cls=>'<span class="av ai '+(cls||'')+'">'+SPARK+'</span>';
 const AI={wait:false,
- pc:()=>LS.get('p2m-thaleon-pc-'+meId())===true,
+ choice:()=>LS.get('p2m-thaleon-pc-'+meId()),
+ pc(){return this.choice()!==false},
+ chooseModel(text){
+  const c=CUR,id=meId();
+  const el=sheet('<h3>'+t('Use Qwen3 8B when available')+'</h3><p>'+t('When enabled, your question and up to six recent Thaleon messages may be processed on Paul Zatschler’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.')+'</p><div class="btns"><button type="button" class="btn ghost" data-basic>'+t('Basic')+'</button><button type="button" class="btn" data-pc>Qwen3 8B</button></div>');
+  const pick=pc=>{
+   closeSheet();if(CUR!==c||meId()!==id)return;
+   LS.set('p2m-thaleon-pc-'+id,pc);Conv.head();this.send(text,pc)
+  };
+  el.querySelector('[data-pc]').onclick=()=>pick(true);
+  el.querySelector('[data-basic]').onclick=()=>pick(false)
+ },
  preference(){return this.pc()?t('Prefer Qwen3 8B'):t('Basic')},
  badge(m){const label={pc:'Qwen3 8B · PC',basic:t('Basic'),tool:t('Built-in tool')}[m.mode];return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
  k:()=>'p2m-ai-'+meId(),
@@ -23,19 +34,25 @@ const AI={wait:false,
   this.ideas().map(x=>'<button class="aiidea" type="button">'+esc(x)+'</button>').join('')+'</div></div>'},
  wireHero(root){root.querySelectorAll('.aiidea').forEach(b=>b.onclick=()=>this.send(b.textContent))},
  typing(on){const l=$('#mlist');if(!l)return;const x=$('#aityp');if(x)x.remove();if(on&&CUR&&CUR.kind==='a'){l.insertAdjacentHTML('beforeend','<div class="m first" id="aityp" aria-label="'+t('Thaleon is thinking…')+'"><span class="vav">'+aiAv('xs spin')+'</span><div class="b aityping"><span></span><span></span><span></span></div></div>')}},
- async send(text){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
+ async send(text,selected){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   if(this.wait){toast(t('One moment, Thaleon is still answering.'));return}
+  const pc=typeof selected==='boolean'?selected:this.choice();
+  if(typeof pc!=='boolean')return this.chooseModel(text);
   const ta=$('#ta');if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}
   const hist=this.all().filter(m=>!m.err).slice(-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
   const lastAI=this.all().filter(m=>m.from==='ai'&&!m.err).slice(-1)[0];
   const ctx=lastAI&&lastAI.places?{places:lastAI.places,pick:lastAI.pick,asked:!!lastAI.asked}:null;
-  let am;try{let body={q:text,history:hist,lang:LANG,ctx,pcOptIn:this.pc(),hasSource:!!lastAI?.src?.url},r=await req('/api/p2/ai/ask',{body});
+  let am;try{let body={q:text,history:hist,lang:LANG,ctx,pcOptIn:pc,hasSource:!!lastAI?.src?.url},r=await req('/api/p2/ai/ask',{body});
    if(r.need==='loc'){const loc=await this.where();if(loc)r=await req('/api/p2/ai/ask',{body:Object.assign(body,{loc})});else r={text:t('I need your location for that. Allow it, or tell me the city.')}}
    am=this.msg('ai',r.text,{mode:r.mode||null,src:r.kind==='source'?lastAI?.src||null:r.src||null,err:r.retry?1:0,acts:r.acts||null,places:r.places||null,pick:r.pick,asked:r.asked?1:0,dir:r.dir,nav:r.nav?1:0})}
   catch(e){am=this.msg('ai',e.status===404?t('Thaleon isn’t switched on yet. Try again a bit later.'):e.message,{err:1})}
-  this.wait=false;this.push(am);if(CUR===c){c.msgs.push(am);await Conv.paint();Conv.bottom(true)}this.sync();blip('in');
+  this.wait=false;this.push(am);if(CUR===c){
+   const view=$('#msgs'),y=view?.scrollTop||0,follow=!view||view.scrollHeight-y-view.clientHeight<80;
+   c.msgs.push(am);await Conv.paint();
+   if(CUR===c&&view){if(follow)Conv.bottom(true);else{view.scrollTop=y;$('#jump')?.classList.remove('hidden')}}
+  }this.sync();blip('in');
   // "take me there": open the directions straight away
   if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0]),450)},
  where(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>ok(null),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})})},

@@ -4,6 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
 <title>Thaleon</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/thaleon-180.png">
+<meta name="theme-color" content="#2b5cff">
+<meta name="apple-mobile-web-app-title" content="Thaleon">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iMTAiIGZpbGw9IiMyYjVjZmYiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2IDYpIiBjb2xvcj0id2hpdGUiPjxwYXRoIGQ9Ik0xOS4zNCAxMC4wM0E3LjYgNy42IDAgMSAxIDEzLjk3IDQuNjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMi43IiBmaWxsPSJjdXJyZW50Q29sb3IiLz48Y2lyY2xlIGN4PSIxNy4zNyIgY3k9IjYuNjMiIHI9IjEuNTUiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvZz48L3N2Zz4=">
 <style>
 *{box-sizing:border-box}
@@ -136,6 +141,17 @@ header{position:relative}
 #verifyActions #backLogin{color:var(--muted)}
 #login #error{color:#bd3039}
 .dark #login #error{color:#ff979d}
+
+#history,#log,textarea{scrollbar-color:color-mix(in srgb,var(--muted) 32%,transparent) transparent;scrollbar-width:thin;overscroll-behavior:contain}
+#history:hover,#log:hover,textarea:hover{scrollbar-color:color-mix(in srgb,var(--muted) 56%,transparent) transparent}
+:is(#history,#log,textarea)::-webkit-scrollbar{width:7px}
+:is(#history,#log,textarea)::-webkit-scrollbar-thumb{border-radius:8px;background:color-mix(in srgb,var(--muted) 35%,transparent)}
+:is(#history,#log,textarea)::-webkit-scrollbar-button{display:none}
+#jumpAnchor{height:0;position:relative;align-self:center;z-index:1}
+#latest{position:absolute;bottom:10px;left:-18px;border-radius:50%;width:36px;height:36px;padding:0;background:var(--surface);border:1px solid var(--line);box-shadow:0 3px 14px #0001;color:var(--blue)}
+#install{background:var(--wash);color:var(--blue);flex:none}
+#installHelp{font-size:13px;color:var(--muted);max-height:24vh;overflow:auto}
+aside{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 </style>
 <div id="shade" hidden></div>
 <aside hidden>
@@ -144,6 +160,8 @@ header{position:relative}
 <div id="history"></div>
 <span class="small" data-i="5"></span>
 <button id="clear" data-i="6"></button>
+<button id="install" aria-describedby="installHelp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span></span></button>
+<div id="installHelp" role="status" hidden></div>
 </aside>
 <main>
 <header>
@@ -159,6 +177,7 @@ header{position:relative}
 <h1 data-i="0"></h1>
 </section>
 <section id="log" role="log" hidden></section>
+<div id="jumpAnchor"><button id="latest" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button></div>
 <p id="notice" role="status"></p>
 <form id="compose">
 <textarea maxlength="500" required></textarea>
@@ -222,7 +241,7 @@ let lang=read('language',navigator.language.slice(0,2)),dark=read('dark',matchMe
 if(!Object.hasOwn(strings,lang))lang='en';
 const modeLabels={"en": {"pc": "Qwen3 8B · PC", "basic": "Basic", "tool": "Built-in tool"}, "nl": {"pc": "Qwen3 8B · PC", "basic": "Basis", "tool": "Ingebouwd hulpmiddel"}, "de": {"pc": "Qwen3 8B · PC", "basic": "Basis", "tool": "Integrierte Funktion"}, "fr": {"pc": "Qwen3 8B · PC", "basic": "Base", "tool": "Outil intégré"}, "ro": {"pc": "Qwen3 8B · PC", "basic": "De bază", "tool": "Instrument integrat"}, "it": {"pc": "Qwen3 8B · PC", "basic": "Base", "tool": "Strumento integrato"}};
 const t=i=>strings[lang].split('|')[i];
-let account=null,threads=[],current=null,waiting=false,challenge=null;
+let restoring=false,account=null,threads=[],current=null,waiting=false,challenge=null;
 const key=()=> 'chats-'+account.record.id;
 function drawer(open){panel.hidden=!open;$('#shade').hidden=!open}
 $('#menu').onclick=()=>drawer(panel.hidden);
@@ -274,7 +293,39 @@ function answerText(el,text){
  }
  el.append(text.slice(offset))
 }
+const installCopy={
+ en:['Install Thaleon','Open your browser menu and choose Install app or Add to Home Screen.','In Safari, tap Share, then Add to Home Screen.','Jump to latest'],
+ nl:['Thaleon installeren','Open het browsermenu en kies App installeren of Toevoegen aan startscherm.','Tik in Safari op Deel en dan op Zet op beginscherm.','Naar het nieuwste bericht'],
+ fr:['Installer Thaleon','Dans le menu du navigateur, choisissez Installer l’application ou Ajouter à l’écran d’accueil.','Dans Safari, touchez Partager puis Sur l’écran d’accueil.','Dernier message'],
+ de:['Thaleon installieren','Wähle im Browsermenü App installieren oder Zum Startbildschirm hinzufügen.','Tippe in Safari auf Teilen und dann auf Zum Home-Bildschirm.','Zur letzten Nachricht'],
+ it:['Installa Thaleon','Apri il menu del browser e scegli Installa app o Aggiungi a schermata Home.','In Safari tocca Condividi e poi Aggiungi alla schermata Home.','Vai all’ultimo messaggio'],
+ ro:['Instalează Thaleon','Din meniul browserului alege Instalează aplicația sau Adaugă pe ecranul de pornire.','În Safari apasă Partajare, apoi Adaugă pe ecranul principal.','Ultimul mesaj']
+};
+let installer=null,installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
+addEventListener('appinstalled',()=>{installed=true;installer=null;$('#install').hidden=$('#installHelp').hidden=true});
+$('#install').onclick=async()=>{
+ if(installer){
+  const ev=installer;installer=null;
+  try{await ev.prompt();return}catch{}
+ }
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ $('#installHelp').textContent=installCopy[lang][ios?2:1];$('#installHelp').hidden=false
+};
+if('serviceWorker' in navigator&&location.origin==='https://thaleon.paul2.org')
+ navigator.serviceWorker.register('/sw.js').catch(()=>{});
+const logView=$('#log');
+let displayed=null;
+function updateJump(){
+ $('#latest').hidden=!current||logView.scrollHeight-logView.clientHeight-logView.scrollTop<80
+}
+logView.addEventListener('scroll',updateJump,{passive:true});
+addEventListener('resize',updateJump);
+$('#latest').onclick=()=>logView.scrollTo({top:logView.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 function render(){
+ const oldY=logView.scrollTop,nearEnd=logView.scrollHeight-logView.clientHeight-oldY<80;
+ $('#install span').textContent=installCopy[lang][0];$('#install').hidden=installed;
+ $('#latest').setAttribute('aria-label',installCopy[lang][3]);
  document.documentElement.lang=lang;
  document.documentElement.classList.toggle('dark',dark);
  document.querySelectorAll('[data-i]').forEach(n=>n.textContent=t(+n.dataset.i));
@@ -318,7 +369,12 @@ function render(){
   pending.innerHTML='<span class="mark"></span><i></i><i></i><i></i>';
   pending.firstChild.append($('#logo svg').cloneNode(true));log.append(pending)
  }
- log.scrollTop=log.scrollHeight;
+ const follow=displayed!==current||nearEnd||waiting;
+ displayed=current;
+ log.scrollTop=follow?log.scrollHeight:oldY;
+ if(follow&&!waiting&&current?.length&&log.lastElementChild?.offsetHeight>log.clientHeight)
+  log.scrollTop+=log.lastElementChild.getBoundingClientRect().top-log.getBoundingClientRect().top-12;
+ updateJump();
  $('#counter').textContent=input.value.length+' / 500';
  controls();
 
@@ -332,11 +388,11 @@ function resize(){
 }
 input.oninput=resize;
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#compose').requestSubmit()}};
-async function post(path,body){
+async function post(path,body,token=account?.token){
  if(location.origin!=='https://thaleon.paul2.org')throw Error();
  const headers={'Content-Type':'application/json'};
- if(account)headers.Authorization=account.token;
- const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),125000);
+ if(token)headers.Authorization=token;
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),restoring?12000:125000);
  try{
   const response=await fetch(path,{method:'POST',headers,body:JSON.stringify(body),signal:ctl.signal,credentials:'omit',redirect:'error'});
   const data=await response.json();
@@ -344,7 +400,34 @@ async function post(path,body){
   return data
  }finally{clearTimeout(timeout)}
 }
-function signOut(){account=null;threads=[];choose(null)}
+function forget(){try{localStorage.removeItem('th-session')}catch{}}
+function signOut(){forget();account=null;threads=[];current=null;choose(null)}
+function signedIn(result){
+ const {id,username,name,avatar,mod}=result.record;
+ account={token:result.token,record:{id,username,name,avatar,mod}};
+ threads=read(key(),[]);current=null;
+ render();$('#notice').textContent=owner()?'':t(18);
+ save('session',result.token)
+}
+async function restore(){
+ const token=read('session',null);
+ if(!token||typeof token!=='string')return;
+ restoring=true;controls();
+ try{
+  const result=await post('/api/collections/users/auth-refresh',{},token);
+  if(read('session',null)!==token)return;
+  if(!result.token||!result.record?.verified||result.record.banned){forget();return}
+  signedIn(result)
+ }catch(e){
+  if([400,401,403].includes(e.status)){
+   if(read('session',null)===token)forget()
+  }else $('#notice').textContent=t(19)
+ }finally{restoring=false;controls()}
+}
+addEventListener('storage',e=>{
+ if((e.key==='th-session'&&!e.newValue)||e.key===null)location.reload()
+});
+
 function loginStep(verify){
  $('#login').classList.toggle('verify',verify);
  modal.setAttribute('aria-labelledby',verify?'verifyTitle':'loginTitle');
@@ -420,9 +503,7 @@ $('#login').onsubmit=async e=>{
   if(!result.token||!result.record?.verified||result.record.banned){
    $('#error').textContent=t(17);return
   }
-  const {id,username,name,avatar,mod}=result.record;
-  account={token:result.token,record:{id,username,name,avatar,mod}};
-  threads=read(key(),[]);modal.close();render();$('#notice').textContent=owner()?'':t(18);input.focus()
+  modal.close();signedIn(result);input.focus()
  }catch(err){
   const invalid=challenge&&[400,401].includes(err.status);
   $('#error').textContent=t(err.status===429?33:invalid?54:challenge?58:17);
@@ -431,7 +512,7 @@ $('#login').onsubmit=async e=>{
 };
 $('#compose').onsubmit=async e=>{
  e.preventDefault();
- const q=input.value.trim();if(!q||waiting||recording)return;
+ const q=input.value.trim();if(!q||restoring||waiting||recording)return;
  if(!account){showLogin();return}
  if(!owner())return $('#notice').textContent=t(18)
  const previous=current?.[current.length-1];
@@ -449,7 +530,7 @@ $('#compose').onsubmit=async e=>{
  }catch(err){
   current.pop();if(!current.length){threads.shift();current=null}
   if(!input.value)input.value=q;
-  if(err.status===401){account=null;threads=[];current=null;showLogin()}
+  if(err.status===401){signOut();showLogin()}
   $('#notice').textContent=t(err.status===403?18:err.status===429?33:19)
  }finally{waiting=false;resize();render()}
 };
@@ -460,11 +541,11 @@ function controls(){
  $('#voice').hidden=!live;input.hidden=!!live;
  $('#counter').hidden=!!live;
  $('#discard').hidden=!live;
- $('#mic').disabled=waiting||(active&&!live);
+ $('#mic').disabled=restoring||waiting||(active&&!live);
  $('#mic').innerHTML=svg(live?'stop':'mic');
  $('#mic').classList.toggle('live',!!live);
  $('#mic').title=t(live?35:34);$('#mic').setAttribute('aria-label',$('#mic').title);
- for(const id of ['#account','#clear','#new','#send','#menu','select'])$(id).disabled=waiting||active;
+ for(const id of ['#account','#clear','#new','#send','#menu','select'])$(id).disabled=restoring||waiting||active;
  input.readOnly=active;
 }
 function release(r){
@@ -554,6 +635,6 @@ $('#mic').onclick=async()=>{
  }catch{finish(r,t(38))}
 };
 
-render();
+render();restore();
 </script>
 </html>

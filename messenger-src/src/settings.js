@@ -1,7 +1,7 @@
 /* ================= settings ================= */
-const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
+const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
- ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
+ ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
 const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
 const REVIEW_SEC=['reports','flag','Reports','Check reported accounts'];
 // Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
@@ -111,9 +111,9 @@ function sLang(w){w.innerHTML='<div class="group">'+LANGS.map(([k,n])=>'<button 
 
 async function sHelp(w){const row=(a,b,ok)=>'<div class="item"><span class="t"><b>'+a+'</b><small>'+b+'</small></span>'+(ok===true?'<span class="tag" style="color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)">'+I('check','s')+'OK</span>':ok===false?'<span class="tag" style="color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)">'+t('Problem')+'</span>':'')+'</div>';
  w.innerHTML='<div class="group"><div class="gt">'+t('Connection check')+'</div><div id="hc">'+row(t('Checking…'),'')+'</div><button class="item" type="button" id="hr">'+I('refresh')+'<span class="t"><b>'+t('Run the check again')+'</b></span></button></div>'+
-  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><a class="item" href="mailto:'+esc(CONTACT)+'">'+I('mail')+'<span class="t"><b>'+t('Contact us')+'</b><small>'+esc(CONTACT)+'</small></span></a></div>'+
+  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="fb2">'+I('feedback')+'<span class="t"><b>'+t('Send feedback')+'</b></span>'+I('chev','chev')+'</button></div>'+
   '<p class="hint" style="text-align:center">Paul2 · '+t('No ads, ever.')+'</p>';
- $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#hr').onclick=()=>sHelp(w);
+ $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#fb2').onclick=feedbackSheet;$('#hr').onclick=()=>sHelp(w);
  const out=[];let srv=false;try{await req('/api/health');srv=true}catch(e){}out.push(row(t('Server'),srv?t('Reachable'):t('Can’t reach the server. Check your internet.'),srv));
  let live=null;if(srv){live=await new Promise(res=>{const tm=setTimeout(()=>{window._ping=null;res(false)},6000);window._ping=()=>{clearTimeout(tm);window._ping=null;res(true)};req('/api/p2/rt/test',{method:'POST'}).catch(e=>{clearTimeout(tm);res(e.status===404?'old':false)})})}
  out.push(row(t('Live updates'),live===true?t('New messages and calls arrive instantly.'):live==='old'?t('The server needs an update for this test.'):t('Not connected. Messages still arrive, but a little later. Reload the page if this stays.'),live==='old'?undefined:live===true));
@@ -133,4 +133,4 @@ function privacyDoc(){sheet('<h3>'+I('doc')+' '+t('Privacy policy')+'</h3><p cla
   [t('Read receipts'),t('We keep up to what time you have received and read each chat, never the messages themselves. You can turn read receipts off in Settings > Privacy.')],
   [t('No ads, no selling'),t('There are no ads and we never sell or share your data. Everything is stored on our own server in the EU (Helsinki).')],
   [t('Your choices'),t('You can download your data or delete your account at any time in Settings > Account & security.')],
-  [t('Contact'),t('Questions? Email us at')+' <a href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT)+'</a>.']].map(([h,p])=>'<b style="display:block;margin:14px 0 4px">'+h+'</b><p style="margin:0;color:var(--text)">'+p+'</p>').join(''),{wide:1})}
+  [t('Contact'),t('Questions? Use Send feedback in the app, or email us at')+' <a href="mailto:'+esc(CONTACT)+'">'+esc(CONTACT)+'</a>.']].map(([h,p])=>'<b style="display:block;margin:14px 0 4px">'+h+'</b><p style="margin:0;color:var(--text)">'+p+'</p>').join(''),{wide:1})}

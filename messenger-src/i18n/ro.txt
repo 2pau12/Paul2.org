@@ -393,7 +393,7 @@
 392|Temă, culoare, fundal, mărimea textului
 393|Enter pentru trimitere, sunete, emoji
 394|Persoane blocate, criptare
-395|Verificarea conexiunii, reguli, contact
+395|Verificarea conexiunii, reguli, feedback
 396|Paul2
 397|Albastru
 398|Turcoaz
@@ -869,3 +869,4 @@
 867|Verifică conturile raportate
 868|Ești moderator
 869|Verifică ce raportează oamenii. Marchează ca rezolvat dacă e în regulă sau interzice un cont care încalcă regulile.
+870|Întrebări? Folosește Trimite feedback din aplicație sau scrie-ne la

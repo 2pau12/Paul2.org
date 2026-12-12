@@ -394,7 +394,7 @@
 "Theme, colour, wallpaper, text size",
 "Enter to send, sounds, emoji",
 "Blocked people, encryption",
-"Connection check, rules, contact",
+"Connection check, rules, feedback",
 "Paul2",
 "Blue",
 "Teal",
@@ -868,5 +868,6 @@
 "Reports",
 "Check reported accounts",
 "You’re a moderator",
-"Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules."
+"Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.",
+"Questions? Use Send feedback in the app, or email us at"
 ]

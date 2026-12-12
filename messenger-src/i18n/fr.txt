@@ -393,7 +393,7 @@
 392|Thème, couleur, fond d’écran, taille du texte
 393|Entrée pour envoyer, sons, emoji
 394|Personnes bloquées, chiffrement
-395|Test de connexion, règles, contact
+395|Test de connexion, règles, avis
 396|Paul2
 397|Bleu
 398|Sarcelle
@@ -869,3 +869,4 @@
 867|Voir les comptes signalés
 868|Tu es modérateur
 869|Vérifie ce que les gens signalent. Marque-le comme traité si tout va bien, ou bannis un compte qui enfreint les règles.
+870|Des questions ? Utilisez Envoyer un avis dans l’app, ou écrivez-nous à

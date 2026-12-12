@@ -865,3 +865,7 @@
 863|Gib auf einem neuen Gerät deine Backup-PIN ein oder verknüpfe es mit einem Gerät, das du schon nutzt, um deine Chats mitzunehmen. Wenn du beides überspringst, können ältere Nachrichten dort nicht gelesen werden.
 864|Backup-PIN, weitere Handys und Computer
 865|Für dieses Konto gibt es kein Backup.
+866|Meldungen
+867|Gemeldete Konten prüfen
+868|Du bist Moderator
+869|Prüfe, was gemeldet wird. Markiere es als erledigt, wenn alles in Ordnung ist, oder sperre ein Konto, das gegen die Regeln verstößt.

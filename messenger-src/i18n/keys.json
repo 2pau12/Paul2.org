@@ -864,5 +864,9 @@
 "Link this device to one you already use to read them here.",
 "On a new device, type your backup PIN or link it to one you already use to bring your chats along. If you skip both, older messages can’t be read there.",
 "Chat backup PIN, more phones and computers",
-"There’s no backup for this account."
+"There’s no backup for this account.",
+"Reports",
+"Check reported accounts",
+"You’re a moderator",
+"Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules."
 ]

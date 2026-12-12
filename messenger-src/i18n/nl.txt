@@ -865,3 +865,7 @@
 863|Typ op een nieuw apparaat je back-uppincode of koppel het aan een apparaat dat je al gebruikt om je chats mee te nemen. Sla je allebei over, dan kun je oudere berichten daar niet lezen.
 864|Back-uppincode, meer telefoons en computers
 865|Er is geen back-up voor dit account.
+866|Meldingen
+867|Gemelde accounts bekijken
+868|Je bent moderator
+869|Bekijk wat mensen melden. Markeer het als afgehandeld als het in orde is, of blokkeer een account dat de regels breekt.

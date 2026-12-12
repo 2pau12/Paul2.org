@@ -1,5 +1,5 @@
 /* ================= app shell, state and routing ================= */
-const S={convs:new Map(),groups:new Map(),friends:null,reqs:[],blocks:new Map(),calls:null,notices:[],filter:'all',term:'',loaded:false,read:LS.get('p2m-read')||null};
+const S={convs:new Map(),groups:new Map(),friends:null,reqs:[],blocks:new Map(),calls:null,notices:[],filter:'all',term:'',loaded:false,read:null};
 let ROUTE={tab:'chats',view:'',id:'',sub:''};
 const isWide=()=>matchMedia('(min-width:760px)').matches;
 const go=h=>{if(location.hash===h)route();else location.hash=h};
@@ -109,34 +109,119 @@ function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.vie
 
 /* ---------- loading data ---------- */
 async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Story.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
-async function loadConvs(){const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[])]);
+async function loadConvs(){
+ ReadSync.start();const owner=meId(),fresh=!S.read;
+ const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;
  S.groups=new Map(gs.map(g=>[g.id,g]));const ms=r.items||[];await E2E.openAll(ms);
- const read=S.read;const first=!read;S.read=read||{};const map=new Map();
+ if(owner!==meId())return;const first=fresh&&!S.read;S.read=S.read||{};const map=new Map();
  for(const g of gs)map.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created||g.updated,last:null,unread:0});
  for(const m of ms){const k=convKey(m);if(m.group&&!S.groups.has(m.group))continue;let c=map.get(k);
   if(!c){c={key:k,kind:m.group?'g':'u',id:m.group||(m.from===meId()?m.to:m.from),at:'',last:null,unread:0};map.set(k,c)}
   if(!c.last||c.last.created<m.created){c.last=m;c.at=m.created}
   if(first){if(!S.read[k]||S.read[k]<m.created)S.read[k]=m.created}
-  else if(m.from!==meId()&&m.created>(S.read[k]||''))c.unread++}
+  else if(m.from!==meId())ReadSync.add(c,m)}
  if(an.length){const om=an.map(Official.msg);const c={key:OFFKEY,kind:'o',id:'paul2',last:om[0],at:om[0].created,unread:0};
-  for(const m of om){if(first){if(!S.read[OFFKEY]||S.read[OFFKEY]<m.created)S.read[OFFKEY]=m.created}else if(m.created>(S.read[OFFKEY]||''))c.unread++}map.set(OFFKEY,c)}
+  for(const m of om){if(first){if(!S.read[OFFKEY]||S.read[OFFKEY]<m.created)S.read[OFFKEY]=m.created}else ReadSync.add(c,m)}map.set(OFFKEY,c)}
  // tell senders their messages reached this device (✓✓)
  const lastIn={};for(const m of ms)if(m.from!==meId()){const k=convKey(m);if(!lastIn[k]||lastIn[k]<m.created)lastIn[k]=m.created}
  for(const [k,at] of Object.entries(lastIn))Rcpt.mark(k,at);
- if(first)LS.set('p2m-read',S.read);
+ if(first)ReadSync.save();
  await Promise.all([...map.values()].filter(c=>c.kind==='u').map(c=>user(c.id)));
  const gUsers=new Set();ms.forEach(m=>{if(m.group)gUsers.add(m.from)});await Promise.all([...gUsers].map(user));
- // keep the open chat's unread at 0
+ if(owner!==meId())return;
+ // A read event may have arrived while names were loading.
+ for(const c of map.values())ReadSync.trim(c);
  map.set(AIKEY,AI.conv());
- if(CUR&&map.has(CUR.key))map.get(CUR.key).unread=0;
+
  S.convs=map}
 async function loadFriends(){try{S.friends=await Friends.list()}catch(e){S.friends=S.friends||[]}}
 async function loadReqs(){try{S.reqs=await Friends.requests();await Promise.all(S.reqs.map(r=>user(r.from===meId()?r.to:r.from)))}catch(e){}}
 async function loadBlocks(){try{const b=await Friends.blocks();S.blocks=new Map(b.map(x=>[x.blocked,x.id]))}catch(e){}}
 async function loadNotices(){try{S.notices=(await list('notices',{sort:'-created',perPage:5})).items||[]}catch(e){}}
-function markRead(key,at){if(at)Rcpt.mark(key,at,at);if(!S.read)S.read={};if(at&&(S.read[key]||'')<at){S.read[key]=at;LS.set('p2m-read',S.read)}const c=S.convs.get(key);if(c&&c.unread){c.unread=0;badges();fillChats()}}
-
-/* ---------- live events ---------- */
+// Only a chat key and the latest viewed timestamp cross devices. Peer ticks
+// still follow PREFS.receipts. Never upload the first-install local baseline.
+const ReadSync={
+ id:'', confirmed:{}, pending:{}, busy:false, timer:0,
+ start(){
+  const id=meId();if(!id||this.id===id)return;
+  clearTimeout(this.timer);this.id=id;this.confirmed={};this.busy=false;
+  S.read=LS.get('p2m-read-'+id);
+  if(!S.read&&LS.get('p2m-read')){
+   S.read=LS.get('p2m-read');this.save();LS.set('p2m-read',null)
+  }
+  this.pending=LS.get('p2m-reading-'+id)||{}
+ },
+ save(){LS.set('p2m-read-'+this.id,S.read)},
+ persist(){LS.set('p2m-reading-'+this.id,this.pending)},
+ async load(){
+  const id=this.id;
+  try{
+   if(!id||!await Media.caps('readsync')||id!==meId())return;
+   this.flush();
+   const rows=await all('read_positions',{fields:'user,chat,seen',sort:'id'});
+   if(id!==meId())return;
+   for(const row of rows)this.apply(row,false);
+   if(rows.length)this.save()
+  }catch(e){/* use the local position while offline or during rollout */}
+ },
+ queue(chat,seen){
+  if(!this.id||this.id!==meId()||!/^([ug]:[a-z0-9]{15}|o:paul2)$/.test(chat))return;
+  if((this.pending[chat]||'')>=seen||(this.confirmed[chat]||'')>=seen)return;
+  this.pending[chat]=seen;this.persist();this.flush()
+ },
+ async flush(){
+  const id=this.id;
+  if(!id||id!==meId()||this.busy||!Object.keys(this.pending).length)return;
+  this.busy=true;
+  try{
+   if(!await Media.caps('readsync'))return;
+   while(id===meId()&&id===this.id){
+    const chat=Object.keys(this.pending)[0];if(!chat)break;
+    const seen=this.pending[chat];
+    let result;
+    try{result=await req('/api/p2/read-position',{body:{chat,seen}})}
+    catch(e){if(![400,403,404].includes(e.status))throw e}
+    if(id!==meId()||id!==this.id)return;
+    if(this.pending[chat]===seen){delete this.pending[chat];this.persist()}
+    if(result)this.apply(result)
+   }
+  }catch(e){if(this.id===id){clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),10000)}}
+  finally{if(this.id===id)this.busy=false}
+ },
+ apply(row,live=true){
+  if(!row||row.user!==meId()||row.user!==this.id||!row.seen)return;
+  const key=row.chat,at=row.seen;
+  if((this.confirmed[key]||'')<at)this.confirmed[key]=at;
+  S.read=S.read||{};
+  if((S.read[key]||'')>=at)return;
+  S.read[key]=at;if(live)this.save();
+  const c=S.convs.get(key);
+  if(c)this.trim(c);
+  const note=$('#note');
+  if(note?.dataset.chat===key&&note.dataset.at<=at)note.classList.remove('on');
+  if(c?.last&&c.last.created<=at)Push.clear('chat-'+c.id);
+  if(live){badges();fillChats()}
+ },
+ trim(c){
+  const at=S.read?.[c.key]||'';
+  c.unseen=(c.unseen||[]).filter(m=>m.created>at);c.unread=c.unseen.length
+ },
+ add(c,m){
+  if(m.created<=(S.read?.[c.key]||''))return false;
+  const list=c.unseen||(c.unseen=[]);
+  if(list.some(x=>x.id===m.id))return false;
+  list.push({id:m.id,created:m.created});c.unread=list.length;return true
+ }
+};
+function markRead(key,at){
+ if(document.hidden||!at)return;
+ ReadSync.start();at=String(at).replace('T',' ');
+ Rcpt.mark(key,at,at);S.read=S.read||{};
+ if((S.read[key]||'')<at){S.read[key]=at;ReadSync.save()}
+ ReadSync.queue(key,at);
+ const c=S.convs.get(key);
+ if(c&&c.unread){ReadSync.trim(c);badges();fillChats()}
+}
 async function onLive(topic,d){
  if(topic==='messages'){const m=d.record;if(!m)return;
   if(d.action==='create'){await E2E.openMsg(m);if(m.group&&!S.groups.has(m.group)){try{S.groups.set(m.group,await Chat.group(m.group))}catch(e){return}}
@@ -144,13 +229,13 @@ async function onLive(topic,d){
    if(!c.last||c.last.created<=m.created){c.last=m;c.at=m.created}Rcpt.saw(k,m.from,m.created);Typing.clear(k,m.from);
    const open=CUR&&CUR.key===k&&!document.hidden;if(m.from!==meId())Rcpt.mark(k,m.created);
    if(open){Conv.add(m);markRead(k,m.created)}
-   else if(m.from!==meId()){c.unread=(c.unread||0)+1;if(!PREFS.muted[k]){blip('in');if(CUR&&CUR.key===k&&document.hidden){}else if(!document.hidden)inAppNote(c,m)}}
+   else if(m.from!==meId()&&ReadSync.add(c,m)){if(!PREFS.muted[k]){blip('in');if(CUR&&CUR.key===k&&document.hidden){}else if(!document.hidden)inAppNote(c,m)}}
    if(CUR&&CUR.key===k&&!open)Conv.add(m);
    fillChats();badges()}
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='inv')Invite.live(d)}
+ else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='inv')Invite.live(d)}
  else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
@@ -159,14 +244,14 @@ async function onLive(topic,d){
   fillChats()}
  else if(topic==='announcements'){const a=d.record;if(!a)return;
   if(d.action==='create'){const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
-   const open=CUR&&CUR.key===OFFKEY&&!document.hidden;if(open){Conv.add(m);markRead(OFFKEY,m.created)}else{c.unread=(c.unread||0)+1;blip('in');if(!document.hidden)inAppNote(c,m)}fillChats();badges()}
+   const open=CUR&&CUR.key===OFFKEY&&!document.hidden;if(open){Conv.add(m);markRead(OFFKEY,m.created)}else if(ReadSync.add(c,m)){blip('in');if(!document.hidden)inAppNote(c,m)}fillChats();badges()}
   else if(d.action==='delete'){Conv.remove(a.id);loadConvs().then(()=>{fillChats();badges()})}}
  else if(topic==='notices'){if(d.action==='create'){S.notices.unshift(d.record);fillChats()}}
  else if(topic==='_open'){/* reconnected: catch up on anything missed */catchUp()}}
 let catchT=0;function catchUp(){clearTimeout(catchT);catchT=setTimeout(async()=>{if(!me())return;try{await loadConvs();fillChats();badges();if(CUR)Conv.refresh()}catch(e){}},400)}
 function inAppNote(c,m){const n=$('#note')||document.body.appendChild(Object.assign(document.createElement('button'),{id:'note',type:'button'}));
- n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
- n.onclick=()=>{n.classList.remove('on');go('#/'+c.kind+'/'+c.id)};requestAnimationFrame(()=>n.classList.add('on'));clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),4000)}
+ n.dataset.chat=c.key;n.dataset.at=m.created;n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
+ n.onclick=()=>{n.classList.remove('on');go('#/'+c.kind+'/'+c.id)};requestAnimationFrame(()=>{if(n.dataset.at>(S.read?.[n.dataset.chat]||''))n.classList.add('on')});clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 
 /* backup for the live connection: phones pause it in the background */
 setInterval(()=>{if(!me()||document.hidden)return;if(RT.state!=='open'||Date.now()-RT.last>90e3)catchUp()},25e3);
@@ -185,12 +270,12 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
  if(!me()&&location.hash==='#/signup'){history.replaceState(null,'','#/chats');return authScreen('signup')}
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
-async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
+async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
  if(window.crypto&&crypto.subtle){if(Link.needed())Link.screen();else E2E.key().then(()=>{Backup.sync();Backup.nudge()}).catch(()=>{})}
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/profile');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
-window.onAuthChange=()=>{if(!me()){S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
+window.onAuthChange=()=>{if(!me()){S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
 if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('iosapp');
  const gap=()=>{const full=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=full-innerHeight;de.style.setProperty('--gap',(g>0&&g<120?g:0)+'px');de.classList.toggle('shortvp',g>20&&g<120)};

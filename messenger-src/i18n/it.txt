@@ -869,3 +869,11 @@
 868|Sei un moderatore
 869|Controlla cosa segnalano le persone. Segna come gestita se va tutto bene, oppure banna un account che infrange le regole.
 870|Domande? Usa Invia feedback nell’app, oppure scrivici a
+871|Invia foto
+872|Invia video
+873|Il video è troppo grande (max 100 MB).
+874|Questo video non si può leggere. Provane un altro.
+875|Invio a tutti…
+876|Questa foto arriva a tutti gli utenti di Paul2, con una notifica.
+877|Questo video arriva a tutti gli utenti di Paul2, con una notifica.
+878|Invia una foto o un video alla volta.

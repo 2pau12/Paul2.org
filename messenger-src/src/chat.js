@@ -112,7 +112,7 @@ const Conv={
   if(CUR.kind==='u'&&S.friends&&!S.friends.some(f=>f.id===CUR.id)&&!USERS.get(CUR.id).gone){c.className='comp locked';c.innerHTML=t('You can message each other once you’re friends.')+' <button class="btn sm" type="button" data-go="#/p/'+CUR.id+'">'+t('View profile')+'</button>';return}
   if(CUR.kind==='o'&&!me().mod){c.className='comp locked';c.innerHTML=I('lock','s')+' '+t('Only Paul2 can send messages here.');return}
   const off=CUR.kind==='o',ai=CUR.kind==='a';c.className='comp';
-  c.innerHTML=(me().verified?'':'<div class="note">'+t('Confirm your email to send messages.')+'</div>')+(off?'<div class="note info">'+t('Everything you send here goes to every Paul2 user.')+'</div>':'')+'<div class="inner">'+(ai?'':'<button class="ibtn" type="button" id="emo" aria-label="'+t('Emoji')+'">'+I('smile')+'</button>')+(off||ai?'':'<button class="ibtn gifb" type="button" id="gifb" aria-label="'+t('Send a GIF')+'"><span>GIF</span></button>')+(off||ai?'':'<button class="ibtn" type="button" id="att" aria-label="'+t('Attach a photo or video')+'">'+I('clip')+'</button>')+
+  c.innerHTML=(me().verified?'':'<div class="note">'+t('Confirm your email to send messages.')+'</div>')+(off?'<div class="note info">'+t('Everything you send here goes to every Paul2 user.')+'</div>':'')+'<div class="inner">'+(ai?'':'<button class="ibtn" type="button" id="emo" aria-label="'+t('Emoji')+'">'+I('smile')+'</button>')+(off||ai?'':'<button class="ibtn gifb" type="button" id="gifb" aria-label="'+t('Send a GIF')+'"><span>GIF</span></button>')+(ai?'':'<button class="ibtn" type="button" id="att" aria-label="'+t('Attach a photo or video')+'">'+I('clip')+'</button>')+
    '<div class="box"><div id="lpbar"></div><div id="rbar"></div><textarea id="ta" rows="1" placeholder="'+(ai?t('Ask Kovi'):t('Message'))+'" maxlength="'+(ai?500:20000)+'" enterkeyhint="'+(PREFS.enter?'send':'enter')+'" aria-label="'+t('Message')+'"></textarea>'+(Dict.ok()?'<button class="mic" type="button" id="mic" title="'+t('Dictate')+'" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':'')+'</div>'+
    '<button class="send" type="button" id="snd" aria-label="'+t('Send')+'">'+I('send')+'</button><input type="file" id="file" accept="image/*,video/*" hidden></div>';
   const ta=$('#ta');ta.value=CUR.draft||'';const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px'};fit();
@@ -129,7 +129,7 @@ const Conv={
  async send(text,file){const c=CUR;if(!c)return;Typing.sentNow();if(Dict.on)Dict.stop(true);const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;
   // the same text twice within a moment (double tap, Enter + send button, iPad keyboard firing twice) is sent once
   if(!file){const k=c.key+'\n'+text,now=Date.now();if(SENT.k===k&&now-SENT.at<2500){if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}return}SENT.k=k;SENT.at=now}
-  if(c.kind==='o')return this.broadcast(text);if(c.kind==='a')return AI.send(text);stat(c.kind==='g'?'message-group':'message','Message sent',1);
+  if(c.kind==='o')return this.broadcast(text,file);if(c.kind==='a')return AI.send(text);stat(c.kind==='g'?'message-group':'message','Message sent',1);
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   let lp=null;const url=!file&&PREFS.linkprev!==false&&LP.first(text);
   if(url&&url!==c.lpOff){lp=c.lp&&c.lp.u===url?c.lp:await Promise.race([LP.get(url),new Promise(r=>setTimeout(()=>r(null),2500))])}
@@ -143,11 +143,24 @@ const Conv={
    if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);if(!c.msgs.some(x=>x.id===m.id)){c.msgs.push(m)}dedupe(c);await this.paint();this.bottom()}
    const cv=S.convs.get(c.key)||{key:c.key,kind:c.kind,id:c.id,unread:0};cv.last=m;cv.at=m.created;S.convs.set(c.key,cv);markRead(c.key,m.created);fillChats()}
   catch(e){SENT.k='';if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);await this.paint();if(!file&&ta&&!ta.value){ta.value=text;ta.dispatchEvent(new Event('input'))}}toast(e.message);throw e}},
- async broadcast(text){const c=CUR;if(!await confirmBox(t('Send to everyone?'),t('Every Paul2 user gets this message from the official Paul2 account, with a notification.'),t('Send to everyone')))return;
-  const ta=$('#ta');try{const r=await Official.send(text);if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}stat('broadcast','Announcement sent',1);
+ async broadcast(text,file){const c=CUR;if(!file&&!await confirmBox(t('Send to everyone?'),t('Every Paul2 user gets this message from the official Paul2 account, with a notification.'),t('Send to everyone')))return;
+  const ta=$('#ta');try{const r=await Official.send(text,file);if(ta&&!file){ta.value='';ta.dispatchEvent(new Event('input'))}stat('broadcast','Announcement sent',1);
    toast(t('Sent to everyone')+(r&&r.devices?' · '+t('{n} devices notified',{n:r.devices}):''));if(CUR===c&&!c.msgs.some(x=>x.id===r.id)){c.msgs.push(Official.msg(r));await this.paint();this.bottom(true)}markRead(OFFKEY,r.created)}
-  catch(e){toast(e.message)}},
- async media(f){if(CUR&&(CUR.kind==='o'||CUR.kind==='a'))return;const isV=/^video\//.test(f.type),isGif=f.type==='image/gif';
+  catch(e){toast(e.message);if(file)throw e}},
+ // official Paul2 chat: a photo or video for everyone (not encrypted, it's public), Paul2 / full admins only
+ async offMedia(f){if(!me().mod)return;const isV=/^video\//.test(f.type),isGif=f.type==='image/gif';
+  if(isV&&!/^video\/(mp4|quicktime|webm|x-m4v)$/.test(f.type))return toast(t('This video can’t be read. Try another one.'));
+  if(isV&&f.size>100*1024*1024)return toast(t('That video is too big (max 100 MB).'));if(!isV&&f.size>25*1024*1024)return toast(t('That picture is too big.'));
+  const url=URL.createObjectURL(f);const s=sheet('<h3>'+I(isV?'film':'image')+' '+t(isV?'Send video':'Send photo')+'</h3><div class="offprev">'+(isV?'<video src="'+url+'" controls playsinline></video>':'<img src="'+url+'" alt="">')+'</div>'+
+   '<textarea class="in" id="cap" rows="2" placeholder="'+t('Add a caption')+'" maxlength="4000"></textarea><div class="offto">'+officialAv('sm')+'<span><b class="vbn">Paul2'+VB+'</b><small>'+t(isV?'This video goes to every Paul2 user, with a notification.':'This photo goes to every Paul2 user, with a notification.')+'</small></span></div>'+
+   '<div class="btns"><button class="btn" type="button" id="go">'+I('send','s')+t('Send to everyone')+'</button></div>');
+  const cap=$('#cap');setTimeout(()=>cap.focus(),50);
+  $('#go').onclick=async()=>{const b=$('#go');await busy(b,async()=>{try{let blob=f,name=f.name||(isV?'video.mp4':'photo.jpg'),poster=null;
+   if(isV)poster=await vidPoster(url);else if(!isGif){blob=await shrink(f,2048);name='photo.jpg'}
+   b.lastChild.textContent=t('Sending to everyone…');
+   await this.broadcast(cap.value.trim(),{kind:isV?'video':'image',blob,name,poster});closeSheet();URL.revokeObjectURL(url)}catch(e){b.lastChild.textContent=t('Send to everyone')}})};
+  s.parentNode.addEventListener('click',e=>{if(e.target===s.parentNode)URL.revokeObjectURL(url)})},
+ async media(f){if(CUR&&CUR.kind==='o')return this.offMedia(f);if(CUR&&CUR.kind==='a')return;const isV=/^video\//.test(f.type),isGif=f.type==='image/gif';
   if(isV&&f.size>30*1024*1024)return toast(t('That video is too big (max 30 MB).'));if(!isV&&f.size>25*1024*1024)return toast(t('That picture is too big.'));
   const url=URL.createObjectURL(f);const s=sheet('<h3>'+I(isV?'film':'image')+' '+t(isV?'Send video':'Send photo')+'</h3><div style="border-radius:14px;overflow:hidden;background:var(--raise);margin:0 0 12px;display:grid;place-items:center;max-height:50vh">'+(isV?'<video src="'+url+'" controls playsinline style="max-width:100%;max-height:50vh"></video>':'<img src="'+url+'" alt="" style="max-width:100%;max-height:50vh;object-fit:contain">')+'</div>'+
    '<input class="in" id="cap" placeholder="'+t('Add a caption')+'" maxlength="2000" autofocus><p class="hint" id="mhint">'+mediaHint()+'</p><div class="btns"><button class="btn" type="button" id="go">'+I('send','s')+t('Send')+'</button></div>');
@@ -157,6 +170,12 @@ const Conv={
    await this.send(cap.value.trim(),{kind:isV?'video':'image',blob,name});closeSheet();URL.revokeObjectURL(url)}catch(e){}})};
   s.parentNode.addEventListener('click',e=>{if(e.target===s.parentNode)URL.revokeObjectURL(url)})}};
 
+// first frame of a video as a jpg, so phones show a picture before it plays (null if the browser can't)
+function vidPoster(url){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';let done=0;
+ const end=b=>{if(done)return;done=1;v.removeAttribute('src');v.load();res(b)};setTimeout(()=>end(null),6000);
+ v.onloadeddata=()=>{try{v.currentTime=Math.min(0.5,(v.duration||1)/4)}catch(e){end(null)}};v.onerror=()=>end(null);
+ v.onseeked=()=>{try{const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight,1)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  if(!c.width)return end(null);c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>end(b&&b.size<2e6?b:null),'image/jpeg',.82)}catch(e){end(null)}};v.src=url})}
 function lightbox(src){const el=document.createElement('div');el.className='lightbox';el.innerHTML='<img src="'+esc(src)+'" alt=""><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x')+'</button>';el.onclick=()=>el.remove();document.body.appendChild(el);
  const k=e=>{if(e.key==='Escape'){el.remove();document.removeEventListener('keydown',k)}};document.addEventListener('keydown',k)}
 

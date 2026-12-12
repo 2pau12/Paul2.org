@@ -870,3 +870,11 @@
 868|Du bist Moderator
 869|Prüfe, was gemeldet wird. Markiere es als erledigt, wenn alles in Ordnung ist, oder sperre ein Konto, das gegen die Regeln verstößt.
 870|Fragen? Nutze Feedback senden in der App oder schreib uns an
+871|Foto senden
+872|Video senden
+873|Das Video ist zu groß (max. 100 MB).
+874|Dieses Video kann nicht gelesen werden. Versuch ein anderes.
+875|Wird an alle gesendet…
+876|Dieses Foto geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
+877|Dieses Video geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
+878|Sende ein Foto oder ein Video auf einmal.

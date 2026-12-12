@@ -870,3 +870,11 @@
 868|Je bent moderator
 869|Bekijk wat mensen melden. Markeer het als afgehandeld als het in orde is, of blokkeer een account dat de regels breekt.
 870|Vragen? Gebruik Feedback sturen in de app, of mail ons via
+871|Foto versturen
+872|Video versturen
+873|Die video is te groot (max. 100 MB).
+874|Deze video kan niet gelezen worden. Probeer een andere.
+875|Naar iedereen versturen…
+876|Deze foto gaat naar elke Paul2-gebruiker, met een melding.
+877|Deze video gaat naar elke Paul2-gebruiker, met een melding.
+878|Stuur één foto of één video tegelijk.

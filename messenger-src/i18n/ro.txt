@@ -870,3 +870,11 @@
 868|Ești moderator
 869|Verifică ce raportează oamenii. Marchează ca rezolvat dacă e în regulă sau interzice un cont care încalcă regulile.
 870|Întrebări? Folosește Trimite feedback din aplicație sau scrie-ne la
+871|Trimite fotografia
+872|Trimite videoclipul
+873|Videoclipul este prea mare (max. 100 MB).
+874|Acest videoclip nu poate fi citit. Încearcă altul.
+875|Se trimite tuturor…
+876|Această fotografie ajunge la toți utilizatorii Paul2, cu o notificare.
+877|Acest videoclip ajunge la toți utilizatorii Paul2, cu o notificare.
+878|Trimite câte o fotografie sau un videoclip pe rând.

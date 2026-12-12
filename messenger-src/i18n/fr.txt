@@ -906,5 +906,6 @@
 904|Outil intégré
 905|Préférer Qwen3 8B
 906|Utiliser Qwen3 8B si disponible
-907|Si tu actives cette option, ta question et jusqu’à six messages récents de Thaleon peuvent être traités sur le PC de Paul Zatschler. Le modèle de base prend le relais si le PC est indisponible. Ce choix vaut pour cet appareil.
+907|Si tu actives cette option, ta question et jusqu’à six messages récents de Thaleon peuvent être traités sur le PC de Paul2. Le modèle de base prend le relais si le PC est indisponible. Ce choix vaut pour cet appareil.
 908|Thaleon peut se tromper. Touche son nom pour choisir un modèle. Des termes de recherche peuvent être transmis à des sources externes. Évite les données sensibles.
+909|Qwen3 8B · Fonctionne sur le PC de Paul2

@@ -239,7 +239,7 @@ function read(k,d){try{return JSON.parse(localStorage.getItem('th-'+k))??d}catch
 function save(k,v){try{localStorage.setItem('th-'+k,JSON.stringify(v))}catch{$('#notice').textContent=t(31)}}
 let lang=read('language',navigator.language.slice(0,2)),dark=read('dark',matchMedia('(prefers-color-scheme:dark)').matches);
 if(!Object.hasOwn(strings,lang))lang='en';
-const modeLabels={"en": {"pc": "Qwen3 8B · PC", "basic": "Basic", "tool": "Built-in tool"}, "nl": {"pc": "Qwen3 8B · PC", "basic": "Basis", "tool": "Ingebouwd hulpmiddel"}, "de": {"pc": "Qwen3 8B · PC", "basic": "Basis", "tool": "Integrierte Funktion"}, "fr": {"pc": "Qwen3 8B · PC", "basic": "Base", "tool": "Outil intégré"}, "ro": {"pc": "Qwen3 8B · PC", "basic": "De bază", "tool": "Instrument integrat"}, "it": {"pc": "Qwen3 8B · PC", "basic": "Base", "tool": "Strumento integrato"}};
+const modeLabels={"en": {"pc": "Qwen3 8B · Runs on Paul2’s PC", "basic": "Basic", "tool": "Built-in tool"}, "nl": {"pc": "Qwen3 8B · Draait op de pc van Paul2", "basic": "Basis", "tool": "Ingebouwd hulpmiddel"}, "de": {"pc": "Qwen3 8B · Läuft auf dem PC von Paul2", "basic": "Basis", "tool": "Integrierte Funktion"}, "fr": {"pc": "Qwen3 8B · Fonctionne sur le PC de Paul2", "basic": "Base", "tool": "Outil intégré"}, "ro": {"pc": "Qwen3 8B · Rulează pe PC-ul lui Paul2", "basic": "De bază", "tool": "Instrument integrat"}, "it": {"pc": "Qwen3 8B · In esecuzione sul PC di Paul2", "basic": "Base", "tool": "Strumento integrato"}};
 const t=i=>strings[lang].split('|')[i];
 let restoring=false,account=null,threads=[],current=null,waiting=false,challenge=null;
 const key=()=> 'chats-'+account.record.id;

@@ -902,3 +902,9 @@
 900|Wacht tot die zijn e-mail bevestigt
 901|Een vriend telt mee zodra die zijn e-mail heeft bevestigd. Je kunt jezelf of een bestaand account niet uitnodigen.
 902|Kom ook op Paul2, daar chat en bel ik. Meld je aan met mijn uitnodiging:
+903|Basis
+904|Ingebouwd hulpmiddel
+905|Bij voorkeur Qwen3 8B
+906|Qwen3 8B gebruiken indien beschikbaar
+907|Als je dit aanzet, kunnen je vraag en maximaal zes recente Thaleon-berichten op de pc van Paul Zatschler worden verwerkt. Als de pc niet beschikbaar is, neemt Basis het over. Je keuze geldt op dit apparaat.
+908|Thaleon kan fouten maken. Tik op de naam om een model te kiezen. Zoektermen kunnen naar externe bronnen gaan. Deel geen gevoelige gegevens.

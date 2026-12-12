@@ -220,6 +220,7 @@ function read(k,d){try{return JSON.parse(localStorage.getItem('th-'+k))??d}catch
 function save(k,v){try{localStorage.setItem('th-'+k,JSON.stringify(v))}catch{$('#notice').textContent=t(31)}}
 let lang=read('language',navigator.language.slice(0,2)),dark=read('dark',matchMedia('(prefers-color-scheme:dark)').matches);
 if(!Object.hasOwn(strings,lang))lang='en';
+const modeLabels={"en": {"pc": "Qwen3 8B · PC", "basic": "Basic", "tool": "Built-in tool"}, "nl": {"pc": "Qwen3 8B · PC", "basic": "Basis", "tool": "Ingebouwd hulpmiddel"}, "de": {"pc": "Qwen3 8B · PC", "basic": "Basis", "tool": "Integrierte Funktion"}, "fr": {"pc": "Qwen3 8B · PC", "basic": "Base", "tool": "Outil intégré"}, "ro": {"pc": "Qwen3 8B · PC", "basic": "De bază", "tool": "Instrument integrat"}, "it": {"pc": "Qwen3 8B · PC", "basic": "Base", "tool": "Strumento integrato"}};
 const t=i=>strings[lang].split('|')[i];
 let account=null,threads=[],current=null,waiting=false,challenge=null;
 const key=()=> 'chats-'+account.record.id;
@@ -295,7 +296,7 @@ function render(){
  for(const m of current||[]){
   const el=document.createElement('article');
   if(m.r==='u')el.className='user';
-  else{const name=document.createElement('b');name.textContent='Thaleon';el.append(name)}
+  else{const name=document.createElement('b');name.textContent='Thaleon'+(modeLabels[lang]?.[m.mode]?' · '+modeLabels[lang][m.mode]:'');el.append(name)}
   if(m.r==='u')el.append(m.t);
   else{
    answerText(el,m.t);
@@ -433,13 +434,14 @@ $('#compose').onsubmit=async e=>{
  const q=input.value.trim();if(!q||waiting||recording)return;
  if(!account){showLogin();return}
  if(!owner())return $('#notice').textContent=t(18)
+ const previous=current?.[current.length-1];
  const history=(current||[]).slice(-6).map(({r,t})=>({r,t}));
  if(!current){current=[];threads.unshift(current)}
  current.push({r:'u',t:q});waiting=true;$('#notice').textContent='';input.value='';resize();render();
  try{
-  const reply=await post('/api/p2/thaleon/ask',{q,history,lang:q===spoken?.text?spoken.lang:lang});spoken=null;
+  const reply=await post('/api/p2/thaleon/ask',{q,history,hasSource:!!previous?.src?.url,lang:q===spoken?.text?spoken.lang:lang});spoken=null;
   if(!reply.text||reply.retry)throw Error();
-  current.push({r:'a',t:reply.need==='loc'?t(32):reply.text,src:reply.src,acts:Array.isArray(reply.acts)?reply.acts.filter(a=>a&&typeof a.url==='string'):[]});
+  current.push({r:'a',t:reply.need==='loc'?t(32):reply.text,mode:reply.mode,src:reply.kind==='source'?previous?.src:reply.src,acts:Array.isArray(reply.acts)?reply.acts.filter(a=>a&&typeof a.url==='string'):[]});
   if(threads[0]!==current){threads.splice(threads.indexOf(current),1);threads.unshift(current)}
   threads.length=Math.min(threads.length,40);
   if(current.length>100)current.splice(0,current.length-100);

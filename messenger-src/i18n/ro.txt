@@ -902,3 +902,9 @@
 900|Așteptăm să-și confirme e-mailul
 901|Un prieten contează după ce își confirmă e-mailul. Nu te poți invita pe tine și nici un cont care există deja.
 902|Vino pe Paul2, acolo scriu și sun. Înscrie-te cu invitația mea:
+903|De bază
+904|Instrument integrat
+905|Preferă Qwen3 8B
+906|Folosește Qwen3 8B când este disponibil
+907|Dacă activezi opțiunea, întrebarea și până la șase mesaje recente din Thaleon pot fi procesate pe PC-ul lui Paul Zatschler. Dacă nu este disponibil, răspunde modelul de bază. Alegerea se aplică acestui dispozitiv.
+908|Thaleon poate greși. Apasă pe nume pentru a alege un model. Termenii de căutare pot fi trimiși către surse externe. Evită datele sensibile.

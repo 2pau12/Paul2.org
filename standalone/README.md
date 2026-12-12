@@ -12,3 +12,17 @@ Edit page.html.in, then rebuild from the repository root with a different tempor
     mv p2server-next.tgz p2server.tgz
 
 After deployment and p2update, check both Messenger and the standalone page. Test owner login, a calculation, chat history and sign-out. Verify a non-owner cannot use the preview. The installer validates the Caddy configuration before replacing it.
+
+## Accounts and voice
+
+Registration opens Paul2's existing signup page. Verified users can sign in and see their Paul2 profile photo, but the standalone question and dictation routes check admin status and username on the server. Dictation records for up to 55 seconds. Stop to transcribe through the existing Paul2 Whisper service or discard to cancel. Check the returned text before sending.
+
+## Forecasts
+
+The server downloads the GeoNames cities500 dataset once and builds a local SQLite city and time zone index. The first update needs extra disk space and time. Forecasts use MET Norway Locationforecast compact, cached by coordinates, with conditional requests, a shared throttle and local time conversion. Results are rounded forecasts for selected hours, not observations. Place names and coverage depend on the GeoNames index. No commercial API key is required. Review the providers’ terms before scaling.
+
+- [MET Norway](https://api.met.no/doc/TermsOfService)
+- [GeoNames](https://www.geonames.org/export/)
+- [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Run the local tests with PYTHONPATH set to the extracted server ai directory and invoke python3 standalone/test_ai.py. They use fixture forecasts and a small sample city database.

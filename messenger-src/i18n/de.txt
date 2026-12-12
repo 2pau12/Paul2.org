@@ -621,7 +621,7 @@
 619|Die Uhrzeit in jeder Stadt
 620|Schnelle Fakten: Länder, Geschichte, Wissenschaft, Wörter
 621|Thaleon läuft auf unserem eigenen Server in der EU. Deine Fragen werden nicht gespeichert und dieser Chat bleibt auf diesem Gerät.
-622|Es kann Fehler machen, prüfe also Wichtiges nach. Wetter von Open-Meteo, Fakten mit Hilfe von Wikipedia.
+622|Es kann Fehler machen, prüfe also Wichtiges nach. Wetter von MET Norway + GeoNames (CC BY 4.0), Fakten mit Hilfe von Wikipedia.
 623|Diesen Chat leeren
 624|Diesen Chat leeren?
 625|Alle Fragen und Antworten werden von diesem Gerät entfernt.
@@ -701,7 +701,7 @@
 699|Richtung {d} auf {r}
 700|Ich habe keine Wörter gehört. Sprich etwas lauter oder näher am Handy.
 701|In {d} {a}
-702|Es kann Fehler machen, prüfe also Wichtiges nach. Wetter von Open-Meteo. Fakten von Wikipedia, Wikidata, der Weltbank und Wiktionary. Karten, Restaurants und Routen von OpenStreetMap.
+702|Es kann Fehler machen, prüfe also Wichtiges nach. Wetter von MET Norway + GeoNames (CC BY 4.0). Fakten von Wikipedia, Wikidata, der Weltbank und Wiktionary. Karten, Restaurants und Routen von OpenStreetMap.
 703|Kreisverkehr verlassen
 704|Wenden
 705|Kein Weg dorthin gefunden.

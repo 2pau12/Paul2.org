@@ -621,7 +621,7 @@
 619|Ora în orice oraș
 620|Informații rapide: țări, istorie, știință, cuvinte
 621|Thaleon rulează pe serverul nostru din UE. Întrebările tale nu sunt salvate, iar acest chat rămâne pe acest dispozitiv.
-622|Poate greși, așa că verifică lucrurile importante. Vremea de la Open-Meteo, informații cu ajutorul Wikipedia.
+622|Poate greși, așa că verifică lucrurile importante. Vremea de la MET Norway + GeoNames (CC BY 4.0), informații cu ajutorul Wikipedia.
 623|Șterge acest chat
 624|Ștergi acest chat?
 625|Toate întrebările și răspunsurile sunt șterse de pe acest dispozitiv.
@@ -701,7 +701,7 @@
 699|Mergi spre {d} pe {r}
 700|N-am auzit niciun cuvânt. Vorbește mai tare sau mai aproape de telefon.
 701|Peste {d}, {a}
-702|Poate greși, așa că verifică lucrurile importante. Vremea de la Open-Meteo. Informații de pe Wikipedia, Wikidata, Banca Mondială și Wiktionary. Hărți, restaurante și trasee de la OpenStreetMap.
+702|Poate greși, așa că verifică lucrurile importante. Vremea de la MET Norway + GeoNames (CC BY 4.0). Informații de pe Wikipedia, Wikidata, Banca Mondială și Wiktionary. Hărți, restaurante și trasee de la OpenStreetMap.
 703|Ieși din sensul giratoriu
 704|Întoarce-te
 705|Nu am găsit niciun drum până acolo.

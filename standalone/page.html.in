@@ -25,10 +25,22 @@ select{font-size:14px;width:100%;position:absolute;inset:0;opacity:0}
 #language:focus-within{outline:2px solid var(--blue)}
 .solid,.solid:hover{background:var(--accent);color:white}.solid:hover{filter:brightness(1.1)}
 #account{border-radius:24px;padding:10px 20px}
-main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 52% 50% at 50% 42%,var(--glow),transparent 90%)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 52% 50% at 50% 42%,var(--wash),transparent 90%)}
 main.chat{background:var(--bg)}
 #home{margin:auto 0 0;text-align:center;padding:10px 14px 30px}
-#orb{width:120px;height:120px;display:block;margin:auto;filter:drop-shadow(0 10px 19px #3266ff32)}
+#orb{width:96px;height:96px;display:grid;place-items:center;background:#2b5cff;color:#fff;border-radius:30%;margin:auto}
+#logo svg,#orb svg{width:66%;height:66%;stroke:none}
+#voice{display:flex;align-items:center;gap:12px;height:56px;color:var(--blue)}
+#bars{height:45px;display:flex;flex:1;align-items:center;justify-content:space-between}
+#bars i{width:3px;height:3px;border-radius:4px;background:currentColor}
+#elapsed{font-size:14px;font-variant-numeric:tabular-nums}
+#mic{margin-left:auto;border-radius:50%;width:42px;height:42px;background:var(--soft);color:var(--ink)}
+#mic.live{color:#dc283f;background:#ffe8ec}
+#mic.live svg{fill:currentColor}
+#account.photo{padding:0;width:38px;height:38px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+#signup{font-size:14px;text-align:center}
+#explain{color:var(--blue);padding:6px 12px;border:1px solid var(--line);margin-bottom:12px}
 h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.055em;font-weight:600;margin:18px 0 0;line-height:1.2}
 #compose,#choices,#log{width:min(738px,calc(100% - 36px));margin-inline:auto}
 #compose{background:var(--surface);border:1px solid var(--line);border-radius:25px;padding:19px 16px 14px 21px;box-shadow:0 12px 40px #395ea111,0 2px 6px #395ea10a}
@@ -76,7 +88,7 @@ header strong{font-size:19px}
 #language svg{display:none}
 #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(325px,calc(100% - 36px))}
 #choices button{font-size:13px;padding:11px 6px}
-#orb{width:102px;height:102px}
+#orb{width:84px;height:84px}
 #home{padding-bottom:25px}
 footer{font-size:11px}
 }
@@ -93,20 +105,23 @@ footer{font-size:11px}
 <main>
 <header>
 <button id="menu" class="icon" data-icon="panel" data-label="2"></button>
-<strong><span id="logo" data-icon="logo"></span>Thaleon</strong>
+<strong><span id="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>Thaleon</strong>
 <label id="language"><span data-icon="globe"></span><span id="code"></span><select data-label="7"></select></label>
 <button id="theme" class="icon" data-label="8"></button>
 <button id="account" class="solid"></button>
 </header>
 <section id="home">
-<canvas id="orb" width="360" height="360" aria-hidden="true"></canvas>
+<span id="orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>
 <h1 data-i="0"></h1>
 </section>
 <section id="log" role="log" hidden></section>
 <p id="notice" role="status"></p>
 <form id="compose">
 <textarea maxlength="500" required></textarea>
-<div class="row"><span id="counter"></span><button id="send" class="solid" data-icon="send" data-label="9"></button></div>
+<div id="voice" hidden><div id="bars" aria-hidden="true"></div><span id="elapsed">0:00</span></div>
+<div class="row"><span id="counter"></span>
+<button type="button" class="icon" hidden id="discard" data-icon="cross" data-label="36"></button>
+<button type="button" id="mic" class="icon"></button><button id="send" class="solid" data-icon="send" data-label="9"></button></div>
 </form>
 <div id="choices"></div>
 <footer data-i="10"></footer>
@@ -114,27 +129,29 @@ footer{font-size:11px}
 <dialog>
 <form id="login">
 <div class="row"><h2 data-i="11"></h2><button class="icon" type="button" id="cancel" data-label="3" data-icon="cross"></button></div>
-<div class="small" data-i="12"></div>
+<div class="small" data-i="44"></div>
 <label><span data-i="13"></span><input id="email" type="email" autocomplete="username" required></label>
 <label id="passwordBox"><span data-i="14"></span><input type="password" id="password" autocomplete="current-password" required></label>
 <label id="otpBox" hidden><span data-i="15"></span><input id="otp" autocomplete="one-time-code" inputmode="numeric" disabled></label>
 <p id="error" role="alert"></p>
 <button class="solid" data-i="11" id="enter"></button>
+<a id="signup" href="https://paul2.org/#/signup" target="_blank" rel="noopener noreferrer" data-i="43"></a>
 </form>
 </dialog>
 <script>
 'use strict';
 const strings={
-en:"How can I help?|Ask Thaleon…|Chat history|Close|New chat|Saved only in this browser.|Delete all chats|Language|Switch theme|Send|Thaleon can make mistakes. Check important answers.|Sign in|Private preview for the Paul2 owner. Use your Paul2 account.|Email|Password|Code sent by email|Sign out|Couldn’t sign in. Check your details and try again.|Only the Paul2 owner can use this preview.|Please try again later.|Delete all chats on this device?|Thinking…|Weather|Local time|Calculate|Geography|What’s the weather in Brussels today?|What time is it in Tokyo?|What is 15 × 24?|What is the capital of Italy?|No chats yet|History could not be saved.|Please include a city in your question.|You’ve reached the question limit. Try again later.",
-it:"Come posso aiutarti?|Chiedi a Thaleon…|Cronologia|Chiudi|Nuova chat|Salvate solo in questo browser.|Elimina tutte le chat|Lingua|Cambia tema|Invia|Thaleon può sbagliare. Verifica le risposte importanti.|Accedi|Anteprima privata per il titolare di Paul2. Usa il tuo account Paul2.|Email|Password|Codice inviato via email|Esci|Accesso non riuscito. Controlla i dati e riprova.|Anteprima riservata al titolare di Paul2.|Riprova più tardi.|Eliminare tutte le chat su questo dispositivo?|Sto pensando…|Meteo|Ora locale|Calcoli|Geografia|Che tempo fa oggi a Roma?|Che ore sono a Tokyo?|Quanto fa 15 × 24?|Qual è la capitale della Francia?|Nessuna chat|Impossibile salvare la cronologia.|Aggiungi una città alla domanda.|Hai raggiunto il limite di domande. Riprova più tardi.",
-nl:"Hoe kan ik helpen?|Vraag het Thaleon…|Geschiedenis|Sluiten|Nieuwe chat|Alleen in deze browser opgeslagen.|Alle chats wissen|Taal|Thema wijzigen|Versturen|Thaleon kan fouten maken. Controleer belangrijke antwoorden.|Inloggen|Privétest voor de eigenaar van Paul2. Gebruik je Paul2-account.|E-mail|Wachtwoord|Code uit de e-mail|Uitloggen|Inloggen mislukt. Controleer je gegevens en probeer opnieuw.|Alleen de eigenaar van Paul2 heeft toegang.|Probeer het later opnieuw.|Alle chats op dit apparaat wissen?|Even denken…|Weer|Lokale tijd|Rekenen|Aardrijkskunde|Wat is het weer vandaag in Brussel?|Hoe laat is het in Tokio?|Hoeveel is 15 × 24?|Wat is de hoofdstad van Italië?|Nog geen chats|Opslaan is mislukt.|Noem een stad in je vraag.|Je hebt de limiet bereikt. Probeer het later opnieuw.",
-fr:"Comment puis-je vous aider ?|Demandez à Thaleon…|Historique|Fermer|Nouvelle discussion|Enregistrées dans ce navigateur uniquement.|Tout supprimer|Langue|Changer de thème|Envoyer|Thaleon peut se tromper. Vérifiez les réponses importantes.|Connexion|Aperçu réservé au propriétaire de Paul2. Utilisez votre compte Paul2.|E-mail|Mot de passe|Code reçu par e-mail|Déconnexion|Connexion impossible. Vérifiez vos informations et réessayez.|Accès réservé au propriétaire de Paul2.|Réessayez plus tard.|Supprimer toutes les discussions sur cet appareil ?|Réflexion…|Météo|Heure locale|Calcul|Géographie|Quel temps fait-il à Bruxelles aujourd’hui ?|Quelle heure est-il à Tokyo ?|Combien font 15 × 24 ?|Quelle est la capitale de l’Italie ?|Aucune discussion|Enregistrement impossible.|Précisez une ville dans votre question.|Limite de questions atteinte. Réessayez plus tard.",
-de:"Wie kann ich helfen?|Frag Thaleon…|Chatverlauf|Schließen|Neuer Chat|Nur in diesem Browser gespeichert.|Alle Chats löschen|Sprache|Design wechseln|Senden|Thaleon kann Fehler machen. Prüfe wichtige Antworten.|Anmelden|Private Vorschau für den Inhaber von Paul2. Nutze dein Paul2-Konto.|E-Mail|Passwort|Code aus der E-Mail|Abmelden|Anmeldung fehlgeschlagen. Prüfe deine Angaben.|Nur der Inhaber von Paul2 hat Zugriff.|Versuche es später erneut.|Alle Chats auf diesem Gerät löschen?|Denke nach…|Wetter|Ortszeit|Rechnen|Geografie|Wie ist das Wetter heute in Wien?|Wie spät ist es in Tokio?|Was ist 15 × 24?|Was ist die Hauptstadt von Italien?|Noch keine Chats|Speichern fehlgeschlagen.|Nenne bitte eine Stadt in deiner Frage.|Fragenlimit erreicht. Versuche es später erneut.",
-ro:"Cum te pot ajuta?|Întreabă-l pe Thaleon…|Istoric|Închide|Chat nou|Salvate doar în acest browser.|Șterge toate chaturile|Limbă|Schimbă tema|Trimite|Thaleon poate greși. Verifică răspunsurile importante.|Conectare|Test privat pentru proprietarul Paul2. Folosește contul Paul2.|E-mail|Parolă|Cod primit prin e-mail|Deconectare|Conectarea a eșuat. Verifică datele și încearcă din nou.|Doar proprietarul Paul2 are acces.|Încearcă mai târziu.|Ștergi toate chaturile de pe acest dispozitiv?|Mă gândesc…|Vreme|Ora locală|Calcule|Geografie|Cum este vremea azi în București?|Cât este ceasul în Tokyo?|Cât face 15 × 24?|Care este capitala Italiei?|Niciun chat|Istoricul nu a putut fi salvat.|Include un oraș în întrebare.|Ai atins limita de întrebări. Încearcă mai târziu."
+en:"How can I help?|Ask Thaleon…|Chat history|Close|New chat|Saved only in this browser.|Delete all chats|Language|Switch theme|Send|Thaleon can make mistakes. Check important answers.|Sign in|Private preview for the Paul2 owner. Use your Paul2 account.|Email|Password|Code sent by email|Sign out|Couldn’t sign in. Check your details and try again.|Only the Paul2 owner can use this preview.|Please try again later.|Delete all chats on this device?|Thinking…|Weather|Local time|Calculate|Geography|What’s the weather in Brussels today?|What time is it in Tokyo?|What is 15 × 24?|What is the capital of Italy?|No chats yet|History could not be saved.|Please include a city in your question.|You’ve reached the question limit. Try again later.|Dictate|Stop and transcribe|Discard recording|Transcribing…|Microphone unavailable. Check your permissions.|Couldn’t transcribe that. Please try again.|500 character limit. Review your message.|Waiting for microphone…|Audio goes to Paul2 for transcription when you stop.|Create a Paul2 account|Use your Paul2 account and photo. Only the owner can ask questions during testing.|Explain this|Explain your last answer step by step with an example.|Profile",
+it:"Come posso aiutarti?|Chiedi a Thaleon…|Cronologia|Chiudi|Nuova chat|Salvate solo in questo browser.|Elimina tutte le chat|Lingua|Cambia tema|Invia|Thaleon può sbagliare. Verifica le risposte importanti.|Accedi|Anteprima privata per il titolare di Paul2. Usa il tuo account Paul2.|Email|Password|Codice inviato via email|Esci|Accesso non riuscito. Controlla i dati e riprova.|Anteprima riservata al titolare di Paul2.|Riprova più tardi.|Eliminare tutte le chat su questo dispositivo?|Sto pensando…|Meteo|Ora locale|Calcoli|Geografia|Che tempo fa oggi a Roma?|Che ore sono a Tokyo?|Quanto fa 15 × 24?|Qual è la capitale della Francia?|Nessuna chat|Impossibile salvare la cronologia.|Aggiungi una città alla domanda.|Hai raggiunto il limite di domande. Riprova più tardi.|Detta|Ferma e trascrivi|Scarta registrazione|Trascrizione…|Microfono non disponibile. Controlla i permessi.|Trascrizione non riuscita. Riprova.|Limite di 500 caratteri. Controlla il messaggio.|In attesa del microfono…|Quando ti fermi, Paul2 riceve l’audio per trascriverlo.|Crea un account Paul2|Usa il tuo account e la tua foto Paul2. Durante il test solo il titolare può fare domande.|Spiega|Spiega la tua ultima risposta passo dopo passo con un esempio.|Profilo",
+nl:"Hoe kan ik helpen?|Vraag het Thaleon…|Geschiedenis|Sluiten|Nieuwe chat|Alleen in deze browser opgeslagen.|Alle chats wissen|Taal|Thema wijzigen|Versturen|Thaleon kan fouten maken. Controleer belangrijke antwoorden.|Inloggen|Privétest voor de eigenaar van Paul2. Gebruik je Paul2-account.|E-mail|Wachtwoord|Code uit de e-mail|Uitloggen|Inloggen mislukt. Controleer je gegevens en probeer opnieuw.|Alleen de eigenaar van Paul2 heeft toegang.|Probeer het later opnieuw.|Alle chats op dit apparaat wissen?|Even denken…|Weer|Lokale tijd|Rekenen|Aardrijkskunde|Wat is het weer vandaag in Brussel?|Hoe laat is het in Tokio?|Hoeveel is 15 × 24?|Wat is de hoofdstad van Italië?|Nog geen chats|Opslaan is mislukt.|Noem een stad in je vraag.|Je hebt de limiet bereikt. Probeer het later opnieuw.|Dicteren|Stoppen en omzetten|Opname verwijderen|Bezig met omzetten…|Microfoon niet beschikbaar. Controleer je toestemming.|Kon dit niet omzetten. Probeer opnieuw.|Maximaal 500 tekens. Controleer je bericht.|Wachten op de microfoon…|Na het stoppen zet Paul2 de opname om in tekst.|Paul2-account maken|Gebruik je Paul2-account en foto. Alleen de eigenaar kan tijdens de test vragen stellen.|Leg dit uit|Leg je vorige antwoord stap voor stap uit met een voorbeeld.|Profiel",
+fr:"Comment puis-je vous aider ?|Demandez à Thaleon…|Historique|Fermer|Nouvelle discussion|Enregistrées dans ce navigateur uniquement.|Tout supprimer|Langue|Changer de thème|Envoyer|Thaleon peut se tromper. Vérifiez les réponses importantes.|Connexion|Aperçu réservé au propriétaire de Paul2. Utilisez votre compte Paul2.|E-mail|Mot de passe|Code reçu par e-mail|Déconnexion|Connexion impossible. Vérifiez vos informations et réessayez.|Accès réservé au propriétaire de Paul2.|Réessayez plus tard.|Supprimer toutes les discussions sur cet appareil ?|Réflexion…|Météo|Heure locale|Calcul|Géographie|Quel temps fait-il à Bruxelles aujourd’hui ?|Quelle heure est-il à Tokyo ?|Combien font 15 × 24 ?|Quelle est la capitale de l’Italie ?|Aucune discussion|Enregistrement impossible.|Précisez une ville dans votre question.|Limite de questions atteinte. Réessayez plus tard.|Dicter|Arrêter et transcrire|Annuler l’enregistrement|Transcription…|Micro indisponible. Vérifiez les autorisations.|Transcription impossible. Réessayez.|Limite de 500 caractères. Vérifiez votre message.|En attente du micro…|À l’arrêt, Paul2 reçoit l’audio pour le transcrire.|Créer un compte Paul2|Utilisez votre compte et votre photo Paul2. Seul le propriétaire peut poser des questions pendant le test.|Expliquer|Explique ta dernière réponse étape par étape avec un exemple.|Profil",
+de:"Wie kann ich helfen?|Frag Thaleon…|Chatverlauf|Schließen|Neuer Chat|Nur in diesem Browser gespeichert.|Alle Chats löschen|Sprache|Design wechseln|Senden|Thaleon kann Fehler machen. Prüfe wichtige Antworten.|Anmelden|Private Vorschau für den Inhaber von Paul2. Nutze dein Paul2-Konto.|E-Mail|Passwort|Code aus der E-Mail|Abmelden|Anmeldung fehlgeschlagen. Prüfe deine Angaben.|Nur der Inhaber von Paul2 hat Zugriff.|Versuche es später erneut.|Alle Chats auf diesem Gerät löschen?|Denke nach…|Wetter|Ortszeit|Rechnen|Geografie|Wie ist das Wetter heute in Wien?|Wie spät ist es in Tokio?|Was ist 15 × 24?|Was ist die Hauptstadt von Italien?|Noch keine Chats|Speichern fehlgeschlagen.|Nenne bitte eine Stadt in deiner Frage.|Fragenlimit erreicht. Versuche es später erneut.|Diktieren|Stoppen und umwandeln|Aufnahme verwerfen|Transkription läuft…|Mikrofon nicht verfügbar. Prüfe die Berechtigungen.|Umwandlung fehlgeschlagen. Versuche es erneut.|Maximal 500 Zeichen. Prüfe deine Nachricht.|Warten auf das Mikrofon…|Beim Stoppen geht die Aufnahme zur Transkription an Paul2.|Paul2-Konto erstellen|Verwende dein Paul2-Konto und Profilbild. Nur der Inhaber darf während des Tests Fragen stellen.|Erklären|Erkläre deine letzte Antwort Schritt für Schritt mit einem Beispiel.|Profil",
+ro:"Cum te pot ajuta?|Întreabă-l pe Thaleon…|Istoric|Închide|Chat nou|Salvate doar în acest browser.|Șterge toate chaturile|Limbă|Schimbă tema|Trimite|Thaleon poate greși. Verifică răspunsurile importante.|Conectare|Test privat pentru proprietarul Paul2. Folosește contul Paul2.|E-mail|Parolă|Cod primit prin e-mail|Deconectare|Conectarea a eșuat. Verifică datele și încearcă din nou.|Doar proprietarul Paul2 are acces.|Încearcă mai târziu.|Ștergi toate chaturile de pe acest dispozitiv?|Mă gândesc…|Vreme|Ora locală|Calcule|Geografie|Cum este vremea azi în București?|Cât este ceasul în Tokyo?|Cât face 15 × 24?|Care este capitala Italiei?|Niciun chat|Istoricul nu a putut fi salvat.|Include un oraș în întrebare.|Ai atins limita de întrebări. Încearcă mai târziu.|Dictează|Oprește și transcrie|Renunță la înregistrare|Se transcrie…|Microfon indisponibil. Verifică permisiunile.|Transcriere eșuată. Încearcă din nou.|Limita este de 500 de caractere. Verifică mesajul.|Se așteaptă microfonul…|La oprire, înregistrarea merge la Paul2 pentru transcriere.|Creează un cont Paul2|Folosește contul și fotografia Paul2. Doar proprietarul poate pune întrebări în timpul testului.|Explică|Explică ultimul răspuns pas cu pas cu un exemplu.|Profil"
 };
 const $=s=>document.querySelector(s), panel=$('aside'), input=$('textarea'), modal=$('dialog');
 const paths={
- logo:'M20.7 9.6a9 9 0 1 1-6.3-6.3 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M19 5a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6',
+ stop:'M6 6h12v12H6z',
  panel:'M3 5Q3 3 5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19Z M9 3V21',
  plus:'M5 12H19M12 5V19',cross:'M6 6L18 18M6 18L18 6',
  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12H21M12 3Q4 12 12 21Q20 12 12 3',
@@ -145,20 +162,6 @@ const paths={
  calc:'M3 6H10M6.5 2.5V9.5M14 6H21M4 15L9 20M4 20L9 15M14 16H21M14 19H21'
 };
 const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
-function orb(){
- const c=$('#orb').getContext('2d');c.translate(180,180);
- const g=c.createRadialGradient(-72,-92,2,0,0,171);
- ['#c5fbff','#6be0ff','#468bfe','#2b58fe','#4831ef','#8899ff'].forEach((v,i)=>g.addColorStop(i/5,v));
- c.fillStyle=g;c.beginPath();c.arc(0,0,168,0,7);c.fill();c.clip();
- for(let i=0;i<78;i++){
-  c.beginPath();c.strokeStyle='rgba(255,255,255,'+(.15+.45*Math.sin(i/77*Math.PI))+')';c.lineWidth=1.5;
-  for(let x=-175;x<=175;x+=2)c.lineTo(x,75*Math.sin(x/70+i*.025)+i*2.7-117);
-  c.stroke()
- }
- c.lineWidth=15;c.lineCap='round';c.strokeStyle='white';c.beginPath();c.arc(0,0,77,-.2,5);c.stroke();
- c.fillStyle='white';for(const [x,y,r] of [[0,0,21],[59,-57,14]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-}
-orb();
 function read(k,d){try{return JSON.parse(localStorage.getItem('th-'+k))??d}catch{return d}}
 function save(k,v){try{localStorage.setItem('th-'+k,JSON.stringify(v))}catch{$('#notice').textContent=t(31)}}
 let lang=read('language',navigator.language.slice(0,2)),dark=read('dark',matchMedia('(prefers-color-scheme:dark)').matches);
@@ -171,13 +174,30 @@ $('#menu').onclick=()=>drawer(panel.hidden);
 $('#shade').onclick=$('#close').onclick=()=>drawer(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
 function choose(thread){
- if(waiting)return;
+ if(waiting||recording)return;
  current=thread;input.value='';resize();drawer(false);$('#notice').textContent='';render()
 }
 $('#new').onclick=()=>choose(null);
 $('#clear').onclick=()=>{
- if(!waiting&&account&&confirm(t(20))){threads=[];save(key(),threads);choose(null)}
+ if(!recording&&!waiting&&account&&confirm(t(20))){threads=[];save(key(),threads);choose(null)}
 };
+function owner(){return account?.record.mod&&account.record.username==='paul2'}
+function profile(){
+ const b=$('#account'),u=account?.record;
+ b.classList.toggle('photo',!!u);
+ b.setAttribute('aria-label',u?t(47)+' · '+u.username+' · '+t(16):t(11));
+ b.title=b.getAttribute('aria-label');
+ if(!u){b.textContent=t(11);return}
+ if(b.dataset.avatar===u.id+':'+u.avatar&&b.firstElementChild)return;
+ b.dataset.avatar=u.id+':'+u.avatar;
+ b.textContent=(u.name||u.username).slice(0,1).toUpperCase();
+ if(u.avatar){
+  const photo=new Image();photo.alt=u.username;
+  photo.src='https://api.paul2.org/api/files/users/'+encodeURIComponent(u.id)+'/'+encodeURIComponent(u.avatar)+'?thumb=100x100';
+  photo.onerror=()=>{if(b.contains(photo))b.textContent=(u.name||u.username)[0].toUpperCase()};
+  b.replaceChildren(photo)
+ }
+}
 function render(){
  document.documentElement.lang=lang;
  document.documentElement.classList.toggle('dark',dark);
@@ -186,7 +206,7 @@ function render(){
  $('#theme').dataset.icon=dark?'sun':'moon';
  document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=svg(n.dataset.icon)+(n.dataset.i?t(+n.dataset.i):''));
  $('#code').textContent=lang.toUpperCase();$('select').value=lang;
- $('#account').textContent=t(account?16:11);input.placeholder=t(1);input.setAttribute('aria-label',t(1));
+ profile();input.placeholder=t(1);input.setAttribute('aria-label',t(1));
  $('#home').hidden=$('#choices').hidden=!!current;
  $('main').classList.toggle('chat',!!current);
  $('#choices').replaceChildren();
@@ -213,9 +233,14 @@ function render(){
   }
   log.append(el)
  }
+ if(current?.at(-1)?.r==='a'){
+  const explain=document.createElement('button');explain.id='explain';explain.textContent=t(45);
+  explain.onclick=()=>{if(!waiting&&!recording){input.value=t(46);resize();input.focus()}};
+  log.append(explain)
+ }
  log.scrollTop=log.scrollHeight;
  $('#counter').textContent=input.value.length+' / 500';
- for(const id of ['#account','#clear','#new','#send'])$(id).disabled=waiting;
+ controls();
  if(waiting)$('#notice').textContent=t(21)
 }
 for(const [id,name] of Object.entries({en:'English',nl:'Nederlands',fr:'Français',de:'Deutsch',ro:'Română',it:'Italiano'}))$('select').add(new Option(name,id));
@@ -267,18 +292,20 @@ $('#login').onsubmit=async e=>{
     $('#otpBox').hidden=$('#otp').disabled=false;$('#otp').required=true;$('#otp').focus();return
    }
   }
-  if(!result.token||!result.record?.mod||result.record.username!=='paul2'||!result.record.verified||result.record.banned){
-   $('#error').textContent=t(18);return
+  if(!result.token||!result.record?.verified||result.record.banned){
+   $('#error').textContent=t(17);return
   }
-  account={token:result.token,record:{id:result.record.id}};
-  threads=read(key(),[]);modal.close();render();input.focus()
+  const {id,username,name,avatar,mod}=result.record;
+  account={token:result.token,record:{id,username,name,avatar,mod}};
+  threads=read(key(),[]);modal.close();render();$('#notice').textContent=owner()?'':t(18);input.focus()
  }catch(err){$('#error').textContent=t(err.status===429?33:17)}
  finally{$('#enter').disabled=$('#cancel').disabled=false}
 };
 $('#compose').onsubmit=async e=>{
  e.preventDefault();
- const q=input.value.trim();if(!q||waiting)return;
+ const q=input.value.trim();if(!q||waiting||recording)return;
  if(!account){showLogin();return}
+ if(!owner())return $('#notice').textContent=t(18)
  const history=(current||[]).slice(-6).map(({r,t})=>({r,t}));
  if(!current){current=[];threads.unshift(current)}
  current.push({r:'u',t:q});waiting=true;input.value='';resize();render();
@@ -297,6 +324,108 @@ $('#compose').onsubmit=async e=>{
   $('#notice').textContent=t(err.status===403?18:err.status===429?33:19)
  }finally{waiting=false;resize();render()}
 };
+// One microphone capture feeds both the volume meter and the transcription service.
+let recording=null;
+function controls(){
+ const r=recording,active=!!r,live=r?.recorder?.state==='recording';
+ $('#voice').hidden=!live;input.hidden=!!live;
+ $('#explain')?.toggleAttribute('disabled',active||waiting);
+ $('#counter').hidden=!!live;
+ $('#discard').hidden=!live;
+ $('#mic').disabled=waiting||(active&&!live);
+ $('#mic').innerHTML=svg(live?'stop':'mic');
+ $('#mic').classList.toggle('live',!!live);
+ $('#mic').title=t(live?35:34);$('#mic').setAttribute('aria-label',$('#mic').title);
+ for(const id of ['#account','#clear','#new','#send','#menu','select'])$(id).disabled=waiting||active;
+ $('#choices').querySelectorAll('button').forEach(b=>b.disabled=waiting||active);
+ input.readOnly=active;
+}
+function release(r){
+ clearTimeout(r.timer);cancelAnimationFrame(r.frame);
+ r.stream?.getTracks().forEach(track=>track.stop());
+ if(r.audio&&r.audio.state!=='closed')r.audio.close().catch(()=>{});
+}
+function finish(r,message){
+ if(recording!==r)return;
+ recording=null;release(r);controls();$('#notice').textContent=message||'';resize()
+}
+function cancelRecording(){
+ const r=recording;if(!r)return;
+ if(r.recorder?.state==='recording')r.recorder.stop();
+ finish(r)
+}
+window.addEventListener('pagehide',cancelRecording);
+$('#discard').onclick=cancelRecording;
+function meter(r){
+ const source=r.audio.createMediaStreamSource(r.stream),an=r.audio.createAnalyser();
+ r.source=source;an.fftSize=1024;source.connect(an);
+ const samples=new Float32Array(an.fftSize),bars=$('#bars');
+ const n=Math.max(15,Math.floor(bars.clientWidth/6));
+ bars.replaceChildren(...Array.from({length:n},()=>document.createElement('i')));
+ const start=performance.now();let last=-100;
+ function tick(now){
+  if(recording!==r||r.recorder.state!=='recording')return;
+  r.frame=requestAnimationFrame(tick);
+  if(now-last<65)return;
+  last=now;an.getFloatTimeDomainData(samples);
+  let energy=0;for(const sample of samples)energy+=sample*sample;
+  const level=Math.min(1,Math.sqrt(energy/samples.length)*6);
+  const bar=bars.firstChild;bar.style.height=(3+Math.sqrt(level)*38)+'px';bars.append(bar);
+  $('#elapsed').textContent='0:'+String(Math.min(59,Math.floor((now-start)/1000))).padStart(2,'0')
+ }
+ r.frame=requestAnimationFrame(tick)
+}
+async function transcribe(r){
+ if(recording!==r)return;
+ release(r);controls();$('#notice').textContent=t(37);
+ try{
+  const blob=new Blob(r.chunks,{type:r.recorder.mimeType});
+  if(!blob.size||blob.size>3150000)throw Error();
+  const audio=await new Promise((ok,fail)=>{
+   const reader=new FileReader();reader.onerror=fail;
+   reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)
+  });
+  if(recording!==r)return;
+  const reply=await post('/api/p2/thaleon/stt',{audio,lang});
+  if(recording!==r)return;
+  const text=(reply.text||'').trim();
+  if(!text)return finish(r,t(39));
+  const result=[input.value.trim(),text].filter(Boolean).join(' ');
+  input.value=result.slice(0,500);finish(r,result.length>500?t(40):'');input.focus()
+ }catch(err){
+  if(recording!==r)return;
+  finish(r,t(err.status===429?33:39));
+  if(err.status===401){signOut();showLogin()}
+ }
+}
+$('#mic').onclick=async()=>{
+ if(waiting)return;
+ if(!account)return showLogin();
+ if(!owner())return $('#notice').textContent=t(18);
+ if(recording){
+  if(recording.recorder?.state==='recording'){recording.recorder.stop();controls()}
+  return
+ }
+ if(input.value.length>=500)return $('#notice').textContent=t(40);
+ $('#elapsed').textContent='0:00';const r=recording={chunks:[]};controls();drawer(false);$('#notice').textContent=t(41);
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio||!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error();
+  r.audio=new Audio();
+  const started=r.audio.resume().catch(()=>{});
+  r.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(recording!==r)return release(r);
+  await started;
+  if(recording!==r)return release(r);
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported?.(x));
+  const rec=r.recorder=new MediaRecorder(r.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{});
+  rec.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data)};
+  rec.onerror=()=>finish(r,t(39));rec.onstop=()=>transcribe(r);
+  rec.start();controls();meter(r);$('#notice').textContent=t(42);
+  r.timer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},55000)
+ }catch{finish(r,t(38))}
+};
+
 render();
 </script>
 </html>

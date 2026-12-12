@@ -51,7 +51,7 @@ const AI={wait:false,
  info(){const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+aiAv('xl')+'<h3 style="margin:12px 0 4px">Thaleon</h3><p class="hint" style="margin:0 0 14px">'+t('Quick answers')+'</p></div>'+
   '<div class="group">'+[['sun',t('Weather anywhere, today and tomorrow')],['calc',t('Sums and percentages')],['clock',t('The time in any city')],['globe',t('Quick facts: countries, history, science, words')],['send',t('Restaurants anywhere, with directions')]].map(([i,l])=>'<div class="item">'+I(i)+'<span class="t"><b style="font-weight:500">'+l+'</b></span></div>').join('')+'</div>'+
   '<p>'+t('Thaleon runs on our own server in the EU. It doesn’t save your questions, and this chat stays on this device.')+'</p>'+
-  '<p class="hint">'+t('It can make mistakes, so check important things. Weather by Open-Meteo. Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+
+  '<p class="hint">'+t('It can make mistakes, so check important things. Weather by MET Norway + GeoNames (CC BY 4.0). Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+
   '<div class="btns"><button class="btn dangerghost" type="button" id="aiclr">'+I('trash','s')+t('Clear this chat')+'</button></div>');
   $('#aiclr').onclick=async()=>{if(!await confirmBox(t('Clear this chat?'),t('All questions and answers are removed from this device.'),t('Clear'),{danger:1}))return;this.save([]);if(CUR&&CUR.kind==='a'){CUR.msgs=[];await Conv.paint()}this.sync();toast(t('Chat cleared'))}},
  del(id){this.save(this.all().filter(m=>m.id!==id));if(CUR&&CUR.kind==='a')Conv.remove(id);this.sync()}};

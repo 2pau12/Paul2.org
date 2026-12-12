@@ -620,7 +620,7 @@
 619|L’ora in qualsiasi città
 620|Info veloci: paesi, storia, scienza, parole
 621|Thaleon funziona sul nostro server nell’UE. Non salva le tue domande e questa chat resta su questo dispositivo.
-622|Può sbagliare, quindi controlla le cose importanti. Meteo di Open-Meteo, informazioni con l’aiuto di Wikipedia.
+622|Può sbagliare, quindi controlla le cose importanti. Meteo di MET Norway + GeoNames (CC BY 4.0), informazioni con l’aiuto di Wikipedia.
 623|Cancella questa chat
 624|Cancellare questa chat?
 625|Tutte le domande e le risposte vengono rimosse da questo dispositivo.
@@ -700,7 +700,7 @@
 699|Vai verso {d} su {r}
 700|Non ho sentito nessuna parola. Parla un po’ più forte o più vicino al telefono.
 701|Tra {d}, {a}
-702|Può sbagliare, quindi controlla le cose importanti. Meteo di Open-Meteo. Informazioni da Wikipedia, Wikidata, Banca Mondiale e Wiktionary. Mappe, ristoranti e percorsi da OpenStreetMap.
+702|Può sbagliare, quindi controlla le cose importanti. Meteo di MET Norway + GeoNames (CC BY 4.0). Informazioni da Wikipedia, Wikidata, Banca Mondiale e Wiktionary. Mappe, ristoranti e percorsi da OpenStreetMap.
 703|Esci dalla rotonda
 704|Fai inversione a U
 705|Nessuna strada trovata per arrivarci.

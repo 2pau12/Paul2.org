@@ -4,6 +4,8 @@ page=pathlib.Path(__file__).with_name('page.html.in').read_text()
 assert '\nTHALEON_HTML\n' not in page
 def setup(s):
  a=s.index("  cat >> \"$caddy_next\" <<'THALEON'")
+ if '  install -d -m 755 /var/www/thaleon' in s:
+  a=s.index('  install -d -m 755 /var/www/thaleon')
  b=s.index('\nTHALEON\n',a)
  return s[:a].replace("# Test the new hostname before connecting the standalone Thaleon app.", "# Serve the standalone Thaleon preview on the Paul2 server only.")+"""  install -d -m 755 /var/www/thaleon
   page_next=$(mktemp /var/www/thaleon/index.XXXXXX)
@@ -19,11 +21,11 @@ thaleon.paul2.org {
         Cache-Control "no-store"
         X-Content-Type-Options nosniff
         Referrer-Policy no-referrer
-        Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src https://api.paul2.org; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     }
     @preview {
         method POST
-        path /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/p2/thaleon/ask
+        path /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/p2/thaleon/ask /api/p2/thaleon/stt
     }
     handle @preview {
         reverse_proxy 127.0.0.1:8090
@@ -37,18 +39,14 @@ thaleon.paul2.org {
     }
 }"""+s[b:]
 def hooks(s):
- if '/api/p2/thaleon/ask' in s:return s
- old='routerAdd("POST", "/api/p2/ai/ask", (e) => {'
- assert old in s
- s=s.replace(old,'const answerQuestion = (e) => {',1)
- return s.replace('}, $apis.requireAuth("users"));','''};
-routerAdd("POST", "/api/p2/ai/ask", answerQuestion, $apis.requireAuth("users"));
-routerAdd("POST", "/api/p2/thaleon/ask", answerQuestion, $apis.requireAuth("users"), (e) => {
-  if (!e.auth || !e.auth.getBool("mod") || e.auth.getString("username") !== "paul2") {
-    throw new ForbiddenError();
-  }
-  return e.next();
-});''',1)
+ if '/api/p2/thaleon/stt' in s:return s
+ # Preserve the Messenger endpoints and apply the owner check to both preview routes.
+ marker='routerAdd("POST", "/api/p2/stt", (e) => {'
+ assert marker in s
+ guard=s.split('routerAdd("POST", "/api/p2/thaleon/ask", answerQuestion, ')[1].split('});',1)[0]+'});'
+ pre,stt=s.split(marker)
+ return pre+'const transcribeAudio = (e) => {'+stt.replace('}, $apis.requireAuth("users"));',
+  '};\nrouterAdd("POST", "/api/p2/stt", transcribeAudio, $apis.requireAuth("users"));\nrouterAdd("POST", "/api/p2/thaleon/stt", transcribeAudio, '+guard,1)
 src,dest=map(pathlib.Path,sys.argv[1:])
 assert src.resolve()!=dest.resolve()
 with tarfile.open(src) as old,tarfile.open(dest,'w:gz') as new:

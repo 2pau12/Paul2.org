@@ -33,13 +33,13 @@ const Conv={
   $('#whoB').onclick=info;$('#infoB').onclick=info;
   h.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>Call.start(CUR.kind==='g'?{group:CUR.id}:{to:CUR.id},b.dataset.call==='1'));Typing.paint(CUR.key)},
  async load(){const c=CUR;try{const r=await fetchMsgs(c);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));if(CUR!==c)return;
-   c.msgs=ms;c.more=(r.items||[]).length>=60;c.loading=false;await this.paint();this.bottom();if(ms.length)markRead(c.key,ms[ms.length-1].created);else markRead(c.key);
+   c.msgs=ms;c.more=(r.items||[]).length>=60;c.loading=false;await this.paint();this.bottom();if(CUR===c&&ms.length)markRead(c.key,ms[ms.length-1].created);
    // their newest key: a note appears if it changed since we last looked
    if(c.kind==='u'||c.kind==='g')Keys.fresh(c.kind==='u'?[c.id]:((c.group||{}).members||[])).then(ch=>{if(ch&&CUR===c){this.paint();this.bottom()}})}
   catch(e){c.loading=false;const l=$('#mlist');if(l)l.insertAdjacentHTML('beforeend','<div class="sys">'+esc(e.message)+'</div>')}},
  async refresh(){const c=CUR;if(!c||c.loading)return;try{const r=await fetchMsgs(c);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));
   const have=new Set(c.msgs.map(m=>m.id));const nu=ms.filter(m=>!have.has(m.id));const gone=c.msgs.length&&ms.length?c.msgs.filter(m=>m.created>=ms[0].created&&!ms.some(x=>x.id===m.id)):[];
-  if(nu.length||gone.length){const keep=c.msgs.filter(m=>!gone.includes(m)&&m.created<(ms[0]||{}).created);c.msgs=keep.concat(ms);await this.paint();this.bottom()}if(ms.length)markRead(c.key,ms[ms.length-1].created)}catch(e){}},
+  if(nu.length||gone.length){const keep=c.msgs.filter(m=>!gone.includes(m)&&m.created<(ms[0]||{}).created);c.msgs=keep.concat(ms);await this.paint();this.bottom()}if(CUR===c&&ms.length)markRead(c.key,ms[ms.length-1].created)}catch(e){}},
  async older(){const c=CUR;if(!c.msgs.length)return;c.loading=true;try{const r=await fetchMsgs(c,c.msgs[0].created);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));
   c.more=(r.items||[]).length>=60;const box=$('#msgs'),h0=box.scrollHeight;c.msgs=ms.concat(c.msgs);await this.paint();box.scrollTop+=box.scrollHeight-h0}catch(e){}finally{c.loading=false}},
  async paint(){const l=$('#mlist');if(!l||!CUR)return;dedupe(CUR);for(const x of CUR.msgs)if(x.from!==meId()&&!x._tmp)Rcpt.saw(CUR.key,x.from,x.created);const tok=CUR.msgs.some(m=>m.image||m.video)?await fileToken():'';

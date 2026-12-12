@@ -64,7 +64,7 @@ const Auth={
   history.replaceState(null,'',location.pathname+'#/chats');const o=LS.get('paul2-oauth');LS.set('paul2-oauth',null);
   if(err)return{error:err==='access_denied'?'':t('Google said: ')+err};
   if(!o||o.state!==state)return{error:t('The Google login got interrupted. Please try again in the same browser.')};
-  try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/',createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000))}}});return{auth:a}}
+  try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/',createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000)),inviter:o.age?(LS.get('p2m-inv')||{}).c||(LS.get('p2m-inv')||{}).u||'':''}}});if(o.age)LS.set('p2m-inv',null);return{auth:a}}
   catch(e){if(e.data&&e.data.mfaId)return{mfaId:e.data.mfaId};return{error:e.message}}},
  signup:(b)=>req('/api/collections/users/records',{body:Object.assign({emailVisibility:false},b),noAuth:1}),
  verify:email=>req('/api/collections/users/request-verification',{body:{email,lang:LANG},noAuth:1}),
@@ -163,7 +163,7 @@ const Friends={
  decline:id=>req('/api/p2/friend/decline',{body:{id}}),
  async remove(uid){const f=await list('follows',{filter:'follower='+q(meId())+'&&following='+q(uid)});for(const x of f.items)await kill('follows',x.id)},
  async search(term){term=term.trim().replace(/^@/,'').toLowerCase();if(term.length<2)return[];
-  const r=await list('users',{filter:'(username~'+q(term)+'||name~'+q(term)+')&&id!='+q(meId()),perPage:30,sort:'username',fields:'id,username,name,avatar,collectionId,collectionName,pubkey,verified'});
+  const r=await list('users',{filter:'(username~'+q(term)+'||name~'+q(term)+')&&id!='+q(meId()),perPage:30,sort:'username',fields:'id,username,name,avatar,collectionId,collectionName,pubkey,verified,mod,reviewer,ambassador'});
   r.items.forEach(u=>{if(!USERS.has(u.id))USERS.set(u.id,u)});return r.items},
  blocks:()=>all('blocks',{filter:'blocker='+q(meId())}),
  block:uid=>make('blocks',{blocker:meId(),blocked:uid}),

@@ -15,6 +15,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
   '<form id="f" novalidate><label class="field"><span>'+t('Email')+'</span><input class="in" name="em" type="email" autocomplete="email" required></label>'+
   '<label class="field"><span>'+t('Username')+'</span><input class="in" name="un" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="'+t('e.g. sam_23')+'" required><span class="hint">'+t('Letters, numbers and _ only. Friends find you with it.')+'</span></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="new-password" minlength="8" required><span class="hint">'+t('At least 8 characters.')+'</span></label>'+
+  '<label class="field"><span>'+t('Invited by (optional)')+'</span><input class="in" name="inv" maxlength="21" autocapitalize="off" spellcheck="false" placeholder="@username" value="'+esc(Invite.pending().u?'@'+Invite.pending().u:'')+'"><span class="hint">'+t('The @username of the friend who told you about Paul2.')+'</span></label>'+
   '<div class="err" id="er"></div><button class="btn wide" type="submit" id="go">'+t('Create account')+'</button></form>';
  else if(mode==='forgot')h='<button class="ibtn back" type="button" id="bk" aria-label="'+t('Back')+'">'+I('back')+'</button>'+head(t('Reset your password'),t('We’ll email you a link to set a new password.'))+
   '<form id="f" novalidate><label class="field"><span>'+t('Email')+'</span><input class="in" name="em" type="email" autocomplete="email" required></label><div class="err" id="er"></div><button class="btn wide" type="submit" id="go">'+t('Send link')+'</button></form>';
@@ -31,16 +32,18 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
  $('#al').onchange=e=>{LANG=e.target.value;LS.set('p2m-lang',LANG);authScreen(mode,o)};
  const er=m=>{$('#er').textContent=m||''};const bk=$('#bk');if(bk)bk.onclick=()=>authScreen('login');
  const rp=$('#rp');if(rp)rp.onclick=e=>{e.preventDefault();rulesDoc();setTimeout(()=>{const s=$('.sheet');if(s)s.insertAdjacentHTML('beforeend','<button class="btn ghost wide" type="button" id="ppx" style="margin-top:8px">'+t('Privacy policy')+'</button>');const p=$('#ppx');if(p)p.onclick=privacyDoc},0)};
- const gg=$('#gg');if(gg)gg.onclick=()=>{if(mode==='signup'&&!$('#age').checked)return er(t('Please confirm you’re 13 or older first.'));busy(gg,async()=>{try{await Auth.google(true)}catch(e){er(e.message)}})};
+ const gg=$('#gg');if(gg)gg.onclick=()=>{if(mode==='signup'&&!$('#age').checked)return er(t('Please confirm you’re 13 or older first.'));if(mode==='signup')Invite.keep(f.inv.value);busy(gg,async()=>{try{await Auth.google(true)}catch(e){er(e.message)}})};
  const f=$('#f');
  const done=a=>{setAuth(a);startApp(a.meta&&a.meta.isNew)};
  if(mode==='login'){$('#su').onclick=()=>authScreen('signup');$('#fp').onclick=()=>authScreen('forgot');
   f.onsubmit=e=>{e.preventDefault();const id=f.ident.value.trim(),pw=f.pw.value;if(!id||!pw)return er(t('Fill in your email and password.'));
    busy($('#go'),async()=>{er('');try{done(await Auth.password(id,pw))}catch(x){if(x.data&&x.data.mfaId){const email=id.includes('@')?id:'';if(email){try{const r=await Auth.otpRequest(email);return authScreen('mfa',{mfaId:x.data.mfaId,email,otpId:r.otpId})}catch(y){return er(y.message)}}return authScreen('mfa',{mfaId:x.data.mfaId})}
     er(x.status===400?t('That email/username and password don’t match.'):x.message)}})}}
+ if(mode==='signup')Invite.peek(f.inv);
  if(mode==='signup')f.onsubmit=e=>{e.preventDefault();if(!$('#age').checked)return er(t('Please confirm you’re 13 or older first.'));const em=f.em.value.trim(),un=f.un.value.trim().toLowerCase().replace(/^@/,''),pw=f.pw.value;
   if(!/^\S+@\S+\.\S+$/.test(em))return er(t('That email doesn’t look right.'));if(!/^[a-z0-9_]{3,20}$/.test(un))return er(t('Usernames are 3 to 20 letters, numbers or _.'));if(pw.length<8)return er(t('Your password needs at least 8 characters.'));
-  busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:''});stat('signup','New account',1);try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
+  const inv=Invite.clean(f.inv.value);if(inv&&inv===un)return er(t('You can’t invite yourself.'));
+  busy($('#go'),async()=>{er('');try{await Auth.signup({email:em,username:un,password:pw,passwordConfirm:pw,age_ok:true,name:'',inviter:inv?(Invite.pending().u===inv&&Invite.pending().c||inv):''});Invite.done();stat('signup','New account',1);try{await Auth.verify(em)}catch(x){}const a=await Auth.password(em,pw);done(Object.assign(a,{meta:{isNew:true}}))}
    catch(x){const d=x.data&&x.data.data||{};er(d.email?t('This email is already used. Try logging in.'):d.username?t('That username is taken. Try another one.'):x.message)}})};
  if(mode==='forgot')f.onsubmit=e=>{e.preventDefault();const em=f.em.value.trim();if(!em)return;busy($('#go'),async()=>{try{await Auth.reset(em);authScreen('sent',{title:t('Check your email'),text:t('If an account uses {e}, we sent it a link to set a new password.',{e:esc(em)})})}catch(x){er(x.message)}})};
  if(mode==='verify'){const ok=async()=>{await Auth.refresh();if(me()&&me().verified){startApp(o.isNew);return true}return false};

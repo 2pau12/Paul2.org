@@ -612,27 +612,27 @@
 611|Elenca tutti i continenti
 612|Che ore sono a Tokyo?
 613|Fai domande veloci, come faresti cercando online. Gratis e senza pubblicità.
-614|Kovi sta pensando…
-615|Un momento, Kovi sta ancora rispondendo.
-616|Kovi non è ancora attivo. Riprova un po’ più tardi.
+614|Thaleon sta pensando…
+615|Un momento, Thaleon sta ancora rispondendo.
+616|Thaleon non è ancora attivo. Riprova un po’ più tardi.
 617|Meteo ovunque, oggi e domani
 618|Calcoli e percentuali
 619|L’ora in qualsiasi città
 620|Info veloci: paesi, storia, scienza, parole
-621|Kovi funziona sul nostro server nell’UE. Non salva le tue domande e questa chat resta su questo dispositivo.
+621|Thaleon funziona sul nostro server nell’UE. Non salva le tue domande e questa chat resta su questo dispositivo.
 622|Può sbagliare, quindi controlla le cose importanti. Meteo di Open-Meteo, informazioni con l’aiuto di Wikipedia.
 623|Cancella questa chat
 624|Cancellare questa chat?
 625|Tutte le domande e le risposte vengono rimosse da questo dispositivo.
 626|Cancella
 627|Chat cancellata
-628|Chiedi a Kovi
-629|Kovi risponde a domande veloci e può sbagliare. Le tue domande vanno al nostro server nell’UE e non vengono salvate. Questa chat resta su questo dispositivo.
+628|Chiedi a Thaleon
+629|Thaleon risponde a domande veloci e può sbagliare. Le tue domande vanno al nostro server nell’UE e non vengono salvate. Questa chat resta su questo dispositivo.
 630|Meteo, calcoli, info veloci. Chiedi quello che vuoi.
-631|Hai chiesto molto in quest’ora. Kovi potrà rispondere di nuovo tra poco.
-632|Hai raggiunto il limite di oggi. Kovi potrà rispondere di nuovo domani.
+631|Hai chiesto molto in quest’ora. Thaleon potrà rispondere di nuovo tra poco.
+632|Hai raggiunto il limite di oggi. Thaleon potrà rispondere di nuovo domani.
 633|Prima scrivi una domanda.
-634|Kovi si sta prendendo una pausa. Riprova tra un minuto.
+634|Thaleon si sta prendendo una pausa. Riprova tra un minuto.
 635|Fai domande veloci, come faresti cercando online.
 636|Questo browser non supporta la dettatura. Prova Chrome, Edge o Safari.
 637|Ferma la dettatura

@@ -3,7 +3,9 @@ const CONTACT=window.P2_CONTACT||'/*CONTACT*/';
 const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, contact']];
 const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
-const secs=()=>me()&&me().mod?[SECTIONS[0],ADMIN_SEC].concat(SECTIONS.slice(1)):SECTIONS;
+const REVIEW_SEC=['reports','flag','Reports','Check reported accounts'];
+// Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
+const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
 function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
   '<button class="row'+(sel==='profile'?' on':'')+'" type="button" data-go="#/settings/profile" style="min-height:84px">'+av(me(),'lg')+'<span class="mid"><span class="nm" style="font-size:17px">'+esc(uname(me()))+'</span><span class="sub"><span>@'+esc(me().username||'')+'</span></span></span>'+I('chev','muted-ic')+'</button>'+
@@ -19,7 +21,7 @@ function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').fo
 
 function settingsPage(el,id){const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
  el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
- ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin})[id](w)}
+ ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
 
 function sProfile(w){const u=me();
  w.innerHTML='<div class="profile-top"><label class="avpick">'+av(u,'xxl')+'<span class="cam">'+I('camera')+'</span><input type="file" accept="image/*" id="pimg" hidden></label>'+(u.avatar?'<button class="btn sm ghost" type="button" id="prm" style="margin-top:8px">'+t('Remove picture')+'</button>':'')+'</div>'+

@@ -865,3 +865,7 @@
 863|Pe un dispozitiv nou, scrie PIN-ul de backup sau conectează-l la unul pe care îl folosești deja ca să-ți iei conversațiile cu tine. Dacă le sari pe amândouă, mesajele mai vechi nu pot fi citite acolo.
 864|PIN de backup, mai multe telefoane și calculatoare
 865|Nu există backup pentru acest cont.
+866|Raportări
+867|Verifică conturile raportate
+868|Ești moderator
+869|Verifică ce raportează oamenii. Marchează ca rezolvat dacă e în regulă sau interzice un cont care încalcă regulile.

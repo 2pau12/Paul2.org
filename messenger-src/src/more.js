@@ -35,7 +35,7 @@ const Official={
  del:id=>kill('announcements',id)};
 const officialAv=cls=>'<span class="av off '+(cls||'')+'">'+logo()+'</span>';
 const VB='<span class="vb" title="Paul2" aria-label="'+'Paul2'+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-const vb=u=>u&&u.mod?VB:'';
+const vb=u=>u&&(u.mod||u.reviewer)?VB:'';
 function officialInfo(){sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+officialAv('xl')+'<h3 style="margin:12px 0 4px;display:flex;gap:6px;justify-content:center;align-items:center">Paul2'+VB+'</h3><p class="hint" style="margin:0 0 14px">'+t('Official announcements')+'</p></div>'+
  '<p>'+t('This is the official Paul2 account. Only the Paul2 team can post here, and these messages go to everyone. The blue check means it’s really us.')+'</p>'+
  '<p class="hint">'+t('Announcements are not end-to-end encrypted, because they are meant for everyone.')+'</p>')}
@@ -151,6 +151,11 @@ async function sAdmin(w){if(!me().mod){w.innerHTML='';return go('#/settings')}
   '<div style="padding:4px 16px 16px"><button class="btn wide" type="button" data-go="#/o/paul2">'+I('send','s')+t('Write to everyone')+'</button></div></div><div id="admfb"></div>'+
   '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div><div id="admgif"></div>';
  wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'))}
+// moderators (users.reviewer): reports only, no broadcast, feedback or keys
+async function sReports(w){if(!me().reviewer&&!me().mod){w.innerHTML='';return go('#/settings')}
+ w.innerHTML='<div class="group"><div class="item"><span class="av sm sico">'+I('shield')+'</span><span class="t"><b style="display:flex;gap:5px;align-items:center">'+t('You’re a moderator')+VB+'</b><small>'+t('Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.')+'</small></span></div></div>'+
+  '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div>';
+ wireSeg('rst',v=>adminReports(v));adminReports('open')}
 async function adminReports(status){const box=$('#replist');if(!box)return;let rs=[];
  try{rs=await all('reports',{filter:'status='+q(status),sort:'-created',expand:'reporter,target'})}catch(e){box.innerHTML='<div class="item"><span class="t"><small>'+esc(e.message)+'</small></span></div>';return}
  if(!$('#replist'))return;
@@ -162,7 +167,7 @@ async function adminReports(status){const box=$('#replist');if(!box)return;let r
    list.map(r=>{const rp=(r.expand||{}).reporter;return'<div class="repit"><div class="rr"><span class="tag">'+esc(RS[r.reason]||r.reason)+'</span><small>'+esc(shortWhen(r.created))+' · '+t('by {n}',{n:rp?'@'+esc(rp.username||''):'?'})+'</small></div>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+(r.snapshot?'<pre>'+esc(r.snapshot)+'</pre>':'')+(r.media?(/\.(mp4|mov|webm|m4v|3gp)$/i.test(r.media)?'<video class="repmedia" controls playsinline preload="metadata" src="'+esc(fileUrl(r,r.media,'',tok))+'"></video>':'<img class="repmedia" src="'+esc(fileUrl(r,r.media,'',tok))+'" alt="" loading="lazy">'):'')+'</div>'}).join('')+
    '<div class="repact">'+(tid!=='?'?'<button class="btn sm ghost" type="button" data-go="#/p/'+esc(tid)+'">'+t('Profile')+'</button>':'')+
    (status==='open'?'<button class="btn sm ghost" type="button" data-done="'+esc(list.map(r=>r.id).join(','))+'">'+I('check','s')+t('Mark handled')+'</button>':'')+
-   (tid!=='?'&&!(tu&&tu.mod)?(tu&&tu.banned?'<button class="btn sm ghost" type="button" data-ban="'+esc(tid)+'" data-v="0">'+t('Unban')+'</button>':'<button class="btn sm danger" type="button" data-ban="'+esc(tid)+'" data-v="1">'+I('block','s')+t('Ban account')+'</button>'):'')+'</div></div>'}).join('');
+   (tid!=='?'&&!(tu&&(tu.mod||tu.reviewer))?(tu&&tu.banned?'<button class="btn sm ghost" type="button" data-ban="'+esc(tid)+'" data-v="0">'+t('Unban')+'</button>':'<button class="btn sm danger" type="button" data-ban="'+esc(tid)+'" data-v="1">'+I('block','s')+t('Ban account')+'</button>'):'')+'</div></div>'}).join('');
  box.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>busy(b,async()=>{try{for(const id of b.dataset.done.split(','))await edit('reports',id,{status:'done'});toast(t('Marked as handled'));adminReports(status)}catch(e){toast(e.message)}}));
  box.querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{const ban=b.dataset.v==='1';let reason='';
   if(ban){const s=sheet('<h3>'+t('Ban this account?')+'</h3><p>'+t('They can’t log in or send messages any more. They get a notice with your reason.')+'</p><input class="in" id="brs" maxlength="300" placeholder="'+t('Reason (they will see this)')+'" autofocus><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Cancel')+'</button><button class="btn danger" type="button" id="bgo">'+t('Ban account')+'</button></div>',{x:false});

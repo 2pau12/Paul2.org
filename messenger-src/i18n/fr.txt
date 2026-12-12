@@ -865,3 +865,7 @@
 863|Sur un nouvel appareil, tape ton code PIN de sauvegarde ou associe-le à un appareil que tu utilises déjà pour retrouver tes discussions. Si tu ne fais ni l’un ni l’autre, les anciens messages ne pourront pas y être lus.
 864|Code PIN de sauvegarde, autres téléphones et ordinateurs
 865|Il n’y a pas de sauvegarde pour ce compte.
+866|Signalements
+867|Voir les comptes signalés
+868|Tu es modérateur
+869|Vérifie ce que les gens signalent. Marque-le comme traité si tout va bien, ou bannis un compte qui enfreint les règles.

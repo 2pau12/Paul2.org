@@ -23,17 +23,17 @@ function pic(w,h,a,b,label){const c=document.createElement('canvas');c.width=w;c
  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(0,h);x.lineTo(w*.35,h*.45);x.lineTo(w*.6,h*.8);x.lineTo(w*.8,h*.55);x.lineTo(w,h*.9);x.lineTo(w,h);x.fill();
  if(label){x.fillStyle='#fff';x.font='bold '+Math.round(h/7)+'px sans-serif';x.fillText(label,w*.06,h*.2)}return c.toDataURL('image/jpeg',.85)}
 async function seed(){const C=crypto.subtle;
- const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0],['kevin','Kevin Deals',0]];
+ const P=[['paul2','Paul',1],['mila','Mila Jansen',0],['sam','Sam de Vries',0],['noor','Noor El Amrani',1],['lucas','Lucas Peeters',0],['emma','Emma Dubois',0],['jules','Jules Martin',0],['zoe','Zoë Bakker',0],['kevin','Kevin Deals',0],['cla','Cla',0]];
  const db={users:{},messages:[],groups:{},follows:[],friend_requests:[],blocks:[],calls:[],signals:[],notices:[],reports:[],files:{},keys:{},receipts:[],announcements:[],stories:[],story_views:[]};
  for(const [un,name,pic1] of P){const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const pub=b64(await C.exportKey('raw',kp.publicKey));const id='u_'+un;
   db.users[id]={id,collectionId:'_pb_users_auth_',collectionName:'users',username:un,name,email:un+'@example.com',verified:true,avatar:'',bio:'',pubkey:pub,twofa:false,prefs:{},created:now(-90*864e5)};
   db.keys[id]={priv:await C.exportKey('jwk',kp.privateKey),pub};raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(db.keys[id]))}
- db.users.u_paul2.bio='Making paul2.org';db.users.u_paul2.mod=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
+ db.users.u_paul2.bio='Making paul2.org';db.users.u_paul2.mod=true;db.users.u_cla.reviewer=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
  db.files['u_noor/av.jpg']=pic(256,256,'#f07c1e','#e5407a');db.users.u_noor.avatar='av.jpg';
  db.files['u_paul2/av.jpg']=pic(256,256,'#2b5cff','#7c3aed');db.users.u_paul2.avatar='av.jpg';
  db.files['u_lucas/av.jpg']=pic(256,256,'#0f9d8a','#1fa855');db.users.u_lucas.avatar='av.jpg';
  const fr=(a,b)=>{db.follows.push({id:rid(),follower:a,following:b},{id:rid(),follower:b,following:a})};
- ['u_mila','u_sam','u_noor','u_lucas','u_emma','u_zoe'].forEach(u=>fr('u_paul2',u));fr('u_mila','u_sam');fr('u_mila','u_noor');
+ ['u_mila','u_sam','u_noor','u_lucas','u_emma','u_zoe'].forEach(u=>fr('u_paul2',u));fr('u_mila','u_sam');fr('u_paul2','u_cla');fr('u_mila','u_noor');
  db.friend_requests.push({id:rid(),from:'u_jules',to:'u_paul2',created:now(-3600e3)});
  const g1={id:'g_trip',collectionId:'groups',collectionName:'groups',name:'Weekend trip 🏕️',members:['u_paul2','u_mila','u_sam','u_noor'],admins:['u_paul2'],image:'',created:now(-6*864e5),updated:now(-864e5)};
  const g2={id:'g_fam',collectionId:'groups',collectionName:'groups',name:'Study group',members:['u_paul2','u_lucas','u_emma','u_zoe'],admins:['u_lucas'],image:'',created:now(-20*864e5),updated:now(-2*864e5)};
@@ -134,7 +134,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/group/invite'){const g=DB.groups[B.group];if(!g||!g.members.includes(MEID))err(403,'You’re not in this group.');if(B.reset&&!g.admins.includes(MEID))err(403,'Only group admins can make a new link.');if(B.reset||!g.invite){g.invite=rid()+rid()+'x';save()}return{token:g.invite}}
  if(p.startsWith('/api/p2/group/peek')){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===Q.get('t'));if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');return{id:g.id,name:g.name,meta:g.meta||'',members:g.members.length,member:g.members.includes(MEID),full:g.members.length>=20}}
  if(p==='/api/p2/group/join'){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===B.t);if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');if(!g.members.includes(MEID)){g.members.push(MEID);save();emit('groups','update',g,g.members)}return{id:g.id}}
- if(p==='/api/p2/mod/ban'){if(!me.mod)err(403,'Only moderators can do this.');const u=DB.users[B.user];if(!u)err(404,'');u.banned=!!B.banned;DB.reports.forEach(r=>{if(r.target===u.id)r.status='done'});save();return{ok:true}}
+ if(p==='/api/p2/mod/ban'){if(!me.mod&&!me.reviewer)err(403,'Only moderators can do this.');const u=DB.users[B.user];if(!u)err(404,'');if(u.mod||u.reviewer)err(400,'You can\'t ban a moderator.');u.banned=!!B.banned;DB.reports.forEach(r=>{if(r.target===u.id)r.status='done'});save();return{ok:true}}
  if(p==='/api/p2/export')return{user:me,messages:DB.messages.filter(x=>x.from===MEID||x.to===MEID)};
  if(p==='/api/p2/friend/request'){if(mutual(MEID,B.to))err(400,'You’re already connected.');const inc=DB.friend_requests.find(r=>r.from===B.to&&r.to===MEID);if(inc){acceptFr(inc);return{ok:true,accepted:true}}
   if(!DB.friend_requests.some(r=>r.from===MEID&&r.to===B.to)){const r={id:rid(),from:MEID,to:B.to,created:now()};DB.friend_requests.push(r);save();emit('friend_requests','create',r,[MEID,B.to])}return{ok:true,pending:true}}
@@ -186,7 +186,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   if(col==='blocks'){if(method==='GET')return{items:res(DB.blocks.filter(b=>b.blocker===MEID))};if(method==='POST'){const b={id:rid(),blocker:MEID,blocked:B.blocked};DB.blocks.push(b);save();return b}if(method==='DELETE'){DB.blocks=DB.blocks.filter(b=>b.id!==id);save();return{}}}
   if(col==='notices')return{items:res(DB.notices.filter(n=>n.user===MEID))};
   if(col==='reports'){if(method==='POST'){const r=Object.assign({id:rid(),collectionId:'reports',status:'open',created:now(),media:''},B);if(B.message&&!r.target){const mm=DB.messages.find(x=>x.id===B.message);if(mm)r.target=mm.from}if(F.media){r.media=F.media.name;DB.files[r.id+'/'+r.media]=F.media.data;r.snapshot='(chat message, as shown to the reporter)\n'+(B.quote||'[not readable]')+'\n[encrypted photo/video: the reporter attached it below]'}DB.reports.push(r);save();return{id:rid()}}
-   if(!me.mod)err(403,'Only superusers can perform this action.');
+   if(!me.mod&&!me.reviewer)err(403,'Only superusers can perform this action.');
    if(method==='PATCH'){const r=DB.reports.find(x=>x.id===id);Object.assign(r,B);save();return res(r)}
    const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.reports.filter(r=>!st||r.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(r=>Object.assign({},r,{expand:{reporter:DB.users[r.reporter],target:DB.users[r.target]}})))}}
   if(col==='feedback'){DB.feedback=DB.feedback||[];if(window.P2_OLD_SERVER)err(404,'Not found');

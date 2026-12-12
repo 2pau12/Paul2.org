@@ -864,3 +864,7 @@
 863|Su un nuovo dispositivo, digita il PIN del backup o collegalo a uno che usi già per portare con te le chat. Se salti entrambi, lì non si potranno leggere i messaggi più vecchi.
 864|PIN del backup, altri telefoni e computer
 865|Non c’è nessun backup per questo account.
+866|Segnalazioni
+867|Controlla gli account segnalati
+868|Sei un moderatore
+869|Controlla cosa segnalano le persone. Segna come gestita se va tutto bene, oppure banna un account che infrange le regole.

@@ -41,6 +41,7 @@ const AI={wait:false,
   const pc=this.pc();
   if(pc){LS.set('p2m-pc-notice-'+meId(),true);this.notice()}
   const ta=$('#ta');if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}
+  if(/^(?:(?:please|can you|could you|thaleon)[, ]+)*(?:schedule\b|(?:add|put|set|plan|zet|voeg|ajoute|mets|trag|füge|adaugă|aggiungi|metti)\b.*(?:calendar|agenda|kalender|calendrier|evento|event\b|afspraak|termin))/iu.test(text))return Cal.ask(text);
   const hist=this.all().filter(m=>!m.err).slice(-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
   const lastAI=this.all().filter(m=>m.from==='ai'&&!m.err).slice(-1)[0];

@@ -911,3 +911,25 @@
 909|Qwen3 8B · Rulează pe PC-ul lui Paul2
 910|Model AI
 911|Qwen3 rulează pe PC-ul lui Paul2. Întrebarea și până la șase mesaje recente din Thaleon ajung pe acel PC. Alege De bază pentru a evita acest lucru.
+912|Calendar
+913|Reîmprospătează
+914|Săptămâna trecută
+915|Toată ziua
+916|Eveniment nou
+917|Titlu
+918|Început
+919|Loc
+920|Notițe
+921|Șters
+922|Conectează
+923|Deconectează
+924|Adaugă cu Thaleon
+925|Nimic planificat în această zi.
+926|Sfârșitul trebuie să fie după început.
+927|Calendar indisponibil. Încearcă mai târziu.
+928|Unele evenimente nu au putut fi decriptate.
+929|Actualizarea Smartschool a eșuat. Verifică linkul.
+930|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Evenimentele școlare nu pot fi editate.
+931|Se trimit doar textul de mai jos și data de referință. Verifică schița înainte de salvare.
+932|Fotbal mâine la ora 17 în parc
+933|Nu s-a putut crea schița. Adaugă manual evenimentul.

@@ -911,3 +911,25 @@
 909|Qwen3 8B · Draait op de pc van Paul2
 910|AI-model
 911|Qwen3 draait op de pc van Paul2. Je stuurt je vraag en maximaal zes recente Thaleon-berichten mee. Kies Basis om die niet naar die pc te sturen.
+912|Agenda
+913|Vernieuwen
+914|Vorige week
+915|Hele dag
+916|Nieuwe afspraak
+917|Titel
+918|Begin
+919|Locatie
+920|Notities
+921|Verwijderd
+922|Koppelen
+923|Ontkoppelen
+924|Toevoegen met Thaleon
+925|Niets gepland op deze dag.
+926|Het einde moet na het begin liggen.
+927|Agenda niet beschikbaar. Probeer het later opnieuw.
+928|Sommige afspraken konden niet worden ontsleuteld.
+929|Vernieuwen mislukt. Controleer je Smartschool-link.
+930|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Schoolafspraken zijn alleen-lezen.
+931|Alleen onderstaande tekst en de referentiedatum worden gedeeld. Controleer het voorstel voor je opslaat.
+932|Morgen om 17 uur voetballen in het park
+933|Geen voorstel beschikbaar. Voeg de afspraak handmatig toe.

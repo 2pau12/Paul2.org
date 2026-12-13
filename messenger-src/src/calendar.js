@@ -4,11 +4,11 @@ const Cal=(()=>{
   time=d=>pad(d.getHours())+':'+pad(d.getMinutes()),local=d=>date(d)+'T'+time(d),
   read=v=>new Date(v.length===10?v+'T00:00':v), add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),
   fmt=(d,o)=>d.toLocaleDateString(LOC(),o), col='calendar_events', link=()=>'p2m-planner-'+meId();
- let day,root,uid,events=[],school=[],seq=0,err='',loading=false;
+ let weekly=false,day,root,uid,events=[],school=[],seq=0,err='',loading=false;
  function reset(){seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false}
  function current(n){return n===seq&&uid===meId()&&root?.isConnected}
  async function open(el){
-  reset();uid=meId();day=add(new Date(),0);
+  reset();uid=meId();weekly=LS.get('p2m-week-'+uid)===true;day=add(new Date(),0);
   el.innerHTML='<section class="cal"></section>';root=el.firstChild;
   await reload()
  }
@@ -52,50 +52,72 @@ const Cal=(()=>{
  }
  function draw(){
   if(!root||uid!==meId())return;
-  const next=add(day,1),week=add(day,-((day.getDay()+6)%7)),today=date(new Date());
-  const full=[...events,...school].map(e=>({e,a:read(e.start),b:read(e.end)}));
-  const on=d=>full.filter(x=>x.a<add(d,1)&&x.b>d),list=on(day);
-  const timed=list.filter(x=>!x.e.allDay),daily=list.filter(x=>x.e.allDay);
-  const mins=d=>d.getHours()*60+d.getMinutes();
-  for(const x of timed){
-   x.top=x.a<day?0:mins(x.a)*1.5;
-   x.bottom=Math.max(x.top+48,x.b>=next?2160:mins(x.b)*1.5)
-  }
-  const count=lanes(timed);
+  const week=add(day,-((day.getDay()+6)%7)),today=date(new Date());
+  const full=[...events,...school].map((e,id)=>({e,id,a:read(e.start),b:read(e.end)}));
+  const hour=weekly?64:90,mins=d=>d.getHours()*60+d.getMinutes();
+  // Each date gets independent slices so overnight events can change lanes at midnight.
+  const days=Array.from({length:7},(_,i)=>{
+   const d=add(week,i),next=add(d,1),v=date(d);
+   const items=full.filter(x=>x.a<next&&x.b>d).map(x=>({...x}));
+   const timed=items.filter(x=>!x.e.allDay),daily=items.filter(x=>x.e.allDay);
+   for(const x of timed){
+    x.top=x.a<d?0:mins(x.a)*hour/60;
+    x.bottom=Math.max(x.top+(weekly?39:48),x.b>=next?24*hour:mins(x.b)*hour/60);
+    x.range=(x.a<d?'00:00':time(x.a))+' – '+(x.b>=next?'24:00':time(x.b))
+   }
+   return {d,v,items,timed,daily,count:lanes(timed)}
+  });
+  const selected=days.find(x=>x.v===date(day)),visible=weekly?days:[selected];
   function card(x){
    const e=x.e,style=e.allDay?'':`top:${x.top}px;height:${x.bottom-x.top-3}px;left:${100*x.lane/x.width}%;width:calc(${100/x.width}% - 4px)`;
-   return `<button class="calitem${e.school?' school':''}" data-event="${list.indexOf(x)}" style="${style}">
-    <b>${esc(e.title)}</b><span>${e.allDay?t('All day'):(x.a<day?'00:00':time(x.a))+' – '+(x.b>=next?'24:00':time(x.b))}${e.location?' · '+esc(e.location):''}</span>
+   const details=(e.allDay?t('All day'):x.range)+(e.location?' · '+e.location:'');
+   return `<button class="calitem${e.school?' school':''}" data-event="${x.id}" style="${style}" title="${esc(e.title+' · '+details)}">
+    <b>${esc(e.title)}</b><span>${esc(details)}</span>
     ${e.school?'<small>Smartschool</small>':''}</button>`
   }
+  function dateButton({v,d,items}){
+   return `<button data-day="${v}" aria-pressed="${v===date(day)}" class="${v===today?'today':''}">${fmt(d,{weekday:'short'})}<b>${d.getDate()}</b><span>${items.some(x=>!x.e.school)?'<i></i>':''}${items.some(x=>x.e.school)?'<i class="mint"></i>':''}</span></button>`
+  }
+  const short=d=>fmt(d,{day:'numeric',month:'short'});
+  const label=weekly?short(week)+' – '+short(days[6].d):fmt(day,{weekday:'long',day:'numeric',month:'short'});
+  root.classList.toggle('weekly',weekly);
   root.innerHTML=`<header><button class="ibtn" data-go="#/chats" aria-label="${t('Chats')}">${I('back')}</button>
    <h1>${t('Calendar')}</h1><button class="btn ghost sm" id="school" ${loading?'disabled':''}>${I(LS.get(link())?'check':'link')} Smartschool</button>
    <button class="ibtn" id="reloadcal" aria-label="${t('Refresh')}" ${loading?'disabled':''}>${I('refresh')}</button></header>
    <div class="calwrap"><div class="calbar"><label>${fmt(day,{month:'long',year:'numeric'})}${I('down')}<input type="date" value="${date(day)}" aria-label="${t('Calendar')}"></label>
    <button class="btn ghost sm" data-day="${today}">${t('Today')}</button><button class="ibtn prev" data-day="${date(add(day,-7))}" aria-label="${t('Previous week')}">${I('chev')}</button>
    <button class="ibtn" data-day="${date(add(day,7))}" aria-label="${t('Next week')}">${I('chev')}</button></div>
-   <div class="calweek">${Array.from({length:7},(_,i)=>{
-    const d=add(week,i),v=date(d),items=on(d);
-    return `<button data-day="${v}" aria-pressed="${v===date(day)}" class="${v===today?'today':''}">${fmt(d,{weekday:'short'})}<b>${d.getDate()}</b><span>${items.some(x=>!x.e.school)?'<i></i>':''}${items.some(x=>x.e.school)?'<i class="mint"></i>':''}</span></button>`
-   }).join('')}</div>
-   <div class="calbar actions"><strong>${fmt(day,{weekday:'long',day:'numeric',month:'short'})}</strong>
+   <div class="calmode"><div><button data-mode="day" aria-pressed="${!weekly}">${t('Day')}</button><button data-mode="week" aria-pressed="${weekly}">${t('Week')}</button></div><strong>${label}</strong></div>
+   <div class="calweek">${days.map(dateButton).join('')}</div>
+   <div class="calbar actions">
    <button id="calask" class="btn ghost">${I('thaleon')}${t('Ask Thaleon')}</button><button id="calnew" class="btn">${I('plus')}${t('New event')}</button></div>
    ${err?'<p role="alert">'+esc(err)+'</p>':''}
-   ${!list.length?'<p>'+(loading?'…':t('Nothing planned for this day.'))+'</p>':''}
-   ${daily.length?'<div class="caldays">'+daily.map(card).join('')+'</div>':''}
-   <div class="calbody"><div class="calgrid" style="min-width:${count*133+55}px">
+   ${!weekly&&!selected.items.length?'<p>'+(loading?'…':t('Nothing planned for this day.'))+'</p>':''}
+   ${visible.some(x=>x.daily.length)?'<div class="caldays">'+visible.map(x=>weekly?'<div>'+x.daily.map(card).join('')+'</div>':x.daily.map(card).join('')).join('')+'</div>':''}
+   <div class="calbody"><div class="calgrid" style="min-width:${weekly?0:selected.count*133+55}px">
    ${Array.from({length:24},(_,i)=>`<button data-hour="${i}">${pad(i)}:00</button>`).join('')}
-   <div class="callanes">${timed.map(card).join('')}</div></div></div></div>`;
-  $('.calbody',root).scrollTop=Math.max(0,(timed[0]?.top??720)-20);
+   <div class="callanes">${visible.map(x=>`<div data-column="${x.v}">${x.timed.map(card).join('')}</div>`).join('')}</div></div></div>
+   ${weekly?`<div class="calagenda">${days.map(x=>`<div class="calrow">${dateButton(x)}<div>${x.items.length?[...x.daily,...x.timed].map(card).join(''):'—'}</div></div>`).join('')}</div>`:''}</div>`;
+  const first=Math.min(...visible.map(x=>x.timed[0]?.top??Infinity));
+  $('.calbody',root).scrollTop=Math.max(0,(Number.isFinite(first)?first:8*hour)-20);
+  $$('[data-mode]',root).forEach(b=>b.onclick=()=>{
+   weekly=b.dataset.mode==='week';LS.set('p2m-week-'+uid,weekly);draw()
+  });
   $$('[data-day]',root).forEach(b=>b.onclick=()=>jump(b.dataset.day));
-  $$('[data-event]',root).forEach(b=>b.onclick=()=>editor(list[b.dataset.event].e));
-  $$('[data-hour]',root).forEach(b=>b.onclick=()=>create(+b.dataset.hour));
+  $$('[data-event]',root).forEach(b=>b.onclick=()=>editor(full[b.dataset.event].e));
+  $$('[data-hour]',root).forEach(b=>b.onclick=ev=>{
+   if(weekly){
+    const rect=$('.callanes',root).getBoundingClientRect();
+    if(ev.clientX>=rect.left)return create(+b.dataset.hour,days[Math.min(6,Math.floor(7*(ev.clientX-rect.left)/rect.width))].d)
+   }
+   create(+b.dataset.hour,day)
+  });
   $('.calbar input',root).onchange=e=>{if(e.target.value)jump(e.target.value)};
   $('#calnew').onclick=()=>create(9);$('#calask').onclick=()=>ask('',day);
   $('#school').onclick=connect;$('#reloadcal').onclick=()=>reload()
  }
  function jump(v){day=add(read(v),0);draw()}
- function create(hour){editor({start:date(day)+'T'+pad(hour)+':00'})}
+ function create(hour,d=day){editor({start:date(d)+'T'+pad(hour)+':00'})}
  function connect(){
   if(loading)return;
   const saved=LS.get(link()),id=meId();

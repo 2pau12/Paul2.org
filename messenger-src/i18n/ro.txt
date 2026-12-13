@@ -933,3 +933,5 @@
 931|Se trimit doar textul de mai jos și data de referință. Verifică schița înainte de salvare.
 932|Fotbal mâine la ora 17 în parc
 933|Nu s-a putut crea schița. Adaugă manual evenimentul.
+934|Zi
+935|Săptămână

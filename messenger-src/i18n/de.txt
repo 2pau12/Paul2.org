@@ -933,3 +933,5 @@
 931|Nur der Text unten und sein Bezugsdatum werden gesendet. Prüfe den Entwurf vor dem Speichern.
 932|Morgen um 17 Uhr Fußball im Park
 933|Kein Entwurf möglich. Trage den Termin manuell ein.
+934|Tag
+935|Woche

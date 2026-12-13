@@ -932,3 +932,5 @@
 931|Verranno inviati solo il testo qui sotto e la data di riferimento. Controlla la bozza prima di salvare.
 932|Calcio domani alle 17 al parco
 933|Impossibile creare la bozza. Inserisci l’evento manualmente.
+934|Giorno
+935|Settimana

@@ -1,6 +1,6 @@
 /* ================= Thaleon: quick answers (weather, sums, time, facts) ================= */
 // The chat lives only on this device (localStorage). Each question goes to /api/p2/ai/ask on our own
-// server. PC inference in Messenger requires per-account consent on this device.
+// server. Show PC processing details before the first send. Save preferences per account and device.
 const AIKEY='a:ai';
 const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg>';
 IC.calc='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>';
@@ -8,17 +8,18 @@ const aiAv=cls=>'<span class="av ai '+(cls||'')+'">'+SPARK+'</span>';
 const AI={wait:false,
  choice:()=>LS.get('p2m-thaleon-pc-'+meId()),
  pc(){return this.choice()!==false},
- chooseModel(text){
-  const c=CUR,id=meId();
-  const el=sheet('<h3>'+t('Use Qwen3 8B when available')+'</h3><p>'+t('When enabled, your question and up to six recent Thaleon messages may be processed on Paul2’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.')+'</p><div class="btns"><button type="button" class="btn ghost" data-basic>'+t('Basic')+'</button><button type="button" class="btn" data-pc>Qwen3 8B</button></div>');
-  const pick=pc=>{
-   closeSheet();if(CUR!==c||meId()!==id)return;
-   LS.set('p2m-thaleon-pc-'+id,pc);Conv.head();this.send(text,pc)
-  };
-  el.querySelector('[data-pc]').onclick=()=>pick(true);
-  el.querySelector('[data-basic]').onclick=()=>pick(false)
+ picker(){
+  return '<label class="modelpick"><span>'+esc(this.pc()?'Qwen3 8B':t('Basic'))+'</span><select id="aimodel" aria-label="'+esc(t('AI model'))+'"><option value="pc">Qwen3 8B</option><option value="basic"'+(this.pc()?'':' selected')+'>'+esc(t('Basic'))+'</option></select></label>'
  },
- preference(){return this.pc()?t('Prefer Qwen3 8B'):t('Basic')},
+ setModel(pc){
+  LS.set('p2m-thaleon-pc-'+meId(),pc);
+  if(CUR?.kind==='a'){Conv.head();this.notice()}
+ },
+ notice(){
+  const el=$('#pcnotice');if(!el)return;
+  el.hidden=!this.pc()||LS.get('p2m-pc-notice-'+meId())===true;
+  el.textContent=el.hidden?'':t('Qwen3 runs on Paul2’s PC. Sending shares your question and up to six recent Thaleon messages. Choose Basic to keep them off that PC.')
+ },
  badge(m){const label={pc:t('Qwen3 8B · Runs on Paul2’s PC'),basic:t('Basic'),tool:t('Built-in tool')}[m.mode];return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
  k:()=>'p2m-ai-'+meId(),
  all(){return LS.get(this.k())||[]},
@@ -34,11 +35,11 @@ const AI={wait:false,
   this.ideas().map(x=>'<button class="aiidea" type="button">'+esc(x)+'</button>').join('')+'</div></div>'},
  wireHero(root){root.querySelectorAll('.aiidea').forEach(b=>b.onclick=()=>this.send(b.textContent))},
  typing(on){const l=$('#mlist');if(!l)return;const x=$('#aityp');if(x)x.remove();if(on&&CUR&&CUR.kind==='a'){l.insertAdjacentHTML('beforeend','<div class="m first" id="aityp" aria-label="'+t('Thaleon is thinking…')+'"><span class="vav">'+aiAv('xs spin')+'</span><div class="b aityping"><span></span><span></span><span></span></div></div>')}},
- async send(text,selected){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
+ async send(text){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   if(this.wait){toast(t('One moment, Thaleon is still answering.'));return}
-  const pc=typeof selected==='boolean'?selected:this.choice();
-  if(typeof pc!=='boolean')return this.chooseModel(text);
+  const pc=this.pc();
+  if(pc){LS.set('p2m-pc-notice-'+meId(),true);this.notice()}
   const ta=$('#ta');if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}
   const hist=this.all().filter(m=>!m.err).slice(-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
@@ -74,6 +75,6 @@ const AI={wait:false,
   '<p>'+t('Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.')+'</p>'+
   '<p class="hint">'+t('It can make mistakes, so check important things. Weather by MET Norway + GeoNames (CC BY 4.0). Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+
   '<div class="btns"><button class="btn dangerghost" type="button" id="aiclr">'+I('trash','s')+t('Clear this chat')+'</button></div>');
-  $('#aipc').onchange=e=>{LS.set('p2m-thaleon-pc-'+meId(),e.target.checked);if(CUR?.kind==='a')Conv.head()};
+  $('#aipc').onchange=e=>this.setModel(e.target.checked);
   $('#aiclr').onclick=async()=>{if(!await confirmBox(t('Clear this chat?'),t('All questions and answers are removed from this device.'),t('Clear'),{danger:1}))return;this.save([]);if(CUR&&CUR.kind==='a'){CUR.msgs=[];await Conv.paint()}this.sync();toast(t('Chat cleared'))}},
  del(id){this.save(this.all().filter(m=>m.id!==id));if(CUR&&CUR.kind==='a')Conv.remove(id);this.sync()}};

@@ -1016,3 +1016,22 @@ body.thaleon .main.vega .chead .back{display:none}
 #msgs.ai-scroll:hover{scrollbar-color:color-mix(in srgb,var(--text) 38%,transparent) transparent}
 #msgs.ai-scroll::-webkit-scrollbar-thumb{border-radius:1em}
 #msgs.ai-scroll::-webkit-scrollbar-button{display:none}
+
+.modelpick{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:9px;border-radius:18px;background:var(--raise);border:1px solid var(--line);padding:0 13px;height:36px;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
+.modelpick::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.modelpick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px;color:CanvasText;background:Canvas}
+.modelpick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+#pcnotice{max-width:750px;font-size:12px;line-height:1.35;padding:2px 7px 5px;max-height:18vh;overflow:auto}
+#pcnotice[hidden]{display:none}
+.comp textarea{color:var(--text);-webkit-text-fill-color:var(--text);caret-color:var(--text);overflow-y:auto;max-height:min(180px,32dvh);scroll-padding-block:10px}
+.comp textarea::placeholder{-webkit-text-fill-color:var(--muted)}
+.comp .box.dwon textarea::placeholder{-webkit-text-fill-color:transparent}
+html.kb .comp textarea{max-height:min(180px,calc(var(--vh)*.30))}
+html.kb #pcnotice{max-height:calc(var(--vh)*.20)}
+@media(max-width:759px){
+ body.thaleon:has(#ta:focus) .tabs{display:none}
+ body.thaleon .main.vega .comp:focus-within{padding-bottom:8px}
+ .main.vega .chead{gap:4px}
+ .main.vega .chead .who{gap:6px;padding-inline:0}
+}

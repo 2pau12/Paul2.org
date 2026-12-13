@@ -909,3 +909,5 @@
 907|Si tu actives cette option, ta question et jusqu’à six messages récents de Thaleon peuvent être traités sur le PC de Paul2. Le modèle de base prend le relais si le PC est indisponible. Ce choix vaut pour cet appareil.
 908|Thaleon peut se tromper. Touche son nom pour choisir un modèle. Des termes de recherche peuvent être transmis à des sources externes. Évite les données sensibles.
 909|Qwen3 8B · Fonctionne sur le PC de Paul2
+910|Modèle d’IA
+911|Qwen3 fonctionne sur le PC de Paul2. Ta question et jusqu’à six messages récents de Thaleon y sont envoyés. Choisis Base pour éviter cet envoi.

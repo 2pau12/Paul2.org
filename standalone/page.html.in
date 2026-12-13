@@ -152,6 +152,26 @@ header{position:relative}
 #install{background:var(--wash);color:var(--blue);flex:none}
 #installHelp{font-size:13px;color:var(--muted);max-height:24vh;overflow:auto}
 aside{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+
+.modelpick{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:9px;border-radius:18px;background:var(--soft);border:1px solid var(--line);padding:0 13px;height:36px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.modelpick::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.modelpick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px;color:CanvasText;background:Canvas}
+.modelpick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+textarea{color:var(--ink);-webkit-text-fill-color:var(--ink);caret-color:var(--ink);overflow-y:auto}
+textarea::placeholder{-webkit-text-fill-color:var(--muted)}
+#compose{flex-shrink:0}
+#compose .row{gap:6px}
+#counter{margin-left:4px;white-space:nowrap}
+#modelWrap[hidden]{display:none}
+@media(max-width:380px){#counter{display:none}#compose{padding-inline:12px}}
+html.typing body{position:fixed;inset:var(--top) 0 auto;height:var(--visible);overflow:hidden}
+html.typing #home,html.typing footer{display:none}
+html.typing main{min-height:0;overflow:hidden}
+html.typing #compose{margin-top:auto;margin-bottom:6px;padding:10px 13px}
+html.typing textarea{max-height:min(120px,calc(var(--visible)*.29))}
+html.typing header{padding-block:5px}
+html.typing #notice{max-height:12vh;overflow:auto}
 </style>
 <div id="shade" hidden></div>
 <aside hidden>
@@ -182,7 +202,7 @@ aside{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 <form id="compose">
 <textarea maxlength="500" required></textarea>
 <div id="voice" hidden><div id="bars" aria-hidden="true"></div><span id="elapsed">0:00</span></div>
-<div class="row"><span id="counter"></span>
+<div class="row"><label id="modelWrap" class="modelpick"><span>Qwen3 8B</span><select id="model"><option value="pc">Qwen3 8B</option><option value="basic">Basic</option></select></label><span id="counter"></span>
 <button type="button" class="icon" hidden id="discard" data-icon="cross" data-label="36"></button>
 <button type="button" id="mic" class="icon"></button><button id="send" class="solid" data-icon="send" data-label="9"></button></div>
 </form>
@@ -322,7 +342,21 @@ function updateJump(){
 logView.addEventListener('scroll',updateJump,{passive:true});
 addEventListener('resize',updateJump);
 $('#latest').onclick=()=>logView.scrollTo({top:logView.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+const modelNames={"en": "AI model", "nl": "AI-model", "de": "KI-Modell", "fr": "Modèle d’IA", "it": "Modello IA", "ro": "Model AI"};
+let guestModel='pc';
+function showModel(){
+ const select=$('#model'),mode=account?read('model-'+account.record.id,guestModel):guestModel;
+ select.setAttribute('aria-label',modelNames[lang]);
+ select.options[1].textContent=modeLabels[lang].basic;
+ select.value=mode==='basic'?'basic':'pc';
+ $('#modelWrap span').textContent=select.selectedOptions[0].textContent;
+}
+$('#model').onchange=e=>{
+ if(account)save('model-'+account.record.id,e.target.value);else guestModel=e.target.value;
+ showModel()
+};
 function render(){
+ showModel();
  const oldY=logView.scrollTop,nearEnd=logView.scrollHeight-logView.clientHeight-oldY<80;
  $('#install span').textContent=installCopy[lang][0];$('#install').hidden=installed;
  $('#latest').setAttribute('aria-label',installCopy[lang][3]);
@@ -383,9 +417,28 @@ for(const [id,name] of Object.entries({en:'English',nl:'Nederlands',fr:'Françai
 $('select').onchange=e=>{lang=e.target.value;save('language',lang);$('#notice').textContent='';render()};
 $('#theme').onclick=()=>{dark=!dark;save('dark',dark);render()};
 function resize(){
- input.style.height='auto';input.style.height=Math.min(120,Math.max(56,input.scrollHeight))+'px';
+ const prev=input.scrollTop;input.style.height='auto';input.style.height=Math.min(120,Math.max(56,input.scrollHeight))+'px';
+ input.scrollTop=input.selectionEnd===input.value.length?input.scrollHeight:prev;
  $('#counter').textContent=input.value.length+' / 500'
 }
+// Follow the visual viewport as mobile keyboards resize or pan the page.
+(function(){
+ const vv=window.visualViewport,root=document.documentElement;
+ let frame=0;
+ function sync(){
+  frame=0;
+  const height=Math.round(vv?.height||innerHeight),top=Math.max(0,Math.round(vv?.offsetTop||0));
+  const typing=document.activeElement===input&&(vv?.scale||1)<1.05&&
+    (height<innerHeight-40||matchMedia('(pointer:coarse)').matches||innerWidth<760);
+  root.classList.toggle('typing',typing);
+  root.style.setProperty('--visible',height+'px');root.style.setProperty('--top',top+'px');
+  if(typing&&input.selectionEnd===input.value.length)input.scrollTop=input.scrollHeight
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(sync)}
+ for(const name of ['focus','blur'])input.addEventListener(name,()=>{queue();setTimeout(queue,350)});
+ vv?.addEventListener('resize',queue);vv?.addEventListener('scroll',queue);
+ addEventListener('resize',queue);addEventListener('pageshow',queue)
+})();
 input.oninput=resize;
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#compose').requestSubmit()}};
 async function post(path,body,token=account?.token){
@@ -401,7 +454,7 @@ async function post(path,body,token=account?.token){
  }finally{clearTimeout(timeout)}
 }
 function forget(){try{localStorage.removeItem('th-session')}catch{}}
-function signOut(){forget();account=null;threads=[];current=null;choose(null)}
+function signOut(){guestModel='pc';forget();account=null;threads=[];current=null;choose(null)}
 function signedIn(result){
  const {id,username,name,avatar,mod}=result.record;
  account={token:result.token,record:{id,username,name,avatar,mod}};
@@ -515,12 +568,13 @@ $('#compose').onsubmit=async e=>{
  const q=input.value.trim();if(!q||restoring||waiting||recording)return;
  if(!account){showLogin();return}
  if(!owner())return $('#notice').textContent=t(18)
+ const pcOptIn=$('#model').value==='pc';
  const previous=current?.[current.length-1];
  const history=(current||[]).slice(-6).map(({r,t})=>({r,t}));
  if(!current){current=[];threads.unshift(current)}
  current.push({r:'u',t:q});waiting=true;$('#notice').textContent='';input.value='';resize();render();
  try{
-  const reply=await post('/api/p2/thaleon/ask',{q,history,hasSource:!!previous?.src?.url,lang:q===spoken?.text?spoken.lang:lang});spoken=null;
+  const reply=await post('/api/p2/thaleon/ask',{q,history,pcOptIn,hasSource:!!previous?.src?.url,lang:q===spoken?.text?spoken.lang:lang});spoken=null;
   if(!reply.text||reply.retry)throw Error();
   current.push({r:'a',t:reply.need==='loc'?t(32):reply.text,mode:reply.mode,src:reply.kind==='source'?previous?.src:reply.src,acts:Array.isArray(reply.acts)?reply.acts.filter(a=>a&&typeof a.url==='string'):[]});
   if(threads[0]!==current){threads.splice(threads.indexOf(current),1);threads.unshift(current)}
@@ -539,13 +593,13 @@ let recording=null,spoken=null;
 function controls(){
  const r=recording,active=!!r,live=r?.recorder?.state==='recording';
  $('#voice').hidden=!live;input.hidden=!!live;
- $('#counter').hidden=!!live;
+ $('#counter').hidden=!!live;$('#modelWrap').hidden=!!live;
  $('#discard').hidden=!live;
  $('#mic').disabled=restoring||waiting||(active&&!live);
  $('#mic').innerHTML=svg(live?'stop':'mic');
  $('#mic').classList.toggle('live',!!live);
  $('#mic').title=t(live?35:34);$('#mic').setAttribute('aria-label',$('#mic').title);
- for(const id of ['#account','#clear','#new','#send','#menu','select'])$(id).disabled=restoring||waiting||active;
+ for(const id of ['#account','#clear','#new','#send','#menu','select','#model'])$(id).disabled=restoring||waiting||active;
  input.readOnly=active;
 }
 function release(r){

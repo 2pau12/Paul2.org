@@ -1,6 +1,6 @@
 # Use your Windows PC with Thaleon
 
-The standalone preview is owner-only. Every verified Messenger user can open Thaleon, tap its name and turn on **Use Qwen3 8B when available**. Before a first send without a saved choice, Messenger offers Qwen3 as the primary option alongside Basic. Nothing is sent until the user chooses. Existing choices persist per account on each device. A model request can send the question, up to six recent Thaleon messages and reference notes to Paul2’s PC. The PC must be awake and online with Ollama running and WireGuard active. Both windows can close. Keep user prompts private and avoid request logging.
+The standalone preview is owner-only. Select Qwen3 8B or Basic beside the Thaleon title in Messenger or beside the message counter in standalone. Both default to Qwen3 8B. Each site remembers the choice per account on this device. Messenger shows a notice before the first PC send. Basic skips the PC. A model request can send the question, up to six recent Thaleon messages and reference notes to Paul2’s PC. The PC must be awake and online with Ollama running and WireGuard active. Both windows can close. Keep user prompts private and avoid request logging.
 
 ## 1. Prepare Windows
 

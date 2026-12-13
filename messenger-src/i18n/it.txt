@@ -908,3 +908,5 @@
 907|Se attivi questa opzione, la domanda e fino a sei messaggi recenti di Thaleon potranno essere elaborati sul PC di Paul2. Se non è disponibile, risponderà il modello base. La scelta vale per questo dispositivo.
 908|Thaleon può sbagliare. Tocca il nome per scegliere un modello. I termini di ricerca possono essere inviati a fonti esterne. Evita dati sensibili.
 909|Qwen3 8B · In esecuzione sul PC di Paul2
+910|Modello IA
+911|Qwen3 gira sul PC di Paul2. La domanda e fino a sei messaggi recenti di Thaleon vengono inviati a quel PC. Scegli Base per evitarlo.

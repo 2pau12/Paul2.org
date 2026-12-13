@@ -908,5 +908,7 @@
 "Use Qwen3 8B when available",
 "When enabled, your question and up to six recent Thaleon messages may be processed on Paul2’s PC. Basic takes over if the PC is unavailable. This choice applies on this device.",
 "Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.",
-"Qwen3 8B · Runs on Paul2’s PC"
+"Qwen3 8B · Runs on Paul2’s PC",
+"AI model",
+"Qwen3 runs on Paul2’s PC. Sending shares your question and up to six recent Thaleon messages. Choose Basic to keep them off that PC."
 ]

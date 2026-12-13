@@ -909,3 +909,5 @@
 907|Als je dit aanzet, kunnen je vraag en maximaal zes recente Thaleon-berichten op de pc van Paul2 worden verwerkt. Als de pc niet beschikbaar is, neemt Basis het over. Je keuze geldt op dit apparaat.
 908|Thaleon kan fouten maken. Tik op de naam om een model te kiezen. Zoektermen kunnen naar externe bronnen gaan. Deel geen gevoelige gegevens.
 909|Qwen3 8B · Draait op de pc van Paul2
+910|AI-model
+911|Qwen3 draait op de pc van Paul2. Je stuurt je vraag en maximaal zes recente Thaleon-berichten mee. Kies Basis om die niet naar die pc te sturen.

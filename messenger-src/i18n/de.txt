@@ -909,3 +909,5 @@
 907|Wenn aktiviert, können deine Frage und bis zu sechs letzte Thaleon-Nachrichten auf dem PC von Paul2 verarbeitet werden. Ist der PC nicht verfügbar, übernimmt Basis. Diese Wahl gilt für dieses Gerät.
 908|Thaleon kann Fehler machen. Tippe auf den Namen, um ein Modell auszuwählen. Suchbegriffe können an externe Quellen gesendet werden. Teile keine sensiblen Daten.
 909|Qwen3 8B · Läuft auf dem PC von Paul2
+910|KI-Modell
+911|Qwen3 läuft auf dem PC von Paul2. Deine Frage und bis zu sechs letzte Thaleon-Nachrichten werden dorthin gesendet. Mit Basis bleiben sie von diesem PC fern.

@@ -284,7 +284,7 @@ if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('io
 /* iOS also slides the page up to show the text box, sometimes after the keyboard is already open, and scrolling back fights its animation.
    So the app follows the visible part instead: same height, moved down by however far iOS slid. The newest messages stay in view. */
 (function(){const vv=window.visualViewport;if(!vv)return;const de=document.documentElement;let raf=0;
- const f=()=>{raf=0;const kb=vv.scale<1.05&&vv.height<window.innerHeight-100,ms=document.querySelector('body.open .main .msgs')||document.querySelector('.main .msgs'),
+ const f=()=>{raf=0;const kb=vv.scale<1.05&&(vv.height<window.innerHeight-100||(document.activeElement?.id==='ta'&&vv.height<window.innerHeight-40)),ms=document.querySelector('body.open .main .msgs')||document.querySelector('.main .msgs'),
   h=Math.round(vv.height)+'px',top=kb?Math.max(0,Math.round(vv.offsetTop))+'px':'';
   if(kb===de.classList.contains('kb')&&(!kb||(de.style.getPropertyValue('--vh')===h&&de.style.getPropertyValue('--vtop')===top)))return;
   const bot=ms&&ms.clientHeight&&ms.scrollHeight-ms.scrollTop-ms.clientHeight<80;
@@ -292,7 +292,8 @@ if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('io
   if(kb){de.style.setProperty('--vh',h);de.style.setProperty('--vtop',top)}else{de.style.removeProperty('--vh');de.style.removeProperty('--vtop');if(window.scrollY)window.scrollTo(0,0)}
   if(bot)requestAnimationFrame(()=>{ms.scrollTop=ms.scrollHeight})};
  const q=()=>{if(!raf)raf=requestAnimationFrame(f)};
- vv.addEventListener('resize',q);vv.addEventListener('scroll',q);window.addEventListener('focusout',()=>setTimeout(q,300));f()})();
+ vv.addEventListener('resize',q);vv.addEventListener('scroll',q);for(const type of ['focusin','focusout','orientationchange','resize','pageshow'])window.addEventListener(type,()=>{q();setTimeout(q,350)});
+ document.addEventListener('input',e=>{if(e.target.id==='ta')q()});f()})();
 /* tapping a notification opens the right chat or call */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open'&&d.url){try{const h=new URL(d.url).hash;if(h)location.hash=h}catch(x){}}});
 async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=await CallAPI.history();S.calls=r.items||[];S.callsAt=Date.now();

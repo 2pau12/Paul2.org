@@ -59,6 +59,15 @@ class Routing(unittest.TestCase):
     def ask(self, owner=True):
         return ai.answer('Explain how a rainbow forms', [], 'en', owner_preview=owner)['text']
 
+    def test_standalone_choice(self):
+        def ask(**opts):
+            return ai.answer("Explain how rainbows form", [], "en", owner_preview=True, **opts)["mode"]
+        self.assertEqual(ask(), "pc")
+        self.assertEqual(ask(pc_opt_in=False), "basic")
+        self.assertEqual(ask(pc_opt_in=True), "pc")
+        self.server.mode = "disconnect"
+        self.assertEqual(ask(pc_opt_in=True), "basic")
+
     def test_messenger_modes(self):
         def route(enabled):
             return ai.answer("Explain how rainbows work", [], "en", pc_opt_in=enabled)["mode"]

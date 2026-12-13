@@ -934,3 +934,47 @@
 933|Impossibile creare la bozza. Inserisci l’evento manualmente.
 934|Giorno
 935|Settimana
+936|Le modifiche valgono solo per il calendario Paul2.
+937|Lezione originale
+938|Ripristina
+939|Ripristinato
+940|Incolla il link ICS privato di Planner. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.
+941|Colore
+942|Predefinito
+943|Indaco
+944|Giallo
+945|Nessun evento trovato.
+946|Verifica le modifiche salvate.
+947|Paul2 trascrive mentre parli e ricontrolla il testo quando ti fermi.
+948|Minuti prima dell’inizio
+949|Paul2 riceve l’ora del promemoria. Salvando attivi le notifiche su questo dispositivo.
+950|Scegli un orario futuro.
+951|Nessun evento corrispondente.
+952|Da fare
+953|Attività
+954|Nuova attività
+955|Scadenza
+956|Verifica
+957|Compiti
+958|Lezioni nascoste
+959|Tutto fatto!
+960|Copia il link ICS completo del Planner.
+961|Link rifiutato. Crea un nuovo profilo ICS.
+962|Smartschool non risponde. Riprova tra un minuto.
+963|Seleziona meno elementi nel profilo ICS.
+964|Calendario illeggibile.
+965|Impossibile salvare il link sul dispositivo.
+966|Planner non disponibile. Controlla l’aggiornamento del server Paul2.
+967|Alcune voci non sono state importate.
+968|Ora di scadenza
+969|Senza scadenza
+970|Cronologia
+971|File
+972|Chat e file restano in questo browser. Cancellando i dati del sito li perderai.
+973|Eliminare la chat?
+974|Messaggi e file salvati saranno eliminati da questo browser.
+975|Scegli un file per questa chat.
+976|Impossibile salvare la chat.
+977|Impossibile salvare il file.
+978|Impossibile aprire il file.
+979|Qwen3 condivide la domanda, i messaggi recenti e i dettagli precedenti pertinenti di questa chat con il PC di Paul2.

@@ -935,3 +935,47 @@
 933|Kein Entwurf möglich. Trage den Termin manuell ein.
 934|Tag
 935|Woche
+936|Änderungen gelten nur in deinem Paul2-Kalender.
+937|Ursprüngliche Stunde
+938|Wiederherstellen
+939|Wiederhergestellt
+940|Füge deinen privaten ICS-Link aus Planner ein. Paul2 liest ihn beim Öffnen oder Aktualisieren. Änderungen bleiben in Paul2.
+941|Farbe
+942|Standard
+943|Indigo
+944|Gelb
+945|Keine Termine gefunden.
+946|Prüfe, welche Änderungen gespeichert wurden.
+947|Paul2 transkribiert beim Sprechen und prüft den Text beim Stoppen erneut.
+948|Minuten vor Beginn
+949|Paul2 erhält die Erinnerungszeit. Speichern aktiviert Benachrichtigungen auf diesem Gerät.
+950|Wähle eine zukünftige Erinnerungszeit.
+951|Keine passenden Termine.
+952|Aufgaben
+953|Aufgabe
+954|Neue Aufgabe
+955|Fällig am
+956|Test
+957|Hausaufgaben
+958|Ausgeblendete Stunden
+959|Alles erledigt!
+960|Kopiere den vollständigen ICS-Link aus Planner.
+961|Link abgelehnt. Erstelle ein neues ICS-Profil.
+962|Smartschool antwortet nicht. Versuche es in einer Minute erneut.
+963|Wähle weniger Einträge im ICS-Profil.
+964|Kalender nicht lesbar.
+965|Link kann hier nicht gespeichert werden.
+966|Planner nicht verfügbar. Paul2-Serverupdate prüfen.
+967|Einige Einträge konnten nicht importiert werden.
+968|Uhrzeit
+969|Ohne Fälligkeitsdatum
+970|Chatverlauf
+971|Dateien
+972|Chats und Dateien bleiben in diesem Browser. Beim Löschen der Websitedaten gehen sie verloren.
+973|Chat löschen?
+974|Nachrichten und gespeicherte Dateien werden aus diesem Browser gelöscht.
+975|Wähle eine Datei für diesen Chat.
+976|Chat konnte nicht gespeichert werden.
+977|Datei konnte nicht gespeichert werden.
+978|Datei konnte nicht geöffnet werden.
+979|Qwen3 teilt deine Frage, letzte Nachrichten und relevante frühere Angaben dieses Chats mit Paul2s PC.

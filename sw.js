@@ -50,8 +50,8 @@ async function show(d) {
     tag,
     renotify: true,
     requireInteraction: call,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: d.type === 'calendar' ? '/calendar-192.png' : '/icon-192.png',
+    badge: d.type === 'calendar' ? '/calendar-badge.png' : '/icon-192.png',
     data: { url: d.url || 'https://paul2.org/', call: call },
   };
   if (call) {

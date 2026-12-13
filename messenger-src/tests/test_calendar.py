@@ -66,6 +66,45 @@ END:VCALENDAR""")
                 p2calendar.read('webcal://example.smartschool.be/planner/sync/ics/a/b')
             self.assertEqual(connection.call_count,1)
 
+    def test_homework(self):
+        result=p2calendar.parse("""BEGIN:VCALENDAR
+BEGIN:VTODO
+UID:assignment
+SUMMARY:Huiswerk
+DESCRIPTION:Chapter 6\\nQuestions 4 to 7
+DUE;VALUE=DATE:20261222
+END:VTODO
+BEGIN:VTODO
+UID:done
+STATUS:COMPLETED
+SUMMARY:Homework
+END:VTODO
+BEGIN:VEVENT
+UID:broken
+DTSTART:invalid
+END:VEVENT
+BEGIN:VEVENT
+UID:test
+DTSTART:20261216T080000Z
+SUMMARY:Wiskunde
+CATEGORIES:Toets
+END:VEVENT
+END:VCALENDAR""")
+        self.assertEqual(result["skipped"],1)
+        assignment,test=result["events"]
+        self.assertEqual(assignment["task"],"homework")
+        self.assertEqual(assignment["start"],"2026-12-22")
+        self.assertEqual(assignment["notes"],"Chapter 6\nQuestions 4 to 7")
+        self.assertEqual(test["task"],"test")
+
+    def test_bad_profile(self):
+        with patch("http.client.HTTPSConnection") as conn:
+            conn.return_value.getresponse.return_value.status=403
+            with self.assertRaisesRegex(p2calendar.PlannerError,"expired"):
+                p2calendar.read("https://school.smartschool.be/planner/sync/ics/a/b.ics")
+            with self.assertRaisesRegex(p2calendar.PlannerError,"link"):
+                p2calendar.read("https://school.smartschool.be/planner")
+
     def test_draft(self):
         raw = '{"title":"Practice","start":"2026-12-14T15:00","location":"Park","other":"ignore"}'
         with patch.object(p2ai,'try_pc',return_value=raw) as pc:

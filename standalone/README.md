@@ -19,7 +19,7 @@ Choose Install Thaleon from the chat history panel. Use the browser install prom
 
 ## Accounts and voice
 
-Registration opens Paul2's existing signup page. Verified users can sign in and see their Paul2 profile photo, but the standalone question and dictation routes check admin status and username on the server. Dictation records for up to 55 seconds. Stop to transcribe through the existing Paul2 Whisper service or discard to cancel. Check the returned text before sending.
+Registration opens Paul2's existing signup page. Verified users can sign in and see their Paul2 profile photo, but the standalone question and dictation routes check admin status and username on the server. Dictation records for up to 55 seconds. During recording the Paul2 Whisper service receives short audio segments for draft text. Stop for a full transcription that replaces the preview. Discard restores the original text and cancels future segments. Check the returned text before sending.
 
 ## Forecasts
 
@@ -36,3 +36,8 @@ Run the local tests with PYTHONPATH set to the extracted server ai directory and
 The interface setting controls menus and labels. Answers use the current question's language cues, recent user turns for ambiguous follow-ups, and the interface locale as fallback. Standalone voice input asks the multilingual Whisper model to detect speech automatically. Messenger retains its existing explicit dictation locale. Short clips can be misidentified.
 
 Tap the profile to reveal the separate sign-out action. Ask for explanations in the conversation. Returned HTTPS links are stored with new messages. Messages saved by older builds may lack the URL, so ask again to get a new link.
+### Worksheet review
+
+Both interfaces use messenger-src/src/study.js. Run ollama pull qwen3-vl:4b on the PC and install poppler-utils on the server (included in setup). The paperclip attaches a file directly to the message box. The whole document is submitted on send. The server processes every PDF page or text segment in order and the composer shows progress. The full file stays in memory during processing, with a three-minute timeout between parts. Keep the chat open until completion. The optional handwriting key can be selected before attaching a PDF or image. Remove the attachment with × when done. Only the conversation is saved to chat history.
+ 
+Paul2 Messenger organises its own Thaleon conversations per account in browser storage. The former single chat remains the first thread. Each message can include up to six recent turns and eight relevant earlier user messages from the same chat. Sent attachment copies live in IndexedDB with a small-file localStorage fallback. Selecting × detaches a file. Use the thread’s Files control to select or delete it. Clearing a chat deletes its files. Clearing site data also deletes local history. This does not sync files between devices.

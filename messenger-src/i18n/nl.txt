@@ -935,3 +935,47 @@
 933|Geen voorstel beschikbaar. Voeg de afspraak handmatig toe.
 934|Dag
 935|Week
+936|Wijzigingen gelden alleen in je Paul2-agenda.
+937|Originele les
+938|Herstellen
+939|Hersteld
+940|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Wijzigingen blijven in Paul2.
+941|Kleur
+942|Standaard
+943|Indigo
+944|Geel
+945|Geen afspraken gevonden.
+946|Controleer welke wijzigingen zijn opgeslagen.
+947|Paul2 zet je stem tijdens het spreken om in tekst en controleert die als je stopt.
+948|Minuten voor aanvang
+949|Paul2 ontvangt het herinneringstijdstip. Opslaan activeert meldingen op dit apparaat.
+950|Kies een tijdstip in de toekomst.
+951|Geen overeenkomende afspraken.
+952|Takenlijst
+953|Taak
+954|Nieuwe taak
+955|Deadline
+956|Toets
+957|Huiswerk
+958|Verborgen lessen
+959|Alles gedaan!
+960|Kopieer de volledige ICS-link uit Planner.
+961|Smartschool weigert deze link. Maak een nieuw ICS-profiel.
+962|Smartschool antwoordt niet. Probeer over een minuut opnieuw.
+963|Selecteer minder items in het ICS-profiel.
+964|Deze link gaf geen leesbare agenda.
+965|Kan de link niet opslaan op dit apparaat.
+966|Planner niet beschikbaar. Controleer de Paul2-serverupdate.
+967|Sommige afspraken konden niet worden ingevoerd.
+968|Tijdstip
+969|Geen deadline
+970|Chatgeschiedenis
+971|Bestanden
+972|Chats en bestanden blijven in deze browser. Als je sitegegevens wist, verdwijnen ze.
+973|Chat verwijderen?
+974|Dit verwijdert berichten en opgeslagen bestanden uit deze browser.
+975|Kies een bestand voor deze chat.
+976|Kan deze chat niet opslaan.
+977|Kan dit bestand niet opslaan.
+978|Kan dit bestand niet openen.
+979|Qwen3 deelt je vraag, recente berichten en relevante eerdere informatie uit deze chat met de pc van Paul2.

@@ -979,3 +979,7 @@
 977|Datei konnte nicht gespeichert werden.
 978|Datei konnte nicht geöffnet werden.
 979|Qwen3 teilt deine Frage, letzte Nachrichten und relevante frühere Angaben dieses Chats mit Paul2s PC.
+980|Synchronisierung pausiert. Wir versuchen es automatisch erneut.
+981|Das Gespräch wird auf allen deinen Geräten gelöscht.
+982|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
+983|Kalenderoptionen

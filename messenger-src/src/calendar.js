@@ -5,8 +5,32 @@ const Cal=(()=>{
   read=v=>new Date(v.length===10?v+'T00:00':v), add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),
   fmt=(d,o)=>d.toLocaleDateString(LOC(),o), col='calendar_events', link=()=>'p2m-planner-'+meId();
  let weekly=false,day,root,uid,events=[],school=[],seq=0,err='',loading=false;
- let clockTimer;
- function reset(){clearTimeout(clockTimer);seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false}
+ let clockTimer,planner=null,snapshot='',checking=false;
+ const fingerprint=rows=>JSON.stringify(rows.map(r=>[r.id,r.payload,r.notifyAt]));
+ async function checkCalendar(){
+  const n=seq;
+  if(!current(n)||document.hidden||loading||checking||$('#scrim')||root.querySelector(':active'))return;
+  checking=true;
+  try{
+   const rows=await all(col,{sort:'id'});
+   if(current(n)&&!root.querySelector(':active')&&!$('#scrim')&&fingerprint(rows)!==snapshot)await reload(true,rows)
+  }catch{}finally{checking=false}
+ }
+ window.addEventListener('focus',checkCalendar);
+ window.addEventListener('online',checkCalendar);
+ document.addEventListener('visibilitychange',checkCalendar);
+ setInterval(checkCalendar,15000);
+ async function storePlanner(value){
+  const owner=meId(),n=seq;
+  if(!await Media.caps('plannerSync'))return;
+  if(!current(n))throw Error();
+  const payload=await E2E.seal(JSON.stringify({url:value}),(await E2E.key()).pub);
+  if(!current(n))throw Error();
+  const result=planner?await edit(col,planner.id,{payload}):await make(col,{user:owner,planner:true,payload});
+  if(!current(n))throw Error();
+  planner=result
+ }
+ function reset(){planner=null;snapshot="";clearTimeout(clockTimer);seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false}
  function current(n){return n===seq&&uid===meId()&&root?.isConnected}
  async function open(el){
   reset();uid=meId();weekly=LS.get('p2m-week-'+uid)===true;day=add(new Date(),0);
@@ -33,28 +57,46 @@ const Cal=(()=>{
   err=r.skipped?t('Some calendar entries could not be imported.'):'';
   return r.events.map(e=>({...e,school:true}))
  }
- async function reload(refreshSchool=true){
+ async function reload(refreshSchool=true,found){
+  const scroll=found&&$(".calbody",root)?.scrollTop;
   const n=++seq;loading=true;err='';draw();
   try{
    if(!await Media.caps('calendar'))throw Error();
-   const rows=await all(col,{sort:'id'});if(!current(n))return;
+   const rows=found||await all(col,{sort:'id'});if(!current(n))return;
    const list=[];
+   planner=rows.find(row=>row.planner)||null;
+   let saved=LS.get(link());
+   if(planner){
+    const value=JSON.parse(await E2E.open(planner.payload));
+    if(!current(n))return;
+    if(typeof value?.url!=='string'){err=t('Some events could not be decrypted.');school=[];saved=null}
+    else{
+    saved=value.url?await E2E.seal(value.url,(await E2E.key()).pub):null;
+    if(!current(n))return;
+    LS.set(link(),saved);
+    if(!saved)school=[]
+    }
+   }
    for(const row of rows){
-    const data=JSON.parse(await E2E.open(row.payload));
+    if(row.planner)continue;
+    let data;
+    try{data=JSON.parse(await E2E.open(row.payload))}catch{}
     if(!current(n))return;
     if(data?.todo||data?.colors||(data?.start&&data.end)||(data?.sourceId&&data.changes))list.push({...data,id:row.id,notifyAt:row.notifyAt||0,school:false});else err=t('Some events could not be decrypted.')
    }
    events=list;
-   const saved=LS.get(link());
+   snapshot=fingerprint(rows);
    if(saved&&refreshSchool){
     draw();
     try{
      const url=await E2E.open(saved);if(!url||!current(n))throw Error();
+     if(!planner)await storePlanner(url);
+     if(!current(n))return;
      const next=await feed(url);if(current(n)){school=next;await reconcile(next)}
     }catch(_){if(current(n))err=plannerError(_.status===429?'busy':_.planner)}
    }else if(!saved)school=[]
   }catch(_){if(current(n))err=t('Calendar unavailable. Try again later.')}
-  if(current(n)){loading=false;draw();if(pending){const spec=pending;pending=null;dispatch(spec)}}
+  if(current(n)){loading=false;draw();if(scroll!=null)$('.calbody',root).scrollTop=scroll;if(pending){const spec=pending;pending=null;dispatch(spec)}}
  }
  // Allocate lanes per connected cluster, reusing each lane as soon as it frees up.
  function lanes(items){
@@ -400,15 +442,14 @@ const Cal=(()=>{
   const label=weekly?short(week)+' – '+short(days[6].d):fmt(day,{weekday:'long',day:'numeric',month:'short'});
   root.classList.toggle('weekly',weekly);
   root.innerHTML=`<header><button class="ibtn" data-go="#/chats" aria-label="${t('Chats')}">${I('back')}</button>
-   <h1>${t('Calendar')}</h1><button class="btn ghost sm" id="school" ${loading?'disabled':''}>${I(LS.get(link())?'check':'link')} Smartschool</button>
-   <button class="ibtn" id="reloadcal" aria-label="${t('Refresh')}" ${loading?'disabled':''}>${I('refresh')}</button></header>
+   <h1>${t('Calendar')}</h1>
+   <div class="calmode"><div><button data-mode="day" aria-pressed="${!weekly}">${t('Day')}</button><button data-mode="week" aria-pressed="${weekly}">${t('Week')}</button></div></div>
+   <button id="calnew" class="ibtn" aria-label="${t('New event')}" title="${t('New event')}">${I('plus')}</button>
+   <button id="caloptions" class="ibtn" aria-label="${t('Calendar options')}" title="${t('Calendar options')}">${I('more')}</button></header>
    <div class="calwrap"><div class="calbar"><label>${fmt(day,{month:'long',year:'numeric'})}${I('down')}<input type="date" value="${date(day)}" aria-label="${t('Calendar')}"></label>
    <button class="btn ghost sm" data-day="${today}">${t('Today')}</button><button class="ibtn prev" data-day="${date(add(day,-7))}" aria-label="${t('Previous week')}">${I('chev')}</button>
    <button class="ibtn" data-day="${date(add(day,7))}" aria-label="${t('Next week')}">${I('chev')}</button></div>
-   <div class="calmode"><div><button data-mode="day" aria-pressed="${!weekly}">${t('Day')}</button><button data-mode="week" aria-pressed="${weekly}">${t('Week')}</button></div><strong>${label}</strong></div>
-   <div class="calweek">${days.map(dateButton).join('')}</div>
-   <div class="calbar actions">
-   <button class="btn ghost" id="tasks" ${loading?'disabled':''}>✓ ${t('To-do list')} · ${tasks().length}</button><button id="calask"  class="btn ghost">${I('thaleon')}${t('Ask Thaleon')}</button><button id="calnew" class="btn">${I('plus')}${t('New event')}</button></div>
+   <div class="calweek" aria-label="${label}">${days.map(dateButton).join('')}</div>
    ${err?'<p role="alert">'+esc(err)+'</p>':''}
    ${!weekly&&!selected.items.length&&!due(selected)?'<p>'+(loading?'…':t('Nothing planned for this day.'))+'</p>':''}
    ${visible.some(x=>due(x))?'<div class="daytasks">'+visible.map(x=>'<div>'+due(x)+'</div>').join('')+'</div>':''}
@@ -456,9 +497,13 @@ const Cal=(()=>{
    create(+b.dataset.hour,day)
   });
   $('.calbar input',root).onchange=e=>{if(e.target.value)jump(e.target.value)};
-  $('#tasks').onclick=showTasks;
-  $('#calnew').onclick=()=>create(9);$('#calask').onclick=()=>ask('',day);
-  $('#school').onclick=connect;$('#reloadcal').onclick=()=>reload()
+  $('#calnew').onclick=()=>create(9);
+  $('#caloptions').onclick=()=>menu([
+   {icon:'check',label:t('To-do list')+' · '+tasks().length,run:showTasks},
+   {icon:'thaleon',label:t('Ask Thaleon'),run:()=>ask('',day)},
+   {icon:LS.get(link())?'check':'link',label:'Smartschool',run:connect},
+   {icon:'refresh',label:t('Refresh'),run:()=>reload()}
+  ],t('Calendar'))
  }
  function jump(v){day=add(read(v),0);draw()}
  function create(hour,d=day){editor({start:date(d)+'T'+pad(hour)+':00'})}
@@ -468,7 +513,7 @@ const Cal=(()=>{
   const box=sheet(`<h3>Smartschool</h3><p>Planner → ⚙ Beheer → Planner delen (ICS-export) → Profiel toevoegen</p><p>${t('Paste your private Planner ICS link. Paul2 reads it when you open or refresh Calendar. Edits stay in Paul2.')}</p>
   <input class="in" placeholder="https://…smartschool.be/planner/sync/ics/…" type="password" autocomplete="off" maxlength="2048" aria-label="Smartschool ICS"><p role="alert" class="feederror"></p>
   <div class="btns">${saved?'<button class="btn dangerghost">'+t('Disconnect')+'</button>':''}<button class="btn sync">${t('Connect')}</button></div>`);
-  if(saved)$('.dangerghost',box).onclick=async()=>{if(id!==meId())return;try{await reconcile([])}catch(_){return toast(t('Something went wrong.'))}if(id!==meId())return;seq++;loading=false;LS.set(link(),null);school=[];err='';closeSheet();draw()};
+  if(saved)$('.dangerghost',box).onclick=async()=>{if(id!==meId())return;try{await storePlanner("");await reconcile([])}catch(_){return toast(t('Something went wrong.'))}if(id!==meId())return;seq++;loading=false;LS.set(link(),null);school=[];err='';closeSheet();draw()};
   const btn=$('.sync',box);
   btn.onclick=()=>busy(btn,async()=>{
    try{
@@ -481,6 +526,7 @@ const Cal=(()=>{
     if(!box.isConnected||meId()!==id)return;
     const payload=await E2E.seal(url,(await E2E.key()).pub);
     if(!box.isConnected||meId()!==id)return;
+    await storePlanner(url);
     LS.set(link(),payload);if(LS.get(link())!==payload)throw {planner:'storage'};
     school=next;await reconcile(next);if(id!==meId())return;seq++;loading=false;closeSheet();draw()
    }catch(_){$('.feederror',box).textContent=plannerError(_.status===429?'busy':_.planner)}

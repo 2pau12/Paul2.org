@@ -1,8 +1,8 @@
-# Thaleon standalone preview
+# Thaleon
 
-The public page on thaleon.paul2.org uses the Paul2 email/password login and supports email MFA. Only the verified, unbanned paul2 account with the mod flag can use the standalone question route. Messenger keeps its own route and both share the existing question limits. There is no Google sign-in in this preview.
+The public page on thaleon.paul2.org uses the Paul2 email/password login and supports email MFA. Verified, active users share one text conversation between the standalone app and Messenger. Both routes share the existing question limits.
 
-The app stores the Paul2 login token in local storage on this origin and validates it through auth-refresh on reload. Passwords and email codes are never persisted by the app. Sign out on shared devices. Chat history stays in the browser per account, up to 40 conversations of 100 messages each. Sign-out hides the history. Use Delete all chats before signing out to remove it on a shared device.
+The app validates its locally saved Paul2 login through auth-refresh on reload. Passwords and email codes are never persisted by the app. A local message cache and pending operations are scoped by account. Sign out on shared devices.
 
 Edit page.html.in, then rebuild from the repository root with a different temporary output path.
 
@@ -11,11 +11,11 @@ Edit page.html.in, then rebuild from the repository root with a different tempor
     tar xOzf p2server-next.tgz pb_hooks/p2_ai.pb.js | node --check
     mv p2server-next.tgz p2server.tgz
 
-After deployment and p2update, check both Messenger and the standalone page. Test owner login, a calculation, chat history and sign-out. Verify a non-owner cannot use the preview. The installer validates the Caddy configuration before replacing it.
+After p2update, verify text replies on both sites, sign-out, device sync, account isolation and calendar refresh.
 
 ## Install Thaleon
 
-Choose Install Thaleon from the chat history panel. Use the browser install prompt or the share menu on iOS. The standalone app needs a connection. It has no offline copy of private messages beyond existing local history. The installer writes the manifest, service worker and PNGs alongside the page. App icons derive from the existing Thaleon SVG. Rebuild icons with python3 standalone/icons.py on a machine with PyGObject, librsvg and GdkPixbuf.
+Choose Install Thaleon from the top-left menu. Use the browser install prompt or the share menu on iOS.
 
 ## Accounts and voice
 
@@ -36,8 +36,11 @@ Run the local tests with PYTHONPATH set to the extracted server ai directory and
 The interface setting controls menus and labels. Answers use the current question's language cues, recent user turns for ambiguous follow-ups, and the interface locale as fallback. Standalone voice input asks the multilingual Whisper model to detect speech automatically. Messenger retains its existing explicit dictation locale. Short clips can be misidentified.
 
 Tap the profile to reveal the separate sign-out action. Ask for explanations in the conversation. Returned HTTPS links are stored with new messages. Messages saved by older builds may lack the URL, so ask again to get a new link.
-### Worksheet review
 
-Both interfaces use messenger-src/src/study.js. Run ollama pull qwen3-vl:4b on the PC and install poppler-utils on the server (included in setup). The paperclip attaches a file directly to the message box. The whole document is submitted on send. The server processes every PDF page or text segment in order and the composer shows progress. The full file stays in memory during processing, with a three-minute timeout between parts. Keep the chat open until completion. The optional handwriting key can be selected before attaching a PDF or image. Remove the attachment with × when done. Only the conversation is saved to chat history.
- 
-Paul2 Messenger organises its own Thaleon conversations per account in browser storage. The former single chat remains the first thread. Each message can include up to six recent turns and eight relevant earlier user messages from the same chat. Sent attachment copies live in IndexedDB with a small-file localStorage fallback. Selecting × detaches a file. Use the thread’s Files control to select or delete it. Clearing a chat deletes its files. Clearing site data also deletes local history. This does not sync files between devices.
+## Sync
+
+Both clients build with messenger-src/src/assistant-sync.js. The server stores encrypted assistant records and derives a per-account key using pb/thaleon.key. Preserve that file across upgrades and restores. This is server-managed encryption. Private Messenger conversations and calendars continue to use separate linked-device encryption.
+
+The first visit imports existing local conversation text. Older standalone messages lack dates, so their order is retained with approximate timestamps. No attachment bytes are migrated. Clear the chat from Messenger to remove known messages from the shared log. Old browser data remains on its original device.
+
+Smartschool uses one encrypted calendar record per account. Disconnecting leaves an encrypted empty preference to prevent older devices from reconnecting it automatically.

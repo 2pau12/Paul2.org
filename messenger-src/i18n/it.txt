@@ -978,3 +978,7 @@
 977|Impossibile salvare il file.
 978|Impossibile aprire il file.
 979|Qwen3 condivide la domanda, i messaggi recenti e i dettagli precedenti pertinenti di questa chat con il PC di Paul2.
+980|Sincronizzazione in pausa. Riproveremo automaticamente.
+981|La conversazione verrà cancellata su tutti i tuoi dispositivi.
+982|Thaleon sincronizza la chat tramite il tuo account Paul2. Il server gestisce la chiave di cifratura di questa chat.
+983|Opzioni calendario

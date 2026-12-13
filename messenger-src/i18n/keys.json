@@ -978,5 +978,9 @@
 "Could not save this chat on this device.",
 "Could not save this file on this device.",
 "Could not open this file on this device.",
-"Qwen3 shares your question, recent messages and relevant older details from this chat with Paul2’s PC."
+"Qwen3 shares your question, recent messages and relevant older details from this chat with Paul2’s PC.",
+"Sync paused. We’ll retry automatically.",
+"This clears the conversation on all your devices.",
+"Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.",
+"Calendar options"
 ]

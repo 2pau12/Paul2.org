@@ -1199,15 +1199,20 @@ textarea.in.caltext{height:96px;padding:12px;resize:vertical;font-size:16px}
 .daytasks>div{min-width:0}
 @media(max-width:759px){.weekly .daytasks{display:none}}
 
-#threadbar{display:flex;align-items:center;gap:8px;flex:none;padding:4px 14px 9px;border-bottom:1px solid var(--line);font-size:13px;background:var(--panel)}
-#threadbar button{display:flex;align-items:center;gap:5px;color:var(--muted);padding:7px 8px;border-radius:10px;font-weight:550;white-space:nowrap}
-#threadbar button:hover,.threadrow:hover{background:var(--raise)}
-#threadbar .tnew,.threadrow.chosen{color:var(--accent);background:var(--accent-soft)}
-#threadbar .threadtitle{flex:1;min-width:0;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
-.threadrow{display:flex;align-items:center;gap:4px;border-radius:13px;padding:7px 5px}
-.threadpick{flex:1;min-width:0;text-align:left;padding:8px}
-.threadpick b,.threadpick small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.threadpick small{margin-top:4px;color:var(--muted)}
-.threadrename{color:var(--accent);font-size:13px;padding:8px}
-.newthread{margin:8px 0 14px;width:100%}
-@media(max-width:500px){#threadbar{gap:2px;padding:2px 6px 6px;font-size:12px}#threadbar button{padding:7px 5px}.threadrow{padding-inline:0}}
+
+.cal header .calmode{position:static;transform:none;margin:0 auto 0 0}
+.cal header h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal header #calnew{background:var(--accent);color:var(--accent-ink);border-radius:50%;width:36px;height:36px;margin:0 6px 0 12px}
+.cal header .ibtn{flex-shrink:0}
+.cal .calbar{padding:10px 0;gap:4px}
+.cal .calweek{margin-bottom:12px}
+.cal .calweek button:not([aria-pressed=true]){background:transparent}
+.cal .calweek button:hover:not([aria-pressed=true]){background:var(--raise)}
+@media(max-width:500px){
+ .cal header .calmode button{padding:7px 10px}
+ .cal header #calnew{margin:0 1px 0 7px;width:33px;height:33px}
+ .cal header h1{font-size:16px}
+ .cal .calweek button{padding:6px 0 4px}
+ .cal .calbar label{font-size:16px}
+}
+@media(max-width:370px){.cal header h1{display:none}.cal header .calmode{margin:auto}}

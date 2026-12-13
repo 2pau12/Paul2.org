@@ -979,3 +979,7 @@
 977|Fișierul nu a putut fi salvat.
 978|Fișierul nu a putut fi deschis.
 979|Qwen3 trimite întrebarea, mesajele recente și detaliile anterioare relevante din acest chat către PC-ul Paul2.
+980|Sincronizare întreruptă. Vom reîncerca automat.
+981|Conversația se va șterge de pe toate dispozitivele tale.
+982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
+983|Opțiuni calendar

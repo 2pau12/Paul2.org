@@ -979,3 +979,7 @@
 977|Kan dit bestand niet opslaan.
 978|Kan dit bestand niet openen.
 979|Qwen3 deelt je vraag, recente berichten en relevante eerdere informatie uit deze chat met de pc van Paul2.
+980|Synchronisatie gepauzeerd. We proberen het automatisch opnieuw.
+981|Dit wist het gesprek op al je apparaten.
+982|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
+983|Agendaopties

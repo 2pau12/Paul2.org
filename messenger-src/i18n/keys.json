@@ -932,5 +932,7 @@
 "Paste your private Planner ICS link. Paul2 reads it when you open or refresh Calendar. School events are read-only.",
 "Only the text below and its reference date are sent for review. Check the draft before saving.",
 "Football tomorrow at 5 pm at the park",
-"Could not create a draft. Enter the event manually."
+"Could not create a draft. Enter the event manually.",
+"Day",
+"Week"
 ]

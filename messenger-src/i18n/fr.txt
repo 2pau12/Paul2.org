@@ -933,3 +933,5 @@
 931|Seuls le texte ci-dessous et sa date de référence seront envoyés. Vérifiez le brouillon avant d’enregistrer.
 932|Foot demain à 17 h au parc
 933|Impossible de créer un brouillon. Saisissez l’événement manuellement.
+934|Jour
+935|Semaine

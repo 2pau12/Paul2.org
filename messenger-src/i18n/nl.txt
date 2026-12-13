@@ -933,3 +933,5 @@
 931|Alleen onderstaande tekst en de referentiedatum worden gedeeld. Controleer het voorstel voor je opslaat.
 932|Morgen om 17 uur voetballen in het park
 933|Geen voorstel beschikbaar. Voeg de afspraak handmatig toe.
+934|Dag
+935|Week

@@ -911,3 +911,25 @@
 909|Qwen3 8B · Fonctionne sur le PC de Paul2
 910|Modèle d’IA
 911|Qwen3 fonctionne sur le PC de Paul2. Ta question et jusqu’à six messages récents de Thaleon y sont envoyés. Choisis Base pour éviter cet envoi.
+912|Calendrier
+913|Actualiser
+914|Semaine précédente
+915|Toute la journée
+916|Nouvel événement
+917|Titre
+918|Début
+919|Lieu
+920|Notes
+921|Supprimé
+922|Connecter
+923|Déconnecter
+924|Ajouter avec Thaleon
+925|Rien de prévu ce jour-là.
+926|La fin doit être après le début.
+927|Calendrier indisponible. Réessayez plus tard.
+928|Impossible de déchiffrer certains événements.
+929|Échec de l’actualisation de Smartschool. Vérifiez le lien.
+930|Collez le lien ICS privé de Planner. Paul2 le lit à l’ouverture ou à l’actualisation du calendrier. Les événements scolaires sont en lecture seule.
+931|Seuls le texte ci-dessous et sa date de référence seront envoyés. Vérifiez le brouillon avant d’enregistrer.
+932|Foot demain à 17 h au parc
+933|Impossible de créer un brouillon. Saisissez l’événement manuellement.

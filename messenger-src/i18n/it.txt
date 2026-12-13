@@ -910,3 +910,25 @@
 909|Qwen3 8B · In esecuzione sul PC di Paul2
 910|Modello IA
 911|Qwen3 gira sul PC di Paul2. La domanda e fino a sei messaggi recenti di Thaleon vengono inviati a quel PC. Scegli Base per evitarlo.
+912|Calendario
+913|Aggiorna
+914|Settimana precedente
+915|Tutto il giorno
+916|Nuovo evento
+917|Titolo
+918|Inizio
+919|Luogo
+920|Note
+921|Eliminato
+922|Collega
+923|Scollega
+924|Aggiungi con Thaleon
+925|Nessun impegno per questo giorno.
+926|La fine deve essere successiva all’inizio.
+927|Calendario non disponibile. Riprova più tardi.
+928|Impossibile decifrare alcuni eventi.
+929|Aggiornamento Smartschool non riuscito. Controlla il link.
+930|Incolla il link ICS privato di Planner. Paul2 lo legge quando apri o aggiorni il calendario. Gli eventi scolastici sono di sola lettura.
+931|Verranno inviati solo il testo qui sotto e la data di riferimento. Controlla la bozza prima di salvare.
+932|Calcio domani alle 17 al parco
+933|Impossibile creare la bozza. Inserisci l’evento manualmente.

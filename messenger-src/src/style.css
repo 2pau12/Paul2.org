@@ -1035,3 +1035,58 @@ html.kb #pcnotice{max-height:calc(var(--vh)*.20)}
  .main.vega .chead{gap:4px}
  .main.vega .chead .who{gap:6px;padding-inline:0}
 }
+
+/* Day planner */
+body.cal-open .side{display:none}
+.cal,.calwrap{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--panel)}
+.calwrap{width:min(100%,990px);margin:auto;padding:0 28px}
+.cal header,.calbar,.calbar label,.caldays,.calweek{display:flex;align-items:center;gap:8px}
+.cal header{padding:max(12px,env(safe-area-inset-top)) 20px 12px;border-bottom:1px solid var(--line)}
+.cal h1{margin:0;font-size:21px;flex:1}
+.calbar{padding:18px 0}
+.calbar label,.calbar strong{position:relative;margin-right:auto;font-size:21px;font-weight:650}
+.calbar label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.calbar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.calbar .prev{transform:rotate(180deg)}
+.calweek button{flex:1;border-radius:15px;background:var(--raise);padding:10px 0 6px;font-size:13px;color:var(--muted)}
+.calweek button.today{color:var(--accent)}
+.calweek button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.calweek b{font-size:20px;display:block;margin:3px 0;color:var(--text)}
+.calweek [aria-pressed=true] b{color:inherit}
+.calweek span{display:flex;justify-content:center;gap:3px;height:5px}
+.calweek i{background:var(--accent);border-radius:50%;width:5px}
+.calweek [aria-pressed=true] i{background:white}
+.calweek i.mint,.calweek [aria-pressed=true] i.mint{background:#27cca2}
+.cal .actions strong{font-size:18px}
+#calask .ic{color:var(--accent)}
+.cal p{font-size:14px;color:var(--muted);margin:0 0 12px}
+.cal p[role=alert]{color:var(--danger)}
+.caldays{overflow:auto;padding-bottom:8px;flex:none}
+.caldays button{flex:1;min-width:135px}
+.calbody{overflow:auto;overscroll-behavior:contain;flex:1;scrollbar-width:thin}
+.calgrid{position:relative;padding:12px 0 55px}
+.calgrid>button{display:flex;width:100%;height:90px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;gap:12px}
+.calgrid>button:after{content:'';margin-top:7px;flex:1;border-top:1px solid var(--line)}
+.callanes{position:absolute;left:52px;right:0;top:19px}
+.callanes button{position:absolute}
+.calitem{--tone:var(--accent);background:color-mix(in srgb,var(--tone) 12%,var(--panel));border-left:4px solid var(--tone);border-radius:10px;display:flex;flex-direction:column;padding:5px 10px;text-align:left;overflow:hidden;color:var(--text)}
+.calitem.school{--tone:#13aa87}
+.calitem>*{width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
+.calitem b{font-size:14px;line-height:19px}
+.calitem span,.calitem small{font-size:12px;line-height:16px}
+.calitem small{margin-top:4px;color:color-mix(in srgb,var(--tone) 65%,var(--text));font-weight:600}
+.calitem:hover,.calweek button:hover{filter:brightness(.94)}
+.calform fieldset{padding:0;margin:0;border:0;min-width:0}
+.calform label{display:block;font-size:14px;margin-top:10px}
+.calform .in{display:block;color:var(--text);-webkit-text-fill-color:var(--text);font-size:16px;margin-top:4px;min-width:0;max-width:100%;opacity:1}
+textarea.in.caltext{height:96px;padding:12px;resize:vertical;font-size:16px}
+@media(max-width:759px){
+ .calwrap{padding:0 12px}.cal header{gap:2px;padding: max(8px,env(safe-area-inset-top)) 6px 8px}.cal h1{font-size:18px}
+ .calbar{gap:3px;padding:10px 0}.calbar label{font-size:17px;gap:2px}.calweek{gap:4px}
+ .calweek button{font-size:11px;border-radius:11px}.calweek b{font-size:17px}
+ .calbar.actions{flex-wrap:wrap;gap:8px}.calbar.actions strong{width:100%;font-size:15px}
+ .cal .btn{font-size:13px;padding:0 8px;gap:5px}.cal .btn .ic{width:18px}
+ .actions .btn{flex:1;height:40px}.calitem{padding:5px 7px}
+}
+@media(max-height:540px){.calwrap{overflow:auto;display:block}.calbody{height:70vh}}
+

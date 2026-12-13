@@ -911,3 +911,25 @@
 909|Qwen3 8B · Läuft auf dem PC von Paul2
 910|KI-Modell
 911|Qwen3 läuft auf dem PC von Paul2. Deine Frage und bis zu sechs letzte Thaleon-Nachrichten werden dorthin gesendet. Mit Basis bleiben sie von diesem PC fern.
+912|Kalender
+913|Aktualisieren
+914|Vorige Woche
+915|Ganztägig
+916|Neuer Termin
+917|Titel
+918|Beginn
+919|Ort
+920|Notizen
+921|Gelöscht
+922|Verbinden
+923|Trennen
+924|Mit Thaleon hinzufügen
+925|Für diesen Tag ist nichts geplant.
+926|Das Ende muss nach dem Beginn liegen.
+927|Kalender nicht verfügbar. Versuche es später erneut.
+928|Einige Termine konnten nicht entschlüsselt werden.
+929|Smartschool konnte nicht aktualisiert werden. Prüfe den Link.
+930|Füge deinen privaten ICS-Link aus Planner ein. Paul2 liest ihn beim Öffnen oder Aktualisieren des Kalenders. Schultermine sind schreibgeschützt.
+931|Nur der Text unten und sein Bezugsdatum werden gesendet. Prüfe den Entwurf vor dem Speichern.
+932|Morgen um 17 Uhr Fußball im Park
+933|Kein Entwurf möglich. Trage den Termin manuell ein.

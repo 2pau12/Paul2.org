@@ -935,3 +935,47 @@
 933|Impossible de créer un brouillon. Saisissez l’événement manuellement.
 934|Jour
 935|Semaine
+936|Les modifications restent dans votre calendrier Paul2.
+937|Cours d’origine
+938|Rétablir
+939|Rétabli
+940|Collez le lien ICS privé de Planner. Paul2 le lit à l’ouverture ou à l’actualisation. Les modifications restent dans Paul2.
+941|Couleur
+942|Par défaut
+943|Indigo
+944|Jaune
+945|Aucun événement trouvé.
+946|Vérifiez les modifications enregistrées.
+947|Paul2 transcrit pendant que vous parlez et vérifie le texte à l’arrêt.
+948|Minutes avant le début
+949|Paul2 reçoit l’heure du rappel. Enregistrer active les notifications sur cet appareil.
+950|Choisissez une heure de rappel future.
+951|Aucun événement correspondant.
+952|À faire
+953|Tâche
+954|Nouvelle tâche
+955|Échéance
+956|Contrôle
+957|Devoirs
+958|Cours masqués
+959|Tout est fait !
+960|Copiez le lien ICS complet du Planner.
+961|Lien refusé. Créez un nouveau profil ICS.
+962|Smartschool ne répond pas. Réessayez dans une minute.
+963|Sélectionnez moins d’éléments dans le profil ICS.
+964|Calendrier illisible.
+965|Impossible d’enregistrer le lien sur cet appareil.
+966|Planner indisponible. Vérifiez la mise à jour du serveur Paul2.
+967|Importation de certaines entrées impossible.
+968|Heure limite
+969|Sans échéance
+970|Historique
+971|Fichiers
+972|Les conversations et les fichiers restent dans ce navigateur. Effacer les données du site les supprime.
+973|Supprimer la discussion ?
+974|Les messages et les fichiers enregistrés seront supprimés de ce navigateur.
+975|Choisissez un fichier pour cette conversation.
+976|Impossible d’enregistrer la discussion.
+977|Impossible d’enregistrer le fichier.
+978|Impossible d’ouvrir le fichier.
+979|Qwen3 partage la question, les messages récents et les informations antérieures pertinentes de cette discussion avec le PC de Paul2.

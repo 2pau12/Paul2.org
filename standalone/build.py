@@ -1,6 +1,7 @@
 """Repack the Paul2 server with the standalone page embedded in setup.sh."""
 import base64, io, tarfile, pathlib, sys
 page=pathlib.Path(__file__).with_name('page.html.in').read_text()
+page=page.replace('/*STUDY*/',(pathlib.Path(__file__).resolve().parents[1]/'messenger-src/src/study.js').read_text())
 assert '\nTHALEON_HTML\n' not in page
 def assets():
  commands=[]

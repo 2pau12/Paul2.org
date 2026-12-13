@@ -935,3 +935,47 @@
 933|Nu s-a putut crea schița. Adaugă manual evenimentul.
 934|Zi
 935|Săptămână
+936|Modificările se aplică doar în calendarul Paul2.
+937|Lecția originală
+938|Restabilește
+939|Restabilit
+940|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Modificările rămân în Paul2.
+941|Culoare
+942|Implicit
+943|Indigo
+944|Galben
+945|Nu s-au găsit evenimente.
+946|Verifică ce modificări au fost salvate.
+947|Paul2 transcrie în timp ce vorbești și verifică textul când te oprești.
+948|Minute înainte de început
+949|Paul2 primește ora notificării. Salvarea activează notificările pe acest dispozitiv.
+950|Alege o oră viitoare.
+951|Niciun eveniment găsit.
+952|De făcut
+953|Sarcină
+954|Sarcină nouă
+955|Termen
+956|Test
+957|Teme
+958|Lecții ascunse
+959|Totul e gata!
+960|Copiază linkul ICS complet din Planner.
+961|Link respins. Creează un profil ICS nou.
+962|Smartschool nu răspunde. Reîncearcă într-un minut.
+963|Selectează mai puține elemente în profilul ICS.
+964|Calendar ilizibil.
+965|Linkul nu poate fi salvat pe acest dispozitiv.
+966|Planner indisponibil. Verifică actualizarea serverului Paul2.
+967|Unele evenimente nu au fost importate.
+968|Ora limită
+969|Fără termen
+970|Istoric
+971|Fișiere
+972|Conversațiile și fișierele rămân în acest browser. Ștergerea datelor site-ului le elimină.
+973|Ștergi conversația?
+974|Mesajele și fișierele salvate vor fi eliminate din browser.
+975|Alege un fișier pentru acest chat.
+976|Conversația nu a putut fi salvată.
+977|Fișierul nu a putut fi salvat.
+978|Fișierul nu a putut fi deschis.
+979|Qwen3 trimite întrebarea, mesajele recente și detaliile anterioare relevante din acest chat către PC-ul Paul2.

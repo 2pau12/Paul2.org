@@ -14,7 +14,7 @@ const Wave={el:null,lv:[],raf:0,an:null,src:null,own:null,kickv:0,sm:0,
   if(this.el!==el){if(this.own){this.own.getTracks().forEach(x=>x.stop());this.own=null}return}
   if(stream)try{const A=actx();A.resume&&A.resume();this.src=A.createMediaStreamSource(stream);this.an=A.createAnalyser();this.an.fftSize=1024;this.src.connect(this.an);this.buf=new Float32Array(this.an.fftSize)}catch(e){this.an=null}
   let last=0;const tick=now=>{if(this.el!==el)return;this.raf=requestAnimationFrame(tick);
-   el.classList.toggle('side',!!this.ta.value.trim());
+
    const n=Math.max(8,Math.floor((el.clientWidth+3)/6));if(el.children.length!==n){el.innerHTML='<i></i>'.repeat(n);while(this.lv.length<n)this.lv.unshift(0);this.lv=this.lv.slice(-n)}
    if(now-last<70)return;last=now;
    let v;if(this.an){this.an.getFloatTimeDomainData(this.buf);let q=0;for(const x of this.buf)q+=x*x;v=Math.min(1,Math.pow(Math.sqrt(q/this.buf.length)*5,.8))}else{this.kickv*=.8;v=this.kickv*(.7+Math.random()*.3)}
@@ -52,6 +52,35 @@ function cleanSpeech(s){s=' '+String(s||'')+' ';
 // model, in the app's language). The recording is never stored.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const CANREC=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+// Independent short previews keep the final, continuous recording intact.
+function speechPreview(stream,opts,active,request,display){
+ let closed=false,timer,rec,chain=Promise.resolve(),pending=0,parts=[];
+ function chunk(){
+  if(closed||!active())return;
+  try{
+   const clip=rec=new MediaRecorder(stream,opts),data=[];
+   clip.ondataavailable=ev=>{if(ev.data?.size)data.push(ev.data)};
+   clip.onstop=()=>{
+    if(closed||!active()||!data.length||pending>=2)return;
+    const blob=new Blob(data,{type:clip.mimeType});
+    if(blob.size<800||blob.size>750000)return;
+    pending++;
+    chain=chain.then(async()=>{
+     if(closed||!active())return;
+     const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
+      reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)});
+     if(closed||!active())return;
+     const result=await request(audio);
+     if(!closed&&active()&&result.text?.trim()){parts.push(result.text.trim());display(parts.join(' '))}
+    }).catch(()=>{}).finally(()=>pending--)
+   };
+   clip.start();
+   timer=setTimeout(()=>{if(!closed&&clip.state==='recording'){clip.stop();chunk()}},4000)
+  }catch(_){/* Some devices support only one recorder. Keep the final recording. */}
+ }
+ chunk();
+ return ()=>{closed=true;clearTimeout(timer);if(rec?.state==='recording')rec.stop()}
+}
 const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
  async toggle(ta,btn){if(this.busy)return;if(this.active)return this.stop();
   // iPhone home-screen apps ask for the microphone every time it is opened again, so we keep it for a few
@@ -64,12 +93,18 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   const chunks=[];this.mr=mr;this.ta=ta;this.btn=btn;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
-  mr.start();Wave.start(ta,stream);btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
-  if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak now. Tap the microphone again when you’re done.'))}
+  mr.start();Wave.start(ta,stream);
+  const preview=this.preview=document.createElement('div');preview.className='speechpreview';preview.setAttribute('aria-live','polite');
+  ta.after(preview);
+  this.endPreview=speechPreview(stream,type?{mimeType:type}:{},()=>this.active&&this.mr===mr&&ta.isConnected,
+   audio=>req('/api/p2/stt',{body:{audio,lang:LANG,preview:true}}),
+   text=>{preview.textContent=cleanSpeech(text);preview.scrollTop=preview.scrollHeight});
+  btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
+  toast(t('Paul2 transcribes audio as you speak and checks it again when you stop.'))
   this.timer=setTimeout(()=>this.stop(),60000)},
  release(){clearTimeout(this.idle);if(this.active)return;if(this.keep)this.keep.getTracks().forEach(x=>x.stop());this.keep=null},
- stop(skip){if(!this.active)return;this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
- async done(blob,ta,btn){Dict.on=false;Wave.stop();if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate'));
+ stop(skip){if(!this.active)return;this.endPreview?.();this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
+ async done(blob,ta,btn){this.endPreview?.();this.preview?.remove();Dict.on=false;Wave.stop();if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate'));
   if(this.skip){ta.placeholder=this.ph;return}
   if(blob.size<800){ta.placeholder=this.ph;toast(t('Nothing was recorded. Check that Paul2 may use the microphone, then try again.'));return}
   this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
@@ -92,7 +127,7 @@ const Dict={rec:null,on:false,want:false,base:['',''],done:'',ta:null,btn:null,f
   if(!LS.get('p2m-dict-tip')){LS.set('p2m-dict-tip',1);toast(t('Speak now. Tap the microphone again when you’re done.'))}
   this.round()},
  show(cur){const ta=this.ta;if(!ta)return;const mid=cleanSpeech(this.done+' '+cur);const pre=this.base[0],post=this.base[1];
-  ta.value=pre+(pre&&!/\s$/.test(pre)&&mid?' ':'')+mid+(post&&mid&&!/^\s/.test(post)?' ':'')+post;ta.dispatchEvent(new Event('input'))},
+  ta.value=pre+(pre&&!/\s$/.test(pre)&&mid?' ':'')+mid+(post&&mid&&!/^\s/.test(post)?' ':'')+post;ta.dispatchEvent(new Event('input'));ta.scrollTop=ta.scrollHeight},
  async round(){if(!this.want)return;const r=new SR();r.lang=SRLANG();r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
   try{if(SR.available&&'processLocally' in r&&await SR.available({langs:[SRLANG()],processLocally:true})==='available')r.processLocally=true}catch(e){}
   if(!this.want)return;

@@ -717,11 +717,9 @@ html.iosapp.storyon::before{background:#000!important}
 @keyframes micpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 45%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
 textarea.dict{caret-color:var(--danger)}
 .comp .box.dwon textarea::placeholder{color:transparent}
-.comp .box.dwon:has(.dwave.side) textarea{padding-right:118px}
 /* dictation sound bars: thin rounded bars in the text colour, quiet = small dots, newest on the right */
 .dwave{position:absolute;left:16px;right:50px;bottom:3px;height:36px;display:flex;align-items:center;justify-content:flex-end;gap:3px;pointer-events:none;overflow:hidden;
  -webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
-.dwave.side{left:auto;width:66px}
 .dwave i{flex:none;display:block;width:3px;height:3px;border-radius:3px;background:var(--text);opacity:.8;transition:height 70ms linear}
 /* phones: smaller composer buttons so the text box gets the room (Paul2, Dec 11) */
 @media (max-width:759px){
@@ -1135,3 +1133,81 @@ textarea.in.caltext{height:96px;padding:12px;resize:vertical;font-size:16px}
  .calrow .calitem:only-child{grid-column:1/-1}
 }
 
+
+/* Event editing and dictation */
+.calitem{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.caldays .calitem,.calrow .calitem{position:relative}
+.calrow .calitem{left:auto!important;top:auto!important}
+.calitem:is(.school,[style*="--tone"]){background:color-mix(in srgb,var(--tone) 17%,var(--panel))}
+.calitem .calgrip,.calitem .calstretch{position:absolute;width:26px;height:24px;display:grid;place-items:center;touch-action:none;font-style:normal;color:var(--text);opacity:.55}
+.calgrip{top:0;right:0;font-size:16px}
+.calitem .calstretch{right:0;bottom:0;cursor:ns-resize;height:17px;width:32px}
+.calstretch:after{content:'';width:16px;height:4px;border-block:1.5px solid currentColor}
+.calitem b{padding-right:16px}
+.calitem.dragging{opacity:.35}
+.calghost{position:fixed!important;z-index:210;pointer-events:none;box-shadow:var(--shadow-lg);opacity:.93}
+.calhint{position:fixed;left:50%;transform:translateX(-50%);z-index:215;background:var(--text);color:var(--panel);border-radius:16px;padding:10px 14px;max-width:95vw;width:max-content;font-size:14px;pointer-events:none}
+@media(hover:hover){.calitem:not(:hover) .calgrip{opacity:0}}
+.lesson{overflow-wrap:anywhere}
+.lesson small{color:var(--muted)}
+.lesson h3{margin:8px 0}
+.lessontext,.lesson details div{white-space:pre-wrap;line-height:1.55;margin:14px 0;font-size:15px;user-select:text;-webkit-user-select:text}
+.lesson a{color:var(--accent);text-decoration:underline}
+.lesson summary{cursor:pointer;font-weight:600}
+.calcolors{margin:10px 0;font-size:14px}
+.calcolors>div{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.calcolors button,.calcolors input{height:28px;width:28px;border-radius:50%;display:grid;place-items:center;background:var(--sw,var(--raise));border:none}
+.calcolors button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px}
+.calcolors input{cursor:pointer;border-radius:7px;padding:0}
+.colorlist{max-height:48vh;overflow:auto}
+.colorlist label{display:flex;align-items:center;gap:12px;padding:9px 5px;border-bottom:1px solid var(--line);cursor:pointer}
+.colorlist i{flex:none;width:14px;height:34px;background:var(--sw);border-radius:6px}
+.colorlist span{overflow-wrap:anywhere;font-weight:600}
+.colorlist small{display:block;color:var(--muted);font-weight:400}
+.speechpreview{max-height:85px;overflow:auto;padding:4px 14px;line-height:1.42;overflow-wrap:anywhere;color:var(--text)}
+.speechpreview:empty{display:none}
+.comp .box.dwon .dwave{position:static;flex:none;margin:0 50px 3px 14px;justify-content:flex-end;color:var(--accent)}
+.comp .box.dwon .dwave i{background:currentColor}
+
+.calleads{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.calvoice{position:relative;padding-right:42px}
+.calvoice button{position:absolute;right:0;top:10px}
+.calvoice .dwave{position:static;height:32px}
+.calvoice .rec{color:#e45159}
+.taskactions,.taskrow{display:flex;align-items:center;gap:12px}
+.taskactions{justify-content:space-between;margin:16px 0}
+.taskrow,.tasklist .choice{padding:14px 0;border-bottom:1px solid var(--line);width:100%}
+.taskrow input{height:21px;width:21px;flex:none;accent-color:var(--accent)}
+.taskrow button,.tasklist .choice{display:grid;gap:4px;text-align:left;overflow-wrap:anywhere;flex:1;min-width:0}
+.taskrow small,.tasklist .choice small{color:var(--accent);font-weight:600}
+.taskrow span,.taskrow time{font-size:13px;color:var(--muted);white-space:pre-wrap}
+.taskrow span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cal #tasks{white-space:nowrap}
+.feederror{color:#c24946}
+@media(max-width:500px){.cal .calbar.actions{display:grid;grid-template-columns:1fr 1fr}.cal #tasks{grid-column:span 2;min-height:34px}.cal .calbar.actions button{min-width:0}}
+
+.taskday{margin:18px 0 0;padding:8px 10px;background:var(--raise);color:var(--text);border-radius:9px;font-size:14px}
+.taskrow time{font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent)}
+.callanes [data-column]{position:relative}
+.calnow{position:absolute;left:0;right:0;height:2px;background:#ed4555;pointer-events:none;z-index:5}
+.calnow:before{content:'';position:absolute;left:-4px;top:-3px;border-radius:50%;width:8px;height:8px;background:inherit}
+.calnow span{position:absolute;top:-9px;right:0;background:inherit;color:white;border-radius:7px;padding:2px 6px;font-weight:650;font-size:11px;line-height:14px;font-variant-numeric:tabular-nums}
+.calrow .calnow{position:relative;grid-column:1/-1;margin:10px 0}
+.daytasks{display:grid;max-height:90px;overflow:auto;flex:none;margin:4px 0}
+.weekly .daytasks{grid-template-columns:repeat(7,minmax(0,1fr));margin-left:52px}
+.daytask{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:8px;font-size:12px;background:var(--accent-soft);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daytasks>div{min-width:0}
+@media(max-width:759px){.weekly .daytasks{display:none}}
+
+#threadbar{display:flex;align-items:center;gap:8px;flex:none;padding:4px 14px 9px;border-bottom:1px solid var(--line);font-size:13px;background:var(--panel)}
+#threadbar button{display:flex;align-items:center;gap:5px;color:var(--muted);padding:7px 8px;border-radius:10px;font-weight:550;white-space:nowrap}
+#threadbar button:hover,.threadrow:hover{background:var(--raise)}
+#threadbar .tnew,.threadrow.chosen{color:var(--accent);background:var(--accent-soft)}
+#threadbar .threadtitle{flex:1;min-width:0;display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.threadrow{display:flex;align-items:center;gap:4px;border-radius:13px;padding:7px 5px}
+.threadpick{flex:1;min-width:0;text-align:left;padding:8px}
+.threadpick b,.threadpick small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.threadpick small{margin-top:4px;color:var(--muted)}
+.threadrename{color:var(--accent);font-size:13px;padding:8px}
+.newthread{margin:8px 0 14px;width:100%}
+@media(max-width:500px){#threadbar{gap:2px;padding:2px 6px 6px;font-size:12px}#threadbar button{padding:7px 5px}.threadrow{padding-inline:0}}

@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="792964b804">
+<meta name="p2-build" content="978106679e">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1385,7 +1385,7 @@ const Chat={
   if(plain)await Keys.fresh(group?group.members:[to]);
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
-   else{const u=await user(to);let pub=u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}
+   else{const u=await user(to);let pub=to===meId()?(await E2E.key()).pub:u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}
     if(!pub)throw new Error(t('This person needs to open Paul2 once before you can message them.'));body.text=await E2E.seal(plain,pub)}}
   if(group)body.group=group.id;else body.to=to;
   if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);if(sealed)fd.append('enc',sealed.blob,'file.bin');else fd.append(file.kind,file.blob,file.name);body=fd}
@@ -1819,7 +1819,7 @@ async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
  document.body.classList.toggle('cal-open',r.view==='calendar');if(r.view!=='calendar')Cal.reset();
- const detail=['calendar','u','g','o','p','add','invite','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ const detail=['service','calendar','u','g','o','p','add','invite','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -1879,6 +1879,7 @@ function wireBanners(){$$('#banners [data-b]').forEach(b=>b.onclick=async()=>{co
 async function drawMain(){const el=$('#main'),r=ROUTE;
  el.classList.toggle('vega',r.view==='a');
  if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
+ if(r.view==='service')return P2Services.open(el);
  if(r.view==='calendar')return Cal.open(el);
  if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
  if(r.view==='p')return profilePage(el,r.id);
@@ -2194,7 +2195,7 @@ const Conv={
   else{const u=USERS.get(CUR.id);name=uname(u);avh=sav(u,'sm');sub=u&&u.username?'@'+u.username:''}
   const blocked=CUR.kind==='u'&&S.blocks.has(CUR.id);
   h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+avh+'<span style="min-width:0"><b class="vbn"><span class="vbt">'+esc(name)+'</span>'+(CUR.kind==='u'?vb(USERS.get(CUR.id)):'')+'</b><small>'+esc(sub)+'</small></span></button>'+
-   (blocked?'':'<button class="ibtn" type="button" data-call="1" title="'+t('Video call')+'" aria-label="'+t('Video call')+'">'+I('video')+'</button><button class="ibtn" type="button" data-call="0" title="'+t('Voice call')+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button>')+
+   (blocked||(CUR.kind==='u'&&CUR.id===meId())?'':'<button class="ibtn" type="button" data-call="1" title="'+t('Video call')+'" aria-label="'+t('Video call')+'">'+I('video')+'</button><button class="ibtn" type="button" data-call="0" title="'+t('Voice call')+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button>')+
    '<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';
   const info=()=>go('#/'+CUR.kind+'/'+CUR.id+(ROUTE.sub==='i'&&isWide()?'':'/i'));
   $('#whoB').onclick=info;$('#infoB').onclick=info;
@@ -2387,7 +2388,7 @@ function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" sty
 function contactList(el){const inc=S.reqs.filter(r=>r.to===meId()),out=S.reqs.filter(r=>r.from===meId());
  el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="pbtn" type="button" data-go="#/add">'+I('userplus')+'<span>'+t('Add friends')+'</span></button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="fq" placeholder="'+t('Search contacts')+'" autocomplete="off"></label><div class="sbody" id="flist"></div>';
- const fill=()=>{const term=($('#fq').value||'').trim().toLowerCase();let h='';
+ const fill=()=>{const term=($('#fq').value||'').trim().toLowerCase();let h=(!term||P2Services.w(0).toLowerCase().includes(term))?P2Services.selfRow():'';
   if(!term){h+='<button class="row" type="button" data-go="#/add"><span class="av" style="background:var(--accent)">'+I('userplus')+'</span><span class="mid"><span class="nm">'+t('Add friends')+'</span><span class="sub"><span>'+t('Search by @username')+'</span></span></span></button>'+inviteRow();
    h+='<button class="row" type="button" data-go="#/newgroup"><span class="av" style="background:var(--accent)">'+I('users')+'</span><span class="mid"><span class="nm">'+t('New group')+'</span></span></button>';
    if(inc.length)h+='<div class="sec">'+t('Friend requests')+' · '+inc.length+'</div>'+inc.map(r=>{const u=USERS.get(r.from);return personRow(u,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+t('Accept')+'</button><button class="btn sm ghost" type="button" data-dec="'+r.id+'">'+t('Decline')+'</button>','#/p/'+u.id)}).join('');
@@ -2475,7 +2476,7 @@ function pickPeople(title,people,max,done){const sel=new Set();
 function newChat(el){el.innerHTML='<div class="shead"><button class="ibtn" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><h1 style="font-size:19px">'+t('New chat')+'</h1></div><label class="search">'+I('search')+'<input type="search" id="nq" placeholder="'+t('Search friends')+'" autocomplete="off" autofocus></label><div class="sbody" id="nl"></div>';
  const fill=()=>{const term=$('#nq').value.toLowerCase();const fs=(S.friends||[]).filter(u=>!term||uname(u).toLowerCase().includes(term)||(u.username||'').includes(term)).sort((a,b)=>uname(a).localeCompare(uname(b)));
   $('#nl').innerHTML='<button class="row" type="button" data-go="#/newgroup"><span class="av" style="background:var(--accent)">'+I('users')+'</span><span class="mid"><span class="nm">'+t('New group')+'</span></span></button><button class="row" type="button" data-go="#/add"><span class="av" style="background:var(--accent)">'+I('userplus')+'</span><span class="mid"><span class="nm">'+t('Add friends')+'</span></span></button><div class="sec">'+t('Friends')+'</div>'+
-   (fs.map(u=>'<button class="row" type="button" data-go="#/u/'+u.id+'">'+sav(u)+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span><span class="sub"><span>@'+esc(u.username||'')+'</span></span></span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>')};
+   (P2Services.selfRow()+fs.map(u=>'<button class="row" type="button" data-go="#/u/'+u.id+'">'+sav(u)+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span><span class="sub"><span>@'+esc(u.username||'')+'</span></span></span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>')};
  $('#nq').oninput=fill;fill();setTimeout(()=>$('#nq')&&$('#nq').focus(),50)}
 
 function newGroup(el){const sel=new Set();let img=null;
@@ -2506,6 +2507,68 @@ async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'<
   return'<div class="row">'+(g?gav(g):av(other))+'<span class="mid"><span class="top"><span class="nm"'+(missed?' style="color:var(--danger)"':'')+'>'+esc(g?g.name:uname(other))+'</span><span class="tm">'+shortWhen(c.created)+'</span></span><span class="sub"'+(missed?' style="color:var(--danger)"':'')+'>'+ic+'<span>'+lab+'</span></span></span><span class="end"><button class="ibtn acc" type="button" data-cb="'+c.id+'" aria-label="'+t('Call back')+'">'+I(c.video?'video':'phone')+'</button></span></div>'}).join(''):
   (S.callsErr?'<div class="blank">'+I('info')+'<b>'+t('Couldn’t load your calls')+'</b>'+esc(S.callsErr)+'<div style="margin-top:14px"><button class="btn sm" type="button" id="crl">'+I('refresh','s')+t('Try again')+'</button></div></div>':'<div class="blank">'+I('phone')+'<b>'+t('No calls yet')+'</b>'+t('Start a call from a chat or with the button above.')+'</div>');const crl=$('#crl');if(crl)crl.onclick=()=>{S.callsAt=0;callList(el)};
  box.querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>{const c=S.calls.find(x=>x.id===b.dataset.cb);if(!c)return;if(c.group)Call.start({group:c.group},c.video);else Call.start({to:c.from===meId()?(c.members||[]).find(x=>x!==meId()):c.from},c.video)})}
+
+/* The companion sites can request a user-approved action. Private keys never leave Messenger. */
+const P2Services=(()=>{
+ const words={
+ en:['Message yourself','Approve in Paul2','Send this encrypted message on','Share the calendar with Athena?','Only calendar dates, titles and times are shared.','Approve','Return to the companion site after approving.','Sign in to the same Paul2 account and link this device first.','Add these study sessions to your calendar?'],
+ nl:['Bericht aan jezelf','Goedkeuren in Paul2','Verstuur dit versleutelde bericht op','Agenda delen met Athena?','Alleen agendadatums, titels en tijden worden gedeeld.','Goedkeuren','Keer na goedkeuring terug naar de andere site.','Meld je aan met hetzelfde Paul2-account en koppel eerst dit apparaat.','Deze studiesessies aan je agenda toevoegen?'],
+ fr:['Message à soi-même','Approuver dans Paul2','Envoyer ce message chiffré le','Partager le calendrier avec Athena ?','Seuls les dates, titres et horaires sont partagés.','Approuver','Retournez au site après avoir approuvé.','Connectez-vous au même compte Paul2 et associez cet appareil.','Ajouter ces séances au calendrier ?'],
+ de:['Nachricht an dich selbst','In Paul2 bestätigen','Diese verschlüsselte Nachricht senden am','Kalender mit Athena teilen?','Nur Termine, Titel und Zeiten werden geteilt.','Bestätigen','Kehre nach der Bestätigung zur anderen Website zurück.','Melde dich beim selben Paul2-Konto an und verknüpfe dieses Gerät.','Diese Lernzeiten zum Kalender hinzufügen?'],
+ ro:['Mesaj către tine','Aprobă în Paul2','Trimite acest mesaj criptat la','Partajezi calendarul cu Athena?','Se partajează doar datele, titlurile și orele.','Aprobă','Revino pe site după aprobare.','Conectează-te la același cont Paul2 și asociază dispozitivul.','Adaugi aceste sesiuni în calendar?'],
+ it:['Messaggio a te stesso','Approva in Paul2','Invia questo messaggio crittografato il','Condividere il calendario con Athena?','Vengono condivisi solo date, titoli e orari.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Paul2 e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?']};
+ const w=i=>(words[LANG]||words.en)[i];
+ const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
+ const origin=()=>['kronos','athena'].includes(ROUTE.id)?'https://'+ROUTE.id+'.paul2.org':'';
+ let pending=false;
+ function open(el){
+  el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';
+  if(origin()&&window.opener&&!pending)window.opener.postMessage({type:'p2-service-ready'},origin())
+ }
+ addEventListener('message',async event=>{
+  const d=event.data||{},o=origin(),op=window.opener;
+  if(!o||event.origin!==o||event.source!==op||ROUTE.view!=='service'||d.type!=='p2-service-request'||!me()||pending)return;
+  if(!/^[a-z0-9-]{15,80}$/.test(d.nonce||''))return;
+  const reply=(value)=>op.postMessage({type:'p2-service-result',nonce:d.nonce,...value},o);
+  if(d.uid!==meId()||!me().verified||Link.needed()){reply({error:w(7)});return}
+  pending=true;const who=meId();
+  try{
+   if(o.includes('kronos.')&&d.action==='schedule'){
+    const text=String(d.text||''),to=String(d.to||''),due=Number(d.due);
+    if(!text.trim()||text.length>1400||!Number.isSafeInteger(due)||due<Date.now()+30000)throw Error();
+    const contacts=await Friends.list();
+    if(to!==who&&!contacts.some(p=>p.id===to))throw Error();
+    const dest=to===who?me():await one('users',to);
+    if(!await confirmBox(w(2)+' '+new Date(due).toLocaleString(LOC()),uname(dest)+'\n\n'+text,w(5)))throw Error();
+    if(meId()!==who)throw Error();
+    const key=await E2E.key(),pub=to===who?key.pub:(await one('users',to)).pubkey;
+    if(!pub)throw Error();
+    const envelope=await E2E.seal(text,pub);
+    const r=await req('/api/p2/kronos',{body:{action:'schedule',to,due,envelope}});
+    reply({ok:true,id:r.id})
+   }else if(o.includes('athena.')&&d.action==='calendar'){
+    if(!await confirmBox(w(3),w(4),w(5)))throw Error();
+    const rows=await all('calendar_events',{sort:'id'}),events=[],overrides=new Map();let url='',partial=false;
+    for(const row of rows)try{
+      const data=JSON.parse(await E2E.open(row.payload));if(!data){partial=true;continue}
+      if(row.planner)url=data.url||'';else if(data.sourceId&&data.changes)overrides.set(data.sourceId,data.changes);
+      else if(data.start&&data.end&&!data.todo)events.push(data)
+    }catch{partial=true}
+    if(!url)try{const saved=LS.get('p2m-planner-'+who);if(saved)url=await E2E.open(saved)}catch{partial=true}
+    if(url)try{const feed=await req('/api/p2/planner',{body:{url}});if(feed.plannerError)throw Error();for(const item of feed.events||[])if(item.start&&!item.task&&!overrides.get(item.sourceId)?.hidden)events.push({...item,...overrides.get(item.sourceId)})}catch{partial=true}
+    if(meId()!==who)throw Error();
+    reply({ok:true,partial,events:events.filter(x=>x.start&&x.end).map(x=>({title:String(x.title||'').slice(0,160),start:x.start,end:x.end,allDay:!!x.allDay})).slice(0,2000)})
+   }else if(o.includes('athena.')&&d.action==='plan'){
+    const plan=d.plan;if(!Array.isArray(plan)||!plan.length||plan.length>100||plan.some(x=>!(/^[a-z0-9]{15}$/).test(x.id||'')||!x.title||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.start)||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.end)||!(x.end>x.start)))throw Error();
+    if(!await confirmBox(w(8),plan.length+' × Athena',w(5)))throw Error();
+    let added=0;
+    for(const x of plan){if(meId()!==who)break;const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:'Athena',color:'#2b5cff'}),(await E2E.key()).pub);try{await make('calendar_events',{id:x.id,user:who,payload})}catch(err){const existing=await one('calendar_events',x.id);if(existing.user!==who)throw err}added++}
+    reply({ok:true,added})
+   }else throw Error()
+  }catch(e){reply({error:e.message||w(7)})}finally{pending=false}
+ });
+ return {open,selfRow,w}
+})();
 
 /* ================= "Remind me later": snooze a message or a chat =================
    The server only stores which chat (and message) and when, never the text. It sends the alert
@@ -3567,7 +3630,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='792964b804';let updLast=0,updShown=false;
+const BUILD='978106679e';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

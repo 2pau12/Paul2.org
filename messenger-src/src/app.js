@@ -31,7 +31,7 @@ async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
  document.body.classList.toggle('cal-open',r.view==='calendar');if(r.view!=='calendar')Cal.reset();
- const detail=['calendar','u','g','o','p','add','invite','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ const detail=['service','calendar','u','g','o','p','add','invite','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -91,6 +91,7 @@ function wireBanners(){$$('#banners [data-b]').forEach(b=>b.onclick=async()=>{co
 async function drawMain(){const el=$('#main'),r=ROUTE;
  el.classList.toggle('vega',r.view==='a');
  if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
+ if(r.view==='service')return P2Services.open(el);
  if(r.view==='calendar')return Cal.open(el);
  if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
  if(r.view==='p')return profilePage(el,r.id);

@@ -6,7 +6,7 @@ function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" sty
 function contactList(el){const inc=S.reqs.filter(r=>r.to===meId()),out=S.reqs.filter(r=>r.from===meId());
  el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="pbtn" type="button" data-go="#/add">'+I('userplus')+'<span>'+t('Add friends')+'</span></button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="fq" placeholder="'+t('Search contacts')+'" autocomplete="off"></label><div class="sbody" id="flist"></div>';
- const fill=()=>{const term=($('#fq').value||'').trim().toLowerCase();let h='';
+ const fill=()=>{const term=($('#fq').value||'').trim().toLowerCase();let h=(!term||P2Services.w(0).toLowerCase().includes(term))?P2Services.selfRow():'';
   if(!term){h+='<button class="row" type="button" data-go="#/add"><span class="av" style="background:var(--accent)">'+I('userplus')+'</span><span class="mid"><span class="nm">'+t('Add friends')+'</span><span class="sub"><span>'+t('Search by @username')+'</span></span></span></button>'+inviteRow();
    h+='<button class="row" type="button" data-go="#/newgroup"><span class="av" style="background:var(--accent)">'+I('users')+'</span><span class="mid"><span class="nm">'+t('New group')+'</span></span></button>';
    if(inc.length)h+='<div class="sec">'+t('Friend requests')+' · '+inc.length+'</div>'+inc.map(r=>{const u=USERS.get(r.from);return personRow(u,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+t('Accept')+'</button><button class="btn sm ghost" type="button" data-dec="'+r.id+'">'+t('Decline')+'</button>','#/p/'+u.id)}).join('');
@@ -94,7 +94,7 @@ function pickPeople(title,people,max,done){const sel=new Set();
 function newChat(el){el.innerHTML='<div class="shead"><button class="ibtn" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><h1 style="font-size:19px">'+t('New chat')+'</h1></div><label class="search">'+I('search')+'<input type="search" id="nq" placeholder="'+t('Search friends')+'" autocomplete="off" autofocus></label><div class="sbody" id="nl"></div>';
  const fill=()=>{const term=$('#nq').value.toLowerCase();const fs=(S.friends||[]).filter(u=>!term||uname(u).toLowerCase().includes(term)||(u.username||'').includes(term)).sort((a,b)=>uname(a).localeCompare(uname(b)));
   $('#nl').innerHTML='<button class="row" type="button" data-go="#/newgroup"><span class="av" style="background:var(--accent)">'+I('users')+'</span><span class="mid"><span class="nm">'+t('New group')+'</span></span></button><button class="row" type="button" data-go="#/add"><span class="av" style="background:var(--accent)">'+I('userplus')+'</span><span class="mid"><span class="nm">'+t('Add friends')+'</span></span></button><div class="sec">'+t('Friends')+'</div>'+
-   (fs.map(u=>'<button class="row" type="button" data-go="#/u/'+u.id+'">'+sav(u)+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span><span class="sub"><span>@'+esc(u.username||'')+'</span></span></span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>')};
+   (P2Services.selfRow()+fs.map(u=>'<button class="row" type="button" data-go="#/u/'+u.id+'">'+sav(u)+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span><span class="sub"><span>@'+esc(u.username||'')+'</span></span></span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>')};
  $('#nq').oninput=fill;fill();setTimeout(()=>$('#nq')&&$('#nq').focus(),50)}
 
 function newGroup(el){const sel=new Set();let img=null;

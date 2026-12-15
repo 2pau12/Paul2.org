@@ -534,11 +534,12 @@ const Cal=(()=>{
   })
  }
  function ask(text='',created,taskMode=false){
-  const pc=AI.pc(),id=meId(),anchor=created instanceof Date?created:created?dt(created):new Date();
+  const id=meId(),anchor=created instanceof Date?created:created?dt(created):new Date();
   const box=sheet(`<h3>${taskMode?t('To-do list'):t('Ask Thaleon')}</h3><p>${t('Only the text below and its reference date are sent for review. Check the draft before saving.')}</p>
-  <p>${pc?t('Qwen3 8B · Runs on Paul2’s PC'):t('Basic')} · ${fmt(anchor,{dateStyle:'medium'})}</p>
+  <p>${AI.picker('caltier')} · ${fmt(anchor,{dateStyle:'medium'})}</p>
   <div class="box calvoice"><textarea class="in caltext" maxlength="500" placeholder="${t('Football tomorrow at 5 pm at the park')}">${esc(text.slice(0,500))}</textarea>${Dict.ok()?'<button class="ibtn" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':''}</div>
   <div class="btns"><button class="btn ghost">${taskMode?t('New task'):t('New event')}</button><button class="btn draft">${t('Preview')}</button></div>`);
+  const tierSelect=$('#caltier',box);tierSelect.onchange=()=>{AI.setModel(tierSelect.value,true);tierControls.sync(tierSelect)};tierControls.mount(tierSelect);
   const mic=$('.calvoice button',box);
   if(mic)mic.onclick=()=>{
    Dict.start($('textarea',box),mic);
@@ -553,11 +554,11 @@ const Cal=(()=>{
    if(taskMode)return taskForm({title:q.slice(0,160)});
    try{
     if(!await Media.caps('calendar')||!box.isConnected||id!==meId())throw Error();
-    const r=await req('/api/p2/ai/ask',{body:{calendar:true,q,lang:LANG,pcOptIn:pc,anchor:local(anchor)}});
+    const r=await req('/api/p2/ai/ask',{body:{calendar:true,q,lang:LANG,tier:tierSelect.value,pcOptIn:tierSelect.value!=='easy',anchor:local(anchor)}});
     if(!box.isConnected||id!==meId())return;
     if(r.kind!=='calendar')throw Error();
     const {start,end,title,location,allDay}=JSON.parse(r.text);
-    editor({start,end,title,location,allDay},r.mode==='pc'?'Qwen3 8B':t('Basic'))
+    editor({start,end,title,location,allDay},AI.modelName(r.mode))
    }catch(_){if(box.isConnected)toast(t('Could not create a draft. Enter the event manually.'))}
   })
  }

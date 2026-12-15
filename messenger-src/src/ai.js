@@ -11,6 +11,55 @@ window.addEventListener('focus',refreshAssistant);
 window.addEventListener('online',refreshAssistant);
 document.addEventListener('visibilitychange',refreshAssistant);
 setInterval(()=>{if(CUR?.kind==='a')refreshAssistant()},7000);
+/* Four-position model control. The select remains the single source of truth. */
+const tierControls=(()=>{
+ let open=null;
+ const close=(focus=false)=>{if(!open)return;const {button,panel}=open;panel.hidden=true;button.setAttribute('aria-expanded','false');open=null;if(focus&&button.isConnected)button.focus()};
+ document.addEventListener('pointerdown',e=>{if(open&&!open.wrap.contains(e.target))close()},true);
+ document.addEventListener('keydown',e=>{if(open&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}},true);
+ window.addEventListener('resize',()=>close());
+ document.addEventListener('scroll',e=>{if(open&&!open.panel.contains(e.target))close()},true);
+ function mount(select){
+  const wrap=select.parentElement;
+  if(select.tierSync){select.tierSync();return}
+  const title=select.getAttribute('aria-label')||'Thaleon';
+  const label=wrap.querySelector(':scope > span');
+  const button=document.createElement('button');button.type='button';button.className='tierTrigger';
+  button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',select.id+'-tiers');
+  const dot=document.createElement('i');dot.className='tierDot';dot.setAttribute('aria-hidden','true');
+  button.append(dot,label);wrap.prepend(button);
+  const panel=document.createElement('span');panel.className='tierPanel';panel.id=select.id+'-tiers';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label',title);
+  const heading=document.createElement('span');heading.className='tierHeading';heading.textContent=title;
+  const active=document.createElement('strong');heading.append(active);
+  const range=document.createElement('input');range.type='range';range.min='0';range.max=String(select.options.length-1);range.step='1';range.className='tierSlider';range.setAttribute('aria-label',title);
+  const steps=document.createElement('span');steps.className='tierSteps';
+  const buttons=Array.from(select.options).map((option,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=option.textContent;b.onclick=()=>commit(i);steps.append(b);return b
+  });
+  panel.append(heading,range,steps);wrap.append(panel);select.hidden=true;
+  function paint(i){
+   const name=select.options[i].textContent;
+   range.value=String(i);range.setAttribute('aria-valuetext',name);range.style.setProperty('--tier-fill',i*100/(select.options.length-1)+'%');
+   label.textContent=name;active.textContent=name;button.setAttribute('aria-label',(select.getAttribute('aria-label')||title)+': '+name);
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  }
+  function commit(i){if(select.selectedIndex!==i){select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}))}paint(select.selectedIndex)}
+  range.addEventListener('input',()=>paint(+range.value));
+  range.addEventListener('change',()=>commit(+range.value));
+  select.tierSync=()=>paint(Math.max(0,select.selectedIndex));
+  select.addEventListener('change',select.tierSync);
+  button.onclick=()=>{
+   if(open?.wrap===wrap){close();return}close();select.tierSync();panel.hidden=false;button.setAttribute('aria-expanded','true');
+   const r=button.getBoundingClientRect(),width=panel.offsetWidth,height=panel.offsetHeight;
+   panel.style.left=Math.max(8,Math.min(r.right-width,document.documentElement.clientWidth-width-8))+'px';
+   panel.style.top=Math.max(8,r.bottom+8+height<=window.innerHeight-8?r.bottom+8:r.top-height-8)+'px';
+   open={wrap,button,panel}
+  };
+  select.tierSync()
+ }
+ return {mount,sync:select=>{if(select)mount(select)}}
+})();
+
 const AI={wait:false,
  memory(ms,text){
   const words=s=>new Set(s.toLowerCase().match(/[\p{L}\d]{3,}/gu)||[]);
@@ -22,20 +71,27 @@ const AI={wait:false,
   }).sort((a,b)=>b.score-a.score||b.i-a.i).slice(0,8).sort((a,b)=>a.i-b.i).map(m=>m.text)
  },
  choice:()=>LS.get('p2m-thaleon-pc-'+meId()),
- pc(){return this.choice()!==false},
- picker(){
-  return '<label class="modelpick"><span>'+esc(this.pc()?'Qwen3 8B':t('Basic'))+'</span><select id="aimodel" aria-label="'+esc(t('AI model'))+'"><option value="pc">Qwen3 8B</option><option value="basic"'+(this.pc()?'':' selected')+'>'+esc(t('Basic'))+'</option></select></label>'
+ tier(cal=false){
+  const v=LS.get('p2m-tier-'+(cal?'calendar-':'chat-')+meId());
+  return ['easy','medium','smart','deep'].includes(v)?v:this.choice()===false?'easy':cal?'smart':'deep'
  },
- setModel(pc){
-  LS.set('p2m-thaleon-pc-'+meId(),pc);
-  if(CUR?.kind==='a'){Conv.head();this.notice()}
+ pc(){return this.tier()!=='easy'},
+ modelName(v){return ({easy:'Easy',medium:'Medium',smart:'Smart',deep:'Deep',pc:'Medium',basic:'Easy',tool:t('Built-in tool')})[v]||''},
+ picker(id='aimodel'){
+  const tier=this.tier(id==='caltier');
+  return '<span class="modelpick"><span>'+this.modelName(tier)+'</span><select id="'+id+'" aria-label="'+esc(t('AI model'))+'">'+['easy','medium','smart','deep'].map(v=>'<option value="'+v+'"'+(v===tier?' selected':'')+'>'+this.modelName(v)+'</option>').join('')+'</select></span>'
  },
+ setModel(v,cal=false){
+  LS.set('p2m-tier-'+(cal?'calendar-':'chat-')+meId(),v);
+  if(!cal&&CUR?.kind==='a'){const picker=$('#aimodel');if(picker){picker.value=v;tierControls.sync(picker)}this.notice()}
+ },
+ processingNote(){return ({en:'Paul2’s AI infrastructure processes your question and relevant messages from this chat.',de:'Paul2s KI-Infrastruktur verarbeitet deine Frage und relevante Nachrichten aus diesem Chat.',fr:'L’infrastructure IA de Paul2 traite votre question et les messages pertinents de cette conversation.',it:'L’infrastruttura IA di Paul2 elabora la domanda e i messaggi pertinenti della chat.',nl:'De AI-infrastructuur van Paul2 verwerkt je vraag en relevante berichten uit deze chat.',ro:'Infrastructura AI Paul2 procesează întrebarea și mesajele relevante din conversație.'})[LANG]||'Paul2 AI'},
  notice(){
   const el=$('#pcnotice');if(!el)return;
   el.hidden=!this.pc()||LS.get('p2m-pc-context-notice-'+meId())===true;
-  el.textContent=el.hidden?'':t('Qwen3 shares your question, recent messages and relevant older details from this chat with Paul2’s PC.')
+  el.textContent=el.hidden?'':this.processingNote()
  },
- badge(m){const label={pc:'Qwen3 8B',basic:t('Basic'),tool:t('Built-in tool')}[m.mode];return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
+ badge(m){const label=this.modelName(m.mode);return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
  k:()=>'p2m-ai-'+meId(),
  wire(m){const {id,created,from,plain,mode,src,acts,places,pick,asked,dir,nav,err}=m;
   return {id,at:+dt(created)||Date.now(),r:from==='ai'?'a':'u',t:plain,mode,src,acts,places,pick,asked,dir,nav,err}},
@@ -73,7 +129,7 @@ const AI={wait:false,
  async send(text){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   if(this.wait){toast(t('One moment, Thaleon is still answering.'));return}
-  const pc=this.pc();
+  const tier=this.tier(),pc=tier!=='easy';
 
   if(pc){LS.set('p2m-pc-context-notice-'+meId(),true);this.notice()}
   const ta=$('#ta');if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}
@@ -85,7 +141,7 @@ const AI={wait:false,
   Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;if(owner!==meId()||CUR!==c){this.wait=false;return}await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
   const lastAI=this.all().filter(m=>m.from==='ai'&&!m.err).slice(-1)[0];
   const ctx=lastAI&&lastAI.places?{places:lastAI.places,pick:lastAI.pick,asked:!!lastAI.asked}:null;
-  let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,pcOptIn:pc,hasSource:!!lastAI?.src?.url},r=await req('/api/p2/ai/ask',{body});
+  let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,tier,pcOptIn:pc,hasSource:!!lastAI?.src?.url},r=await req('/api/p2/ai/ask',{body});
    if(r.need==='loc'){const loc=await this.where();if(loc)r=await req('/api/p2/ai/ask',{body:Object.assign(body,{loc})});else r={text:t('I need your location for that. Allow it, or tell me the city.')}}
    am=this.msg('ai',r.text,{mode:r.mode||null,src:r.kind==='source'?lastAI?.src||null:r.src||null,err:r.retry?1:0,acts:r.acts||null,places:r.places||null,pick:r.pick,asked:r.asked?1:0,dir:r.dir,nav:r.nav?1:0})}
   catch(e){am=this.msg('ai',e.status===404?t('Thaleon isn’t switched on yet. Try again a bit later.'):e.message,{err:1})}
@@ -110,13 +166,13 @@ const AI={wait:false,
    /^#\/[a-z0-9\/]*$/.test(a.go||'')?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+t('Open')+': '+esc(t(a.label||''))+'</a>':'').join('')+'</span>';
   return h},
  info(){const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+aiAv('xl')+'<h3 style="margin:12px 0 4px">Thaleon</h3><p class="hint" style="margin:0 0 14px">'+t('Quick answers')+'</p></div>'+
-  '<div class="group"><label class="item"><span class="t"><b>'+t('Use Qwen3 8B when available')+'</b><small>'+t('Qwen3 shares your question, recent messages and relevant older details from this chat with Paul2’s PC.')+'</small></span>'+sw('aipc',this.pc())+'</label></div>'+
+  '<div class="group"><div class="item"><span class="t"><b>'+t('AI model')+'</b><small>'+this.processingNote()+'</small></span>'+this.picker('aipc')+'</div></div>'+
   '<div class="group">'+[['sun',t('Weather anywhere, today and tomorrow')],['calc',t('Sums and percentages')],['clock',t('The time in any city')],['globe',t('Quick facts: countries, history, science, words')],['send',t('Restaurants anywhere, with directions')]].map(([i,l])=>'<div class="item">'+I(i)+'<span class="t"><b style="font-weight:500">'+l+'</b></span></div>').join('')+'</div>'+
   '<p>'+t('Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.')+'</p>'+
   '<p>'+t('Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.')+'</p>'+
   '<p class="hint">'+t('It can make mistakes, so check important things. Weather by MET Norway + GeoNames (CC BY 4.0). Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+
   '<div class="btns"><button class="btn dangerghost" type="button" id="aiclr">'+I('trash','s')+t('Clear this chat')+'</button></div>');
-  $('#aipc').onchange=e=>this.setModel(e.target.checked);
+  $('#aipc').onchange=e=>this.setModel(e.target.value);tierControls.mount($('#aipc'));
   $('#aiclr').onclick=async()=>{
    const owner=meId(),log=this.log(),ids=log.read().map(x=>x.id);
    if(this.wait)return toast(t('One moment, Thaleon is still answering.'));

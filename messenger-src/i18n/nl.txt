@@ -983,3 +983,14 @@
 981|Dit wist het gesprek op al je apparaten.
 982|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
 983|Agendaopties
+984|Testoproep
+985|Oproepen als Paul2 dicht is
+986|Toon een testoproep
+987|Zie hoe een inkomende oproep op deze computer verschijnt.
+988|Je computer toont nu een testoproep.
+989|Als iemand belt, verschijnt er een kleine melding met Opnemen en Weigeren in de hoek van je scherm, ook als Paul2 dicht is. Je browser moet daarvoor op de achtergrond blijven draaien:
+990|Chrome: Instellingen › Systeem › zet “Achtergrond-apps blijven uitvoeren als Google Chrome is gesloten” aan.
+991|Edge: Instellingen › Systeem en prestaties › zet “Doorgaan met het uitvoeren van extensies en apps op de achtergrond wanneer Microsoft Edge is gesloten” aan.
+992|Laat je browser op de achtergrond draaien. Als de browser helemaal dicht is, kan hij geen oproepen tonen.
+993|Windows: Instellingen › Systeem › Meldingen › laat je browser aan en Niet storen uit.
+994|Mac: Systeeminstellingen › Berichtgeving › je browser › kies Meldingen, zodat oproepen op je scherm blijven.

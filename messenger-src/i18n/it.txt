@@ -982,3 +982,14 @@
 981|La conversazione verrà cancellata su tutti i tuoi dispositivi.
 982|Thaleon sincronizza la chat tramite il tuo account Paul2. Il server gestisce la chiave di cifratura di questa chat.
 983|Opzioni calendario
+984|Chiamata di prova
+985|Chiamate quando Paul2 è chiuso
+986|Mostra una chiamata di prova
+987|Guarda come appare una chiamata in arrivo su questo computer.
+988|Il tuo computer dovrebbe mostrare ora una chiamata di prova.
+989|Quando qualcuno chiama, un piccolo avviso con Rispondi e Rifiuta appare nell’angolo dello schermo, anche quando Paul2 è chiuso. Per questo il browser deve restare attivo in background:
+990|Chrome: Impostazioni › Sistema › attiva “Continua a eseguire app in background dopo la chiusura di Google Chrome”.
+991|Edge: Impostazioni › Sistema e prestazioni › attiva “Continua a eseguire estensioni e app in background quando Microsoft Edge è chiuso”.
+992|Lascia il browser attivo in background. Quando è chiuso del tutto, non può mostrare le chiamate.
+993|Windows: Impostazioni › Sistema › Notifiche › lascia attivo il browser e disattiva Non disturbare.
+994|Mac: Impostazioni di Sistema › Notifiche › il tuo browser › scegli Avvisi, così le chiamate restano sullo schermo.

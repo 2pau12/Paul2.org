@@ -983,3 +983,67 @@
 981|La conversation sera effacée sur tous vos appareils.
 982|Thaleon synchronise la discussion via votre compte Paul2. Le serveur gère la clé de chiffrement de cette discussion.
 983|Options du calendrier
+984|Défier {n} aux échecs
+985|Les couleurs sont tirées au sort quand l’invitation est acceptée.
+986|Temps pour chaque joueur
+987|Secondes en plus par coup
+988|Envoyer le défi
+989|Le serveur doit être mis à jour avant de pouvoir jouer aux échecs.
+990|Défi d’échecs
+991|par échec et mat
+992|par abandon
+993|au temps
+994|par pat
+995|pas assez de pièces pour gagner
+996|même position trois fois
+997|50 coups sans prise
+998|d’un commun accord
+999|Partie annulée
+1000|Nulle
+1001|Tu as gagné
+1002|{n} a gagné
+1003|Échecs
+1004|{n} coups
+1005|Voir la partie
+1006|Revanche
+1007|{n} te défie aux échecs
+1008|En attente de la réponse de {n}…
+1009|Ce défi a expiré.
+1010|Défi annulé
+1011|Tu as refusé
+1012|{n} a refusé
+1013|À toi de jouer
+1014|Au tour de {n}
+1015|Ouvrir l’échiquier
+1016|chacun
+1017|{n} a accepté ton défi d’échecs
+1018|Cette partie n’existe plus.
+1019|Discussion
+1020|{n} propose la nulle
+1021|Accepter la nulle
+1022|Tu as proposé la nulle
+1023|À toi de jouer. Les pendules démarrent quand vous avez joué chacun un coup.
+1024|En attente du premier coup de {n}…
+1025|Voir l’échiquier
+1026|Proposer la nulle
+1027|Annuler la partie
+1028|Abandonner
+1029|Retourner l’échiquier
+1030|Aucun coup pour l’instant
+1031|Pièces
+1032|Annuler cette partie ?
+1033|Abandonner cette partie ?
+1034|{n} gagne la partie.
+1035|Jouer aux échecs
+1036|Ce n’est pas ta partie.
+1037|Seule la personne défiée peut répondre.
+1038|Ce défi a déjà reçu une réponse.
+1039|Cette partie est terminée.
+1040|Le temps est écoulé.
+1041|Il reste du temps à la pendule.
+1042|Ce n’est pas ton tour.
+1043|L’échiquier a changé. Réessaie.
+1044|Ce coup n’est pas autorisé.
+1045|Tu ne peux défier que les personnes qui ont accepté ta demande d’ami.
+1046|Choisis un temps pour chaque joueur.
+1047|Tu as envoyé beaucoup de défis cette heure-ci. Réessaie plus tard.

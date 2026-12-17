@@ -983,3 +983,67 @@
 981|Dit wist het gesprek op al je apparaten.
 982|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
 983|Agendaopties
+984|Daag {n} uit voor schaak
+985|Wie wit of zwart speelt wordt willekeurig gekozen zodra de uitdaging is aanvaard.
+986|Tijd per speler
+987|Extra seconden per zet
+988|Uitdaging sturen
+989|De server heeft een update nodig voordat je kunt schaken.
+990|Schaakuitdaging
+991|door schaakmat
+992|door opgave
+993|op tijd
+994|door pat
+995|te weinig stukken om te winnen
+996|drie keer dezelfde stelling
+997|50 zetten zonder slag
+998|in onderling overleg
+999|Partij geannuleerd
+1000|Remise
+1001|Je hebt gewonnen
+1002|{n} heeft gewonnen
+1003|Schaken
+1004|{n} zetten
+1005|Partij bekijken
+1006|Revanche
+1007|{n} daagt je uit voor een partij schaak
+1008|Wachten tot {n} aanvaardt…
+1009|Deze uitdaging is verlopen.
+1010|Uitdaging geannuleerd
+1011|Je hebt geweigerd
+1012|{n} heeft geweigerd
+1013|Jij bent aan zet
+1014|{n} is aan zet
+1015|Bord openen
+1016|elk
+1017|{n} heeft je schaakuitdaging aanvaard
+1018|Deze partij bestaat niet meer.
+1019|Chat
+1020|{n} biedt remise aan
+1021|Remise aannemen
+1022|Je hebt remise aangeboden
+1023|Jij bent aan zet. De klokken starten zodra jullie allebei één zet hebben gedaan.
+1024|Wachten op de eerste zet van {n}…
+1025|Bord bekijken
+1026|Remise aanbieden
+1027|Partij annuleren
+1028|Opgeven
+1029|Bord draaien
+1030|Nog geen zetten
+1031|Stukken
+1032|Deze partij annuleren?
+1033|Deze partij opgeven?
+1034|{n} wint de partij.
+1035|Schaken
+1036|Dit is niet jouw partij.
+1037|Alleen wie je uitdaagde kan antwoorden.
+1038|Op deze uitdaging is al geantwoord.
+1039|Deze partij is voorbij.
+1040|De tijd is op.
+1041|Er staat nog tijd op de klok.
+1042|Je bent niet aan zet.
+1043|Het bord is veranderd. Probeer opnieuw.
+1044|Die zet mag niet.
+1045|Je kunt alleen mensen uitdagen die je vriendschapsverzoek hebben aanvaard.
+1046|Kies een tijd per speler.
+1047|Je hebt dit uur veel uitdagingen gestuurd. Probeer het later opnieuw.

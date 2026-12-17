@@ -121,7 +121,18 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/viewing'){window.__viewing=B.chat;return{ok:true}}
- if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
+ // chess: the same rules file as the real server (load src/chess-rules.js before this file for chess)
+    if(p.startsWith('/api/p2/chess/')){const CRx=window.CR;if(!CRx||window.P2_OLD_SERVER)err(404,'Not found');DB.chess=DB.chess||{};
+     const tell=g=>emit('p2','',{t:'chess',record:g,now:Date.now()},[g.host,g.guest]);
+     if(p==='/api/p2/chess/hi')return{ok:1};
+     if(p==='/api/p2/chess/new'){const to=String(B.to||'');if(!DB.users[to]||to===MEID)err(400,'This person can\'t get messages.');if(!mutual(MEID,to))err(403,'You can only challenge people who accepted your friend request.');
+      const tc=Number(B.tc),inc=Number(B.inc||0);if(!CRx.TCS.includes(tc)||!CRx.INCS.includes(inc))err(400,'Pick a time for each player.');
+      const g={id:rid(),host:MEID,guest:to,white:'',tc,inc,state:'open',moves:'',wt:tc*1000,bt:tc*1000,last:0,born:Date.now(),result:'',reason:'',draw:''};DB.chess[g.id]=g;save();tell(g);return Object.assign(res(g),{now:Date.now()})}
+     if(p==='/api/p2/chess/act'){const g=DB.chess[B.id];if(!g||(g.host!==MEID&&g.guest!==MEID))err(404,'This game doesn’t exist any more.');
+      const x=Object.assign({},g,{created:g.born});let msg='';try{CRx.act(x,MEID,{a:B.a,yes:B.yes,m:B.m,n:B.n,coin:window.P2_CHESS_COIN!==undefined?window.P2_CHESS_COIN:Math.random()<.5},Date.now())}catch(e){msg=e.message}
+      delete x.created;DB.chess[g.id]=x;save();tell(x);if(msg)err(400,msg);return Object.assign(res(x),{now:Date.now()})}
+     err(404,'Not found')}
+    if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
  if(p==='/api/p2/gif/key'){if(window.P2_OLD_SERVER)err(404,'Not found');if(method==='POST'){if(!me.mod)err(403,'Only moderators can do this.');DB.gifkey=String(B.key||'');save();return{ok:true,key:DB.gifkey}}return{key:DB.gifkey===undefined?'test-key':DB.gifkey}}
  if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1,bmedia:window.P2_OLD_BCAST?0:1}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
@@ -182,7 +193,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    if(method==='PATCH'){const g=DB.groups[id];const before=g.members.slice();if(typeof B.gkeys==='string')B.gkeys=JSON.parse(B.gkeys||'{}');if(B.gkeys)B.gkeys=Object.assign({},g.gkeys||{},B.gkeys);if(g.meta&&B.meta===undefined&&B.name)delete B.name;Object.assign(g,B);if(g.meta){g.name='';g.image=''}if(F.enc){g.enc='file_'+rid().slice(0,10)+'.bin';DB.files[g.id+'/'+g.enc]=F.enc.data}if(F.image){g.image='g'+rid()+'.jpg';DB.files[g.id+'/'+g.image]=F.image.data}g.updated=now();if(!g.members.length){delete DB.groups[id]}save();emit('groups',g.members.length?'update':'delete',g,[...new Set(before.concat(g.members))]);return res(g)}}
   if(col==='follows'){if(method==='GET'){const [v]=ids(filter);const items=filter.startsWith('follower=')&&filter.includes('following=')?DB.follows.filter(f=>f.follower===ids(filter)[0]&&f.following===ids(filter)[1]):filter.startsWith('follower=')?DB.follows.filter(f=>f.follower===v):DB.follows.filter(f=>f.following===v);return{items:res(items)}}
    if(method==='DELETE'){DB.follows=DB.follows.filter(f=>f.id!==id);save();return{}}}
-  if(col==='reminders'){DB.reminders=DB.reminders||[];
+  if(col==='chess'){const g=(DB.chess||{})[id];if(!g||(g.host!==MEID&&g.guest!==MEID))err(404,'Not found');return res(Object.assign({collectionId:'chess',collectionName:'chess'},g))}
+     if(col==='reminders'){DB.reminders=DB.reminders||[];
    if(method==='GET')return{items:res(DB.reminders.filter(r=>r.user===MEID&&!r.done).sort((a,b)=>a.at.localeCompare(b.at)))};
    if(method==='POST'){if(!me.verified)err(403,'Confirm your email first.');const at=new Date(B.at.replace(' ','T'));if(!(at>Date.now()-60e3))err(400,'Pick a time in the future.');const r={id:rid(),collectionId:'reminders',collectionName:'reminders',user:MEID,chat:B.chat,msg:B.msg||'',at:B.at,sent:false,done:false,created:now()};DB.reminders.push(r);save();return res(r)}
    if(method==='PATCH'){const r=DB.reminders.find(x=>x.id===id&&x.user===MEID);if(!r)err(404,'');Object.assign(r,{done:!!B.done});save();return res(r)}

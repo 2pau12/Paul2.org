@@ -982,3 +982,67 @@
 981|La conversazione verrà cancellata su tutti i tuoi dispositivi.
 982|Thaleon sincronizza la chat tramite il tuo account Paul2. Il server gestisce la chiave di cifratura di questa chat.
 983|Opzioni calendario
+984|Sfida {n} a scacchi
+985|I colori vengono scelti a caso quando la sfida viene accettata.
+986|Tempo per ogni giocatore
+987|Secondi in più per mossa
+988|Invia la sfida
+989|Il server deve essere aggiornato prima di poter giocare a scacchi.
+990|Sfida a scacchi
+991|per scacco matto
+992|per abbandono
+993|per tempo
+994|per stallo
+995|pezzi insufficienti per vincere
+996|stessa posizione tre volte
+997|50 mosse senza catture
+998|di comune accordo
+999|Partita annullata
+1000|Patta
+1001|Hai vinto
+1002|{n} ha vinto
+1003|Scacchi
+1004|{n} mosse
+1005|Vedi la partita
+1006|Rivincita
+1007|{n} ti sfida a una partita a scacchi
+1008|In attesa che {n} accetti…
+1009|Questa sfida è scaduta.
+1010|Sfida annullata
+1011|Hai rifiutato
+1012|{n} ha rifiutato
+1013|Tocca a te
+1014|Tocca a {n}
+1015|Apri la scacchiera
+1016|ciascuno
+1017|{n} ha accettato la tua sfida a scacchi
+1018|Questa partita non esiste più.
+1019|Chat
+1020|{n} propone la patta
+1021|Accetta la patta
+1022|Hai proposto la patta
+1023|Tocca a te. Gli orologi partono dopo che entrambi avete mosso una volta.
+1024|In attesa della prima mossa di {n}…
+1025|Vedi la scacchiera
+1026|Proponi patta
+1027|Annulla la partita
+1028|Abbandona
+1029|Gira la scacchiera
+1030|Nessuna mossa per ora
+1031|Pezzi
+1032|Annullare questa partita?
+1033|Abbandonare questa partita?
+1034|{n} vince la partita.
+1035|Gioca a scacchi
+1036|Questa non è la tua partita.
+1037|Solo la persona sfidata può rispondere.
+1038|Questa sfida ha già ricevuto una risposta.
+1039|Questa partita è finita.
+1040|Il tempo è scaduto.
+1041|C’è ancora tempo sull’orologio.
+1042|Non tocca a te.
+1043|La scacchiera è cambiata. Riprova.
+1044|Questa mossa non è consentita.
+1045|Puoi sfidare solo chi ha accettato la tua richiesta di amicizia.
+1046|Scegli un tempo per ogni giocatore.
+1047|Hai inviato molte sfide in quest’ora. Riprova più tardi.

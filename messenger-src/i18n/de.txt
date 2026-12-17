@@ -983,3 +983,67 @@
 981|Das Gespräch wird auf allen deinen Geräten gelöscht.
 982|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
 983|Kalenderoptionen
+984|{n} zum Schach herausfordern
+985|Die Farben werden zufällig verteilt, sobald die Herausforderung angenommen wird.
+986|Zeit pro Spieler
+987|Zusätzliche Sekunden pro Zug
+988|Herausforderung senden
+989|Der Server braucht ein Update, bevor du Schach spielen kannst.
+990|Schach-Herausforderung
+991|durch Schachmatt
+992|durch Aufgabe
+993|durch Zeitablauf
+994|durch Patt
+995|zu wenig Figuren zum Gewinnen
+996|dreimal dieselbe Stellung
+997|50 Züge ohne Schlagen
+998|nach Vereinbarung
+999|Partie abgebrochen
+1000|Remis
+1001|Du hast gewonnen
+1002|{n} hat gewonnen
+1003|Schach
+1004|{n} Züge
+1005|Partie ansehen
+1006|Revanche
+1007|{n} fordert dich zu einer Partie Schach heraus
+1008|Warten, bis {n} annimmt…
+1009|Diese Herausforderung ist abgelaufen.
+1010|Herausforderung zurückgezogen
+1011|Du hast abgelehnt
+1012|{n} hat abgelehnt
+1013|Du bist am Zug
+1014|{n} ist am Zug
+1015|Brett öffnen
+1016|pro Person
+1017|{n} hat deine Schach-Herausforderung angenommen
+1018|Diese Partie gibt es nicht mehr.
+1019|Chat
+1020|{n} bietet Remis an
+1021|Remis annehmen
+1022|Du hast Remis angeboten
+1023|Du bist am Zug. Die Uhren laufen, sobald ihr beide einmal gezogen habt.
+1024|Warten auf den ersten Zug von {n}…
+1025|Brett ansehen
+1026|Remis anbieten
+1027|Partie abbrechen
+1028|Aufgeben
+1029|Brett drehen
+1030|Noch keine Züge
+1031|Figuren
+1032|Diese Partie abbrechen?
+1033|Diese Partie aufgeben?
+1034|{n} gewinnt die Partie.
+1035|Schach spielen
+1036|Das ist nicht deine Partie.
+1037|Nur die herausgeforderte Person kann antworten.
+1038|Diese Herausforderung wurde schon beantwortet.
+1039|Diese Partie ist vorbei.
+1040|Die Zeit ist abgelaufen.
+1041|Es ist noch Zeit auf der Uhr.
+1042|Du bist nicht am Zug.
+1043|Das Brett hat sich geändert. Versuch es noch mal.
+1044|Dieser Zug ist nicht erlaubt.
+1045|Du kannst nur Leute herausfordern, die deine Freundschaftsanfrage angenommen haben.
+1046|Wähle eine Zeit pro Spieler.
+1047|Du hast in dieser Stunde viele Herausforderungen gesendet. Versuch es später noch mal.

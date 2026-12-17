@@ -983,3 +983,67 @@
 981|Conversația se va șterge de pe toate dispozitivele tale.
 982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
 983|Opțiuni calendar
+984|Provoacă-l pe {n} la șah
+985|Culorile se aleg la întâmplare când provocarea este acceptată.
+986|Timp pentru fiecare jucător
+987|Secunde în plus pe mutare
+988|Trimite provocarea
+989|Serverul are nevoie de o actualizare înainte să poți juca șah.
+990|Provocare la șah
+991|prin șah mat
+992|prin abandon
+993|la timp
+994|prin pat
+995|prea puține piese pentru a câștiga
+996|aceeași poziție de trei ori
+997|50 de mutări fără capturare
+998|prin acord
+999|Partidă anulată
+1000|Remiză
+1001|Ai câștigat
+1002|{n} a câștigat
+1003|Șah
+1004|{n} mutări
+1005|Vezi partida
+1006|Revanșă
+1007|{n} te provoacă la o partidă de șah
+1008|Se așteaptă ca {n} să accepte…
+1009|Această provocare a expirat.
+1010|Provocare anulată
+1011|Ai refuzat
+1012|{n} a refuzat
+1013|Este rândul tău
+1014|Este rândul lui {n}
+1015|Deschide tabla
+1016|fiecare
+1017|{n} a acceptat provocarea ta la șah
+1018|Această partidă nu mai există.
+1019|Chat
+1020|{n} propune remiză
+1021|Acceptă remiza
+1022|Ai propus remiză
+1023|Este rândul tău. Ceasurile pornesc după ce fiecare a mutat o dată.
+1024|Se așteaptă prima mutare a lui {n}…
+1025|Vezi tabla
+1026|Propune remiză
+1027|Anulează partida
+1028|Abandonează
+1029|Întoarce tabla
+1030|Nicio mutare încă
+1031|Piese
+1032|Anulezi această partidă?
+1033|Abandonezi această partidă?
+1034|{n} câștigă partida.
+1035|Joacă șah
+1036|Aceasta nu este partida ta.
+1037|Doar persoana provocată poate răspunde.
+1038|La această provocare s-a răspuns deja.
+1039|Această partidă s-a terminat.
+1040|Timpul a expirat.
+1041|Mai este timp pe ceas.
+1042|Nu este rândul tău.
+1043|Tabla s-a schimbat. Încearcă din nou.
+1044|Mutarea nu este permisă.
+1045|Poți provoca doar persoanele care ți-au acceptat cererea de prietenie.
+1046|Alege un timp pentru fiecare jucător.
+1047|Ai trimis multe provocări în această oră. Încearcă mai târziu.

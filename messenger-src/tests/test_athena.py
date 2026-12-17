@@ -95,6 +95,17 @@ class Chat(unittest.TestCase):
         self.assertEqual(out, {"error": "model"})
         self.assertEqual(len(calls), 2)
 
+    def test_calendar_reaches_thaleon(self):
+        cal = {"connected": True, "tomorrow": ["08:25–16:25 school: Latijn, Wiskunde"],
+               "tests": [{"date": "2027-01-08", "time": "10:20", "title": "Wiskunde: toets hoofdstuk 4", "in_athena": False}],
+               "todos": [{"due": "2026-12-18 08:25", "title": "Latijn: vertaling p. 52"}]}
+        _, calls = run({"mode": "chat", "question": "What do I have tomorrow?", "context": json.dumps({"calendar": cal, "secret": "x"})},
+                       {"intent": "question", "reply": "Latin and maths."})
+        user = json.loads(calls[0]["messages"][1]["content"])
+        self.assertEqual(user["context"]["calendar"]["tests"][0]["title"], "Wiskunde: toets hoofdstuk 4")
+        self.assertNotIn("secret", user["context"])
+        self.assertIn("in_athena=false", calls[0]["messages"][0]["content"])
+
     def test_excerpts_are_marked_untrusted(self):
         _, calls = run({"mode": "chat", "question": "what is osmosis", "context": "{}", "text": "[bio.pdf · page 2]\nOsmosis is..."},
                        {"intent": "question", "reply": "Osmosis is..."})

@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="4d9d42c1ef">
+<meta name="p2-build" content="73c283d9c4">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2592,11 +2592,17 @@ const P2Services=(()=>{
     if(meId()!==who)throw Error();
     reply({ok:true,partial,events:events.filter(x=>x.start&&x.end).map(x=>({title:String(x.title||'').slice(0,160),start:x.start,end:x.end,allDay:!!x.allDay})).slice(0,2000)})
    }else if(o.includes('athena.')&&d.action==='plan'){
-    const plan=d.plan;if(!Array.isArray(plan)||!plan.length||plan.length>100||plan.some(x=>!(/^[a-z0-9]{15}$/).test(x.id||'')||!x.title||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.start)||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.end)||!(x.end>x.start)))throw Error();
-    if(!await confirmBox(w(8),plan.length+' × Athena',w(5)))throw Error();
-    let added=0;
-    for(const x of plan){if(meId()!==who)break;const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:'Athena',color:'#2b5cff'}),(await E2E.key()).pub);try{await make('calendar_events',{id:x.id,user:who,payload})}catch(err){const existing=await one('calendar_events',x.id);if(existing.user!==who)throw err}added++}
-    reply({ok:true,added})
+    // Athena sends its whole upcoming plan: new sessions are added, moved ones updated, dropped ones removed.
+    const plan=Array.isArray(d.plan)?d.plan:null,remove=Array.isArray(d.remove)?d.remove:[],okId=x=>/^[a-z0-9]{15}$/.test(x||''),okT=x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x);
+    if(!plan||plan.length+remove.length===0||plan.length>300||remove.length>300||remove.some(x=>!okId(x))||plan.some(x=>!okId(x.id)||!x.title||!okT(x.start)||!okT(x.end)||!(x.end>x.start)))throw Error();
+    if(!await confirmBox(w(8),plan.length+' × Athena'+(remove.length?' · −'+remove.length:''),w(5)))throw Error();
+    let added=0,removed=0;const pub=(await E2E.key()).pub;
+    const mine=async id=>{try{const r=await one('calendar_events',id);if(r.user!==who)return null;const data=JSON.parse(await E2E.open(r.payload));return data&&/^Athena/.test(data.notes||'')?r:null}catch{return null}};
+    for(const x of plan){if(meId()!==who)break;
+     const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:('Athena · '+String(x.notes||'')).slice(0,600),color:'#2b5cff'}),pub);
+     try{await make('calendar_events',{id:x.id,user:who,payload})}catch(err){if(!await mine(x.id))throw err;await edit('calendar_events',x.id,{payload})}added++}
+    for(const id of remove){if(meId()!==who)break;if(await mine(id)){await kill('calendar_events',id);removed++}}
+    reply({ok:true,added,removed})
    }else throw Error()
   }catch(e){reply({error:e.message||w(7)})}finally{pending=false}
  });
@@ -3664,7 +3670,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='4d9d42c1ef';let updLast=0,updShown=false;
+const BUILD='73c283d9c4';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

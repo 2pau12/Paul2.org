@@ -49,11 +49,17 @@ const P2Services=(()=>{
     if(meId()!==who)throw Error();
     reply({ok:true,partial,events:events.filter(x=>x.start&&x.end).map(x=>({title:String(x.title||'').slice(0,160),start:x.start,end:x.end,allDay:!!x.allDay})).slice(0,2000)})
    }else if(o.includes('athena.')&&d.action==='plan'){
-    const plan=d.plan;if(!Array.isArray(plan)||!plan.length||plan.length>100||plan.some(x=>!(/^[a-z0-9]{15}$/).test(x.id||'')||!x.title||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.start)||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.end)||!(x.end>x.start)))throw Error();
-    if(!await confirmBox(w(8),plan.length+' × Athena',w(5)))throw Error();
-    let added=0;
-    for(const x of plan){if(meId()!==who)break;const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:'Athena',color:'#2b5cff'}),(await E2E.key()).pub);try{await make('calendar_events',{id:x.id,user:who,payload})}catch(err){const existing=await one('calendar_events',x.id);if(existing.user!==who)throw err}added++}
-    reply({ok:true,added})
+    // Athena sends its whole upcoming plan: new sessions are added, moved ones updated, dropped ones removed.
+    const plan=Array.isArray(d.plan)?d.plan:null,remove=Array.isArray(d.remove)?d.remove:[],okId=x=>/^[a-z0-9]{15}$/.test(x||''),okT=x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x);
+    if(!plan||plan.length+remove.length===0||plan.length>300||remove.length>300||remove.some(x=>!okId(x))||plan.some(x=>!okId(x.id)||!x.title||!okT(x.start)||!okT(x.end)||!(x.end>x.start)))throw Error();
+    if(!await confirmBox(w(8),plan.length+' × Athena'+(remove.length?' · −'+remove.length:''),w(5)))throw Error();
+    let added=0,removed=0;const pub=(await E2E.key()).pub;
+    const mine=async id=>{try{const r=await one('calendar_events',id);if(r.user!==who)return null;const data=JSON.parse(await E2E.open(r.payload));return data&&/^Athena/.test(data.notes||'')?r:null}catch{return null}};
+    for(const x of plan){if(meId()!==who)break;
+     const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:('Athena · '+String(x.notes||'')).slice(0,600),color:'#2b5cff'}),pub);
+     try{await make('calendar_events',{id:x.id,user:who,payload})}catch(err){if(!await mine(x.id))throw err;await edit('calendar_events',x.id,{payload})}added++}
+    for(const id of remove){if(meId()!==who)break;if(await mine(id)){await kill('calendar_events',id);removed++}}
+    reply({ok:true,added,removed})
    }else throw Error()
   }catch(e){reply({error:e.message||w(7)})}finally{pending=false}
  });

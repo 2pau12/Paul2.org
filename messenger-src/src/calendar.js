@@ -559,7 +559,7 @@ const Cal=(()=>{
     if(r.kind!=='calendar')throw Error();
     const {start,end,title,location,allDay}=JSON.parse(r.text);
     editor({start,end,title,location,allDay},AI.modelName(r.mode))
-   }catch(_){if(box.isConnected)toast(t('Could not create a draft. Enter the event manually.'))}
+   }catch(_){if(box.isConnected&&id===meId()){toast(t('Could not create a draft. Enter the event manually.'));editor({title:q.slice(0,160)})}}
   })
  }
  // A drag previews the exact interval, including across day and DST boundaries.

@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="4d9d42c1ef">
+<meta name="p2-build" content="fe3317db9f">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,6 +44,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--panel);color:var(--text);font:400 var(--fs)/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none}
 body{overflow:hidden;overscroll-behavior:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -1824,6 +1825,9 @@ const S={convs:new Map(),groups:new Map(),friends:null,reqs:[],blocks:new Map(),
 let ROUTE={tab:'chats',view:'',id:'',sub:''};
 const isWide=()=>matchMedia('(min-width:760px)').matches;
 const go=h=>{if(location.hash===h)route();else location.hash=h};
+// Tabs replace the current history entry: the back swipe (iPhone/Android edge swipe, trackpad swipe)
+// then leaves a chat instead of flipping between Chats, Thaleon, Calls and the other tabs.
+const tabGo=h=>{if(location.hash===h)route();else location.replace(h)};
 
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
@@ -1838,7 +1842,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);document.bo
  '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
- $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;go(k==='thaleon'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
+ $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;tabGo(k==='thaleon'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}})}
 
 // Thaleon is a name, the same in every language; its tooltip says "Ask Thaleon" in the user's language
@@ -2552,7 +2556,7 @@ const P2Services=(()=>{
  it:['Messaggio a te stesso','Approva in Paul2','Invia questo messaggio crittografato il','Condividere il calendario con Athena?','Vengono condivisi solo date, titoli e orari.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Paul2 e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?']};
  const w=i=>(words[LANG]||words.en)[i];
  const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
- const origin=()=>['kronos','athena'].includes(ROUTE.id)?'https://'+ROUTE.id+'.paul2.org':'';
+ const origin=()=>ROUTE.id==='athena'?'https://athena.paul2.org':'';
  let pending=false;
  function open(el){
   el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';
@@ -2566,20 +2570,7 @@ const P2Services=(()=>{
   if(d.uid!==meId()||!me().verified||Link.needed()){reply({error:w(7)});return}
   pending=true;const who=meId();
   try{
-   if(o.includes('kronos.')&&d.action==='schedule'){
-    const text=String(d.text||''),to=String(d.to||''),due=Number(d.due);
-    if(!text.trim()||text.length>1400||!Number.isSafeInteger(due)||due<Date.now()+30000)throw Error();
-    const contacts=await Friends.list();
-    if(to!==who&&!contacts.some(p=>p.id===to))throw Error();
-    const dest=to===who?me():await one('users',to);
-    if(!await confirmBox(w(2)+' '+new Date(due).toLocaleString(LOC()),uname(dest)+'\n\n'+text,w(5)))throw Error();
-    if(meId()!==who)throw Error();
-    const key=await E2E.key(),pub=to===who?key.pub:(await one('users',to)).pubkey;
-    if(!pub)throw Error();
-    const envelope=await E2E.seal(text,pub);
-    const r=await req('/api/p2/kronos',{body:{action:'schedule',to,due,envelope}});
-    reply({ok:true,id:r.id})
-   }else if(o.includes('athena.')&&d.action==='calendar'){
+   if(o.includes('athena.')&&d.action==='calendar'){
     if(!await confirmBox(w(3),w(4),w(5)))throw Error();
     const rows=await all('calendar_events',{sort:'id'}),events=[],overrides=new Map();let url='',partial=false;
     for(const row of rows)try{
@@ -3228,7 +3219,7 @@ const Cal=(()=>{
     if(r.kind!=='calendar')throw Error();
     const {start,end,title,location,allDay}=JSON.parse(r.text);
     editor({start,end,title,location,allDay},AI.modelName(r.mode))
-   }catch(_){if(box.isConnected)toast(t('Could not create a draft. Enter the event manually.'))}
+   }catch(_){if(box.isConnected&&id===meId()){toast(t('Could not create a draft. Enter the event manually.'));editor({title:q.slice(0,160)})}}
   })
  }
  // A drag previews the exact interval, including across day and DST boundaries.
@@ -3664,7 +3655,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='4d9d42c1ef';let updLast=0,updShown=false;
+const BUILD='fe3317db9f';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -4260,34 +4251,29 @@ function cleanSpeech(s){s=' '+String(s||'')+' ';
 // model, in the app's language). The recording is never stored.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const CANREC=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-// Independent short previews keep the final, continuous recording intact.
-function speechPreview(stream,opts,active,request,display){
- let closed=false,timer,rec,chain=Promise.resolve(),pending=0,parts=[];
- function chunk(){
+// Live preview without a second recorder: iPhone Safari breaks when two MediaRecorders share one
+// microphone, so the main recorder runs with a 1-second timeslice and the preview sends everything
+// recorded so far (one request at a time). The final transcription still uses the whole recording.
+function speechPreview(chunks,type,active,request,display){
+ let closed=false,busy=false,timer;
+ async function tick(){
   if(closed||!active())return;
+  timer=setTimeout(tick,3500);
+  if(busy)return;
+  const list=chunks();if(!list.length)return;
+  const blob=new Blob(list,{type:type||list[0].type});
+  if(blob.size<800||blob.size>700000)return;
+  busy=true;
   try{
-   const clip=rec=new MediaRecorder(stream,opts),data=[];
-   clip.ondataavailable=ev=>{if(ev.data?.size)data.push(ev.data)};
-   clip.onstop=()=>{
-    if(closed||!active()||!data.length||pending>=2)return;
-    const blob=new Blob(data,{type:clip.mimeType});
-    if(blob.size<800||blob.size>750000)return;
-    pending++;
-    chain=chain.then(async()=>{
-     if(closed||!active())return;
-     const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
-      reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)});
-     if(closed||!active())return;
-     const result=await request(audio);
-     if(!closed&&active()&&result.text?.trim()){parts.push(result.text.trim());display(parts.join(' '))}
-    }).catch(()=>{}).finally(()=>pending--)
-   };
-   clip.start();
-   timer=setTimeout(()=>{if(!closed&&clip.state==='recording'){clip.stop();chunk()}},4000)
-  }catch(_){/* Some devices support only one recorder. Keep the final recording. */}
+   const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
+    reader.onload=()=>ok(String(reader.result).split(',')[1]||'');reader.readAsDataURL(blob)});
+   if(closed||!active())return;
+   const result=await request(audio);
+   if(!closed&&active()&&result.text?.trim())display(result.text.trim())
+  }catch(_){}finally{busy=false}
  }
- chunk();
- return ()=>{closed=true;clearTimeout(timer);if(rec?.state==='recording')rec.stop()}
+ timer=setTimeout(tick,3500);
+ return ()=>{closed=true;clearTimeout(timer)}
 }
 const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
  async toggle(ta,btn){if(this.busy)return;if(this.active)return this.stop();
@@ -4301,10 +4287,10 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   const chunks=[];this.mr=mr;this.ta=ta;this.btn=btn;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
-  mr.start();Wave.start(ta,stream);
+  mr.start(1000);Wave.start(ta,stream);
   const preview=this.preview=document.createElement('div');preview.className='speechpreview';preview.setAttribute('aria-live','polite');
   ta.after(preview);
-  this.endPreview=speechPreview(stream,type?{mimeType:type}:{},()=>this.active&&this.mr===mr&&ta.isConnected,
+  this.endPreview=speechPreview(()=>chunks,mr.mimeType||type,()=>this.active&&this.mr===mr&&ta.isConnected,
    audio=>req('/api/p2/stt',{body:{audio,lang:LANG,preview:true}}),
    text=>{preview.textContent=cleanSpeech(text);preview.scrollTop=preview.scrollHeight});
   btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');

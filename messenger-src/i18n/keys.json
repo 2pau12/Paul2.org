@@ -1046,5 +1046,15 @@
 "That move isn't allowed.",
 "You can only challenge people who accepted your friend request.",
 "Pick a time for each player.",
-"You sent a lot of challenges this hour. Try again later."
+"You sent a lot of challenges this hour. Try again later.",
+"{n} wants to take back their last move",
+"Allow",
+"You asked to take back your move",
+"Take back",
+"The move was taken back",
+"There is no move to take back.",
+"Show list",
+"Hide list",
+"Show",
+"Hide"
 ]

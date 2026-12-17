@@ -1047,3 +1047,13 @@
 1045|Poți provoca doar persoanele care ți-au acceptat cererea de prietenie.
 1046|Alege un timp pentru fiecare jucător.
 1047|Ai trimis multe provocări în această oră. Încearcă mai târziu.
+1048|{n} vrea să-și ia înapoi ultima mutare
+1049|Permite
+1050|Ai cerut să-ți iei înapoi mutarea
+1051|Ia înapoi
+1052|Mutarea a fost luată înapoi
+1053|Nu există nicio mutare de luat înapoi.
+1054|Arată lista
+1055|Ascunde lista
+1056|Arată
+1057|Ascunde

@@ -1046,3 +1046,13 @@
 1045|Puoi sfidare solo chi ha accettato la tua richiesta di amicizia.
 1046|Scegli un tempo per ogni giocatore.
 1047|Hai inviato molte sfide in quest’ora. Riprova più tardi.
+1048|{n} vuole ritirare l’ultima mossa
+1049|Consenti
+1050|Hai chiesto di ritirare la tua mossa
+1051|Ritira
+1052|La mossa è stata ritirata
+1053|Non c’è nessuna mossa da ritirare.
+1054|Mostra l’elenco
+1055|Nascondi l’elenco
+1056|Mostra
+1057|Nascondi

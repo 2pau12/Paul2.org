@@ -1047,3 +1047,13 @@
 1045|Je kunt alleen mensen uitdagen die je vriendschapsverzoek hebben aanvaard.
 1046|Kies een tijd per speler.
 1047|Je hebt dit uur veel uitdagingen gestuurd. Probeer het later opnieuw.
+1048|{n} wil de laatste zet terugnemen
+1049|Toestaan
+1050|Je vroeg om je zet terug te nemen
+1051|Terugnemen
+1052|De zet is teruggenomen
+1053|Er is geen zet om terug te nemen.
+1054|Lijst tonen
+1055|Lijst verbergen
+1056|Tonen
+1057|Verbergen

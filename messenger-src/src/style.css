@@ -1360,3 +1360,7 @@ textarea.in.caltext{height:96px;padding:12px;resize:vertical;font-size:16px}
 body.callstrip #app{top:calc(60px + env(safe-area-inset-top))}
 body.callstrip .chead{padding-top:8px}
 body.callstrip .innote{top:calc(68px + env(safe-area-inset-top))}
+@media (min-width:760px){body.sidehide .side{display:none!important}}
+.rbtn#rside.on{color:var(--accent)}
+.chacts .btn{padding:0 8px;gap:6px;min-width:0}.chacts .btn span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:759px){.chacts .btn .ic{display:none}.chacts{gap:6px}.chacts .btn{font-size:13px;padding:0 6px}}

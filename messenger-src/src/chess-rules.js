@@ -230,7 +230,7 @@ var CR = (function () {
   function end(g, result, reason, now) {
     var c = clocks(g, now);
     g.wt = c.w; g.bt = c.b; g.last = now;
-    g.state = 'over'; g.result = result; g.reason = reason; g.draw = '';
+    g.state = 'over'; g.result = result; g.reason = reason; g.draw = ''; g.undo = '';
   }
   function fail(msg) { var e = new Error(msg); e.chess = 1; throw e; }
   // one action by `me`; changes g, or throws with a message for the person
@@ -279,15 +279,38 @@ var CR = (function () {
       else g.draw = '';
       return g;
     }
+    if (a === 'undo') {
+      // asking to take back your last move; the other player allows (yes) or refuses (no)
+      if (g.undo && g.undo !== me) {
+        if (!b.yes) { g.undo = ''; return g; }
+        var who = g.undo, wside = sideOf(g, who), back = turn === wside ? 2 : 1, hist = String(g.hist || '').split(';').filter(Boolean);
+        if (n - back < 0 || hist.length < n) { g.undo = ''; fail('There is no move to take back.'); }
+        var to = n - back, snap = hist[to].split(',');
+        g.moves = String(g.moves).split(' ').filter(Boolean).slice(0, to).join(' ');
+        g.hist = hist.slice(0, to).join(';');
+        // the clocks go back to how they were when that move was about to be played
+        g.wt = Number(snap[0]); g.bt = Number(snap[1]);
+        g.last = now; g.undo = ''; g.draw = '';
+        return g;
+      }
+      if (b.yes === false) { if (g.undo === me) g.undo = ''; return g; }
+      var mineN = side === 'w' ? Math.ceil(n / 2) : Math.floor(n / 2);
+      if (!mineN) fail('There is no move to take back.');
+      g.undo = me;
+      return g;
+    }
     if (a !== 'move') fail('Unknown action.');
     if (side !== turn) fail("It's not your turn.");
     if (Number(b.n) !== n) fail('The board changed. Try again.');
     var st = replay(g.moves), nx = st && play(st, String(b.m || ''));
     if (!nx) fail("That move isn't allowed.");
+    // clocks as they were just before this move, for taking it back later
+    g.hist = (g.hist ? g.hist + ';' : '') + Math.round(g.wt) + ',' + Math.round(g.bt);
     if (n >= 2) {
       if (turn === 'w') g.wt = c.w + g.inc * 1000; else g.bt = c.b + g.inc * 1000;
     }
     g.moves = (g.moves ? g.moves + ' ' : '') + b.m;
+    g.undo = '';
     g.last = now;
     if (g.draw && g.draw !== me) g.draw = '';
     var s = status(nx);

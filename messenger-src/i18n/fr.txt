@@ -1047,3 +1047,13 @@
 1045|Tu ne peux défier que les personnes qui ont accepté ta demande d’ami.
 1046|Choisis un temps pour chaque joueur.
 1047|Tu as envoyé beaucoup de défis cette heure-ci. Réessaie plus tard.
+1048|{n} veut reprendre son dernier coup
+1049|Accepter
+1050|Tu as demandé à reprendre ton coup
+1051|Reprendre
+1052|Le coup a été repris
+1053|Il n’y a aucun coup à reprendre.
+1054|Afficher la liste
+1055|Masquer la liste
+1056|Afficher
+1057|Masquer

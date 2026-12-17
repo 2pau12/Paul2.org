@@ -127,10 +127,10 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
      if(p==='/api/p2/chess/hi')return{ok:1};
      if(p==='/api/p2/chess/new'){const to=String(B.to||'');if(!DB.users[to]||to===MEID)err(400,'This person can\'t get messages.');if(!mutual(MEID,to))err(403,'You can only challenge people who accepted your friend request.');
       const tc=Number(B.tc),inc=Number(B.inc||0);if(!CRx.TCS.includes(tc)||!CRx.INCS.includes(inc))err(400,'Pick a time for each player.');
-      const g={id:rid(),host:MEID,guest:to,white:'',tc,inc,state:'open',moves:'',wt:tc*1000,bt:tc*1000,last:0,born:Date.now(),result:'',reason:'',draw:''};DB.chess[g.id]=g;save();tell(g);return Object.assign(res(g),{now:Date.now()})}
+      const g={id:rid(),host:MEID,guest:to,white:'',tc,inc,state:'open',moves:'',wt:tc*1000,bt:tc*1000,last:0,born:Date.now(),result:'',reason:'',draw:'',undo:'',hist:'',v:1};DB.chess[g.id]=g;save();tell(g);return Object.assign(res(g),{now:Date.now()})}
      if(p==='/api/p2/chess/act'){const g=DB.chess[B.id];if(!g||(g.host!==MEID&&g.guest!==MEID))err(404,'This game doesn’t exist any more.');
       const x=Object.assign({},g,{created:g.born});let msg='';try{CRx.act(x,MEID,{a:B.a,yes:B.yes,m:B.m,n:B.n,coin:window.P2_CHESS_COIN!==undefined?window.P2_CHESS_COIN:Math.random()<.5},Date.now())}catch(e){msg=e.message}
-      delete x.created;DB.chess[g.id]=x;save();tell(x);if(msg)err(400,msg);return Object.assign(res(x),{now:Date.now()})}
+      delete x.created;if(JSON.stringify(x)!==JSON.stringify(g))x.v=(g.v||0)+1;DB.chess[g.id]=x;save();tell(x);if(msg)err(400,msg);return Object.assign(res(x),{now:Date.now()})}
      err(404,'Not found')}
     if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
  if(p==='/api/p2/gif/key'){if(window.P2_OLD_SERVER)err(404,'Not found');if(method==='POST'){if(!me.mod)err(403,'Only moderators can do this.');DB.gifkey=String(B.key||'');save();return{ok:true,key:DB.gifkey}}return{key:DB.gifkey===undefined?'test-key':DB.gifkey}}

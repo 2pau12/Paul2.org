@@ -1047,3 +1047,13 @@
 1045|Du kannst nur Leute herausfordern, die deine Freundschaftsanfrage angenommen haben.
 1046|Wähle eine Zeit pro Spieler.
 1047|Du hast in dieser Stunde viele Herausforderungen gesendet. Versuch es später noch mal.
+1048|{n} möchte den letzten Zug zurücknehmen
+1049|Erlauben
+1050|Du hast gefragt, ob du deinen Zug zurücknehmen darfst
+1051|Zurücknehmen
+1052|Der Zug wurde zurückgenommen
+1053|Es gibt keinen Zug zum Zurücknehmen.
+1054|Liste einblenden
+1055|Liste ausblenden
+1056|Einblenden
+1057|Ausblenden

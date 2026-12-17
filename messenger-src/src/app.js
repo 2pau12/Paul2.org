@@ -11,10 +11,10 @@ function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?
  else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join'||p[0]==='chess')r.tab='chats';
  return r}
 
-function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);document.body.insertAdjacentHTML('beforeend',
+function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(sideFold,0);document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
  [['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['calendar','calendar','Calendar'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
- '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
+ '<div class="grow"></div><button class="rbtn" type="button" id="rside">'+I('panel')+'<span class="rl"></span></button><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;go(k==='thaleon'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
@@ -303,3 +303,8 @@ if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('io
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open'&&d.url){try{const h=new URL(d.url).hash;if(h)location.hash=h}catch(x){}}});
 async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=await CallAPI.history();S.calls=r.items||[];S.callsAt=Date.now();
  S.missed=S.calls.filter(c=>c.from!==meId()&&!c.answered&&c.ended&&(!seen||new Date(String(c.created).replace(' ','T'))>new Date(seen))).length;if(!seen)LS.set('p2m-callseen',new Date().toISOString()),S.missed=0;badges()}catch(e){}}
+
+/* computers: fold the list on the left away (and back) so the chat or chess board gets the whole width */
+function sideFold(flip){const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-sidehide');if(flip){on=!on;LS.set('p2m-sidehide',on?1:null)}
+ document.body.classList.toggle('sidehide',on);const l=on?t('Show list'):t('Hide list');b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',on);b.querySelector('svg').outerHTML=I(on?'panelopen':'panel');b.querySelector('.rl').textContent=on?t('Show'):t('Hide');
+ b.onclick=()=>{sideFold(true);if(Chess.cur)Chess.draw()}}

@@ -2,8 +2,12 @@
 // A challenge is a normal encrypted chat message ({cg:{id,tc,inc}}) that points at a game on the server
 // (collection "chess"). The server checks moves, runs the clocks and picks who plays white.
 // The board opens at #/chess/<id>; it works next to a call (small call window on computers, a strip on phones).
-const CH_KNIGHT = '<path d="M6 21h12M7.5 21c.2-2.8 1.5-4.5 4.2-6.4-1.8.6-3.6.2-4.8-1.1L5.8 12c1.1-3.9 3.7-6.7 7.2-7.6L13.4 3c1.3.6 2.1 1.6 2.4 2.8 2.4 2.2 3.4 7 2.2 15.2"/><circle cx="10.5" cy="8.8" r="1" fill="currentColor" stroke="none"/>';
+// outline of the classic knight (from the same cburnett piece set as the board)
+const CH_KNIGHT = '<g transform="translate(-.3 -.6) scale(.555)" stroke-width="3.1"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path d="M14.4 15.8a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5" fill="currentColor"/></g>';
 IC.chess = CH_KNIGHT;
+IC.panelopen = '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13.5 10l2 2-2 2"/>';
+IC.panel = '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 10l-2 2 2 2"/>';
+IC.undo = '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>';
 IC.trophy = '<path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20.5h7M9.5 18h5"/>';
 const Chess = {
   G: new Map(),      // id -> game (as the server last told us)
@@ -44,7 +48,7 @@ const Chess = {
     if (now) this.skew = now - Date.now();
     const old = this.G.get(g.id);
     if (old && old.state === 'over' && g.state !== 'over') return old;
-    if (old && old.state === g.state && CR.plyOf(old) > CR.plyOf(g)) return old;
+    if (old && (old.v || 0) > (g.v || 0)) return old;
     this.G.set(g.id, g);
     return g
   },
@@ -325,7 +329,9 @@ const Chess = {
     }
     // a challenge from the person you're on a call with
     if (!old && g.state === 'open' && g.guest === meId()) this.callAsk(g);
-    if (old && CR.plyOf(g) > CR.plyOf(old)) this.tock(g)
+    if (old && CR.plyOf(g) > CR.plyOf(old)) this.tock(g);
+    if (old && g.state === 'play' && CR.plyOf(g) < CR.plyOf(old)) toast(t('The move was taken back'));
+    if (old && g.undo && !old.undo && g.undo !== meId()) blip('in')
   },
   changed(g) {
     this.paintCards(g);
@@ -518,6 +524,10 @@ const Chess = {
       if (g.draw && g.draw !== meId()) msg = '<div class="chnote"><span>' + t('{n} offers a draw', {
         n: esc(uname(ou))
       }) + '</span><button type="button" class="btn ghost sm" data-c="drawno">' + t('Decline') + '</button><button type="button" class="btn sm" data-c="drawyes">' + t('Accept draw') + '</button></div>';
+      else if (g.undo && g.undo !== meId()) msg = '<div class="chnote"><span>' + t('{n} wants to take back their last move', {
+        n: esc(uname(ou))
+      }) + '</span><button type="button" class="btn ghost sm" data-c="undono">' + t('Decline') + '</button><button type="button" class="btn sm" data-c="undoyes">' + t('Allow') + '</button></div>';
+      else if (g.undo === meId()) msg = '<div class="chnote"><span>' + t('You asked to take back your move') + '</span><button type="button" class="btn ghost sm" data-c="undono">' + t('Cancel') + '</button></div>';
       else if (g.draw === meId()) msg = '<div class="chnote"><span>' + t('You offered a draw') + '</span></div>';
       else if (CR.plyOf(g) < 2) msg = '<div class="chnote soft"><span>' + (me_ === turn ? t('Your move. The clocks start after both of you moved once.') : t('Waiting for {n}’s first move…', {
         n: esc(uname(ou))
@@ -525,7 +535,8 @@ const Chess = {
     }
     const over = g.state === 'over' ? '<div class="chover"><div class="chover-in"><span class="chc-ic big">' + I(g.result === 'd' || g.reason === 'abort' ? 'chess' : 'trophy') + '</span><b>' + esc(this.endText(g)) + '</b><div class="btns"><button type="button" class="btn ghost" data-c="hide">' + t('See board') + '</button><button type="button" class="btn" data-c="again">' + t('Rematch') + '</button></div></div></div>' : '';
     const n = CR.plyOf(g),
-      acts = g.state === 'play' ? '<button type="button" class="btn ghost sm" data-c="draw"' + (g.draw === meId() || n < 2 ? ' disabled' : '') + '><span>' + t('Offer draw') + '</span></button><button type="button" class="btn ghost sm red" data-c="resign">' + I('flag', 's') + '<span>' + (n < 2 ? t('Cancel game') : t('Resign')) + '</span></button>' : '<button type="button" class="btn ghost sm" data-c="again">' + t('Rematch') + '</button>';
+      myMoves = me_ === 'w' ? Math.ceil(n / 2) : Math.floor(n / 2),
+      acts = g.state === 'play' ? '<button type="button" class="btn ghost sm" data-c="undo"' + (g.undo || !myMoves ? ' disabled' : '') + '>' + I('undo', 's') + '<span>' + t('Take back') + '</span></button><button type="button" class="btn ghost sm" data-c="draw"' + (g.draw === meId() || n < 2 ? ' disabled' : '') + '><span>' + t('Offer draw') + '</span></button><button type="button" class="btn ghost sm red" data-c="resign">' + I('flag', 's') + '<span>' + (n < 2 ? t('Cancel game') : t('Resign')) + '</span></button>' : '<button type="button" class="btn ghost sm" data-c="again">' + t('Rematch') + '</button>';
     const sans = st.sans || [];
     let ml = '';
     for (let i = 0; i < sans.length; i += 2) ml += '<span class="mv"><i>' + (i / 2 + 1) + '.</i>' + esc(sans[i]) + (sans[i + 1] ? ' ' + esc(sans[i + 1]) : '') + '</span>';
@@ -753,7 +764,15 @@ const Chess = {
         await this.act(g.id, {
           a: 'resign'
         })
-      } else if (k === 'draw') await this.act(g.id, {
+      } else if (k === 'undo' || k === 'undoyes') await this.act(g.id, {
+        a: 'undo',
+        yes: true
+      });
+      else if (k === 'undono') await this.act(g.id, {
+        a: 'undo',
+        yes: false
+      });
+      else if (k === 'draw') await this.act(g.id, {
         a: 'draw',
         yes: true
       });

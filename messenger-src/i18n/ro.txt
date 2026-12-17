@@ -983,3 +983,18 @@
 981|Conversația se va șterge de pe toate dispozitivele tale.
 982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
 983|Opțiuni calendar
+984|Copiază Adresa secretă în format iCal din setările Google Calendar.
+985|Copiază linkul ICS din Publicați un calendar în setările Outlook.
+986|Google a refuzat acest link. Copiază din nou adresa secretă.
+987|Outlook a refuzat acest link. Publică din nou calendarul și copiază noul link ICS.
+988|{n} nu a răspuns. Încearcă din nou peste un minut.
+989|Acest calendar este prea mare pentru a fi importat.
+990|Poți conecta cel mult 5 calendare.
+991|Acest calendar este deja conectat.
+992|Calendare conectate
+993|Calendar conectat
+994|Adaugă un calendar
+995|Google Calendar pe calculator: Setări → alege calendarul → Integrează calendarul → copiază Adresa secretă în format iCal.
+996|Outlook pe web: Setări → Calendar → Calendare partajate → Publicați un calendar → Poate vizualiza toate detaliile → Publicare → copiază linkul ICS.
+997|La Google și Outlook pot trece câteva ore până când modificările noi apar aici.
+998|Lipește linkul privat al calendarului. Paul2 îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Paul2.

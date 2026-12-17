@@ -983,3 +983,18 @@
 981|Das Gespräch wird auf allen deinen Geräten gelöscht.
 982|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
 983|Kalenderoptionen
+984|Kopiere die Privatadresse im iCal-Format aus den Google Kalender-Einstellungen.
+985|Kopiere den ICS-Link aus „Kalender veröffentlichen“ in den Outlook-Einstellungen.
+986|Google hat diesen Link abgelehnt. Kopiere die Privatadresse erneut.
+987|Outlook hat diesen Link abgelehnt. Veröffentliche den Kalender erneut und kopiere den neuen ICS-Link.
+988|{n} hat nicht geantwortet. Versuche es in einer Minute erneut.
+989|Dieser Kalender ist zu groß zum Importieren.
+990|Du kannst bis zu 5 Kalender verknüpfen.
+991|Dieser Kalender ist bereits verknüpft.
+992|Verknüpfte Kalender
+993|Verknüpfter Kalender
+994|Kalender hinzufügen
+995|Google Kalender am Computer: Einstellungen → deinen Kalender wählen → Kalender integrieren → Privatadresse im iCal-Format kopieren.
+996|Outlook im Web: Einstellungen → Kalender → Freigegebene Kalender → Kalender veröffentlichen → Kann alle Details anzeigen → Veröffentlichen → ICS-Link kopieren.
+997|Bei Google und Outlook kann es ein paar Stunden dauern, bis neue Änderungen hier erscheinen.
+998|Füge deinen privaten Kalenderlink ein. Paul2 liest ihn, wenn du den Kalender öffnest oder aktualisierst. Änderungen bleiben in Paul2.

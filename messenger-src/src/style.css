@@ -1065,6 +1065,8 @@ body.cal-open .side{display:none}
 .callanes button{position:absolute}
 .calitem{--tone:var(--accent);background:color-mix(in srgb,var(--tone) 12%,var(--panel));border-left:4px solid var(--tone);border-radius:10px;display:flex;flex-direction:column;padding:5px 10px;text-align:left;overflow:hidden;color:var(--text)}
 .calitem.school{--tone:#13aa87}
+.calitem.google{--tone:#3975ef}
+.calitem.outlook{--tone:#0f6cbd}
 .calitem>*{width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}
 .calitem b{font-size:14px;line-height:19px}
 .calitem span,.calitem small{font-size:12px;line-height:16px}
@@ -1249,3 +1251,12 @@ textarea.in.caltext{height:96px;padding:12px;resize:vertical;font-size:16px}
 .tierSteps button[aria-pressed=true]{font-weight:700;border-radius:12px}
 .tierTrigger[aria-expanded=true]{border-color:#91adff}
 
+.feedlist{display:grid;gap:8px;margin:6px 0 14px;width:100%}
+.feedrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:var(--raise);--tone:#13aa87}
+.feedrow.google{--tone:#3975ef}.feedrow.outlook{--tone:#0f6cbd}
+.feedrow i{width:10px;height:10px;border-radius:50%;background:var(--tone);flex:none}
+.feedrow span{flex:1;min-width:0;display:grid}
+.feedrow small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feedkinds>div{display:flex;background:var(--raise);border-radius:11px;padding:3px;gap:2px}
+.feedkinds button{flex:1;padding:7px 10px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px}
+.feedkinds button[aria-pressed=true]{color:var(--text);background:var(--panel);box-shadow:var(--shadow)}

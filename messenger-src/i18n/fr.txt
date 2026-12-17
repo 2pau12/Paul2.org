@@ -983,3 +983,18 @@
 981|La conversation sera effacée sur tous vos appareils.
 982|Thaleon synchronise la discussion via votre compte Paul2. Le serveur gère la clé de chiffrement de cette discussion.
 983|Options du calendrier
+984|Copiez l’Adresse secrète au format iCal dans les paramètres de Google Agenda.
+985|Copiez le lien ICS depuis Publier un calendrier dans les paramètres d’Outlook.
+986|Google a refusé ce lien. Copiez à nouveau l’adresse secrète.
+987|Outlook a refusé ce lien. Publiez à nouveau le calendrier et copiez le nouveau lien ICS.
+988|{n} n’a pas répondu. Réessayez dans une minute.
+989|Ce calendrier est trop grand pour être importé.
+990|Vous pouvez lier jusqu’à 5 calendriers.
+991|Ce calendrier est déjà lié.
+992|Calendriers liés
+993|Calendrier lié
+994|Ajouter un calendrier
+995|Google Agenda sur un ordinateur : Paramètres → choisissez votre agenda → Intégrer l’agenda → copiez l’Adresse secrète au format iCal.
+996|Outlook sur le web : Paramètres → Calendrier → Calendriers partagés → Publier un calendrier → Peut afficher tous les détails → Publier → copiez le lien ICS.
+997|Google et Outlook peuvent mettre quelques heures avant d’afficher ici les nouveaux changements.
+998|Collez votre lien de calendrier privé. Paul2 le lit quand vous ouvrez ou actualisez le calendrier. Les modifications restent dans Paul2.

@@ -982,5 +982,20 @@
 "Sync paused. We’ll retry automatically.",
 "This clears the conversation on all your devices.",
 "Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.",
-"Calendar options"
+"Calendar options",
+"Copy the Secret address in iCal format from Google Calendar settings.",
+"Copy the ICS link from Outlook’s Publish a calendar settings.",
+"Google declined this link. Copy the secret address again.",
+"Outlook declined this link. Publish the calendar again and copy the new ICS link.",
+"{n} did not respond. Try again in a minute.",
+"This calendar is too big to import.",
+"You can link up to 5 calendars.",
+"This calendar is already linked.",
+"Linked calendars",
+"Linked calendar",
+"Add a calendar",
+"Google Calendar on a computer: Settings → pick your calendar → Integrate calendar → copy the Secret address in iCal format.",
+"Outlook on the web: Settings → Calendar → Shared calendars → Publish a calendar → Can view all details → Publish → copy the ICS link.",
+"Google and Outlook can take a few hours to show new changes here.",
+"Paste your private calendar link. Paul2 reads it when you open or refresh Calendar. Edits stay in Paul2."
 ]

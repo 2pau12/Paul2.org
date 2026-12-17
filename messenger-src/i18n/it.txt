@@ -982,3 +982,18 @@
 981|La conversazione verrà cancellata su tutti i tuoi dispositivi.
 982|Thaleon sincronizza la chat tramite il tuo account Paul2. Il server gestisce la chiave di cifratura di questa chat.
 983|Opzioni calendario
+984|Copia l’Indirizzo segreto in formato iCal dalle impostazioni di Google Calendar.
+985|Copia il link ICS da Pubblica un calendario nelle impostazioni di Outlook.
+986|Google ha rifiutato questo link. Copia di nuovo l’indirizzo segreto.
+987|Outlook ha rifiutato questo link. Pubblica di nuovo il calendario e copia il nuovo link ICS.
+988|{n} non ha risposto. Riprova tra un minuto.
+989|Questo calendario è troppo grande da importare.
+990|Puoi collegare fino a 5 calendari.
+991|Questo calendario è già collegato.
+992|Calendari collegati
+993|Calendario collegato
+994|Aggiungi un calendario
+995|Google Calendar su un computer: Impostazioni → scegli il tuo calendario → Integra calendario → copia l’Indirizzo segreto in formato iCal.
+996|Outlook sul web: Impostazioni → Calendario → Calendari condivisi → Pubblica un calendario → Può visualizzare tutti i dettagli → Pubblica → copia il link ICS.
+997|Con Google e Outlook possono servire alcune ore prima che le nuove modifiche compaiano qui.
+998|Incolla il link privato del calendario. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.

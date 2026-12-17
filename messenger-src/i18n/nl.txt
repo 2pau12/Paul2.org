@@ -983,3 +983,18 @@
 981|Dit wist het gesprek op al je apparaten.
 982|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
 983|Agendaopties
+984|Kopieer het Geheim adres in iCal-indeling uit de instellingen van Google Agenda.
+985|Kopieer de ICS-koppeling uit Een agenda publiceren in de instellingen van Outlook.
+986|Google weigerde deze link. Kopieer het geheime adres opnieuw.
+987|Outlook weigerde deze link. Publiceer de agenda opnieuw en kopieer de nieuwe ICS-koppeling.
+988|{n} reageerde niet. Probeer het over een minuut opnieuw.
+989|Deze agenda is te groot om te importeren.
+990|Je kunt maximaal 5 agenda’s koppelen.
+991|Deze agenda is al gekoppeld.
+992|Gekoppelde agenda’s
+993|Gekoppelde agenda
+994|Agenda toevoegen
+995|Google Agenda op een computer: Instellingen → kies je agenda → Agenda integreren → kopieer het Geheim adres in iCal-indeling.
+996|Outlook op het web: Instellingen → Agenda → Gedeelde agenda’s → Een agenda publiceren → Kan alle details bekijken → Publiceren → kopieer de ICS-koppeling.
+997|Bij Google en Outlook kan het een paar uur duren voor nieuwe wijzigingen hier verschijnen.
+998|Plak je privé agendalink. Paul2 leest hem als je de agenda opent of vernieuwt. Wijzigingen blijven in Paul2.

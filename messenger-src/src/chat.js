@@ -21,7 +21,7 @@ async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
 
 const Conv={
  head(){if(!CUR)return;const h=$('#chead');if(!h)return;let name,sub,avh;
-  if(CUR.kind==='a'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+aiAv('sm')+'<span style="min-width:0"><b class="vbn">Thaleon</b></span></button>'+AI.picker()+'<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';$('#aimodel').onchange=e=>AI.setModel(e.target.value);tierControls.mount($('#aimodel'));$('#whoB').onclick=()=>AI.info();$('#infoB').onclick=()=>AI.info();return}
+  if(CUR.kind==='a'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+aiAv('sm')+'<span style="min-width:0"><b class="vbn">Thaleon</b></span></button><button class="aiconv" type="button" id="aiconv" title="'+t('Thaleon chats')+'" aria-label="'+t('Thaleon chats')+'"><span>'+esc(AI.title())+'</span>'+I('down','s')+'</button><button class="ibtn" type="button" id="ainew" title="'+t('New chat')+'" aria-label="'+t('New chat')+'">'+I('newchat')+'</button>'+AI.picker()+'<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';$('#aimodel').onchange=e=>AI.setModel(e.target.value);tierControls.mount($('#aimodel'));$('#whoB').onclick=()=>AI.info();$('#infoB').onclick=()=>AI.info();$('#aiconv').onclick=()=>AI.pickConv();$('#ainew').onclick=()=>AI.fresh();return}
   if(CUR.kind==='o'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+officialAv('sm')+'<span style="min-width:0"><b class="vbn">Paul2'+VB+'</b><small>'+t('Official announcements')+'</small></span></button>';$('#whoB').onclick=officialInfo;return}
   if(CUR.kind==='g'){const g=CUR.group=S.groups.get(CUR.id)||CUR.group;name=g.name;avh=gav(g,'sm');const ns=(g.members||[]).map(id=>id===meId()?t('You'):(uname(USERS.get(id))||'').split(' ')[0]);sub=ns.join(', ')}
   else{const u=USERS.get(CUR.id);name=uname(u);avh=sav(u,'sm');sub=u&&u.username?'@'+u.username:''}
@@ -65,8 +65,10 @@ const Conv={
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
    if(m.f)media=Media.html(m.f);
+   if(m.doc){cls+=' aidoc';body='<span class="aifile">'+I('doc')+'<span><b>'+esc(m.doc.name||'')+'</b><small>'+(m.doc.pages?t('{n} pages',{n:m.doc.pages})+' · ':'')+t('Thaleon can use this file for the rest of this chat')+'</small></span></span>'+meta}
    const big=PREFS.bigemoji&&!media&&!quote&&onlyEmoji(m.plain);
    if(media){cls+=' media'+(m.plain?' withtext':'')+(!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' sticker':'')+(!m.plain&&isGif(m)&&!/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' gifm':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
+   else if(m.doc){}
    else if(m.from==='ai')body=AI.badge(m)+txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
    else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+esc(m.plain)+'</span>':txt(m.plain))+meta;
    if(lpc)cls+=' haslp';
@@ -115,11 +117,10 @@ const Conv={
   if(CUR.kind==='u'&&S.friends&&!S.friends.some(f=>f.id===CUR.id)&&!USERS.get(CUR.id).gone){c.className='comp locked';c.innerHTML=t('You can message each other once you’re friends.')+' <button class="btn sm" type="button" data-go="#/p/'+CUR.id+'">'+t('View profile')+'</button>';return}
   if(CUR.kind==='o'&&!me().mod){c.className='comp locked';c.innerHTML=I('lock','s')+' '+t('Only Paul2 can send messages here.');return}
   const off=CUR.kind==='o',ai=CUR.kind==='a';c.className='comp';
-  c.innerHTML=(me().verified?'':'<div class="note">'+t('Confirm your email to send messages.')+'</div>')+(off?'<div class="note info">'+t('Everything you send here goes to every Paul2 user.')+'</div>':'')+'<div class="inner">'+(ai?'':'<button class="ibtn" type="button" id="emo" aria-label="'+t('Emoji')+'">'+I('smile')+'</button>')+(off||ai?'':'<button class="ibtn gifb" type="button" id="gifb" aria-label="'+t('Send a GIF')+'"><span>GIF</span></button>')+(ai?'':'<button class="ibtn" type="button" id="att" aria-label="'+t('Attach a photo or video')+'">'+I('clip')+'</button>')+
-   '<div class="box"><div id="lpbar"></div><div id="rbar"></div><textarea id="ta" rows="1" placeholder="'+(ai?t('Ask Thaleon'):t('Message'))+'" maxlength="'+(ai?500:20000)+'" enterkeyhint="'+(PREFS.enter?'send':'enter')+'" aria-label="'+t('Message')+'"></textarea>'+(Dict.ok()?'<button class="mic" type="button" id="mic" title="'+t('Dictate')+'" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':'')+'</div>'+
-   '<button class="send" type="button" id="snd" aria-label="'+t('Send')+'">'+I('send')+'</button><input type="file" id="file" accept="image/*,video/*" hidden></div>';
+  c.innerHTML=(me().verified?'':'<div class="note">'+t('Confirm your email to send messages.')+'</div>')+(off?'<div class="note info">'+t('Everything you send here goes to every Paul2 user.')+'</div>':'')+'<div class="inner">'+(ai?'':'<button class="ibtn" type="button" id="emo" aria-label="'+t('Emoji')+'">'+I('smile')+'</button>')+(off||ai?'':'<button class="ibtn gifb" type="button" id="gifb" aria-label="'+t('Send a GIF')+'"><span>GIF</span></button>')+'<button class="ibtn" type="button" id="att" aria-label="'+(ai?t('Add a file'):t('Attach a photo or video'))+'" title="'+(ai?t('Add a file'):t('Attach a photo or video'))+'">'+I('clip')+'</button>'+
+   '<div class="box"><div id="lpbar"></div><div id="rbar"></div><textarea id="ta" rows="1" placeholder="'+(ai?t('Ask Thaleon'):t('Message'))+'" maxlength="'+(ai?4000:20000)+'" enterkeyhint="'+(PREFS.enter?'send':'enter')+'" aria-label="'+t('Message')+'"></textarea>'+(Dict.ok()?'<button class="mic" type="button" id="mic" title="'+t('Dictate')+'" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':'')+'</div>'+
+   '<button class="send" type="button" id="snd" aria-label="'+t('Send')+'">'+I('send')+'</button><input type="file" id="file" accept="'+(ai?ThFiles.accept:'image/*,video/*')+'" hidden></div>';
   if(ai){
-   $('#file',c).remove();
    c.insertAdjacentHTML('afterbegin','<div class="note info" id="pcnotice" hidden></div>');AI.notice()}
   const ta=$('#ta');ta.value=CUR.draft||'';const fit=()=>{
    const prev=ta.scrollTop;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+1,180)+'px';
@@ -128,12 +129,13 @@ const Conv={
   ta.oninput=()=>{fit();if(ai){LS.set(AI.k()+'-draft',ta.value||null);CUR.draft=ta.value;return}const d=LS.get('p2m-drafts')||{};if(ta.value)d[CUR.key]=ta.value;else delete d[CUR.key];LS.set('p2m-drafts',d);CUR.draft=ta.value;Typing.me(ta)};
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)this.send()}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
   $('#snd').onclick=()=>{this.send();ta.focus()};if($('#att'))$('#att').onclick=()=>$('#file').click();if($('#gifb'))$('#gifb').onclick=()=>gifPick();if($('#mic'))$('#mic').onclick=()=>Dict.start(ta,$('#mic'));lpWatch(ta);
-  if(!ai)$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)this.media(f)};
+  $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ai?AI.attach(f):this.media(f)};
   if($('#emo'))$('#emo').onclick=e=>{e.stopPropagation();let p=$('.emoji');if(p){p.remove();return}p=document.createElement('div');p.className='emoji';p.innerHTML=EMOJI.map(x=>'<button type="button">'+x+'</button>').join('');$('#main').appendChild(p);
    p.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=ta.selectionStart||ta.value.length;ta.value=ta.value.slice(0,s)+b.textContent+ta.value.slice(ta.selectionEnd||s);ta.dispatchEvent(new Event('input'));ta.focus()};
    setTimeout(()=>document.addEventListener('click',function off(ev){if(!ev.target.closest('.emoji')){p.remove();document.removeEventListener('click',off)}}),0)};
   if(!ai)ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f&&/^image\//.test(f.type)){e.preventDefault();this.media(f)}});
-  const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(ai)return;if(f&&/^(image|video)\//.test(f.type))this.media(f)};
+  else ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();AI.attach(f)}});
+  const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(ai){if(f)AI.attach(f);return}if(f&&/^(image|video)\//.test(f.type))this.media(f)};
   this.replyBar();if(isWide())setTimeout(()=>ta.focus(),50)},
  async send(text,file){const c=CUR;if(!c)return;Typing.sentNow();if(Dict.on)Dict.stop(true);const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;
   // the same text twice within a moment (double tap, Enter + send button, iPad keyboard firing twice) is sent once

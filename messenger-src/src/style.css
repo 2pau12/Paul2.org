@@ -1249,3 +1249,13 @@ textarea.in.caltext{height:96px;padding:12px;resize:vertical;font-size:16px}
 .tierSteps button[aria-pressed=true]{font-weight:700;border-radius:12px}
 .tierTrigger[aria-expanded=true]{border-color:#91adff}
 
+/* Thaleon: conversation dropdown + files shared in the chat */
+.aiconv{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:240px;flex:0 1 auto;height:36px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:18px;background:var(--raise,var(--panel));color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.aiconv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.aiconv .ic{flex:none;width:16px;height:16px}
+.aiconv:hover{background:var(--hover)}
+@media(max-width:620px){.chead:has(.aiconv) .who .vbn{display:none!important}.chead:has(.aiconv) .who{flex:none}.aiconv{flex:1 1 auto;max-width:none}}
+.aifile{display:flex;align-items:center;gap:10px;min-width:0;padding:2px 0}
+.aifile>.ic{width:30px;height:30px;flex:none}
+.aifile b{display:block;overflow-wrap:anywhere}
+.aifile small{display:block;opacity:.75;font-size:12px;line-height:1.3}

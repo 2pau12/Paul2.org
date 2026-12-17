@@ -64,7 +64,7 @@ const AI={wait:false,
  memory(ms,text){
   const words=s=>new Set(s.toLowerCase().match(/[\p{L}\d]{3,}/gu)||[]);
   const query=words(text);
-  return ms.filter(m=>!m.err).slice(0,-6).filter(m=>m.from===meId()).map((m,i)=>{
+  return ms.filter(m=>!m.err&&!m.doc).slice(0,-12).filter(m=>m.from===meId()).map((m,i)=>{
    const tokens=words(m.plain);
    const score=[...query].filter(w=>tokens.has(w)).length*5+Number(/\b(my|i am|i like|remember|mijn|mein|mon|mi chiamo|meu)\b/i.test(m.plain))*2;
    return {i,score,text:m.plain.slice(0,500)}
@@ -93,8 +93,8 @@ const AI={wait:false,
  },
  badge(m){const label=this.modelName(m.mode);return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
  k:()=>'p2m-ai-'+meId(),
- wire(m){const {id,created,from,plain,mode,src,acts,places,pick,asked,dir,nav,err}=m;
-  return {id,at:+dt(created)||Date.now(),r:from==='ai'?'a':'u',t:plain,mode,src,acts,places,pick,asked,dir,nav,err}},
+ wire(m){const {id,created,from,plain,mode,src,acts,places,pick,asked,dir,nav,err,c,doc,x,fx}=m;
+  return {id,at:+dt(created)||Date.now(),r:from==='ai'?'a':'u',t:plain,mode,src,acts,places,pick,asked,dir,nav,err,c,doc,x,fx}},
  log(){
   const user=meId();
   if(this.owner!==user){
@@ -114,13 +114,39 @@ const AI={wait:false,
   }
   return this.cache
  },
- all(){if(!meId())return [];return this.log().read().map(({r,t,at,...rest})=>({...rest,plain:t,from:r==='a'?'ai':meId(),created:pbDate(at),image:'',video:'',re:null}))},
- push(m){this.log().append(this.wire(m))},
+ // Conversations: every record carries c (old ones belong to 'main'). The current one is remembered per device.
+ cid(){const v=LS.get('p2m-thaleon-conv-'+meId());if(typeof v==='string'&&v)return v;return ThFiles.list(this.log().read())[0]?.c||ThFiles.MAIN},
+ setCid(c){LS.set('p2m-thaleon-conv-'+meId(),c)},
+ convs(){const list=ThFiles.list(this.log().read()),cur=this.cid();if(!list.some(x=>x.c===cur))list.unshift({c:cur,title:'',at:Date.now(),n:0});return list},
+ title(c){return this.convs().find(x=>x.c===(c||this.cid()))?.title||t('New chat')},
+ open(c){if(this.wait)return toast(t('One moment, Thaleon is still answering.'));this.setCid(c);if(CUR?.kind==='a'){CUR.msgs=this.all();Conv.head();Conv.paint().then(()=>Conv.bottom(true))}this.sync()},
+ fresh(){const cur=this.cid();if(!this.all().length&&cur!==ThFiles.MAIN&&!this.convs().some(x=>x.c===cur&&x.n))return this.open(cur);this.open(ThFiles.newId())},
+ pickConv(){
+  const cur=this.cid(),list=this.convs().filter(x=>x.n||x.file||x.c===cur);
+  menu([{icon:'newchat',label:t('New chat'),run:()=>this.fresh()},...list.slice(0,30).map(x=>({icon:x.c===cur?'check':(x.file&&!x.n?'doc':'chat'),label:(x.title||t('New chat')),run:()=>this.open(x.c)}))],t('Thaleon chats'))
+ },
+ all(){if(!meId())return [];const c=this.cid();return this.log().read().filter(m=>ThFiles.conv(m)===c&&!(m.doc&&m.doc.i)).map(({r,t,at,x,...rest})=>({...rest,plain:rest.doc?'':t,from:r==='a'?'ai':meId(),created:pbDate(at),image:'',video:'',re:null}))},
+ push(m){m.c=m.c||this.cid();this.log().append(this.wire(m))},
+ // A file is read once and kept with this conversation. It is never pinned to the composer.
+ async attach(f){const c=CUR;if(!c||c.kind!=='a'||!f)return;
+  if(!me().verified){toast(t('Confirm your email to send messages.'));return}
+  if(this.wait||this.reading)return toast(t('One moment, Thaleon is still answering.'));
+  this.reading=true;const conv=this.cid(),owner=meId();toast(t('Reading {n}…',{n:f.name||''}));
+  try{
+   const doc=await ThFiles.read(f,body=>req('/api/p2/ai/file',{body}));
+   if(owner!==meId())return;
+   this.log().append(...ThFiles.records(conv,doc));
+   if(doc.cut)toast(t('That file is very long. Thaleon kept the first 250,000 characters.'));
+   if(CUR===c&&this.cid()===conv){c.msgs=this.all();await Conv.paint();Conv.bottom(true)}
+   this.sync();Conv.head()
+  }catch(e){toast(({large:t('That file is too big (max 10 MB).'),type:t('Thaleon can read PDF, Word, PowerPoint and text files.'),scan:t('This PDF is a scan without text, so Thaleon can’t read it.'),empty:t('That file has no text.'),busy:t('Thaleon can’t read files right now. Try again in a minute.')})[e.message]||e.message&&e.status!==undefined&&e.message||t('Couldn’t read that file.'))}
+  finally{this.reading=false}},
+ docs(){return ThFiles.collect(this.log().read(),this.cid())},
  conv(){const ms=this.all(),last=ms[ms.length-1]||null;return{key:AIKEY,kind:'a',id:'ai',last,at:last?last.created:'',unread:0}},
  msg(from,text,x){return Object.assign({id:'ai'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),from,plain:text,re:null,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''},x||{})},
  me(){if(!USERS.has('ai'))USERS.set('ai',{id:'ai',name:'Thaleon',username:''})},
  list(){this.me();this.log().sync();return{items:this.all().slice().reverse()}},
- sync(){const cv=this.conv();S.convs.set(AIKEY,cv);fillChats()},
+ sync(){const cv=this.conv();S.convs.set(AIKEY,cv);fillChats();const el=CUR?.kind==='a'&&$('#aiconv span');if(el)el.textContent=this.title()},
  ideas:()=>[t('What’s the weather in Brussels today?'),t('What is 15 × 24?'),t('What’s the biggest country in the world?'),t('Name all the continents'),t('What time is it in Tokyo?')],
  hero(){return'<div class="aihero">'+aiAv('xl')+'<h2>Thaleon</h2><p>'+t('Ask quick questions, like you would search online.')+'</p><div class="aiideas">'+
   this.ideas().map(x=>'<button class="aiidea" type="button">'+esc(x)+'</button>').join('')+'</div></div>'},
@@ -137,13 +163,17 @@ const AI={wait:false,
   if(Cal.command(text))return;
   if(/^(?:(?:please|can you|could you|thaleon)[, ]+)*(?:schedule\b|(?:add|put|set|plan|zet|voeg|ajoute|mets|trag|füge|adaugă|aggiungi|metti)\b.*(?:calendar|agenda|kalender|calendrier|evento|event\b|afspraak|termin))/iu.test(text))return Cal.ask(text);
   const owner=meId(),memory=this.memory(this.all(),text);
-  const hist=this.all().filter(m=>!m.err).slice(-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
+  const talk=this.all().filter(m=>!m.err&&!m.doc),hist=talk.slice(pc?-12:-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
+  const prevAI=talk.filter(m=>m.from==='ai').slice(-1)[0],docs=this.docs();
+  const shared=docs.length?ThFiles.pick(docs,text,pc?22000:3500,!!(prevAI&&prevAI.fx&&text.split(/\s+/).length<14)):null;
   Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;if(owner!==meId()||CUR!==c){this.wait=false;return}await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
   const lastAI=this.all().filter(m=>m.from==='ai'&&!m.err).slice(-1)[0];
   const ctx=lastAI&&lastAI.places?{places:lastAI.places,pick:lastAI.pick,asked:!!lastAI.asked}:null;
-  let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,tier,pcOptIn:pc,hasSource:!!lastAI?.src?.url},r=await req('/api/p2/ai/ask',{body});
+  let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,tier,pcOptIn:pc,hasSource:!!lastAI?.src?.url};
+   if(shared&&shared.files.length){body.files=shared.files;body.fileNames=shared.fileNames}
+   let r=await req('/api/p2/ai/ask',{body});
    if(r.need==='loc'){const loc=await this.where();if(loc)r=await req('/api/p2/ai/ask',{body:Object.assign(body,{loc})});else r={text:t('I need your location for that. Allow it, or tell me the city.')}}
-   am=this.msg('ai',r.text,{mode:r.mode||null,src:r.kind==='source'?lastAI?.src||null:r.src||null,err:r.retry?1:0,acts:r.acts||null,places:r.places||null,pick:r.pick,asked:r.asked?1:0,dir:r.dir,nav:r.nav?1:0})}
+   am=this.msg('ai',r.text,{fx:body.files?1:0,mode:r.mode||null,src:r.kind==='source'?lastAI?.src||null:r.src||null,err:r.retry?1:0,acts:r.acts||null,places:r.places||null,pick:r.pick,asked:r.asked?1:0,dir:r.dir,nav:r.nav?1:0})}
   catch(e){am=this.msg('ai',e.status===404?t('Thaleon isn’t switched on yet. Try again a bit later.'):e.message,{err:1})}
   this.wait=false;if(owner!==meId())return;this.push(am);if(CUR===c||CUR?.kind==="a"){
    const view=$('#msgs'),y=view?.scrollTop||0,follow=!view||view.scrollHeight-y-view.clientHeight<80;
@@ -174,9 +204,9 @@ const AI={wait:false,
   '<div class="btns"><button class="btn dangerghost" type="button" id="aiclr">'+I('trash','s')+t('Clear this chat')+'</button></div>');
   $('#aipc').onchange=e=>this.setModel(e.target.value);tierControls.mount($('#aipc'));
   $('#aiclr').onclick=async()=>{
-   const owner=meId(),log=this.log(),ids=log.read().map(x=>x.id);
+   const owner=meId(),log=this.log(),cur=this.cid(),ids=log.read().filter(x=>ThFiles.conv(x)===cur).map(x=>x.id);
    if(this.wait)return toast(t('One moment, Thaleon is still answering.'));
    closeSheet();
-   if(await confirmBox(t('Clear this chat?'),t('This clears the conversation on all your devices.'),t('Delete'),{danger:true})&&owner===meId())log.remove(ids)
+   if(await confirmBox(t('Clear this chat?'),t('This clears the conversation on all your devices.'),t('Delete'),{danger:true})&&owner===meId()){log.remove(ids);this.open(ThFiles.list(log.read())[0]?.c||ThFiles.newId())}
   }},
- del(id){this.log().remove([id])}};
+ del(id){const log=this.log(),m=log.read().find(x=>x.id===id);log.remove(m&&m.doc?log.read().filter(x=>x.doc&&x.doc.id===m.doc.id).map(x=>x.id):[id])}};

@@ -982,5 +982,17 @@
 "Sync paused. We’ll retry automatically.",
 "This clears the conversation on all your devices.",
 "Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.",
-"Calendar options"
+"Calendar options",
+"Thaleon chats",
+"Add a file",
+"Reading {n}…",
+"That file is very long. Thaleon kept the first 250,000 characters.",
+"That file is too big (max 10 MB).",
+"Thaleon can read PDF, Word, PowerPoint and text files.",
+"This PDF is a scan without text, so Thaleon can’t read it.",
+"That file has no text.",
+"Thaleon can’t read files right now. Try again in a minute.",
+"Couldn’t read that file.",
+"{n} pages",
+"Thaleon can use this file for the rest of this chat"
 ]

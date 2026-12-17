@@ -983,3 +983,15 @@
 981|Das Gespräch wird auf allen deinen Geräten gelöscht.
 982|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
 983|Kalenderoptionen
+984|Thaleon-Chats
+985|Datei hinzufügen
+986|{n} wird gelesen…
+987|Die Datei ist sehr lang. Thaleon hat die ersten 250.000 Zeichen behalten.
+988|Die Datei ist zu groß (max. 10 MB).
+989|Thaleon kann PDF-, Word-, PowerPoint- und Textdateien lesen.
+990|Dieses PDF ist ein Scan ohne Text, deshalb kann Thaleon es nicht lesen.
+991|Die Datei enthält keinen Text.
+992|Thaleon kann gerade keine Dateien lesen. Versuch es in einer Minute nochmal.
+993|Die Datei konnte nicht gelesen werden.
+994|{n} Seiten
+995|Thaleon kann diese Datei im ganzen Chat verwenden

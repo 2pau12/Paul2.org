@@ -983,3 +983,15 @@
 981|Conversația se va șterge de pe toate dispozitivele tale.
 982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
 983|Opțiuni calendar
+984|Conversații Thaleon
+985|Adaugă un fișier
+986|Se citește {n}…
+987|Fișierul este foarte lung. Thaleon a păstrat primele 250.000 de caractere.
+988|Fișierul este prea mare (max. 10 MB).
+989|Thaleon poate citi fișiere PDF, Word, PowerPoint și text.
+990|Acest PDF este o scanare fără text, așa că Thaleon nu îl poate citi.
+991|Fișierul nu conține text.
+992|Thaleon nu poate citi fișiere acum. Încearcă din nou peste un minut.
+993|Fișierul nu a putut fi citit.
+994|{n} pagini
+995|Thaleon poate folosi acest fișier în restul conversației

@@ -93,6 +93,29 @@ class Reports(unittest.TestCase):
         self.assertEqual([s["name"] for s in r["subjects"]], ["Italiano", "Matematica", "Storia"])
 
 
+class ReportDates(unittest.TestCase):
+    """Most reports have no date, only a name: they still go on the line in the right order."""
+    def test_names_and_periods(self):
+        later = datetime.date(2027, 7, 1)
+        names = ["Herfstrapport", "Winterrapport", "Kerstrapport", "Krokusrapport", "Paasrapport", "Pinksterrapport", "Zomerrapport"]
+        dates = [p2report._date(n, n + " 2026-2027", later) for n in names]
+        self.assertEqual(dates, sorted(dates))
+        self.assertEqual(dates[0], "2026-10-30")
+        self.assertEqual(dates[4], "2027-03-19")                                    # Easter 2027 is on 28 March
+        cases = {"BULLETIN DU DEUXIÈME TRIMESTRE 2026-2027": "2027-03-31", "Report card Term 2\n2026-2027": "2027-03-31",
+                 "Report card - 1st term\nYear 2026-2027": "2026-12-20", "Halbjahreszeugnis 2026/2027": "2027-01-31",
+                 "Jahreszeugnis 2026/2027": "2027-06-30", "Pagella secondo quadrimestre 2026-2027": "2027-06-30",
+                 "Bulletin du 1er trimestre (Noël) 2026-2027": "2026-12-20"}
+        for text, want in cases.items():
+            self.assertEqual(p2report._date(text.split("\n")[0], text, later), want, text)
+
+    def test_a_printed_date_wins_but_not_one_in_a_comment(self):
+        self.assertEqual(p2report._date("Rapport", "Rapport 2026-2027\nDatum: 18/12/2026\nLatijn 70", DAY), "2026-12-18")
+        self.assertEqual(p2report._date("Report", "School report\nIssued 12 December 2026", DAY), "2026-12-12")
+        comment = "Goed gewerkt, je toets van dinsdag 8 december 2026 was een mooi resultaat, blijf zo doorgaan met herhalen"
+        self.assertEqual(p2report._date("Kerstrapport", "Kerstrapport 2026-2027\n" + comment + "\n" + "x\n" * 20, DAY), "2026-12-18")
+
+
 class QuizGrading(unittest.TestCase):
     def test_exact_short_answer_needs_no_model(self):
         gen = model({"score": 0, "feedback": "x"})

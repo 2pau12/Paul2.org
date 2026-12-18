@@ -151,8 +151,21 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  r.official['fr:p1']=.7;assert.strictEqual(A.periodScore(r,r.subjects[0],'p1').total,.7,'the real report card wins');
  assert(Math.abs(A.periodScore(r,r.subjects[0],'p1','2026-12-10').total-.675)<1e-9,'but only from the end of its period on the line chart (before that: the grades so far)');
  assert.strictEqual(A.periodOf(r,'2027-02-10'),'p2');assert.strictEqual(A.subjectFor(r,'Frans toets hoofdstuk 4')?.id,'fr','a Dutch test title finds the French subject');
+ // School reports the student added: the school's own percentages from that date on, its total for the overall.
+ delete r.official['fr:p1'];
+ r.cards=[{id:'k1',name:'Autumn report',date:'2026-10-30',overall:null,subjects:[{sid:'fr',name:'French',pct:.6,dw:.6,ex:null,comment:'',parts:[]}]},
+  {id:'k2',name:'Christmas report',date:'2026-12-18',overall:.74,subjects:[{sid:'fr',name:'French',pct:.66,dw:.7,ex:.62,comment:'Good work',parts:[]},{sid:'ma',name:'Maths',pct:.8,dw:null,ex:null,comment:'',parts:[]}]}];
+ assert.strictEqual(A.periodScore(r,r.subjects[0],'p1','2026-11-05').total,.6,'the autumn report counts from its date');
+ const fk=A.periodScore(r,r.subjects[0],'p1');assert(fk.total===.66&&fk.dw===.7&&fk.ex===.62&&fk.card,'the latest report of the period wins');
+ assert(Math.abs(A.periodScore(r,r.subjects[0],'p1','2026-10-01').total-.6)<1e-9,'before any report: the grades');
+ assert.strictEqual(A.periodOverall(r,'p1'),.74,'the report total is the period total');assert.strictEqual(A.overall(r),.74,'and the overall');
+ r.grades.push({sub:'ma',date:'2026-12-19',score:10,max:20,kind:'dw'});assert(A.periodOverall(r,'p1','2026-12-20')!==.74,'a grade after the report counts again');r.grades.pop();r.cards=[];
+ // Dictated topic names: "Passey Compose" is the passé composé, English grammar words stay English.
+ assert.deepStrictEqual(['Passey Compose','passe compose','the passey compose tense','Imperative','Composer','Plus que parfait','Akusativ'].map(A.fixTopic),['Passé composé','Passé composé','the passé composé tense','Imperative','Composer','Plus-que-parfait','Akkusativ']);
+ const tp={exams:[{id:'e',topics:[{name:'Passey Compose'},{name:'Passé composé'}]}],plan:{sessions:[{exam:'e',topic:'Passey Compose',task:'Learn Passey Compose'}]}};
+ assert(A.fixTopics(tp)&&tp.exams[0].topics.length===1&&tp.plan.sessions[0].topic==='Passé composé'&&tp.plan.sessions[0].task==='Learn Passé composé','old plans are renamed');
  // Learning from grades: a weak subject gets more study time, a strong one a bit less.
- delete r.official['fr:p1'];A.S.report=r;
+ A.S.report=r;
  assert(A.gradeFactor('French exam')>1&&A.gradeFactor('Maths test')===.85&&A.gradeFactor('Biology')===1,'grade factors');
  const g=project();g.exams.push({id:'fr1',title:'French',date:'2027-01-14',time:'',hours:null,files:[],topics:[{id:'f0',name:'verbs',level:'ok'}]},{id:'ma1',title:'Maths',date:'2027-01-14',time:'',hours:null,files:[],topics:[{id:'m0',name:'algebra',level:'ok'}]});
  g.rank=['his','bio','fr1','ma1'];const w1=A.weights(g);A.S.report=A.blankReport();const w0=A.weights(g);

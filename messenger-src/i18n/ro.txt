@@ -983,3 +983,14 @@
 981|Conversația se va șterge de pe toate dispozitivele tale.
 982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
 983|Opțiuni calendar
+984|Apel de test
+985|Apeluri când Paul2 e închis
+986|Arată un apel de test
+987|Vezi cum apare un apel primit pe acest computer.
+988|Computerul tău ar trebui să arate acum un apel de test.
+989|Când te sună cineva, apare o mică alertă cu Răspunde și Respinge în colțul ecranului, chiar și când Paul2 e închis. Pentru asta, browserul trebuie să ruleze în fundal:
+990|Chrome: Setări › Sistem › activează „Continuă să rulezi aplicațiile de fundal când Google Chrome este închis”.
+991|Edge: Setări › Sistem și performanță › activează „Continuă rularea extensiilor și aplicațiilor de fundal când Microsoft Edge este închis”.
+992|Lasă browserul să ruleze în fundal. Când e închis complet, nu poate arăta apeluri.
+993|Windows: Setări › Sistem › Notificări › lasă browserul pornit și Nu deranja oprit.
+994|Mac: Configurări sistem › Notificări › browserul tău › alege Alerte, ca apelurile să rămână pe ecran.

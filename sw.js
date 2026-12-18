@@ -32,6 +32,8 @@ async function groupName(gid, gm) {
   } catch (_) { return ''; }
 }
 
+const API = 'https://api.paul2.org';
+
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json(); } catch (_) { d = { title: 'Paul2', body: e.data ? e.data.text() : '' }; }
@@ -52,20 +54,42 @@ async function show(d) {
     requireInteraction: call,
     icon: d.type === 'calendar' ? '/calendar-192.png' : '/icon-192.png',
     badge: d.type === 'calendar' ? '/calendar-badge.png' : '/icon-192.png',
-    data: { url: d.url || 'https://paul2.org/', call: call },
+    data: { url: d.url || 'https://paul2.org/', call: call, id: d.call || '', u: d.u || '', dk: d.dk || '', test: !!d.test },
   };
   if (call) {
+    // A small alert in the corner of the screen that stays until it's answered, declined or the
+    // caller gives up (then a "Missed call" alert with the same tag replaces it).
     opts.vibrate = [500, 250, 500, 250, 500, 250, 500];
     opts.actions = [{ action: 'answer', title: d.answer || 'Answer' }];
+    if (d.dk || d.test) opts.actions.push({ action: 'decline', title: d.decline || 'Decline' });
+    // Windows call-style alert with ringtone, where the browser supports it (ignored elsewhere)
+    opts.scenario = 'incoming-call';
   }
-  return self.registration.showNotification(d.title || 'Paul2', opts);
+  try { return await self.registration.showNotification(d.title || 'Paul2', opts); }
+  catch (err) { if (!opts.scenario) throw err; delete opts.scenario; return self.registration.showNotification(d.title || 'Paul2', opts); }
 }
+
+// "Show a test call" in Settings > Notifications
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'testcall') e.waitUntil(show(Object.assign({}, d.alert, { type: 'call', call: 'test', test: true, url: 'https://paul2.org/#/settings/notifications' })));
+});
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  const nd = e.notification.data || {};
+  if (e.action === 'decline') {
+    // decline without opening Paul2
+    if (nd.test || !nd.dk) return;
+    e.waitUntil(fetch(API + '/api/p2/call/decline', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ call: nd.id, u: nd.u, k: nd.dk }),
+    }).catch(() => {}));
+    return;
+  }
   let url = (e.notification.data && e.notification.data.url) || 'https://paul2.org/';
   // tapping an incoming-call alert (or its Answer button) answers the call
-  if (e.notification.data && e.notification.data.call && /#\/call\/[a-z0-9]+$/i.test(url)) url += '/a';
+  if (nd.call && !nd.test && /#\/call\/[a-z0-9]+$/i.test(url)) url += '/a';
   e.waitUntil((async () => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of open) {

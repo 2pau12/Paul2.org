@@ -983,3 +983,14 @@
 981|La conversation sera effacée sur tous vos appareils.
 982|Thaleon synchronise la discussion via votre compte Paul2. Le serveur gère la clé de chiffrement de cette discussion.
 983|Options du calendrier
+984|Appel test
+985|Appels quand Paul2 est fermé
+986|Afficher un appel test
+987|Vois comment un appel entrant apparaît sur cet ordinateur.
+988|Ton ordinateur devrait afficher un appel test.
+989|Quand quelqu’un appelle, une petite alerte avec Répondre et Refuser apparaît dans le coin de ton écran, même quand Paul2 est fermé. Ton navigateur doit pour cela continuer à tourner en arrière-plan :
+990|Chrome : Paramètres › Système › active « Poursuivre l’exécution d’applications en arrière-plan après la fermeture de Google Chrome ».
+991|Edge : Paramètres › Système et performances › active « Continuer à exécuter les extensions et applications en arrière-plan lorsque Microsoft Edge est fermé ».
+992|Laisse ton navigateur tourner en arrière-plan. Quand il est complètement fermé, il ne peut pas afficher les appels.
+993|Windows : Paramètres › Système › Notifications › laisse ton navigateur activé et Ne pas déranger désactivé.
+994|Mac : Réglages Système › Notifications › ton navigateur › choisis Alertes pour que les appels restent à l’écran.

@@ -982,5 +982,16 @@
 "Sync paused. We’ll retry automatically.",
 "This clears the conversation on all your devices.",
 "Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.",
-"Calendar options"
+"Calendar options",
+"Test call",
+"Calls when Paul2 is closed",
+"Show a test call",
+"See how an incoming call pops up on this computer.",
+"Your computer should show a test call now.",
+"When someone calls, a small alert with Answer and Decline pops up in the corner of your screen, even when Paul2 is closed. Your browser has to keep running in the background for that:",
+"Chrome: Settings › System › turn on “Continue running background apps when Google Chrome is closed”.",
+"Edge: Settings › System and performance › turn on “Continue running background extensions and apps when Microsoft Edge is closed”.",
+"Keep your browser running in the background. When the browser is fully closed, it can’t show calls.",
+"Windows: Settings › System › Notifications › keep your browser on and Do not disturb off.",
+"Mac: System Settings › Notifications › your browser › choose Alerts, so calls stay on screen."
 ]

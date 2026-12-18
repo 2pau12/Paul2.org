@@ -983,3 +983,14 @@
 981|Das Gespräch wird auf allen deinen Geräten gelöscht.
 982|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
 983|Kalenderoptionen
+984|Testanruf
+985|Anrufe, wenn Paul2 geschlossen ist
+986|Testanruf zeigen
+987|Sieh, wie ein eingehender Anruf auf diesem Computer erscheint.
+988|Dein Computer sollte jetzt einen Testanruf zeigen.
+989|Wenn jemand anruft, erscheint eine kleine Meldung mit Annehmen und Ablehnen in der Ecke deines Bildschirms, auch wenn Paul2 geschlossen ist. Dein Browser muss dafür im Hintergrund weiterlaufen:
+990|Chrome: Einstellungen › System › „Apps im Hintergrund weiter ausführen, wenn Google Chrome geschlossen ist“ einschalten.
+991|Edge: Einstellungen › System und Leistung › „Erweiterungen und Apps im Hintergrund weiter ausführen, wenn Microsoft Edge geschlossen ist“ einschalten.
+992|Lass deinen Browser im Hintergrund laufen. Wenn er ganz geschlossen ist, kann er keine Anrufe zeigen.
+993|Windows: Einstellungen › System › Benachrichtigungen › Browser an und Nicht stören aus lassen.
+994|Mac: Systemeinstellungen › Mitteilungen › dein Browser › „Hinweise“ wählen, damit Anrufe sichtbar bleiben.

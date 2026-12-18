@@ -37,9 +37,16 @@ thaleon.paul2.org {
     }
     @preview {
         method POST
-        path /api/collections/users/auth-refresh /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/p2/thaleon/ask /api/p2/thaleon/stt /api/p2/thaleon/sync
+        path /api/collections/users/auth-refresh /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/collections/users/auth-with-oauth2 /api/p2/thaleon/ask /api/p2/thaleon/stt /api/p2/thaleon/sync
     }
     handle @preview {
+        reverse_proxy 127.0.0.1:8090
+    }
+    @google {
+        method GET
+        path /api/collections/users/auth-methods
+    }
+    handle @google {
         reverse_proxy 127.0.0.1:8090
     }
     @app path / /manifest.webmanifest /sw.js /thaleon-180.png /thaleon-192.png /thaleon-512.png

@@ -52,34 +52,29 @@ function cleanSpeech(s){s=' '+String(s||'')+' ';
 // model, in the app's language). The recording is never stored.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const CANREC=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-// Independent short previews keep the final, continuous recording intact.
-function speechPreview(stream,opts,active,request,display){
- let closed=false,timer,rec,chain=Promise.resolve(),pending=0,parts=[];
- function chunk(){
+// Live preview without a second recorder: iPhone Safari breaks when two MediaRecorders share one
+// microphone, so the main recorder runs with a 1-second timeslice and the preview sends everything
+// recorded so far (one request at a time). The final transcription still uses the whole recording.
+function speechPreview(chunks,type,active,request,display){
+ let closed=false,busy=false,timer;
+ async function tick(){
   if(closed||!active())return;
+  timer=setTimeout(tick,3500);
+  if(busy)return;
+  const list=chunks();if(!list.length)return;
+  const blob=new Blob(list,{type:type||list[0].type});
+  if(blob.size<800||blob.size>700000)return;
+  busy=true;
   try{
-   const clip=rec=new MediaRecorder(stream,opts),data=[];
-   clip.ondataavailable=ev=>{if(ev.data?.size)data.push(ev.data)};
-   clip.onstop=()=>{
-    if(closed||!active()||!data.length||pending>=2)return;
-    const blob=new Blob(data,{type:clip.mimeType});
-    if(blob.size<800||blob.size>750000)return;
-    pending++;
-    chain=chain.then(async()=>{
-     if(closed||!active())return;
-     const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
-      reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)});
-     if(closed||!active())return;
-     const result=await request(audio);
-     if(!closed&&active()&&result.text?.trim()){parts.push(result.text.trim());display(parts.join(' '))}
-    }).catch(()=>{}).finally(()=>pending--)
-   };
-   clip.start();
-   timer=setTimeout(()=>{if(!closed&&clip.state==='recording'){clip.stop();chunk()}},4000)
-  }catch(_){/* Some devices support only one recorder. Keep the final recording. */}
+   const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
+    reader.onload=()=>ok(String(reader.result).split(',')[1]||'');reader.readAsDataURL(blob)});
+   if(closed||!active())return;
+   const result=await request(audio);
+   if(!closed&&active()&&result.text?.trim())display(result.text.trim())
+  }catch(_){}finally{busy=false}
  }
- chunk();
- return ()=>{closed=true;clearTimeout(timer);if(rec?.state==='recording')rec.stop()}
+ timer=setTimeout(tick,3500);
+ return ()=>{closed=true;clearTimeout(timer)}
 }
 const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
  async toggle(ta,btn){if(this.busy)return;if(this.active)return this.stop();
@@ -93,10 +88,10 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
   const chunks=[];this.mr=mr;this.ta=ta;this.btn=btn;this.stream=stream;this.active=true;this.skip=false;Dict.on=true;this.ph=ta.placeholder;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   mr.onstop=()=>this.done(new Blob(chunks,{type:mr.mimeType||type||'audio/mp4'}),ta,btn);
-  mr.start();Wave.start(ta,stream);
+  mr.start(1000);Wave.start(ta,stream);
   const preview=this.preview=document.createElement('div');preview.className='speechpreview';preview.setAttribute('aria-live','polite');
   ta.after(preview);
-  this.endPreview=speechPreview(stream,type?{mimeType:type}:{},()=>this.active&&this.mr===mr&&ta.isConnected,
+  this.endPreview=speechPreview(()=>chunks,mr.mimeType||type,()=>this.active&&this.mr===mr&&ta.isConnected,
    audio=>req('/api/p2/stt',{body:{audio,lang:LANG,preview:true}}),
    text=>{preview.textContent=cleanSpeech(text);preview.scrollTop=preview.scrollHeight});
   btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');

@@ -117,6 +117,12 @@ header{position:relative}
 @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.9;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){#pending svg,#pending i{animation:none}}
 #login{min-width:0}
+#google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600}
+#google:hover{background:var(--wash)}
+#google svg{width:20px;height:20px;flex:none}
+#googleOr{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+#googleOr b{font-weight:500}
+#googleOr span{flex:1;height:1px;background:var(--line)}
 #login>*{min-width:0}
 #error:empty{display:none}
 #verifyIntro{text-align:center}
@@ -214,6 +220,8 @@ html.typing #notice{max-height:12vh;overflow:auto}
 <p id="delivery" role="status"><span id="deliveryText"></span><br><span id="masked"></span></p>
 </div>
 <div class="small" id="loginIntro" data-i="44"></div>
+<button type="button" id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span id="googleLabel"></span></button>
+<div id="googleOr"><span></span><b id="googleWord"></b><span></span></div>
 <label id="emailBox"><span data-i="13"></span><input id="email" type="email" autocomplete="username" required></label>
 <label id="passwordBox"><span data-i="14"></span><input type="password" id="password" autocomplete="current-password" required></label>
 <label id="otpBox" hidden><span data-i="51"></span><input id="otp" type="text" required maxlength="6" pattern="[0-9]{6}" placeholder="······" aria-describedby="delivery error" autocomplete="one-time-code" inputmode="numeric" disabled></label>
@@ -482,6 +490,12 @@ function loginStep(verify){
  modal.setAttribute('aria-labelledby',verify?'verifyTitle':'loginTitle');
  for(const id of ['loginTitle','loginIntro','emailBox','passwordBox','signup'])$('#'+id).hidden=verify;
  $('#email').disabled=$('#password').disabled=verify;
+ // After Google, a two-step account needs only the email (for the code), not a password.
+ const viaGoogle=!verify&&!!challenge?.google;
+ $('#passwordBox').hidden=$('#password').disabled=verify||viaGoogle;
+ $('#google').hidden=$('#googleOr').hidden=verify||viaGoogle;
+ $('#googleLabel').textContent=gw(0);$('#googleWord').textContent=gw(1);
+ $('#loginIntro').textContent=viaGoogle?gw(5):t(44);
  $('#verifyIntro').hidden=$('#verifyActions').hidden=!verify;
  $('#otpBox').hidden=$('#otp').disabled=!verify||!challenge?.otpId;
  $('#enter').hidden=verify&&!challenge?.otpId;
@@ -535,12 +549,13 @@ $('#cancel').onclick=()=>modal.close();
 modal.oncancel=e=>{if($('#enter').disabled)e.preventDefault()};
 modal.onclose=()=>{$('#login').reset();challenge=null;loginStep(false)};
 $('#login').onsubmit=async e=>{
- e.preventDefault();if($('#enter').disabled||(challenge&&!challenge.otpId))return;
+ e.preventDefault();if($('#enter').disabled||(challenge&&!challenge.otpId&&!challenge.google))return;
+ if(challenge?.google&&!challenge.otpId)return sendCode();
  loginBusy(true);$('#error').textContent='';
  const base='/api/collections/users/',email=$('#email').value.trim();
  try{
   let result;
-  if(challenge)result=await post(base+'auth-with-otp',{...challenge,password:$('#otp').value.trim()});
+  if(challenge)result=await post(base+'auth-with-otp',{mfaId:challenge.mfaId,otpId:challenge.otpId,password:$('#otp').value.trim()});
   else{
    try{result=await post(base+'auth-with-password',{identity:email,password:$('#password').value})}
    catch(err){
@@ -587,34 +602,29 @@ $('#compose').onsubmit=async e=>{
  }finally{waiting=false;resize();displayLog(conversation?.read()||[])}
 };
 // One microphone capture feeds both the volume meter and the transcription service.
-// Independent short previews keep the final, continuous recording intact.
-function speechPreview(stream,opts,active,request,display){
- let closed=false,timer,rec,chain=Promise.resolve(),pending=0,parts=[];
- function chunk(){
+// Live preview without a second recorder: iPhone Safari breaks when two MediaRecorders share one
+// microphone, so the main recorder runs with a 1-second timeslice and the preview sends everything
+// recorded so far (one request at a time). The final transcription still uses the whole recording.
+function speechPreview(chunks,type,active,request,display){
+ let closed=false,busy=false,timer;
+ async function tick(){
   if(closed||!active())return;
+  timer=setTimeout(tick,3500);
+  if(busy)return;
+  const list=chunks();if(!list.length)return;
+  const blob=new Blob(list,{type:type||list[0].type});
+  if(blob.size<800||blob.size>700000)return;
+  busy=true;
   try{
-   const clip=rec=new MediaRecorder(stream,opts),data=[];
-   clip.ondataavailable=ev=>{if(ev.data?.size)data.push(ev.data)};
-   clip.onstop=()=>{
-    if(closed||!active()||!data.length||pending>=2)return;
-    const blob=new Blob(data,{type:clip.mimeType});
-    if(blob.size<800||blob.size>750000)return;
-    pending++;
-    chain=chain.then(async()=>{
-     if(closed||!active())return;
-     const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
-      reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)});
-     if(closed||!active())return;
-     const result=await request(audio);
-     if(!closed&&active()&&result.text?.trim()){parts.push(result.text.trim());display(parts.join(' '))}
-    }).catch(()=>{}).finally(()=>pending--)
-   };
-   clip.start();
-   timer=setTimeout(()=>{if(!closed&&clip.state==='recording'){clip.stop();chunk()}},4000)
-  }catch(_){/* Some devices support only one recorder. Keep the final recording. */}
+   const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
+    reader.onload=()=>ok(String(reader.result).split(',')[1]||'');reader.readAsDataURL(blob)});
+   if(closed||!active())return;
+   const result=await request(audio);
+   if(!closed&&active()&&result.text?.trim())display(result.text.trim())
+  }catch(_){}finally{busy=false}
  }
- chunk();
- return ()=>{closed=true;clearTimeout(timer);if(rec?.state==='recording')rec.stop()}
+ timer=setTimeout(tick,3500);
+ return ()=>{closed=true;clearTimeout(timer)}
 }
 let recording=null,spoken=null;
 function controls(){
@@ -711,14 +721,56 @@ $('#mic').onclick=async()=>{
   const rec=r.recorder=new MediaRecorder(r.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{});
   rec.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data)};
   rec.onerror=()=>finish(r,t(39));rec.onstop=()=>transcribe(r);
-  rec.start();controls();meter(r);$('#notice').textContent=t(42);
-  r.endPreview=speechPreview(r.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{},
+  rec.start(1000);controls();meter(r);$('#notice').textContent=t(42);
+  r.endPreview=speechPreview(()=>r.chunks,rec.mimeType||type,
    ()=>recording===r&&rec.state==='recording',audio=>post('/api/p2/thaleon/stt',{audio,lang:'auto',preview:true}),
    text=>{input.value=[r.original.trim(),text].filter(Boolean).join(' ').slice(0,500);resize()});
   r.timer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},55000)
  }catch{finish(r,t(38))}
 };
 
-render();restore();
+// Google sign-in for Paul2 accounts made with Google. New accounts are created on paul2.org only.
+const googleWords={
+en:['Continue with Google','or','Google sign-in was interrupted. Try again in the same browser.','Google sign-in isn’t available right now.','No Paul2 account uses this Google account yet. Create one on paul2.org with “Sign up with Google”, then come back.','Google confirmed it’s you. Enter your Paul2 email to get the second sign-in code.'],
+nl:['Doorgaan met Google','of','Inloggen met Google werd onderbroken. Probeer opnieuw in dezelfde browser.','Inloggen met Google is nu niet beschikbaar.','Er is nog geen Paul2-account met dit Google-account. Maak er een op paul2.org met “Registreren met Google” en kom dan terug.','Google heeft bevestigd dat jij het bent. Vul je Paul2-e-mail in om de tweede inlogcode te krijgen.'],
+fr:['Continuer avec Google','ou','La connexion Google a été interrompue. Réessayez dans le même navigateur.','La connexion Google n’est pas disponible pour le moment.','Aucun compte Paul2 n’utilise encore ce compte Google. Créez-en un sur paul2.org avec « S’inscrire avec Google », puis revenez.','Google a confirmé votre identité. Saisissez votre e-mail Paul2 pour recevoir le deuxième code.'],
+de:['Weiter mit Google','oder','Die Google-Anmeldung wurde unterbrochen. Versuche es im selben Browser erneut.','Die Google-Anmeldung ist gerade nicht verfügbar.','Noch kein Paul2-Konto nutzt dieses Google-Konto. Erstelle eins auf paul2.org mit „Mit Google registrieren“ und komm dann zurück.','Google hat dich bestätigt. Gib deine Paul2-E-Mail ein, um den zweiten Anmeldecode zu bekommen.'],
+ro:['Continuă cu Google','sau','Conectarea cu Google a fost întreruptă. Încearcă din nou în același browser.','Conectarea cu Google nu este disponibilă acum.','Niciun cont Paul2 nu folosește încă acest cont Google. Creează unul pe paul2.org cu „Înregistrare cu Google”, apoi revino.','Google a confirmat că ești tu. Introdu e-mailul Paul2 pentru al doilea cod de conectare.'],
+it:['Continua con Google','oppure','L’accesso con Google è stato interrotto. Riprova nello stesso browser.','L’accesso con Google non è disponibile ora.','Nessun account Paul2 usa ancora questo account Google. Creane uno su paul2.org con “Registrati con Google”, poi torna qui.','Google ha confermato che sei tu. Inserisci la tua email Paul2 per ricevere il secondo codice.']};
+function gw(i){return (googleWords[lang]||googleWords.en)[i]}
+$('#google').onclick=async()=>{
+ $('#error').textContent='';$('#google').disabled=true;
+ try{
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+  let methods=null;
+  try{const r=await fetch('/api/collections/users/auth-methods',{credentials:'omit',cache:'no-store',signal:ctl.signal});methods=await r.json()}catch{}finally{clearTimeout(timer)}
+  const p=(methods?.oauth2?.providers||[]).find(x=>x.name==='google');
+  if(!p){$('#error').textContent=gw(3);return}
+  save('oauth',{state:p.state,verifier:p.codeVerifier,at:Date.now()});
+  if(read('oauth',null)?.state!==p.state){$('#error').textContent=t(31);return}
+  location.href=p.authURL+encodeURIComponent(location.origin+'/')
+ }finally{$('#google').disabled=false}
+};
+async function googleBack(){
+ const q=new URLSearchParams(location.search),code=q.get('code'),state=q.get('state'),err=q.get('error');
+ if(!code&&!err)return false;
+ history.replaceState(null,'',location.pathname);
+ const saved=read('oauth',null);try{localStorage.removeItem('th-oauth')}catch{}
+ if(err||!saved||saved.state!==state||Date.now()-saved.at>900000){
+  if(err!=='access_denied'){showLogin();$('#error').textContent=gw(2)}
+  return true
+ }
+ try{
+  const result=await post('/api/collections/users/auth-with-oauth2',{provider:'google',code,codeVerifier:saved.verifier,redirectURL:location.origin+'/'});
+  if(!result.token||!result.record?.verified||result.record.banned){showLogin();$('#error').textContent=t(17);return true}
+  signedIn(result);controls()
+ }catch(e){
+  showLogin();
+  if(e.mfaId){challenge={mfaId:e.mfaId,google:true};loginStep(false);$('#email').focus()}
+  else $('#error').textContent=e.status===400?gw(4):e.status===429?t(33):gw(2)
+ }
+ return true
+}
+render();googleBack().then(done=>{if(!done)restore()});
 </script>
 </html>

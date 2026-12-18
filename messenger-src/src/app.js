@@ -3,6 +3,9 @@ const S={convs:new Map(),groups:new Map(),friends:null,reqs:[],blocks:new Map(),
 let ROUTE={tab:'chats',view:'',id:'',sub:''};
 const isWide=()=>matchMedia('(min-width:760px)').matches;
 const go=h=>{if(location.hash===h)route();else location.hash=h};
+// Tabs replace the current history entry: the back swipe (iPhone/Android edge swipe, trackpad swipe)
+// then leaves a chat instead of flipping between Chats, Thaleon, Calls and the other tabs.
+const tabGo=h=>{if(location.hash===h)route();else location.replace(h)};
 
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
@@ -17,7 +20,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);document.bo
  '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
- $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;go(k==='thaleon'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
+ $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;tabGo(k==='thaleon'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}})}
 
 // Thaleon is a name, the same in every language; its tooltip says "Ask Thaleon" in the user's language

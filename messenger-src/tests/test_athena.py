@@ -90,10 +90,40 @@ class Chat(unittest.TestCase):
                      {"intent": "replan", "reply": "Moved.", "ops": [{"op": "carry"}, {"op": "explode"}]})
         self.assertEqual([o["op"] for o in out["ops"]], ["carry"])
 
-    def test_bad_json_is_retried_then_reported(self):
+    def test_bad_json_gets_a_short_prompt_then_plain_text(self):
+        # Long form twice, then the short form for the server model; its words are kept as a plain answer.
         out, calls = run({"mode": "chat", "question": "hello", "context": "{}"}, "not json")
+        self.assertEqual(len(calls), 3)
+        self.assertIn("fill in this JSON", calls[2]["messages"][0]["content"])
+        self.assertTrue(all(c.get("response_format") == {"type": "json_object"} for c in calls))
+        self.assertEqual((out["intent"], out["reply"]), ("chat", "not json"))
+
+    def test_unusable_output_is_reported(self):
+        out, calls = run({"mode": "chat", "question": "hello", "context": "{}"}, '{"intent": "chat", "exams": [')
         self.assertEqual(out, {"error": "model"})
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 3)
+
+    def test_short_prompt_when_the_long_one_fails(self):
+        # The small server model can't take the long prompt (4096 tokens); the short one still adds the goal.
+        def generate(req, lang, _a, route):
+            generate.routes.append(route)
+            if len(req["messages"][0]["content"]) > 4000:
+                raise ValueError("context")
+            return {"mode": "basic", "text": json.dumps({"intent": "info", "reply": "How many minutes a day?",
+                                                         "exams": [{"title": "Greek", "type": "language", "date": "2099-01-08"}]})}
+        generate.routes = []
+        out = p2athena.study({"mode": "chat", "question": "I want to learn Greek for a week", "context": "{}", "tier": "deep"}, generate, LOCK, "test", "deep")
+        self.assertEqual(generate.routes, ["deep", False])
+        self.assertEqual((out["intent"], out["exams"][0]["title"], out["exams"][0]["type"]), ("info", "Greek", "language"))
+
+    def test_plans_and_start_now(self):
+        today = datetime.date.today().isoformat()
+        out, _ = run({"mode": "chat", "question": "party tonight, and I want to do Greek now", "context": json.dumps({"today": today})},
+                     {"intent": "chat", "reply": "Have fun.", "ops": [{"op": "now", "subject": "Greek"}],
+                      "plans": [{"date": today, "from": "19:00", "to": "01:00", "what": "Party"},
+                                {"date": "2001-01-01", "from": "19:00", "to": "20:00"}, {"date": today, "from": "x", "to": "y"}]})
+        self.assertEqual(out["plans"], [{"date": today, "from": "19:00", "to": "01:00", "what": "Party"}])
+        self.assertEqual((out["intent"], out["ops"][0]["op"], out["ops"][0]["subject"]), ("replan", "now", "Greek"))
 
     def test_calendar_reaches_thaleon(self):
         cal = {"connected": True, "tomorrow": ["08:25–16:25 school: Latijn, Wiskunde"],

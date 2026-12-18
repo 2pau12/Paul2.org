@@ -833,7 +833,7 @@ $('#google').onclick=async()=>{
   if(!p){$('#error').textContent=gw(3);return}
   save('oauth',{state:p.state,verifier:p.codeVerifier,at:Date.now()});
   if(read('oauth',null)?.state!==p.state){$('#error').textContent=t(31);return}
-  location.href=p.authURL+encodeURIComponent(location.origin+'/')
+  {const u=new URL(p.authURL+encodeURIComponent(location.origin+'/'));u.searchParams.set('prompt','select_account');location.href=u.toString()}
  }finally{$('#google').disabled=false}
 };
 async function googleBack(){

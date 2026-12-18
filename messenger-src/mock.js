@@ -119,11 +119,23 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   return{mode:B.mode,dist:Math.round(d1+d2),dur:Math.round((d1+d2)/sp),line,steps:[{type:'depart',mod:'',name:'Rue du Marché aux Herbes',ref:'',dist:Math.round(d1),dur:0,at:a,bear:c[1]>a[1]?90:270},
    {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
+ if(p==='/api/p2/ai/file'){if(window.P2_FAKE_DOC)return window.P2_FAKE_DOC(B);return{error:'read'}}
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/viewing'){window.__viewing=B.chat;return{ok:true}}
- if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
+ // chess: the same rules file as the real server (load src/chess-rules.js before this file for chess)
+    if(p.startsWith('/api/p2/chess/')){const CRx=window.CR;if(!CRx||window.P2_OLD_SERVER)err(404,'Not found');DB.chess=DB.chess||{};
+     const tell=g=>emit('p2','',{t:'chess',record:g,now:Date.now()},[g.host,g.guest]);
+     if(p==='/api/p2/chess/hi')return{ok:1};
+     if(p==='/api/p2/chess/new'){const to=String(B.to||'');if(!DB.users[to]||to===MEID)err(400,'This person can\'t get messages.');if(!mutual(MEID,to))err(403,'You can only challenge people who accepted your friend request.');
+      const tc=Number(B.tc),inc=Number(B.inc||0);if(!CRx.TCS.includes(tc)||!CRx.INCS.includes(inc))err(400,'Pick a time for each player.');
+      const g={id:rid(),host:MEID,guest:to,white:'',tc,inc,state:'open',moves:'',wt:tc*1000,bt:tc*1000,last:0,born:Date.now(),result:'',reason:'',draw:'',undo:'',hist:'',v:1};DB.chess[g.id]=g;save();tell(g);return Object.assign(res(g),{now:Date.now()})}
+     if(p==='/api/p2/chess/act'){const g=DB.chess[B.id];if(!g||(g.host!==MEID&&g.guest!==MEID))err(404,'This game doesn’t exist any more.');
+      const x=Object.assign({},g,{created:g.born});let msg='';try{CRx.act(x,MEID,{a:B.a,yes:B.yes,m:B.m,n:B.n,coin:window.P2_CHESS_COIN!==undefined?window.P2_CHESS_COIN:Math.random()<.5},Date.now())}catch(e){msg=e.message}
+      delete x.created;if(JSON.stringify(x)!==JSON.stringify(g))x.v=(g.v||0)+1;DB.chess[g.id]=x;save();tell(x);if(msg)err(400,msg);return Object.assign(res(x),{now:Date.now()})}
+     err(404,'Not found')}
+    if(p==='/api/p2/typing'){const [k,id]=String(B.chat||'').split(':');if(k==='u'){if(!mutual(MEID,id))return{ok:false};emit('p2','',{t:'typing',chat:'u:'+MEID,from:MEID},[id])}else if(k==='g'){const g=DB.groups[id];if(!g||!g.members.includes(MEID))return{ok:false};emit('p2','',{t:'typing',chat:'g:'+id,from:MEID},g.members.filter(x=>x!==MEID))}return{ok:true}}
  if(p==='/api/p2/gif/key'){if(window.P2_OLD_SERVER)err(404,'Not found');if(method==='POST'){if(!me.mod)err(403,'Only moderators can do this.');DB.gifkey=String(B.key||'');save();return{ok:true,key:DB.gifkey}}return{key:DB.gifkey===undefined?'test-key':DB.gifkey}}
- if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1,bmedia:window.P2_OLD_BCAST?0:1}}
+ if(p==='/api/p2/caps'){if(window.P2_OLD_SERVER)err(404,'Not found');return{emedia:1,egroups:window.P2_OLD_GROUPS?0:1,bmedia:window.P2_OLD_BCAST?0:1,calendar:1,plannerSync:1}}
  if(p==='/api/p2/push/key')return{key:'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'};
  if(p==='/api/p2/push/sub')return{ok:true};
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};
@@ -155,6 +167,21 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/call/leave'){const c=DB.calls.find(x=>x.id===B.call);if(!c)return{};c.joined=c.joined.filter(x=>x!==MEID);if(!c.group&&(c.joined.length<2||!c.answered))c.ended=true;if(c.group&&!c.joined.length)c.ended=true;c.updated=now();save();emit('calls','update',c,c.members);emit('p2','',{t:'call',action:'update',record:c},c.members);return callJSON(c)}
  if(p==='/api/p2/call/signal'){const c=DB.calls.find(x=>x.id===B.call);if(!c)err(404,'');const s={id:rid(),call:B.call,from:MEID,to:B.to,kind:B.kind,data:B.data,created:now()};DB.signals.push(s);if(DB.signals.length>400)DB.signals=DB.signals.slice(-400);save();
   if(!window.P2_FAKE_NOSIGRT)emit('p2','',{t:'sig',record:s},[B.to]);return{id:s.id}}
+ // Calendar: one private row list per user, and fake Smartschool / Google / Outlook feeds.
+ if(p==='/api/p2/planner'){await new Promise(r=>setTimeout(r,300));const u=String(B.url||''),kind=/smartschool\.be/.test(u)?'s':/calendar\.google\.com/.test(u)?'g':/outlook\.(live|office365)\.com/.test(u)?'o':'';
+  if(!kind)return{plannerError:'link'};if(/expired/.test(u))return{plannerError:'expired'};
+  const d=n=>{const x=new Date();x.setDate(x.getDate()-((x.getDay()+6)%7)+n);return x},at=(n,h,m=0)=>{const x=d(n);x.setHours(h,m,0,0);return x.toISOString()},day=n=>{const x=d(n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const ev=(id,title,a,b,extra={})=>({sourceId:kind+id,task:'',title,start:a,end:b,location:'',notes:'',extra:'',url:'',allDay:a.length===10,...extra});
+  if(kind==='s')return{skipped:0,events:[0,1,2,3,4].flatMap(n=>[ev('m'+n,'Wiskunde',at(n,8,25),at(n,9,15),{location:'Lokaal 12'}),ev('n'+n,['Nederlands','Frans','Geschiedenis','Engels','Biologie'][n],at(n,9,15),at(n,10,5),{location:'Lokaal 4'})]).concat([ev('t','Toets wiskunde',at(3,10,20),at(3,11,10),{task:'test'}),ev('h','Huiswerk Frans',day(2),day(3),{task:'homework'})])};
+  if(kind==='g')return{skipped:0,events:[ev('f1','Football practice',at(1,17,0),at(1,18,30),{location:'Sports park'}),ev('f2','Football practice',at(3,17,0),at(3,18,30),{location:'Sports park'}),ev('b','Mila’s birthday',day(5),day(6))]};
+  return{skipped:0,events:[ev('w','Shift at the shop',at(5,10,0),at(5,14,0),{location:'Main street'}),ev('d','Dentist',at(2,16,0),at(2,16,30))]}}
+ if((m=p.match(/^\/api\/collections\/calendar_events\/records(?:\/(\w+))?$/))){DB.cal=DB.cal||[];const id=m[1];
+  if(method==='GET'&&!id)return{items:(Q.get('page')>1?[]:DB.cal.filter(x=>x.user===MEID)).map(x=>({...x}))};
+  if(method==='POST'){const x={id:B.id||rid(),collectionId:'calendar_events',user:MEID,planner:!!B.planner,payload:B.payload||'',notifyAt:0,created:now()};DB.cal.push(x);save();return{...x}}
+  const x=DB.cal.find(y=>y.id===id&&y.user===MEID);if(!x)err(404,'The requested resource wasn\'t found.');
+  if(method==='PATCH'){Object.assign(x,B);save();return{...x}}
+  if(method==='DELETE'){DB.cal=DB.cal.filter(y=>y!==x);save();return{}}
+  return{...x}}
  if((m=p.match(/^\/api\/collections\/(\w+)\/records(?:\/([\w]+))?$/))){const [,col,id]=m;
   if(col==='users'){
    if(method==='GET'&&id){const u=DB.users[id];if(!u)err(404,'The requested resource wasn\'t found.');return res(u)}
@@ -182,7 +209,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    if(method==='PATCH'){const g=DB.groups[id];const before=g.members.slice();if(typeof B.gkeys==='string')B.gkeys=JSON.parse(B.gkeys||'{}');if(B.gkeys)B.gkeys=Object.assign({},g.gkeys||{},B.gkeys);if(g.meta&&B.meta===undefined&&B.name)delete B.name;Object.assign(g,B);if(g.meta){g.name='';g.image=''}if(F.enc){g.enc='file_'+rid().slice(0,10)+'.bin';DB.files[g.id+'/'+g.enc]=F.enc.data}if(F.image){g.image='g'+rid()+'.jpg';DB.files[g.id+'/'+g.image]=F.image.data}g.updated=now();if(!g.members.length){delete DB.groups[id]}save();emit('groups',g.members.length?'update':'delete',g,[...new Set(before.concat(g.members))]);return res(g)}}
   if(col==='follows'){if(method==='GET'){const [v]=ids(filter);const items=filter.startsWith('follower=')&&filter.includes('following=')?DB.follows.filter(f=>f.follower===ids(filter)[0]&&f.following===ids(filter)[1]):filter.startsWith('follower=')?DB.follows.filter(f=>f.follower===v):DB.follows.filter(f=>f.following===v);return{items:res(items)}}
    if(method==='DELETE'){DB.follows=DB.follows.filter(f=>f.id!==id);save();return{}}}
-  if(col==='reminders'){DB.reminders=DB.reminders||[];
+  if(col==='chess'){const g=(DB.chess||{})[id];if(!g||(g.host!==MEID&&g.guest!==MEID))err(404,'Not found');return res(Object.assign({collectionId:'chess',collectionName:'chess'},g))}
+     if(col==='reminders'){DB.reminders=DB.reminders||[];
    if(method==='GET')return{items:res(DB.reminders.filter(r=>r.user===MEID&&!r.done).sort((a,b)=>a.at.localeCompare(b.at)))};
    if(method==='POST'){if(!me.verified)err(403,'Confirm your email first.');const at=new Date(B.at.replace(' ','T'));if(!(at>Date.now()-60e3))err(400,'Pick a time in the future.');const r={id:rid(),collectionId:'reminders',collectionName:'reminders',user:MEID,chat:B.chat,msg:B.msg||'',at:B.at,sent:false,done:false,created:now()};DB.reminders.push(r);save();return res(r)}
    if(method==='PATCH'){const r=DB.reminders.find(x=>x.id===id&&x.user===MEID);if(!r)err(404,'');Object.assign(r,{done:!!B.done});save();return res(r)}

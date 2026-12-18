@@ -21,16 +21,17 @@ async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
 
 const Conv={
  head(){if(!CUR)return;const h=$('#chead');if(!h)return;let name,sub,avh;
-  if(CUR.kind==='a'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+aiAv('sm')+'<span style="min-width:0"><b class="vbn">Thaleon</b></span></button>'+AI.picker()+'<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';$('#aimodel').onchange=e=>AI.setModel(e.target.value);tierControls.mount($('#aimodel'));$('#whoB').onclick=()=>AI.info();$('#infoB').onclick=()=>AI.info();return}
+  if(CUR.kind==='a'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+aiAv('sm')+'<span style="min-width:0"><b class="vbn">Thaleon</b></span></button><button class="aiconv" type="button" id="aiconv" title="'+t('Thaleon chats')+'" aria-label="'+t('Thaleon chats')+'"><span>'+esc(AI.title())+'</span>'+I('down','s')+'</button><button class="ibtn" type="button" id="ainew" title="'+t('New chat')+'" aria-label="'+t('New chat')+'">'+I('newchat')+'</button>'+AI.picker()+'<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';$('#aimodel').onchange=e=>AI.setModel(e.target.value);tierControls.mount($('#aimodel'));$('#whoB').onclick=()=>AI.info();$('#infoB').onclick=()=>AI.info();$('#aiconv').onclick=()=>AI.pickConv();$('#ainew').onclick=()=>AI.fresh();return}
   if(CUR.kind==='o'){h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+officialAv('sm')+'<span style="min-width:0"><b class="vbn">Paul2'+VB+'</b><small>'+t('Official announcements')+'</small></span></button>';$('#whoB').onclick=officialInfo;return}
   if(CUR.kind==='g'){const g=CUR.group=S.groups.get(CUR.id)||CUR.group;name=g.name;avh=gav(g,'sm');const ns=(g.members||[]).map(id=>id===meId()?t('You'):(uname(USERS.get(id))||'').split(' ')[0]);sub=ns.join(', ')}
   else{const u=USERS.get(CUR.id);name=uname(u);avh=sav(u,'sm');sub=u&&u.username?'@'+u.username:''}
   const blocked=CUR.kind==='u'&&S.blocks.has(CUR.id);
   h.innerHTML='<button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><button class="who" type="button" id="whoB">'+avh+'<span style="min-width:0"><b class="vbn"><span class="vbt">'+esc(name)+'</span>'+(CUR.kind==='u'?vb(USERS.get(CUR.id)):'')+'</b><small>'+esc(sub)+'</small></span></button>'+
+   (CUR.kind==='u'&&!blocked&&CUR.id!==meId()&&Chess.on!==false?'<button class="ibtn" type="button" id="chessB" title="'+t('Play chess')+'" aria-label="'+t('Play chess')+'">'+I('chess')+'</button>':'')+
    (blocked||(CUR.kind==='u'&&CUR.id===meId())?'':'<button class="ibtn" type="button" data-call="1" title="'+t('Video call')+'" aria-label="'+t('Video call')+'">'+I('video')+'</button><button class="ibtn" type="button" data-call="0" title="'+t('Voice call')+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button>')+
    '<button class="ibtn" type="button" id="infoB" title="'+t('Info')+'" aria-label="'+t('Info')+'">'+I('more')+'</button>';
   const info=()=>go('#/'+CUR.kind+'/'+CUR.id+(ROUTE.sub==='i'&&isWide()?'':'/i'));
-  $('#whoB').onclick=info;$('#infoB').onclick=info;
+  $('#whoB').onclick=info;$('#infoB').onclick=info;if($('#chessB'))$('#chessB').onclick=()=>Chess.ask(CUR.id);
   h.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>Call.start(CUR.kind==='g'?{group:CUR.id}:{to:CUR.id},b.dataset.call==='1'));Typing.paint(CUR.key)},
  async load(){const c=CUR;try{const r=await fetchMsgs(c);if(CUR!==c)return;const ms=(r.items||[]).reverse();await E2E.openAll(ms);await Promise.all([...new Set(ms.map(m=>m.from))].map(user));if(CUR!==c)return;
    c.msgs=ms;c.more=(r.items||[]).length>=60;c.loading=false;await this.paint();this.bottom();if(CUR===c&&ms.length)markRead(c.key,ms[ms.length-1].created);
@@ -60,13 +61,16 @@ const Conv={
   let who='';if(!mine&&CUR.kind==='a')who='<span class="vav">'+aiAv('xs')+'</span>';if(first&&!mine&&CUR.kind==='g'){const u=USERS.get(m.from);who='<div class="who" style="color:'+nameColor(m.from)+'">'+esc(uname(u))+'</div>'}
   const meta='<span class="meta">'+hhmm(m.created)+(mine?Rcpt.icon(Rcpt.state(m,CUR.key)):'')+'</span>';const lpc=m.lp&&PREFS.linkprev!==false?LP.card(m.lp):'';const long=LONG(m.plain);const txt=s=>long?'<span class="tx clip">'+rich(s)+'</span><button class="more" type="button">'+t('Show more')+'</button>':rich(s);
   let body,cls='b';
-  if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
+  if(m.cg&&m.plain!==null){cls+=' chessb';body=Chess.card(m)+meta}
+  else if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
   else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
    if(m.f)media=Media.html(m.f);
+   if(m.doc){cls+=' aidoc';body='<span class="aifile">'+I('doc')+'<span><b>'+esc(m.doc.name||'')+'</b><small>'+(m.doc.pages?t('{n} pages',{n:m.doc.pages})+' · ':'')+t('Thaleon can use this file for the rest of this chat')+'</small></span></span>'+meta}
    const big=PREFS.bigemoji&&!media&&!quote&&onlyEmoji(m.plain);
    if(media){cls+=' media'+(m.plain?' withtext':'')+(!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' sticker':'')+(!m.plain&&isGif(m)&&!/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' gifm':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
+   else if(m.doc){}
    else if(m.from==='ai')body=AI.badge(m)+txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
    else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+esc(m.plain)+'</span>':txt(m.plain))+meta;
    if(lpc)cls+=' haslp';
@@ -78,7 +82,7 @@ const Conv={
    el.addEventListener('contextmenu',e=>{if(e.target.closest('a,video'))return;e.preventDefault();this.actions(id)});
    let lp=0;el.addEventListener('touchstart',e=>{if(e.target.closest('a,video'))return;lp=setTimeout(()=>{lp=0;if(navigator.vibrate)navigator.vibrate(10);this.actions(id)},480)},{passive:true});
    ['touchend','touchmove','touchcancel'].forEach(k=>el.addEventListener(k,()=>{clearTimeout(lp)},{passive:true}));
-   const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
+   if(el.querySelector('.chc'))Chess.wire(el);const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
    if(el.querySelector('[data-e]'))Media.fill(el,()=>{const m=CUR&&CUR.msgs.find(x=>x.id===id);return m&&m.f?{rec:m,meta:m.f,mine:m.from===meId()}:null},{video:v=>v.classList.add('pic')});
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
@@ -115,11 +119,10 @@ const Conv={
   if(CUR.kind==='u'&&S.friends&&!S.friends.some(f=>f.id===CUR.id)&&!USERS.get(CUR.id).gone){c.className='comp locked';c.innerHTML=t('You can message each other once you’re friends.')+' <button class="btn sm" type="button" data-go="#/p/'+CUR.id+'">'+t('View profile')+'</button>';return}
   if(CUR.kind==='o'&&!me().mod){c.className='comp locked';c.innerHTML=I('lock','s')+' '+t('Only Paul2 can send messages here.');return}
   const off=CUR.kind==='o',ai=CUR.kind==='a';c.className='comp';
-  c.innerHTML=(me().verified?'':'<div class="note">'+t('Confirm your email to send messages.')+'</div>')+(off?'<div class="note info">'+t('Everything you send here goes to every Paul2 user.')+'</div>':'')+'<div class="inner">'+(ai?'':'<button class="ibtn" type="button" id="emo" aria-label="'+t('Emoji')+'">'+I('smile')+'</button>')+(off||ai?'':'<button class="ibtn gifb" type="button" id="gifb" aria-label="'+t('Send a GIF')+'"><span>GIF</span></button>')+(ai?'':'<button class="ibtn" type="button" id="att" aria-label="'+t('Attach a photo or video')+'">'+I('clip')+'</button>')+
-   '<div class="box"><div id="lpbar"></div><div id="rbar"></div><textarea id="ta" rows="1" placeholder="'+(ai?t('Ask Thaleon'):t('Message'))+'" maxlength="'+(ai?500:20000)+'" enterkeyhint="'+(PREFS.enter?'send':'enter')+'" aria-label="'+t('Message')+'"></textarea>'+(Dict.ok()?'<button class="mic" type="button" id="mic" title="'+t('Dictate')+'" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':'')+'</div>'+
-   '<button class="send" type="button" id="snd" aria-label="'+t('Send')+'">'+I('send')+'</button><input type="file" id="file" accept="image/*,video/*" hidden></div>';
+  c.innerHTML=(me().verified?'':'<div class="note">'+t('Confirm your email to send messages.')+'</div>')+(off?'<div class="note info">'+t('Everything you send here goes to every Paul2 user.')+'</div>':'')+'<div class="inner">'+(ai?'':'<button class="ibtn" type="button" id="emo" aria-label="'+t('Emoji')+'">'+I('smile')+'</button>')+(off||ai?'':'<button class="ibtn gifb" type="button" id="gifb" aria-label="'+t('Send a GIF')+'"><span>GIF</span></button>')+'<button class="ibtn" type="button" id="att" aria-label="'+(ai?t('Add a file'):t('Attach a photo or video'))+'" title="'+(ai?t('Add a file'):t('Attach a photo or video'))+'">'+I('clip')+'</button>'+
+   '<div class="box"><div id="lpbar"></div><div id="rbar"></div><textarea id="ta" rows="1" placeholder="'+(ai?t('Ask Thaleon'):t('Message'))+'" maxlength="'+(ai?4000:20000)+'" enterkeyhint="'+(PREFS.enter?'send':'enter')+'" aria-label="'+t('Message')+'"></textarea>'+(Dict.ok()?'<button class="mic" type="button" id="mic" title="'+t('Dictate')+'" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':'')+'</div>'+
+   '<button class="send" type="button" id="snd" aria-label="'+t('Send')+'">'+I('send')+'</button><input type="file" id="file" accept="'+(ai?ThFiles.accept:'image/*,video/*')+'" hidden></div>';
   if(ai){
-   $('#file',c).remove();
    c.insertAdjacentHTML('afterbegin','<div class="note info" id="pcnotice" hidden></div>');AI.notice()}
   const ta=$('#ta');ta.value=CUR.draft||'';const fit=()=>{
    const prev=ta.scrollTop;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+1,180)+'px';
@@ -128,14 +131,17 @@ const Conv={
   ta.oninput=()=>{fit();if(ai){LS.set(AI.k()+'-draft',ta.value||null);CUR.draft=ta.value;return}const d=LS.get('p2m-drafts')||{};if(ta.value)d[CUR.key]=ta.value;else delete d[CUR.key];LS.set('p2m-drafts',d);CUR.draft=ta.value;Typing.me(ta)};
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)this.send()}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
   $('#snd').onclick=()=>{this.send();ta.focus()};if($('#att'))$('#att').onclick=()=>$('#file').click();if($('#gifb'))$('#gifb').onclick=()=>gifPick();if($('#mic'))$('#mic').onclick=()=>Dict.start(ta,$('#mic'));lpWatch(ta);
-  if(!ai)$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)this.media(f)};
+  $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ai?AI.attach(f):this.media(f)};
   if($('#emo'))$('#emo').onclick=e=>{e.stopPropagation();let p=$('.emoji');if(p){p.remove();return}p=document.createElement('div');p.className='emoji';p.innerHTML=EMOJI.map(x=>'<button type="button">'+x+'</button>').join('');$('#main').appendChild(p);
    p.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=ta.selectionStart||ta.value.length;ta.value=ta.value.slice(0,s)+b.textContent+ta.value.slice(ta.selectionEnd||s);ta.dispatchEvent(new Event('input'));ta.focus()};
    setTimeout(()=>document.addEventListener('click',function off(ev){if(!ev.target.closest('.emoji')){p.remove();document.removeEventListener('click',off)}}),0)};
   if(!ai)ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f&&/^image\//.test(f.type)){e.preventDefault();this.media(f)}});
-  const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(ai)return;if(f&&/^(image|video)\//.test(f.type))this.media(f)};
+  else ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();AI.attach(f)}});
+  const mz=$('#main');mz.ondragover=e=>{e.preventDefault()};mz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(ai){if(f)AI.attach(f);return}if(f&&/^(image|video)\//.test(f.type))this.media(f)};
   this.replyBar();if(isWide())setTimeout(()=>ta.focus(),50)},
  async send(text,file){const c=CUR;if(!c)return;Typing.sentNow();if(Dict.on)Dict.stop(true);const ta=$('#ta');if(text==null)text=(ta?ta.value:'').trim();if(!text&&!file)return;
+  // typing /chess and pressing Enter challenges the person in this chat
+  if(!file&&/^\/(chess|schaak|schach|échecs|echecs|scacchi|șah|sah)$/i.test(text)&&c.kind==='u'&&c.id!==meId()){if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}Chess.ask(c.id);return}
   // the same text twice within a moment (double tap, Enter + send button, iPad keyboard firing twice) is sent once
   if(!file){const k=c.key+'\n'+text,now=Date.now();if(SENT.k===k&&now-SENT.at<2500){if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}return}SENT.k=k;SENT.at=now}
   if(c.kind==='o')return this.broadcast(text,file);if(c.kind==='a')return AI.send(text);stat(c.kind==='g'?'message-group':'message','Message sent',1);

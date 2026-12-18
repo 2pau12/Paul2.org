@@ -466,7 +466,6 @@
 465|Keine E-Mail? Sieh im Spam-Ordner nach.
 466|Anderes Konto verwenden
 467|Noch nicht bestätigt. Öffne zuerst den Link in der E-Mail.
-
 468|Später
 469|Später erinnern
 470|An diese Nachricht erinnern
@@ -983,3 +982,115 @@
 981|Das Gespräch wird auf allen deinen Geräten gelöscht.
 982|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
 983|Kalenderoptionen
+984|Testanruf
+985|Anrufe, wenn Paul2 geschlossen ist
+986|Testanruf zeigen
+987|Sieh, wie ein eingehender Anruf auf diesem Computer erscheint.
+988|Dein Computer sollte jetzt einen Testanruf zeigen.
+989|Wenn jemand anruft, erscheint eine kleine Meldung mit Annehmen und Ablehnen in der Ecke deines Bildschirms, auch wenn Paul2 geschlossen ist. Dein Browser muss dafür im Hintergrund weiterlaufen:
+990|Chrome: Einstellungen › System › „Apps im Hintergrund weiter ausführen, wenn Google Chrome geschlossen ist“ einschalten.
+991|Edge: Einstellungen › System und Leistung › „Erweiterungen und Apps im Hintergrund weiter ausführen, wenn Microsoft Edge geschlossen ist“ einschalten.
+992|Lass deinen Browser im Hintergrund laufen. Wenn er ganz geschlossen ist, kann er keine Anrufe zeigen.
+993|Windows: Einstellungen › System › Benachrichtigungen › Browser an und Nicht stören aus lassen.
+994|Mac: Systemeinstellungen › Mitteilungen › dein Browser › „Hinweise“ wählen, damit Anrufe sichtbar bleiben.
+995|{n} zum Schach herausfordern
+996|Die Farben werden zufällig verteilt, sobald die Herausforderung angenommen wird.
+997|Zeit pro Spieler
+998|Zusätzliche Sekunden pro Zug
+999|Herausforderung senden
+1000|Der Server braucht ein Update, bevor du Schach spielen kannst.
+1001|Schach-Herausforderung
+1002|durch Schachmatt
+1003|durch Aufgabe
+1004|durch Zeitablauf
+1005|durch Patt
+1006|zu wenig Figuren zum Gewinnen
+1007|dreimal dieselbe Stellung
+1008|50 Züge ohne Schlagen
+1009|nach Vereinbarung
+1010|Partie abgebrochen
+1011|Remis
+1012|Du hast gewonnen
+1013|{n} hat gewonnen
+1014|Schach
+1015|{n} Züge
+1016|Partie ansehen
+1017|Revanche
+1018|{n} fordert dich zu einer Partie Schach heraus
+1019|Warten, bis {n} annimmt…
+1020|Diese Herausforderung ist abgelaufen.
+1021|Herausforderung zurückgezogen
+1022|Du hast abgelehnt
+1023|{n} hat abgelehnt
+1024|Du bist am Zug
+1025|{n} ist am Zug
+1026|Brett öffnen
+1027|pro Person
+1028|{n} hat deine Schach-Herausforderung angenommen
+1029|Diese Partie gibt es nicht mehr.
+1030|Chat
+1031|{n} bietet Remis an
+1032|Remis annehmen
+1033|Du hast Remis angeboten
+1034|Du bist am Zug. Die Uhren laufen, sobald ihr beide einmal gezogen habt.
+1035|Warten auf den ersten Zug von {n}…
+1036|Brett ansehen
+1037|Remis anbieten
+1038|Partie abbrechen
+1039|Aufgeben
+1040|Brett drehen
+1041|Noch keine Züge
+1042|Figuren
+1043|Diese Partie abbrechen?
+1044|Diese Partie aufgeben?
+1045|{n} gewinnt die Partie.
+1046|Schach spielen
+1047|Das ist nicht deine Partie.
+1048|Nur die herausgeforderte Person kann antworten.
+1049|Diese Herausforderung wurde schon beantwortet.
+1050|Diese Partie ist vorbei.
+1051|Die Zeit ist abgelaufen.
+1052|Es ist noch Zeit auf der Uhr.
+1053|Du bist nicht am Zug.
+1054|Das Brett hat sich geändert. Versuch es noch mal.
+1055|Dieser Zug ist nicht erlaubt.
+1056|Du kannst nur Leute herausfordern, die deine Freundschaftsanfrage angenommen haben.
+1057|Wähle eine Zeit pro Spieler.
+1058|Du hast in dieser Stunde viele Herausforderungen gesendet. Versuch es später noch mal.
+1059|{n} möchte den letzten Zug zurücknehmen
+1060|Erlauben
+1061|Du hast gefragt, ob du deinen Zug zurücknehmen darfst
+1062|Zurücknehmen
+1063|Der Zug wurde zurückgenommen
+1064|Es gibt keinen Zug zum Zurücknehmen.
+1065|Liste einblenden
+1066|Liste ausblenden
+1067|Einblenden
+1068|Ausblenden
+1069|Thaleon-Chats
+1070|Datei hinzufügen
+1071|{n} wird gelesen…
+1072|Die Datei ist sehr lang. Thaleon hat die ersten 250.000 Zeichen behalten.
+1073|Die Datei ist zu groß (max. 10 MB).
+1074|Thaleon kann PDF-, Word-, PowerPoint- und Textdateien lesen.
+1075|Dieses PDF ist ein Scan ohne Text, deshalb kann Thaleon es nicht lesen.
+1076|Die Datei enthält keinen Text.
+1077|Thaleon kann gerade keine Dateien lesen. Versuch es in einer Minute nochmal.
+1078|Die Datei konnte nicht gelesen werden.
+1079|{n} Seiten
+1080|Thaleon kann diese Datei im ganzen Chat verwenden
+1081|Kopiere die Privatadresse im iCal-Format aus den Google Kalender-Einstellungen.
+1082|Kopiere den ICS-Link aus „Kalender veröffentlichen“ in den Outlook-Einstellungen.
+1083|Google hat diesen Link abgelehnt. Kopiere die Privatadresse erneut.
+1084|Outlook hat diesen Link abgelehnt. Veröffentliche den Kalender erneut und kopiere den neuen ICS-Link.
+1085|{n} hat nicht geantwortet. Versuche es in einer Minute erneut.
+1086|Dieser Kalender ist zu groß zum Importieren.
+1087|Du kannst bis zu 5 Kalender verknüpfen.
+1088|Dieser Kalender ist bereits verknüpft.
+1089|Verknüpfte Kalender
+1090|Verknüpfter Kalender
+1091|Kalender hinzufügen
+1092|Google Kalender am Computer: Einstellungen → deinen Kalender wählen → Kalender integrieren → Privatadresse im iCal-Format kopieren.
+1093|Outlook im Web: Einstellungen → Kalender → Freigegebene Kalender → Kalender veröffentlichen → Kann alle Details anzeigen → Veröffentlichen → ICS-Link kopieren.
+1094|Bei Google und Outlook kann es ein paar Stunden dauern, bis neue Änderungen hier erscheinen.
+1095|Füge deinen privaten Kalenderlink ein. Paul2 liest ihn, wenn du den Kalender öffnest oder aktualisierst. Änderungen bleiben in Paul2.

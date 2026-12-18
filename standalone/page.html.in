@@ -117,6 +117,12 @@ header{position:relative}
 @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.9;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){#pending svg,#pending i{animation:none}}
 #login{min-width:0}
+#google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600}
+#google:hover{background:var(--wash)}
+#google svg{width:20px;height:20px;flex:none}
+#googleOr{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+#googleOr b{font-weight:500}
+#googleOr span{flex:1;height:1px;background:var(--line)}
 #login>*{min-width:0}
 #error:empty{display:none}
 #verifyIntro{text-align:center}
@@ -170,11 +176,22 @@ html.typing #compose{margin-top:auto;margin-bottom:6px;padding:10px 13px}
 html.typing textarea{max-height:min(120px,calc(var(--visible)*.29))}
 html.typing header{padding-block:5px}
 html.typing #notice{max-height:12vh;overflow:auto}
+#newChat{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg,transparent);font-weight:600}
+#chatList{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0;flex:1}
+#chatList button{display:block;width:100%;flex:none;justify-content:flex-start;text-align:left;padding:9px 12px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;background:transparent}
+#chatList button[aria-current=true]{background:var(--wash);font-weight:600}
+#chatList small{color:var(--muted);font-size:12px;padding:6px 12px 2px}
+article.file{display:flex;align-items:center;gap:10px;white-space:normal}
+article.file svg{width:26px;height:26px;flex:none}
+article.file b{display:block;overflow-wrap:anywhere;color:inherit;margin:0}
+article.file small{display:block;color:var(--muted);font-size:12px}
 </style>
 <div id="shade" hidden></div>
 <aside hidden>
 <div class="row"><b data-i="2"></b><button class="icon" id="close" data-icon="cross" data-label="3"></button></div>
 <p class="small" data-i="5"></p>
+<button id="newChat" type="button"></button>
+<nav id="chatList"></nav>
 <button id="install" aria-describedby="installHelp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span></span></button>
 <div id="installHelp" role="status" hidden></div>
 </aside>
@@ -182,6 +199,7 @@ html.typing #notice{max-height:12vh;overflow:auto}
 <header>
 <button id="menu" class="icon" data-icon="panel" data-label="2"></button>
 <strong><span id="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.34 10.03A7.6 7.6 0 1 1 13.97 4.66" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><circle cx="17.37" cy="6.63" r="1.55" fill="currentColor"/></svg></span>Thaleon</strong>
+<button id="newTop" class="icon" type="button" data-icon="newchat"></button>
 <label id="language"><span data-icon="globe"></span><span id="code"></span><select data-label="7"></select></label>
 <button id="theme" class="icon" data-label="8"></button>
 <button id="account" class="solid" aria-controls="profileMenu" aria-expanded="false"></button>
@@ -195,10 +213,11 @@ html.typing #notice{max-height:12vh;overflow:auto}
 <div id="jumpAnchor"><button id="latest" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button></div>
 <p id="notice" role="status"></p>
 <form id="compose">
-<textarea maxlength="500" required></textarea>
+<textarea maxlength="4000" required></textarea>
 <div id="voice" hidden><div id="bars" aria-hidden="true"></div><span id="elapsed">0:00</span></div>
 <div class="row"><label id="modelWrap" class="modelpick"><span>Qwen3 8B</span><select id="model"><option value="pc">Qwen3 8B</option><option value="basic">Basic</option></select></label><span id="counter"></span>
 <button type="button" class="icon" hidden id="discard" data-icon="cross" data-label="36"></button>
+<button type="button" id="attach" class="icon" data-icon="clip"></button><input type="file" id="filePick" hidden>
 <button type="button" id="mic" class="icon"></button><button id="send" class="solid" data-icon="send" data-label="9"></button></div>
 </form>
 
@@ -214,6 +233,8 @@ html.typing #notice{max-height:12vh;overflow:auto}
 <p id="delivery" role="status"><span id="deliveryText"></span><br><span id="masked"></span></p>
 </div>
 <div class="small" id="loginIntro" data-i="44"></div>
+<button type="button" id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span id="googleLabel"></span></button>
+<div id="googleOr"><span></span><b id="googleWord"></b><span></span></div>
 <label id="emailBox"><span data-i="13"></span><input id="email" type="email" autocomplete="username" required></label>
 <label id="passwordBox"><span data-i="14"></span><input type="password" id="password" autocomplete="current-password" required></label>
 <label id="otpBox" hidden><span data-i="51"></span><input id="otp" type="text" required maxlength="6" pattern="[0-9]{6}" placeholder="······" aria-describedby="delivery error" autocomplete="one-time-code" inputmode="numeric" disabled></label>
@@ -247,7 +268,10 @@ const paths={
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M4 20L5.5 18.5M18.5 5.5L20 4',
  send:'M12 20V4M5 11L12 4 19 11',
  time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6V12L16 14',
- calc:'M3 6H10M6.5 2.5V9.5M14 6H21M4 15L9 20M4 20L9 15M14 16H21M14 19H21'
+ calc:'M3 6H10M6.5 2.5V9.5M14 6H21M4 15L9 20M4 20L9 15M14 16H21M14 19H21',
+ clip:'M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9',
+ newchat:'M12 20H5Q3 20 3 18V6Q3 4 5 4H19Q21 4 21 6V12M18 15V21M15 18H21',
+ doc:'M14 3H7Q5 3 5 5V19Q5 21 7 21H17Q19 21 19 19V8ZM14 3V8H19M9 13H15M9 17H15'
 };
 const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
 function read(k,d){try{return JSON.parse(localStorage.getItem('th-'+k))??d}catch{return d}}
@@ -256,7 +280,16 @@ let lang=read('language',navigator.language.slice(0,2)),dark=read('dark',matchMe
 if(!Object.hasOwn(strings,lang))lang='en';
 const modeLabels={"en": {"pc": "Qwen3 8B", "basic": "Basic", "tool": "Built-in tool"}, "nl": {"pc": "Qwen3 8B", "basic": "Basis", "tool": "Ingebouwd hulpmiddel"}, "de": {"pc": "Qwen3 8B", "basic": "Basis", "tool": "Integrierte Funktion"}, "fr": {"pc": "Qwen3 8B", "basic": "Base", "tool": "Outil intégré"}, "ro": {"pc": "Qwen3 8B", "basic": "De bază", "tool": "Instrument integrat"}, "it": {"pc": "Qwen3 8B", "basic": "Base", "tool": "Strumento integrato"}};
 const t=i=>strings[lang].split('|')[i];
-let restoring=false,account=null,conversation=null,current=null,waiting=false,challenge=null;
+const fileCopy={
+ en:['New chat','Chats','Add a file','Reading {n}…','Thaleon can use this file for the rest of this chat','{n} pages','That file is too big (max 10 MB).','Thaleon can read PDF, Word, PowerPoint and text files.','This PDF is a scan without text, so Thaleon can’t read it.','That file has no text.','Thaleon can’t read files right now. Try again in a minute.','Couldn’t read that file.','That file is very long. Thaleon kept the first 250,000 characters.','Earlier'],
+ nl:['Nieuwe chat','Chats','Bestand toevoegen','{n} lezen…','Thaleon kan dit bestand de rest van deze chat gebruiken','{n} pagina’s','Dat bestand is te groot (max. 10 MB).','Thaleon kan pdf-, Word-, PowerPoint- en tekstbestanden lezen.','Deze pdf is een scan zonder tekst, dus Thaleon kan hem niet lezen.','Dat bestand bevat geen tekst.','Thaleon kan nu geen bestanden lezen. Probeer het over een minuut opnieuw.','Dat bestand kon niet worden gelezen.','Dat bestand is erg lang. Thaleon bewaarde de eerste 250.000 tekens.','Eerder'],
+ fr:['Nouvelle discussion','Discussions','Ajouter un fichier','Lecture de {n}…','Thaleon peut utiliser ce fichier pendant toute cette discussion','{n} pages','Ce fichier est trop volumineux (10 Mo max.).','Thaleon peut lire les fichiers PDF, Word, PowerPoint et texte.','Ce PDF est un scan sans texte, Thaleon ne peut donc pas le lire.','Ce fichier ne contient pas de texte.','Thaleon ne peut pas lire de fichiers pour le moment. Réessaie dans une minute.','Impossible de lire ce fichier.','Ce fichier est très long. Thaleon a gardé les 250 000 premiers caractères.','Plus tôt'],
+ de:['Neuer Chat','Chats','Datei hinzufügen','{n} wird gelesen…','Thaleon kann diese Datei im ganzen Chat verwenden','{n} Seiten','Die Datei ist zu groß (max. 10 MB).','Thaleon kann PDF-, Word-, PowerPoint- und Textdateien lesen.','Dieses PDF ist ein Scan ohne Text, deshalb kann Thaleon es nicht lesen.','Die Datei enthält keinen Text.','Thaleon kann gerade keine Dateien lesen. Versuch es in einer Minute nochmal.','Die Datei konnte nicht gelesen werden.','Die Datei ist sehr lang. Thaleon hat die ersten 250.000 Zeichen behalten.','Früher'],
+ it:['Nuova chat','Chat','Aggiungi un file','Lettura di {n}…','Thaleon può usare questo file per il resto della chat','{n} pagine','Il file è troppo grande (max 10 MB).','Thaleon può leggere file PDF, Word, PowerPoint e di testo.','Questo PDF è una scansione senza testo, quindi Thaleon non può leggerlo.','Il file non contiene testo.','Thaleon non può leggere file in questo momento. Riprova tra un minuto.','Impossibile leggere il file.','Il file è molto lungo. Thaleon ha tenuto i primi 250.000 caratteri.','Prima'],
+ ro:['Conversație nouă','Conversații','Adaugă un fișier','Se citește {n}…','Thaleon poate folosi acest fișier în restul conversației','{n} pagini','Fișierul este prea mare (max. 10 MB).','Thaleon poate citi fișiere PDF, Word, PowerPoint și text.','Acest PDF este o scanare fără text, așa că Thaleon nu îl poate citi.','Fișierul nu conține text.','Thaleon nu poate citi fișiere acum. Încearcă din nou peste un minut.','Fișierul nu a putut fi citit.','Fișierul este foarte lung. Thaleon a păstrat primele 250.000 de caractere.','Mai devreme']
+};
+const ft=(i,n)=>(fileCopy[lang]||fileCopy.en)[i].replace('{n}',n??'');
+let restoring=false,account=null,conversation=null,current=null,waiting=false,challenge=null,chatId=null,reading=false;
 const key=()=> 'chats-'+account.record.id;
 function drawer(open){panel.hidden=!open;$('#shade').hidden=!open}
 $('#menu').onclick=()=>drawer(panel.hidden);
@@ -269,9 +302,37 @@ addEventListener('focus',refreshLog);
 addEventListener('online',refreshLog);
 document.addEventListener('visibilitychange',refreshLog);
 setInterval(refreshLog,7000);
+// Conversations: each record carries c ('main' for older ones). Files are stored once as hidden parts.
+function chatOf(rows){
+ if(!chatId){const saved=account&&read('conv-'+account.record.id,null);chatId=saved||ThFiles.list(rows)[0]?.c||ThFiles.MAIN}
+ return chatId
+}
+function openChat(c){
+ if(waiting||reading)return;
+ chatId=c;if(account)save('conv-'+account.record.id,c);drawer(false);
+ $('#notice').textContent='';displayLog(conversation?.read()||[])
+}
+function newChat(){
+ const rows=conversation?.read()||[];
+ if(!rows.some(m=>ThFiles.conv(m)===chatId)&&chatId!==ThFiles.MAIN)return openChat(chatId);
+ openChat(ThFiles.newId())
+}
+function chatList(rows){
+ const nav=$('#chatList');nav.replaceChildren();
+ const list=ThFiles.list(rows);
+ if(list.length){const h=document.createElement('small');h.textContent=ft(1);nav.append(h)}
+ for(const x of list.slice(0,60)){
+  const b=document.createElement('button');b.type='button';
+  b.textContent=x.title||ft(0);b.title=b.textContent;
+  b.setAttribute('aria-current',String(x.c===chatId));
+  b.onclick=()=>openChat(x.c);nav.append(b)
+ }
+}
 function displayLog(rows){
  if(waiting)return;
- current=rows.length?rows:null;render()
+ const c=chatOf(rows);
+ const mine=rows.filter(m=>ThFiles.conv(m)===c&&!(m.doc&&m.doc.i));
+ current=mine.length?mine:null;chatList(rows);render()
 }
 function profile(){
  const b=$('#account'),u=account?.record;
@@ -370,6 +431,12 @@ function render(){
  const log=$('#log');log.hidden=!current;log.replaceChildren();
  for(const m of current||[]){
   const el=document.createElement('article');
+  if(m.doc){
+   el.className='user file';el.innerHTML=svg('doc');
+   const box=document.createElement('span'),name=document.createElement('b'),note=document.createElement('small');
+   name.textContent=m.doc.name;note.textContent=(m.doc.pages?ft(5,m.doc.pages)+' · ':'')+ft(4);
+   box.append(name,note);el.append(box);log.append(el);continue
+  }
   if(m.r==='u')el.className='user';
   else{const name=document.createElement('b');name.textContent='Thaleon'+(modeLabels[lang]?.[m.mode]?' · '+modeLabels[lang][m.mode]:'');el.append(name)}
   if(m.r==='u')el.append(m.t);
@@ -399,7 +466,10 @@ function render(){
  if(follow&&!waiting&&current?.length&&log.lastElementChild?.offsetHeight>log.clientHeight)
   log.scrollTop+=log.lastElementChild.getBoundingClientRect().top-log.getBoundingClientRect().top-12;
  updateJump();
- $('#counter').textContent=input.value.length+' / 500';
+ $('#counter').textContent=input.value.length+' / 4000';
+ $('#newChat').innerHTML=svg('newchat')+'<span></span>';$('#newChat span').textContent=ft(0);
+ $('#newTop').setAttribute('aria-label',ft(0));$('#newTop').title=ft(0);$('#newTop').hidden=!account;
+ $('#attach').setAttribute('aria-label',ft(2));$('#attach').title=ft(2);
  controls();
 
 }
@@ -409,7 +479,7 @@ $('#theme').onclick=()=>{dark=!dark;save('dark',dark);render()};
 function resize(){
  const prev=input.scrollTop;input.style.height='auto';input.style.height=Math.min(120,Math.max(56,input.scrollHeight))+'px';
  input.scrollTop=input.selectionEnd===input.value.length?input.scrollHeight:prev;
- $('#counter').textContent=input.value.length+' / 500'
+ $('#counter').textContent=input.value.length+' / 4000'
 }
 // Follow the visual viewport as mobile keyboards resize or pan the page.
 (function(){
@@ -445,13 +515,13 @@ async function post(path,body,token=account?.token){
 }
 function forget(){try{localStorage.removeItem('th-session')}catch{}}
 function signOut(){
- guestModel='pc';forget();conversation?.close();conversation=null;account=null;current=null;
+ guestModel='pc';forget();conversation?.close();conversation=null;account=null;current=null;chatId=null;
  spoken=null;input.value='';resize();drawer(false);$('#notice').textContent='';render()
 }
 function signedIn(result){
  const {id,username,name,avatar,mod}=result.record;
  account={token:result.token,record:{id,username,name,avatar,mod}};
- conversation?.close();
+ conversation?.close();chatId=null;
  conversation=assistantLog(id,body=>post('/api/p2/thaleon/sync',body),
   ()=>read(key(),[]).slice().reverse().flat().map(m=>({...m,t:m.t.replace(/^Qwen3 VL 4B\n/,'')})),
   displayLog,()=>{$('#notice').textContent=t(31)});
@@ -482,6 +552,12 @@ function loginStep(verify){
  modal.setAttribute('aria-labelledby',verify?'verifyTitle':'loginTitle');
  for(const id of ['loginTitle','loginIntro','emailBox','passwordBox','signup'])$('#'+id).hidden=verify;
  $('#email').disabled=$('#password').disabled=verify;
+ // After Google, a two-step account needs only the email (for the code), not a password.
+ const viaGoogle=!verify&&!!challenge?.google;
+ $('#passwordBox').hidden=$('#password').disabled=verify||viaGoogle;
+ $('#google').hidden=$('#googleOr').hidden=verify||viaGoogle;
+ $('#googleLabel').textContent=gw(0);$('#googleWord').textContent=gw(1);
+ $('#loginIntro').textContent=viaGoogle?gw(5):t(44);
  $('#verifyIntro').hidden=$('#verifyActions').hidden=!verify;
  $('#otpBox').hidden=$('#otp').disabled=!verify||!challenge?.otpId;
  $('#enter').hidden=verify&&!challenge?.otpId;
@@ -535,12 +611,13 @@ $('#cancel').onclick=()=>modal.close();
 modal.oncancel=e=>{if($('#enter').disabled)e.preventDefault()};
 modal.onclose=()=>{$('#login').reset();challenge=null;loginStep(false)};
 $('#login').onsubmit=async e=>{
- e.preventDefault();if($('#enter').disabled||(challenge&&!challenge.otpId))return;
+ e.preventDefault();if($('#enter').disabled||(challenge&&!challenge.otpId&&!challenge.google))return;
+ if(challenge?.google&&!challenge.otpId)return sendCode();
  loginBusy(true);$('#error').textContent='';
  const base='/api/collections/users/',email=$('#email').value.trim();
  try{
   let result;
-  if(challenge)result=await post(base+'auth-with-otp',{...challenge,password:$('#otp').value.trim()});
+  if(challenge)result=await post(base+'auth-with-otp',{mfaId:challenge.mfaId,otpId:challenge.otpId,password:$('#otp').value.trim()});
   else{
    try{result=await post(base+'auth-with-password',{identity:email,password:$('#password').value})}
    catch(err){
@@ -560,8 +637,27 @@ $('#login').onsubmit=async e=>{
  }finally{loginBusy(false)}
 };
 /*SYNC*/
+/*FILES*/
+$('#newChat').onclick=$('#newTop').onclick=()=>{if(account)newChat()};
+$('#attach').onclick=()=>{if(!account){showLogin();return}$('#filePick').accept=ThFiles.accept;$('#filePick').click()};
+$('#filePick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addFile(f)};
+input.addEventListener('paste',e=>{const f=e.clipboardData?.files?.[0];if(f){e.preventDefault();addFile(f)}});
+async function addFile(f){
+ if(!account||!conversation||reading||waiting)return;
+ reading=true;controls();$('#notice').textContent=ft(3,f.name);
+ const c=chatOf(conversation.read()),log=conversation;
+ try{
+  const doc=await ThFiles.read(f,body=>post('/api/p2/thaleon/file',body));
+  if(log!==conversation)return;
+  log.append(...ThFiles.records(c,doc));
+  $('#notice').textContent=doc.cut?ft(12):'';
+ }catch(err){
+  if(err.status===401){signOut();showLogin();return}
+  $('#notice').textContent=ft({large:6,type:7,scan:8,empty:9,busy:10}[err.message]??(err.status?10:11))
+ }finally{reading=false;controls();displayLog(conversation?.read()||[])}
+}
 $('#compose').ondragover=e=>e.preventDefault();
-$('#compose').ondrop=e=>e.preventDefault();
+$('#compose').ondrop=e=>{e.preventDefault();const f=e.dataTransfer?.files?.[0];if(f)addFile(f)};
 $('#compose').onsubmit=async e=>{
  e.preventDefault();
  const q=input.value.trim();if(!q||restoring||waiting||recording)return;
@@ -569,16 +665,20 @@ $('#compose').onsubmit=async e=>{
 
  const pcOptIn=$('#model').value==='pc';
 
- const previous=current?.[current.length-1];
- const history=(current||[]).slice(-6).map(({r,t})=>({r,t}));
- const question={r:'u',t:q,at:Date.now(),id:crypto.randomUUID()};
+ const talk=(current||[]).filter(m=>!m.doc),previous=talk[talk.length-1];
+ const history=talk.slice(pcOptIn?-12:-6).map(({r,t})=>({r,t}));
+ const c=chatOf(conversation.read()),docs=ThFiles.collect(conversation.read(),c);
+ const lastAnswer=talk.filter(m=>m.r==='a').slice(-1)[0];
+ const shared=docs.length?ThFiles.pick(docs,q,pcOptIn?22000:3500,!!(lastAnswer?.fx&&q.split(/\s+/).length<14)):null;
+ const question={r:'u',t:q,at:Date.now(),id:crypto.randomUUID(),c};
  current=[...(current||[]),question];waiting=true;$('#notice').textContent='';input.value='';resize();render();
  try{
   const request=body=>post('/api/p2/thaleon/ask',body);
   const payload={q,history,pcOptIn,hasSource:!!previous?.src?.url,lang:q===spoken?.text?spoken.lang:lang};
+  if(shared?.files.length){payload.files=shared.files;payload.fileNames=shared.fileNames}
   const reply=await request(payload);spoken=null;
   if(!reply.text||reply.retry)throw Error();
-  conversation.append(question,{r:'a',t:reply.need==='loc'?t(32):reply.text,mode:reply.mode,src:reply.kind==='source'?previous?.src:reply.src,acts:Array.isArray(reply.acts)?reply.acts.filter(a=>a&&typeof a.url==='string'):[]});
+  conversation.append(question,{c,fx:payload.files?1:0,r:'a',t:reply.need==='loc'?t(32):reply.text,mode:reply.mode,src:reply.kind==='source'?previous?.src:reply.src,acts:Array.isArray(reply.acts)?reply.acts.filter(a=>a&&typeof a.url==='string'):[]});
   $('#notice').textContent=''
  }catch(err){
   if(!input.value)input.value=q;
@@ -587,34 +687,29 @@ $('#compose').onsubmit=async e=>{
  }finally{waiting=false;resize();displayLog(conversation?.read()||[])}
 };
 // One microphone capture feeds both the volume meter and the transcription service.
-// Independent short previews keep the final, continuous recording intact.
-function speechPreview(stream,opts,active,request,display){
- let closed=false,timer,rec,chain=Promise.resolve(),pending=0,parts=[];
- function chunk(){
+// Live preview without a second recorder: iPhone Safari breaks when two MediaRecorders share one
+// microphone, so the main recorder runs with a 1-second timeslice and the preview sends everything
+// recorded so far (one request at a time). The final transcription still uses the whole recording.
+function speechPreview(chunks,type,active,request,display){
+ let closed=false,busy=false,timer;
+ async function tick(){
   if(closed||!active())return;
+  timer=setTimeout(tick,3500);
+  if(busy)return;
+  const list=chunks();if(!list.length)return;
+  const blob=new Blob(list,{type:type||list[0].type});
+  if(blob.size<800||blob.size>700000)return;
+  busy=true;
   try{
-   const clip=rec=new MediaRecorder(stream,opts),data=[];
-   clip.ondataavailable=ev=>{if(ev.data?.size)data.push(ev.data)};
-   clip.onstop=()=>{
-    if(closed||!active()||!data.length||pending>=2)return;
-    const blob=new Blob(data,{type:clip.mimeType});
-    if(blob.size<800||blob.size>750000)return;
-    pending++;
-    chain=chain.then(async()=>{
-     if(closed||!active())return;
-     const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
-      reader.onload=()=>ok(reader.result.split(',')[1]);reader.readAsDataURL(blob)});
-     if(closed||!active())return;
-     const result=await request(audio);
-     if(!closed&&active()&&result.text?.trim()){parts.push(result.text.trim());display(parts.join(' '))}
-    }).catch(()=>{}).finally(()=>pending--)
-   };
-   clip.start();
-   timer=setTimeout(()=>{if(!closed&&clip.state==='recording'){clip.stop();chunk()}},4000)
-  }catch(_){/* Some devices support only one recorder. Keep the final recording. */}
+   const audio=await new Promise((ok,no)=>{const reader=new FileReader();reader.onerror=no;
+    reader.onload=()=>ok(String(reader.result).split(',')[1]||'');reader.readAsDataURL(blob)});
+   if(closed||!active())return;
+   const result=await request(audio);
+   if(!closed&&active()&&result.text?.trim())display(result.text.trim())
+  }catch(_){}finally{busy=false}
  }
- chunk();
- return ()=>{closed=true;clearTimeout(timer);if(rec?.state==='recording')rec.stop()}
+ timer=setTimeout(tick,3500);
+ return ()=>{closed=true;clearTimeout(timer)}
 }
 let recording=null,spoken=null;
 function controls(){
@@ -626,7 +721,7 @@ function controls(){
  $('#mic').innerHTML=svg(live?'stop':'mic');
  $('#mic').classList.toggle('live',!!live);
  $('#mic').title=t(live?35:34);$('#mic').setAttribute('aria-label',$('#mic').title);
- for(const id of ['#account','#send','#menu','select','#model'])$(id).disabled=restoring||waiting||active;
+ for(const id of ['#account','#send','#menu','select','#model','#attach'])$(id).disabled=restoring||waiting||active||reading;
  input.readOnly=active;
 }
 function release(r){
@@ -711,14 +806,56 @@ $('#mic').onclick=async()=>{
   const rec=r.recorder=new MediaRecorder(r.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{});
   rec.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data)};
   rec.onerror=()=>finish(r,t(39));rec.onstop=()=>transcribe(r);
-  rec.start();controls();meter(r);$('#notice').textContent=t(42);
-  r.endPreview=speechPreview(r.stream,type?{mimeType:type,audioBitsPerSecond:64000}:{},
+  rec.start(1000);controls();meter(r);$('#notice').textContent=t(42);
+  r.endPreview=speechPreview(()=>r.chunks,rec.mimeType||type,
    ()=>recording===r&&rec.state==='recording',audio=>post('/api/p2/thaleon/stt',{audio,lang:'auto',preview:true}),
    text=>{input.value=[r.original.trim(),text].filter(Boolean).join(' ').slice(0,500);resize()});
   r.timer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},55000)
  }catch{finish(r,t(38))}
 };
 
-render();restore();
+// Google sign-in for Paul2 accounts made with Google. New accounts are created on paul2.org only.
+const googleWords={
+en:['Continue with Google','or','Google sign-in was interrupted. Try again in the same browser.','Google sign-in isn’t available right now.','No Paul2 account uses this Google account yet. Create one on paul2.org with “Sign up with Google”, then come back.','Google confirmed it’s you. Enter your Paul2 email to get the second sign-in code.'],
+nl:['Doorgaan met Google','of','Inloggen met Google werd onderbroken. Probeer opnieuw in dezelfde browser.','Inloggen met Google is nu niet beschikbaar.','Er is nog geen Paul2-account met dit Google-account. Maak er een op paul2.org met “Registreren met Google” en kom dan terug.','Google heeft bevestigd dat jij het bent. Vul je Paul2-e-mail in om de tweede inlogcode te krijgen.'],
+fr:['Continuer avec Google','ou','La connexion Google a été interrompue. Réessayez dans le même navigateur.','La connexion Google n’est pas disponible pour le moment.','Aucun compte Paul2 n’utilise encore ce compte Google. Créez-en un sur paul2.org avec « S’inscrire avec Google », puis revenez.','Google a confirmé votre identité. Saisissez votre e-mail Paul2 pour recevoir le deuxième code.'],
+de:['Weiter mit Google','oder','Die Google-Anmeldung wurde unterbrochen. Versuche es im selben Browser erneut.','Die Google-Anmeldung ist gerade nicht verfügbar.','Noch kein Paul2-Konto nutzt dieses Google-Konto. Erstelle eins auf paul2.org mit „Mit Google registrieren“ und komm dann zurück.','Google hat dich bestätigt. Gib deine Paul2-E-Mail ein, um den zweiten Anmeldecode zu bekommen.'],
+ro:['Continuă cu Google','sau','Conectarea cu Google a fost întreruptă. Încearcă din nou în același browser.','Conectarea cu Google nu este disponibilă acum.','Niciun cont Paul2 nu folosește încă acest cont Google. Creează unul pe paul2.org cu „Înregistrare cu Google”, apoi revino.','Google a confirmat că ești tu. Introdu e-mailul Paul2 pentru al doilea cod de conectare.'],
+it:['Continua con Google','oppure','L’accesso con Google è stato interrotto. Riprova nello stesso browser.','L’accesso con Google non è disponibile ora.','Nessun account Paul2 usa ancora questo account Google. Creane uno su paul2.org con “Registrati con Google”, poi torna qui.','Google ha confermato che sei tu. Inserisci la tua email Paul2 per ricevere il secondo codice.']};
+function gw(i){return (googleWords[lang]||googleWords.en)[i]}
+$('#google').onclick=async()=>{
+ $('#error').textContent='';$('#google').disabled=true;
+ try{
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+  let methods=null;
+  try{const r=await fetch('/api/collections/users/auth-methods',{credentials:'omit',cache:'no-store',signal:ctl.signal});methods=await r.json()}catch{}finally{clearTimeout(timer)}
+  const p=(methods?.oauth2?.providers||[]).find(x=>x.name==='google');
+  if(!p){$('#error').textContent=gw(3);return}
+  save('oauth',{state:p.state,verifier:p.codeVerifier,at:Date.now()});
+  if(read('oauth',null)?.state!==p.state){$('#error').textContent=t(31);return}
+  location.href=p.authURL+encodeURIComponent(location.origin+'/')
+ }finally{$('#google').disabled=false}
+};
+async function googleBack(){
+ const q=new URLSearchParams(location.search),code=q.get('code'),state=q.get('state'),err=q.get('error');
+ if(!code&&!err)return false;
+ history.replaceState(null,'',location.pathname);
+ const saved=read('oauth',null);try{localStorage.removeItem('th-oauth')}catch{}
+ if(err||!saved||saved.state!==state||Date.now()-saved.at>900000){
+  if(err!=='access_denied'){showLogin();$('#error').textContent=gw(2)}
+  return true
+ }
+ try{
+  const result=await post('/api/collections/users/auth-with-oauth2',{provider:'google',code,codeVerifier:saved.verifier,redirectURL:location.origin+'/'});
+  if(!result.token||!result.record?.verified||result.record.banned){showLogin();$('#error').textContent=t(17);return true}
+  signedIn(result);controls()
+ }catch(e){
+  showLogin();
+  if(e.mfaId){challenge={mfaId:e.mfaId,google:true};loginStep(false);$('#email').focus()}
+  else $('#error').textContent=e.status===400?gw(4):e.status===429?t(33):gw(2)
+ }
+ return true
+}
+render();googleBack().then(done=>{if(!done)restore()});
 </script>
 </html>

@@ -466,7 +466,6 @@
 465|Nu ai primit e-mailul? Verifică dosarul de spam.
 466|Folosește alt cont
 467|Încă neconfirmat. Deschide mai întâi linkul din e-mail.
-
 468|Mai târziu
 469|Amintește-mi mai târziu
 470|Amintește-mi de acest mesaj
@@ -983,3 +982,115 @@
 981|Conversația se va șterge de pe toate dispozitivele tale.
 982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
 983|Opțiuni calendar
+984|Apel de test
+985|Apeluri când Paul2 e închis
+986|Arată un apel de test
+987|Vezi cum apare un apel primit pe acest computer.
+988|Computerul tău ar trebui să arate acum un apel de test.
+989|Când te sună cineva, apare o mică alertă cu Răspunde și Respinge în colțul ecranului, chiar și când Paul2 e închis. Pentru asta, browserul trebuie să ruleze în fundal:
+990|Chrome: Setări › Sistem › activează „Continuă să rulezi aplicațiile de fundal când Google Chrome este închis”.
+991|Edge: Setări › Sistem și performanță › activează „Continuă rularea extensiilor și aplicațiilor de fundal când Microsoft Edge este închis”.
+992|Lasă browserul să ruleze în fundal. Când e închis complet, nu poate arăta apeluri.
+993|Windows: Setări › Sistem › Notificări › lasă browserul pornit și Nu deranja oprit.
+994|Mac: Configurări sistem › Notificări › browserul tău › alege Alerte, ca apelurile să rămână pe ecran.
+995|Provoacă-l pe {n} la șah
+996|Culorile se aleg la întâmplare când provocarea este acceptată.
+997|Timp pentru fiecare jucător
+998|Secunde în plus pe mutare
+999|Trimite provocarea
+1000|Serverul are nevoie de o actualizare înainte să poți juca șah.
+1001|Provocare la șah
+1002|prin șah mat
+1003|prin abandon
+1004|la timp
+1005|prin pat
+1006|prea puține piese pentru a câștiga
+1007|aceeași poziție de trei ori
+1008|50 de mutări fără capturare
+1009|prin acord
+1010|Partidă anulată
+1011|Remiză
+1012|Ai câștigat
+1013|{n} a câștigat
+1014|Șah
+1015|{n} mutări
+1016|Vezi partida
+1017|Revanșă
+1018|{n} te provoacă la o partidă de șah
+1019|Se așteaptă ca {n} să accepte…
+1020|Această provocare a expirat.
+1021|Provocare anulată
+1022|Ai refuzat
+1023|{n} a refuzat
+1024|Este rândul tău
+1025|Este rândul lui {n}
+1026|Deschide tabla
+1027|fiecare
+1028|{n} a acceptat provocarea ta la șah
+1029|Această partidă nu mai există.
+1030|Chat
+1031|{n} propune remiză
+1032|Acceptă remiza
+1033|Ai propus remiză
+1034|Este rândul tău. Ceasurile pornesc după ce fiecare a mutat o dată.
+1035|Se așteaptă prima mutare a lui {n}…
+1036|Vezi tabla
+1037|Propune remiză
+1038|Anulează partida
+1039|Abandonează
+1040|Întoarce tabla
+1041|Nicio mutare încă
+1042|Piese
+1043|Anulezi această partidă?
+1044|Abandonezi această partidă?
+1045|{n} câștigă partida.
+1046|Joacă șah
+1047|Aceasta nu este partida ta.
+1048|Doar persoana provocată poate răspunde.
+1049|La această provocare s-a răspuns deja.
+1050|Această partidă s-a terminat.
+1051|Timpul a expirat.
+1052|Mai este timp pe ceas.
+1053|Nu este rândul tău.
+1054|Tabla s-a schimbat. Încearcă din nou.
+1055|Mutarea nu este permisă.
+1056|Poți provoca doar persoanele care ți-au acceptat cererea de prietenie.
+1057|Alege un timp pentru fiecare jucător.
+1058|Ai trimis multe provocări în această oră. Încearcă mai târziu.
+1059|{n} vrea să-și ia înapoi ultima mutare
+1060|Permite
+1061|Ai cerut să-ți iei înapoi mutarea
+1062|Ia înapoi
+1063|Mutarea a fost luată înapoi
+1064|Nu există nicio mutare de luat înapoi.
+1065|Arată lista
+1066|Ascunde lista
+1067|Arată
+1068|Ascunde
+1069|Conversații Thaleon
+1070|Adaugă un fișier
+1071|Se citește {n}…
+1072|Fișierul este foarte lung. Thaleon a păstrat primele 250.000 de caractere.
+1073|Fișierul este prea mare (max. 10 MB).
+1074|Thaleon poate citi fișiere PDF, Word, PowerPoint și text.
+1075|Acest PDF este o scanare fără text, așa că Thaleon nu îl poate citi.
+1076|Fișierul nu conține text.
+1077|Thaleon nu poate citi fișiere acum. Încearcă din nou peste un minut.
+1078|Fișierul nu a putut fi citit.
+1079|{n} pagini
+1080|Thaleon poate folosi acest fișier în restul conversației
+1081|Copiază Adresa secretă în format iCal din setările Google Calendar.
+1082|Copiază linkul ICS din Publicați un calendar în setările Outlook.
+1083|Google a refuzat acest link. Copiază din nou adresa secretă.
+1084|Outlook a refuzat acest link. Publică din nou calendarul și copiază noul link ICS.
+1085|{n} nu a răspuns. Încearcă din nou peste un minut.
+1086|Acest calendar este prea mare pentru a fi importat.
+1087|Poți conecta cel mult 5 calendare.
+1088|Acest calendar este deja conectat.
+1089|Calendare conectate
+1090|Calendar conectat
+1091|Adaugă un calendar
+1092|Google Calendar pe calculator: Setări → alege calendarul → Integrează calendarul → copiază Adresa secretă în format iCal.
+1093|Outlook pe web: Setări → Calendar → Calendare partajate → Publicați un calendar → Poate vizualiza toate detaliile → Publicare → copiază linkul ICS.
+1094|La Google și Outlook pot trece câteva ore până când modificările noi apar aici.
+1095|Lipește linkul privat al calendarului. Paul2 îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Paul2.

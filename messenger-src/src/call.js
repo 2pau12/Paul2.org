@@ -1,5 +1,5 @@
 /* ================= calls (WebRTC, up to 4 people, directly between devices) ================= */
-const CALL={c:null,local:null,screen:null,pcs:new Map(),waiting:[],seen:new Set(),t0:0,muted:false,camOff:true,front:true,deaf:false,sink:LS.get('p2m-sink')||'',inc:null,rang:new Set(),mini:false};
+const CALL={c:null,local:null,screen:null,pcs:new Map(),waiting:[],seen:new Set(),t0:0,muted:false,camOff:true,front:true,deaf:false,sink:LS.get('p2m-sink')||'',inc:null,rang:new Set(),mini:false,strip:false};
 const inCall=()=>!!CALL.c;
 const Call={
  async start(target,video){if(inCall())return toast(t('You’re already in a call.'));if(!me().verified)return toast(t('Confirm your email to make calls.'));
@@ -87,7 +87,7 @@ function unblockSound(){if(!CALL.mutedOut)return;CALL.mutedOut=false;(CALL.el?[.
 function soundHint(){const c=CALL.el;if(!c)return;let b=c&&c.querySelector('#sndhint');if(!CALL.mutedOut){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='sndhint';b.type='button';b.className='sndhint';b.innerHTML=I('sound')+'<span>'+t('Tap to turn on the sound')+'</span>';b.onclick=e=>{e.stopPropagation();unblockSound()};c.querySelector('.ctop').appendChild(b)}}
 function stopLocal(){for(const s of [CALL.local,CALL.screen])if(s)s.getTracks().forEach(x=>x.stop());CALL.local=CALL.screen=null}
-function end(){stopTone();clearTimeout(CALL.noAns);clearInterval(CALL.sp);for(const st of CALL.pcs.values())try{st.pc&&st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];CALL.t0=0;CALL.mini=false;wake(0);draw();pipClose()}
+function end(){stopTone();clearTimeout(CALL.noAns);clearInterval(CALL.sp);for(const st of CALL.pcs.values())try{st.pc&&st.pc.close()}catch(e){}CALL.pcs.clear();stopLocal();CALL.c=null;CALL.waiting=[];CALL.t0=0;CALL.mini=false;CALL.strip=false;document.body.classList.remove('callstrip');wake(0);draw();pipClose()}
 function closeInc(keep){const e=$('#inc');if(e)e.remove();if(!keep)CALL.inc=null;barColor()}
 async function wake(on){try{if(on&&navigator.wakeLock&&!CALL.lock)CALL.lock=await navigator.wakeLock.request('screen');if(!on&&CALL.lock){CALL.lock.release();CALL.lock=null}}catch(e){}}
 function tone(kind){stopTone();try{const A=actx();A.resume&&A.resume();
@@ -103,14 +103,16 @@ function mediaErr(e){const n=e&&e.name;if(n!=='NotAllowedError'&&n!=='SecurityEr
  sheet('<h3>'+I('micoff')+' '+t('Microphone blocked')+'</h3><p>'+t('To call, Paul2 needs your microphone (and camera for video). Your browser is blocking it right now.')+'</p><ol>'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>')}
 
 /* ---------- call screen ---------- */
-function draw(){let el=CALL.el;if(!inCall()){if(el)el.remove();CALL.el=null;clearInterval(CALL.tick);CALL.tick=0;barColor();return}
+function draw(){let el=CALL.el;if(!inCall()){if(el)el.remove();CALL.el=null;CALL.strip=false;document.body.classList.remove('callstrip');clearInterval(CALL.tick);CALL.tick=0;barColor();return}
  const c=CALL.c,g=c.group&&S.groups.get(c.group),others=(c.joined||[]).filter(x=>x!==meId()),connected=[...CALL.pcs.values()].some(s=>s.pc.connectionState==='connected');
  const peers=others.length?others:(c.members||[]).filter(x=>x!==meId()).slice(0,1);
  if(!el){el=CALL.el=document.createElement('div');el.id='call';el.className='call';el.innerHTML='<div class="ctop"><b id="ctitle"></b><span id="cstat"></span><div class="e2"></div><div class="shr" id="cshr"></div></div><div class="grid" id="cgrid"></div><div class="cbar" id="cbar"></div>';document.body.appendChild(el);
   el.querySelector('.e2').innerHTML=I('lock')+t('End-to-end encrypted');miniDrag(el);
-  el.addEventListener('click',e=>{unblockSound();if(CALL.mini&&!CALL.pip&&!CALL.dragged&&!e.target.closest('button')){CALL.mini=false;draw()}CALL.dragged=false})}
+  el.addEventListener('click',e=>{unblockSound();if(CALL.mini&&!CALL.pip&&!CALL.dragged&&!e.target.closest('button')){CALL.mini=false;draw()}else if(CALL.strip&&!e.target.closest('button,.chcall')){CALL.strip=false;draw()}CALL.dragged=false})}
  const Q=s=>el.querySelector(s);
- el.classList.toggle('mini',CALL.mini&&!CALL.pip);miniPlace();barColor();
+ el.classList.toggle('mini',CALL.mini&&!CALL.pip);
+  // phones: the call becomes a strip at the top so the rest of Paul2 (a chess board, a chat) can be used
+  const strip=CALL.strip&&!CALL.pip&&!isWide();el.classList.toggle('strip',strip);document.body.classList.toggle('callstrip',strip);miniPlace();barColor();
  Q('#ctitle').textContent=g?g.name:uname(USERS.get(peers[0]));
  const stat=()=>{const s=Q('#cstat');if(!s||!CALL.c)return;s.textContent=!CALL.t0||!others.length?(CALL.out?t('Ringing…'):t('Connecting…')):connected?dur((Date.now()-CALL.t0)/1000):t('Connecting…')};stat();
  if(!CALL.tick)CALL.tick=setInterval(()=>{const s=CALL.el&&CALL.el.querySelector('#cstat');if(!s){clearInterval(CALL.tick);CALL.tick=0;return}const on=CALL.c&&[...CALL.pcs.values()].some(x=>x.pc&&x.pc.connectionState==='connected');if(CALL.t0&&on)s.textContent=dur((Date.now()-CALL.t0)/1000)},1000);
@@ -138,9 +140,10 @@ function draw(){let el=CALL.el;if(!inCall()){if(el)el.remove();CALL.el=null;clea
   (navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&!matchMedia('(pointer:coarse)').matches?'<button class="cb'+(CALL.screen?' on':'')+'" type="button" data-k="screen" title="'+t('Share screen')+'" aria-label="'+t('Share screen')+'">'+I('screen')+'</button>':'')+
   '<button class="cb'+(CALL.deaf?' on':'')+'" type="button" data-k="sound" title="'+t('Sound')+'" aria-label="'+t('Sound')+'">'+I(CALL.deaf?'soundoff':'sound')+'</button>'+
   (pipOK?'<button class="cb" type="button" data-k="pip" title="'+t('Pop out')+'" aria-label="'+t('Pop out')+'">'+I('pip')+'</button>':'')+
-  (CALL.pip?'<button class="cb" type="button" data-k="back" title="'+t('Back to Paul2')+'" aria-label="'+t('Back to Paul2')+'">'+I('expand')+'</button>':isWide()?'<button class="cb" type="button" data-k="mini" title="'+(CALL.mini?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.mini?t('Full screen'):t('Minimize'))+'">'+I(CALL.mini?'expand':'minimize')+'</button>':'')+
+  (CALL.pip?'<button class="cb" type="button" data-k="back" title="'+t('Back to Paul2')+'" aria-label="'+t('Back to Paul2')+'">'+I('expand')+'</button>':isWide()?'<button class="cb" type="button" data-k="mini" title="'+(CALL.mini?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.mini?t('Full screen'):t('Minimize'))+'">'+I(CALL.mini?'expand':'minimize')+'</button>':'<button class="cb" type="button" data-k="strip" title="'+(CALL.strip?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.strip?t('Full screen'):t('Minimize'))+'">'+I(CALL.strip?'expand':'minimize')+'</button>')+
+    (CALL.c&&!CALL.c.group&&Chess.on!==false?'<button class="cb chessb" type="button" data-k="chess" title="'+t('Play chess')+'" aria-label="'+t('Play chess')+'">'+I('chess')+'</button>':'')+
   '<button class="cb red" type="button" data-k="end" title="'+t('Hang up')+'" aria-label="'+t('Hang up')+'">'+I('phoneoff')+'</button>';
- el.querySelectorAll('.cbar [data-k],.shr [data-k]').forEach(b=>b.onclick=()=>({mute:()=>{CALL.muted=!CALL.muted;CALL.local&&CALL.local.getAudioTracks().forEach(x=>x.enabled=!CALL.muted);draw()},cam:camToggle,flip:flipCam,screen:shareScreen,sound:soundPick,mini:()=>{CALL.mini=!CALL.mini;draw()},pip:pipOpen,back:pipBack,end:()=>Call.hangup()})[b.dataset.k]())}
+ el.querySelectorAll('.cbar [data-k],.shr [data-k]').forEach(b=>b.onclick=()=>({mute:()=>{CALL.muted=!CALL.muted;CALL.local&&CALL.local.getAudioTracks().forEach(x=>x.enabled=!CALL.muted);draw()},cam:camToggle,flip:flipCam,screen:shareScreen,sound:soundPick,mini:()=>{CALL.mini=!CALL.mini;draw()},strip:()=>{CALL.strip=!CALL.strip;draw()},chess:()=>Chess.fromCall(),pip:pipOpen,back:pipBack,end:()=>Call.hangup()})[b.dataset.k]())}
 async function swapVideo(track){for(const st of CALL.pcs.values()){if(!st.pc)continue;const pc=st.pc,ts=pc.getTransceivers();const tr=ts.find(x=>x.sender.track&&x.sender.track.kind==='video')||ts.find(x=>x.receiver.track&&x.receiver.track.kind==='video');
  if(tr){try{if(track&&(tr.direction==='recvonly'||tr.direction==='inactive'))tr.direction='sendrecv';await tr.sender.replaceTrack(track)}catch(e){}}else if(track)pc.addTrack(track,CALL.local)}}
 async function camToggle(){const v=CALL.local.getVideoTracks()[0];if(v){CALL.camOff=!CALL.camOff;v.enabled=!CALL.camOff;tellState();return draw()}
@@ -196,3 +199,4 @@ async function soundPick(){let outs=[];try{if('setSinkId' in HTMLMediaElement.pr
  s.parentNode.style.zIndex=1100;
  s.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeSheet();if(b.dataset.i==='off'){CALL.deaf=!CALL.deaf}else{const d=outs[+b.dataset.i];CALL.sink=d.deviceId;LS.set('p2m-sink',d.deviceId);CALL.deaf=false;toast(t('Sound through')+' '+d.label)}draw()}}
 window.addEventListener('beforeunload',()=>{if(CALL.c)Call.hangup(true)});
+const callDraw = () => draw();

@@ -2,6 +2,7 @@
 import base64, io, tarfile, pathlib, sys
 page=pathlib.Path(__file__).with_name('page.html.in').read_text()
 page=page.replace('/*SYNC*/',(pathlib.Path(__file__).resolve().parents[1]/'messenger-src/src/assistant-sync.js').read_text())
+page=page.replace('/*FILES*/',(pathlib.Path(__file__).resolve().parents[1]/'messenger-src/src/assistant-files.js').read_text())
 assert '\nTHALEON_HTML\n' not in page
 def assets():
  commands=[]
@@ -37,9 +38,16 @@ thaleon.paul2.org {
     }
     @preview {
         method POST
-        path /api/collections/users/auth-refresh /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/p2/thaleon/ask /api/p2/thaleon/stt /api/p2/thaleon/sync
+        path /api/collections/users/auth-refresh /api/collections/users/auth-with-password /api/collections/users/request-otp /api/collections/users/auth-with-otp /api/collections/users/auth-with-oauth2 /api/p2/thaleon/ask /api/p2/thaleon/stt /api/p2/thaleon/sync /api/p2/thaleon/file
     }
     handle @preview {
+        reverse_proxy 127.0.0.1:8090
+    }
+    @google {
+        method GET
+        path /api/collections/users/auth-methods
+    }
+    handle @google {
         reverse_proxy 127.0.0.1:8090
     }
     @app path / /manifest.webmanifest /sw.js /thaleon-180.png /thaleon-192.png /thaleon-512.png

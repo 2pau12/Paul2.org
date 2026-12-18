@@ -211,5 +211,58 @@ class Practice(unittest.TestCase):
         self.assertEqual(calls, [])
 
 
+class LearningTools(unittest.TestCase):
+    """Round 5: teach it back, grades and report card from the chat, language subjects in two languages."""
+
+    def test_teach_back_checks_the_explanation(self):
+        reply = {"score": 0.6, "right": ["water moves through a membrane"], "missed": ["only water moves, not the salt"],
+                 "wrong": [{"said": "salt also moves", "fix": "the membrane lets water through, not the salt"}, {"said": "no fix"}],
+                 "question": "Why does a cell in salt water shrink?", "tip": "Add an example."}
+        out, calls = run({"mode": "teach", "topic": "osmosis", "name": "Biology",
+                          "explain": "Osmosis is when water goes through a membrane and salt also moves to make it equal."}, reply)
+        self.assertEqual(out["score"], 0.6)
+        self.assertEqual(out["missed"], ["only water moves, not the salt"])
+        self.assertEqual(len(out["wrong"]), 1)
+        self.assertIn("Feynman", calls[0]["messages"][0]["content"])
+
+    def test_teach_back_needs_a_real_explanation(self):
+        out, calls = run({"mode": "teach", "topic": "osmosis", "explain": "water"}, {"score": 1})
+        self.assertEqual(out, {"error": "short"})
+        self.assertEqual(calls, [])
+
+    def test_score_is_clamped(self):
+        out, _ = run({"mode": "teach", "topic": "cells", "explain": "A cell is the smallest living unit of every living thing."}, {"score": 3})
+        self.assertEqual(out["score"], 1.0)
+
+    def test_grades_and_report_from_the_chat(self):
+        today = datetime.date.today()
+        out, _ = run({"mode": "chat", "question": "I got 14/20 on French", "context": json.dumps({"today": today.isoformat()})},
+                     {"intent": "info", "reply": "Saved.",
+                      "grades": [{"subject": "French", "score": 14, "max": 20, "kind": "test", "about": "verbs", "date": today.isoformat(), "bad": ["passé composé"]},
+                                 {"subject": "Maths", "score": 0, "max": 10, "kind": "exam"},
+                                 {"subject": "Too much", "score": 25, "max": 20},
+                                 {"subject": "Text", "score": "14", "max": 20},
+                                 {"subject": "Future", "score": 5, "max": 10, "date": (today + datetime.timedelta(days=3)).isoformat()}],
+                      "report": {"periods": "trimesters", "subjects": [{"name": "French", "daily_work": 40, "exams": 60, "exam_periods": [1, 3, 9]}, {"name": ""}]}})
+        self.assertEqual([g["subject"] for g in out["grades"]], ["French", "Maths", "Future"])
+        self.assertEqual(out["grades"][0]["bad"], ["passé composé"])
+        self.assertEqual(out["grades"][1]["score"], 0.0)  # a zero is still a grade
+        self.assertEqual(out["grades"][1]["kind"], "exam")
+        self.assertEqual(out["grades"][2]["date"], "")  # no grades from the future
+        self.assertEqual(out["report"], {"periods": "trimesters", "subjects": [{"name": "French", "dw": 40.0, "ex": 60.0, "exams": [1, 3]}]})
+
+    def test_language_subjects_keep_the_words_and_explain_in_the_own_language(self):
+        rule = p2athena._bilingual("French", "nl")
+        self.assertIn("stay in French", rule)
+        self.assertIn("in Dutch", rule)
+        self.assertIn("write everything in French", p2athena._bilingual("French", "fr"))
+        self.assertEqual(p2athena._bilingual("", "nl"), "")
+        self.assertEqual(p2athena._target({"target": "French"}), "French")
+        self.assertEqual(p2athena._target({"target": "French<script>"}), "")
+        _, calls = run({"mode": "cards", "topic": "passé composé", "target": "French", "lang": "nl", "count": 3},
+                       {"cards": [{"front": "j'ai mangé", "back": "ik heb gegeten"}] * 3})
+        self.assertIn("stay in French", calls[0]["messages"][0]["content"])
+
+
 if __name__ == "__main__":
     unittest.main()

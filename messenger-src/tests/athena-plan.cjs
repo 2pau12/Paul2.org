@@ -130,5 +130,32 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  await C.off();assert(!C.on&&!store.has('p2calendar-v1')&&!C.busy('2026-12-21').length,'disconnect forgets the calendar');
  const v=project();assert.strictEqual(A.schoolOn(v,'2026-12-21'),'08:30','without a calendar school starts at 08:30 on weekdays');
  v.settings.school='08:00';assert.strictEqual(A.schoolOn(v,'2026-12-21'),'08:00');assert.strictEqual(A.schoolOn(v,'2026-12-20'),'','not on Sunday');
- console.log('athena plan: ok',s.length,'sessions; calendar ok; plans, sleep check, pinned and dropped sessions ok')
+ // Smart review (FSRS): longer gaps for easier answers, never past the day before the test; old box cards keep what they learned.
+ const card={f:'la maison',b:'het huis'},iv=A.intervals(card);
+ assert.strictEqual(iv[0],0,'again comes back in this session');assert(iv[1]>=1&&iv[1]<iv[2]&&iv[2]<iv[3],'hard < good < easy: '+iv);
+ assert(A.intervals(card,'2026-12-20').slice(1).every(n=>n<=2),'capped at the day before the test');
+ A.review(card,2);assert(card.s>2&&card.s<3&&card.due===D.add(D.today(),iv[2])&&card.seen===1,'good on a new card: stability about 2.3 days');
+ const known={s:30,df:4,last:'2026-11-27',due:'2026-12-17'},kiv=A.intervals(known);assert(kiv[2]>30,'a remembered card waits longer: '+kiv[2]);
+ const lapse={s:30,df:4,last:'2026-11-27'};A.review(lapse,0);assert(lapse.s<30&&lapse.lapses===1&&lapse.due===D.today(),'a forgotten card comes back now with less stability');
+ const old={box:3,due:'2026-12-17'};assert.strictEqual(A.memory(old).s,4,'box 3 = 4 days');A.review(old,2);assert(!('box' in old)&&old.s>4,'migrated from the box system');
+ const st=A.deckStats([{f:1},card,known]);assert.deepStrictEqual([st.new,st.learning,st.known],[1,1,1]);assert(st.recall>.8&&st.recall<=1);
+ assert.deepStrictEqual([...A.forecast([{f:1},{due:'2026-12-19'},{due:'2027-02-01'}])],[1,0,1,0,0,0,0]);
+ // Language subjects are recognised in every app language, history of a country is not a language.
+ assert.deepStrictEqual(['French test','Frans','Latijn hoofdstuk 3','Englisch','History of France','Greek mythology','Biology'].map(A.langOf),['French','French','Latin','English','','','']);
+ // Report card: tests and exams mixed by the subject's rule, the real report percentage wins once its period is over, hours weigh the overall.
+ const r=A.blankReport();assert.deepStrictEqual([...r.periods.map(x=>x.from+'/'+x.to)],['2026-09-01/2026-12-31','2027-01-01/2027-03-31','2027-04-01/2027-06-30']);
+ r.subjects=[{id:'fr',name:'French',dw:40,ex:60,exams:['p1','p3'],hours:2},{id:'ma',name:'Maths',dw:50,ex:50,exams:['p1'],hours:4}];
+ r.grades=[{sub:'fr',date:'2026-10-01',score:12,max:20,kind:'dw'},{sub:'fr',date:'2026-11-01',score:15,max:20,kind:'dw'},{sub:'fr',date:'2026-12-15',score:30,max:50,kind:'exam'},{sub:'ma',date:'2026-10-10',score:18,max:20,kind:'dw'}];
+ const fr=A.periodScore(r,r.subjects[0],'p1');assert(Math.abs(fr.dw-.675)<1e-9&&Math.abs(fr.ex-.6)<1e-9&&Math.abs(fr.total-.63)<1e-9,'40% tests + 60% exams');
+ assert(Math.abs(A.overall(r)-(.63*2+.9*4)/6)<1e-9,'overall weighs subjects by hours');
+ r.official['fr:p1']=.7;assert.strictEqual(A.periodScore(r,r.subjects[0],'p1').total,.7,'the real report card wins');
+ assert(Math.abs(A.periodScore(r,r.subjects[0],'p1','2026-12-10').total-.675)<1e-9,'but only from the end of its period on the line chart (before that: the grades so far)');
+ assert.strictEqual(A.periodOf(r,'2027-02-10'),'p2');assert.strictEqual(A.subjectFor(r,'Frans toets hoofdstuk 4')?.id,'fr','a Dutch test title finds the French subject');
+ // Learning from grades: a weak subject gets more study time, a strong one a bit less.
+ delete r.official['fr:p1'];A.S.report=r;
+ assert(A.gradeFactor('French exam')>1&&A.gradeFactor('Maths test')===.85&&A.gradeFactor('Biology')===1,'grade factors');
+ const g=project();g.exams.push({id:'fr1',title:'French',date:'2027-01-14',time:'',hours:null,files:[],topics:[{id:'f0',name:'verbs',level:'ok'}]},{id:'ma1',title:'Maths',date:'2027-01-14',time:'',hours:null,files:[],topics:[{id:'m0',name:'algebra',level:'ok'}]});
+ g.rank=['his','bio','fr1','ma1'];const w1=A.weights(g);A.S.report=A.blankReport();const w0=A.weights(g);
+ assert(w1.fr1/w0.fr1>1.05&&w1.ma1/w0.ma1<1,'grades move study time: '+JSON.stringify([w1,w0]));
+ console.log('athena plan: ok',s.length,'sessions; calendar ok; plans, sleep check, pinned and dropped sessions ok; FSRS, report card, grade factors ok')
 })().catch(e=>{console.error(e);process.exit(1)});

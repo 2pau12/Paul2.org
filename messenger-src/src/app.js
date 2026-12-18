@@ -57,6 +57,7 @@ function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Thaleo
 function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
+ else if(m.doc)s=I('doc')+'<span>'+esc(m.doc.name||'')+'</span>';
  else if(isVid(m))s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
  else if(isPic(m))s=(isGif(m)?'<span class="gtag">GIF</span>':I('image'))+'<span>'+esc(m.plain||(isGif(m)?t('GIF'):t('Photo')))+'</span>';
  else s='<span>'+esc(m.plain||'')+'</span>';

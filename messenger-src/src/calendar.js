@@ -3,8 +3,8 @@ const Cal=(()=>{
  const pad=n=>String(n).padStart(2,'0'), date=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
   time=d=>pad(d.getHours())+':'+pad(d.getMinutes()),local=d=>date(d)+'T'+time(d),
   read=v=>new Date(v.length===10?v+'T00:00':v), add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),
-  fmt=(d,o)=>d.toLocaleDateString(LOC(),o), col='calendar_events', link=()=>'p2m-planner-'+meId();
- let weekly=false,day,root,uid,events=[],school=[],seq=0,err='',loading=false;
+  fmt=(d,o)=>d.toLocaleDateString(LOC(),o), col='calendar_events', link=()=>'p2m-planner-'+meId(), feedsKey=()=>'p2m-feeds-'+meId();
+ let weekly=false,day,root,uid,events=[],school=[],feeds=[],seq=0,err='',loading=false;
  let clockTimer,planner=null,snapshot='',checking=false;
  const fingerprint=rows=>JSON.stringify(rows.map(r=>[r.id,r.payload,r.notifyAt]));
  async function checkCalendar(){
@@ -20,17 +20,18 @@ const Cal=(()=>{
  window.addEventListener('online',checkCalendar);
  document.addEventListener('visibilitychange',checkCalendar);
  setInterval(checkCalendar,15000);
- async function storePlanner(value){
+ // One encrypted row holds every linked feed. `url` stays the first feed so older readers keep working.
+ async function storePlanner(list){
   const owner=meId(),n=seq;
   if(!await Media.caps('plannerSync'))return;
   if(!current(n))throw Error();
-  const payload=await E2E.seal(JSON.stringify({url:value}),(await E2E.key()).pub);
+  const payload=await E2E.seal(JSON.stringify({url:list[0]?.url||'',feeds:list.map(f=>({kind:f.kind,url:f.url}))}),(await E2E.key()).pub);
   if(!current(n))throw Error();
   const result=planner?await edit(col,planner.id,{payload}):await make(col,{user:owner,planner:true,payload});
   if(!current(n))throw Error();
   planner=result
  }
- function reset(){planner=null;snapshot="";clearTimeout(clockTimer);seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false}
+ function reset(){feeds=[];planner=null;snapshot="";clearTimeout(clockTimer);seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false}
  function current(n){return n===seq&&uid===meId()&&root?.isConnected}
  async function open(el){
   reset();uid=meId();weekly=LS.get('p2m-week-'+uid)===true;day=add(new Date(),0);
@@ -41,21 +42,65 @@ const Cal=(()=>{
    if(e){jump(e.start);e.school?details(e):editor(e)}
   }
  }
- function plannerError(code){
-  const messages={link:t('Copy the full Planner ICS link, not the Planner page.'),expired:t('Smartschool declined this link. Create a new ICS profile.'),busy:t('Smartschool did not respond. Try again in a minute.'),size:t('Select fewer items in the ICS profile.'),format:t('The link did not return a readable calendar.'),storage:t('Cannot save the link on this device.'),server:t('Planner service unavailable. Check the Paul2 server update.')};
+ const kinds={smartschool:'Smartschool',google:'Google',outlook:'Outlook'};
+ function label(f){
+  const same=feeds.filter(x=>x.kind===f.kind);
+  return kinds[f.kind]+(same.length>1?' '+(same.indexOf(f)+1):'')
+ }
+ function plannerError(code,kind='smartschool',name=kinds[kind]){
+  const school=kind==='smartschool';
+  const messages={
+   link:school?t('Copy the full Planner ICS link, not the Planner page.'):kind==='google'?t('Copy the Secret address in iCal format from Google Calendar settings.'):t('Copy the ICS link from Outlook’s Publish a calendar settings.'),
+   expired:school?t('Smartschool declined this link. Create a new ICS profile.'):kind==='google'?t('Google declined this link. Copy the secret address again.'):t('Outlook declined this link. Publish the calendar again and copy the new ICS link.'),
+   busy:school?t('Smartschool did not respond. Try again in a minute.'):t('{n} did not respond. Try again in a minute.',{n:name}),
+   size:school?t('Select fewer items in the ICS profile.'):t('This calendar is too big to import.'),
+   format:t('The link did not return a readable calendar.'),storage:t('Cannot save the link on this device.'),
+   limit:t('You can link up to 5 calendars.'),twice:t('This calendar is already linked.'),
+   server:t('Planner service unavailable. Check the Paul2 server update.')};
   return messages[code]||messages.server
  }
- function plannerURL(value){
-  const text=value.trim().replace(/[\u200b-\u200d\ufeff]/g,'').replace(/^webcal:/i,'https:');
-  const m=text.match(/^(?:https:\/\/)?([a-z0-9-]{1,63}\.smartschool\.be)(\/planner\/sync\/ics\/[\w-]+\/[\w-]+(?:\.ics)?\/?)(?:[?#].*)?$/i);
-  if(!m)throw {planner:'link'};
-  return 'https://'+m[1]+m[2]
+ // Only private iCal links from these hosts are accepted; the server checks them again.
+ function feedURL(value){
+  const text=value.trim().replace(/[\u200b-\u200d\ufeff]/g,'').replace(/^webcal:/i,'https:').replace(/^(?!https:)/i,'https://');
+  let m=text.match(/^https:\/\/([a-z0-9-]{1,63}\.smartschool\.be)(\/planner\/sync\/ics\/[\w-]+\/[\w-]+(?:\.ics)?\/?)(?:[?#].*)?$/i);
+  if(m)return {kind:'smartschool',url:'https://'+m[1].toLowerCase()+m[2]};
+  m=text.match(/^https:\/\/(?:calendar|www)\.google\.com(\/calendar\/ical\/(?!\.\.?\/)[\w.%@+-]{1,200}\/(?:private-[0-9a-f]{16,64}|public)\/basic\.ics)(?:[?#].*)?$/i);
+  if(m)return {kind:'google',url:'https://calendar.google.com'+m[1]};
+  m=text.match(/^https:\/\/(outlook\.live\.com|outlook\.office365\.com)(\/owa\/calendar(?:\/(?!\.\.?\/)[\w.%@+=-]{1,200}){2,4}\/(?:calendar|reachcalendar)\.ics)(?:[?#].*)?$/i);
+  if(m)return {kind:'outlook',url:'https://'+m[1].toLowerCase()+m[2]};
+  throw {planner:'link'}
  }
- async function feed(url){
-  const r=await req('/api/p2/planner',{body:{url}});
+ function feedList(value){
+  const list=[];
+  for(const item of Array.isArray(value?.feeds)?value.feeds:value?.url?[{url:value.url}]:[]){
+   try{const f=feedURL(String(item?.url||''));if(!list.some(x=>x.url===f.url))list.push(f)}catch{}
+  }
+  return list.slice(0,5)
+ }
+ async function feed(f){
+  const r=await req('/api/p2/planner',{body:{url:f.url}});
   if(r.plannerError||!Array.isArray(r.events))throw {planner:r.plannerError||'server'};
-  err=r.skipped?t('Some calendar entries could not be imported.'):'';
-  return r.events.map(e=>({...e,school:true}))
+  const source=label(f);
+  return {skipped:r.skipped,events:r.events.map(e=>({...e,title:e.title||source,school:true,feed:f.url,kind:f.kind,source}))}
+ }
+ // Read every feed one after another; a feed that fails keeps the events it showed before.
+ async function readFeeds(list,n){
+  const next=[],problems=[];let skipped=false;
+  for(const f of list){
+   try{const r=await feed(f);if(!current(n))return;next.push(...r.events);skipped||=!!r.skipped}
+   catch(_){
+    if(!current(n))return;
+    next.push(...school.filter(e=>e.feed===f.url));
+    problems.push((list.length>1?label(f)+': ':'')+plannerError(_.status===429?'busy':_.planner,f.kind,label(f)))
+   }
+  }
+  return {next,problem:problems.join(' ')||(skipped?t('Some calendar entries could not be imported.'):'')}
+ }
+ async function cacheFeeds(list){
+  const pub=(await E2E.key()).pub;
+  const first=list[0]?await E2E.seal(list[0].url,pub):null,all=list.length?await E2E.seal(JSON.stringify(list),pub):null;
+  LS.set(link(),first);LS.set(feedsKey(),all);
+  if(LS.get(feedsKey())!==all)throw {planner:'storage'}
  }
  async function reload(refreshSchool=true,found){
   const scroll=found&&$(".calbody",root)?.scrollTop;
@@ -65,18 +110,21 @@ const Cal=(()=>{
    const rows=found||await all(col,{sort:'id'});if(!current(n))return;
    const list=[];
    planner=rows.find(row=>row.planner)||null;
-   let saved=LS.get(link());
+   let linked=null;
    if(planner){
     const value=JSON.parse(await E2E.open(planner.payload));
     if(!current(n))return;
-    if(typeof value?.url!=='string'){err=t('Some events could not be decrypted.');school=[];saved=null}
-    else{
-    saved=value.url?await E2E.seal(value.url,(await E2E.key()).pub):null;
-    if(!current(n))return;
-    LS.set(link(),saved);
-    if(!saved)school=[]
-    }
+    if(typeof value?.url!=='string'){err=t('Some events could not be decrypted.');school=[];linked=[]}
+    else{linked=feedList(value);await cacheFeeds(linked);if(!current(n))return}
+   }else{
+    try{
+     const cached=LS.get(feedsKey()),legacy=LS.get(link());
+     linked=cached?JSON.parse(await E2E.open(cached)):legacy?[{url:await E2E.open(legacy)}]:[];
+     linked=feedList({feeds:linked})
+    }catch{linked=[]}
+    if(!current(n))return
    }
+   feeds=linked;
    for(const row of rows){
     if(row.planner)continue;
     let data;
@@ -86,15 +134,15 @@ const Cal=(()=>{
    }
    events=list;
    snapshot=fingerprint(rows);
-   if(saved&&refreshSchool){
+   if(feeds.length&&refreshSchool){
     draw();
     try{
-     const url=await E2E.open(saved);if(!url||!current(n))throw Error();
-     if(!planner)await storePlanner(url);
+     if(!planner)await storePlanner(feeds);
      if(!current(n))return;
-     const next=await feed(url);if(current(n)){school=next;await reconcile(next)}
-    }catch(_){if(current(n))err=plannerError(_.status===429?'busy':_.planner)}
-   }else if(!saved)school=[]
+     const r=await readFeeds(feeds,n);if(!r||!current(n))return;
+     school=r.next;err=r.problem;await reconcile(r.next)
+    }catch(_){if(current(n))err=plannerError(_.planner)}
+   }else if(!feeds.length)school=[]
   }catch(_){if(current(n))err=t('Calendar unavailable. Try again later.')}
   if(current(n)){loading=false;draw();if(scroll!=null)$('.calbody',root).scrollTop=scroll;if(pending){const spec=pending;pending=null;dispatch(spec)}}
  }
@@ -119,6 +167,7 @@ const Cal=(()=>{
   ['Purple','#aa52cf','purple violet paars paarse lila violett mov viola'],
   ['Pink','#e9539b','pink roze rose rosa roz']
  ];
+ const lesson=e=>e.school&&e.kind==='smartschool';
  const validColor=c=>/^#[0-9a-f]{6}$/i.test(c||''),key=e=>e.sourceId||e.id;
  let pending=null,last=null;
  const alarm=e=>e?.lead==null?0:+read(e.start)-e.lead*60000;
@@ -138,7 +187,7 @@ const Cal=(()=>{
   if(!spec.up)return showColors(spec);
   const items=combined().filter(e=>+read(e.start)>Date.now()).sort((a,b)=>read(a.start)-read(b.start));
   const named=items.filter(e=>e.title&&spec.q.includes(e.title.toLowerCase()));
-  let list=named.length?named:spec.lessons&&items.some(e=>e.school)?items.filter(e=>e.school):items;
+  let list=named.length?named:spec.lessons&&items.some(lesson)?items.filter(lesson):items;
   if(!list.length)return toast(t('No matching events.'));
   if(last?.uid===uid&&/\b(this|that|it|after that)\b/.test(spec.q)){
    const i=list.findIndex(e=>key(e)===last.key);
@@ -203,11 +252,11 @@ const Cal=(()=>{
     const heading=group===previous?'':`<h4 class="taskday">${d?fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):t('No due date')}</h4>`;
     previous=group;
     return `${heading}<div class="taskrow"><input type="checkbox" aria-label="${esc(e.title)}"><button>
-     <small>${e.school?'Smartschool · ':''}${e.task==='test'?t('Test'):e.task==='homework'?t('Homework'):t('Task')}</small>
+     <small>${e.school?esc(e.source)+' · ':''}${e.task==='test'?t('Test'):e.task==='homework'?t('Homework'):t('Task')}</small>
      <b>${esc(e.title)}</b>${d?'<time>'+(e.due.length>10?time(d):t('All day'))+'</time>':''}
      <span>${esc([e.location,e.notes,e.extra].filter(Boolean).join('\n'))}</span></button></div>`
    }).join('')||'<p>'+t('All caught up!')+'</p>'}</div>
-   ${hidden.length?`<details><summary>${t('Hidden lessons')}</summary>${hidden.map(e=>`<button class="btn ghost sm restoretask">${t('Restore')} · ${esc(school.find(x=>x.sourceId===e.sourceId)?.title||'Smartschool')}</button>`).join('')}</details>`:''}`);
+   ${hidden.length?`<details><summary>${t('Hidden lessons')}</summary>${hidden.map(e=>`<button class="btn ghost sm restoretask">${t('Restore')} · ${esc(school.find(x=>x.sourceId===e.sourceId)?.title||t('Linked calendar'))}</button>`).join('')}</details>`:''}`);
   $('#newtask',box).onclick=()=>taskForm({});
   $('#taskask',box).onclick=()=>ask('',new Date(),true);
   $$('.taskrow',box).forEach((row,i)=>{
@@ -283,7 +332,7 @@ const Cal=(()=>{
   };
   let choices=all;
   if(next)choices=choices.filter(e=>read(e.start)>new Date());
-  if(/\b(lesson|class|les|cours|stunde|lezione)\b/.test(wanted))choices=choices.filter(e=>e.school);
+  if(/\b(lesson|class|les|cours|stunde|lezione)\b/.test(wanted))choices=choices.filter(lesson);
   const best=Math.max(0,...choices.map(score));
   if(best)choices=choices.filter(e=>score(e)===best);
   if(next&&choices.length)choices=choices.slice(0,1);
@@ -365,7 +414,7 @@ const Cal=(()=>{
   const many=/\b(?:all|every|each|alle|elke|ieder|jede\w*|tous|toutes|chaque|tutti|tutte|ogni|toate|fiecare)\b/.test(q);
   const matches=names.filter(e=>e.title&&q.includes(e.title.trim().toLowerCase()));
   const max=matches.reduce((n,e)=>Math.max(n,e.title.trim().length),0);
-  const selected=new Set(many?(lessons?names.filter(e=>e.school):names):max?matches.filter(e=>e.title.trim().length===max):lessons?names.filter(e=>e.school):[]);
+  const selected=new Set(many?(lessons?names.filter(lesson):names):max?matches.filter(e=>e.title.trim().length===max):lessons?names.filter(lesson):[]);
   const box=sheet(`<h3>Thaleon · ${t('Color')}</h3><p>${esc(q)}</p>
     <p>${t('Changes apply only to your Paul2 calendar.')}</p>
     <div class="colorlist"></div><div class="btns"><button class="btn ghost" data-close>${t('Cancel')}</button><button class="btn apply"></button></div>`);
@@ -379,7 +428,7 @@ const Cal=(()=>{
    btn.disabled=!i;btn.textContent=t('Save')+' ('+i+')'
   }
   const options=selected.size?[...selected]:names;
-  list.innerHTML=options.map(e=>`<label><input type="checkbox" ${selected.has(e)?'checked':''}><i></i><span>${esc(e.title)}<small>${shortDate(read(e.start))} · ${e.allDay?t('All day'):time(read(e.start))}${e.school?' · Smartschool':''}</small></span></label>`).join('');
+  list.innerHTML=options.map(e=>`<label><input type="checkbox" ${selected.has(e)?'checked':''}><i></i><span>${esc(e.title)}<small>${shortDate(read(e.start))} · ${e.allDay?t('All day'):time(read(e.start))}${e.school?' · '+esc(e.source):''}</small></span></label>`).join('');
   if(!options.length)list.textContent=t('No events found.');
   list.onchange=paint;paint();
   btn.onclick=()=>busy(btn,async()=>{
@@ -430,9 +479,9 @@ const Cal=(()=>{
   function card(x){
    const e=x.e,style=e.allDay?'':`top:${x.top}px;height:${x.bottom-x.top-3}px;left:${100*x.lane/x.width}%;width:calc(${100/x.width}% - 4px)`;
    const details=(e.allDay?t('All day'):x.range)+(e.location?' · '+e.location:'');
-   return `<button class="calitem${e.school?' school':''}" data-event="${x.id}" data-slice="${x.v}" style="${style};${validColor(e.color)?'--tone:'+e.color:''}" title="${esc(e.title+' · '+details)}">
+   return `<button class="calitem${e.school?' school '+e.kind:''}" data-event="${x.id}" data-slice="${x.v}" style="${style};${validColor(e.color)?'--tone:'+e.color:''}" title="${esc(e.title+' · '+details)}">
     <b>${esc(e.title)}</b><span>${esc(details)}</span>
-    ${e.school?'<small>Smartschool</small>':''}
+    ${e.school?'<small>'+esc(e.source)+'</small>':''}
     <i class="calgrip" aria-hidden="true">⠿</i>${e.allDay?'':'<i class="calstretch" aria-hidden="true"></i>'}</button>`
   }
   function dateButton({v,d,items}){
@@ -501,35 +550,57 @@ const Cal=(()=>{
   $('#caloptions').onclick=()=>menu([
    {icon:'check',label:t('To-do list')+' · '+tasks().length,run:showTasks},
    {icon:'thaleon',label:t('Ask Thaleon'),run:()=>ask('',day)},
-   {icon:LS.get(link())?'check':'link',label:'Smartschool',run:connect},
+   {icon:feeds.length?'check':'link',label:t('Linked calendars')+(feeds.length?' · '+feeds.length:''),run:()=>connect()},
    {icon:'refresh',label:t('Refresh'),run:()=>reload()}
   ],t('Calendar'))
  }
  function jump(v){day=add(read(v),0);draw()}
  function create(hour,d=day){editor({start:date(d)+'T'+pad(hour)+':00'})}
- function connect(){
+ const help={
+  smartschool:()=>'<p>Planner → ⚙ Beheer → Planner delen (ICS-export) → Profiel toevoegen</p>',
+  google:()=>'<p>'+t('Google Calendar on a computer: Settings → pick your calendar → Integrate calendar → copy the Secret address in iCal format.')+'</p><p>'+t('Google and Outlook can take a few hours to show new changes here.')+'</p>',
+  outlook:()=>'<p>'+t('Outlook on the web: Settings → Calendar → Shared calendars → Publish a calendar → Can view all details → Publish → copy the ICS link.')+'</p><p>'+t('Google and Outlook can take a few hours to show new changes here.')+'</p>'
+ };
+ const hints={smartschool:'https://…smartschool.be/planner/sync/ics/…',google:'https://calendar.google.com/calendar/ical/…/basic.ics',outlook:'https://outlook.live.com/owa/calendar/…/calendar.ics'};
+ function connect(kind='smartschool'){
   if(loading)return;
-  const saved=LS.get(link()),id=meId();
-  const box=sheet(`<h3>Smartschool</h3><p>Planner → ⚙ Beheer → Planner delen (ICS-export) → Profiel toevoegen</p><p>${t('Paste your private Planner ICS link. Paul2 reads it when you open or refresh Calendar. Edits stay in Paul2.')}</p>
-  <input class="in" placeholder="https://…smartschool.be/planner/sync/ics/…" type="password" autocomplete="off" maxlength="2048" aria-label="Smartschool ICS"><p role="alert" class="feederror"></p>
-  <div class="btns">${saved?'<button class="btn dangerghost">'+t('Disconnect')+'</button>':''}<button class="btn sync">${t('Connect')}</button></div>`);
-  if(saved)$('.dangerghost',box).onclick=async()=>{if(id!==meId())return;try{await storePlanner("");await reconcile([])}catch(_){return toast(t('Something went wrong.'))}if(id!==meId())return;seq++;loading=false;LS.set(link(),null);school=[];err='';closeSheet();draw()};
+  const id=meId(),n=seq;
+  const box=sheet(`<h3>${t('Linked calendars')}</h3>
+  ${feeds.length?`<div class="feedlist">${feeds.map(f=>`<div class="feedrow ${f.kind}"><i></i><span><b>${esc(label(f))}</b><small>${esc(f.url.replace(/^https:\/\//,'').slice(0,34))}…</small></span><button class="btn dangerghost sm">${t('Disconnect')}</button></div>`).join('')}</div>`:''}
+  <h4>${t('Add a calendar')}</h4>
+  <div class="feedkinds"><div>${Object.entries(kinds).map(([k,v])=>`<button data-kind="${k}" aria-pressed="${k===kind}">${v}</button>`).join('')}</div></div>
+  ${help[kind]()}<p>${t('Paste your private calendar link. Paul2 reads it when you open or refresh Calendar. Edits stay in Paul2.')}</p>
+  <input class="in" placeholder="${hints[kind]}" type="password" autocomplete="off" maxlength="1024" aria-label="${kinds[kind]} ICS"><p role="alert" class="feederror"></p>
+  <div class="btns"><button class="btn sync">${t('Connect')}</button></div>`);
+  $$('[data-kind]',box).forEach(b=>b.onclick=()=>connect(b.dataset.kind));
+  const done=async list=>{
+   await storePlanner(list);if(id!==meId())return;
+   await cacheFeeds(list);feeds=list;
+   if(box.isConnected)closeSheet();
+   await reload()
+  };
+  $$('.feedrow .dangerghost',box).forEach((b,i)=>b.onclick=()=>busy(b,async()=>{
+   if(id!==meId()||n!==seq)return;
+   const gone=feeds[i];
+   try{school=school.filter(e=>e.feed!==gone.url);await done(feeds.filter(f=>f!==gone))}
+   catch(_){toast(t('Something went wrong.'))}
+  }));
   const btn=$('.sync',box);
   btn.onclick=()=>busy(btn,async()=>{
    try{
     if(btn.disabled)return;
     btn.disabled=true;
     $('.feederror',box).textContent='';
-    const url=plannerURL($('input',box).value);
+    const f=feedURL($('input',box).value);
+    kind=f.kind;
+    if(feeds.some(x=>x.url===f.url))throw {planner:'twice'};
+    if(feeds.length>=5)throw {planner:'limit'};
     if(!box.isConnected||id!==meId())return;
-    const next=await feed(url);
+    const r=await req('/api/p2/planner',{body:{url:f.url}});
+    if(r.plannerError||!Array.isArray(r.events))throw {planner:r.plannerError||'server'};
     if(!box.isConnected||meId()!==id)return;
-    const payload=await E2E.seal(url,(await E2E.key()).pub);
-    if(!box.isConnected||meId()!==id)return;
-    await storePlanner(url);
-    LS.set(link(),payload);if(LS.get(link())!==payload)throw {planner:'storage'};
-    school=next;await reconcile(next);if(id!==meId())return;seq++;loading=false;closeSheet();draw()
-   }catch(_){$('.feederror',box).textContent=plannerError(_.status===429?'busy':_.planner)}
+    await done([...feeds,f])
+   }catch(_){if(box.isConnected)$('.feederror',box).textContent=plannerError(_.status===429?'busy':_.planner,kind)}
    finally{btn.disabled=false}
   })
  }
@@ -668,7 +739,7 @@ const Cal=(()=>{
   const a=read(e.start),b=read(e.end);
   const when=shortDate(a)+(e.allDay?' · '+t('All day')+(add(a,1)<b?' – '+shortDate(add(b,-1)):''):
    ' · '+time(a)+' – '+(date(a)===date(b)?'':shortDate(b)+' ')+time(b)+' · '+duration(a,b));
-  const box=sheet(`<div class="lesson"><small>Smartschool</small><h3>${esc(e.title)}</h3>
+  const box=sheet(`<div class="lesson"><small>${esc(e.source)}</small><h3>${esc(e.title)}</h3>
    <p>${esc(when)}</p><b>${esc(e.location)}</b><div class="lessontext"></div>
    ${e.id?`<details><summary>${t('Original lesson')}</summary><div>${esc([e.original.title,e.original.start,e.original.end,e.original.location,e.original.notes].filter(Boolean).join('\n'))}</div></details>`:''}
    <div class="btns">${e.id?`<button class="btn ghost">${t('Restore')}</button>`:''}${e.sourceId?`<button class="btn change">${t('Edit')}</button>`:''}</div></div>`);
@@ -687,7 +758,7 @@ const Cal=(()=>{
   function field(k,label,v,type='text'){
    return `<label>${label}<input class="in" name="${k}" type="${type}" value="${esc(v)}" maxlength="160" ${k!=='place'?'required':''}></label>`
   }
-  const box=sheet(`<h3>${e.school?'Smartschool':model?t('Preview')+' · '+model:e.id?t('Calendar'):t('New event')}</h3>
+  const box=sheet(`<h3>${e.school?esc(e.source):model?t('Preview')+' · '+model:e.id?t('Calendar'):t('New event')}</h3>
    <form class="calform">${e.school?'<p>'+t('Changes apply only to your Paul2 calendar.')+'</p>':''}<fieldset>
     ${field('subject',t('Title'),e.title)}${picker(e)}
     <label class="calcheck"><input type="checkbox" name="whole" ${e.allDay?'checked':''}>${t('All day')}</label>

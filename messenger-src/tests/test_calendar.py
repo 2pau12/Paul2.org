@@ -116,6 +116,55 @@ END:VCALENDAR""")
             self.assertEqual(result['mode'],'pc')
             self.assertNotIn('other',json.loads(result['text']))
 
+    def test_google_outlook_links(self):
+        google='https://calendar.google.com/calendar/ical/paul%40gmail.com/private-0123456789abcdef0123456789abcdef/basic.ics'
+        live='webcal://outlook.live.com/owa/calendar/00000000-0000-0000-0000-000000000000/1a2b3c4d-1111-2222-3333-444455556666/cid-ABCDEF0123456789/calendar.ics'
+        work='https://outlook.office365.com/owa/calendar/abc123@school.be/def456/calendar.ics'
+        self.assertEqual(p2calendar.match(google)[:2],('google','calendar.google.com'))
+        self.assertEqual(p2calendar.match(live)[:2],('outlook','outlook.live.com'))
+        self.assertEqual(p2calendar.match(work)[:2],('outlook','outlook.office365.com'))
+        self.assertEqual(p2calendar.match('https://school.smartschool.be/planner/sync/ics/a/b')[3],'school.smartschool.be')
+        for bad in ['https://calendar.google.com.evil.org/calendar/ical/x/private-0123456789abcdef/basic.ics',
+                    'https://evil.org/calendar/ical/x/private-0123456789abcdef/basic.ics',
+                    'https://calendar.google.com/calendar/embed?src=x',
+                    'https://outlook.live.com/owa/calendar/a/b/../../x/calendar.ics','https://outlook.live.com/owa/calendar/../x/calendar.ics',
+                    'https://calendar.google.com/calendar/ical/../private-0123456789abcdef/basic.ics',
+                    'https://outlook.live.com@evil.org/owa/calendar/a/b/calendar.ics',
+                    'http://outlook.office365.com/owa/calendar/a/b/calendar.ics']:
+            with self.assertRaisesRegex(p2calendar.PlannerError,'link'):
+                p2calendar.match(bad)
+        with patch('http.client.HTTPSConnection') as conn:
+            conn.return_value.getresponse.return_value.status=302
+            with self.assertRaisesRegex(p2calendar.PlannerError,'expired'):
+                p2calendar.read(google)
+            conn.assert_called_once_with('calendar.google.com',timeout=10)
+            self.assertTrue(conn.return_value.request.call_args[0][1].startswith('/calendar/ical/paul%40gmail.com/'))
+
+    def test_outlook_feed(self):
+        result=p2calendar.parse("""BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:040000008200E00074C5B7101A82E008
+DTSTART;TZID=Romance Standard Time:20261218T140000
+DTEND;TZID=Romance Standard Time:20261218T150000
+SUMMARY:Dentist
+END:VEVENT
+BEGIN:VEVENT
+UID:nameless
+DTSTART;VALUE=DATE:20261219
+END:VEVENT
+END:VCALENDAR""",'outlook:/owa/calendar/a/b/calendar.ics','Outlook')
+        dentist,nameless=result['events']
+        self.assertEqual(dentist['start'],'2026-12-18T14:00:00+01:00')
+        self.assertEqual(nameless['title'],'Outlook')
+        same=p2calendar.parse("""BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:040000008200E00074C5B7101A82E008
+DTSTART:20261218T130000Z
+SUMMARY:Dentist
+END:VEVENT
+END:VCALENDAR""",'school.smartschool.be')
+        self.assertNotEqual(dentist['sourceId'],same['events'][0]['sourceId'])
+
 
 if __name__=='__main__':
     unittest.main()

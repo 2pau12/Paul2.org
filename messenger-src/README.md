@@ -11,3 +11,8 @@
 - Local test without the server: put `mock.js` in a `<script>` right after `<body>` and open
   `index.html?as=paul2` (or `?as=mila` in a second tab). Password for every test account: `password`,
   email code: `123456`.
+- Chess (`src/chess.js`, rules in `src/chess-rules.js`, pieces in `src/chess-pieces.js`): a challenge is an
+  encrypted chat message pointing at a game in the server's `chess` collection. The server
+  (`pb_hooks/p2_chess.pb.js` in p2server.tgz) checks every move with a COPY of `src/chess-rules.js`
+  saved as `pb_hooks/p2_chess_rules.js`: change both together. Test: `node tests/chess.cjs`.
+  For local tests load `src/chess-rules.js` in a `<script>` before `mock.js`.

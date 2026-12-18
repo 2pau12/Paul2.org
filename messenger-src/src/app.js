@@ -11,13 +11,13 @@ function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
  if(p[0]==='calendar')r.tab='calendar';else if(p[0]==='a')r.tab='thaleon';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
- else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join')r.tab='chats';
+ else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join'||p[0]==='chess')r.tab='chats';
  return r}
 
-function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);document.body.insertAdjacentHTML('beforeend',
+function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(sideFold,0);document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
  [['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['calendar','calendar','Calendar'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
- '<div class="grow"></div><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
+ '<div class="grow"></div><button class="rbtn" type="button" id="rside">'+I('panel')+'<span class="rl"></span></button><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><button class="rbtn me" type="button" data-go="#/settings/profile" title="'+t('Profile')+'"></button></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;tabGo(k==='thaleon'?'#/a/ai':k==='settings'&&isWide()?'#/settings/profile':'#/'+k);return}
@@ -31,10 +31,10 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
  set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
 async function route(){if(!me())return;const r=ROUTE=parseRoute();shell();
- stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
+ stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab));
  document.body.classList.toggle('cal-open',r.view==='calendar');if(r.view!=='calendar')Cal.reset();
- const detail=['service','calendar','u','g','o','p','add','invite','join'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ const detail=['service','calendar','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -94,7 +94,9 @@ function wireBanners(){$$('#banners [data-b]').forEach(b=>b.onclick=async()=>{co
 async function drawMain(){const el=$('#main'),r=ROUTE;
  el.classList.toggle('vega',r.view==='a');
  if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
- if(r.view==='service')return P2Services.open(el);
+ if(r.view!=='chess')Chess.close();
+  if(r.view==='chess')return Chess.open(el,r.id);
+  if(r.view==='service')return P2Services.open(el);
  if(r.view==='calendar')return Cal.open(el);
  if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
  if(r.view==='p')return profilePage(el,r.id);
@@ -114,7 +116,7 @@ function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.vie
  if(r.view==='g')groupInfo(d,r.id);else userInfo(d,r.id)}
 
 /* ---------- loading data ---------- */
-async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Story.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
+async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Story.load(),Chess.probe()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
 async function loadConvs(){
  ReadSync.start();const owner=meId(),fresh=!S.read;
  const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;
@@ -241,7 +243,7 @@ async function onLive(topic,d){
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='inv')Invite.live(d)}
+ else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='inv')Invite.live(d);else if(d.t==='chess')Chess.live(d)}
  else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
@@ -304,3 +306,8 @@ if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('io
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open'&&d.url){try{const h=new URL(d.url).hash;if(h)location.hash=h}catch(x){}}});
 async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=await CallAPI.history();S.calls=r.items||[];S.callsAt=Date.now();
  S.missed=S.calls.filter(c=>c.from!==meId()&&!c.answered&&c.ended&&(!seen||new Date(String(c.created).replace(' ','T'))>new Date(seen))).length;if(!seen)LS.set('p2m-callseen',new Date().toISOString()),S.missed=0;badges()}catch(e){}}
+
+/* computers: fold the list on the left away (and back) so the chat or chess board gets the whole width */
+function sideFold(flip){const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-sidehide');if(flip){on=!on;LS.set('p2m-sidehide',on?1:null)}
+ document.body.classList.toggle('sidehide',on);const l=on?t('Show list'):t('Hide list');b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',on);b.querySelector('svg').outerHTML=I(on?'panelopen':'panel');b.querySelector('.rl').textContent=on?t('Show'):t('Hide');
+ b.onclick=()=>{sideFold(true);if(Chess.cur)Chess.draw()}}

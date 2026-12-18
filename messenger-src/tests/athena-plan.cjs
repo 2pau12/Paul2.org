@@ -112,6 +112,23 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  // Stored encrypted, read back after a reload, gone after disconnecting.
  assert(store.has('p2calendar-v1')&&!store.get('p2calendar-v1').includes('Football'),'calendar stored encrypted');
  A.Files.cache.clear();await C.load();assert.strictEqual(C.list.length,lessons.length+4,'calendar loads again');
+ // Plans told to Thaleon are busy time. The night after is checked against the first lesson: up an hour before school.
+ const t=project();t.settings.plans=[{id:'pa',date:'2026-12-21',from:'19:00',to:'01:00',what:'Party'}];A.schedule(t);
+ assert(t.plan.sessions.filter(x=>x.date==='2026-12-21').every(x=>x.end<='19:00'),'nothing planned during the party');
+ assert.deepStrictEqual(J(A.plansOn(t,'2026-12-22')),[[0,60]],'a party past midnight also takes the next morning');
+ const night=J(A.nightAfter(t,t.settings.plans[0]));
+ assert.deepStrictEqual([night.school,night.wake,night.bed,night.sleep],['08:25','07:25','01:30',355],'up at 07:25, in bed at 01:30: 5h55 of sleep');
+ assert.strictEqual(A.schoolOn(t,'2026-12-19'),'','no school on Saturday');
+ // A session started or moved by hand keeps its place; sessions dropped with "do less that day" are not planned again.
+ const u=project();A.schedule(u);const today=D.today(),pin=u.plan.sessions.find(x=>x.date>today&&x.kind==='learn');
+ Object.assign(pin,{date:today,start:'06:00',end:D.hm(360+pin.min),pin:true});A.schedule(u);
+ assert(u.plan.sessions.some(x=>x.id===pin.id&&x.date===today&&x.start==='06:00'),'the pinned session stays where it was put');
+ assert(!u.plan.sessions.some(x=>x.unit===pin.unit&&x.id!==pin.id&&!x.done&&x.min>=pin.min&&D.min(x.start)<0),'its time is not planned twice');
+ const drop=u.plan.sessions.find(x=>!x.pin&&x.kind==='review'),total=id=>u.plan.sessions.filter(x=>x.unit===id).reduce((n,x)=>n+x.min,0);
+ u.plan.dropped={[drop.unit]:total(drop.unit)};A.schedule(u);
+ assert.strictEqual(total(drop.unit),0,'dropped sessions stay dropped after a rebuild');
  await C.off();assert(!C.on&&!store.has('p2calendar-v1')&&!C.busy('2026-12-21').length,'disconnect forgets the calendar');
- console.log('athena plan: ok',s.length,'sessions; calendar ok')
+ const v=project();assert.strictEqual(A.schoolOn(v,'2026-12-21'),'08:30','without a calendar school starts at 08:30 on weekdays');
+ v.settings.school='08:00';assert.strictEqual(A.schoolOn(v,'2026-12-21'),'08:00');assert.strictEqual(A.schoolOn(v,'2026-12-20'),'','not on Sunday');
+ console.log('athena plan: ok',s.length,'sessions; calendar ok; plans, sleep check, pinned and dropped sessions ok')
 })().catch(e=>{console.error(e);process.exit(1)});

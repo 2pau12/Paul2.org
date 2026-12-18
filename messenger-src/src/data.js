@@ -59,7 +59,7 @@ const Auth={
  otpRequest:email=>req('/api/collections/users/request-otp',{body:{email,lang:LANG},noAuth:1}),
  otpLogin:(otpId,code,mfaId)=>req('/api/collections/users/auth-with-otp',{body:Object.assign({otpId,password:code},mfaId?{mfaId}:{}),noAuth:1}),
  async google(age){const m=await Auth.methods();const p=((m.oauth2||{}).providers||[]).find(x=>x.name==='google');if(!p)throw new Error(t('Google login isn’t available right now.'));
-  LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});location.href=p.authURL+encodeURIComponent(location.origin+'/')},
+  LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});{const u=new URL(p.authURL+encodeURIComponent(location.origin+'/'));u.searchParams.set('prompt','select_account');location.href=u.toString()}},
  async googleBack(){const sp=new URLSearchParams(location.search);const code=sp.get('code'),state=sp.get('state'),err=sp.get('error');if(!code&&!err)return null;
   history.replaceState(null,'',location.pathname+'#/chats');const o=LS.get('paul2-oauth');LS.set('paul2-oauth',null);
   if(err)return{error:err==='access_denied'?'':t('Google said: ')+err};

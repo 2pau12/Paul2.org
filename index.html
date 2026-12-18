@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="39d38d5505">
+<meta name="p2-build" content="666b9ae47b">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1478,7 +1478,7 @@ const Auth={
  otpRequest:email=>req('/api/collections/users/request-otp',{body:{email,lang:LANG},noAuth:1}),
  otpLogin:(otpId,code,mfaId)=>req('/api/collections/users/auth-with-otp',{body:Object.assign({otpId,password:code},mfaId?{mfaId}:{}),noAuth:1}),
  async google(age){const m=await Auth.methods();const p=((m.oauth2||{}).providers||[]).find(x=>x.name==='google');if(!p)throw new Error(t('Google login isn’t available right now.'));
-  LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});location.href=p.authURL+encodeURIComponent(location.origin+'/')},
+  LS.set('paul2-oauth',{provider:'google',state:p.state,verifier:p.codeVerifier,age:!!age,at:Date.now()});{const u=new URL(p.authURL+encodeURIComponent(location.origin+'/'));u.searchParams.set('prompt','select_account');location.href=u.toString()}},
  async googleBack(){const sp=new URLSearchParams(location.search);const code=sp.get('code'),state=sp.get('state'),err=sp.get('error');if(!code&&!err)return null;
   history.replaceState(null,'',location.pathname+'#/chats');const o=LS.get('paul2-oauth');LS.set('paul2-oauth',null);
   if(err)return{error:err==='access_denied'?'':t('Google said: ')+err};
@@ -4021,7 +4021,7 @@ async function instGo(){if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.pro
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='39d38d5505';let updLast=0,updShown=false;
+const BUILD='666b9ae47b';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

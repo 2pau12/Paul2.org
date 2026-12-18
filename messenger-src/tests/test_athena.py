@@ -1,0 +1,185 @@
+"""Athena study requests. Run against the unpacked server's ai directory (cd ai && python3 -m pytest ...). No model needed."""
+import datetime
+import json
+import threading
+import unittest
+import p2athena
+
+LOCK = threading.BoundedSemaphore(1)
+
+
+def model(reply):
+    """A fake generate() that returns one fixed JSON object and records the prompts."""
+    calls = []
+    def generate(req, lang, _a, _route):
+        calls.append(req)
+        return {"mode": "smart", "text": json.dumps(reply) if not isinstance(reply, str) else reply}
+    generate.calls = calls
+    return generate
+
+
+def run(body, reply):
+    gen = model(reply)
+    return p2athena.study(body, gen, LOCK, "test"), gen.calls
+
+
+class ExactMath(unittest.TestCase):
+    def test_answers_without_a_model(self):
+        self.assertIn("0.2", p2athena.exact_math("what's 7 divided by 35"))
+        self.assertIn("156", p2athena.exact_math("12 x 13"))
+        self.assertIn("12", p2athena.exact_math("wat is 3 keer 4"))
+        self.assertIn("undefined", p2athena.exact_math("5/0"))
+        self.assertIsNone(p2athena.exact_math("what is photosynthesis"))
+
+    def test_chat_uses_exact_math_first(self):
+        out, calls = run({"mode": "chat", "question": "7 divided by 35", "context": "{}"}, {"reply": "wrong"})
+        self.assertEqual(out["model"], "exact")
+        self.assertEqual(calls, [])
+
+
+class Vocabulary(unittest.TestCase):
+    LIST = "Spanish – Unidad 3 vocabulary (test 19 January)\nla casa - the house\nel perro - the dog\nla playa - the beach\nel coche - the car\n"
+
+    def test_heading_is_not_a_card(self):
+        pairs = p2athena.vocab_pairs(self.LIST)
+        self.assertEqual([p["front"] for p in pairs], ["la casa", "el perro", "la playa", "el coche"])
+
+    def test_greek_word_list_keeps_accents(self):
+        pairs = p2athena.vocab_pairs("ὁ λόγος - het woord\nἡ ὁδός - de weg\nτὸ δῶρον - het geschenk\nἡ γυναῖκα - de vrouw")
+        self.assertEqual(pairs[0], {"front": "ὁ λόγος", "back": "het woord"})
+        self.assertEqual(len(pairs), 4)
+
+    def test_digest_of_a_list_needs_no_model(self):
+        out, calls = run({"mode": "digest", "text": self.LIST, "name": "vocab.txt"}, {})
+        self.assertEqual(out["model"], "source")
+        self.assertEqual(len(out["terms"]), 4)
+        self.assertEqual(calls, [])
+
+    def test_prose_is_not_a_list(self):
+        self.assertEqual(p2athena.vocab_pairs("Photosynthesis happens in chloroplasts.\nIt needs light.\nPlants make glucose.\nOxygen is released."), [])
+
+
+class Digest(unittest.TestCase):
+    def test_terms_must_be_in_the_file(self):
+        text = "Chapter 5 Photosynthesis\nChlorophyll: the green pigment that absorbs light."
+        out, _ = run({"mode": "digest", "text": text, "name": "bio.pdf"},
+                     {"summary": "Photosynthesis.", "topics": ["Photosynthesis"],
+                      "terms": [{"t": "Chlorophyll", "m": "green pigment"}, {"t": "Mitochondria", "m": "made up"}], "dates": []})
+        self.assertEqual([t["t"] for t in out["terms"]], ["Chlorophyll"])
+        self.assertEqual(out["topics"], ["Photosynthesis"])
+
+
+class Chat(unittest.TestCase):
+    def test_collects_tests_and_drops_past_dates(self):
+        today = datetime.date.today()
+        future, past = (today + datetime.timedelta(days=20)).isoformat(), (today - datetime.timedelta(days=3)).isoformat()
+        out, calls = run({"mode": "chat", "question": "Biology and history tests", "context": json.dumps({"today": today.isoformat()})},
+                         {"intent": "info", "reply": "When is history?",
+                          "exams": [{"title": "Biology", "date": future, "topics": ["cells", "genetics"], "hours": 4},
+                                    {"title": "History", "date": past, "topics": []}],
+                          "daily_minutes": 92, "start": "16:30", "days_off": [], "ops": [], "topic": ""})
+        self.assertEqual(out["exams"][0]["date"], future)
+        self.assertEqual(out["exams"][1]["date"], "")
+        self.assertEqual(out["daily_minutes"], 90)
+        self.assertEqual(out["start"], "16:30")
+        # The model gets a ready-made calendar so it never works out weekdays itself.
+        self.assertIn(today.isoformat(), calls[0]["messages"][0]["content"])
+
+    def test_replan_ops_only_for_replan(self):
+        out, _ = run({"mode": "chat", "question": "I didn't finish today", "context": "{}"},
+                     {"intent": "replan", "reply": "Moved.", "ops": [{"op": "carry"}, {"op": "explode"}]})
+        self.assertEqual([o["op"] for o in out["ops"]], ["carry"])
+
+    def test_bad_json_is_retried_then_reported(self):
+        out, calls = run({"mode": "chat", "question": "hello", "context": "{}"}, "not json")
+        self.assertEqual(out, {"error": "model"})
+        self.assertEqual(len(calls), 2)
+
+    def test_calendar_reaches_thaleon(self):
+        cal = {"connected": True, "tomorrow": ["08:25–16:25 school: Latijn, Wiskunde"],
+               "tests": [{"date": "2027-01-08", "time": "10:20", "title": "Wiskunde: toets hoofdstuk 4", "in_athena": False}],
+               "todos": [{"due": "2026-12-18 08:25", "title": "Latijn: vertaling p. 52"}]}
+        _, calls = run({"mode": "chat", "question": "What do I have tomorrow?", "context": json.dumps({"calendar": cal, "secret": "x"})},
+                       {"intent": "question", "reply": "Latin and maths."})
+        user = json.loads(calls[0]["messages"][1]["content"])
+        self.assertEqual(user["context"]["calendar"]["tests"][0]["title"], "Wiskunde: toets hoofdstuk 4")
+        self.assertNotIn("secret", user["context"])
+        self.assertIn("in_athena=false", calls[0]["messages"][0]["content"])
+
+    def test_goals_fitness_and_rest(self):
+        today = datetime.date.today()
+        later, past = (today + datetime.timedelta(days=60)).isoformat(), (today - datetime.timedelta(days=2)).isoformat()
+        out, calls = run({"mode": "chat", "question": "I want to get good at chess and fitter, gym on Monday and Thursday after 18:00", "context": "{}"},
+                         {"intent": "info", "reply": "That is about 25 minutes a day.",
+                          "exams": [{"title": "Chess", "type": "chess", "goal": "Beat my brother", "serious": "serious", "date": later, "chess_format": "blitz", "hours": 40},
+                                    {"title": "Workout", "type": "fitness", "goal": "10 pull-ups", "serious": "nonsense", "date": later},
+                                    {"title": "Odd", "type": "rocket"}],
+                          "fitness": {"gym": True, "gym_days": [0, 3, 9], "gym_from": "18:00", "gym_to": "25:00", "per_week": 3, "minutes": 60, "body": {"weight_kg": 70, "age": "old"}},
+                          "rest": {"sleep_hours": 9, "wake": "07:00", "free_minutes": 125,
+                                   "days": [{"weekday": 4, "free_minutes": 600}, {"date": past, "sleep_hours": 10}, {"date": later, "sleep_hours": 30}, {"weekday": 2}]}})
+        chess, fit, odd = out["exams"]
+        self.assertEqual((chess["type"], chess["chess_format"], chess["serious"]), ("chess", "blitz", "serious"))
+        self.assertEqual((fit["type"], fit["serious"]), ("fitness", ""))
+        self.assertEqual(odd["type"], "test")
+        self.assertEqual(out["fitness"]["gym_days"], [0, 3])
+        self.assertEqual((out["fitness"]["gym_from"], out["fitness"]["gym_to"]), ("18:00", ""))
+        self.assertEqual(out["fitness"]["body"], {"weight_kg": 70.0})
+        self.assertEqual(out["rest"]["sleep_hours"], 9)
+        self.assertEqual(out["rest"]["free_minutes"], 120)
+        self.assertEqual(out["rest"]["days"], [{"date": "", "weekday": 4, "sleep_hours": None, "free_minutes": 600}])
+        self.assertIn("never comment on how someone looks", calls[0]["messages"][0]["content"])
+
+    def test_no_rest_when_not_asked(self):
+        out, _ = run({"mode": "chat", "question": "hi", "context": "{}"}, {"intent": "chat", "reply": "Hi!", "rest": {"days": []}})
+        self.assertNotIn("rest", out)
+
+    def test_mock_test_mixes_choices(self):
+        out, calls = run({"mode": "quiz", "topic": "Biology", "topics": ["cells", "genetics"], "mixed": True, "count": 4},
+                         {"questions": [{"q": "What is a cell?", "a": "The basic unit of life.", "topic": "cells"},
+                                        {"q": "Which base pairs with A?", "a": "T", "topic": "genetics", "choices": ["T", "G", "C", "U"], "correct": 0},
+                                        {"q": "Bad choice", "a": "x", "choices": ["a", "b"], "correct": 5}]})
+        self.assertEqual(len(out["items"]), 3)
+        self.assertNotIn("choices", out["items"][0])
+        self.assertEqual((out["items"][1]["choices"], out["items"][1]["correct"]), (["T", "G", "C", "U"], 0))
+        self.assertNotIn("choices", out["items"][2])
+        self.assertIn("cells; genetics", calls[0]["messages"][0]["content"])
+
+    def test_translate_and_workout(self):
+        out, calls = run({"mode": "translate", "target": "Latin", "level": "beginner", "words": ["puella", "aqua"]},
+                         {"items": [{"from": "The girl carries water.", "to": "Puella aquam portat.", "dir": "to_target", "note": "aquam: accusative"},
+                                    {"from": "", "to": "x"}]})
+        self.assertEqual(out["items"], [{"front": "The girl carries water.", "back": "Puella aquam portat.", "dir": "to_target", "note": "aquam: accusative"}])
+        self.assertIn("puella, aqua", calls[0]["messages"][0]["content"])
+        out, calls = run({"mode": "workout", "goal": "10 pull-ups", "weeks": 12, "fitness": {"gym": False, "per_week": 2, "minutes": 40}},
+                         {"summary": "Two sessions a week.", "sessions": [{"name": "A", "exercises": [{"name": "Push-up", "sets": 3, "reps": "8"}, {"name": ""}]}, "junk"],
+                          "progress": "Add a rep each week.", "warmup": "Jog in place."})
+        self.assertEqual(out["sessions"], [{"name": "A", "exercises": [{"name": "Push-up", "sets": 3, "reps": "8", "rest": "", "tip": ""}]}])
+        self.assertIn("without a gym", calls[0]["messages"][0]["content"])
+        self.assertIn("exactly 2 different sessions", calls[0]["messages"][0]["content"])
+
+    def test_excerpts_are_marked_untrusted(self):
+        _, calls = run({"mode": "chat", "question": "what is osmosis", "context": "{}", "text": "[bio.pdf · page 2]\nOsmosis is..."},
+                       {"intent": "question", "reply": "Osmosis is..."})
+        user = calls[0]["messages"][1]["content"]
+        self.assertIn("EXCERPTS", user)
+        self.assertIn("untrusted", calls[0]["messages"][0]["content"])
+
+
+class Practice(unittest.TestCase):
+    def test_quiz_and_grade(self):
+        out, _ = run({"mode": "quiz", "text": "Osmosis is the diffusion of water.", "count": 3},
+                     {"questions": [{"q": "What is osmosis?", "a": "Diffusion of water.", "topic": "cells"}]})
+        self.assertEqual(out["items"][0]["front"], "What is osmosis?")
+        out, _ = run({"mode": "grade", "question": "What is osmosis?", "key": "Diffusion of water", "answer": "water moving"},
+                     {"score": 1.7, "feedback": "Right."})
+        self.assertEqual(out["score"], 1.0)
+        self.assertTrue(out["correct"])
+
+    def test_empty_answer_scores_zero_without_model(self):
+        out, calls = run({"mode": "grade", "question": "q", "key": "k", "answer": "  "}, {})
+        self.assertEqual(out["score"], 0)
+        self.assertEqual(calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

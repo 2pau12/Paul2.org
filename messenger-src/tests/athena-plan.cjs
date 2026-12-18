@@ -59,6 +59,25 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  assert.strictEqual(JSON.stringify(g.plan.sessions.filter(x=>x.exam!=='ch').map(x=>x.id+x.date+x.start)),before,'only: the rest of the plan stays');
  assert(!g.plan.sessions.some(x=>x.tool==='chess:test'),'no level test once the level is known');
 }
+// Rest: enough sleep and free time, and lighter days.
+{
+ const r=project();r.settings.minutes=240;r.settings.end='23:30';r.settings.start='16:30';
+ r.settings.rest={on:true,sleep:9,wake:'07:00',free:180,days:{'w4':{sleep:10},'2026-12-29':{free:600},'2026-12-30':{free:300}}};
+ r.exams.push({id:'gym',type:'fitness',title:'Workout',goal:'Fitter',date:'2027-01-14',time:'',hours:null,files:[],topics:[],fit:{gym:true,days:[1],from:'19:00',to:'23:00',per:1,min:60}});
+ A.schedule(r);const rs=r.plan.sessions,day=d=>rs.filter(x=>x.date===d);
+ assert(rs.length>5,'still a plan');
+ // Bedtime 22:00 (wake 07:00 minus 9h), so nothing after 21:30; on Fridays 10h sleep, so nothing after 20:30.
+ for(const x of rs){assert(x.end<='21:30','nothing after bedtime minus 30 minutes: '+x.date+' '+x.end);if(D.wd(x.date)===4)assert(x.end<='20:30','more sleep on Fridays: '+x.date+' '+x.end)}
+ // 16:30 to 22:00 is 5h30; with 3h free time at most 2h30 goes to study and training.
+ const dates=[...new Set(rs.map(x=>x.date))];
+ for(const d of dates){const m=day(d).reduce((n,x)=>n+x.min,0);assert(m<=150,'free time kept on '+d+': '+m+' minutes planned')}
+ assert(day('2026-12-29').length===0,'a whole free evening has nothing planned');
+ assert(day('2026-12-30').reduce((n,x)=>n+x.min,0)<=30,'more free time on one day: '+day('2026-12-30').reduce((n,x)=>n+x.min,0));
+ // Tuesdays: the workout counts as time taken, so study + workout stays within the room.
+ for(const d of dates.filter(d=>D.wd(d)===1)){const w=day(d).filter(x=>x.kind==='workout').reduce((n,x)=>n+x.min,0);if(w)assert(day(d).reduce((n,x)=>n+x.min,0)<=150,'workout day keeps free time '+d)}
+ assert.strictEqual(A.room(r,'2026-12-21'),150);assert.strictEqual(A.room(r,'2026-12-29'),0);
+ r.settings.rest.on=false;assert.strictEqual(A.restOf(r.settings,'2026-12-21'),null,'rest rules off');
+}
 // The Paul2 calendar: lessons, appointments and homework shape the plan (only once the student connects it).
 (async()=>{
  const store=new Map();

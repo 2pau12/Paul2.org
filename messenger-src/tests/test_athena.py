@@ -106,6 +106,57 @@ class Chat(unittest.TestCase):
         self.assertNotIn("secret", user["context"])
         self.assertIn("in_athena=false", calls[0]["messages"][0]["content"])
 
+    def test_goals_fitness_and_rest(self):
+        today = datetime.date.today()
+        later, past = (today + datetime.timedelta(days=60)).isoformat(), (today - datetime.timedelta(days=2)).isoformat()
+        out, calls = run({"mode": "chat", "question": "I want to get good at chess and fitter, gym on Monday and Thursday after 18:00", "context": "{}"},
+                         {"intent": "info", "reply": "That is about 25 minutes a day.",
+                          "exams": [{"title": "Chess", "type": "chess", "goal": "Beat my brother", "serious": "serious", "date": later, "chess_format": "blitz", "hours": 40},
+                                    {"title": "Workout", "type": "fitness", "goal": "10 pull-ups", "serious": "nonsense", "date": later},
+                                    {"title": "Odd", "type": "rocket"}],
+                          "fitness": {"gym": True, "gym_days": [0, 3, 9], "gym_from": "18:00", "gym_to": "25:00", "per_week": 3, "minutes": 60, "body": {"weight_kg": 70, "age": "old"}},
+                          "rest": {"sleep_hours": 9, "wake": "07:00", "free_minutes": 125,
+                                   "days": [{"weekday": 4, "free_minutes": 600}, {"date": past, "sleep_hours": 10}, {"date": later, "sleep_hours": 30}, {"weekday": 2}]}})
+        chess, fit, odd = out["exams"]
+        self.assertEqual((chess["type"], chess["chess_format"], chess["serious"]), ("chess", "blitz", "serious"))
+        self.assertEqual((fit["type"], fit["serious"]), ("fitness", ""))
+        self.assertEqual(odd["type"], "test")
+        self.assertEqual(out["fitness"]["gym_days"], [0, 3])
+        self.assertEqual((out["fitness"]["gym_from"], out["fitness"]["gym_to"]), ("18:00", ""))
+        self.assertEqual(out["fitness"]["body"], {"weight_kg": 70.0})
+        self.assertEqual(out["rest"]["sleep_hours"], 9)
+        self.assertEqual(out["rest"]["free_minutes"], 120)
+        self.assertEqual(out["rest"]["days"], [{"date": "", "weekday": 4, "sleep_hours": None, "free_minutes": 600}])
+        self.assertIn("never comment on how someone looks", calls[0]["messages"][0]["content"])
+
+    def test_no_rest_when_not_asked(self):
+        out, _ = run({"mode": "chat", "question": "hi", "context": "{}"}, {"intent": "chat", "reply": "Hi!", "rest": {"days": []}})
+        self.assertNotIn("rest", out)
+
+    def test_mock_test_mixes_choices(self):
+        out, calls = run({"mode": "quiz", "topic": "Biology", "topics": ["cells", "genetics"], "mixed": True, "count": 4},
+                         {"questions": [{"q": "What is a cell?", "a": "The basic unit of life.", "topic": "cells"},
+                                        {"q": "Which base pairs with A?", "a": "T", "topic": "genetics", "choices": ["T", "G", "C", "U"], "correct": 0},
+                                        {"q": "Bad choice", "a": "x", "choices": ["a", "b"], "correct": 5}]})
+        self.assertEqual(len(out["items"]), 3)
+        self.assertNotIn("choices", out["items"][0])
+        self.assertEqual((out["items"][1]["choices"], out["items"][1]["correct"]), (["T", "G", "C", "U"], 0))
+        self.assertNotIn("choices", out["items"][2])
+        self.assertIn("cells; genetics", calls[0]["messages"][0]["content"])
+
+    def test_translate_and_workout(self):
+        out, calls = run({"mode": "translate", "target": "Latin", "level": "beginner", "words": ["puella", "aqua"]},
+                         {"items": [{"from": "The girl carries water.", "to": "Puella aquam portat.", "dir": "to_target", "note": "aquam: accusative"},
+                                    {"from": "", "to": "x"}]})
+        self.assertEqual(out["items"], [{"front": "The girl carries water.", "back": "Puella aquam portat.", "dir": "to_target", "note": "aquam: accusative"}])
+        self.assertIn("puella, aqua", calls[0]["messages"][0]["content"])
+        out, calls = run({"mode": "workout", "goal": "10 pull-ups", "weeks": 12, "fitness": {"gym": False, "per_week": 2, "minutes": 40}},
+                         {"summary": "Two sessions a week.", "sessions": [{"name": "A", "exercises": [{"name": "Push-up", "sets": 3, "reps": "8"}, {"name": ""}]}, "junk"],
+                          "progress": "Add a rep each week.", "warmup": "Jog in place."})
+        self.assertEqual(out["sessions"], [{"name": "A", "exercises": [{"name": "Push-up", "sets": 3, "reps": "8", "rest": "", "tip": ""}]}])
+        self.assertIn("without a gym", calls[0]["messages"][0]["content"])
+        self.assertIn("exactly 2 different sessions", calls[0]["messages"][0]["content"])
+
     def test_excerpts_are_marked_untrusted(self):
         _, calls = run({"mode": "chat", "question": "what is osmosis", "context": "{}", "text": "[bio.pdf · page 2]\nOsmosis is..."},
                        {"intent": "question", "reply": "Osmosis is..."})

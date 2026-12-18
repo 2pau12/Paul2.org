@@ -18,9 +18,10 @@ def model(reply):
     return generate
 
 
-def run(body, reply):
+def run(body, reply, route="smart"):
+    """route "smart": the student's PC answers (the default tier). False: the student picked Easy (the server model)."""
     gen = model(reply)
-    return p2athena.study(body, gen, LOCK, "test"), gen.calls
+    return p2athena.study(body, gen, LOCK, "test", route), gen.calls
 
 
 class ExactMath(unittest.TestCase):
@@ -144,6 +145,68 @@ class Chat(unittest.TestCase):
         out = p2athena.study({"mode": "chat", "question": "Explain the French Revolution", "context": json.dumps(ctx)}, generate, LOCK, "test", "deep")
         self.assertNotIn("exams", out)
 
+    def test_long_prompt_never_goes_to_the_small_server_model(self):
+        # Dec 18: with the PC off, the server model (one CPU) first had to read the 3,000-token prompt, which took over a
+        # minute, and the second message timed out ("Thaleon could not answer"). Now it gets the short prompt right away.
+        def generate(req, lang, _a, route):
+            generate.seen.append((route, "In this turn" in req["messages"][0]["content"], req.get("_pc_only")))
+            if req.get("_pc_only"):
+                return {"text": "", "mode": "offline"}          # what p2ai.generate says when the PC does not answer
+            if "In this turn" in req["messages"][0]["content"]:
+                raise AssertionError("the long prompt reached the server model")
+            return {"mode": "basic", "text": json.dumps({"intent": "question", "reply": "Mitochondria make energy for the cell."})}
+        generate.seen = []
+        out = p2athena.study({"mode": "chat", "question": "What do mitochondria do?", "context": "{}"}, generate, LOCK, "test", "smart")
+        self.assertEqual(generate.seen, [("smart", True, True), (False, False, None)])
+        self.assertEqual((out["reply"], out["model"]), ("Mitochondria make energy for the cell.", "basic"))
+        # Easy (route False): only the short prompt, once.
+        generate.seen = []
+        p2athena.study({"mode": "chat", "question": "What do mitochondria do?", "context": "{}"}, generate, LOCK, "test", False)
+        self.assertEqual(generate.seen, [(False, False, None)])
+
+    def test_pauls_two_messages_on_the_backup_model(self):
+        # Paul2's own test (Dec 18 15:49): the PC was off, both turns only reached the small model.
+        today = datetime.date.today()
+        first = ("My tests didn't go that well, especially bad was Latin, French and old Greek. I'd like to work on that for the next "
+                 "two weeks starting tomorrow, 45 to an hour every day in minutes.")
+        second = ("I'd like to for French I'd like to work on the Passey Compose in Latin. I'd like to just do vocabulary and the different "
+                  "tenses and the different declinations and for Greek I'd like to do mythology mostly with also vocab and translations. "
+                  "About 60 minutes a day maximum. I I have, I don't really have a goal.")
+        def generate(req, lang, _a, route):
+            if req.get("_pc_only"):
+                return {"text": "", "mode": "offline"}
+            return {"mode": "basic", "text": json.dumps({"intent": "info", "reply": "Which topic first?",
+                                                         "exams": [{"title": "Passé composé", "type": "test", "date": "2026-12-19"}]})}
+        until = (today + datetime.timedelta(days=14)).isoformat()
+        ctx = {"view": "intake", "today": today.isoformat(), "exams": [], "recent": []}
+        out = p2athena.study({"mode": "chat", "question": first, "context": json.dumps(ctx)}, generate, LOCK, "test", "smart")
+        self.assertEqual([(e["title"], e["type"], e["date"]) for e in out["exams"]],
+                         [("Latin", "language", until), ("French", "language", until), ("Old Greek", "language", until)])
+        self.assertEqual((out["daily_minutes"], out["days_off"], out["facts"]), (60, [today.isoformat()], True))
+        ctx["recent"] = [["u", first], ["a", "Got it."]]
+        out = p2athena.study({"mode": "chat", "question": second, "context": json.dumps(ctx)}, generate, LOCK, "test", "smart")
+        self.assertEqual([(e["title"], e["topics"]) for e in out["exams"]],
+                         [("Latin", ["Vocabulary", "Tenses", "Declinations"]), ("French", ["Passey Compose"]),
+                          ("Old Greek", ["Mythology", "Vocab", "Translations"])])  # not the model's made-up "Passé composé" test
+        self.assertEqual(out["daily_minutes"], 60)
+
+    def test_backup_model_keeps_what_the_student_did_say(self):
+        # The student's words win, but a date they wrote, and the kind of goal, still come from the small model.
+        def generate(req, lang, _a, route):
+            if req.get("_pc_only"):
+                return {"text": "", "mode": "offline"}
+            return {"mode": "basic", "text": json.dumps(generate.reply)}
+        ctx = json.dumps({"view": "intake", "today": "2026-12-17", "exams": [], "recent": []})
+        generate.reply = {"intent": "info", "reply": "Noted.", "exams": [{"title": "Biology", "type": "test", "date": "2027-01-12", "topics": ["Cells", "Genetics"]},
+                                                                       {"title": "History", "type": "test", "date": "2027-01-15"}]}
+        out = p2athena.study({"mode": "chat", "question": "I have a Biology test on 12 January about genetics, and History", "context": ctx}, generate, LOCK, "test", "smart")
+        self.assertEqual([(e["title"], e["date"], e["topics"]) for e in out["exams"]], [("Biology", "2027-01-12", ["Genetics"]), ("History", "2027-01-15", [])])
+        out = p2athena.study({"mode": "chat", "question": "I have a Biology test and History", "context": ctx}, generate, LOCK, "test", "smart")
+        self.assertEqual([e["date"] for e in out["exams"]], ["", ""])         # no date written: none made up
+        generate.reply = {"intent": "chat", "reply": "Start with the alphabet.", "exams": [{"title": "Ancient Greek", "type": "language", "date": "2026-12-24"}]}
+        out = p2athena.study({"mode": "chat", "question": "how should I start with Greek?", "context": ctx}, generate, LOCK, "test", "smart")
+        self.assertEqual([(e["title"], e["type"], e["date"]) for e in out["exams"]], [("Greek", "language", "")])
+
     def test_facts_are_not_guessed(self):
         t = datetime.date(2026, 12, 18)
         self.assertEqual(p2athena._facts(["Can you answer in English please"], t), {})
@@ -152,6 +215,14 @@ class Chat(unittest.TestCase):
         f = p2athena._facts(["Ik wil Spaans leren voor de lol, twee maanden, een half uur per dag"], t)
         self.assertEqual([(e["title"], e["type"], e["date"]) for e in f["exams"]], [("Spaans", "language", "2027-02-16")])
         self.assertEqual(f["daily_minutes"], 30)
+        # Topics only when the student named them right after the subject; a new sentence about something else is not one.
+        f = p2athena._facts(["French and maths. I need to learn the passé composé for French"], t)
+        self.assertEqual([e["topics"] for e in f["exams"]], [[], []])
+        f = p2athena._facts(["Ik heb volgende week toetsen Frans en wiskunde. Voor Frans de passé composé en woordenschat, voor wiskunde vergelijkingen"], t)
+        self.assertEqual([(e["title"], e["type"], e["topics"]) for e in f["exams"]],
+                         [("Frans", "test", ["Passé composé", "Woordenschat"]), ("Wiskunde", "test", ["Vergelijkingen"])])
+        f = p2athena._facts(["Oud-Grieks en Latijn voor de lol, drie maanden"], t)
+        self.assertEqual([(e["title"], e["topics"]) for e in f["exams"]], [("Oud-Grieks", []), ("Latijn", [])])
 
     def test_plans_and_start_now(self):
         today = datetime.date.today().isoformat()

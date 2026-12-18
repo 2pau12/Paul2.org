@@ -108,6 +108,35 @@ class Routing(unittest.TestCase):
                 ai.socket.SOL_SOCKET, ai.socket.SO_BINDTODEVICE, b'wg-thaleon\0')
             sock.return_value.connect.assert_not_called()
 
+    def study(self, pc_only=True):
+        body = {"_study": True, "_pc_only": pc_only, "model": "local", "max_tokens": 50,
+                "messages": [{"role": "system", "content": "You are Thaleon, a conversational study coach."}, {"role": "user", "content": "hi"}]}
+        return ai.generate(body, "en", None, "smart")
+
+    def test_athena_long_prompt_only_on_the_pc(self):
+        self.assertEqual(self.study()["mode"], "smart")
+        self.assertEqual(self.server.calls[-1][1]["keep_alive"], "30m")       # the model stays loaded between messages
+        self.server.mode = "disconnect"
+        self.assertEqual(self.study(), {"text": "", "mode": "offline"})        # Athena then sends the short prompt to the server
+        self.assertFalse(any(c[0] != "/api/chat" for c in self.server.calls))
+        self.assertEqual(self.study(pc_only=False)["mode"], "basic")
+
+    def test_slow_pc_is_skipped_for_a_while(self):
+        self.server.mode = "stall"
+        with patch.object(ai, "pc_wait", lambda *a: .3), patch.dict(ai.pc_state, slow_until=0.0):
+            self.assertEqual(self.study()["mode"], "offline")
+            n = len(self.server.calls)
+            start = time.monotonic()
+            self.assertEqual(self.study()["mode"], "offline")                  # no second wait for the same slow PC
+            self.assertLess(time.monotonic() - start, .1)
+            time.sleep(.5)
+            self.assertEqual(len(self.server.calls), n)
+            self.assertEqual(self.ask(), "basic")                              # the messenger still tries the PC itself
+            self.assertEqual(len(self.server.calls), n + 2)
+            self.server.mode = "ok"
+            ai.pc_state["slow_until"] = 0.0
+            self.assertEqual(self.study()["mode"], "smart")
+
     def test_timeout(self):
         self.server.mode = 'stall'
         start = time.monotonic()

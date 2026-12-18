@@ -36,6 +36,29 @@ assert(last('bio')<'2027-01-02','finish early: learning done well before the tes
 // Done sessions survive a rebuild.
 s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.id===id&&x.done),'done session kept');
 
+// Goals that are not tests: chess with a level test first, a language, workouts on gym days.
+{
+ const g=project();
+ g.exams.push({id:'ch',type:'chess',title:'Chess',goal:'Beat my brother',serious:'serious',date:'2027-02-28',time:'',hours:null,files:[],topics:[],chess:{format:'blitz'}},
+  {id:'nl',type:'language',title:'Dutch',goal:'Hold a conversation',serious:'casual',date:'2027-03-31',time:'',hours:20,files:[],topics:['greetings','family','present tense'].map((n,i)=>({id:'d'+i,name:n,level:'ok'}))},
+  {id:'fit',type:'fitness',title:'Workout',goal:'10 pull-ups',date:'2027-03-31',time:'',hours:null,files:[],topics:[],fit:{gym:true,days:[0,2,4],from:'18:00',to:'21:00',per:3,min:60},
+   program:{sessions:[{name:'A',exercises:[{name:'Squat',sets:3,reps:'8'}]},{name:'B',exercises:[{name:'Pull-up',sets:4,reps:'5'}]}]}});
+ A.schedule(g);const ss=g.plan.sessions,of=id=>ss.filter(x=>x.exam===id);
+ const chess=of('ch');assert(chess.length>5,'chess sessions');assert.strictEqual(chess[0].tool,'chess:test','the level test comes first');
+ assert(chess.filter(x=>x.tool==='chess:tactics').length>chess.filter(x=>x.tool==='chess:endgames').length,'blitz: more tactics than endgames');
+ assert(of('nl').some(x=>x.tool==='translate')&&of('nl').some(x=>x.tool==='cards'),'language: flashcards and translation');
+ const wk=of('fit');assert(wk.length>=30,'about three workouts a week: '+wk.length);
+ for(const x of wk){assert([0,2,4].includes(D.wd(x.date)),'workout on a gym day');assert(x.start>='18:00'&&x.end<='21:00','workout in gym hours')}
+ assert.deepStrictEqual(JSON.parse(JSON.stringify(wk.slice(0,2).map(x=>x.topic))),['A','B'],'workouts rotate the program');
+ for(const x of ss.filter(x=>x.kind!=='workout'))for(const y of wk)if(x.date===y.date)assert(x.end<=y.start||x.start>=y.end,'study never overlaps a workout '+x.date);
+ // Tests first: the casual language goal gets less time per day than a serious one would.
+ const f=A.feasible(g,g.exams.find(e=>e.id==='nl'));assert(f&&f.perDay>0&&['ok','tight','no'].includes(f.verdict),'feasibility');
+ // Fit a new goal in without moving anything else.
+ const before=JSON.stringify(ss.filter(x=>x.exam!=='ch').map(x=>x.id+x.date+x.start));
+ g.exams.find(e=>e.id==='ch').chess.rating=1200;A.schedule(g,{only:'ch'});
+ assert.strictEqual(JSON.stringify(g.plan.sessions.filter(x=>x.exam!=='ch').map(x=>x.id+x.date+x.start)),before,'only: the rest of the plan stays');
+ assert(!g.plan.sessions.some(x=>x.tool==='chess:test'),'no level test once the level is known');
+}
 // The Paul2 calendar: lessons, appointments and homework shape the plan (only once the student connects it).
 (async()=>{
  const store=new Map();

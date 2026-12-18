@@ -157,5 +157,17 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  const g=project();g.exams.push({id:'fr1',title:'French',date:'2027-01-14',time:'',hours:null,files:[],topics:[{id:'f0',name:'verbs',level:'ok'}]},{id:'ma1',title:'Maths',date:'2027-01-14',time:'',hours:null,files:[],topics:[{id:'m0',name:'algebra',level:'ok'}]});
  g.rank=['his','bio','fr1','ma1'];const w1=A.weights(g);A.S.report=A.blankReport();const w0=A.weights(g);
  assert(w1.fr1/w0.fr1>1.05&&w1.ma1/w0.ma1<1,'grades move study time: '+JSON.stringify([w1,w0]));
+ // User test (Dec 18): after a grade, today stays as the student saw it; what was done today uses up today's time; no 10-minute leftovers.
+ {
+  A.S.report=A.blankReport();const u=project();A.schedule(u);const t=D.today(),on=x=>x.date===t;
+  const first=u.plan.sessions.filter(on);assert(first.length>=1,'sessions today');first[0].done=true;
+  const ids=first.slice(1).map(x=>x.id).join();
+  u.exams[1].topics[0].level='weak';A.schedule(u,{keepToday:true});
+  assert.strictEqual(u.plan.sessions.filter(x=>on(x)&&!x.done).map(x=>x.id).join(),ids,'keepToday: the rest of today is unchanged');
+  A.schedule(u);const today=u.plan.sessions.filter(on).reduce((n,x)=>n+x.min,0);
+  assert(today<=u.settings.minutes+10,'done + new sessions today stay within the day: '+today);
+  const d=u.plan.sessions.find(x=>x.done),unit=A.units(u).find(x=>x.id===d.unit);d.min=unit.min-10;A.schedule(u);
+  assert(!u.plan.sessions.some(x=>!x.done&&x.unit===d.unit),'a studied part with 10 minutes left is not planned again');
+ }
  console.log('athena plan: ok',s.length,'sessions; calendar ok; plans, sleep check, pinned and dropped sessions ok; FSRS, report card, grade factors ok')
 })().catch(e=>{console.error(e);process.exit(1)});

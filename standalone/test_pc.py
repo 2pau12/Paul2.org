@@ -25,8 +25,14 @@ class Stub(BaseHTTPRequestHandler):
             if self.server.mode == 'stall':
                 time.sleep(0.7)
                 return
+            if self.server.mode == 'nomodel' and body['model'] != 'qwen3:8b':
+                self.send_response(404)
+                self.end_headers()
+                self.wfile.write(json.dumps({'error': 'model "%s" not found, try pulling it first' % body['model']}).encode())
+                return
             status, data = {
                 'ok': (200, {'message': {'content': '**PC**'}, 'done': True}),
+                'nomodel': (200, {'message': {'content': '**PC**'}, 'done': True}),
                 'empty': (200, {'message': {'content': '  '}, 'done': True}),
                 'partial': (200, {'message': {'content': 'partial'}, 'done': False}),
                 'missing': (404, {}),
@@ -120,6 +126,16 @@ class Routing(unittest.TestCase):
         self.assertEqual(self.study(), {"text": "", "mode": "offline"})        # Athena then sends the short prompt to the server
         self.assertFalse(any(c[0] != "/api/chat" for c in self.server.calls))
         self.assertEqual(self.study(pc_only=False)["mode"], "basic")
+
+    def test_missing_model_uses_the_installed_one(self):
+        # Athena's default tier is Smart (qwen3.5:9b); the PC setup only pulls qwen3:8b.
+        self.server.mode = "nomodel"
+        with patch.dict(ai.pc_state, missing={}):
+            self.assertEqual(self.study()["mode"], "medium")
+            self.assertEqual([c[1]["model"] for c in self.server.calls], ["qwen3.5:9b", "qwen3:8b"])
+            self.assertEqual(self.study()["mode"], "medium")                  # no second try of the missing model
+            self.assertEqual([c[1]["model"] for c in self.server.calls][2:], ["qwen3:8b"])
+            self.assertEqual(ai.answer("Explain how rainbows work", [], "en", pc_opt_in=True)["mode"], "pc")
 
     def test_slow_pc_is_skipped_for_a_while(self):
         self.server.mode = "stall"

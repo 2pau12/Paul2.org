@@ -466,7 +466,6 @@
 465|Pas d’e-mail ? Regarde dans tes spams.
 466|Utiliser un autre compte
 467|Pas encore confirmé. Ouvre d’abord le lien dans l’e-mail.
-
 468|Plus tard
 469|Me le rappeler plus tard
 470|Me rappeler ce message
@@ -994,3 +993,104 @@
 992|Laisse ton navigateur tourner en arrière-plan. Quand il est complètement fermé, il ne peut pas afficher les appels.
 993|Windows : Paramètres › Système › Notifications › laisse ton navigateur activé et Ne pas déranger désactivé.
 994|Mac : Réglages Système › Notifications › ton navigateur › choisis Alertes pour que les appels restent à l’écran.
+995|Défier {n} aux échecs
+996|Les couleurs sont tirées au sort quand l’invitation est acceptée.
+997|Temps pour chaque joueur
+998|Secondes en plus par coup
+999|Envoyer le défi
+1000|Le serveur doit être mis à jour avant de pouvoir jouer aux échecs.
+1001|Défi d’échecs
+1002|par échec et mat
+1003|par abandon
+1004|au temps
+1005|par pat
+1006|pas assez de pièces pour gagner
+1007|même position trois fois
+1008|50 coups sans prise
+1009|d’un commun accord
+1010|Partie annulée
+1011|Nulle
+1012|Tu as gagné
+1013|{n} a gagné
+1014|Échecs
+1015|{n} coups
+1016|Voir la partie
+1017|Revanche
+1018|{n} te défie aux échecs
+1019|En attente de la réponse de {n}…
+1020|Ce défi a expiré.
+1021|Défi annulé
+1022|Tu as refusé
+1023|{n} a refusé
+1024|À toi de jouer
+1025|Au tour de {n}
+1026|Ouvrir l’échiquier
+1027|chacun
+1028|{n} a accepté ton défi d’échecs
+1029|Cette partie n’existe plus.
+1030|Discussion
+1031|{n} propose la nulle
+1032|Accepter la nulle
+1033|Tu as proposé la nulle
+1034|À toi de jouer. Les pendules démarrent quand vous avez joué chacun un coup.
+1035|En attente du premier coup de {n}…
+1036|Voir l’échiquier
+1037|Proposer la nulle
+1038|Annuler la partie
+1039|Abandonner
+1040|Retourner l’échiquier
+1041|Aucun coup pour l’instant
+1042|Pièces
+1043|Annuler cette partie ?
+1044|Abandonner cette partie ?
+1045|{n} gagne la partie.
+1046|Jouer aux échecs
+1047|Ce n’est pas ta partie.
+1048|Seule la personne défiée peut répondre.
+1049|Ce défi a déjà reçu une réponse.
+1050|Cette partie est terminée.
+1051|Le temps est écoulé.
+1052|Il reste du temps à la pendule.
+1053|Ce n’est pas ton tour.
+1054|L’échiquier a changé. Réessaie.
+1055|Ce coup n’est pas autorisé.
+1056|Tu ne peux défier que les personnes qui ont accepté ta demande d’ami.
+1057|Choisis un temps pour chaque joueur.
+1058|Tu as envoyé beaucoup de défis cette heure-ci. Réessaie plus tard.
+1059|{n} veut reprendre son dernier coup
+1060|Accepter
+1061|Tu as demandé à reprendre ton coup
+1062|Reprendre
+1063|Le coup a été repris
+1064|Il n’y a aucun coup à reprendre.
+1065|Afficher la liste
+1066|Masquer la liste
+1067|Afficher
+1068|Masquer
+1069|Discussions Thaleon
+1070|Ajouter un fichier
+1071|Lecture de {n}…
+1072|Ce fichier est très long. Thaleon a gardé les 250 000 premiers caractères.
+1073|Ce fichier est trop volumineux (10 Mo max.).
+1074|Thaleon peut lire les fichiers PDF, Word, PowerPoint et texte.
+1075|Ce PDF est un scan sans texte, Thaleon ne peut donc pas le lire.
+1076|Ce fichier ne contient pas de texte.
+1077|Thaleon ne peut pas lire de fichiers pour le moment. Réessaie dans une minute.
+1078|Impossible de lire ce fichier.
+1079|{n} pages
+1080|Thaleon peut utiliser ce fichier pendant toute cette discussion
+1081|Copiez l’Adresse secrète au format iCal dans les paramètres de Google Agenda.
+1082|Copiez le lien ICS depuis Publier un calendrier dans les paramètres d’Outlook.
+1083|Google a refusé ce lien. Copiez à nouveau l’adresse secrète.
+1084|Outlook a refusé ce lien. Publiez à nouveau le calendrier et copiez le nouveau lien ICS.
+1085|{n} n’a pas répondu. Réessayez dans une minute.
+1086|Ce calendrier est trop grand pour être importé.
+1087|Vous pouvez lier jusqu’à 5 calendriers.
+1088|Ce calendrier est déjà lié.
+1089|Calendriers liés
+1090|Calendrier lié
+1091|Ajouter un calendrier
+1092|Google Agenda sur un ordinateur : Paramètres → choisissez votre agenda → Intégrer l’agenda → copiez l’Adresse secrète au format iCal.
+1093|Outlook sur le web : Paramètres → Calendrier → Calendriers partagés → Publier un calendrier → Peut afficher tous les détails → Publier → copiez le lien ICS.
+1094|Google et Outlook peuvent mettre quelques heures avant d’afficher ici les nouveaux changements.
+1095|Collez votre lien de calendrier privé. Paul2 le lit quand vous ouvrez ou actualisez le calendrier. Les modifications restent dans Paul2.

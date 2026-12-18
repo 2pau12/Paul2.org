@@ -116,6 +116,43 @@ class Chat(unittest.TestCase):
         self.assertEqual(generate.routes, ["deep", False])
         self.assertEqual((out["intent"], out["exams"][0]["title"], out["exams"][0]["type"]), ("info", "Greek", "language"))
 
+    def test_small_model_still_understands_goals_without_tests(self):
+        # Dec 18: the PC was off, the small server model answered every turn with the same chatty paragraph and no JSON,
+        # so nothing was saved. Athena now reads the plain facts from the student's own words.
+        said = "Hello! I hear you, and I completely understand the frustration with your grades. It is normal to feel that way with a demanding job."
+        def generate(req, lang, _a, route):
+            if "In this turn" in req["messages"][0]["content"]:
+                raise ValueError("pc offline")
+            generate.users.append(req["messages"][1]["content"])
+            return {"mode": "basic", "text": said + " Which language first?"}
+        generate.users = []
+        today = datetime.date.today()
+        ctx = {"view": "intake", "today": today.isoformat(), "exams": [], "recent": [
+            ["u", "I got bad grades this trimester. Mainly I have to work at Latin and Dutch and French. I have two weeks time but it's vacation"],
+            ["a", said + " Which tests or exams do you have, and when?"]]}
+        out = p2athena.study({"mode": "chat", "question": "Its just to learn, no tests and lets start tomorrow, about an hour a day",
+                              "context": json.dumps(ctx)}, generate, LOCK, "test", "deep")
+        until = (today + datetime.timedelta(days=14)).isoformat()
+        self.assertTrue(out["facts"])
+        self.assertEqual([(e["title"], e["type"], e["date"]) for e in out["exams"]], [("Latin", "language", until), ("Dutch", "language", until), ("French", "language", until)])
+        self.assertEqual((out["daily_minutes"], out["days_off"], out["intent"]), (60, [today.isoformat()], "info"))
+        self.assertNotIn("Hello! I hear you", out["reply"])                      # not the same opening again
+        self.assertNotIn("Hello! I hear you", generate.users[0])                  # the small model no longer sees its own old answers
+        self.assertIn("Which tests or exams do you have, and when?", generate.users[0])  # but it does see the last question
+        # After the plan is made, a word like "French" in a question is not a new goal.
+        ctx["view"] = "dashboard"
+        out = p2athena.study({"mode": "chat", "question": "Explain the French Revolution", "context": json.dumps(ctx)}, generate, LOCK, "test", "deep")
+        self.assertNotIn("exams", out)
+
+    def test_facts_are_not_guessed(self):
+        t = datetime.date(2026, 12, 18)
+        self.assertEqual(p2athena._facts(["Can you answer in English please"], t), {})
+        f = p2athena._facts(["I have a history test about the French Revolution"], t)
+        self.assertEqual([(e["title"], e["type"], e["date"]) for e in f["exams"]], [("History", "test", "")])
+        f = p2athena._facts(["Ik wil Spaans leren voor de lol, twee maanden, een half uur per dag"], t)
+        self.assertEqual([(e["title"], e["type"], e["date"]) for e in f["exams"]], [("Spaans", "language", "2027-02-16")])
+        self.assertEqual(f["daily_minutes"], 30)
+
     def test_plans_and_start_now(self):
         today = datetime.date.today().isoformat()
         out, _ = run({"mode": "chat", "question": "party tonight, and I want to do Greek now", "context": json.dumps({"today": today})},

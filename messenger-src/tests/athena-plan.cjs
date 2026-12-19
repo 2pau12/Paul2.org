@@ -155,7 +155,8 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  delete r.official['fr:p1'];
  r.cards=[{id:'k1',name:'Autumn report',date:'2026-10-30',overall:null,subjects:[{sid:'fr',name:'French',pct:.6,dw:.6,ex:null,comment:'',parts:[]}]},
   {id:'k2',name:'Christmas report',date:'2026-12-18',overall:.74,subjects:[{sid:'fr',name:'French',pct:.66,dw:.7,ex:.62,comment:'Good work',parts:[]},{sid:'ma',name:'Maths',pct:.8,dw:null,ex:null,comment:'',parts:[]}]}];
- assert.strictEqual(A.periodScore(r,r.subjects[0],'p1','2026-11-05').total,.6,'the autumn report counts from its date');
+ assert.strictEqual(A.periodScore(r,r.subjects[0],'p1','2026-10-30').total,.6,'the autumn report counts from its date');
+ assert.strictEqual(A.periodScore(r,r.subjects[0],'p1','2026-11-05').total,.675,'a later test counts after the autumn report');
  const fk=A.periodScore(r,r.subjects[0],'p1');assert(fk.total===.66&&fk.dw===.7&&fk.ex===.62&&fk.card,'the latest report of the period wins');
  assert(Math.abs(A.periodScore(r,r.subjects[0],'p1','2026-10-01').total-.6)<1e-9,'before any report: the grades');
  assert.strictEqual(A.periodOverall(r,'p1'),.74,'the report total is the period total');assert.strictEqual(A.overall(r),.74,'and the overall');
@@ -184,3 +185,32 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  }
  console.log('athena plan: ok',s.length,'sessions; calendar ok; plans, sleep check, pinned and dropped sessions ok; FSRS, report card, grade factors ok')
 })().catch(e=>{console.error(e);process.exit(1)});
+
+{
+ const r=A.blankReport(),s={id:'math',name:'Maths',dw:30,ex:70,exams:['p1','p2']};r.subjects=[s];
+ const add=(date,score,max,kind='dw')=>r.grades.push({date,sub:s.id,score,max,kind});
+ const close=(x,v)=>assert(Math.abs(x-v)<1e-10,x+' vs '+v);
+ add('2026-10-01',90,100);add('2026-12-10',60,100,'exam');
+ close(A.yearScore(r,s),.69);
+ r.official['math:p1']=.8;close(A.yearScore(r,s),.8);
+ add('2027-01-05',0,5);close(A.yearScore(r,s),.3*80/105+.7*.8);
+ close(A.overall(r),A.yearScore(r,s));
+ add('2027-02-20',100,100,'exam');close(A.yearScore(r,s),.3*80/105+.7*.9);
+ s.carry=false;close(A.yearScore(r,s,'2027-01-05'),0);close(A.yearScore(r,s),.7);
+ close(A.yearScore(r,s,'2026-12-31'),.8);
+ delete r.official['math:p1'];s.carry=true;
+ r.cards=[{date:'2026-12-15',overall:.81,subjects:[{sid:s.id,pct:.8}]}];
+ close(A.overall(r,'2026-12-15'),.81);
+ close(A.overall(r,'2027-01-05'),.3*80/105+.7*.8+.01*200/205);
+ Object.assign(ctx,{navigator:{},URLSearchParams,location:{search:""}});A.S.report=r;vm.runInContext(fs.readFileSync(path.join(dir,'learn.js'),'utf8'),ctx);
+ const L=ctx.window.athenaLearn({ATH:A,P:()=>({stage:'draft'}),T:A.T,D});
+ L.fromChat({report:{subjects:[{name:'Maths',dw:70,ex:30,carry:false}]}});
+ assert(s.dw===70&&s.ex===30&&!s.carry);
+ L.fromChat({report:{subjects:[{name:'*',ex:65,carry:true}]}});
+ assert(s.dw===35&&s.ex===65&&s.carry&&r.defaultDw===35);
+ assert(L.gradeCommand('Set Maths to 70% exams and 30% tests'));assert(s.dw===30&&s.ex===70);
+ assert(L.gradeCommand('Maths resets each trimester'));assert(!s.carry);
+ assert(L.gradeCommand('Maths continues across terms'));assert(s.carry);
+ assert(!L.gradeCommand('Did I get 70% on my test?'));
+ console.log('Grade weighting, carry/reset, chat and report replacement passed');
+}

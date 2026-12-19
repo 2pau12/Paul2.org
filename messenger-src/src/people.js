@@ -36,16 +36,17 @@ function addFriends(el){el.innerHTML='<header class="chead"><button class="ibtn 
   wireFriendBtns(res,run)};
  inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};setTimeout(()=>inp.focus(),50)}
 
-async function profilePage(el,id){el.innerHTML='<div class="pane"></div>';const u=await user(id);if(ROUTE.view!=='p'||ROUTE.id!==id)return;
- el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/contacts" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Profile')+'</b></span></header><div class="pane"><div class="wrap">'+profileBody(u)+'</div></div>';wireProfile(el,u,()=>profilePage(el,id))}
+async function profilePage(el,id){if(id===meId())return go('#/settings/account');el.innerHTML='<div class="pane"></div>';const u=await user(id);if(ROUTE.view!=='p'||ROUTE.id!==id)return;
+ el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/contacts" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Profile')+'</b></span></header><div class="pane"><div class="wrap identityWrap">'+profileBody(u)+'</div></div>';wireProfile(el,u,()=>profilePage(el,id))}
 function profileBody(u){const fr=isFriend(u.id),r=reqWith(u.id),blocked=S.blocks.has(u.id),self=u.id===meId();
- let acts='';if(self)acts='<button class="act" type="button" data-go="#/settings/profile">'+I('edit')+t('Edit')+'</button>';
+ let acts='';if(self)acts='<button class="act" type="button" data-go="#/settings/account">'+I('edit')+t('Edit')+'</button>';
  else if(fr&&!blocked)acts='<button class="act" type="button" data-go="#/u/'+u.id+'">'+I('chat')+t('Message')+'</button><button class="act" type="button" data-c="0">'+I('phone')+t('Voice')+'</button><button class="act" type="button" data-c="1">'+I('video')+t('Video')+'</button>';
  else if(!blocked&&!u.gone)acts=r&&r.from===meId()?'<button class="act" type="button" data-cancel="'+r.id+'">'+I('clock')+t('Requested')+'</button>':r?'<button class="act" type="button" data-accept="'+r.id+'">'+I('usercheck')+t('Accept')+'</button><button class="act red" type="button" data-cancel="'+r.id+'">'+I('x')+t('Decline')+'</button>':'<button class="act" type="button" data-add="'+u.id+'">'+I('userplus')+t('Add friend')+'</button>';
- return'<div class="profile-top">'+sav(u,'xxl')+'<h2 class="vbn">'+esc(uname(u))+vb(u)+'</h2><div class="u">'+(u.username?'@'+esc(u.username):'')+'</div>'+(u.ambassador?'<div class="ambline">'+AMB()+'<span>'+t('Ambassador')+' · '+t('Brought friends to Paul2')+'</span></div>':'')+(u.bio?'<div class="bio">'+rich(u.bio)+'</div>':'')+'</div><div class="actions">'+acts+'</div>'+
+ return'<div class="profile-top identityCard contactIdentity"><div class="identityPhoto">'+sav(u,'xxl')+identityName(u)+'</div>' +(u.ambassador?'<div class="ambline">'+AMB()+'<span>'+t('Ambassador')+' · '+t('Brought friends to Paul2')+'</span></div>':'')+(u.bio?'<div class="bio">'+rich(u.bio)+'</div>':'')+'<div class="identityStats"></div><div class="actions">'+acts+'</div></div>'+
   (self||u.gone?'':'<div class="group">'+(fr?'<button class="item red" type="button" data-unf>'+I('userx')+'<span class="t"><b>'+t('Remove friend')+'</b></span></button>':'')+
   '<button class="item red" type="button" data-block>'+I('block')+'<span class="t"><b>'+(blocked?t('Unblock'):t('Block'))+'</b><small>'+(blocked?'':t('They can’t message or call you, or send requests.'))+'</small></span></button><button class="item red" type="button" data-rep>'+I('flag')+'<span class="t"><b>'+t('Report')+'</b></span></button></div>')}
 function wireProfile(root,u,again){
+ if(!u.gone&&!S.blocks.has(u.id))Hub.following(root,u);
  root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>Call.start({to:u.id},b.dataset.c==='1'));
  wireFriendBtns(root,again);
  root.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>busy(b,async()=>{try{await Friends.decline(b.dataset.cancel);await loadReqs();badges();again()}catch(e){toast(e.message)}}));

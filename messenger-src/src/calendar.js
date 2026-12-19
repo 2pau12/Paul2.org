@@ -37,12 +37,15 @@ const Cal=(()=>{
   reset();uid=meId();weekly=LS.get('p2m-week-'+uid)===true;day=add(new Date(),0);
   el.innerHTML='<section class="cal"></section>';root=el.firstChild;
   await reload();
+  if(root===el.firstChild&&Hub.draft){const d=Hub.draft;Hub.draft=null;if(d.owner===uid)editor(d.event)}
+  if(root===el.firstChild&&ROUTE.id==='tasks')return showTasks();
+  if(root===el.firstChild&&ROUTE.id==='links')return connect();
   if(root===el.firstChild&&ROUTE.id){
    const e=combined().find(e=>e.id===ROUTE.id);
    if(e){jump(e.start);e.school?details(e):editor(e)}
   }
  }
- const kinds={smartschool:'Smartschool',google:'Google',outlook:'Outlook'};
+ const kinds={smartschool:'Smartschool',google:'Google Calendar (Gmail)',outlook:'Outlook'};
  function label(f){
   const same=feeds.filter(x=>x.kind===f.kind);
   return kinds[f.kind]+(same.length>1?' '+(same.indexOf(f)+1):'')
@@ -490,7 +493,7 @@ const Cal=(()=>{
   const short=d=>fmt(d,{day:'numeric',month:'short'});
   const label=weekly?short(week)+' – '+short(days[6].d):fmt(day,{weekday:'long',day:'numeric',month:'short'});
   root.classList.toggle('weekly',weekly);
-  root.innerHTML=`<header><button class="ibtn" data-go="#/chats" aria-label="${t('Chats')}">${I('back')}</button>
+  root.innerHTML=`<header><button class="ibtn" data-go="#/plan" aria-label="Plan">${I('back')}</button>
    <h1>${t('Calendar')}</h1>
    <div class="calmode"><div><button data-mode="day" aria-pressed="${!weekly}">${t('Day')}</button><button data-mode="week" aria-pressed="${weekly}">${t('Week')}</button></div></div>
    <button id="calnew" class="ibtn" aria-label="${t('New event')}" title="${t('New event')}">${I('plus')}</button>

@@ -186,7 +186,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   if(col==='users'){
    if(method==='GET'&&id){const u=DB.users[id];if(!u)err(404,'The requested resource wasn\'t found.');return res(u)}
    if(method==='GET'){const term=(filter.match(/username~"([^"]*)"/)||[])[1]||'';const items=Object.values(DB.users).filter(u=>u.id!==MEID&&(u.username.includes(term)||u.name.toLowerCase().includes(term)));return{items:res(items)}}
-   if(method==='PATCH'){const u=DB.users[id];Object.assign(u,B);if(B.avatar===null)u.avatar='';if(F.avatar){u.avatar='av'+rid()+'.jpg';DB.files[u.id+'/'+u.avatar]=F.avatar.data}save();return res(u)}
+   if(method==='PATCH'){const u=DB.users[id];Object.assign(u,B);if(B.avatar===null||B.avatar==='')u.avatar='';if(F.avatar){u.avatar='av'+rid()+'.jpg';DB.files[u.id+'/'+u.avatar]=F.avatar.data}save();return res(u)}
    if(method==='POST'){if(Object.values(DB.users).some(u=>u.email===B.email))err(400,'Failed to create record.',{data:{email:{message:'Value must be unique.'}}});const u={id:'u_'+B.username,collectionId:'_pb_users_auth_',username:B.username,name:B.name||'',email:B.email,verified:false,avatar:'',bio:'',pubkey:'',twofa:false,prefs:{}};DB.users[u.id]=u;save();return res(u)}
    if(method==='DELETE'){delete DB.users[id];save();return{}}}
   if(col==='messages'){

@@ -1094,3 +1094,8 @@
 1093|Outlook sul web: Impostazioni → Calendario → Calendari condivisi → Pubblica un calendario → Può visualizzare tutti i dettagli → Pubblica → copia il link ICS.
 1094|Con Google e Outlook possono servire alcune ore prima che le nuove modifiche compaiano qui.
 1095|Incolla il link privato del calendario. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.
+1096|Account
+1097|Profilo, password e sicurezza
+1098|Foto profilo
+1099|Descrizione
+1100|Cambia foto

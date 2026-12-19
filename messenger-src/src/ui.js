@@ -1,6 +1,9 @@
 /* ================= small UI helpers ================= */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const IC={
+ at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-5.3 8.2"/>',
+ bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',
+ bulletin:'<path d="M5 19.5h14a2 2 0 0 0 2-2v-10h-4M5 19.5a2 2 0 0 0 2-2v-13h10v13a2 2 0 0 0 2 2M5 19.5a2 2 0 0 1-2-2v-10h4M10 8h4m-4 4h4m-4 3.5h2"/>',
  thaleon:'<path d="M20.7 9.6a9 9 0 1 1-6.3-6.3"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/><circle cx="18.4" cy="5.6" r="1.8" fill="currentColor" stroke="none"/>',
  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/>',
  phone:'<path d="M5 4h3.5l1.5 4.5-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>',
@@ -75,6 +78,7 @@ const IC={
  bubbles:'<path d="M14 9a5 5 0 0 1-7.3 4.4L3 14.5l1-3.4A5 5 0 1 1 14 9z"/><path d="M10 16a5 5 0 0 0 7.3 1.4l3.7 1.1-1-3.4A5 5 0 0 0 16 7.3"/>',
  inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/>'};
 const I=(n,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+const p2Brand=()=>logo();
 const LOGO_SVG=`/*LOGO*/`;let LOGON=0;const logo=()=>{const n=++LOGON;return LOGO_SVG.replace(/id="(g|h)"/g,'id="$1'+n+'"').replace(/url\(#(g|h)\)/g,'url(#$1'+n+')')};
 const GOOGLE='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 

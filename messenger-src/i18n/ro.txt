@@ -1094,3 +1094,8 @@
 1093|Outlook pe web: Setări → Calendar → Calendare partajate → Publicați un calendar → Poate vizualiza toate detaliile → Publicare → copiază linkul ICS.
 1094|La Google și Outlook pot trece câteva ore până când modificările noi apar aici.
 1095|Lipește linkul privat al calendarului. Paul2 îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Paul2.
+1096|Cont
+1097|Profil, parolă și securitate
+1098|Poză de profil
+1099|Descriere
+1100|Schimbă poza

@@ -1,0 +1,578 @@
+/* Plan runs at its own origin. Never send Messenger tokens or private keys to a frame. */
+const Hub=(()=>{
+ const words={
+ en:'News|Plan|More|For you|Top|Latest|Today|Upcoming|Saved|Following|Search stories|Interests|All topics|Follow|Unfollow|Save|Share|Source|Scheduled|Published|No stories found|Refresh|Choose your interests|Everything|Without politics|Politics only|Open calendar|Ask Thaleon|Show more|Your briefing|Updated|No stories available yet|Follow a topic|Search or ask Thaleon…|Show less|No matching source information.|Choose shortcuts',
+ de:'Nachrichten|Plan|Mehr|Für dich|Wichtig|Neu|Heute|Demnächst|Gespeichert|Abonniert|Beiträge suchen|Interessen|Alle Themen|Folgen|Entfolgen|Speichern|Teilen|Quelle|Geplant|Veröffentlicht|Keine Treffer|Aktualisieren|Deine Interessen|Alles|Ohne Politik|Nur Politik|Kalender öffnen|Thaleon fragen|Mehr anzeigen|Dein Überblick|Aktualisiert|Noch keine Beiträge|Thema folgen|Suchen oder Thaleon fragen…|Weniger|Keine passenden Informationen.|Navigation',
+ nl:'Nieuws|Plan|Meer|Voor jou|Belangrijk|Nieuw|Vandaag|Binnenkort|Bewaard|Volgend|Zoeken|Interesses|Alle onderwerpen|Volgen|Ontvolgen|Bewaren|Delen|Bron|Gepland|Gepubliceerd|Geen resultaten|Vernieuwen|Kies je interesses|Alles|Zonder politiek|Alleen politiek|Agenda openen|Vraag Thaleon|Meer|Je overzicht|Bijgewerkt|Nog geen berichten|Volg een onderwerp|Zoek of vraag Thaleon…|Minder|Geen informatie.|Navigatie',
+ fr:'Actualités|Plan|Plus|Pour vous|À la une|Récent|Aujourd’hui|À venir|Enregistrés|Suivis|Rechercher|Intérêts|Tous les sujets|Suivre|Ne plus suivre|Enregistrer|Partager|Source|Prévu|Publié|Aucun résultat|Actualiser|Vos centres d’intérêt|Tout|Sans politique|Politique uniquement|Calendrier|Demander à Thaleon|Plus|Votre sélection|Mis à jour|Pas encore d’articles|Suivre un sujet|Rechercher ou demander à Thaleon…|Moins|Information indisponible.|Navigation',
+ it:'Notizie|Piano|Altro|Per te|Principali|Ultime|Oggi|In arrivo|Salvati|Seguiti|Cerca|Interessi|Tutti|Segui|Non seguire|Salva|Condividi|Fonte|Previsto|Pubblicato|Nessun risultato|Aggiorna|Scegli interessi|Tutto|Senza politica|Solo politica|Calendario|Chiedi a Thaleon|Altro|Riepilogo|Aggiornato|Nessun articolo|Segui argomento|Cerca o chiedi a Thaleon…|Meno|Informazione non disponibile.|Navigazione',
+ ro:'Știri|Plan|Mai mult|Pentru tine|Top|Recente|Azi|În curând|Salvate|Urmărite|Caută|Interese|Toate|Urmărește|Nu mai urmări|Salvează|Trimite|Sursa|Programat|Publicat|Fără rezultate|Actualizează|Alege interesele|Toate|Fără politică|Doar politică|Calendar|Întreabă Thaleon|Mai mult|Rezumat|Actualizat|Nu există articole|Urmărește un subiect|Caută sau întreabă…|Mai puțin|Informații indisponibile.|Navigare'};
+ const w=i=>(words[LANG]||words.en).split('|')[i],bookmarkLabel=()=>({en:'Bookmarks',de:'Lesezeichen',nl:'Bladwijzers',fr:'Favoris',it:'Segnalibri',ro:'Marcaje'}[LANG]||'Bookmarks'),label=k=>k==='Bookmarks'?bookmarkLabel():w(['News','Plan','More'].indexOf(k));
+ const topics=['Space','Science','Environment','Technology','Politics','Economy','World'];
+ const topic=k=>k==='World'?({de:'Welt',fr:'Monde',nl:'Wereld',it:'Mondo',ro:'Lume'}[LANG]||'World'):({de:['Weltraum','Wissenschaft','Umwelt','Technologie','Politik','Wirtschaft'],nl:['Ruimte','Wetenschap','Milieu','Technologie','Politiek','Economie'],fr:['Espace','Science','Environnement','Technologie','Politique','Économie'],it:['Spazio','Scienza','Ambiente','Tecnologia','Politica','Economia'],ro:['Spațiu','Știință','Mediu','Tehnologie','Politică','Economie']}[LANG]||topics)[topics.indexOf(k)]||k;
+ const tabs=['personal','following','top','latest','today','upcoming','saved'],origin='https://api.paul2.org';
+ function rail(){
+  const nav=$('.rail');if(!nav||nav.querySelector('.hubFold'))return;
+  const key='rail-'+meId(),saved=LS.get(key),prefs={hide:Array.isArray(saved?.hide)?saved.hide:[],small:saved?.small===true};
+  const paint=()=>{nav.classList.toggle('compact',prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=prefs.hide.includes(b.dataset.tab);LS.set(key,prefs)};
+  const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">Paul2</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
+  const edit=document.createElement('button');edit.className='rbtn';edit.dataset.more='';edit.type='button';edit.title=w(36);edit.setAttribute('aria-label',w(36));edit.setAttribute('aria-haspopup','dialog');edit.innerHTML=I('moreh')+'<span class="rl">'+w(2)+'</span>';nav.querySelector('.grow').before(edit);
+  edit.onclick=()=>{const bs=$$('[data-tab]:not([data-tab="settings"]):not([data-tab="chats"])',nav);
+   const hints={en:['Tap a section to open it. Use the switches to show or hide shortcuts in your navigation.','Show'],de:['Tippe auf einen Bereich, um ihn zu öffnen. Mit den Schaltern blendest du Verknüpfungen ein oder aus.','Anzeigen'],nl:['Tik op een onderdeel om het te openen. Gebruik de schakelaars om snelkoppelingen in je navigatie te tonen of te verbergen.','Tonen'],fr:['Touchez une section pour l’ouvrir. Utilisez les interrupteurs pour afficher ou masquer les raccourcis.','Afficher'],it:['Tocca una sezione per aprirla. Usa gli interruttori per mostrare o nascondere le scorciatoie nella navigazione.','Mostra'],ro:['Atinge o secțiune pentru a o deschide. Folosește comutatoarele pentru a afișa sau ascunde scurtăturile.','Arată']}[LANG];
+   const box=sheet('<h3>'+w(36)+'</h3><p class="hint">'+hints[0]+'</p><div class="hubPicks">'+bs.map((x,i)=>'<div class="hubPick"><button type="button" class="hubOpen" data-open="'+i+'">'+x.querySelector('svg').outerHTML+'<span>'+esc(x.querySelector('.rl').textContent)+'</span></button><label class="sw"><input type="checkbox" data-show="'+x.dataset.tab+'" aria-label="'+esc(hints[1]+' '+x.title)+'" '+(!x.hidden?'checked':'')+'><i></i></label></div>').join('')+'</div>');
+   $$('input',box).forEach((x,i)=>x.onchange=()=>{bs[i].hidden=!x.checked;prefs.hide=bs.filter(y=>y.hidden).map(y=>y.dataset.tab);paint()});
+   $$('[data-open]',box).forEach(x=>x.onclick=()=>{closeSheet();bs[x.dataset.open].click()})
+  };paint()
+  syncTheme();
+  const edge=document.createElement('button'),shade=document.createElement('button');
+  edge.className='railEdge';edge.ariaLabel=t('Main');shade.className='railShade';shade.ariaLabel=t('Close');
+  nav.after(edge,shade);
+  const drawer=on=>{
+   nav.classList.toggle('opened',on);edge.setAttribute('aria-expanded',String(on));
+   if(on)b.focus({preventScroll:true});else if(nav.contains(document.activeElement))edge.focus({preventScroll:true})
+  };
+  edge.onclick=()=>drawer(true);shade.onclick=()=>drawer(false);
+  nav.addEventListener('click',e=>{if(innerWidth<760&&e.target.closest('button'))drawer(false)},true);
+  nav.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+  for(const node of [edge,nav,shade]){
+   let start;
+   node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+   node.addEventListener('touchend',e=>{if(!start||innerWidth>=760)return;const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
+    if(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)){if(e.cancelable)e.preventDefault();drawer(x>0)}
+   },{passive:false});
+  }
+ }
+ function more(){menu([['news/saved','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([path,icon,name])=>({icon,label:label(name)||t(name),run:()=>go('#/'+path)})),w(2))}
+ function syncTheme(){
+  const dark=isDark();
+  $('#planView')?.contentWindow?.postMessage({type:'plan-theme',dark},origin)
+ }
+ function plan(el){
+  el.innerHTML='<header class="hubHead"><button class="ibtn" data-go="#/chats">'+I('back')+'</button><h1>'+w(1)+'</h1><button class="ibtn" data-go="#/calendar/tasks" title="'+t('To-do list')+'" aria-label="'+t('To-do list')+'">'+I('check')+'</button><button class="ibtn" data-go="#/calendar/links" title="'+t('Linked calendars')+'" aria-label="'+t('Linked calendars')+'">'+I('link')+'</button><button class="btn ghost sm" data-go="#/calendar">'+I('calendar','s')+w(26)+'</button></header><iframe title="'+w(1)+'" id="planView" allow="microphone https://api.paul2.org" src="'+origin+'/plan/?plan"></iframe>';
+ }
+ addEventListener('message',e=>{
+  const f=$('#planView');if(!f||e.origin!==origin||e.source!==f.contentWindow||e.data?.type!=='plan-ready'||!me())return;
+  const uid=meId(),pipe=new MessageChannel();
+  pipe.port1.onmessage=async ev=>{
+   const out=ev.ports[0],{path,body}=ev.data;
+   if(!out||!f.isConnected||!me()||meId()!==uid||!['/api/p2/athena/state','/api/p2/athena/file','/api/p2/athena/work','/api/p2/athena/push','/api/p2/stt'].includes(path))return;
+   try{
+    if(path==='/api/p2/athena/push'&&body?.op==='subscribeHere'){
+     if(!pushOK()||!await confirmBox(w(1),t('Notifications'),t('Continue'))||!f.isConnected||meId()!==uid)throw Error();
+     if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error();
+     const reg=await Push.reg();await navigator.serviceWorker.ready;
+     const {key}=await req('/api/p2/push/key');
+     const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
+     const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+     if(!f.isConnected||meId()!==uid)return;
+     const j=sub.toJSON();
+     await req(path,{body:{op:'sub',endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG}});
+     out.postMessage({status:200,body:{ok:true}});return
+    }
+    const result=await req(path,{body,method:'POST'});if(f.isConnected&&me()&&meId()===uid)out.postMessage({status:200,body:result})}
+   catch(err){out.postMessage({status:err.status||503,body:err.data||{}})}
+  };
+  e.source.postMessage({type:'plan-init',uid,lang:LANG,dark:document.documentElement.classList.contains('dark')},origin,[pipe.port2])
+ });
+ const marks=/*PUBLISHER_MARKS*/{};
+ const prefsPath='/api/p2/keryx/prefs';
+ const strings=()=>({
+ en:'Topics|Publishers|Show my current and future follows to other Paul2 users|You can change your handle in|Nothing followed yet',
+ de:'Themen|Quellen|Meine aktuellen und zukünftigen Abos anderen Paul2-Nutzern zeigen|Benutzername änderbar in|Noch keine Abos',
+ nl:'Onderwerpen|Bronnen|Toon wat ik nu en later volg aan andere Paul2-gebruikers|Gebruikersnaam wijzigen over|Je volgt nog niets',
+ fr:'Sujets|Sources|Afficher mes abonnements actuels et futurs aux autres utilisateurs de Paul2|Identifiant modifiable dans|Aucun abonnement',
+ it:'Argomenti|Fonti|Mostra agli altri utenti Paul2 cosa seguo ora e in futuro|Nome utente modificabile tra|Nessun abbonamento',
+ ro:'Subiecte|Surse|Arată celorlalți utilizatori Paul2 ce urmăresc acum și pe viitor|Nume modificabil peste|Nu urmărești nimic'
+ }[LANG]).split('|');
+ const cleanTopic=s=>s.normalize('NFC').replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/^#+/,'').trim().replace(/\s+/g,' ').slice(0,120);
+ const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+ async function readPrefs(){
+  const owner=meId(),r=await req(prefsPath,{body:{}});
+  const data={topics:[],watch:[],publishers:[],saved:[],...r.payload?JSON.parse(await E2E.open(r.payload)):{}};
+  if(owner!==meId())throw Error(t('Try again'));
+  return {owner,data,previous:r.payload||'',share:!!r.share}
+ }
+ async function writePrefs(state,json=JSON.stringify(state.data)){
+  if(state.owner!==meId())throw Error(t('Try again'));
+  const payload=await E2E.seal(json,(await E2E.key()).pub),{watch,publishers}=JSON.parse(json);
+  if(state.owner!==meId())throw Error(t('Try again'));
+  const r=await req(prefsPath,{body:{previous:state.previous,payload,share:state.share,...state.share?{watch,publishers}:{}}});
+  state.previous=r.payload
+ }
+ function topicForm(el,submit){
+  el.innerHTML='<form class="topicCreate"><input class="in" required maxlength="120" placeholder="'+w(32)+'" aria-label="'+w(32)+'"><button class="btn" type="submit">'+w(13)+'</button></form>';
+  const input=$('input',el);
+  $('form',el).onsubmit=async e=>{e.preventDefault();const v=cleanTopic(input.value);if(!v){input.focus();return}await submit(v)}
+ }
+ async function following(root,u){
+  const host=root.querySelector('.identityStats')||root.querySelector('.profile-top');if(!host)return;
+  const self=u.id===meId(),button=document.createElement('button'),l=strings();
+  button.className='followCount';button.hidden=true;host.append(button);
+  let mine,list;
+  try{
+   if(self){mine=await readPrefs();list=mine.data}
+   else list=await req('/api/p2/keryx/following',{body:{id:u.id}});
+   if(!list?.watch||!list.publishers)return
+  }catch{if(self){button.hidden=false;button.textContent=w(9)+' · '+t('Try again');button.onclick=()=>{button.remove();following(root,u)}}return}
+  const count=()=>{button.hidden=false;button.innerHTML='<b>'+ (list.watch.length+list.publishers.length)+'</b> '+esc(w(9))};
+  count();
+  button.onclick=async()=>{
+   button.disabled=true;
+   try{
+    mine=await readPrefs();
+    list=self?mine.data:await req('/api/p2/keryx/following',{body:{id:u.id}});
+    if(!list?.watch||!button.isConnected){button.hidden=true;return}
+    count()
+   }catch(e){toast(e.message);return}finally{button.disabled=false}
+   const box=sheet('<h3>'+w(9)+'</h3><div class="followBody"></div>'),body=$('.followBody',box);
+   let saving=false;
+   async function change(action){
+    if(saving)return;
+    saving=true;const old=JSON.stringify(mine.data),share=mine.share;body.inert=true;
+    try{action();await writePrefs(mine);count();draw()}
+    catch(e){Object.assign(mine.data,JSON.parse(old));mine.share=share;toast(e.message);draw()}
+    finally{saving=false;body.inert=false}
+   }
+   function modify(key,value,addOnly=false){
+    const arr=mine.data[key],index=arr.findIndex(v=>same(v,value));
+    if(index>=0&&addOnly)return;
+    if(index<0&&key==='watch'&&arr.length>=25)return toast(l[0]+' · 25 / 25');
+    return change(()=>{if(index<0)arr.unshift(value);else arr.splice(index,1)})
+   }
+   function draw(){
+    const pos=body.scrollTop;body.replaceChildren();
+    if(self){
+     const label=document.createElement('label');label.className='shareFollows';
+     const ck=document.createElement('input');ck.type='checkbox';ck.checked=mine.share;
+     ck.onchange=()=>change(()=>{mine.share=ck.checked});label.append(ck,l[2]);body.append(label);
+     const form=document.createElement('div');body.append(form);topicForm(form,v=>modify('watch',v,true))
+    }
+    for(const [i,key] of ['watch','publishers'].entries()){
+     const title=document.createElement('h4');title.textContent=l[i]+' · '+list[key].length;body.append(title);
+     for(const value of list[key]){
+      const row=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');
+      row.className='followRow';label.textContent=value;
+      if(i&&Object.hasOwn(marks,value)){const img=new Image();img.alt='';img.src=marks[value];row.append(img)}
+      const on=mine.data[key].some(v=>same(v,value));
+      b.textContent=w(on?14:13);b.className='btn sm'+(on?' ghost':'');b.onclick=()=>modify(key,value);
+      row.append(label,b);body.append(row)
+     }
+    }
+    if(!list.watch.length&&!list.publishers.length)body.append(l[4]);body.scrollTop=pos
+   }
+   draw()
+  }
+ }
+ let pending=null;
+ function command(text){
+  if(!/\b(news|keryx|nachrichten|nieuws|actualités|notizie|știri)\b/i.test(text))return false;
+  if(!/^(?:please |can you |could you |bitte |thaleon,? )?(?:show|find|search|open|follow|hide|save|zeige?|suche?|öffne|toon|zoek|montre|cherche|mostra|cerca|arată|news|keryx)\b/i.test(text))return false;
+  pending={uid:meId(),text};go('#/news');return true
+ }
+ async function open(el,id){
+  const uid=meId(),locale=LANG,alive=()=>me()&&uid===meId()&&locale===LANG&&wrap.isConnected;
+  el.innerHTML='<div class="newsScroll"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+w(0)+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind"><input type="search" maxlength="160" placeholder="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
+  const wrap=$('.newsScroll',el),body=$('.newsContent',wrap),input=$('input',wrap),nav=$('.newsTabs',wrap);
+  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve();
+  const words2=({en:'Filters|All sources|From|Through|Photos or videos only|Apply|Clear',de:'Filter|Alle Quellen|Von|Bis|Nur Fotos oder Videos|Anwenden|Zurücksetzen',nl:'Filters|Alle bronnen|Van|Tot en met|Alleen foto’s of video’s|Toepassen|Wissen',fr:'Filtres|Toutes les sources|Du|Au|Photos ou vidéos uniquement|Appliquer|Effacer',it:'Filtri|Tutte le fonti|Da|A|Solo foto o video|Applica|Cancella',ro:'Filtre|Toate sursele|De la|Până la|Doar imagini sau videoclipuri|Aplică|Șterge'}[LANG]).split('|');
+  const filter=document.createElement('button');filter.type='button';filter.className='newsFilter';filter.textContent=words2[0];
+  $('.newsFind',wrap).append(filter);
+  let filters={},observer=null;
+  filter.onclick=()=>{
+   const all=Object.keys(providers);
+   const box=sheet('<h3>'+words2[0]+'</h3><form class="filterStories"><label>'+w(17)+'<select name="origin"><option value="">'+words2[1]+'</option>'+all.map(v=>'<option>'+v+'</option>').join('')+'</select></label><label>'+words2[2]+'<input type="date" name="since"></label><label>'+words2[3]+'<input type="date" name="until"></label><label><input type="checkbox" name="visual">'+words2[4]+'</label><div class="btns"><button type="button" class="btn ghost">'+words2[6]+'</button><button class="btn">'+words2[5]+'</button></div></form>');
+   const f=$('.filterStories',box),e=f.elements;
+   e.origin.disabled=!!publisher;e.origin.value=publisher||filters.source||'';e.since.value=filters.since||'';e.until.value=filters.until||'';e.visual.checked=!!filters.visual;
+   (e.since.onchange=()=>e.until.min=e.since.value)();
+   const commit=v=>{filters=v;const n=Object.values(v).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n);closeSheet();single='';load()};
+   $('.ghost',f).onclick=()=>commit({});
+   f.onsubmit=ev=>{ev.preventDefault();commit({source:publisher?'':e.origin.value,visual:e.visual.checked,since:e.since.value,until:e.until.value})}
+  };
+  const relative=x=>{const sec=Math.min(0,x-Date.now()/1000),r=new Intl.RelativeTimeFormat(LANG,{numeric:'auto',style:'short'});return sec> -60?r.format(0,'second'):sec> -3600?r.format(Math.ceil(sec/60),'minute'):sec> -86400?r.format(Math.ceil(sec/3600),'hour'):sec> -604800?r.format(Math.ceil(sec/86400),'day'):new Date(x*1000).toLocaleDateString(LANG,{month:'short',day:'numeric',year:'numeric'})};
+  const date=x=>new Date(x*1000).toLocaleString(LANG,{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const api=async b=>req('/api/p2/keryx',{body:b});
+  function save(){
+   const data=JSON.stringify(prefs);
+   chain=chain.then(()=>writePrefs(state,data)).catch(async e=>{
+    toast(e.message);
+    if(alive())try{state=await readPrefs();prefs=state.data;load()}catch{}
+   });return chain
+  }
+  function choices(){
+   const box=sheet('<h3>'+w(32)+'</h3><div class="newTopic"></div>');
+   topicForm($('.newTopic',box),term=>{
+    if(!watched(term)&&prefs.watch.length>=25)return toast(strings()[0]+' · 25 / 25');
+    if(!watched(term))toggle('watch',term);
+    closeSheet();switchTo('personal',term)
+   });$('input',box).focus()
+  }
+  const providers={
+   NASA:['www.nasa.gov/about/','The US agency for space exploration, aviation and Earth science.','Die US-Behörde für Raumfahrt, Luftfahrt und Erdforschung.','De Amerikaanse organisatie voor ruimtevaart, luchtvaart en aardonderzoek.','L’agence américaine pour l’espace, l’aviation et les sciences de la Terre.','Agenzia statunitense per lo spazio, il volo e le scienze della Terra.','Agenția americană pentru spațiu, aviație și studiul Pământului.'],
+   'NASA JPL':['www.jpl.nasa.gov/who-we-are/','NASA’s Jet Propulsion Laboratory designs and operates robotic spacecraft and Mars rovers.','Das Jet Propulsion Laboratory der NASA entwickelt und betreibt Raumsonden und Marsrover.','Het Jet Propulsion Laboratory van NASA ontwikkelt en bestuurt ruimtesondes en Marsrovers.','Le Jet Propulsion Laboratory de la NASA conçoit et pilote des sondes et des robots martiens.','Il Jet Propulsion Laboratory della NASA progetta e gestisce sonde e rover marziani.','Jet Propulsion Laboratory al NASA proiectează și operează sonde și rovere marțiene.'],
+   'European Parliament':['www.europarl.europa.eu/about-parliament/en','The elected representatives of EU citizens vote on laws and the EU budget with the Council.','Das Europäische Parlament vertritt die EU-Bürger und beschließt gemeinsam mit dem Rat Gesetze und den EU-Haushalt.','Het Europees Parlement vertegenwoordigt EU-burgers en beslist samen met de Raad over wetten en de EU-begroting.','Le Parlement européen représente les citoyens et vote les lois et le budget de l’UE avec le Conseil.','Il Parlamento europeo rappresenta i cittadini e vota leggi e bilancio UE con il Consiglio.','Parlamentul European reprezintă cetățenii și votează legile și bugetul UE împreună cu Consiliul.'],
+   'GOV.UK':['www.gov.uk/help/about-govuk','The UK government’s website for public services, guidance and announcements.','Das Portal der britischen Regierung für öffentliche Dienste und Mitteilungen.','De Britse overheidswebsite voor diensten, advies en aankondigingen.','Le portail du gouvernement britannique pour les services et annonces publics.','Il sito del governo britannico per servizi e comunicazioni pubbliche.','Portalul guvernului britanic pentru servicii și anunțuri publice.'],
+   'Federal Reserve':['www.federalreserve.gov/aboutthefed.htm','The US central bank sets monetary policy and supervises banks.','Die US-Zentralbank ist für Geldpolitik und Bankenaufsicht zuständig.','De Amerikaanse centrale bank voert monetair beleid en houdt toezicht op banken.','La banque centrale américaine mène la politique monétaire et supervise les banques.','La banca centrale statunitense gestisce la politica monetaria e vigila sulle banche.','Banca centrală americană stabilește politica monetară și supraveghează băncile.'],
+   NIST:['www.nist.gov/about-nist','The US National Institute of Standards and Technology develops measurement methods and technical standards.','Das US-Institut NIST entwickelt Messverfahren und technische Standards.','Dit Amerikaanse instituut ontwikkelt meetmethoden en technische normen.','Cet institut américain développe des méthodes de mesure et des normes techniques.','Questo istituto americano sviluppa metodi di misura e standard tecnici.','Acest institut american dezvoltă metode de măsurare și standarde tehnice.'],
+   NOAA:['www.noaa.gov/about-our-agency','The US National Oceanic and Atmospheric Administration studies oceans, weather and climate and issues forecasts and warnings.','Die US-Behörde NOAA erforscht Ozeane, Wetter und Klima und veröffentlicht Vorhersagen und Warnungen.','De Amerikaanse NOAA onderzoekt oceanen, weer en klimaat en geeft weerswaarschuwingen.','La NOAA étudie les océans, la météo et le climat et publie des alertes aux États-Unis.','La NOAA studia oceani, meteo e clima e pubblica avvisi negli Stati Uniti.','NOAA studiază oceanele, vremea și clima și emite avertizări în SUA.']
+  };
+  const li=Math.max(0,['en','de','nl','fr','it','ro'].indexOf(LANG));
+  const intl={"VRT NWS": ["BE", "nl", "public", "www.vrt.be/vrtnws/nl/"], "RTBF": ["BE", "fr", "public", "www.rtbf.be/info"], "The Brussels Times": ["BE", "en", "paper", "www.brusselstimes.com"], "tagesschau": ["DE", "de", "public", "www.tagesschau.de"], "DER SPIEGEL": ["DE", "de", "magazine", "www.spiegel.de"], "DW": ["DE", "en", "public", "www.dw.com/en/"], "France 24": ["FR", "fr", "public", "www.france24.com/fr/"], "Le Monde": ["FR", "fr", "paper", "www.lemonde.fr"], "Ouest-France": ["FR", "fr", "paper", "www.ouest-france.fr"], "Mediapart": ["FR", "fr", "digital", "www.mediapart.fr"], "ANSA": ["IT", "it", "agency", "www.ansa.it"], "Il Post": ["IT", "it", "digital", "www.ilpost.it"], "Fanpage.it": ["IT", "it", "digital", "www.fanpage.it"], "NOS": ["NL", "nl", "public", "nos.nl"], "ORF": ["AT", "de", "public", "orf.at"], "EL PAÍS": ["ES", "es", "paper", "elpais.com"], "Notes from Poland": ["PL", "en", "digital", "notesfrompoland.com"], "Digi24": ["RO", "ro", "tv", "www.digi24.ro"], "BBC News": ["GB", "en", "public", "www.bbc.com/news"], "The Guardian": ["GB", "en", "paper", "www.theguardian.com"], "Sky News": ["GB", "en", "tv", "news.sky.com"], "NBC News": ["US", "en", "tv", "www.nbcnews.com"], "CBC News": ["CA", "en", "public", "www.cbc.ca/news"], "Al Jazeera": ["QA", "en", "tv", "www.aljazeera.com"], "The Indian Express": ["IN", "en", "paper", "indianexpress.com"], "The Japan Times": ["JP", "en", "paper", "www.japantimes.co.jp"], "ABC News Australia": ["AU", "en", "public", "www.abc.net.au/news"], "RNZ": ["NZ", "en", "public", "www.rnz.co.nz"], "Agência Brasil": ["BR", "pt", "agency", "agenciabrasil.ebc.com.br"], "Daily Maverick": ["ZA", "en", "digital", "www.dailymaverick.co.za"]};
+  Object.assign(intl,{"ICIJ": ["US", "en", "digital", "www.icij.org"], "ProPublica": ["US", "en", "digital", "www.propublica.org"]});
+  Object.assign(intl,{"Yle": ["FI", "fi", "public", "yle.fi"], "SVT Nyheter": ["SE", "sv", "public", "www.svt.se/nyheter/"], "NRK": ["NO", "no", "public", "www.nrk.no"], "Yonhap": ["KR", "en", "agency", "en.yna.co.kr"], "CNA": ["SG", "en", "tv", "www.channelnewsasia.com"], "Dawn": ["PK", "en", "paper", "www.dawn.com"], "The Daily Star": ["BD", "en", "paper", "www.thedailystar.net"], "Rappler": ["PH", "en", "digital", "www.rappler.com"], "Premium Times": ["NG", "en", "paper", "www.premiumtimesng.com"], "Buenos Aires Herald": ["AR", "en", "paper", "buenosairesherald.com"], "The Moscow Times": ["NL", "en", "paper", "www.themoscowtimes.com"], "The Portugal News": ["PT", "en", "paper", "www.theportugalnews.com"], "Mexico News Daily": ["MX", "en", "digital", "mexiconewsdaily.com"], "The Reykjavik Grapevine": ["IS", "en", "digital", "grapevine.is"]});
+  const regions=new Intl.DisplayNames([LANG],{type:'region'}),languages=new Intl.DisplayNames([LANG],{type:'language'});
+  const area={'NASA':'US','NASA JPL':'US','NOAA':'US','NIST':'US','Federal Reserve':'US','European Parliament':'EU','GOV.UK':'GB'};
+  for(const [name,[code,lang,kind,home]] of Object.entries(intl)){
+   area[name]=code;
+   const types={public:['Public broadcaster','Öffentlich-rechtlicher Rundfunk','Publieke omroep','Audiovisuel public','Servizio pubblico','Radiodifuzor public'],paper:['Newspaper','Zeitung','Krant','Journal','Quotidiano','Ziar'],digital:['Digital publication','Online-Medium','Online medium','Média numérique','Testata digitale','Publicație digitală'],tv:['News channel','Nachrichtensender','Nieuwszender','Chaîne d’information','Canale di notizie','Canal de știri'],magazine:['Magazine','Magazin','Tijdschrift','Magazine','Rivista','Revistă'],agency:['News agency','Nachrichtenagentur','Persbureau','Agence de presse','Agenzia di stampa','Agenție de presă']};
+   const desc=name+' · '+types[kind][li]+' · '+regions.of(code)+' · '+languages.of(lang);
+   providers[name]=[home,...Array(6).fill(desc)]
+  }
+  const copy=['Translated from|Original|Translating…|Retry translation|Publishers|Ask about','Übersetzt aus|Original|Wird übersetzt…|Erneut übersetzen|Quellen|Frage zu','Vertaald uit het|Origineel|Vertalen…|Opnieuw vertalen|Bronnen|Vraag over','Traduit depuis :|Original|Traduction…|Réessayer|Sources|Question sur','Tradotto da|Originale|Traduzione…|Riprova|Fonti|Domanda su','Tradus din|Original|Se traduce…|Reîncearcă|Surse|Întreabă despre'][li].split('|');
+  const transWords={
+   en:{from:l=>'Translated from '+l+' with Thaleon',original:'Show original',back:l=>'Translate to '+l,loading:'Translating with Thaleon…',pending:'Translation unavailable',retry:'Retry translation',changed:'Article updated · Refresh'},
+   de:{from:l=>'Mit Thaleon übersetzt aus: '+l,original:'Original anzeigen',back:l=>'Übersetzen: '+l,loading:'Thaleon übersetzt…',pending:'Übersetzung nicht verfügbar',retry:'Erneut versuchen',changed:'Artikel aktualisiert · Neu laden'},
+   nl:{from:l=>'Vertaald uit het '+l+' met Thaleon',original:'Origineel tonen',back:l=>'Vertalen naar '+l,loading:'Thaleon vertaalt…',pending:'Vertaling niet beschikbaar',retry:'Opnieuw proberen',changed:'Artikel bijgewerkt · Vernieuwen'},
+   fr:{from:l=>'Traduit '+(/^[aeiouéèêëàâîïôùûh]/i.test(l)?'de l’':'du ')+l+' avec Thaleon',original:'Voir l’original',back:l=>'Traduire en '+l,loading:'Thaleon traduit…',pending:'Traduction indisponible',retry:'Réessayer',changed:'Article actualisé · Actualiser'},
+   it:{from:l=>'Tradotto '+(/^[aeiouàèéìòù]/i.test(l)?'dall’':'dal ')+l+' con Thaleon',original:'Mostra originale',back:l=>'Traduci in '+l,loading:'Thaleon sta traducendo…',pending:'Traduzione non disponibile',retry:'Riprova',changed:'Articolo aggiornato · Ricarica'},
+   ro:{from:l=>'Tradus din '+l+' cu Thaleon',original:'Arată originalul',back:l=>'Tradu în '+l,loading:'Thaleon traduce…',pending:'Traducere indisponibilă',retry:'Încearcă din nou',changed:'Articol actualizat · Reîncarcă'}
+  }[locale]||{from:l=>'Translated from '+l+' with Thaleon',original:'Show original',back:l=>'Translate to '+l,loading:'Translating with Thaleon…',pending:'Translation unavailable',retry:'Retry translation',changed:'Article updated · Refresh'};
+  const languageName=code=>{try{const name=languages.of(code)||code;return ['it','fr','ro'].includes(locale)?name.toLocaleLowerCase(locale):name}catch{return code}};
+  const translationCache=new Map(),translationStarts=new WeakMap();
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  const directory=document.createElement('button');directory.className='directory';directory.textContent=copy[4];$('[data-prefs]',wrap).before(directory);
+  directory.onclick=()=>{
+   const box=sheet('<h3>'+copy[4]+'</h3><div class="pubDirectory"></div>'),list=$('.pubDirectory',box);
+   let last='';
+   for(const name of Object.keys(providers).sort((a,b)=>regions.of(area[a]).localeCompare(regions.of(area[b]),LANG)||a.localeCompare(b))){
+    if(last!==area[name]){last=area[name];const h=document.createElement('h4');h.textContent=regions.of(last);list.append(h)}
+    const row=document.createElement('button');row.append(logo(name),document.createTextNode(name));if(prefs.publishers.includes(name))row.insertAdjacentHTML('beforeend',I('check','s'));
+    row.onclick=()=>{closeSheet();visit(name)};list.append(row)
+   }
+  };
+
+  let publisher='',prior=null,translationQueue=Promise.resolve();
+  function logo(name){
+   const b=document.createElement('span');b.className='brandMark';b.innerHTML=I('globe');
+   if(!Object.hasOwn(providers,name))return b;
+   const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+   img.onload=()=>b.replaceChildren(img);
+   if(marks[name])img.src=marks[name];
+   return b
+  }
+  function visit(name){
+   if(!Object.hasOwn(providers,name))return;
+   if(!publisher)prior={mode,query,single,filters,top:wrap.scrollTop};publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
+  }
+  function profile(){
+   const name=publisher,info=providers[name],history=[];
+   const card=document.createElement('section');card.className='pubPage';
+   card.innerHTML='<header><button class="ibtn" data-return>'+I('back')+'</button><h2>'+esc(name)+'</h2><button class="btn sm" data-follow></button></header><div class="pubLine"><a target="_blank" rel="noopener noreferrer" href="https://'+info[0]+'">'+info[0].split('/')[0]+' ↗</a><button class="btn ghost sm" data-about>'+I('thaleon','s')+w(27)+'</button></div><div hidden class="newsQA"><b>Thaleon</b><p>'+esc(info[li+1])+'</p><div class="pubLog" aria-live="polite"></div><form class="newsFind"><input maxlength="900" required><button aria-label="'+w(27)+'">'+I('send','s')+'</button></form></div>';
+   $('h2',card).before(logo(name));
+   $('[data-return]',card).onclick=()=>{const p=prior;publisher='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();load().then(()=>wrap.scrollTop=p.top)};
+   const follow=$('[data-follow]',card),qa=$('.newsQA',card),field=$('input',qa),log=$('.pubLog',qa);
+   const paint=()=>{const on=prefs.publishers.includes(name);follow.textContent=w(on?14:13);follow.classList.toggle('ghost',on);follow.setAttribute('aria-pressed',String(on))};
+   paint();follow.onclick=()=>{toggle('publishers',name);paint();refreshAside()};
+   field.placeholder=copy[5]+' '+name+'…';
+   $('[data-about]',card).onclick=()=>{qa.hidden=!qa.hidden;if(!qa.hidden)field.focus({preventScroll:true})};
+   $('form',qa).onsubmit=async e=>{
+    e.preventDefault();const q=field.value.trim();if(!q||field.disabled)return;
+    const u=document.createElement('b'),a=document.createElement('p');u.textContent=q;a.textContent='Thaleon …';log.append(u,a);field.value='';field.disabled=true;
+    try{const tier=AI.tier(),r=await req('/api/p2/ai/ask',{body:{publisher:name,q,lang:LANG,history:history.slice(-6),tier,pcOptIn:tier!=='easy'}});a.textContent=r.text||w(35);history.push({r:'u',t:q},{r:'a',t:a.textContent});
+     for(const ref of r.citations||[]){
+      if(!/^https:\/\//.test(ref.url))continue;
+      const link=document.createElement('a');link.href=ref.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=ref.label+' ↗';a.append(document.createElement('br'),link)
+     }}
+    catch(err){a.textContent=err.message}finally{field.disabled=false;log.scrollTop=log.scrollHeight}
+   };body.append(card)
+  }
+  function reflect(){const n=Object.values(filters).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n)}
+  function switchTo(m,q=''){publisher='';single='';query=q;input.value=q;mode=m;load()}
+  function toggle(key,a){const l=prefs[key];prefs[key]=l.includes(a)?l.filter(x=>x!==a):[a,...l].slice(0,key==='watch'?25:350);return save()}
+  function story(x){
+   const el=document.createElement('article');el.className='newsStory';
+   const url=/^https:\/\//.test(x.url)?esc(x.url):'#',snippet=x.brief||x.detail||'',cut=snippet.length>330;
+   const source='<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(x.source+' · '+x.title)+' ↗</a>';
+   const media=u=>{try{const m=new URL(u),site=new URL(x.url);return m.protocol==='https:'&&['nasa.gov','gov.uk','europarl.europa.eu','nist.gov','noaa.gov','federalreserve.gov'].some(d=>[site.hostname,m.hostname].every(h=>h===d||h.endsWith('.'+d)))}catch{return false}};
+   const img=media(x.image),vid=media(x.video);
+   const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
+   const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
+   el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p>'+esc(snippet.slice(0,330))+(cut?'…':'')+'</p>'+
+   (cut||x.brief?'<button class="newsExpand">'+w(28)+'</button>':'')+(x.brief?'<small class="newsAiBrief">Thaleon · AI</small>':'')+
+   (vid?'<video playsinline controls preload="none" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
+   (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
+   '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
+   const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
+   find('.newsAvatar').append(logo(x.source));find('.newsAvatar').onclick=find('.publisherName').onclick=()=>visit(x.source);
+   if(img&&!vid){const photo=find(':scope > img');photo.onerror=()=>photo.remove();photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
+    photo.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='newsZoom';dialog.setAttribute('aria-label',find('h2').textContent);const close=document.createElement('button');close.textContent='×';close.ariaLabel=t('Close');dialog.append(close,photo.cloneNode(false));document.body.append(dialog);dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()};
+    photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click()}}
+   }
+   let displayed=x,displayLang=x.language||'en',expanded=false;
+   const title=find('h2'),description=find(':scope > p'),previous=find(':scope > details');
+   let expand=find('.newsExpand');
+   function paintText(){
+    const text=displayed.brief||displayed.detail||'',canExpand=text.length>330||!!displayed.brief;
+    title.textContent=displayed.title;title.lang=displayLang;
+    description.textContent=expanded&&canExpand?(displayed.detail||text):text.slice(0,330)+(text.length>330?'…':'');description.lang=displayLang;
+    const photo=find(':scope > img');if(photo)photo.alt=displayed.title;
+    if(previous&&displayed.previous){previous.lastChild.textContent=displayed.previous;previous.lang=displayLang;const summary=find('details > summary');if(summary)summary.lang=locale}
+    if(canExpand&&!expand){expand=document.createElement('button');expand.className='newsExpand';expand.type='button';description.after(expand)}
+    if(expand){expand.hidden=!canExpand;expand.textContent=w(expanded&&canExpand?34:28);expand.setAttribute('aria-expanded',String(expanded&&canExpand));expand.onclick=()=>{expanded=!expanded;paintText()}}
+   }
+   paintText();
+   if(vid)find('video').onerror=e=>e.target.remove();
+   const votes=$$('[data-vote]',el);
+   function paintVotes(){votes.forEach((v,i)=>{v.setAttribute('aria-pressed',String(x.mine===Number(v.dataset.vote)));v.querySelector('span').textContent=(i?x.down:x.up)||0})}
+   paintVotes();
+   votes.forEach(v=>v.onclick=async()=>{
+    votes.forEach(k=>k.disabled=true);
+    const value=Number(v.dataset.vote);
+    try{const r=await api({vote:x.id,value:x.mine===value?0:value});if(!Number.isInteger(r.mine))throw Error(t('Try again'));Object.assign(x,{mine:r.mine,up:r.up,down:r.down});paintVotes()}
+    catch(e){toast(e.message)}finally{votes.forEach(k=>k.disabled=false)}
+   });
+   function mark(){bookmark.setAttribute('aria-pressed',prefs.saved.includes(x.id))}
+   mark();bookmark.onclick=async()=>{bookmark.disabled=true;const done=toggle('saved',x.id);mark();await done;if(!alive())return;bookmark.disabled=false;if(mode==='saved'&&!prefs.saved.includes(x.id))load()};
+   const share=()=>pickPeople(w(16),[me(),...(S.friends||[]).filter(f=>f.id!==uid)],1,async ids=>{
+    if(!ids.length||!alive()||!await confirmBox(w(16),x.title+' → '+uname(USERS.get(ids[0])||me()),t('Send'))||!alive())return;
+    try{await Chat.send({to:ids[0],text:x.title+'\nhttps://paul2.org/#/news/'+x.id+'\n'+x.url,cid:newId()});toast(t('Done'))}catch(e){toast(e.message)}
+   });
+   find('[data-share]').onclick=share;
+   const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date+'T00:00',end:x.date+'T23:59',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/calendar')};
+   if(x.scheduled)find('[data-add]').onclick=add;
+   const hist=[];
+   qa.innerHTML='<div></div><form class="newsFind"><input required maxlength="850" placeholder="'+w(27)+'…"><button>'+I('send','s')+'</button></form>';
+   find('[data-ask]').onclick=()=>{qa.hidden=!qa.hidden;if(!qa.hidden)$('input',qa).focus()};
+   $('form',qa).onsubmit=async e=>{
+    e.preventDefault();const field=$('input',qa),q=field.value.trim();if(!q||field.disabled)return;
+    const action=/^(?:please |can you )?(save|follow|unfollow|share|add to (?:my )?calendar)(?: this(?: story)?)?[.!?]*$/i.exec(q)?.[1].toLowerCase();
+    if(action){field.value='';if(action==='share')return share();if(action.startsWith('add')&&x.scheduled)return add();if(action.endsWith('follow'))return visit(x.source);if(action==='save'){const k='saved';if(prefs[k].includes(x.id)!==(action!=='unfollow'))toggle(k,x.id);mark();return}}
+    field.disabled=true;field.value='';const a=document.createElement('p'),u=document.createElement('b');u.textContent=q;a.textContent='Thaleon …';qa.firstChild.append(u,a);
+    try{const tier=AI.tier(),r=await req('/api/p2/ai/ask',{body:{q,story:x.id,history:hist.slice(-4),lang:LANG,tier,pcOptIn:tier!=='easy'}});a.textContent=r.text||w(35);hist.push({r:'u',t:q},{r:'a',t:a.textContent});a.insertAdjacentHTML('beforeend','<br>'+source)}
+    catch(err){a.textContent=err.message}finally{field.disabled=false}
+   };
+   const from=String(x.language||'en').toLowerCase().split(/[-_]/)[0];
+   if(from!==locale){
+    const status=document.createElement('button');status.type='button';status.className='translation';title.before(status);
+    const sourceLang=languageName(from),targetLang=languageName(locale),key=JSON.stringify([x.id,x.updated||0,from,locale,x.title,x.detail,x.brief,x.previous]);
+    let translated=null,original=false,busy=false;
+    function updateStatus(text,state,click){status.textContent=text;status.dataset.state=state;status.onclick=click||null;status.disabled=state==='loading';status.setAttribute('aria-label',text)}
+    function paint(){
+     displayed=original?{...x,brief:''}:translated;displayLang=original?from:locale;const summaryBadge=find('.newsAiBrief');if(summaryBadge)summaryBadge.hidden=original;paintText();
+     updateStatus(original?transWords.back(targetLang):transWords.from(sourceLang)+' · '+transWords.original,original?'original':'translated',()=>{original=!original;paint()})
+    }
+    function unavailable(){displayed=x;displayLang=from;paintText();updateStatus(transWords.pending+' · '+transWords.retry,'error',translate)}
+    function accept(r){
+     const data=r?.translated;
+     if(!data||r.from!==from||r.lang&&r.lang!==locale||typeof data.title!=='string'||!data.title.trim())return false;
+     return ['detail','brief','previous'].every(k=>!x[k]||typeof data[k]==='string'&&data[k].trim())
+    }
+    function translate(){
+     if(busy||!alive()||!el.isConnected)return;
+     const cached=translationCache.get(key);
+     if(cached){translated=cached;original=false;paint();return}
+     busy=true;updateStatus(transWords.loading,'loading');
+     translationQueue=translationQueue.catch(()=>{}).then(async()=>{
+      if(!alive()||!el.isConnected)return;
+      try{
+       let r;
+       // Briefly retry transient model contention; never claim an unsuccessful translation.
+       for(const delay of [0,1400,3000]){
+        if(delay)await pause(delay);
+        if(!alive()||!el.isConnected)return;
+        r=await api({translate:x.id,lang:locale,version:x.updated||0});
+        if(r.error!=='busy')break
+       }
+       if(!alive()||!el.isConnected)return;
+       if(r.error==='changed'){updateStatus(transWords.changed,'error',()=>load(false,true));return}
+       if(!accept(r))throw Error('translation');
+       translated=r.translated;translationCache.set(key,translated);
+       if(translationCache.size>120)translationCache.delete(translationCache.keys().next().value);
+       original=false;paint()
+      }catch{if(alive()&&el.isConnected)unavailable()}finally{busy=false}
+     })
+    }
+    updateStatus(transWords.loading,'loading');
+    const start=()=>{if(status.dataset.state==='loading'&&!busy)translate()};
+    translationStarts.set(el,start);
+    const cached=translationCache.get(key);
+    if(cached){translated=cached;paint()}
+    else if('IntersectionObserver' in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();start()}},{root:wrap,rootMargin:'220px'});io.observe(el)}
+    else queueMicrotask(start)
+   }
+   return el
+  }
+  const copy7=[
+   'Pull to refresh|Release to refresh',
+   'Zum Aktualisieren ziehen|Zum Aktualisieren loslassen',
+   'Trek om te vernieuwen|Laat los om te vernieuwen',
+   'Tirer pour actualiser|Relâcher pour actualiser',
+   'Trascina per aggiornare|Rilascia per aggiornare',
+   'Trage pentru actualizare|Eliberează pentru actualizare'
+  ][li].split('|');
+  function watched(t){return prefs.watch.find(v=>v.toLowerCase()===t.toLowerCase())}
+  const indicator=document.createElement('div');indicator.className='newsPull';
+  indicator.innerHTML='<div class="pullCapsule" aria-hidden="true"><div class="pullBrand">'+p2Brand()+'</div><div class="pullDots"><i></i><i></i><i></i></div><div class="pullDone">'+I('check','s')+'</div></div><span class="pullStatus" role="status" aria-live="polite"></span>';
+  $('.newsBar',wrap).after(indicator);
+  const status=$('.pullStatus',indicator),dots=$$('.pullDots i',indicator);
+  let pulling=null,refreshing=false,recent=[];
+  function pullProgress(distance){
+   const ratio=Math.max(0,Math.min(1,distance/78)),height=Math.max(0,Math.min(56,distance*.68));
+   indicator.classList.add('dragging');indicator.style.height=height+'px';indicator.style.setProperty('--pull-scale',String(.76+.24*ratio));
+   dots.forEach((dot,i)=>dot.style.setProperty('--dot-fill',String(Math.max(.18,Math.min(1,(ratio*3-i)*.85+.18)))));
+   indicator.classList.toggle('ready',ratio===1);status.textContent=copy7[+(ratio===1)]
+  }
+  function resetPull(){pulling=null;indicator.classList.remove('dragging','ready','loading','complete');indicator.style.height='0px';status.textContent='';indicator.style.setProperty('--pull-scale','.76');dots.forEach(dot=>dot.style.setProperty('--dot-fill','.18'))}
+  async function refreshFeed(){
+   if(refreshing)return;
+   refreshing=true;pulling=null;indicator.classList.remove('dragging','ready','complete');indicator.classList.add('loading');indicator.style.height='54px';indicator.style.setProperty('--pull-scale','1');status.textContent=w(21)+'…';
+   try{
+    const [ok]=await Promise.all([load(false,true),new Promise(r=>setTimeout(r,790))]);
+    if(ok&&alive()){
+     indicator.classList.remove('loading');indicator.classList.add('complete');status.textContent=w(30);
+     await new Promise(r=>setTimeout(r,210))
+    }
+   }finally{refreshing=false;resetPull()}
+  }
+  const handle=$('.hubHead h1',wrap);
+  handle.style.cursor='grab';handle.style.userSelect='none';handle.title=w(21);
+  handle.onpointerdown=e=>{
+   if(e.pointerType!=='mouse'||e.button!==0||wrap.scrollTop>0||refreshing)return;
+   handle.setPointerCapture(e.pointerId);
+   const y=e.clientY;
+   handle.onpointermove=ev=>pullProgress(ev.clientY-y);
+   handle.onlostpointercapture=()=>{handle.onpointermove=null;handle.onpointerup=null;if(!refreshing)resetPull()};
+   handle.onpointerup=ev=>{handle.onpointerup=null;if(ev.clientY-y>=78)refreshFeed();else resetPull()}
+  };
+  wrap.addEventListener('touchstart',e=>{
+   if(refreshing)return;
+   resetPull();
+   if(wrap.scrollTop>0||e.touches.length!==1||e.target.closest('input,textarea,video,.newsAside,.newsFind,.newsTabs,button')||$('#scrim'))return;
+   const t=e.touches[0];pulling={x:t.clientX,y:t.clientY,ready:false}
+  },{passive:true});
+  wrap.addEventListener('touchmove',e=>{
+   if(!pulling)return;
+   if(e.touches.length!==1||wrap.scrollTop>0)return resetPull();
+   const t=e.touches[0],dy=t.clientY-pulling.y,dx=Math.abs(t.clientX-pulling.x);
+   if(dy<0||dx>Math.max(8,dy))return resetPull();
+   if(dy<6&&!pulling.ready)return;
+   if(e.cancelable)e.preventDefault();
+   pulling.ready=dy>=78;pullProgress(dy)
+  },{passive:false});
+  wrap.addEventListener('touchend',()=>{if(pulling)pulling.ready?refreshFeed():resetPull()});
+  wrap.addEventListener('touchcancel',()=>{if(pulling)resetPull()});
+  async function load(append=false,rotate=false){
+   const savedPage=mode==='saved'&&!single&&!publisher;
+   wrap.classList.toggle('bookmarksView',savedPage);
+   handle.textContent=savedPage?bookmarkLabel():w(0);$('[data-prefs]',wrap).hidden=savedPage;
+   directory.hidden=savedPage||mode==='following'&&!query&&!single&&!publisher;
+   if(alive()&&ROUTE.view==='news'&&!single&&(!ROUTE.id||ROUTE.id==='saved')){
+    const next=savedPage?'#/news/saved':'#/news';
+    if(location.hash!==next){history.replaceState(null,'',next);ROUTE=parseRoute()}
+    $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===ROUTE.tab||(savedPage&&b.classList.contains('tab')&&b.dataset.tab==='news')))
+   }
+   positionSearch();
+   if(!append)recent=rotate&&!query&&!single&&['personal','following'].includes(mode)?[...rows].slice(0,Math.min(10,Math.ceil(rows.size/2))):[];
+
+   observer?.disconnect();const n=++seq,oldRows=rows,keep=rotate&&rows.size>0;if(!append){$('.briefList',aside).hidden=true;if(!keep){rows=new Set();body.innerHTML='<div class="newsLoad">…</div>'}else {const next=$('.newsNext',body);if(next)next.disabled=true}wrap.scrollTop=0}
+   const tabPosition=nav.scrollLeft;nav.innerHTML=tabs.map((m,i)=>'<button aria-pressed="'+(!query&&!single&&mode===m)+'">'+w([3,9,4,5,6,7,8][i])+'</button>').join('');
+   nav.scrollLeft=tabPosition;$$('button',nav).forEach((b,i)=>b.onclick=()=>b.getAttribute('aria-pressed')==='true'?refreshFeed():switchTo(tabs[i]));
+   const d=new Date();d.setHours(0,0,0,0);const start=d/1000;d.setDate(d.getDate()+1);
+   const params={query,seen:recent,mode:mode==='saved'?'saved':query?'search':mode,offset:append?offset:0};
+   if(single)params.ids=[single];else if(mode==='saved'){params.ids=prefs.saved}else if(!query){
+    if(mode==='today')Object.assign(params,{start,end:d/1000});
+    if(['personal','top','today','latest','upcoming'].includes(mode))params.topics=prefs.topics;
+    if(mode==='saved')params.ids=prefs.saved;
+    if(mode==='following')params.publishers=prefs.publishers
+   }
+   try{
+    if(!single){
+     if(mode==='personal'&&!query)params.watch=prefs.watch;
+     params.source=publisher||filters.source;params.visual=filters.visual;
+     if(filters.since)params.start=Math.max(params.start||0,+new Date(filters.since+'T00:00:00')/1000);
+     if(filters.until){const end=new Date(filters.until+'T00:00:00');end.setDate(end.getDate()+1);params.end=Math.min(params.end||Infinity,end/1000)}
+    }
+    const r=await api(params);if(!alive()||n!==seq)return;
+    if(params.mode==='following')r.items=r.items.filter(x=>prefs.publishers.includes(x.source));
+
+    if(!append){rows=new Set();body.replaceChildren();
+     if(publisher)profile();
+     if((query||single)&&!savedPage){
+     const bar=document.createElement('div');bar.className='newsChips';
+     for(const term of (query?[query]:[])){
+      const b=document.createElement('button');b.textContent=w(watched(term)?14:13)+' · '+term;
+      b.onclick=()=>{if(!watched(term)&&prefs.watch.length>=25)return toast(w(11)+' · 25 / 25');toggle('watch',watched(term)||term);load()};bar.append(b)
+     }body.append(bar)}
+     if(!r.items.length){const empty=savedPage&&!prefs.saved.length?({en:'No bookmarks yet. Save stories in News to find them here.',de:'Noch keine Lesezeichen. Speichere Beiträge in Nachrichten, um sie hier zu finden.',nl:'Nog geen bladwijzers. Bewaar nieuwsberichten om ze hier terug te vinden.',fr:'Aucun favori. Enregistrez des articles pour les retrouver ici.',it:'Nessun segnalibro. Salva le notizie per ritrovarle qui.',ro:'Nu există marcaje. Salvează știri pentru a le găsi aici.'}[LANG]||'No bookmarks yet. Save stories in News to find them here.'):mode==='following'&&!query&&!prefs.publishers.length?({en:'Follow a publisher in For you to see their stories here.',de:'Folge einer Quelle unter Für dich, um ihre Beiträge hier zu sehen.',nl:'Volg een uitgever bij Voor jou om hier de berichten te zien.',fr:'Suivez une source dans Pour vous pour retrouver ses articles ici.',it:'Segui una fonte in Per te per vedere qui le sue notizie.',ro:'Urmărește o sursă din Pentru tine ca să vezi articolele aici.'}[LANG]||'Follow a publisher in For you to see their stories here.'):w(r.last?20:31);body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+esc(empty)+'</div>')}
+    }
+    $('.newsNext',body)?.remove();offset=params.offset+r.items.length;const known=rows;
+    for(const x of r.items)if(!known.has(x.id)){known.add(x.id);body.append(story(x))}
+    if(!append)refreshAside();
+    if(r.more){const next=document.createElement('button');next.className='btn ghost newsNext';next.textContent=w(28);next.onclick=()=>{next.disabled=true;load(true)};body.append(next);
+     if('IntersectionObserver' in window){const obs=observer=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){obs.disconnect();if(n===seq&&alive())next.click()}},{root:wrap,rootMargin:'240px'});obs.observe(next)}}
+    else if(r.last)body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+w(30)+' · '+date(r.last)+'</div>');
+    return true
+   }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{body.textContent=e.message;rows=new Set()}}}
+  }
+  function run(q){
+   if(mode==='saved'&&!publisher){query=q.trim().slice(0,160);input.value=query;return load()}
+   const s=q.trim().replace(/^(please |can you |could you |thaleon,? )/i,'');
+   const m=/^(?:open |show (?:me )?)?(?:the )?(?:news |my )?(upcoming|latest|top|today|saved|following|personal)(?: news| stories)?[.!?]*$/i.exec(s);
+   if(m)return switchTo(m[1].toLowerCase());
+   if(/^(?:hide politics|no politics|without politics|politics only|show everything|ohne politik|zonder politiek)$/i.test(s.replace(/ news$/i,''))){
+    prefs.topics=/everything/i.test(s)?[]:/only/i.test(s)?['Politics']:topics.filter(t=>t!=='Politics');prefs.ready=true;save();return switchTo('personal')
+   }
+   const term=cleanTopic(s.replace(/^(?:(?:show|find|search|open|follow|zeige?|suche?|toon|zoek) (?:me |mir )?)?(?:the |latest )?(?:news|keryx|nachrichten|nieuws|actualités|notizie|știri)\s*(?:about |on |for |über |over |: *)?/i,'').replace(/^follow /i,'').trim().slice(0,120));
+   if(/^follow /i.test(s)&&term){const name=Object.keys(providers).find(k=>k.toLowerCase()===term.toLowerCase());if(name)return visit(name);if(!watched(term)){if(prefs.watch.length>=25)return toast(strings()[0]+' · 25 / 25');toggle('watch',term)}}
+   switchTo('personal',term)
+  }
+  $('[data-prefs]',wrap).onclick=choices;
+  const searchForm=$('.newsFind',wrap),aside=document.createElement('aside');
+  aside.className='newsAside';aside.innerHTML='<div class="briefList"></div><section class="sourceList"></section>';
+  wrap.append(aside);
+  // The desktop briefing is also visible news, even when its full cards are below the fold.
+  // Wait briefly so the visible main feed gets the first translation slots.
+  let briefTimer;
+  function startBriefTranslations(){
+   clearTimeout(briefTimer);if(!wrap.classList.contains('hasAside'))return;
+   briefTimer=setTimeout(()=>{if(alive()&&wrap.classList.contains('hasAside'))for(const story of $$('.newsStory',body).slice(1,4))translationStarts.get(story)?.()},160)
+  }
+  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(searchForm.parentElement!==target)target.prepend(searchForm);startBriefTranslations()};
+  positionSearch();
+  if(window.ResizeObserver)new ResizeObserver(positionSearch).observe(wrap);
+  let briefObservers=[];
+  function refreshAside(){
+   for(const observer of briefObservers)observer.disconnect();briefObservers=[];
+   const list=$('.briefList',aside),sources=$('.sourceList',aside),stories=$$('.newsStory',body);
+   list.replaceChildren();list.hidden=stories.length<2;
+   if(!list.hidden){
+    const title=document.createElement('h3');title.textContent=w(29);list.append(title);
+    for(const story of stories.slice(1,4)){
+     const b=document.createElement('button'),small=document.createElement('small'),strong=document.createElement('strong');
+     small.textContent=$('.publisherName',story).textContent+' · '+$('time',story).textContent;
+     const heading=$('h2',story);
+     const refresh=()=>{strong.textContent=heading.textContent;const seen=new Set();for(const link of $$('button',list)){const key=$('strong',link).textContent.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');link.hidden=seen.has(key);seen.add(key)}};
+     refresh();const briefObserver=new MutationObserver(refresh);briefObserver.observe(heading,{childList:true});briefObservers.push(briefObserver);
+     b.append(small,strong);b.onclick=()=>{story.scrollIntoView({block:'start'});$('.publisherName',story).focus({preventScroll:true})};list.append(b);refresh()
+    }
+   }
+   startBriefTranslations();
+   sources.replaceChildren();
+   const heading=document.createElement('h3');heading.textContent=copy[4];sources.append(heading);
+   const strict=mode==='following'&&!query&&!single&&!publisher;
+   const names=strict?prefs.publishers.filter(n=>Object.hasOwn(providers,n)):[...new Set([...stories.map(x=>$('.publisherName',x).textContent),'VRT NWS','DW','Le Monde','ANSA','BBC News'])].filter(n=>Object.hasOwn(providers,n));
+   for(const name of names.slice(0,4)){
+    const b=document.createElement('button'),text=document.createElement('span'),country=document.createElement('small');
+    country.textContent=regions.of(area[name]||'EU');text.textContent=name;text.append(country);b.append(logo(name),text);b.insertAdjacentHTML('beforeend',I('chev','s'));b.onclick=()=>visit(name);sources.append(b)
+   }
+   if(strict){sources.hidden=!names.length;return}
+   sources.hidden=false;const all=document.createElement('button');all.className='allSources';all.textContent=words2[1]+' · '+Object.keys(providers).length;all.onclick=directory.onclick;sources.append(all)
+  }
+  searchForm.onsubmit=e=>{e.preventDefault();run(input.value)};
+  input.onsearch=()=>{if(!input.value)switchTo(mode==='saved'?'saved':'personal')};
+  try{state=await readPrefs();prefs=state.data}
+  catch(e){body.textContent=e.message;return}
+  if(!alive())return;
+  if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
+ }
+ return {following,strings,syncTheme,open,plan,rail,more,command,label,draft:null}
+})();

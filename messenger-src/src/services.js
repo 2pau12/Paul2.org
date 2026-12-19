@@ -9,7 +9,7 @@ const P2Services=(()=>{
  it:['Messaggio a te stesso','Approva in Paul2','Invia questo messaggio crittografato il','Condividere il tuo calendario con Athena?','Athena vede i tuoi eventi, le lezioni Smartschool, le verifiche e le attività (titoli, orari, luoghi e brevi note) per pianificare intorno ad essi.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Paul2 e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?']};
  const w=i=>(words[LANG]||words.en)[i];
  const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
- const origin=()=>ROUTE.id==='athena'?'https://athena.paul2.org':'';
+ const origin=()=>ROUTE.id==='athena'?'https://api.paul2.org':'';
  let pending=false;
  function open(el){
   el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';

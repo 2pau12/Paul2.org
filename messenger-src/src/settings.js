@@ -1,15 +1,14 @@
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'website@paul2.org';
-const SECTIONS=[['profile','user','Profile','Name, picture, username'],['account','shield','Account & security','Two-step login, password, email'],['notifications','bell','Notifications','Alerts for messages and calls'],
+const SECTIONS=[['account','user','Account','Profile, password and security'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
 const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
 const REVIEW_SEC=['reports','flag','Reports','Check reported accounts'];
 // Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
-function settingsMenu(el){const sel=ROUTE.id||(isWide()?'profile':'');
+function settingsMenu(el){const sel=ROUTE.id==='profile'?'account':ROUTE.id||(isWide()?'account':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
-  '<button class="row'+(sel==='profile'?' on':'')+'" type="button" data-go="#/settings/profile" style="min-height:84px">'+av(me(),'lg')+'<span class="mid"><span class="nm" style="font-size:17px">'+esc(uname(me()))+'</span><span class="sub"><span>@'+esc(me().username||'')+'</span></span></span>'+I('chev','muted-ic')+'</button>'+
-  secs().slice(1).map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s?'<span class="sub"><span>'+t(s)+'</span></span>':'')+'</span></button>').join('')+
+  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s?'<span class="sub"><span>'+t(s)+'</span></span>':'')+'</span></button>').join('')+
   '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm sico red">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
   '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
  $('#lo').onclick=logout}
@@ -19,27 +18,61 @@ const sw=(id,on)=>'<span class="sw"><input type="checkbox" id="'+id+'"'+(on?' ch
 const seg=(id,opts,cur)=>'<div class="seg" id="'+id+'">'+opts.map(([v,l])=>'<button type="button" data-v="'+v+'"'+(String(cur)===String(v)?' class="on"':'')+'>'+esc(l)+'</button>').join('')+'</div>';
 function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v)})}
 
-function settingsPage(el,id){const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
+function settingsPage(el,id){if(id==='profile')return go('#/settings/account');const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
  el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
- ({profile:sProfile,account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
+ ({account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
 
-function sProfile(w){const u=me();
- w.innerHTML='<div class="profile-top"><label class="avpick">'+av(u,'xxl')+'<span class="cam">'+I('camera')+'</span><input type="file" accept="image/*" id="pimg" hidden></label>'+(u.avatar?'<button class="btn sm ghost" type="button" id="prm" style="margin-top:8px">'+t('Remove picture')+'</button>':'')+'</div>'+
-  '<div class="group" style="padding:16px"><label class="field"><span>'+t('Name')+'</span><input class="in" id="pn" maxlength="40" value="'+esc(u.name||'')+'" placeholder="'+t('Your name')+'"></label>'+
-  '<label class="field"><span>'+t('Username')+'</span><input class="in" id="pu" maxlength="20" value="'+esc(u.username||'')+'" autocapitalize="off" spellcheck="false"><span class="hint">'+t('Letters, numbers and _ only. You can change it once every 30 days.')+'</span></label>'+
-  '<label class="field"><span>'+t('About')+'</span><textarea class="in" id="pb" maxlength="160" rows="3" placeholder="'+t('A few words about you')+'">'+esc(u.bio||'')+'</textarea></label>'+
-  '<div class="err" id="perr"></div><button class="btn wide" type="button" id="psave">'+t('Save')+'</button></div>';
- $('#pimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const fd=new FormData();fd.append('avatar',await shrink(f,512,true),'avatar.jpg');setMe(await edit('users',meId(),fd));railMe();sProfile(w);drawSide();toast(t('Picture updated'))}catch(x){toast(x.message)}};
- const rm=$('#prm');if(rm)rm.onclick=async()=>{try{setMe(await edit('users',meId(),{avatar:null}));railMe();sProfile(w);drawSide()}catch(x){toast(x.message)}};
- $('#psave').onclick=()=>busy($('#psave'),async()=>{$('#perr').textContent='';const b={name:$('#pn').value.trim(),bio:$('#pb').value.trim()};const un=$('#pu').value.trim().toLowerCase().replace(/^@/,'');if(un!==u.username)b.username=un;
-  try{setMe(await edit('users',meId(),b));railMe();drawSide();toast(t('Saved'))}catch(x){$('#perr').textContent=x.message}})}
+function identityName(u){return '<div class="identityName"><h2 class="vbn">'+esc(uname(u))+vb(u)+'</h2><div class="u">'+(u.username?'@'+esc(u.username):'')+'</div></div>'}
+function accountProfile(u){
+ const row=(key,icon,label,value)=>'<button class="item accountEditRow" type="button" data-account-edit="'+key+'">'+I(icon)+'<span class="t"><b>'+t(label)+'</b>'+(value?'<small>'+esc(value)+'</small>':'')+'</span>'+I('chev','chev')+'</button>';
+ return '<section class="accountIdentity group"><div class="accountPerson">'+av(u,'xl')+identityName(u)+'</div><div class="identityStats"></div></section><div class="group accountFields"><div class="gt">'+t('Profile')+'</div>'+row('avatar','camera','Profile picture','')+row('name','user','Name',u.name||'')+row('username','at','Username',u.username?'@'+u.username:'')+row('bio','edit','Description',u.bio||'')+'</div>'
+}
+function accountEdit(w,key){
+ const u=me(),owner=u.id,labels={name:'Name',username:'Username',bio:'Description',avatar:'Profile picture'},label=t(labels[key]);
+ if(!labels[key])return;
+ const value=u[key]||'',photo=key==='avatar',handle=key==='username';
+ const control=photo?'<div class="accountPhotoEditor">'+av(u,'xxl')+'<div><button class="btn ghost" type="button" data-pick>'+t('Change picture')+'</button><button class="plainAction red" type="button" data-remove'+(u.avatar?'':' hidden')+'>'+t('Remove picture')+'</button></div></div><input hidden type="file" accept="image/jpeg,image/png,image/webp" id="accountFile">':key==='bio'?'<label class="field"><span>'+label+'</span><textarea rows="4" class="in" id="accountValue" maxlength="160" placeholder="'+t('A few words about you')+'">'+esc(value)+'</textarea></label>':'<label class="field"><span>'+label+'</span><input class="in" id="accountValue" maxlength="'+(handle?20:40)+'" value="'+esc(value)+'" '+(handle?'autocapitalize="off" spellcheck="false"':'')+'>'+(handle?'<span class="hint">'+t('Letters, numbers and _ only. You can change it once every 30 days.')+'</span>':'')+'</label>';
+ const box=sheet('<div class="profileEditor"><h3>'+label+'</h3><form>'+control+'<div class="err" role="alert"></div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Cancel')+'</button><button class="btn" type="submit" id="accountSave">'+t('Save')+'</button></div></form></div>');
+ const form=$('form',box),save=$('#accountSave',box),field=$('#accountValue',box),err=$('.err',box);
+ let pending=null,remove=false,url='',saving=false;
+ if(handle){
+  const hint=field.nextElementSibling,original=hint.textContent,until=Date.parse(String(u.username_changed||'').replace(' ','T'))+2592000000;
+  const tick=()=>{const left=Math.ceil((until-Date.now())/1000);field.disabled=left>0;if(!saving)save.disabled=field.disabled;
+   if(!field.disabled){hint.textContent=original;return}
+   const unit=(n,k)=>new Intl.NumberFormat(LANG,{style:'unit',unit:k,unitDisplay:'short'}).format(n);
+   hint.textContent=Hub.strings()[3]+' '+[unit(Math.floor(left/86400),'day'),unit(Math.floor(left/3600)%24,'hour'),unit(Math.floor(left/60)%60,'minute'),unit(left%60,'second')].join(' ')+' · '+new Date(until).toLocaleDateString(LANG,{day:'numeric',month:'short',year:'numeric'});
+   setTimeout(()=>{if(field.isConnected)tick()},1000)
+  };tick()
+ }
+ if(photo){
+  const pick=$('[data-pick]',box),clear=$('[data-remove]',box),input=$('#accountFile',box),preview=$('.accountPhotoEditor .av',box);
+  const paint=()=>{if(url){URL.revokeObjectURL(url);url=''}if(pending){url=URL.createObjectURL(pending);const img=new Image();img.src=url;img.alt='';preview.replaceChildren(img)}else if(remove)preview.innerHTML=I('user');clear.hidden=!(pending||u.avatar&&!remove)};
+  pick.onclick=()=>input.click();input.onchange=()=>{if(input.files[0]){pending=input.files[0];remove=false;paint()}input.value=''};
+  clear.onclick=()=>{pending=null;remove=true;paint()};
+  const cleanup=new MutationObserver(()=>{if(!box.isConnected){if(url)URL.revokeObjectURL(url);cleanup.disconnect()}});cleanup.observe(document.body,{childList:true})
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();if(saving||meId()!==owner||(handle&&field.disabled))return;
+  saving=true;save.disabled=true;err.textContent='';
+  const locked=$$('button',box).filter(b=>b!==save&&!b.matches('[data-close]'));locked.forEach(b=>b.disabled=true);
+  try{
+   let body;
+   if(photo){if(pending){body=new FormData();body.append('avatar',await shrink(pending,512,true),'avatar.jpg')}else if(remove)body={avatar:null};else {closeSheet();return}}
+   else{const v=field.value.trim();body={[key]:handle?v.toLowerCase().replace(/^@/,''):v};if(body[key]===value){closeSheet();return}}
+   if(meId()!==owner||!box.isConnected)return;
+   const updated=await edit('users',owner,body);if(meId()!==owner)return;
+   setMe(updated);railMe();drawSide();if(box.isConnected)closeSheet();if(w.isConnected)sAccount(w);toast(t('Saved'))
+  }catch(x){err.textContent=x.message}finally{saving=false;save.disabled=!!(handle&&field.disabled);locked.forEach(b=>b.disabled=false)}
+ };
+}
 
 function sAccount(w){const u=me();
- w.innerHTML='<div class="group"><div class="gt">'+t('Email')+'</div><div class="item">'+I('mail')+'<span class="t"><b>'+esc(u.email||'—')+'</b><small>'+(u.verified?t('Confirmed'):t('Not confirmed yet'))+'</small></span>'+(u.verified?'<span class="tag">'+I('check','s')+t('Confirmed')+'</span>':'<button class="btn sm" type="button" id="av">'+t('Send again')+'</button>')+'</div></div>'+
+ w.innerHTML=accountProfile(u)+'<div class="group"><div class="gt">'+t('Email')+'</div><div class="item emailItem">'+I('mail')+'<span class="t"><b>'+esc(u.email||'—')+'</b>'+(u.verified?'<small class="emailStatus verified">'+I('check','s')+'<span>'+t('Confirmed')+'</span></small>':'<small class="emailStatus">'+t('Not confirmed yet')+'</small>')+'</span>'+(u.verified?'':'<button class="btn sm" type="button" id="av">'+t('Send again')+'</button>')+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Two-step login')+'</div><label class="item">'+I('key')+'<span class="t"><b>'+t('Email code when logging in')+'</b><small>'+t('After your password or Google, you also type a 6-digit code we email you. This keeps your account safe even if someone learns your password.')+'</small></span>'+sw('tf',u.twofa)+'</label></div>'+
   '<div class="group"><div class="gt">'+t('Password')+'</div><button class="item" type="button" id="pw">'+I('lock')+'<span class="t"><b>'+t('Change password')+'</b><small>'+t('We email you a link to set a new password.')+'</small></span>'+I('chev','chev')+'</button></div>'+
   '<div class="group"><div class="gt">'+t('Your data')+'</div><button class="item" type="button" id="ex">'+I('download')+'<span class="t"><b>'+t('Download my data')+'</b><small>'+t('A file with your account, friends and messages (messages stay encrypted).')+'</small></span></button>'+
   '<button class="item" type="button" id="lo2">'+I('logout')+'<span class="t"><b>'+t('Log out')+'</b></span></button><button class="item red" type="button" id="del">'+I('trash')+'<span class="t"><b>'+t('Delete account')+'</b><small>'+t('Removes your account, messages and pictures for good.')+'</small></span></button></div>';
+ Hub.following(w,u);$$('[data-account-edit]',w).forEach(b=>b.onclick=()=>accountEdit(w,b.dataset.accountEdit));
  const a=$('#av');if(a)a.onclick=()=>busy(a,async()=>{try{await Auth.verify(u.email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}});
  $('#tf').onchange=async e=>{const on=e.target.checked;e.target.checked=!on;if(on)twofaOn(()=>sAccount(w));else{if(!await confirmBox(t('Turn off two-step login?'),t('You’ll only need your password or Google to log in.'),t('Turn off'),{danger:1}))return;try{setMe(await edit('users',meId(),{twofa:false}));sAccount(w);toast(t('Two-step login is off'))}catch(x){toast(x.message)}}};
  $('#pw').onclick=async()=>{if(!u.email)return;if(!await confirmBox(t('Change password'),t('We’ll email a link to {e}.',{e:u.email}),t('Send link')))return;try{await Auth.reset(u.email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}};

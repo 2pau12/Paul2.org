@@ -160,6 +160,7 @@ const AI={wait:false,
   if(pc){LS.set('p2m-pc-context-notice-'+meId(),true);this.notice()}
   const ta=$('#ta');if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}
 
+  if(Hub.command(text))return;
   if(Cal.command(text))return;
   if(/^(?:(?:please|can you|could you|thaleon)[, ]+)*(?:schedule\b|(?:add|put|set|plan|zet|voeg|ajoute|mets|trag|füge|adaugă|aggiungi|metti)\b.*(?:calendar|agenda|kalender|calendrier|evento|event\b|afspraak|termin))/iu.test(text))return Cal.ask(text);
   const owner=meId(),memory=this.memory(this.all(),text);

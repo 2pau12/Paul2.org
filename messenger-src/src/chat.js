@@ -4,6 +4,50 @@ let CUR=null;
 const SENT={k:'',at:0};
 // one bubble per message id: the live event and the send reply can both bring the same message in
 function dedupe(c){if(!c||!c.msgs)return;const seen=new Set();c.msgs=c.msgs.filter(x=>{if(!x.id||x._tmp)return true;if(seen.has(x.id))return false;seen.add(x.id);return true})}
+// Original Paul2 expressions. The wire format stays plain Unicode.
+const P2Faces=(()=>{
+ const keys='😀 😂 😍 😎 🥲 😴 😡 🤯 🥳 😘 😭 🙄 🤔 😅 😊 🥺'.split(' ');
+ const names={
+ en:'Grinning|Laughing|In love|Cool|Happy tear|Sleeping|Angry|Mind blown|Party|Kiss|Crying|Eye roll|Thinking|Relieved|Blushing|Pleading',
+ nl:'Grijns|Lachen|Verliefd|Cool|Blije traan|Slapen|Boos|Verbluft|Feest|Kus|Huilen|Ogen rollen|Nadenken|Opgelucht|Blozen|Smeken',
+ de:'Grinsen|Lachen|Verliebt|Cool|Freudenträne|Schlafen|Wütend|Überwältigt|Party|Kuss|Weinen|Augenrollen|Nachdenken|Erleichtert|Erröten|Flehen',
+ fr:'Grand sourire|Rire|Amoureux|Cool|Larme de joie|Sommeil|En colère|Stupéfait|Fête|Bisou|Pleurs|Yeux au ciel|Réflexion|Soulagé|Rougir|Suppliant',
+ it:'Sorriso|Risata|Innamorato|Forte|Lacrima di gioia|Sonno|Arrabbiato|Sbalordito|Festa|Bacio|Pianto|Occhi al cielo|Pensieroso|Sollevato|Arrossito|Implorante',
+ ro:'Zâmbet larg|Râs|Îndrăgostit|Cool|Lacrimă de bucurie|Somn|Furios|Uimit|Petrecere|Sărut|Plâns|Ochi dați peste cap|Pe gânduri|Ușurat|Îmbujorat|Rugător'
+ };
+ const colors=['ffca48','71d9ff','ff95ae','5ae1c2','b9a2ff','8dbaff','ff795a','ffac50','b09aff','ffa5c3','80c9ff','d1b3ff','ffcc5e','76e0cc','ffb565','88cdff'];
+ const face=(emoji,i)=>{
+  const ink='#192248',white='#fff',water='#28acff',red='#ed2158';
+  const p=(d,f=ink)=>'<path d="'+d+'" fill="'+f+'"/>',line=d=>'<path d="'+d+'" stroke="'+ink+'" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',dot=(x,y,r,f=ink)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';
+  const heart=(x,y)=>'<g transform="translate('+x+' '+y+')">'+p('M0 5C-12-2-4-10 0-5C4-10 12-2 0 5',red)+'</g>';
+  const tear=x=>p('M'+x+' 21q-9 12 0 12q9 0 0-12',water)+dot(x-1,29,1,white);
+  let eyes=dot(16,21,2.7)+dot(32,21,2.7),mouth=line('M18 29q6 7 12 0'),extra='';
+  const happy=line('M11 22q4-8 9 0m8 0q5-8 9 0'),laugh=p('M13 26H35C34 41 14 41 13 26')+p('M17 33q7-5 14 0q-7 7-14 0','#ff718b');
+  if([0,1,8,13].includes(i))mouth=laugh;
+  if([1,8,13,14].includes(i))eyes=happy;
+  if(i===1)extra=tear(7)+tear(41);
+  if(i===2)eyes=heart(15,21)+heart(33,21);
+  if(i===3)eyes=p('M6 17H42L40 24Q34 31 27 24L25 20H23L21 24Q14 31 8 24Z')+p('M11 19h6l-4 5h-2M29 19h6l-4 5h-2','#6977aa');
+  if(i===4)extra=tear(38);
+  if(i===5){eyes=line('M11 20q4 6 9 0m8 0q5 6 9 0');mouth=dot(24,32,3.8);extra=line('M32 6h9l-8 8h9')}
+  if(i===6){eyes+=line('M10 15l10 4m8 0l10-4');mouth=line('M18 33q6-7 12 0')}
+  if(i===7){mouth=dot(24,32,5);extra=p('M8 14L3 4l13 3L22 0l6 7L42 2l-4 12','#ff7045')+p('M14 13l9-8 6 6 6-2-3 5','#ffe260')}
+  if(i===8)extra=p('M5 18L9 1L23 10Z','#4860fa')+dot(9,3,3,'#ff5771')+dot(41,9,3,'#ffa91a')+dot(4,29,2,'#36e2c6');
+  if(i===9){eyes=dot(15,21,3)+line('M28 22q4-6 8 0');mouth=line('M22 27q9 1 2 4q6 4-2 4');extra=heart(39,31)}
+  if(i===10){eyes=line('M10 21q5-5 10 0m8 0q5-5 10 0')+p('M12 22h6v19l-6-4M30 22h6v15l-6 4',water);mouth=dot(24,32,5)}
+  if(i===11||i===15){eyes=[15,33].map(x=>dot(x,20,7,white)+dot(x,i===11?16:21,i===11?3:5.7)+dot(x-2,18,1.8,white)).join('');mouth=i===11?line('M20 32h8'):line('M20 33q4-4 8 0')}
+  if(i===12){eyes+=line('M10 16l8-2m10 3l8 1');mouth=line('M18 30l9-2');extra=p('M15 43q-2-6 6-9l10-3q4 1 0 5l-4 2q6 7-12 5','#f59540')}
+  if(i===13)extra='<g transform="translate(0 -17)">'+tear(39)+'</g>';
+  if(i===14)extra=dot(11,28,3,'#ff7b78')+dot(37,28,3,'#ff7b78');
+  return '<span class="p2face" role="img" aria-label="'+(names[LANG]||names.en).split('|')[i]+'"><span>'+emoji+'</span><svg aria-hidden="true" viewBox="0 0 48 48">'+p('M24 3C10 3 3 11 3 24S11 45 24 45C29 45 32 44 35 42L44 44L42 34C49 16 39 3 24 3','#'+colors[i])+p('M4 28Q10 47 35 38L42 34L44 44L35 42Q10 52 4 28','#35226927')+p('M9 15Q12 6 24 7Q14 10 9 15','#ffffffa8')+eyes+mouth+extra+'</svg></span>'
+ };
+ const segment=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+ const render=html=>html.replace(/<a\b[^>]*>.*?<\/a>|<[^>]*>|[^<]+/gs,part=>{
+  if(part.startsWith('<')||!segment||!keys.some(e=>part.includes(e)))return part;
+  let out='';for(const {segment:s} of segment.segment(part)){const i=keys.indexOf(s);out+=i<0?s:face(s,i)}return out
+ });
+ return {keys,face,render}
+})();
 const EMOJI='😀 😂 🥲 😊 😍 😘 😎 🤔 🙄 😴 😭 😡 🥳 🤯 😅 🙏 👍 👎 👏 🙌 💪 👀 🔥 ✨ 🎉 ❤️ 💙 💜 💯 ✅ ❌ ⭐ ☕ 🍕 🎮 ⚽ 📚 🎵 🌙'.split(' ');
 
 async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
@@ -59,7 +103,7 @@ const Conv={
  html(m,prev,tok){const d=dt(m.created);let h='';if(!prev||!sameDay(dt(prev.created),d))h+='<div class="day">'+esc(dayLabel(d))+'</div>';
   const mine=m.from===meId(),first=!prev||prev.from!==m.from||h||(d-dt(prev.created))>5*60e3;
   let who='';if(!mine&&CUR.kind==='a')who='<span class="vav">'+aiAv('xs')+'</span>';if(first&&!mine&&CUR.kind==='g'){const u=USERS.get(m.from);who='<div class="who" style="color:'+nameColor(m.from)+'">'+esc(uname(u))+'</div>'}
-  const meta='<span class="meta">'+hhmm(m.created)+(mine?Rcpt.icon(Rcpt.state(m,CUR.key)):'')+'</span>';const lpc=m.lp&&PREFS.linkprev!==false?LP.card(m.lp):'';const long=LONG(m.plain);const txt=s=>long?'<span class="tx clip">'+rich(s)+'</span><button class="more" type="button">'+t('Show more')+'</button>':rich(s);
+  const meta='<span class="meta">'+hhmm(m.created)+(mine?Rcpt.icon(Rcpt.state(m,CUR.key)):'')+'</span>';const lpc=m.lp&&PREFS.linkprev!==false?LP.card(m.lp):'';const long=LONG(m.plain);const txt=s=>long?'<span class="tx clip">'+P2Faces.render(rich(s))+'</span><button class="more" type="button">'+t('Show more')+'</button>':P2Faces.render(rich(s));
   let body,cls='b';
   if(m.cg&&m.plain!==null){cls+=' chessb';body=Chess.card(m)+meta}
   else if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
@@ -72,7 +116,7 @@ const Conv={
    if(media){cls+=' media'+(m.plain?' withtext':'')+(!m.plain&&/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' sticker':'')+(!m.plain&&isGif(m)&&!/^gif[-_][0-9a-f]{4}/i.test(m.image||(m.f&&m.f.n)||'')?' gifm':'');body=media+(m.plain?'<div class="txt">'+quote+txt(m.plain)+meta+'</div>':meta)}
    else if(m.doc){}
    else if(m.from==='ai')body=AI.badge(m)+txt(m.plain)+AI.extras(m)+(m.src&&/^https:\/\//.test(m.src.url||'')?'<a class="aisrc" href="'+esc(m.src.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(m.src.name||'')+'</a>':'')+meta;
-   else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+esc(m.plain)+'</span>':txt(m.plain))+meta;
+   else body=quote+lpc+(big?'<span style="font-size:2.4em;line-height:1.15">'+P2Faces.render(esc(m.plain))+'</span>':txt(m.plain))+meta;
    if(lpc)cls+=' haslp';
    if(big)cls+='" style="background:transparent;box-shadow:none;padding:0 2px;color:var(--text)'}
   if(m.err)cls+=' aierr';
@@ -132,8 +176,8 @@ const Conv={
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)this.send()}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
   $('#snd').onclick=()=>{this.send();ta.focus()};if($('#att'))$('#att').onclick=()=>$('#file').click();if($('#gifb'))$('#gifb').onclick=()=>gifPick();if($('#mic'))$('#mic').onclick=()=>Dict.start(ta,$('#mic'));lpWatch(ta);
   $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ai?AI.attach(f):this.media(f)};
-  if($('#emo'))$('#emo').onclick=e=>{e.stopPropagation();let p=$('.emoji');if(p){p.remove();return}p=document.createElement('div');p.className='emoji';p.innerHTML=EMOJI.map(x=>'<button type="button">'+x+'</button>').join('');$('#main').appendChild(p);
-   p.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=ta.selectionStart||ta.value.length;ta.value=ta.value.slice(0,s)+b.textContent+ta.value.slice(ta.selectionEnd||s);ta.dispatchEvent(new Event('input'));ta.focus()};
+  if($('#emo'))$('#emo').onclick=e=>{e.stopPropagation();let p=$('.emoji');if(p){p.remove();return}p=document.createElement('div');p.className='emoji';p.innerHTML='<strong>Paul2</strong>'+P2Faces.keys.map((x,i)=>'<button type="button" data-char="'+x+'">'+P2Faces.face(x,i)+'</button>').join('')+'<hr>'+EMOJI.filter(x=>!P2Faces.keys.includes(x)).concat('🤩 😜 🥰 😮 🫶 👋 🥹 🫡 😬 💀 🎧 🚀 🌍 🌻 🏆 🍀'.split(' ')).map(x=>'<button type="button">'+x+'</button>').join('');$('#main').appendChild(p);
+   p.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=ta.selectionStart??ta.value.length;ta.setRangeText(b.dataset.char||b.textContent,s,ta.selectionEnd??s,'end');ta.dispatchEvent(new Event('input'));ta.focus()};
    setTimeout(()=>document.addEventListener('click',function off(ev){if(!ev.target.closest('.emoji')){p.remove();document.removeEventListener('click',off)}}),0)};
   if(!ai)ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f&&/^image\//.test(f.type)){e.preventDefault();this.media(f)}});
   else ta.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]][0];if(f){e.preventDefault();AI.attach(f)}});

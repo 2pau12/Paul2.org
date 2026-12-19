@@ -1386,3 +1386,367 @@ body.callstrip .innote{top:calc(68px + env(safe-area-inset-top))}
 .feedkinds>div{display:flex;background:var(--raise);border-radius:11px;padding:3px;gap:2px}
 .feedkinds button{flex:1;padding:7px 10px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px}
 .feedkinds button[aria-pressed=true]{color:var(--text);background:var(--panel);box-shadow:var(--shadow)}
+/* Shared destinations */
+@media(min-width:760px){
+ .rail{width:clamp(170px,15vw,230px);padding:16px 12px;gap:6px;overflow:auto;scrollbar-width:thin}
+ .rail .rbtn:not(.me){width:100%;height:46px;flex-shrink:0;flex-direction:row;justify-content:flex-start;padding:0 15px;gap:14px;border-radius:13px}
+ .rail .rbtn .rl{font-size:15px;line-height:1.2;text-align:left;overflow-wrap:anywhere}
+ .rail .rbtn .ic{width:21px;height:21px;flex:none}
+ .rail .rbtn .badge{right:4px;top:3px}
+ .rail .hubFold{margin-bottom:13px;color:var(--text)}
+ .rail .hubFold .rl{font-size:21px;letter-spacing:-.7px;font-weight:750}
+ .rail .me{align-self:flex-start;margin-left:6px;flex:none}
+ .rail.compact{width:72px}
+ .rail.compact .rbtn:not(.me){justify-content:center;padding:0}
+ .rail.compact .rl{display:none}
+}
+@media(min-width:760px) and (max-width:1079px){.rail:not(.compact){width:143px;padding:12px 6px}.rail:not(.compact) .rbtn:not(.me){gap:8px;padding:0 9px}.rail:not(.compact) .rbtn .rl{font-size:13px}}
+.rail [hidden]{display:none!important}.hubPick{display:flex;align-items:center;justify-content:space-between;margin:9px 0}.hubPick input{width:19px;height:19px;accent-color:var(--accent)}
+body.hub-open .side{display:none!important}
+.hubHead{display:flex;gap:10px;align-items:center;flex:none;padding:max(12px,env(safe-area-inset-top)) 20px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.hubHead h1{flex:1;font-size:23px;margin:0;letter-spacing:-.65px}
+#planView{width:100%;border:0;flex:1;min-height:0;background:var(--panel)}
+.newsScroll{height:100%;overflow:auto;overscroll-behavior:contain;background:var(--chatbg);scrollbar-width:thin}
+.newsPage{max-width:730px;margin:auto;background:var(--panel);min-height:100%;border-inline:1px solid var(--line)}
+.newsPage .hubHead{border:0}.newsTools{background:var(--panel);padding:0 22px;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+.newsFind{display:flex;align-items:center;color:var(--muted);gap:10px;padding:6px 12px;background:var(--raise);border-radius:14px}
+.newsFind input{background:transparent;color:var(--text);min-width:0;flex:1;border:0;outline:0;font:inherit;font-size:16px}
+.newsFind:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.newsFind button{display:grid;place-items:center;width:34px;height:34px;color:var(--accent)}
+.newsTabs,.newsChips{display:flex;gap:18px;overflow:auto;scrollbar-width:none}
+.newsTabs button{flex:none;padding:17px 0 13px;color:var(--muted);font-weight:550;font-size:14px;border-bottom:3px solid transparent}
+.newsTabs [aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.newsChips{gap:7px;flex-wrap:wrap;margin:15px 0}.newsContent .newsChips{padding:0 20px}
+.newsChips button,.newsStory footer button{font-weight:550;padding:9px 12px;background:var(--raise);border-radius:20px;font-size:13px}
+.newsChips [aria-pressed=true],.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+.newsStory{padding:24px 26px 19px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.newsMeta,.newsStory small,.newsStory details,.newsLoad{font-size:13px;color:var(--muted);line-height:1.5}
+.newsMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.newsMeta a,.newsStory a{color:var(--accent);font-weight:600;text-decoration:none}
+.newsStory a:hover{text-decoration:underline}.newsStory h2{font-size:22px;line-height:1.23;letter-spacing:-.48px;margin:9px 0}
+.newsStory p{font-size:16px;line-height:1.55;margin:6px 0;color:var(--text);white-space:pre-wrap}
+.newsStory img{width:100%;display:block;max-height:410px;object-fit:cover;border-radius:16px;margin:14px 0}
+.newsExpand{font-size:13px;color:var(--accent);margin-right:12px}
+.newsStory footer{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.newsStory footer button{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.newsStory footer button:first-child{margin-right:auto}.newsStory footer button:hover,.newsChips button:hover{background:var(--hover);color:var(--accent)}
+.newsQA{margin-top:16px;border-left:2px solid var(--accent);padding-left:14px}.newsQA b{display:block;margin-top:14px}.newsQA p{font-size:15px;padding-bottom:8px}
+.newsLoad{text-align:center;padding:48px 16px}.newsNext,.newsSetup{display:block;margin:20px auto}
+@media(max-width:759px){
+ body.hub-open:not(.thaleon) #app>.tabs{display:flex;position:static;flex:none;border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ html.kb body.hub-open #app>.tabs{display:none}
+ .newsPage{border:0}.newsStory{padding:18px 16px}.newsStory h2{font-size:20px}.newsStory footer{gap:5px}.newsStory footer button{padding:8px 10px;font-size:12px}
+ .newsTools{padding:0 15px;top:0}.newsTabs{gap:17px}.newsMeta{font-size:12px}
+}
+/* News timeline */
+.newsPage{max-width:680px}
+.newsStory{position:relative;padding:19px 22px 12px 78px}
+.newsAvatar{position:absolute;top:19px;left:20px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:15px;letter-spacing:-.4px;font-weight:750;background:var(--accent-soft);color:var(--accent)}
+.newsMeta{gap:5px;font-size:12px}.newsMeta a{color:var(--text);font-size:15px;font-weight:700}
+.newsMeta button{margin-left:auto;color:var(--accent);font-weight:600;padding:5px}
+.newsStory h2{font-size:18px;line-height:1.32;margin:5px 0;letter-spacing:-.18px}
+.newsStory p{font-size:15.5px;line-height:1.45}
+.newsStory video,.newsStory img{display:block;width:100%;max-height:450px;object-fit:contain;background:var(--raise);border-radius:16px;margin:12px 0;border:1px solid var(--line)}
+.newsStory footer{gap:5px;margin-top:8px;justify-content:space-between}
+.newsStory footer button,.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]{background:none;margin:0;padding:7px 9px;color:var(--muted);font-size:13px}
+.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]{color:var(--accent)}
+.newsStory footer [data-vote="-1"] svg{transform:rotate(180deg)}
+.newsStory footer [aria-pressed=true] svg{fill:currentColor}
+.newsStory footer [data-vote="-1"][aria-pressed=true]{color:#e55342}
+.railEdge,.railShade{display:none}
+@media(max-width:759px){
+ body #app>.tabs{display:none!important}
+ #app>.rail{display:flex;flex-direction:column;align-items:stretch;position:fixed;inset:0 auto 0 0;width:min(78vw,300px);padding:max(15px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));background:var(--panel);overflow-y:auto;overscroll-behavior:contain;z-index:111;transform:translateX(-101%);visibility:hidden;transition:transform .19s ease,visibility .19s;gap:4px}
+ #app>.rail.opened{visibility:visible;transform:none}
+ .rail.opened~.railShade{display:block;position:fixed;inset:0;z-index:110;background:#09152f66}
+ .railEdge{display:block;position:fixed;left:0;top:14%;height:72%;width:17px;padding:0;touch-action:pan-y;z-index:41}
+ .railEdge:after{content:'';position:absolute;left:2px;top:47%;width:4px;height:42px;border-radius:4px;background:var(--muted);opacity:.38}
+ .rail .rbtn:not(.me){display:flex;align-items:center;gap:17px;padding:0 16px;flex:none;width:100%;font-size:17px;font-weight:550}
+ .rail .hubFold{font-size:21px!important;font-weight:750!important;color:var(--text)}
+ .rail #rside,.rail .rbtn.hidden{display:none!important}
+ .rail .me{margin-left:12px}
+ .hubHead{padding-inline:10px;gap:4px}.hubHead h1{font-size:20px}.hubHead .btn{padding-inline:9px;font-size:12px}
+ .newsTools{padding-inline:14px}.newsStory{padding:15px 13px 10px 58px}
+ .newsAvatar{width:34px;height:34px;left:13px;top:15px;font-size:13px}
+ .newsMeta time{order:4;flex-basis:100%}.newsMeta span:last-of-type{display:none}
+ .newsStory footer{gap:1px;margin-left:-6px}
+ .newsStory footer button,.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]{padding:6px;min-height:40px;font-size:12px;gap:3px}
+ .newsStory footer button:first-child .ic{display:none}
+}
+.newsFind .newsFilter{width:auto;min-width:0;white-space:nowrap;flex:none;padding:0 10px;border-left:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.newsFind .newsFilter.active{color:var(--accent)}
+.filterStories{display:grid;gap:16px;margin-top:18px}
+.filterStories label{display:flex;align-items:center;gap:10px;font-size:15px}
+.filterStories :is(select,input[type=date]){margin-left:auto;width:62%;min-width:0;padding:10px;border:1px solid var(--line);background:var(--raise);color:var(--text);border-radius:11px;font:inherit}
+.filterStories input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}
+.newsStory img{cursor:zoom-in}
+.newsZoom{background:transparent;padding:0;border:none;max-width:96vw;max-height:94dvh;margin:auto}
+.newsZoom::backdrop{background:#050a14e8}
+.newsZoom img{display:block;max-width:95vw;max-height:92dvh;cursor:zoom-out;object-fit:contain}
+.newsZoom button{position:absolute;top:10px;right:10px;background:#10131cbd;color:white;border-radius:50%;width:40px;height:40px;font-size:28px}
+.brandMark{display:inline-grid;place-items:center;overflow:hidden;flex:none;border-radius:50%;width:35px;height:35px;background:var(--raise);color:var(--muted)}
+.newsStory .brandMark img,.brandMark img{width:100%;height:100%;max-height:none;object-fit:contain;display:block;padding:3px;margin:0;border:0;border-radius:0;background:#fff}
+.newsAvatar .brandMark{width:100%;height:100%}
+.newsStory .newsMeta .publisherName{font-weight:700;color:var(--text);padding:3px 0;font-size:15px;margin:0}
+.newsStory .publisherName:hover{text-decoration:underline}
+.newsStory .newsMeta .sourceLink{margin-left:auto;font-size:12px;color:var(--accent)}
+.directory,.translation{color:var(--accent);font-size:13px;font-weight:600}
+.translation{display:block;padding:6px 0;text-align:left}
+.pubDirectory h4{margin:18px 0 6px;color:var(--muted);font-size:13px}
+.pubDirectory button,.pubChoices button{display:flex;align-items:center;gap:10px;padding:8px 10px;font-weight:600;border-radius:13px}
+.pubDirectory button{width:100%}.pubDirectory button:hover,.pubChoices button:hover{background:var(--raise)}
+.pubDirectory button>.ic{margin-left:auto;color:var(--accent)}
+.pubPage,.pubChoices{padding:18px 20px;border-bottom:1px solid var(--line)}
+.pubPage header,.pubLine,.pubChoices{display:flex;align-items:center;gap:10px}
+.pubChoices{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.pubPage h2{flex:1;font-size:20px;letter-spacing:-.4px;margin:0;overflow-wrap:anywhere}
+.pubPage header .brandMark{width:48px;height:48px}
+.pubPage header button{flex:none}
+.pubLine{justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.pubLine a{color:var(--accent);font-size:14px;text-decoration:none}
+.pubLog{max-height:34vh;overflow-y:auto;overflow-wrap:anywhere}
+.pubPage .newsQA form{margin-top:10px}
+@media(max-width:759px){.pubPage{padding:12px}.pubPage header{gap:7px}.pubPage header .brandMark{width:36px;height:36px}.pubPage h2{font-size:17px}.pubPage .btn{padding:9px;font-size:13px}.newsStory .newsMeta time{flex-basis:auto}.newsStory .newsMeta{gap:4px}.directory{font-size:12px}}
+
+/* Paul2 navigation and reading desk */
+body.hub-open #rside{display:none!important}
+#app>.rail .hubFold>svg{width:32px;height:32px;flex:none;border-radius:10px}
+#app>.rail .rbtn:not(.me){display:flex;align-items:center;justify-content:flex-start;border-radius:16px}
+#app>.rail .rbtn.hidden{display:none}
+#app>.rail .rbtn .ic{width:24px;height:24px;stroke-width:1.75}
+#app>.rail .rbtn.on{color:var(--accent);background:var(--accent-soft)}
+#app>.rail .rbtn.on .ic{stroke-width:2.2}
+#app>.rail .rbtn.inst{background:none;color:var(--muted)}
+#app>.rail .rbtn:hover{background:var(--hover)}
+#app>.rail .me{margin:8px 0 0;padding:6px;display:flex;gap:11px;width:100%;height:auto;text-align:left;overflow:hidden}
+.rail .person{min-width:0;line-height:1.4;font-size:15px}
+.person b,.person small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person small{color:var(--muted);font-weight:400;font-size:13px}
+@media(min-width:1080px){
+ #app>.rail:not(.compact){width:clamp(204px,18vw,268px);padding:16px clamp(13px,1.4vw,25px)}
+ #app>.rail .rbtn:not(.hubFold) .rl{font-size:17px;font-weight:500;letter-spacing:-.25px}
+ #app>.rail .rbtn.on .rl{font-weight:700}
+ #app>.rail .rbtn:not(.me){gap:16px;height:49px}
+}
+@media(min-width:760px){
+ #app>.rail.compact .rbtn{justify-content:center;gap:0}
+ #app>.rail.compact .rl{display:none}
+}
+@media(max-height:740px){#app>.rail .rbtn:not(.me){height:41px}.rail .hubFold{margin-bottom:3px}}
+.newsScroll{background:var(--panel)}
+.newsAside{display:none}
+.newsScroll.hasAside{display:grid;grid-template-columns:minmax(0,690px) minmax(262px,32%);gap:clamp(14px,2vw,34px);justify-content:center;align-items:start;padding-right:2vw}
+.hasAside .newsPage{width:100%;margin:0 auto;border-left:0;max-width:none}
+.hasAside .newsAside{display:grid;min-width:0;gap:18px;position:sticky;top:0;padding:15px 1px 28px;max-height:100%;overflow:auto;scrollbar-width:thin}
+.hasAside .newsTools{padding:0 18px}
+.newsFind{border-radius:24px}
+.newsAside .newsFind{flex-direction:row-reverse;padding:4px 10px;gap:3px}
+.newsAside .newsFilter{order:-1}
+.newsAside input{font-size:15px}
+.newsAside .newsFind button:not(.newsFilter){color:var(--muted)}
+.newsAside :is(.briefList,.sourceList){border-radius:20px;border:1px solid var(--line);overflow:hidden;padding:7px 0}
+.newsAside h3{margin:10px 18px 5px;letter-spacing:-.5px;font-size:20px}
+.newsAside :is(.briefList,.sourceList) button{width:100%;display:flex;align-items:center;text-align:left;padding:11px 18px;gap:11px;font-size:15px;font-weight:650;line-height:1.32}
+.newsAside button:hover{background:var(--hover)}
+.newsAside .briefList button{flex-direction:column;align-items:flex-start;gap:3px}
+.newsAside strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.newsAside small{display:block;color:var(--muted);font-size:12px;font-weight:450}
+.newsAside .sourceList .ic.s{margin-left:auto;color:var(--muted)}
+.newsAside .sourceList .allSources{color:var(--accent);font-size:14px}
+.newsStory{scroll-margin-top:110px}
+.newsTabs{justify-content:space-between;gap:15px}
+.newsTabs button{font-weight:600;position:relative;border:0;padding:14px 0 16px}
+.newsTabs [aria-pressed=true]{color:var(--text);font-weight:750}
+.newsTabs [aria-pressed=true]:after{content:'';position:absolute;inset:auto 10% 0;height:4px;background:var(--accent);border-radius:6px}
+.newsStory footer button{font-size:14px;min-height:40px}
+.newsStory footer button:first-child{color:var(--accent)}
+.newsStory .newsMeta .publisherName{margin-left:0}
+.newsStory .newsMeta{font-size:13px}
+@media(max-width:759px){.newsTabs{gap:20px}.newsStory footer button{font-size:12px;padding:5px}.newsStory .newsMeta{font-size:12px}}
+.p2face{display:inline-block;width:1.39em;height:1.39em;vertical-align:-.31em;position:relative;line-height:1}
+.p2face>span{position:absolute;inset:0;opacity:0}
+.p2face>svg{width:100%;height:100%;display:block;pointer-events:none}
+#main .emoji{width:min(360px,calc(100% - 20px));grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:12px;border:1px solid var(--line);border-radius:20px;max-height:55%;overflow:auto}
+.emoji>strong,.emoji>hr{grid-column:1/-1;margin:4px 3px 6px;font-size:14px;color:var(--text);border:0}
+.emoji>hr{border-top:1px solid var(--line)}
+.emoji button{width:100%;height:auto;aspect-ratio:1;display:grid;place-items:center}
+.emoji button .p2face{width:96%;height:auto;aspect-ratio:1}
+#app>.rail .me{flex-direction:row;align-items:center;justify-content:flex-start;padding-inline:12px}#app>.rail.compact:not(.opened) .me{justify-content:center;padding-inline:0}.newsAside .briefList button[hidden]{display:none}
+html.dark #app>.rail .rbtn.on,html.dark .newsPage :is(.directory,.translation,.newsMeta .sourceLink,.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]:not([data-vote="-1"]),.newsExpand),html.dark .newsAside .allSources{color:color-mix(in srgb,var(--accent) 53%,white)}
+
+/* Keep full wordmarks and seals inside the avatar, including in dark mode. */
+.newsStory .brandMark,.brandMark{background:white;border-radius:11px;border:1px solid var(--line);overflow:hidden}
+.newsStory .brandMark img,.brandMark img{border-radius:0;padding:2px;object-fit:contain;cursor:inherit}
+.newsAvatar{border-radius:11px}
+
+.newsPull{height:0;overflow:hidden;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--accent)}
+.topicFollows>button{color:var(--accent);background:var(--accent-soft)}
+.topicFollows span{display:inline-flex;max-width:100%;border-radius:24px;background:var(--raise)}
+.topicFollows span button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
+.topicFollows span button:last-child{font-size:17px}
+.newsQA a{overflow-wrap:anywhere;color:var(--accent)}
+.newsBar{position:sticky;top:0;z-index:5;background:var(--panel)}
+.newsBar .newsTools{position:static}
+
+
+.newsAside{transition:transform .22s ease}
+
+@media(prefers-reduced-motion:reduce){.newsBar,.newsAside{transition:none}}
+.followCount{background:var(--accent-soft);color:var(--accent);padding:9px 16px;font-weight:650;border-radius:22px;margin-top:6px}
+.followBody h4{font-size:14px;color:var(--muted);margin:20px 0 6px}
+.shareFollows,.followRow,.topicCreate{display:flex;align-items:center;gap:12px}
+.shareFollows{font-size:14px;line-height:1.45;margin:12px 0 20px;cursor:pointer}
+.shareFollows input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.followRow{min-height:56px;border-bottom:1px solid var(--line);font-size:16px}
+.followRow span{flex:1;overflow-wrap:anywhere;font-weight:600}
+.followRow img{width:32px;height:32px;border-radius:50%;object-fit:contain;background:white}
+.topicCreate input{min-width:0;flex:1}
+.topicCreate .btn,.followRow .btn{width:auto;flex:none;white-space:nowrap}
+
+/* Profiles: the identity is the page; editable fields live in a separate sheet. */
+.identityCard.profile-top{align-items:stretch;text-align:left;gap:0;max-width:560px;margin:12px auto 18px;padding:26px 26px 22px;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.identityPhoto{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.identityPhoto .av.xxl{width:102px;height:102px;font-size:38px}
+.identityPhoto .sring{margin:0;flex:none}
+.identityPhoto .avpick{display:block;width:max-content;flex:none}
+.identityPhoto .avpick .cam{width:29px;height:29px;box-shadow:0 0 0 3px var(--panel)}
+.profileFile{position:absolute;inset:auto 0 0 auto;width:32px;height:32px;opacity:0;cursor:pointer}
+.identityPhoto .avpick:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.editIdentity{display:flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:650;color:var(--text);background:var(--panel)}
+.editIdentity:hover{background:var(--raise)}
+.identityName{margin-top:16px;min-width:0}
+.identityName h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.65px;overflow-wrap:anywhere}
+.identityName .u{font-size:14px;line-height:1.6;margin-top:3px}
+.identityCard .bio{font-size:15px;line-height:1.6;margin:13px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.identityCard .ambline{align-self:flex-start;margin-top:12px;max-width:100%;text-align:left}
+.identityStats{display:flex;align-items:center;gap:16px;margin-top:14px}
+.identityStats:empty{display:none}
+.identityCard .followCount{background:none;color:var(--muted);font-size:14px;font-weight:450;margin:0;padding:4px 0;border-radius:4px;text-align:left}
+.identityCard .followCount b{font-weight:750;color:var(--text);margin-right:3px}
+.identityCard .followCount:hover{color:var(--text);text-decoration:underline}
+.identityCard .actions{margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line);justify-content:flex-start}
+.profileEditor h3{margin-bottom:20px}
+.editorPhoto{display:flex;align-items:center;gap:18px;margin:5px 0 22px}
+.editorPhoto .av.xl{width:76px;height:76px;font-size:26px;flex:none}
+.editorPhoto>div{display:grid;gap:9px}
+.plainAction{font-weight:650;color:var(--accent);font-size:13px;text-align:left;padding:4px 0}
+.plainAction.red{color:var(--danger)}
+.profileEditor .field{margin-bottom:17px}
+.profileEditor .in:disabled{background:var(--raise);color:var(--muted)}
+.profileEditor .hint{line-height:1.45;font-weight:400}
+@media(max-width:759px){.identityCard.profile-top{margin:4px 0;padding:23px 20px 22px;border-radius:18px}.identityPhoto .av.xxl{width:88px;height:88px;font-size:33px}.identityName h2{font-size:23px}.editIdentity{padding:8px 12px}}
+.newsAside .sourceList[hidden]{display:none}
+
+.identityName h2.vbn{justify-content:flex-start;gap:6px}
+.identityCard .avpick .cam{border-color:var(--panel)}
+.newsPage .directory[hidden]{display:none}
+
+/* Bookmarks is its own saved-only view, using the same account preferences. */
+.bookmarksView .newsTabs,.bookmarksView [data-prefs],.bookmarksView .directory,.bookmarksView .newsAside{display:none!important}
+.bookmarksView .newsTools{padding-bottom:10px}
+.bookmarksView .newsPage{max-width:670px}
+
+/* Account details are edited only from Settings. The rail identity is informational. */
+#app>.rail .accountStamp,#app>.rail .accountStamp:hover{background:none!important;color:var(--text);cursor:default;pointer-events:none}
+.accountIdentity.group{padding:18px 20px 14px;display:grid;gap:6px}
+.accountPerson{display:flex;align-items:center;gap:14px;min-width:0}
+.accountPerson>.av{width:64px;height:64px;font-size:26px;flex:none}
+.accountPerson .identityName{margin:0;min-width:0}
+.accountPerson .identityName h2{font-size:21px;line-height:1.2;flex-wrap:wrap}
+.accountPerson .identityName .u{font-size:14px;color:var(--muted)}
+.accountIdentity .identityStats{margin:0 0 0 78px}
+.accountIdentity .followCount{background:none;border-radius:6px;padding:4px 0;margin:0;color:var(--muted);font-size:14px;font-weight:450}
+.accountIdentity .followCount b{color:var(--text);font-weight:750;margin-right:3px}
+.accountIdentity .followCount:hover{text-decoration:underline}
+.accountEditRow .t{min-width:0}.accountEditRow .t small{overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.accountPhotoEditor{display:flex;align-items:center;gap:16px;margin:10px 0 24px}
+.accountPhotoEditor .av.xxl{width:86px;height:86px;font-size:34px;flex:none}
+.accountPhotoEditor>div{display:grid;gap:8px;justify-items:start}
+.plainAction[hidden]{display:none}
+.pane .identityWrap{max-width:680px;padding:12px 18px 24px}
+.identityCard.profile-top{padding:18px 20px;margin-top:8px}
+.identityCard .identityPhoto{justify-content:flex-start;align-items:center;gap:16px}
+.identityCard .identityPhoto .av.xxl{width:84px;height:84px;font-size:30px}
+.identityCard .identityPhoto .identityName{margin:0;min-width:0}
+.identityCard .identityName .u{color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:480px){.accountIdentity.group{padding:16px}.accountPerson>.av{width:58px;height:58px}.accountIdentity .identityStats{margin-left:72px}.accountPerson .identityName h2{font-size:20px}.identityCard.profile-top{padding:18px}.identityCard .identityPhoto .av.xxl{width:70px;height:70px;font-size:27px}}
+/* Fixed search/tab bar; the refresh slot opens below it without moving the header. */
+.newsBar{position:sticky;top:0;z-index:6;transform:none!important;transition:none!important}
+.newsBar .newsTools{position:static}
+.newsStory{scroll-margin-top:164px}
+.newsPull{height:0;overflow:hidden;position:relative;display:grid;place-items:center;transition:height .25s cubic-bezier(.22,.75,.22,1);--pull-scale:.76;background:var(--panel);isolation:isolate}
+.newsPull.dragging{transition:none}
+.pullCapsule{display:flex;align-items:center;justify-content:center;gap:12px;height:37px;min-width:94px;padding:4px 11px 4px 5px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 3px 12px #243a6f13;transform:scale(var(--pull-scale));opacity:.88}
+.pullBrand{display:grid;place-items:center;width:27px;height:27px;flex:none;transform-origin:center}
+.pullBrand svg{width:100%;height:100%;display:block}
+.pullDots{display:flex;align-items:center;justify-content:center;gap:5px;width:28px;height:27px}
+.pullDots i{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:var(--dot-fill,.18);transform:scale(.88)}
+.pullDone{display:none;width:28px;height:27px;place-items:center;color:var(--accent)}
+.pullDone svg{width:18px;height:18px;stroke-width:2.5}
+.newsPull.ready .pullCapsule,.newsPull.loading .pullCapsule,.newsPull.complete .pullCapsule{background:var(--accent-soft);border-color:transparent;opacity:1}
+.newsPull.ready .pullDots i{opacity:1;transform:scale(1)}
+.newsPull.loading .pullBrand{animation:p2RefreshLift .95s ease-in-out infinite}
+.newsPull.loading .pullDots i{animation:p2RefreshDot .95s ease-in-out infinite}
+.newsPull.loading .pullDots i:nth-child(2){animation-delay:.11s}
+.newsPull.loading .pullDots i:nth-child(3){animation-delay:.22s}
+.newsPull.complete .pullDots{display:none}
+.newsPull.complete .pullDone{display:grid;animation:p2RefreshDone .18s ease-out both}
+.pullStatus{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+@keyframes p2RefreshLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) scale(.93)}}
+@keyframes p2RefreshDot{0%,100%{transform:translateY(0) scale(.82);opacity:.28}45%{transform:translateY(-3px) scale(1.12);opacity:1}}
+@keyframes p2RefreshDone{from{transform:scale(.65);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.newsPull{transition:none}.newsPull.loading .pullBrand,.newsPull.loading .pullDots i,.newsPull.complete .pullDone{animation:none}.newsPull.loading .pullDots i{opacity:.85}}
+
+/* Keep translated labels and user-entered text within their available space. */
+html{overflow-wrap:anywhere;word-break:normal}
+.emailItem{align-items:center}
+.emailItem .t b{overflow-wrap:anywhere}
+.emailItem .t .emailStatus{display:flex;align-items:center;gap:5px;margin-top:3px;line-height:1.35}
+.emailItem .emailStatus.verified,.emailItem .emailStatus.verified .ic{color:#137c46}
+html.dark .emailItem .emailStatus.verified,html.dark .emailItem .emailStatus.verified .ic{color:#59d891}
+.emailItem .emailStatus .ic{width:14px;height:14px;stroke-width:2.2}
+.emailItem .emailStatus span{min-width:0}
+/* Controls grow vertically rather than clipping a two-line translation. */
+.btn{min-width:0;max-width:100%;height:auto;min-height:44px;padding-block:9px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:center}
+.btn.sm{height:auto;min-height:34px;padding-block:6px}
+.btn>span,.item>.v,.item>.tag{min-width:0;overflow-wrap:anywhere}
+.item>.v,.item>.tag{flex:0 1 auto;max-width:42%;text-align:right;white-space:normal}
+.item>.btn{flex:0 1 auto;max-width:44%}
+.item .t,.item .t b,.item .t small,.group>.gt,.hint,.err{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.settingsMenu .row .mid,.accountPerson .identityName,.identityName .u{overflow-wrap:anywhere}
+.sbody .row[data-go^="#/settings/"] .nm,.sbody .row[data-go^="#/settings/"] .sub span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.sheet{overflow-x:hidden}.sheet .btns,.btns,.actions,.chacts{flex-wrap:wrap}
+.sheet .btns .btn,.chacts .btn{flex:1 1 7rem;min-width:0}
+.seg{min-width:0;max-width:100%}.seg button,.feedkinds button{flex:1 1 0;min-width:0;height:auto;min-height:34px;padding:5px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.sheet input,.sheet textarea,.sheet select,.group input:not([type=checkbox]):not([type=radio]),.group select{min-width:0;max-width:100%}
+.accountPhotoEditor>div,.identityPhoto .identityName,.shareFollows>*:not(input){min-width:0;max-width:100%}
+/* Restore the classic icon set, with room for localized sidebar labels. */
+#app>.rail .rbtn:not(.me){height:auto;min-height:48px;flex-shrink:0;padding-block:6px;max-width:100%}
+#app>.rail .rbtn .rl{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.22}
+#app>.rail .rbtn .badge{flex:none}
+.tab{min-width:0;white-space:normal}.tab>span:not(.badge){max-width:100%;overflow-wrap:anywhere;text-align:center}
+/* News keeps its tabs scrollable horizontally, not clipped, while story actions wrap. */
+.hubHead h1,.pubPage h2{min-width:0;overflow-wrap:anywhere}
+.hubHead button:not(.ibtn),.hubHead .directory{max-width:55%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.newsFind{min-width:0}.newsFind .newsFilter{max-width:40%;white-space:normal;height:auto;min-height:34px;overflow-wrap:anywhere;line-height:1.2}
+.newsStory footer button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.newsMeta .publisherName,.newsMeta .sourceLink,.newsMeta time,.newsAside .sourceList button>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.pubPage header{flex-wrap:wrap}.pubPage header h2{flex:1 1 6rem}.pubPage header .btn{max-width:100%;flex:0 1 auto}
+.followRow,.topicCreate{flex-wrap:wrap}.followRow span{min-width:0}.topicCreate input{flex:1 1 8rem;min-width:0}.topicCreate .btn,.followRow .btn{max-width:100%;white-space:normal;flex:0 1 auto}
+.hubPick{gap:12px}.hubPick input{flex:none}.hubPick span{min-width:0}
+@media(max-height:740px){#app>.rail .rbtn:not(.me){min-height:41px}}
+@media(max-width:759px){.emailItem{gap:10px}.hubHead{flex-wrap:wrap}.hubHead h1{flex:1 1 4rem}.accountPhotoEditor{gap:12px}.accountPhotoEditor>div{flex:1}.newsTabs{justify-content:flex-start}.cal .calbar.actions .btn,.cal #tasks{white-space:normal;height:auto;min-height:40px}.cal .seg button{min-width:0}}
+/* One small, accessible action for switching between original and translated news. */
+.newsStory .translation{width:auto;max-width:100%;min-height:28px;padding:4px 0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:left;font-size:12px;font-weight:600}
+.newsStory .translation:not(:disabled):hover{text-decoration:underline;text-underline-offset:2px}
+.newsStory .translation[data-state=loading],.newsStory .translation[data-state=error]{color:var(--muted)}
+.newsStory .translation[data-state=loading]{cursor:default}
+.newsStory .translation[data-state=error]:hover{color:var(--accent)}
+/* More: destinations are immediately openable, while the switches control visibility. */
+.hubPicks{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hubPicks .hubPick{margin:0;padding:6px 12px;min-height:54px;gap:12px}
+.hubPicks .hubPick+.hubPick{border-top:1px solid var(--line)}
+.hubOpen{display:flex;align-items:center;text-align:left;gap:12px;min-width:0;flex:1;padding:8px 3px;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.hubOpen span{flex:1;min-width:0}.hubOpen .ic{color:var(--muted)}
+.hubOpen:hover{color:var(--accent)}
+.hubPicks .sw input{width:auto;height:auto}
+.newsAiBrief[hidden]{display:none}

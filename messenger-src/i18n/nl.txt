@@ -1094,3 +1094,8 @@
 1093|Outlook op het web: Instellingen → Agenda → Gedeelde agenda’s → Een agenda publiceren → Kan alle details bekijken → Publiceren → kopieer de ICS-koppeling.
 1094|Bij Google en Outlook kan het een paar uur duren voor nieuwe wijzigingen hier verschijnen.
 1095|Plak je privé agendalink. Paul2 leest hem als je de agenda opent of vernieuwt. Wijzigingen blijven in Paul2.
+1096|Account
+1097|Profiel, wachtwoord en beveiliging
+1098|Profielfoto
+1099|Beschrijving
+1100|Foto wijzigen

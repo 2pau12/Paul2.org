@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thaleon-speaker"
+version = "1.0.0"
+description = "Thaleon voice assistant for a Raspberry Pi (Paul2)"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy",
+  "requests",
+  "cryptography",
+  "sounddevice",
+  "webrtcvad-wheels",
+  "onnxruntime",
+  "scipy",
+  "tqdm",
+  "scikit-learn",
+  "faster-whisper",
+  "piper-tts",
+  "aiortc",
+]
+
+[project.scripts]
+thaleon-speaker = "thaleon_speaker.__main__:main"
+
+[tool.setuptools]
+packages = ["thaleon_speaker"]

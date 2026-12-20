@@ -112,9 +112,38 @@ let toastT=0;
 function toast(msg,ms){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2800)}
 function sheet(html,o={}){closeSheet();const s=document.createElement('div');s.className='scrim';s.id='scrim';
- s.innerHTML='<div class="sheet'+(o.wide?' wide':'')+'" role="dialog" aria-modal="true">'+(o.x===false?'':'<button class="ibtn x" type="button" data-close aria-label="'+t('Close')+'">'+I('x')+'</button>')+html+'</div>';
- s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheet()});document.body.appendChild(s);
+ s.innerHTML='<div class="sheet'+(o.wide?' wide':'')+'" role="dialog" aria-modal="true">'+(o.x===false?'':'<button class="ibtn x" type="button" data-close aria-label="'+t('Close')+'">'+I('x')+'</button>')+'<i class="sgrab" aria-hidden="true"></i>'+html+'</div>';
+ s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheet()});document.body.appendChild(s);sheetSwipe(s);
  const f=s.querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),60);return s.firstChild}
+/* Phones: a sheet (More, share, menus...) slides down and closes when you pull it down, like tapping next to it (Paul2, Dec 20).
+   Only from the top of its content, never from a field, and a sideways swipe stays a sideways swipe. */
+function sheetSwipe(s){const box=s.firstChild;let y0=0,x0=0,t0=0,dy=0,track=false,on=false;
+ const scrolled=el=>{for(let n=el;n&&n!==s;n=n.parentElement)if(n.scrollTop>0)return true;return false};
+ box.addEventListener('touchstart',e=>{track=on=false;dy=0;
+  if(e.touches.length!==1||!matchMedia('(max-width:639px)').matches||e.target.closest('input,textarea,select,[contenteditable=true],.noswipe')||scrolled(e.target))return;
+  y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();track=true},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!track)return;const y=e.touches[0].clientY,x=e.touches[0].clientX;dy=y-y0;
+  if(!on){if(dy<-4||Math.abs(x-x0)>Math.max(10,dy)){track=false;return}if(dy<8)return;on=true;box.style.transition='none';box.style.animation='none'}
+  if(e.cancelable)e.preventDefault();const d=Math.max(0,dy);box.style.transform='translateY('+d+'px)';s.style.background='rgb(10 12 18 / '+(.5*Math.max(0,1-d/Math.max(200,box.offsetHeight))).toFixed(3)+')'},{passive:false});
+ const end=()=>{if(!track)return;track=false;if(!on)return;on=false;const fast=dy>24&&dy/Math.max(1,Date.now()-t0)>.4;
+  if(dy>Math.min(140,box.offsetHeight*.3)||fast){box.style.transition='transform .18s ease-in';box.style.transform='translateY(110%)';s.style.transition='background .18s';s.style.background='rgb(10 12 18 / 0)';
+   setTimeout(()=>{if(s.isConnected)s.dispatchEvent(new MouseEvent('click',{bubbles:true}))},170)}
+  else{box.style.transition='transform .22s cubic-bezier(.22,.75,.22,1)';box.style.transform='';s.style.background=''}};
+ box.addEventListener('touchend',end);box.addEventListener('touchcancel',end)}
+/* Pull down to refresh looks the same everywhere as in News (Paul2, Dec 20): the Paul2 mark, three dots that fill while you pull,
+   bouncing dots while it loads, then a tick. pullBar() makes one; the place that uses it moves it with the finger. */
+const PULL_WORDS={en:'Pull to refresh|Release to refresh|Refreshing…|Updated',de:'Zum Aktualisieren ziehen|Zum Aktualisieren loslassen|Wird aktualisiert…|Aktualisiert',
+ nl:'Trek om te vernieuwen|Laat los om te vernieuwen|Vernieuwen…|Bijgewerkt',fr:'Tirer pour actualiser|Relâcher pour actualiser|Actualisation…|Mis à jour',
+ it:'Trascina per aggiornare|Rilascia per aggiornare|Aggiornamento…|Aggiornato',ro:'Trage pentru actualizare|Eliberează pentru actualizare|Se actualizează…|Actualizat'};
+function pullBar(){const el=document.createElement('div');el.className='newsPull';
+ el.innerHTML='<div class="pullCapsule" aria-hidden="true"><div class="pullBrand">'+p2Brand()+'</div><div class="pullDots"><i></i><i></i><i></i></div><div class="pullDone">'+I('check','s')+'</div></div><span class="pullStatus" role="status" aria-live="polite"></span>';
+ const st=el.querySelector('.pullStatus'),dots=[...el.querySelectorAll('.pullDots i')],w=i=>(PULL_WORDS[LANG]||PULL_WORDS.en).split('|')[i];
+ return {el,
+  progress(d){const r=Math.max(0,Math.min(1,d/78));el.classList.add('dragging');el.style.height=Math.max(0,Math.min(56,d*.68))+'px';el.style.setProperty('--pull-scale',String(.76+.24*r));
+   dots.forEach((x,i)=>x.style.setProperty('--dot-fill',String(Math.max(.18,Math.min(1,(r*3-i)*.85+.18)))));el.classList.toggle('ready',r===1);st.textContent=w(+(r===1))},
+  loading(){el.classList.remove('dragging','ready','complete');el.classList.add('loading');el.style.height='54px';el.style.setProperty('--pull-scale','1');st.textContent=w(2)},
+  done(){el.classList.remove('loading');el.classList.add('complete');st.textContent=w(3)},
+  reset(){el.classList.remove('dragging','ready','loading','complete');el.style.height='0px';st.textContent='';el.style.setProperty('--pull-scale','.76');dots.forEach(x=>x.style.setProperty('--dot-fill','.18'))}}}
 function closeSheet(){const s=$('#scrim');if(s)s.remove()}
 function menu(items,title){const el=sheet((title?'<h3>'+title+'</h3>':'')+'<div class="menu">'+items.filter(Boolean).map((it,i)=>'<button type="button" data-i="'+i+'"'+(it.red?' class="red"':'')+'>'+I(it.icon)+'<span>'+esc(it.label)+'</span></button>').join('')+'</div>');
  const real=items.filter(Boolean);el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeSheet();real[+b.dataset.i].run()})}

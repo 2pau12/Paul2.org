@@ -106,6 +106,7 @@ const Conv={
   const meta='<span class="meta">'+hhmm(m.created)+(mine?Rcpt.icon(Rcpt.state(m,CUR.key)):'')+'</span>';const lpc=m.lp&&PREFS.linkprev!==false?LP.card(m.lp):'';const long=LONG(m.plain);const txt=s=>long?'<span class="tx clip">'+P2Faces.render(rich(s))+'</span><button class="more" type="button">'+t('Show more')+'</button>':P2Faces.render(rich(s));
   let body,cls='b';
   if(m.cg&&m.plain!==null){cls+=' chessb';body=Chess.card(m)+meta}
+  else if(m.nw&&m.plain!==null){cls+=' newsb';body=Hub.card(m.nw)+(m.nw.m?'<span class="nwnote">'+P2Faces.render(rich(m.nw.m))+'</span>':'')+meta}
   else if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
   else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
@@ -126,7 +127,8 @@ const Conv={
    el.addEventListener('contextmenu',e=>{if(e.target.closest('a,video'))return;e.preventDefault();this.actions(id)});
    let lp=0;el.addEventListener('touchstart',e=>{if(e.target.closest('a,video'))return;lp=setTimeout(()=>{lp=0;if(navigator.vibrate)navigator.vibrate(10);this.actions(id)},480)},{passive:true});
    ['touchend','touchmove','touchcancel'].forEach(k=>el.addEventListener(k,()=>{clearTimeout(lp)},{passive:true}));
-   if(el.querySelector('.chc'))Chess.wire(el);const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
+   if(el.querySelector('.chc'))Chess.wire(el);
+   const nc=el.querySelector('[data-news]');if(nc){nc.onclick=()=>go('#/news/'+nc.dataset.news);nc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nc.click()}}}const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
    if(el.querySelector('[data-e]'))Media.fill(el,()=>{const m=CUR&&CUR.msgs.find(x=>x.id===id);return m&&m.f?{rec:m,meta:m.f,mine:m.from===meId()}:null},{video:v=>v.classList.add('pic')});
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
@@ -155,7 +157,7 @@ const Conv={
    m.f&&{icon:'download',label:t('Save'),run:async()=>{try{const u=await Media.url(m,'enc',m.f);const a=document.createElement('a');a.href=u;a.download=(m.f.t==='video'?'Paul2 video':'Paul2 photo')+'.'+((m.f.m||'').split('/')[1]||'jpg').replace('quicktime','mov');document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message)}}},
    mine&&{icon:'trash',label:t('Delete for everyone'),red:1,run:async()=>{if(!await confirmBox(t('Delete this message?'),t('It will be removed for everyone in this chat.'),t('Delete'),{danger:1}))return;try{await Chat.del(m.id);this.remove(m.id);loadConvs().then(()=>{fillChats()})}catch(e){toast(e.message)}}},
    !mine&&{icon:'flag',label:t('Report'),red:1,run:()=>report(m)}])},
- reply(m){const u=USERS.get(m.from);CUR.re={id:m.id,n:m.from===meId()?t('You'):uname(u),s:(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')).slice(0,120)};this.replyBar();$('#ta').focus()},
+ reply(m){const u=USERS.get(m.from);CUR.re={id:m.id,n:m.from===meId()?t('You'):uname(u),s:(m.nw?m.nw.m||m.nw.t:m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')).slice(0,120)};this.replyBar();$('#ta').focus()},
  replyBar(){const b=$('#rbar');if(!b)return;if(!CUR.re){b.innerHTML='';return}
   b.innerHTML='<div class="replybar">'+I('reply','s')+'<div><b>'+esc(CUR.re.n)+'</b><span>'+esc(CUR.re.s)+'</span></div><button class="ibtn" type="button" id="rx" aria-label="'+t('Cancel reply')+'">'+I('x','s')+'</button></div>';$('#rx').onclick=()=>{CUR.re=null;this.replyBar()}},
  composer(){const c=$('#comp');if(!c||!CUR)return;

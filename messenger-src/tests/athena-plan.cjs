@@ -33,6 +33,10 @@ assert(topicMin('photosynthesis')>topicMin('cells'),'weak topic gets more time')
 const q=project();q.settings.pace='early';A.schedule(q);
 const last=id=>q.plan.sessions.filter(x=>x.exam===id&&x.kind==='learn').map(x=>x.date).sort().at(-1);
 assert(last('bio')<'2027-01-02','finish early: learning done well before the test, got '+last('bio'));
+// Personal use only: the list is ranked by what matters most, so the goal at the top gets the most time (as the setup text says).
+{const g=A.newProject('Goals');g.exams=[{id:'es',title:'Spanish',type:'language',date:'2027-02-01',topics:[],files:[]},{id:'gt',title:'Guitar',type:'goal',date:'2027-02-01',topics:[],files:[]}];g.rank=['es','gt'];
+ const was=A.S.purpose;A.S.purpose='personal';const w=A.weights(g);assert(w.es>w.gt,'personal: the top goal gets more time '+JSON.stringify(w));
+ A.S.purpose='school';const v=A.weights(g);assert(v.es<v.gt,'school: the strongest (top) gets less time');A.S.purpose=was}
 // Done sessions survive a rebuild.
 s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.id===id&&x.done),'done session kept');
 
@@ -46,7 +50,12 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  A.schedule(g);const ss=g.plan.sessions,of=id=>ss.filter(x=>x.exam===id);
  const chess=of('ch');assert(chess.length>5,'chess sessions');assert.strictEqual(chess[0].tool,'chess:test','the level test comes first');
  assert(chess.filter(x=>x.tool==='chess:tactics').length>chess.filter(x=>x.tool==='chess:endgames').length,'blitz: more tactics than endgames');
- assert(of('nl').some(x=>x.tool==='translate')&&of('nl').some(x=>x.tool==='cards'),'language: flashcards and translation');
+ // Flashcards and quizzes only once the student asked for them (Paul2, Dec 20).
+ assert(of('nl').some(x=>x.tool==='translate')&&!ss.some(x=>x.tool==='cards'||x.tool==='quiz'||/flashcard/i.test(x.task)),'no flashcards or quizzes before they are asked for');
+ A.S.extras={cards:true,quiz:true};A.schedule(g);
+ assert(g.plan.sessions.some(x=>x.exam==='nl'&&x.tool==='cards')&&g.plan.sessions.some(x=>/flashcard/i.test(x.task)),'language: flashcards once asked');
+ assert(g.plan.sessions.some(x=>x.tool==='quiz'),'quizzes once asked');
+ A.S.extras={};A.schedule(g);
  const wk=of('fit');assert(wk.length>=30,'about three workouts a week: '+wk.length);
  for(const x of wk){assert([0,2,4].includes(D.wd(x.date)),'workout on a gym day');assert(x.start>='18:00'&&x.end<='21:00','workout in gym hours')}
  assert.deepStrictEqual(JSON.parse(JSON.stringify(wk.slice(0,2).map(x=>x.topic))),['A','B'],'workouts rotate the program');
@@ -54,7 +63,7 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  // Tests first: the casual language goal gets less time per day than a serious one would.
  const f=A.feasible(g,g.exams.find(e=>e.id==='nl'));assert(f&&f.perDay>0&&['ok','tight','no'].includes(f.verdict),'feasibility');
  // Fit a new goal in without moving anything else.
- const before=JSON.stringify(ss.filter(x=>x.exam!=='ch').map(x=>x.id+x.date+x.start));
+ const before=JSON.stringify(g.plan.sessions.filter(x=>x.exam!=='ch').map(x=>x.id+x.date+x.start));
  g.exams.find(e=>e.id==='ch').chess.rating=1200;A.schedule(g,{only:'ch'});
  assert.strictEqual(JSON.stringify(g.plan.sessions.filter(x=>x.exam!=='ch').map(x=>x.id+x.date+x.start)),before,'only: the rest of the plan stays');
  assert(!g.plan.sessions.some(x=>x.tool==='chess:test'),'no level test once the level is known');

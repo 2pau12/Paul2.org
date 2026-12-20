@@ -644,19 +644,13 @@ html.iosapp.storyon::before{background:#000!important}
  .tabs{position:absolute;left:14px;right:14px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 14px));border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:36px;padding:5px;gap:2px;
   background:color-mix(in srgb,var(--panel) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 30px rgb(0 0 0 / .12),0 1px 3px rgb(0 0 0 / .06)}
  html.shortvp .tabs{bottom:3px;padding-bottom:5px;box-shadow:0 2px 14px rgb(0 0 0 / .10),0 1px 2px rgb(0 0 0 / .05)}
- html.shortvp .side .sbody{padding-bottom:84px}
  .tab{border-radius:30px;padding:7px 0 6px;color:var(--text);transition:background .2s}
  .tab.on{color:var(--text);background:color-mix(in srgb,var(--text) 9%,transparent)}
  .tab>.ic{width:25px;height:25px}
  .tab .badge{top:3px}
- .side .sbody{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
- html.shortvp .side .sbody{padding-bottom:96px}
+ .side .sbody{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ html.shortvp .side .sbody{padding-bottom:16px}
 }
-#ptr{position:fixed;z-index:30;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--surface);box-shadow:0 2px 10px rgb(0 0 0 / .14);display:none;place-items:center;opacity:0;pointer-events:none;transition:opacity .15s}
-#ptr.show{display:grid}
-#ptr i{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--faint);border-top-color:transparent;display:block}
-#ptr.ready i{border-color:var(--accent);border-top-color:transparent}
-#ptr.spin i{border-color:var(--accent);border-top-color:transparent;animation:spin .7s linear infinite}
 
 .sring{position:relative;display:inline-grid;place-items:center;padding:3px;margin:-3px;border-radius:50%;isolation:isolate;flex:none;cursor:pointer}
 .sring>.av{box-shadow:0 0 0 2px var(--panel)}
@@ -973,8 +967,7 @@ body.thaleon .main.vega .chead .back{display:none}
 .rbtn.on>.ic{stroke-width:2.2}
 @media (min-width:760px){body.thaleon .main.vega .chead{padding-left:24px}}
 @media (max-width:759px){
- body.thaleon .main.vega .comp{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
- html.shortvp body.thaleon .main.vega .comp{padding-bottom:90px}
+ /* phones have no tab bar any more (the menu slides in from the left), so the message box sits at the bottom */
  html.kb body.thaleon .main.vega .comp{padding-bottom:8px}
  body.thaleon .main.vega .chead{padding-left:16px}
 }
@@ -1757,8 +1750,7 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
 @media(max-width:759px){input:not([type=range]),textarea,select{font-size:16px!important}.comp textarea{min-width:0;min-height:44px;line-height:1.45;overflow-wrap:break-word}.comp .send,.comp .ibtn,.comp .mic{touch-action:manipulation}.comp textarea:focus{outline:none}}
 .newsScroll{overflow-anchor:none}
 .newsStory>:is(img,video){aspect-ratio:16/9;height:auto;object-fit:contain;max-height:440px;margin:12px 0}
-.newsStory>.newsMediaSource{display:flex;align-items:center;gap:7px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:13px;margin:10px 0}
-.newsStory>.newsMediaSource[hidden]{display:none}
+.newsStory>img.newsPhoto{object-fit:cover;width:100%;max-height:none}
 .newsStory .newsExpand{display:inline;color:var(--accent);font:inherit;font-weight:650;padding:2px 0;white-space:normal;overflow-wrap:anywhere;vertical-align:baseline;margin:0;text-decoration:none}.newsStory .newsExpand:hover{text-decoration:underline}
 .newsStory .newsExpand[hidden]{display:none}
 .newsArchive{font-size:13px;color:var(--muted);padding:14px 18px;border-bottom:1px solid var(--line)}.newsArchive a{color:var(--accent);font-weight:600;display:inline-block;padding:6px 0}
@@ -1780,12 +1772,213 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
 .newsVideoAttribution>a{font-size:12px;white-space:normal}
 
 /* A YouTube preview avoids sign-in loops; the external watch action stays visible. */
-.newsVideoPoster{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-decoration:none;background:#15171c}
+.newsVideoPoster{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-decoration:none;background:#15171c;border:0;padding:0;margin:0;font:inherit;cursor:pointer}
 .newsVideoPoster>img{display:block;width:100%;height:100%;object-fit:cover;margin:0;border:0;border-radius:0;cursor:pointer;filter:brightness(.85)}
 .newsVideoPoster>img[hidden]{display:none}
 .newsVideoPoster .newsVideoPlay{position:absolute;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(15,18,24,.82);color:white;box-shadow:0 2px 12px #0005}
 .newsVideoPlay .ic{width:24px;height:24px}
-.newsVideoWatch{position:absolute;bottom:10px;left:10px;right:10px;padding:8px 10px;border-radius:8px;background:rgba(15,18,24,.86);color:#fff;font-size:13px;font-weight:650;text-align:center;overflow-wrap:anywhere}
+
 .newsVideoActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
 .newsVideoActions>a,.newsVideoActions>button{color:var(--accent);font-size:12px;padding:8px 0;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .newsVideoActions>button{font-weight:600}.newsVideoActions>button:hover{text-decoration:underline}
+/* Phones: the "News" title row scrolls away, search and tabs stay; the tab row fades out at the edge so it reads as scrollable. */
+@media(max-width:759px){
+ .newsPage .newsBar{top:calc(-1 * var(--newsHeadSlide,0px))}
+ .newsTabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);padding-right:28px}
+}
+/* "Shortened by AI (Thaleon) · may contain mistakes · Original article" under an AI summary. */
+.newsStory .newsAiNote{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;color:var(--muted);font-size:12px;line-height:1.35;margin:0 0 10px}
+.newsStory .newsAiNote[hidden]{display:none}
+.newsStory .newsAiNote .ic{width:14px;height:14px;flex:none;color:var(--accent)}
+.newsStory .newsAiNote a{color:var(--accent);font-weight:600;text-decoration:none}
+.newsStory .newsAiNote a:hover{text-decoration:underline}
+
+/* A News post sent in a chat: the post itself (publisher, headline, picture, summary); tapping opens it in News */
+.b.newsb,.m.me .b.newsb{padding:0;background:var(--surface);color:var(--text);border:1px solid var(--line);overflow:hidden;width:min(340px,100%);white-space:normal}
+.b.newsb .meta{float:none;display:flex;justify-content:flex-end;margin:0;padding:0 12px 8px;top:0;color:var(--muted)}
+.m.me .b.newsb .meta .tk.read{color:var(--accent)}
+.nwc{display:flex;flex-direction:column;gap:7px;padding:11px 12px 9px;cursor:pointer;color:var(--text);outline-offset:-2px;-webkit-user-select:none;user-select:none}
+.nwc .nwh{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px}
+.nwc .nwh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nwc .nwh small{color:var(--muted);flex:none;font-size:12.5px}
+.nwc .nwh small:before{content:'·';margin-right:6px}
+.nwc .brandMark{width:22px;height:22px}
+.nwc .brandMark>.ic{width:13px;height:13px}
+.nwc .nwt{font-size:15px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nwc .nwimg{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--raise);display:block}
+.nwc .nwd{font-size:13.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nwc .nwf{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.nwc .nwf .ic{width:14px;height:14px}
+.b.newsb .nwnote{display:block;padding:2px 12px 4px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:8px}
+.nwmini{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:9px;margin:2px 0 10px}
+.nwmini img{width:76px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:var(--raise)}
+.nwmini span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nwmini small{color:var(--muted);font-size:12.5px;font-weight:600}
+.nwmini b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwpick{max-height:32vh;overflow:auto;margin:0 -20px}
+.nwmsg{min-height:44px;resize:none;margin-top:10px;font:inherit;line-height:1.4}
+/* Pull to refresh in the side lists: the News capsule on the list's own background */
+.side .newsPull{background:transparent;flex:none}
+/* Phones: the grabber on top of a sheet says it can be pulled down to close */
+.sgrab{display:none}
+@media (max-width:639px){.sgrab{display:block;width:38px;height:5px;margin:-12px auto 12px;border-radius:3px;background:var(--faint);opacity:.55}}
+
+/* ======================================================================================
+   X look (Paul2, Dec 20: "make the entire website more X like looking").
+   Pure white / pure black like X, hairline dividers instead of boxes and shadows, X's greys,
+   bold black-and-white pill buttons, a big X-style menu, and News as a timeline.
+   The chosen colour (Settings > Appearance) stays for links, unread, sent messages and the active tab.
+   ====================================================================================== */
+:root{
+ --bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--raise:#f7f9f9;--hover:rgb(15 20 25 / .06);--sel:#f7f9f9;
+ --line:#eff3f4;--line2:#cfd9de;--text:#0f1419;--muted:#536471;--faint:#8b98a5;
+ --in:#eff3f4;--in-ink:#0f1419;--chatbg:#ffffff;
+ --cta:#0f1419;--cta-ink:#ffffff;--cta-hover:#272c30;
+ --danger:#f4212e;--ok:#00ba7c;
+ --shadow:none;--shadow-lg:0 0 15px rgb(101 119 134 / .2),0 0 3px 1px rgb(101 119 134 / .15);
+}
+:root.dark{
+ --bg:#000000;--panel:#000000;--surface:#000000;--raise:#16181c;--hover:rgb(231 233 234 / .08);--sel:#16181c;
+ --line:#2f3336;--line2:#536471;--text:#e7e9ea;--muted:#71767b;--faint:#71767b;
+ --in:#2f3336;--in-ink:#e7e9ea;--chatbg:#000000;
+ --cta:#eff3f4;--cta-ink:#0f1419;--cta-hover:#d7dbdc;
+ --shadow:none;--shadow-lg:0 0 15px rgb(255 255 255 / .2),0 0 3px 1px rgb(255 255 255 / .15);
+}
+html,body{background:var(--panel)}
+
+/* Buttons: pills, bold. The main button is black on white (white on black in dark mode), like X's Post button. */
+.btn{border-radius:9999px;font-weight:700;background:var(--cta);color:var(--cta-ink);transition:background .15s,transform .1s}
+.btn:hover{filter:none;background:var(--cta-hover)}
+.btn.ghost,.btn.line{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover,.btn.line:hover{background:var(--hover)}
+.btn.danger{background:var(--danger);color:#fff}.btn.danger:hover{background:color-mix(in srgb,var(--danger) 88%,black)}
+.btn.dangerghost{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--danger) 45%,transparent)}
+.btn.dangerghost:hover{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.btn.sm{border-radius:9999px;height:34px;font-size:14px;font-weight:700}
+.ibtn:hover{background:var(--hover)}
+
+/* Text fields like X: a thin border that turns the accent colour while typing; search is a grey pill */
+.in{border-radius:6px;border-color:var(--line2);background:var(--panel)}
+.in:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.search input{border-radius:9999px;background:var(--raise);height:42px;border:1px solid transparent}
+:root.dark .search input{background:#202327}
+.search input:focus{background:var(--panel);border-color:var(--accent);box-shadow:none}
+.search input:focus~.ic,.search:focus-within .ic{color:var(--accent)}
+
+/* Filter chips: outlined pills, the chosen one filled black (white in dark mode) */
+.chip{border-radius:9999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--text);font-weight:700;font-size:14px}
+.chip:hover{background:var(--hover)}
+.chip.on{background:var(--cta);color:var(--cta-ink);box-shadow:none}
+
+/* Headers: X's bold 20px titles */
+.shead h1,.hubHead h1{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.shead,.hubHead,.chead{border-bottom-color:var(--line)}
+
+/* Lists (chats, contacts, calls): X's rows, the open chat marked with a line on the right */
+.row{transition:background .15s}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--sel);box-shadow:inset -2px 0 var(--accent)}
+.row .nm{font-weight:700}
+.row .tm{color:var(--muted)}
+.sec{text-transform:none;letter-spacing:0;font-size:20px;font-weight:800;color:var(--text);padding:18px 16px 8px}
+
+/* Settings: flat sections with dividers, no boxes */
+.group,:root.dark .group{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);margin:0 0 4px;overflow:visible}
+.group>.gt{text-transform:none;letter-spacing:-.2px;font-size:17px;font-weight:800;color:var(--text);padding:14px 16px 6px}
+.item+.item{border-top:0}
+.item .t b{font-weight:500}
+.seg{border-radius:9999px;background:var(--raise);padding:3px}
+.seg button{border-radius:9999px;font-weight:700}
+.seg button.on{background:var(--cta);color:var(--cta-ink);box-shadow:none}
+
+/* Chats: flat bubbles like X's messages, no shadows */
+.b{box-shadow:none}
+.day,.e2e{background:transparent;box-shadow:none;color:var(--muted)}
+.day{font-weight:600}
+.m .mact button{background:var(--panel);box-shadow:var(--shadow-lg)}
+.comp{border-top-color:var(--line)}
+:root.dark .comp .box{background:#202327}
+.comp .box{border-radius:16px}
+.jumpdown{box-shadow:var(--shadow-lg)}
+.empty .logo{box-shadow:none}
+.empty h2{font-size:31px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
+
+/* Sheets and pop-ups: X's soft glow, a blue-grey backdrop */
+.scrim{background:rgb(91 112 131 / .4)}
+:root.dark .scrim{background:rgb(91 112 131 / .4)}
+.sheet{background:var(--panel);border-radius:16px 16px 0 0}
+@media (min-width:640px){.sheet{border-radius:16px}}
+.sheet h3{font-size:20px;font-weight:800}
+.sheet h3 .ic{color:var(--text)}
+
+/* The menu on the left: X's big icons and words; the open page is bold, not coloured */
+#app>.rail{border-right:1px solid var(--line)}
+#app>.rail .rbtn:not(.me){border-radius:9999px;color:var(--text)}
+#app>.rail .rbtn:not(.me):hover{background:var(--hover)}
+#app>.rail .rbtn.on,html.dark #app>.rail .rbtn.on{background:transparent;color:var(--text)}
+#app>.rail .rbtn.on:hover{background:var(--hover)}
+#app>.rail .rbtn .ic{width:26px;height:26px;stroke-width:1.9}
+#app>.rail .rbtn.on .ic{stroke-width:2.6}
+#app>.rail .rbtn.inst{color:var(--muted)}
+#app>.rail .me{border-radius:9999px}
+#app>.rail .me:hover{background:var(--hover)}
+@media(min-width:1080px){
+ #app>.rail .rbtn:not(.hubFold) .rl{font-size:19px;font-weight:400;letter-spacing:-.1px}
+ #app>.rail .rbtn.on .rl{font-weight:700}
+ #app>.rail .rbtn:not(.me){gap:18px;width:fit-content;max-width:100%;padding-inline:12px 22px}
+}
+@media(max-width:759px){
+ #app>.rail .rbtn:not(.me){font-size:19px;font-weight:400}
+ #app>.rail .rbtn.on{font-weight:700}
+ .rail.opened~.railShade{background:rgb(91 112 131 / .4)}
+}
+.badge{background:var(--accent);color:#fff;font-weight:700}
+
+/* News as X's timeline: posts split by thin lines, the publisher's picture round on the left */
+.newsTools{border-bottom-color:var(--line)}
+.newsTabs button{color:var(--muted);font-size:15px;font-weight:500}
+.newsTabs [aria-pressed=true]{color:var(--text);font-weight:700}
+.newsTabs [aria-pressed=true]:after{height:4px;border-radius:9999px;background:var(--accent);inset:auto 0 0}
+.newsStory{border-bottom:1px solid var(--line);transition:background .2s}
+.newsStory:hover{background:rgb(0 0 0 / .03)}
+:root.dark .newsStory:hover{background:#080808}
+.newsAvatar,.newsAvatar .brandMark{border-radius:50%}
+.newsStory .newsMeta,.newsStory .newsMeta *{font-size:15px}
+.newsStory .newsMeta{color:var(--muted)}
+.newsStory .newsMeta .publisherName{font-weight:700;color:var(--text)}
+.newsStory h2{font-size:17px;font-weight:700;letter-spacing:-.15px;line-height:1.3}
+.newsStory p{font-size:15px;line-height:1.4}
+.newsStory :is(video,img):not(.brandMark img){border-radius:16px;border:1px solid var(--line)}
+.newsStory footer{max-width:520px}
+.newsStory footer button,.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]{color:var(--muted);border-radius:9999px;font-size:13px}
+.newsStory footer button:hover{background:var(--accent-soft);color:var(--accent)}
+.newsStory footer [data-vote="1"][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote="1"][aria-pressed=true]{color:#f91880}
+.newsStory footer [data-vote="1"]:hover{background:rgb(249 24 128 / .1);color:#f91880}
+.newsStory footer [data-vote="-1"][aria-pressed=true]{color:var(--text)}
+.newsAside :is(.briefList,.sourceList){background:var(--raise);border:0;border-radius:16px}
+.newsAside h3{font-size:20px;font-weight:800}
+.newsAside :is(.briefList,.sourceList) button{font-weight:700}
+.newsAside .newsFind{border-radius:9999px}
+@media(max-width:759px){
+ .newsStory .newsMeta,.newsStory .newsMeta *{font-size:14px}
+ .newsStory h2{font-size:16px}
+ .newsAvatar{width:40px;height:40px}
+ .newsStory{padding-left:64px}
+}
+/* X look, part 2: the menu sits on the left edge like X's; action pills are black and white like X's Follow button */
+@media(min-width:760px){#app>.rail:not(.compact){align-items:flex-start}#app>.rail:not(.compact) .me{align-self:stretch}}
+.pbtn{background:var(--cta);color:var(--cta-ink);font-weight:700;border-radius:9999px}
+.pbtn:hover{filter:none;background:var(--cta-hover)}
+.aiidea{border-radius:9999px;box-shadow:none;border:1px solid var(--line2);background:transparent;padding:10px 18px;font-weight:500}
+.aiidea:hover{background:var(--hover)}
+.aihero h2{font-size:31px;font-weight:800;letter-spacing:-.6px}
+/* X look, sign-in screen: a 16px card like X's sign-in window, pill buttons, no glow behind the logo */
+.auth .card{border-radius:16px}
+.auth h1{font-weight:800;letter-spacing:-.3px}
+.auth .logo{box-shadow:none}
+.gbtn{border-radius:9999px;box-shadow:inset 0 0 0 1px var(--line2);font-weight:700}
+.langsel select{border-radius:9999px;border-color:var(--line2);padding:0 10px;font-weight:600}
+/* X look, News buttons: Ask Thaleon stays blue so readers find it; a saved post gets a filled blue bookmark like X's */
+.newsStory footer button[data-ask]{color:var(--accent)}
+.newsStory footer button[data-save][aria-pressed=true]{color:var(--accent)}
+.newsStory footer [data-save][aria-pressed=true] path{fill:currentColor}

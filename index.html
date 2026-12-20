@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="32e5a735a6">
+<meta name="p2-build" content="77b8b77ce5">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -667,19 +667,13 @@ html.iosapp.storyon::before{background:#000!important}
  .tabs{position:absolute;left:14px;right:14px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 14px));border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:36px;padding:5px;gap:2px;
   background:color-mix(in srgb,var(--panel) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 30px rgb(0 0 0 / .12),0 1px 3px rgb(0 0 0 / .06)}
  html.shortvp .tabs{bottom:3px;padding-bottom:5px;box-shadow:0 2px 14px rgb(0 0 0 / .10),0 1px 2px rgb(0 0 0 / .05)}
- html.shortvp .side .sbody{padding-bottom:84px}
  .tab{border-radius:30px;padding:7px 0 6px;color:var(--text);transition:background .2s}
  .tab.on{color:var(--text);background:color-mix(in srgb,var(--text) 9%,transparent)}
  .tab>.ic{width:25px;height:25px}
  .tab .badge{top:3px}
- .side .sbody{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
- html.shortvp .side .sbody{padding-bottom:96px}
+ .side .sbody{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ html.shortvp .side .sbody{padding-bottom:16px}
 }
-#ptr{position:fixed;z-index:30;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--surface);box-shadow:0 2px 10px rgb(0 0 0 / .14);display:none;place-items:center;opacity:0;pointer-events:none;transition:opacity .15s}
-#ptr.show{display:grid}
-#ptr i{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--faint);border-top-color:transparent;display:block}
-#ptr.ready i{border-color:var(--accent);border-top-color:transparent}
-#ptr.spin i{border-color:var(--accent);border-top-color:transparent;animation:spin .7s linear infinite}
 
 .sring{position:relative;display:inline-grid;place-items:center;padding:3px;margin:-3px;border-radius:50%;isolation:isolate;flex:none;cursor:pointer}
 .sring>.av{box-shadow:0 0 0 2px var(--panel)}
@@ -996,8 +990,7 @@ body.thaleon .main.vega .chead .back{display:none}
 .rbtn.on>.ic{stroke-width:2.2}
 @media (min-width:760px){body.thaleon .main.vega .chead{padding-left:24px}}
 @media (max-width:759px){
- body.thaleon .main.vega .comp{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
- html.shortvp body.thaleon .main.vega .comp{padding-bottom:90px}
+ /* phones have no tab bar any more (the menu slides in from the left), so the message box sits at the bottom */
  html.kb body.thaleon .main.vega .comp{padding-bottom:8px}
  body.thaleon .main.vega .chead{padding-left:16px}
 }
@@ -1780,8 +1773,7 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
 @media(max-width:759px){input:not([type=range]),textarea,select{font-size:16px!important}.comp textarea{min-width:0;min-height:44px;line-height:1.45;overflow-wrap:break-word}.comp .send,.comp .ibtn,.comp .mic{touch-action:manipulation}.comp textarea:focus{outline:none}}
 .newsScroll{overflow-anchor:none}
 .newsStory>:is(img,video){aspect-ratio:16/9;height:auto;object-fit:contain;max-height:440px;margin:12px 0}
-.newsStory>.newsMediaSource{display:flex;align-items:center;gap:7px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:13px;margin:10px 0}
-.newsStory>.newsMediaSource[hidden]{display:none}
+.newsStory>img.newsPhoto{object-fit:cover;width:100%;max-height:none}
 .newsStory .newsExpand{display:inline;color:var(--accent);font:inherit;font-weight:650;padding:2px 0;white-space:normal;overflow-wrap:anywhere;vertical-align:baseline;margin:0;text-decoration:none}.newsStory .newsExpand:hover{text-decoration:underline}
 .newsStory .newsExpand[hidden]{display:none}
 .newsArchive{font-size:13px;color:var(--muted);padding:14px 18px;border-bottom:1px solid var(--line)}.newsArchive a{color:var(--accent);font-weight:600;display:inline-block;padding:6px 0}
@@ -1803,15 +1795,216 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
 .newsVideoAttribution>a{font-size:12px;white-space:normal}
 
 /* A YouTube preview avoids sign-in loops; the external watch action stays visible. */
-.newsVideoPoster{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-decoration:none;background:#15171c}
+.newsVideoPoster{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-decoration:none;background:#15171c;border:0;padding:0;margin:0;font:inherit;cursor:pointer}
 .newsVideoPoster>img{display:block;width:100%;height:100%;object-fit:cover;margin:0;border:0;border-radius:0;cursor:pointer;filter:brightness(.85)}
 .newsVideoPoster>img[hidden]{display:none}
 .newsVideoPoster .newsVideoPlay{position:absolute;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(15,18,24,.82);color:white;box-shadow:0 2px 12px #0005}
 .newsVideoPlay .ic{width:24px;height:24px}
-.newsVideoWatch{position:absolute;bottom:10px;left:10px;right:10px;padding:8px 10px;border-radius:8px;background:rgba(15,18,24,.86);color:#fff;font-size:13px;font-weight:650;text-align:center;overflow-wrap:anywhere}
+
 .newsVideoActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
 .newsVideoActions>a,.newsVideoActions>button{color:var(--accent);font-size:12px;padding:8px 0;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .newsVideoActions>button{font-weight:600}.newsVideoActions>button:hover{text-decoration:underline}
+/* Phones: the "News" title row scrolls away, search and tabs stay; the tab row fades out at the edge so it reads as scrollable. */
+@media(max-width:759px){
+ .newsPage .newsBar{top:calc(-1 * var(--newsHeadSlide,0px))}
+ .newsTabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);padding-right:28px}
+}
+/* "Shortened by AI (Thaleon) · may contain mistakes · Original article" under an AI summary. */
+.newsStory .newsAiNote{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;color:var(--muted);font-size:12px;line-height:1.35;margin:0 0 10px}
+.newsStory .newsAiNote[hidden]{display:none}
+.newsStory .newsAiNote .ic{width:14px;height:14px;flex:none;color:var(--accent)}
+.newsStory .newsAiNote a{color:var(--accent);font-weight:600;text-decoration:none}
+.newsStory .newsAiNote a:hover{text-decoration:underline}
+
+/* A News post sent in a chat: the post itself (publisher, headline, picture, summary); tapping opens it in News */
+.b.newsb,.m.me .b.newsb{padding:0;background:var(--surface);color:var(--text);border:1px solid var(--line);overflow:hidden;width:min(340px,100%);white-space:normal}
+.b.newsb .meta{float:none;display:flex;justify-content:flex-end;margin:0;padding:0 12px 8px;top:0;color:var(--muted)}
+.m.me .b.newsb .meta .tk.read{color:var(--accent)}
+.nwc{display:flex;flex-direction:column;gap:7px;padding:11px 12px 9px;cursor:pointer;color:var(--text);outline-offset:-2px;-webkit-user-select:none;user-select:none}
+.nwc .nwh{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px}
+.nwc .nwh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nwc .nwh small{color:var(--muted);flex:none;font-size:12.5px}
+.nwc .nwh small:before{content:'·';margin-right:6px}
+.nwc .brandMark{width:22px;height:22px}
+.nwc .brandMark>.ic{width:13px;height:13px}
+.nwc .nwt{font-size:15px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nwc .nwimg{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--raise);display:block}
+.nwc .nwd{font-size:13.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nwc .nwf{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.nwc .nwf .ic{width:14px;height:14px}
+.b.newsb .nwnote{display:block;padding:2px 12px 4px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:8px}
+.nwmini{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:9px;margin:2px 0 10px}
+.nwmini img{width:76px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:var(--raise)}
+.nwmini span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nwmini small{color:var(--muted);font-size:12.5px;font-weight:600}
+.nwmini b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwpick{max-height:32vh;overflow:auto;margin:0 -20px}
+.nwmsg{min-height:44px;resize:none;margin-top:10px;font:inherit;line-height:1.4}
+/* Pull to refresh in the side lists: the News capsule on the list's own background */
+.side .newsPull{background:transparent;flex:none}
+/* Phones: the grabber on top of a sheet says it can be pulled down to close */
+.sgrab{display:none}
+@media (max-width:639px){.sgrab{display:block;width:38px;height:5px;margin:-12px auto 12px;border-radius:3px;background:var(--faint);opacity:.55}}
+
+/* ======================================================================================
+   X look (Paul2, Dec 20: "make the entire website more X like looking").
+   Pure white / pure black like X, hairline dividers instead of boxes and shadows, X's greys,
+   bold black-and-white pill buttons, a big X-style menu, and News as a timeline.
+   The chosen colour (Settings > Appearance) stays for links, unread, sent messages and the active tab.
+   ====================================================================================== */
+:root{
+ --bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--raise:#f7f9f9;--hover:rgb(15 20 25 / .06);--sel:#f7f9f9;
+ --line:#eff3f4;--line2:#cfd9de;--text:#0f1419;--muted:#536471;--faint:#8b98a5;
+ --in:#eff3f4;--in-ink:#0f1419;--chatbg:#ffffff;
+ --cta:#0f1419;--cta-ink:#ffffff;--cta-hover:#272c30;
+ --danger:#f4212e;--ok:#00ba7c;
+ --shadow:none;--shadow-lg:0 0 15px rgb(101 119 134 / .2),0 0 3px 1px rgb(101 119 134 / .15);
+}
+:root.dark{
+ --bg:#000000;--panel:#000000;--surface:#000000;--raise:#16181c;--hover:rgb(231 233 234 / .08);--sel:#16181c;
+ --line:#2f3336;--line2:#536471;--text:#e7e9ea;--muted:#71767b;--faint:#71767b;
+ --in:#2f3336;--in-ink:#e7e9ea;--chatbg:#000000;
+ --cta:#eff3f4;--cta-ink:#0f1419;--cta-hover:#d7dbdc;
+ --shadow:none;--shadow-lg:0 0 15px rgb(255 255 255 / .2),0 0 3px 1px rgb(255 255 255 / .15);
+}
+html,body{background:var(--panel)}
+
+/* Buttons: pills, bold. The main button is black on white (white on black in dark mode), like X's Post button. */
+.btn{border-radius:9999px;font-weight:700;background:var(--cta);color:var(--cta-ink);transition:background .15s,transform .1s}
+.btn:hover{filter:none;background:var(--cta-hover)}
+.btn.ghost,.btn.line{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover,.btn.line:hover{background:var(--hover)}
+.btn.danger{background:var(--danger);color:#fff}.btn.danger:hover{background:color-mix(in srgb,var(--danger) 88%,black)}
+.btn.dangerghost{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--danger) 45%,transparent)}
+.btn.dangerghost:hover{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.btn.sm{border-radius:9999px;height:34px;font-size:14px;font-weight:700}
+.ibtn:hover{background:var(--hover)}
+
+/* Text fields like X: a thin border that turns the accent colour while typing; search is a grey pill */
+.in{border-radius:6px;border-color:var(--line2);background:var(--panel)}
+.in:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.search input{border-radius:9999px;background:var(--raise);height:42px;border:1px solid transparent}
+:root.dark .search input{background:#202327}
+.search input:focus{background:var(--panel);border-color:var(--accent);box-shadow:none}
+.search input:focus~.ic,.search:focus-within .ic{color:var(--accent)}
+
+/* Filter chips: outlined pills, the chosen one filled black (white in dark mode) */
+.chip{border-radius:9999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--text);font-weight:700;font-size:14px}
+.chip:hover{background:var(--hover)}
+.chip.on{background:var(--cta);color:var(--cta-ink);box-shadow:none}
+
+/* Headers: X's bold 20px titles */
+.shead h1,.hubHead h1{font-size:20px;font-weight:800;letter-spacing:-.2px}
+.shead,.hubHead,.chead{border-bottom-color:var(--line)}
+
+/* Lists (chats, contacts, calls): X's rows, the open chat marked with a line on the right */
+.row{transition:background .15s}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--sel);box-shadow:inset -2px 0 var(--accent)}
+.row .nm{font-weight:700}
+.row .tm{color:var(--muted)}
+.sec{text-transform:none;letter-spacing:0;font-size:20px;font-weight:800;color:var(--text);padding:18px 16px 8px}
+
+/* Settings: flat sections with dividers, no boxes */
+.group,:root.dark .group{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);margin:0 0 4px;overflow:visible}
+.group>.gt{text-transform:none;letter-spacing:-.2px;font-size:17px;font-weight:800;color:var(--text);padding:14px 16px 6px}
+.item+.item{border-top:0}
+.item .t b{font-weight:500}
+.seg{border-radius:9999px;background:var(--raise);padding:3px}
+.seg button{border-radius:9999px;font-weight:700}
+.seg button.on{background:var(--cta);color:var(--cta-ink);box-shadow:none}
+
+/* Chats: flat bubbles like X's messages, no shadows */
+.b{box-shadow:none}
+.day,.e2e{background:transparent;box-shadow:none;color:var(--muted)}
+.day{font-weight:600}
+.m .mact button{background:var(--panel);box-shadow:var(--shadow-lg)}
+.comp{border-top-color:var(--line)}
+:root.dark .comp .box{background:#202327}
+.comp .box{border-radius:16px}
+.jumpdown{box-shadow:var(--shadow-lg)}
+.empty .logo{box-shadow:none}
+.empty h2{font-size:31px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
+
+/* Sheets and pop-ups: X's soft glow, a blue-grey backdrop */
+.scrim{background:rgb(91 112 131 / .4)}
+:root.dark .scrim{background:rgb(91 112 131 / .4)}
+.sheet{background:var(--panel);border-radius:16px 16px 0 0}
+@media (min-width:640px){.sheet{border-radius:16px}}
+.sheet h3{font-size:20px;font-weight:800}
+.sheet h3 .ic{color:var(--text)}
+
+/* The menu on the left: X's big icons and words; the open page is bold, not coloured */
+#app>.rail{border-right:1px solid var(--line)}
+#app>.rail .rbtn:not(.me){border-radius:9999px;color:var(--text)}
+#app>.rail .rbtn:not(.me):hover{background:var(--hover)}
+#app>.rail .rbtn.on,html.dark #app>.rail .rbtn.on{background:transparent;color:var(--text)}
+#app>.rail .rbtn.on:hover{background:var(--hover)}
+#app>.rail .rbtn .ic{width:26px;height:26px;stroke-width:1.9}
+#app>.rail .rbtn.on .ic{stroke-width:2.6}
+#app>.rail .rbtn.inst{color:var(--muted)}
+#app>.rail .me{border-radius:9999px}
+#app>.rail .me:hover{background:var(--hover)}
+@media(min-width:1080px){
+ #app>.rail .rbtn:not(.hubFold) .rl{font-size:19px;font-weight:400;letter-spacing:-.1px}
+ #app>.rail .rbtn.on .rl{font-weight:700}
+ #app>.rail .rbtn:not(.me){gap:18px;width:fit-content;max-width:100%;padding-inline:12px 22px}
+}
+@media(max-width:759px){
+ #app>.rail .rbtn:not(.me){font-size:19px;font-weight:400}
+ #app>.rail .rbtn.on{font-weight:700}
+ .rail.opened~.railShade{background:rgb(91 112 131 / .4)}
+}
+.badge{background:var(--accent);color:#fff;font-weight:700}
+
+/* News as X's timeline: posts split by thin lines, the publisher's picture round on the left */
+.newsTools{border-bottom-color:var(--line)}
+.newsTabs button{color:var(--muted);font-size:15px;font-weight:500}
+.newsTabs [aria-pressed=true]{color:var(--text);font-weight:700}
+.newsTabs [aria-pressed=true]:after{height:4px;border-radius:9999px;background:var(--accent);inset:auto 0 0}
+.newsStory{border-bottom:1px solid var(--line);transition:background .2s}
+.newsStory:hover{background:rgb(0 0 0 / .03)}
+:root.dark .newsStory:hover{background:#080808}
+.newsAvatar,.newsAvatar .brandMark{border-radius:50%}
+.newsStory .newsMeta,.newsStory .newsMeta *{font-size:15px}
+.newsStory .newsMeta{color:var(--muted)}
+.newsStory .newsMeta .publisherName{font-weight:700;color:var(--text)}
+.newsStory h2{font-size:17px;font-weight:700;letter-spacing:-.15px;line-height:1.3}
+.newsStory p{font-size:15px;line-height:1.4}
+.newsStory :is(video,img):not(.brandMark img){border-radius:16px;border:1px solid var(--line)}
+.newsStory footer{max-width:520px}
+.newsStory footer button,.newsStory footer button:first-child,.newsStory footer [aria-pressed=true]{color:var(--muted);border-radius:9999px;font-size:13px}
+.newsStory footer button:hover{background:var(--accent-soft);color:var(--accent)}
+.newsStory footer [data-vote="1"][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote="1"][aria-pressed=true]{color:#f91880}
+.newsStory footer [data-vote="1"]:hover{background:rgb(249 24 128 / .1);color:#f91880}
+.newsStory footer [data-vote="-1"][aria-pressed=true]{color:var(--text)}
+.newsAside :is(.briefList,.sourceList){background:var(--raise);border:0;border-radius:16px}
+.newsAside h3{font-size:20px;font-weight:800}
+.newsAside :is(.briefList,.sourceList) button{font-weight:700}
+.newsAside .newsFind{border-radius:9999px}
+@media(max-width:759px){
+ .newsStory .newsMeta,.newsStory .newsMeta *{font-size:14px}
+ .newsStory h2{font-size:16px}
+ .newsAvatar{width:40px;height:40px}
+ .newsStory{padding-left:64px}
+}
+/* X look, part 2: the menu sits on the left edge like X's; action pills are black and white like X's Follow button */
+@media(min-width:760px){#app>.rail:not(.compact){align-items:flex-start}#app>.rail:not(.compact) .me{align-self:stretch}}
+.pbtn{background:var(--cta);color:var(--cta-ink);font-weight:700;border-radius:9999px}
+.pbtn:hover{filter:none;background:var(--cta-hover)}
+.aiidea{border-radius:9999px;box-shadow:none;border:1px solid var(--line2);background:transparent;padding:10px 18px;font-weight:500}
+.aiidea:hover{background:var(--hover)}
+.aihero h2{font-size:31px;font-weight:800;letter-spacing:-.6px}
+/* X look, sign-in screen: a 16px card like X's sign-in window, pill buttons, no glow behind the logo */
+.auth .card{border-radius:16px}
+.auth h1{font-weight:800;letter-spacing:-.3px}
+.auth .logo{box-shadow:none}
+.gbtn{border-radius:9999px;box-shadow:inset 0 0 0 1px var(--line2);font-weight:700}
+.langsel select{border-radius:9999px;border-color:var(--line2);padding:0 10px;font-weight:600}
+/* X look, News buttons: Ask Thaleon stays blue so readers find it; a saved post gets a filled blue bookmark like X's */
+.newsStory footer button[data-ask]{color:var(--accent)}
+.newsStory footer button[data-save][aria-pressed=true]{color:var(--accent)}
+.newsStory footer [data-save][aria-pressed=true] path{fill:currentColor}
 
 </style>
 </head>
@@ -1925,7 +2118,7 @@ const E2E={_k:null,_s:new Map(),
   return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:unb64(p[2])},K,unb64(p[3])))}catch(e){return null}},
  // m.plain: decrypted text ('' if none, null if this device can't read it); m.re: reply info
  async openMsg(m){if(m.plain!==undefined)return m;let p='';if(m.text)p=m.text.startsWith('g1.')?await this.openG(m.text):await this.open(m.text);
-  m.plain=p;m.re=null;m.lp=null;m.f=null;m.cg=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null;if(o.cg&&typeof o.cg.id==='string')m.cg=o.cg;if(o.f&&m.enc&&o.f.k)m.f=o.f}catch(e){}}return m},
+  m.plain=p;m.re=null;m.lp=null;m.f=null;m.cg=null;m.nw=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null;if(o.cg&&typeof o.cg.id==='string')m.cg=o.cg;if(o.f&&m.enc&&o.f.k)m.f=o.f;m.nw=newsPost(o.nw)}catch(e){}}return m},
  openAll(ms){return Promise.all(ms.map(m=>this.openMsg(m)))}};
 
 /* ---------- other people's keys ---------- */
@@ -1945,16 +2138,23 @@ const Keys={_at:new Map(),
 
 /* ---------- chats ---------- */
 const convKey=m=>m.group?'g:'+m.group:'u:'+(m.from===meId()?m.to:m.from);
+// A News post shared in a chat ({nw}): only these fields, each with a size limit; anything else is dropped.
+function newsPost(n){
+ if(!n||typeof n!=='object'||!/^[a-f0-9]{20}$/.test(n.id||''))return null;
+ const str=(v,k)=>typeof v==='string'?v.slice(0,k):'',url=v=>typeof v==='string'&&/^https:\/\/[^\s"<>]+$/.test(v)&&v.length<=1500?v:'';
+ const out={id:n.id,t:str(n.t,300),s:str(n.s,80),d:str(n.d,400),i:url(n.i),u:url(n.u),st:Number.isFinite(n.st)?Math.round(n.st):0,m:str(n.m,1000)};
+ return out.t?out:null
+}
 const Chat={
  recent:()=>list('messages',{sort:'-created',perPage:300,fields:'id,from,to,group,text,image,video,enc,created,collectionId'}),
  groups:async()=>Grp.openAll(await all('groups',{sort:'-updated'})),
  dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  // cid: our own record id, so sending the same message again (after a dropped connection) can't store it twice
- async send({to,group,text,re,file,lp,cid,cg}){let body={from:meId()};if(cid)body.id=cid;let plain=text||'',sealed=null;
+ async send({to,group,text,re,file,lp,cid,cg,nw}){let body={from:meId()};if(cid)body.id=cid;let plain=text||'',sealed=null;nw=newsPost(nw);
   // photos/videos are locked on this device; the key rides inside the encrypted text
   if(file&&await Media.ok()){await Safe.check(file.blob,file.kind);sealed=await Media.seal(file.blob,file.kind,file.name)}
-  if((plain&&(re||lp||cg))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined,cg:cg||undefined});
+  if((plain&&(re||lp||cg||nw))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined,cg:cg||undefined,nw:nw||undefined});
   if(plain)await Keys.fresh(group?group.members:[to]);
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
@@ -2213,7 +2413,7 @@ const WALLS={
  mint:['Mint','linear-gradient(160deg,color-mix(in srgb,#0f9d8a 18%,var(--chatbg)),var(--chatbg) 60%)','cover'],
  sunset:['Sunset','linear-gradient(170deg,color-mix(in srgb,#f07c1e 16%,var(--chatbg)),color-mix(in srgb,#e5407a 12%,var(--chatbg)) 50%,color-mix(in srgb,#7c4dff 12%,var(--chatbg)))','cover'],
  night:['Night','radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,#7c4dff 20%,transparent),transparent 45%)','cover']};
-const PDEF={theme:'system',accent:'#2b5cff',wall:'dots',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
+const PDEF={theme:'system',accent:'#2b5cff',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
 let PREFS=Object.assign({},PDEF,LS.get('p2m-prefs')||{});
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);
@@ -2346,9 +2546,38 @@ let toastT=0;
 function toast(msg,ms){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2800)}
 function sheet(html,o={}){closeSheet();const s=document.createElement('div');s.className='scrim';s.id='scrim';
- s.innerHTML='<div class="sheet'+(o.wide?' wide':'')+'" role="dialog" aria-modal="true">'+(o.x===false?'':'<button class="ibtn x" type="button" data-close aria-label="'+t('Close')+'">'+I('x')+'</button>')+html+'</div>';
- s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheet()});document.body.appendChild(s);
+ s.innerHTML='<div class="sheet'+(o.wide?' wide':'')+'" role="dialog" aria-modal="true">'+(o.x===false?'':'<button class="ibtn x" type="button" data-close aria-label="'+t('Close')+'">'+I('x')+'</button>')+'<i class="sgrab" aria-hidden="true"></i>'+html+'</div>';
+ s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheet()});document.body.appendChild(s);sheetSwipe(s);
  const f=s.querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),60);return s.firstChild}
+/* Phones: a sheet (More, share, menus...) slides down and closes when you pull it down, like tapping next to it (Paul2, Dec 20).
+   Only from the top of its content, never from a field, and a sideways swipe stays a sideways swipe. */
+function sheetSwipe(s){const box=s.firstChild;let y0=0,x0=0,t0=0,dy=0,track=false,on=false;
+ const scrolled=el=>{for(let n=el;n&&n!==s;n=n.parentElement)if(n.scrollTop>0)return true;return false};
+ box.addEventListener('touchstart',e=>{track=on=false;dy=0;
+  if(e.touches.length!==1||!matchMedia('(max-width:639px)').matches||e.target.closest('input,textarea,select,[contenteditable=true],.noswipe')||scrolled(e.target))return;
+  y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=Date.now();track=true},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!track)return;const y=e.touches[0].clientY,x=e.touches[0].clientX;dy=y-y0;
+  if(!on){if(dy<-4||Math.abs(x-x0)>Math.max(10,dy)){track=false;return}if(dy<8)return;on=true;box.style.transition='none';box.style.animation='none'}
+  if(e.cancelable)e.preventDefault();const d=Math.max(0,dy);box.style.transform='translateY('+d+'px)';s.style.background='rgb(10 12 18 / '+(.5*Math.max(0,1-d/Math.max(200,box.offsetHeight))).toFixed(3)+')'},{passive:false});
+ const end=()=>{if(!track)return;track=false;if(!on)return;on=false;const fast=dy>24&&dy/Math.max(1,Date.now()-t0)>.4;
+  if(dy>Math.min(140,box.offsetHeight*.3)||fast){box.style.transition='transform .18s ease-in';box.style.transform='translateY(110%)';s.style.transition='background .18s';s.style.background='rgb(10 12 18 / 0)';
+   setTimeout(()=>{if(s.isConnected)s.dispatchEvent(new MouseEvent('click',{bubbles:true}))},170)}
+  else{box.style.transition='transform .22s cubic-bezier(.22,.75,.22,1)';box.style.transform='';s.style.background=''}};
+ box.addEventListener('touchend',end);box.addEventListener('touchcancel',end)}
+/* Pull down to refresh looks the same everywhere as in News (Paul2, Dec 20): the Paul2 mark, three dots that fill while you pull,
+   bouncing dots while it loads, then a tick. pullBar() makes one; the place that uses it moves it with the finger. */
+const PULL_WORDS={en:'Pull to refresh|Release to refresh|Refreshing…|Updated',de:'Zum Aktualisieren ziehen|Zum Aktualisieren loslassen|Wird aktualisiert…|Aktualisiert',
+ nl:'Trek om te vernieuwen|Laat los om te vernieuwen|Vernieuwen…|Bijgewerkt',fr:'Tirer pour actualiser|Relâcher pour actualiser|Actualisation…|Mis à jour',
+ it:'Trascina per aggiornare|Rilascia per aggiornare|Aggiornamento…|Aggiornato',ro:'Trage pentru actualizare|Eliberează pentru actualizare|Se actualizează…|Actualizat'};
+function pullBar(){const el=document.createElement('div');el.className='newsPull';
+ el.innerHTML='<div class="pullCapsule" aria-hidden="true"><div class="pullBrand">'+p2Brand()+'</div><div class="pullDots"><i></i><i></i><i></i></div><div class="pullDone">'+I('check','s')+'</div></div><span class="pullStatus" role="status" aria-live="polite"></span>';
+ const st=el.querySelector('.pullStatus'),dots=[...el.querySelectorAll('.pullDots i')],w=i=>(PULL_WORDS[LANG]||PULL_WORDS.en).split('|')[i];
+ return {el,
+  progress(d){const r=Math.max(0,Math.min(1,d/78));el.classList.add('dragging');el.style.height=Math.max(0,Math.min(56,d*.68))+'px';el.style.setProperty('--pull-scale',String(.76+.24*r));
+   dots.forEach((x,i)=>x.style.setProperty('--dot-fill',String(Math.max(.18,Math.min(1,(r*3-i)*.85+.18)))));el.classList.toggle('ready',r===1);st.textContent=w(+(r===1))},
+  loading(){el.classList.remove('dragging','ready','complete');el.classList.add('loading');el.style.height='54px';el.style.setProperty('--pull-scale','1');st.textContent=w(2)},
+  done(){el.classList.remove('loading');el.classList.add('complete');st.textContent=w(3)},
+  reset(){el.classList.remove('dragging','ready','loading','complete');el.style.height='0px';st.textContent='';el.style.setProperty('--pull-scale','.76');dots.forEach(x=>x.style.setProperty('--dot-fill','.18'))}}}
 function closeSheet(){const s=$('#scrim');if(s)s.remove()}
 function menu(items,title){const el=sheet((title?'<h3>'+title+'</h3>':'')+'<div class="menu">'+items.filter(Boolean).map((it,i)=>'<button type="button" data-i="'+i+'"'+(it.red?' class="red"':'')+'>'+I(it.icon)+'<span>'+esc(it.label)+'</span></button>').join('')+'</div>');
  const real=items.filter(Boolean);el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeSheet();real[+b.dataset.i].run()})}
@@ -2424,6 +2653,7 @@ function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
  else if(m.doc)s=I('doc')+'<span>'+esc(m.doc.name||'')+'</span>';
+ else if(m.nw)s=I('bulletin')+'<span>'+esc(m.nw.m||m.nw.t)+'</span>';
  else if(isVid(m))s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
  else if(isPic(m))s=(isGif(m)?'<span class="gtag">GIF</span>':I('image'))+'<span>'+esc(m.plain||(isGif(m)?t('GIF'):t('Photo')))+'</span>';
  else s='<span>'+esc(m.plain||'')+'</span>';
@@ -2626,7 +2856,7 @@ async function onLive(topic,d){
  else if(topic==='_open'){/* reconnected: catch up on anything missed */catchUp()}}
 let catchT=0;function catchUp(){clearTimeout(catchT);catchT=setTimeout(async()=>{if(!me())return;try{await loadConvs();fillChats();badges();if(CUR)Conv.refresh()}catch(e){}},400)}
 function inAppNote(c,m){const n=$('#note')||document.body.appendChild(Object.assign(document.createElement('button'),{id:'note',type:'button'}));
- n.dataset.chat=c.key;n.dataset.at=m.created;n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
+ n.dataset.chat=c.key;n.dataset.at=m.created;n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.nw?m.nw.m||m.nw.t:m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
  n.onclick=()=>{n.classList.remove('on');go('#/'+c.kind+'/'+c.id)};requestAnimationFrame(()=>{if(n.dataset.at>(S.read?.[n.dataset.chat]||''))n.classList.add('on')});clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 
 /* backup for the live connection: phones pause it in the background */
@@ -2994,6 +3224,7 @@ const Conv={
   const meta='<span class="meta">'+hhmm(m.created)+(mine?Rcpt.icon(Rcpt.state(m,CUR.key)):'')+'</span>';const lpc=m.lp&&PREFS.linkprev!==false?LP.card(m.lp):'';const long=LONG(m.plain);const txt=s=>long?'<span class="tx clip">'+P2Faces.render(rich(s))+'</span><button class="more" type="button">'+t('Show more')+'</button>':P2Faces.render(rich(s));
   let body,cls='b';
   if(m.cg&&m.plain!==null){cls+=' chessb';body=Chess.card(m)+meta}
+  else if(m.nw&&m.plain!==null){cls+=' newsb';body=Hub.card(m.nw)+(m.nw.m?'<span class="nwnote">'+P2Faces.render(rich(m.nw.m))+'</span>':'')+meta}
   else if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
   else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
@@ -3014,7 +3245,8 @@ const Conv={
    el.addEventListener('contextmenu',e=>{if(e.target.closest('a,video'))return;e.preventDefault();this.actions(id)});
    let lp=0;el.addEventListener('touchstart',e=>{if(e.target.closest('a,video'))return;lp=setTimeout(()=>{lp=0;if(navigator.vibrate)navigator.vibrate(10);this.actions(id)},480)},{passive:true});
    ['touchend','touchmove','touchcancel'].forEach(k=>el.addEventListener(k,()=>{clearTimeout(lp)},{passive:true}));
-   if(el.querySelector('.chc'))Chess.wire(el);const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
+   if(el.querySelector('.chc'))Chess.wire(el);
+   const nc=el.querySelector('[data-news]');if(nc){nc.onclick=()=>go('#/news/'+nc.dataset.news);nc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nc.click()}}}const img=el.querySelector('img.pic');if(img)img.onclick=()=>lightbox(img.dataset.full||img.src);
    if(el.querySelector('[data-e]'))Media.fill(el,()=>{const m=CUR&&CUR.msgs.find(x=>x.id===id);return m&&m.f?{rec:m,meta:m.f,mine:m.from===meId()}:null},{video:v=>v.classList.add('pic')});
    const mo=el.querySelector('.more');if(mo)mo.onclick=e=>{e.stopPropagation();const x=el.querySelector('.tx.clip');if(x)x.classList.remove('clip');mo.remove()};
    const qq=el.querySelector('.quote');if(qq)qq.onclick=()=>{const tg=$('.m[data-id="'+qq.dataset.q+'"]');if(tg){tg.scrollIntoView({block:'center',behavior:'smooth'});tg.classList.remove('flash');void tg.offsetWidth;tg.classList.add('flash')}}})},
@@ -3043,7 +3275,7 @@ const Conv={
    m.f&&{icon:'download',label:t('Save'),run:async()=>{try{const u=await Media.url(m,'enc',m.f);const a=document.createElement('a');a.href=u;a.download=(m.f.t==='video'?'Paul2 video':'Paul2 photo')+'.'+((m.f.m||'').split('/')[1]||'jpg').replace('quicktime','mov');document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message)}}},
    mine&&{icon:'trash',label:t('Delete for everyone'),red:1,run:async()=>{if(!await confirmBox(t('Delete this message?'),t('It will be removed for everyone in this chat.'),t('Delete'),{danger:1}))return;try{await Chat.del(m.id);this.remove(m.id);loadConvs().then(()=>{fillChats()})}catch(e){toast(e.message)}}},
    !mine&&{icon:'flag',label:t('Report'),red:1,run:()=>report(m)}])},
- reply(m){const u=USERS.get(m.from);CUR.re={id:m.id,n:m.from===meId()?t('You'):uname(u),s:(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')).slice(0,120)};this.replyBar();$('#ta').focus()},
+ reply(m){const u=USERS.get(m.from);CUR.re={id:m.id,n:m.from===meId()?t('You'):uname(u),s:(m.nw?m.nw.m||m.nw.t:m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')).slice(0,120)};this.replyBar();$('#ta').focus()},
  replyBar(){const b=$('#rbar');if(!b)return;if(!CUR.re){b.innerHTML='';return}
   b.innerHTML='<div class="replybar">'+I('reply','s')+'<div><b>'+esc(CUR.re.n)+'</b><span>'+esc(CUR.re.s)+'</span></div><button class="ibtn" type="button" id="rx" aria-label="'+t('Cancel reply')+'">'+I('x','s')+'</button></div>';$('#rx').onclick=()=>{CUR.re=null;this.replyBar()}},
  composer(){const c=$('#comp');if(!c||!CUR)return;
@@ -3282,16 +3514,18 @@ async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'<
 /* The companion sites can request a user-approved action. Private keys never leave Messenger. */
 const P2Services=(()=>{
  const words={
- en:['Message yourself','Approve in Paul2','Send this encrypted message on','Share your calendar with Athena?','Athena sees your events, Smartschool lessons, tests and to-dos (titles, times, places and short notes) to plan around them.','Approve','Return to the companion site after approving.','Sign in to the same Paul2 account and link this device first.','Add these study sessions to your calendar?'],
- nl:['Bericht aan jezelf','Goedkeuren in Paul2','Verstuur dit versleutelde bericht op','Je agenda delen met Athena?','Athena ziet je afspraken, Smartschool-lessen, toetsen en taken (titels, tijden, plaatsen en korte notities) om je planning erop af te stemmen.','Goedkeuren','Keer na goedkeuring terug naar de andere site.','Meld je aan met hetzelfde Paul2-account en koppel eerst dit apparaat.','Deze studiesessies aan je agenda toevoegen?'],
- fr:['Message à soi-même','Approuver dans Paul2','Envoyer ce message chiffré le','Partager votre calendrier avec Athena ?','Athena voit vos événements, cours Smartschool, contrôles et tâches (titres, horaires, lieux et courtes notes) pour planifier autour.','Approuver','Retournez au site après avoir approuvé.','Connectez-vous au même compte Paul2 et associez cet appareil.','Ajouter ces séances au calendrier ?'],
- de:['Nachricht an dich selbst','In Paul2 bestätigen','Diese verschlüsselte Nachricht senden am','Deinen Kalender mit Athena teilen?','Athena sieht deine Termine, Smartschool-Stunden, Tests und Aufgaben (Titel, Zeiten, Orte und kurze Notizen), um darum herum zu planen.','Bestätigen','Kehre nach der Bestätigung zur anderen Website zurück.','Melde dich beim selben Paul2-Konto an und verknüpfe dieses Gerät.','Diese Lernzeiten zum Kalender hinzufügen?'],
- ro:['Mesaj către tine','Aprobă în Paul2','Trimite acest mesaj criptat la','Partajezi calendarul tău cu Athena?','Athena vede evenimentele, orele Smartschool, testele și sarcinile tale (titluri, ore, locuri și note scurte) ca să planifice în jurul lor.','Aprobă','Revino pe site după aprobare.','Conectează-te la același cont Paul2 și asociază dispozitivul.','Adaugi aceste sesiuni în calendar?'],
- it:['Messaggio a te stesso','Approva in Paul2','Invia questo messaggio crittografato il','Condividere il tuo calendario con Athena?','Athena vede i tuoi eventi, le lezioni Smartschool, le verifiche e le attività (titoli, orari, luoghi e brevi note) per pianificare intorno ad essi.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Paul2 e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?']};
+ en:['Message yourself','Approve in Paul2','Send this encrypted message on','Share your calendar with Plan?','Plan sees your events, to-dos and linked calendars (Smartschool, Google, Outlook: titles, times, places and short notes) to plan around them.','Approve','Return to the companion site after approving.','Sign in to the same Paul2 account and link this device first.','Add these study sessions to your calendar?','Remove Plan’s study sessions from your calendar?'],
+ nl:['Bericht aan jezelf','Goedkeuren in Paul2','Verstuur dit versleutelde bericht op','Je agenda delen met Plan?','Plan ziet je afspraken, taken en gekoppelde agenda’s (Smartschool, Google, Outlook: titels, tijden, plaatsen en korte notities) om je planning erop af te stemmen.','Goedkeuren','Keer na goedkeuring terug naar de andere site.','Meld je aan met hetzelfde Paul2-account en koppel eerst dit apparaat.','Deze studiesessies aan je agenda toevoegen?','De studiemomenten van Plan uit je agenda verwijderen?'],
+ fr:['Message à soi-même','Approuver dans Paul2','Envoyer ce message chiffré le','Partager votre calendrier avec Plan ?','Plan voit vos événements, tâches et calendriers liés (Smartschool, Google, Outlook : titres, horaires, lieux et courtes notes) pour planifier autour.','Approuver','Retournez au site après avoir approuvé.','Connectez-vous au même compte Paul2 et associez cet appareil.','Ajouter ces séances au calendrier ?','Retirer les séances d’étude de Plan de ton calendrier ?'],
+ de:['Nachricht an dich selbst','In Paul2 bestätigen','Diese verschlüsselte Nachricht senden am','Deinen Kalender mit Plan teilen?','Plan sieht deine Termine, Aufgaben und verknüpften Kalender (Smartschool, Google, Outlook: Titel, Zeiten, Orte und kurze Notizen), um darum herum zu planen.','Bestätigen','Kehre nach der Bestätigung zur anderen Website zurück.','Melde dich beim selben Paul2-Konto an und verknüpfe dieses Gerät.','Diese Lernzeiten zum Kalender hinzufügen?','Die Lerneinheiten von Plan aus deinem Kalender entfernen?'],
+ ro:['Mesaj către tine','Aprobă în Paul2','Trimite acest mesaj criptat la','Partajezi calendarul tău cu Plan?','Plan vede evenimentele, sarcinile și calendarele conectate (Smartschool, Google, Outlook: titluri, ore, locuri și note scurte) ca să planifice în jurul lor.','Aprobă','Revino pe site după aprobare.','Conectează-te la același cont Paul2 și asociază dispozitivul.','Adaugi aceste sesiuni în calendar?','Elimini sesiunile de studiu Plan din calendar?'],
+ it:['Messaggio a te stesso','Approva in Paul2','Invia questo messaggio crittografato il','Condividere il tuo calendario con Plan?','Plan vede i tuoi eventi, le attività e i calendari collegati (Smartschool, Google, Outlook: titoli, orari, luoghi e brevi note) per pianificare intorno ad essi.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Paul2 e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?','Rimuovere le sessioni di studio di Plan dal calendario?']};
  const w=i=>(words[LANG]||words.en)[i];
  const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
  const origin=()=>ROUTE.id==='athena'?'https://api.paul2.org':'';
  let pending=false;
+ // Study sessions Plan put in the calendar: 'Plan · ' in their notes (before Dec 20: 'Athena · ').
+ const PLAN_NOTE=/^(Athena|Plan · )/;
  function open(el){
   el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';
   if(origin()&&window.opener&&!pending)window.opener.postMessage({type:'p2-service-ready'},origin())
@@ -3301,19 +3535,25 @@ const P2Services=(()=>{
   if(!o||event.origin!==o||event.source!==op||ROUTE.view!=='service'||d.type!=='p2-service-request'||!me()||pending)return;
   if(!/^[a-z0-9-]{15,80}$/.test(d.nonce||''))return;
   const reply=(value)=>op.postMessage({type:'p2-service-result',nonce:d.nonce,...value},o);
-  if(d.uid!==meId()||!me().verified||Link.needed()){reply({error:w(7)});return}
-  pending=true;const who=meId();
+  if(d.uid!==meId()){reply({error:w(7)});return}
+  try{reply(await act(d,meId()))}catch(e){reply({error:e.message||w(7)})}
+ });
+ // Plan (inside paul2.org) and the old companion window share these actions. Each one asks the person first.
+ async function act(d,who){
+  if(who!==meId()||!me()?.verified||Link.needed())throw Error(w(7));
+  if(pending)throw Error('');
+  pending=true;
   try{
-   if(o.includes('athena.')&&d.action==='calendar'){
+   if(d.action==='calendar'){
      // The whole calendar, so Athena can plan around it: own events, to-dos, and Smartschool lessons, tests and homework.
-    if(!await confirmBox(w(3),w(4),w(5)))throw Error();
+    if(!await confirmBox(w(3),w(4),w(5)))throw Error('');
     const rows=await all('calendar_events',{sort:'id'}),events=[],overrides=new Map(),done=new Set();let url='',feeds=null,partial=false;
     const two=n=>String(n).padStart(2,'0'),local=v=>{if(typeof v!=='string'||!v)return '';if(/^\d{4}-\d\d-\d\d$/.test(v))return v;const t=new Date(v);return isNaN(t)?'':t.getFullYear()+'-'+two(t.getMonth()+1)+'-'+two(t.getDate())+'T'+two(t.getHours())+':'+two(t.getMinutes())};
     for(const row of rows)try{
       const data=JSON.parse(await E2E.open(row.payload));if(!data){partial=true;continue}
       if(row.planner){url=data.url||'';if(Array.isArray(data.feeds))feeds=data.feeds}else if(data.sourceId&&data.changes)overrides.set(data.sourceId,data.changes);
       else if(data.todo){if(data.done){if(data.ref)done.add(data.ref)}else if(data.title)events.push({...data,id:row.id,kind:'todo',src:'paul2',start:data.due||'',end:''})}
-      else if(data.start&&data.end)events.push({...data,id:row.id,kind:/^Athena/.test(data.notes||'')?'athena':'event',src:'paul2'})
+      else if(data.start&&data.end)events.push({...data,id:row.id,kind:PLAN_NOTE.test(data.notes||'')?'athena':'event',src:'paul2'})
     }catch{partial=true}
     // Linked feeds: Smartschool, and Google or Outlook calendars where the student linked them (one after another).
     if(!feeds)try{const saved=LS.get('p2m-feeds-'+who);if(saved)feeds=JSON.parse(await E2E.open(saved))}catch{}
@@ -3324,28 +3564,29 @@ const P2Services=(()=>{
      for(const item of feed.events||[]){const ch=overrides.get(item.sourceId);if(ch?.hidden||done.has(item.sourceId))continue;events.push({...item,...ch,id:item.sourceId,kind:item.task||(item.allDay||src!=='smartschool'?'event':'lesson'),src})}
     }catch{partial=true}
     if(meId()!==who)throw Error();
-    const from=local(new Date(Date.now()-14*864e5)).slice(0,10),to=local(new Date(Date.now()+200*864e5)).slice(0,10);
+    // local() reads stored text, so the window is built from today's date here (a Date gave '' and dropped every event).
+    const day=t=>t.getFullYear()+'-'+two(t.getMonth()+1)+'-'+two(t.getDate()),from=day(new Date(Date.now()-14*864e5)),to=day(new Date(Date.now()+200*864e5));
     const list=events.map(x=>({id:String(x.id||'').slice(0,80),title:String(x.title||'').slice(0,160),start:local(x.start),end:local(x.end),allDay:!!x.allDay,kind:x.kind,src:x.src,
       loc:String(x.location||'').slice(0,120),notes:x.kind==='athena'?'':String(x.notes||'').replace(/\s+/g,' ').trim().slice(0,300)}))
      .filter(x=>x.title&&(x.start?x.start.slice(0,10)<=to&&(x.end||x.start).slice(0,10)>=from:['todo','homework','test'].includes(x.kind)))
      .sort((a,b)=>(a.start||'9').localeCompare(b.start||'9'));
-    reply({ok:true,partial,events:list.slice(0,3000)})
-   }else if(o.includes('athena.')&&d.action==='plan'){
+    return {ok:true,partial,events:list.slice(0,3000)}
+   }else if(d.action==='plan'){
     // Athena sends its whole upcoming plan: new sessions are added, moved ones updated, dropped ones removed.
     const plan=Array.isArray(d.plan)?d.plan:null,remove=Array.isArray(d.remove)?d.remove:[],okId=x=>/^[a-z0-9]{15}$/.test(x||''),okT=x=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x);
     if(!plan||plan.length+remove.length===0||plan.length>300||remove.length>300||remove.some(x=>!okId(x))||plan.some(x=>!okId(x.id)||!x.title||!okT(x.start)||!okT(x.end)||!(x.end>x.start)))throw Error();
-    if(!await confirmBox(w(8),plan.length+' × Athena'+(remove.length?' · −'+remove.length:''),w(5)))throw Error();
+    if(!await confirmBox(plan.length?w(8):w(9),plan.length?plan.length+' × Plan'+(remove.length?' · −'+remove.length:''):'−'+remove.length+' × Plan',w(5)))throw Error('');
     let added=0,removed=0;const pub=(await E2E.key()).pub;
-    const mine=async id=>{try{const r=await one('calendar_events',id);if(r.user!==who)return null;const data=JSON.parse(await E2E.open(r.payload));return data&&/^Athena/.test(data.notes||'')?r:null}catch{return null}};
+    const mine=async id=>{try{const r=await one('calendar_events',id);if(r.user!==who)return null;const data=JSON.parse(await E2E.open(r.payload));return data&&PLAN_NOTE.test(data.notes||'')?r:null}catch{return null}};
     for(const x of plan){if(meId()!==who)break;
-     const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:('Athena · '+String(x.notes||'')).slice(0,600),color:'#2b5cff'}),pub);
+     const payload=await E2E.seal(JSON.stringify({title:String(x.title).slice(0,160),start:x.start,end:x.end,allDay:false,location:'',notes:('Plan · '+String(x.notes||'')).slice(0,600),color:'#2b5cff'}),pub);
      try{await make('calendar_events',{id:x.id,user:who,payload})}catch(err){if(!await mine(x.id))throw err;await edit('calendar_events',x.id,{payload})}added++}
     for(const id of remove){if(meId()!==who)break;if(await mine(id)){await kill('calendar_events',id);removed++}}
-    reply({ok:true,added,removed})
-   }else throw Error()
-  }catch(e){reply({error:e.message||w(7)})}finally{pending=false}
- });
- return {open,selfRow,w}
+    return {ok:true,added,removed}
+   }else throw Error(w(7))
+  }finally{pending=false}
+ }
+ return {open,selfRow,w,act}
 })();
 
 /* Plan runs at its own origin. Never send Messenger tokens or private keys to a frame. */
@@ -3421,6 +3662,12 @@ const Hub=(()=>{
   const uid=meId(),pipe=new MessageChannel();
   pipe.port1.onmessage=async ev=>{
    const out=ev.ports[0],{path,body}=ev.data;
+   // Plan asks for the calendar (or to add its sessions to it) right here, not in a pop-up window.
+   if(out&&path==='/plan/service'&&f.isConnected&&me()&&meId()===uid){
+    try{const r=await P2Services.act({action:body?.action,plan:body?.plan,remove:body?.remove},uid);if(f.isConnected&&meId()===uid)out.postMessage({status:200,body:r})}
+    catch(err){out.postMessage({status:200,body:{error:err?.message||''}})}
+    return
+   }
    if(!out||!f.isConnected||!me()||meId()!==uid||!['/api/p2/athena/state','/api/p2/athena/file','/api/p2/athena/work','/api/p2/athena/push','/api/p2/stt'].includes(path))return;
    try{
     if(path==='/api/p2/athena/push'&&body?.op==='subscribeHere'){
@@ -3539,6 +3786,9 @@ const Hub=(()=>{
   const uid=meId(),locale=LANG,alive=()=>me()&&uid===meId()&&locale===LANG&&wrap.isConnected;
   el.innerHTML='<div class="newsScroll"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+w(0)+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind"><input type="search" maxlength="160" placeholder="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
   const wrap=$('.newsScroll',el),body=$('.newsContent',wrap),input=$('input',wrap),nav=$('.newsTabs',wrap);
+  // On phones the title row scrolls away and only search + tabs stay pinned (the notch strip stays covered).
+  const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
+  if(window.ResizeObserver)new ResizeObserver(fitBar).observe(head);else fitBar();
   let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve();
   const words2=({en:'Filters|All sources|From|Through|Photos or videos only|Apply|Clear',de:'Filter|Alle Quellen|Von|Bis|Nur Fotos oder Videos|Anwenden|Zurücksetzen',nl:'Filters|Alle bronnen|Van|Tot en met|Alleen foto’s of video’s|Toepassen|Wissen',fr:'Filtres|Toutes les sources|Du|Au|Photos ou vidéos uniquement|Appliquer|Effacer',it:'Filtri|Tutte le fonti|Da|A|Solo foto o video|Applica|Cancella',ro:'Filtre|Toate sursele|De la|Până la|Doar imagini sau videoclipuri|Aplică|Șterge'}[LANG]).split('|');
   const filter=document.createElement('button');filter.type='button';filter.className='newsFilter';filter.textContent=words2[0];
@@ -3677,12 +3927,12 @@ const Hub=(()=>{
    ro:['Niciun rezultat în sursele colectate până acum.','Caută alte știri pe web ↗','Indexat','Titlu din indexul știrilor. Deschide sursa pentru articol.','Indexul extins este temporar indisponibil.']
   }[locale]);
   const extraWords=({
-   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player'],
-   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen'],
-   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten'],
-   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur'],
-   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore'],
-   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul']
+   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player','Shortened by AI (Thaleon) · may contain mistakes'],
+   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen','Von KI (Thaleon) gekürzt · kann Fehler enthalten'],
+   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten','Ingekort door AI (Thaleon) · kan fouten bevatten'],
+   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur','Raccourci par l’IA (Thaleon) · peut contenir des erreurs'],
+   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore','Riassunto dall’IA (Thaleon) · può contenere errori'],
+   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul','Rezumat de AI (Thaleon) · poate conține greșeli']
   }[locale]);
   let appending=false;
   function story(x){
@@ -3692,33 +3942,40 @@ const Hub=(()=>{
    const media=u=>{try{const m=new URL(u);return m.protocol==='https:'&&!m.username&&!m.password&&(!m.port||m.port==='443')&&!!u}catch{return false}};
    const img=media(x.image),vid=media(x.video),embed=typeof x.embedVideoId==='string'&&/^[A-Za-z0-9_-]{11}$/.test(x.embedVideoId)?x.embedVideoId:'';
    const watchUrl=embed?'https://www.youtube.com/watch?v='+embed:'';
-   const embedPlayer=embed?'<div class="newsVideoEmbed"><a class="newsVideoPoster" href="'+watchUrl+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(extraWords[2]+' — '+x.title)+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg"><span class="newsVideoPlay">'+I('play','s')+'</span><span class="newsVideoWatch">'+esc(extraWords[2])+' ↗</span></a></div><div class="newsVideoAttribution"><span>'+esc(extraWords[3]+' '+x.source)+'</span><div class="newsVideoActions"><button type="button" class="newsPlayHere" aria-expanded="false">'+esc(extraWords[4])+'</button><a href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[2])+' ↗</a></div></div>':'';
+   const embedPlayer=embed?'<div class="newsVideoEmbed"><button type="button" class="newsVideoPoster" aria-label="'+esc(extraWords[4]+' — '+x.title)+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg"><span class="newsVideoPlay">'+I('play','s')+'</span></button></div><div class="newsVideoAttribution"><span>'+esc(extraWords[3]+' '+x.source)+'</span><div class="newsVideoActions"><button type="button" class="newsPlayHere" aria-expanded="false">'+esc(extraWords[4])+'</button><a href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[2])+' ↗</a></div></div>':'';
    const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
    const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
    el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p>'+esc(snippet.slice(0,330))+(cut?'…':'')+'</p>'+
-   (embed?embedPlayer:vid?'<video playsinline controls preload="none" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
+   // An AI summary always says so, and that it can be wrong (Paul2, Dec 20). No second link to the
+   // publisher here: the Source link at the top of the post is the only one (Paul2's Show more rules).
+   '<small class="newsAiNote"'+(x.detailKind==='summary'?'':' hidden')+'>'+I('thaleon','s')+'<span>'+esc(extraWords[6])+'</span></small>'+
+   // The publisher's own share picture or video sits in the post (no "visuals at the source" box).
+   // Its box has a fixed 16:9 shape before it loads, so nothing below it moves.
+   (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
    (!embed&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
-   (!embed&&(x.mediaAvailable||x.videoAtSource||img||vid)?'<a class="newsMediaSource" '+(vid||img&&!x.videoAtSource?'hidden ':'')+'href="'+url+'" target="_blank" rel="noopener noreferrer">'+I(x.videoAtSource||vid?'play':'image','s')+esc(extraWords[x.videoAtSource||vid?1:0])+' ↗</a>':'')+
    (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
    '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
    const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
    find('.newsAvatar').append(logo(x.source));find('.newsAvatar').onclick=find('.publisherName').onclick=()=>visit(x.source);
-   if(img&&!vid&&!embed){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove();const a=find('.newsMediaSource');if(a)a.hidden=false});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
+   if(img&&!vid&&!embed){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove()});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
     photo.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='newsZoom';dialog.setAttribute('aria-label',find('h2').textContent);const close=document.createElement('button');close.textContent='×';close.ariaLabel=t('Close');dialog.append(close,photo.cloneNode(false));document.body.append(dialog);dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()};
     photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click()}}
    }
    if(embed){
-    // Never auto-load a cross-site player; a direct watch link remains available
+    // Never auto-load a cross-site player (it loads on a tap); a direct watch link remains available
     // even when YouTube cannot authenticate this embedded browsing context.
     const box=find('.newsVideoEmbed'),poster=find('.newsVideoPoster'),play=find('.newsPlayHere');
     const preview=poster.querySelector('img');preview.onerror=()=>{preview.hidden=true};
+    // Tapping the picture plays the video right here; "Watch on YouTube" stays below as the fallback.
+    poster.onclick=()=>play.onclick();
     play.onclick=()=>stableChange(()=>{
      const opened=play.getAttribute('aria-expanded')==='true';
      if(opened){box.replaceChildren(poster);play.textContent=extraWords[4]}
      else{
       const frame=document.createElement('iframe');frame.title=extraWords[3]+' '+x.source+' — '+x.title;
       frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
-      frame.src='https://www.youtube.com/embed/'+embed+'?playsinline=1&autoplay=1';
+      // YouTube's privacy-enhanced player: no tracking cookies before play, and it asks people to sign in less often.
+      frame.src='https://www.youtube-nocookie.com/embed/'+embed+'?playsinline=1&autoplay=1&rel=0';
       box.replaceChildren(frame);play.textContent=extraWords[5]
      }
      play.setAttribute('aria-expanded',String(!opened))
@@ -3733,7 +3990,8 @@ const Hub=(()=>{
     const clean=text.replace(/\s*(?:…|\.\.\.)$/,'');
     const words=Array.from(clean.matchAll(/\S+/gu));
     const partial=sourceEnds||x.sourceTruncated;
-    const maxWords=partial?22:x.detailKind==='summary'?20:32,maxChars=partial?250:260;
+    // A summary opens with about two lines and Show more reveals the rest (up to ~120 words).
+    const maxWords=partial?22:x.detailKind==='summary'?30:32,maxChars=partial?250:x.detailKind==='summary'?230:260;
     let end=clean.length;
     if(words.length>maxWords)end=Math.min(end,words[maxWords].index);
     if(clean.length>maxChars){
@@ -3744,6 +4002,7 @@ const Hub=(()=>{
     if(words.filter(w=>w.index>=end).length<10&&clean.length-end<100)end=clean.length;
     const canExpand=end<clean.length;
     title.textContent=displayed.title;title.lang=displayLang;
+    const aiNote=find('.newsAiNote');if(aiNote)aiNote.hidden=x.detailKind!=='summary';
     description.lang=x.indexed&&!text?locale:displayLang;
     description.replaceChildren(document.createTextNode(x.indexed&&!text?archiveWords[3]:expanded?clean:clean.slice(0,end).trimEnd()));
     const photo=find(':scope > img');if(photo)photo.alt=displayed.title;
@@ -3765,9 +4024,8 @@ const Hub=(()=>{
    }
    paintText();
    if(vid&&!embed){const video=find('video');video.onerror=()=>stableChange(()=>{
-    const a=find('.newsMediaSource');if(a)a.hidden=false;
     if(img){
-     const photo=document.createElement('img');photo.src=x.image;photo.alt=displayed.title;photo.referrerPolicy='no-referrer';
+     const photo=document.createElement('img');photo.className='newsPhoto';photo.width=16;photo.height=9;photo.src=x.image;photo.alt=displayed.title;photo.referrerPolicy='no-referrer';
      photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove()});
      video.replaceWith(photo)
     }else{video.remove();find('.newsMediaCredit')?.remove()}
@@ -3783,10 +4041,10 @@ const Hub=(()=>{
    });
    function mark(){bookmark.setAttribute('aria-pressed',prefs.saved.includes(x.id))}
    mark();bookmark.onclick=async()=>{bookmark.disabled=true;const done=toggle('saved',x.id);mark();await done;if(!alive())return;bookmark.disabled=false;if(mode==='saved'&&!prefs.saved.includes(x.id))load()};
-   const share=()=>pickPeople(w(16),[me(),...(S.friends||[]).filter(f=>f.id!==uid)],1,async ids=>{
-    if(!ids.length||!alive()||!await confirmBox(w(16),x.title+' → '+uname(USERS.get(ids[0])||me()),t('Send'))||!alive())return;
-    try{await Chat.send({to:ids[0],text:x.title+'\nhttps://paul2.org/#/news/'+x.id+'\n'+x.url,cid:newId()});toast(t('Done'))}catch(e){toast(e.message)}
-   });
+   // Send the post itself (not a link): what this person sees now, headline, picture and the start of the summary.
+   const share=()=>{const text=(displayed.detail||x.detail||'').replace(/\s+/g,' ').trim();
+    sharePost({id:x.id,t:String(displayed.title||x.title),s:x.source,st:x.stamp,u:/^https:\/\//.test(x.url)?x.url:'',
+     i:img?x.image:embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':'',d:text.length>260?text.slice(0,text.lastIndexOf(' ',250)>150?text.lastIndexOf(' ',250):250)+'…':text})};
    find('[data-share]').onclick=share;
    const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date+'T00:00',end:x.date+'T23:59',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/calendar')};
    if(x.scheduled)find('[data-add]').onclick=add;
@@ -3807,6 +4065,8 @@ const Hub=(()=>{
     const sourceLang=languageName(from),targetLang=languageName(locale);
     const cacheKey=()=>JSON.stringify([x.id,x.updated||0,from,locale,x.title,x.detail,x.brief,x.previous]);
     let key=cacheKey(),translated=null,original=false,busy=false,attempts=0,retryTimer;
+    // The server sends finished translations with the feed: the card opens translated, no flicker.
+    {const r=x.translated;if(r&&r.from===from&&r.lang===locale&&r.translated&&typeof r.translated.title==='string'&&['detail','brief','previous'].every(k=>!x[k]||typeof r.translated[k]==='string'))translationCache.set(key,r.translated)}
     const visible=()=>{const r=el.getBoundingClientRect(),v=wrap.getBoundingClientRect();return r.bottom>v.top-220&&r.top<v.bottom+220};
     function updateStatus(text,state,click){status.textContent=text;status.dataset.state=state;status.onclick=click||null;status.disabled=state==='loading';status.setAttribute('aria-label',text)}
     function paint(){stableChange(()=>{
@@ -3943,7 +4203,7 @@ const Hub=(()=>{
    if(!append){const tabPosition=nav.scrollLeft;nav.innerHTML=tabs.map((m,i)=>'<button aria-pressed="'+(!query&&!single&&mode===m)+'">'+w([3,9,4,5,6,7,8][i])+'</button>').join('');
    nav.scrollLeft=tabPosition;$$('button',nav).forEach((b,i)=>b.onclick=()=>b.getAttribute('aria-pressed')==='true'?refreshFeed():switchTo(tabs[i]));}
    const d=new Date();d.setHours(0,0,0,0);const start=d/1000;d.setDate(d.getDate()+1);
-   const params={query,seen:recent,mode:mode==='saved'?'saved':query?'search':mode,offset:append?offset:0};
+   const params={query,seen:recent,mode:mode==='saved'?'saved':query?'search':mode,offset:append?offset:0,lang:locale};
    if(single)params.ids=[single];else if(mode==='saved'){params.ids=prefs.saved}else if(!query){
     if(mode==='today')Object.assign(params,{start,end:d/1000});
     if(['personal','top','today','latest','upcoming'].includes(mode))params.topics=prefs.topics;
@@ -4041,7 +4301,54 @@ const Hub=(()=>{
   if(!alive())return;
   if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }
- return {following,strings,syncTheme,open,plan,rail,more,command,label,draft:null}
+ // A News post sent in a chat is the post itself (Paul2, Dec 20): publisher, headline, picture and a short summary.
+ // Tapping it opens the post in News. Older apps still get the headline and a link as text.
+ const shareWords={
+  en:['Send post','Add a message (optional)','Send','Sent','Paul2 News','Search chats','Pick up to 10 chats.'],
+  nl:['Bericht versturen','Voeg een bericht toe (optioneel)','Versturen','Verstuurd','Paul2 Nieuws','Chats zoeken','Kies maximaal 10 chats.'],
+  fr:['Envoyer l’article','Ajouter un message (facultatif)','Envoyer','Envoyé','Paul2 Actualités','Rechercher des discussions','Choisissez au maximum 10 discussions.'],
+  de:['Beitrag senden','Nachricht hinzufügen (optional)','Senden','Gesendet','Paul2 Nachrichten','Chats suchen','Wähle bis zu 10 Chats.'],
+  it:['Invia articolo','Aggiungi un messaggio (facoltativo)','Invia','Inviato','Paul2 Notizie','Cerca chat','Scegli fino a 10 chat.'],
+  ro:['Trimite articolul','Adaugă un mesaj (opțional)','Trimite','Trimis','Paul2 Știri','Caută conversații','Alege cel mult 10 conversații.']};
+ const sw=i=>(shareWords[LANG]||shareWords.en)[i];
+ function card(nw){
+  if(!nw||!/^[a-f0-9]{20}$/.test(nw.id||''))return '';
+  const mark=typeof marks[nw.s]==='string'?'<img src="'+esc(marks[nw.s])+'" alt="" referrerpolicy="no-referrer">':I('globe','s');
+  const when=nw.st>0?new Date(nw.st*1000).toLocaleDateString(LOC(),{day:'numeric',month:'short'}):'';
+  const pic=/^https:\/\//.test(nw.i||'')?'<img class="nwimg" src="'+esc(nw.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="16" height="9" onerror="this.remove()">':'';
+  return '<div class="nwc" role="link" tabindex="0" data-news="'+nw.id+'" aria-label="'+esc(sw(4)+': '+nw.t)+'"><span class="nwh"><span class="brandMark">'+mark+'</span><b>'+esc(nw.s||'')+'</b>'+(when?'<small>'+esc(when)+'</small>':'')+'</span><b class="nwt">'+esc(nw.t||'')+'</b>'+pic+(nw.d?'<span class="nwd">'+esc(nw.d)+'</span>':'')+'<small class="nwf">'+I('bulletin','s')+esc(sw(4))+'</small></div>'
+ }
+ function sharePost(nw){
+  if(!me())return;
+  if(!me().verified){toast(t('Confirm your email to send messages.'));return}
+  const seen=new Set(),list=[];
+  const add=(kind,id)=>{const k=kind+':'+id;if(seen.has(k)||(kind==='g'?!S.groups.get(id):kind==='u'&&id!==meId()&&(!USERS.get(id)||S.blocks?.has?.(id))))return;seen.add(k);list.push({kind,id,key:k})};
+  add('u',meId());
+  for(const c of [...S.convs.values()].filter(c=>c.kind==='u'||c.kind==='g').sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))))add(c.kind,c.id);
+  for(const f of S.friends||[])add('u',f.id);
+  const name=c=>c.kind==='u'&&c.id===meId()?P2Services.w(0):convName(c),pic=c=>c.kind==='u'&&c.id===meId()?av(me(),'sm'):convAv(c,'sm');
+  const sel=new Set();
+  const thumb=/^https:\/\//.test(nw.i||'')?'<img src="'+esc(nw.i)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'';
+  const box=sheet('<h3>'+esc(sw(0))+'</h3><div class="nwmini">'+thumb+'<span><small>'+esc(nw.s||'')+'</small><b>'+esc(nw.t||'')+'</b></span></div><label class="search" style="margin:4px 0 8px">'+I('search')+'<input type="search" placeholder="'+esc(sw(5))+'" autocomplete="off"></label><div class="pick nwpick"></div><textarea class="in nwmsg" rows="1" maxlength="1000" placeholder="'+esc(sw(1))+'"></textarea><div class="btns"><button class="btn" type="button" data-send disabled>'+I('send','s')+esc(sw(2))+'</button></div>');
+  const find=$('input[type=search]',box),pick=$('.nwpick',box),go=$('[data-send]',box),note=$('.nwmsg',box);
+  const fill=()=>{const q=find.value.trim().toLowerCase();
+   pick.innerHTML=list.filter(c=>!q||name(c).toLowerCase().includes(q)||(c.kind==='u'&&(USERS.get(c.id)?.username||'').toLowerCase().includes(q))).slice(0,60).map(c=>'<button class="row'+(sel.has(c.key)?' sel':'')+'" type="button" data-k="'+esc(c.key)+'">'+pic(c)+'<span class="mid"><span class="nm">'+esc(name(c))+'</span></span><span class="tick">'+I('check')+'</span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>';
+   $$('[data-k]',pick).forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<10)sel.add(k);else toast(sw(6));go.disabled=!sel.size;fill()})};
+  find.oninput=fill;fill();
+  note.oninput=()=>{note.style.height='auto';note.style.height=Math.min(120,note.scrollHeight)+'px'};
+  go.onclick=()=>busy(go,async()=>{
+   if(!sel.size||go.disabled)return;go.disabled=true;
+   const m=note.value.trim().slice(0,1000),post={...nw,m},text=(m?m+'\n\n':'')+nw.t+'\nhttps://paul2.org/#/news/'+nw.id;
+   let sent=0,fail='';
+   for(const k of sel){const c=list.find(x=>x.key===k);if(!c)continue;
+    try{await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?S.groups.get(c.id):null,text,nw:post,cid:newId()});sent++;
+     const key=c.kind+':'+c.id,cv=S.convs.get(key);if(cv){cv.at=new Date().toISOString()}}
+    catch(e){fail=e.message||t('Something went wrong.')}}
+   if(sent){closeSheet();toast(sw(3)+(sel.size>1?' · '+sent+'/'+sel.size:''));try{fillChats()}catch{}}
+   if(fail){toast(fail);go.disabled=false}
+  })
+ }
+ return {following,strings,syncTheme,open,plan,rail,more,command,label,card,sharePost,draft:null}
 })();
 
 /* ================= "Remind me later": snooze a message or a chat =================
@@ -4179,7 +4486,7 @@ const Cal=(()=>{
   if(m)return {kind:'smartschool',url:'https://'+m[1].toLowerCase()+m[2]};
   m=text.match(/^https:\/\/(?:calendar|www)\.google\.com(\/calendar\/ical\/(?!\.\.?\/)[\w.%@+-]{1,200}\/(?:private-[0-9a-f]{16,64}|public)\/basic\.ics)(?:[?#].*)?$/i);
   if(m)return {kind:'google',url:'https://calendar.google.com'+m[1]};
-  m=text.match(/^https:\/\/(outlook\.live\.com|outlook\.office365\.com)(\/owa\/calendar(?:\/(?!\.\.?\/)[\w.%@+=-]{1,200}){2,4}\/(?:calendar|reachcalendar)\.ics)(?:[?#].*)?$/i);
+  m=text.match(/^https:\/\/(outlook\.live\.com|outlook\.office365\.com|outlook\.office\.com)(\/owa\/calendar(?:\/(?!\.\.?\/)[\w.%@+=-]{1,200}){2,4}\/(?:calendar|reachcalendar)\.ics)(?:[?#].*)?$/i);
   if(m)return {kind:'outlook',url:'https://'+m[1].toLowerCase()+m[2]};
   throw {planner:'link'}
  }
@@ -5146,17 +5453,22 @@ async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test
 
 // gifPick() (GIF search + these stickers) lives in gifs.js
 
-/* pull down to refresh (touch, side lists) */
-function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,d=0,on=false,run=false,bx=0,bt=0;const TH=64;
- const ind=()=>{let e=$('#ptr');if(!e){e=document.createElement('div');e.id='ptr';e.setAttribute('aria-hidden','true');e.innerHTML='<i></i>';document.body.appendChild(e)}return e};
- const place=(el,y)=>{el.style.left=bx+'px';el.style.top=(bt+y/2-20)+'px'};
- const reset=()=>{const el=$('#ptr');if(sb){sb.style.transition='transform .25s';sb.style.transform=''}if(el){el.classList.remove('show','spin','ready');el.style.opacity=0}const s0=sb;setTimeout(()=>{if(s0)s0.style.transition=''},260);sb=null;on=false;d=0};
- document.addEventListener('touchstart',e=>{if(run||e.touches.length>1)return;const s=e.target.closest&&e.target.closest('.side .sbody');if(!s||s.scrollTop>0||document.body.classList.contains('open')||$('#scrim'))return;sb=s;y0=e.touches[0].clientY;d=0;on=false;const r=s.getBoundingClientRect();bx=r.left+r.width/2;bt=r.top},{passive:true});
- document.addEventListener('touchmove',e=>{if(!sb||run)return;const dy=e.touches[0].clientY-y0;if(!on&&(dy<=4||sb.scrollTop>0)){if(dy<0)sb=null;return}
-  on=true;if(e.cancelable)e.preventDefault();d=Math.max(0,Math.min(120,dy*.5));sb.style.transition='';sb.style.transform='translateY('+d+'px)';const el=ind();el.classList.add('show');el.classList.toggle('ready',d>=TH);el.style.opacity=Math.min(1,d/TH);el.querySelector('i').style.transform='rotate('+(d*5)+'deg)';place(el,d)},{passive:false});
- const end=async()=>{if(!sb||run)return;if(!on||d<TH)return reset();run=true;const el=ind();sb.style.transition='transform .2s';sb.style.transform='translateY(56px)';place(el,56);el.classList.add('spin');el.style.opacity=1;
-  try{await Promise.all([loadAll(),new Promise(r=>setTimeout(r,600))]);drawSide();stat('pull-refresh','Pull to refresh',1)}catch(x){}const s1=$('.side .sbody');if(s1)sb=s1;reset();run=false};
- document.addEventListener('touchend',end);document.addEventListener('touchcancel',()=>{if(!run)reset()})}
+/* pull down to refresh (touch, side lists: chats, calls, contacts, settings), with the same capsule as News */
+function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,x0=0,d=0,on=false,run=false,bar=null;const TH=78;
+ const stop=()=>{if(on&&bar&&!run)bar.reset();sb=null;on=false;d=0};
+ document.addEventListener('touchstart',e=>{if(run||e.touches.length>1)return;const s=e.target.closest&&e.target.closest('.side .sbody');
+  if(!s||s.scrollTop>0||document.body.classList.contains('open')||$('#scrim')||e.target.closest('input,textarea,select'))return;
+  sb=s;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!sb||run)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+  if(!on){if(dy<0||dx>Math.max(8,dy)||sb.scrollTop>0){sb=null;return}if(dy<6)return;on=true;
+   // One capsule just above the list; it opens with the finger and pushes the list down.
+   const prev=sb.previousElementSibling;bar=prev&&prev.__bar;if(!bar){bar=pullBar();bar.el.__bar=bar;sb.before(bar.el)}}
+  if(e.cancelable)e.preventDefault();d=dy;bar.progress(dy)},{passive:false});
+ document.addEventListener('touchend',async()=>{if(!sb||run)return;if(!on||d<TH)return stop();
+  run=true;const b=bar;b.loading();
+  try{await Promise.all([loadAll(),new Promise(r=>setTimeout(r,790))]);b.done();await new Promise(r=>setTimeout(r,210));drawSide();stat('pull-refresh','Pull to refresh',1)}catch(x){}
+  finally{b.reset();run=false;sb=null;on=false;d=0}});
+ document.addEventListener('touchcancel',()=>{if(!run)stop()})}
 
 /* blue story ring around profile pictures */
 function sav(u,cls){const a=av(u,cls);if(!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}
@@ -5199,7 +5511,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='32e5a735a6';let updLast=0,updShown=false;
+const BUILD='77b8b77ce5';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

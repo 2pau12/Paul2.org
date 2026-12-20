@@ -205,17 +205,22 @@ async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test
 
 // gifPick() (GIF search + these stickers) lives in gifs.js
 
-/* pull down to refresh (touch, side lists) */
-function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,d=0,on=false,run=false,bx=0,bt=0;const TH=64;
- const ind=()=>{let e=$('#ptr');if(!e){e=document.createElement('div');e.id='ptr';e.setAttribute('aria-hidden','true');e.innerHTML='<i></i>';document.body.appendChild(e)}return e};
- const place=(el,y)=>{el.style.left=bx+'px';el.style.top=(bt+y/2-20)+'px'};
- const reset=()=>{const el=$('#ptr');if(sb){sb.style.transition='transform .25s';sb.style.transform=''}if(el){el.classList.remove('show','spin','ready');el.style.opacity=0}const s0=sb;setTimeout(()=>{if(s0)s0.style.transition=''},260);sb=null;on=false;d=0};
- document.addEventListener('touchstart',e=>{if(run||e.touches.length>1)return;const s=e.target.closest&&e.target.closest('.side .sbody');if(!s||s.scrollTop>0||document.body.classList.contains('open')||$('#scrim'))return;sb=s;y0=e.touches[0].clientY;d=0;on=false;const r=s.getBoundingClientRect();bx=r.left+r.width/2;bt=r.top},{passive:true});
- document.addEventListener('touchmove',e=>{if(!sb||run)return;const dy=e.touches[0].clientY-y0;if(!on&&(dy<=4||sb.scrollTop>0)){if(dy<0)sb=null;return}
-  on=true;if(e.cancelable)e.preventDefault();d=Math.max(0,Math.min(120,dy*.5));sb.style.transition='';sb.style.transform='translateY('+d+'px)';const el=ind();el.classList.add('show');el.classList.toggle('ready',d>=TH);el.style.opacity=Math.min(1,d/TH);el.querySelector('i').style.transform='rotate('+(d*5)+'deg)';place(el,d)},{passive:false});
- const end=async()=>{if(!sb||run)return;if(!on||d<TH)return reset();run=true;const el=ind();sb.style.transition='transform .2s';sb.style.transform='translateY(56px)';place(el,56);el.classList.add('spin');el.style.opacity=1;
-  try{await Promise.all([loadAll(),new Promise(r=>setTimeout(r,600))]);drawSide();stat('pull-refresh','Pull to refresh',1)}catch(x){}const s1=$('.side .sbody');if(s1)sb=s1;reset();run=false};
- document.addEventListener('touchend',end);document.addEventListener('touchcancel',()=>{if(!run)reset()})}
+/* pull down to refresh (touch, side lists: chats, calls, contacts, settings), with the same capsule as News */
+function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,x0=0,d=0,on=false,run=false,bar=null;const TH=78;
+ const stop=()=>{if(on&&bar&&!run)bar.reset();sb=null;on=false;d=0};
+ document.addEventListener('touchstart',e=>{if(run||e.touches.length>1)return;const s=e.target.closest&&e.target.closest('.side .sbody');
+  if(!s||s.scrollTop>0||document.body.classList.contains('open')||$('#scrim')||e.target.closest('input,textarea,select'))return;
+  sb=s;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!sb||run)return;const t=e.touches[0],dy=t.clientY-y0,dx=Math.abs(t.clientX-x0);
+  if(!on){if(dy<0||dx>Math.max(8,dy)||sb.scrollTop>0){sb=null;return}if(dy<6)return;on=true;
+   // One capsule just above the list; it opens with the finger and pushes the list down.
+   const prev=sb.previousElementSibling;bar=prev&&prev.__bar;if(!bar){bar=pullBar();bar.el.__bar=bar;sb.before(bar.el)}}
+  if(e.cancelable)e.preventDefault();d=dy;bar.progress(dy)},{passive:false});
+ document.addEventListener('touchend',async()=>{if(!sb||run)return;if(!on||d<TH)return stop();
+  run=true;const b=bar;b.loading();
+  try{await Promise.all([loadAll(),new Promise(r=>setTimeout(r,790))]);b.done();await new Promise(r=>setTimeout(r,210));drawSide();stat('pull-refresh','Pull to refresh',1)}catch(x){}
+  finally{b.reset();run=false;sb=null;on=false;d=0}});
+ document.addEventListener('touchcancel',()=>{if(!run)stop()})}
 
 /* blue story ring around profile pictures */
 function sav(u,cls){const a=av(u,cls);if(!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}

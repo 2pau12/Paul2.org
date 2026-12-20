@@ -103,7 +103,7 @@ const E2E={_k:null,_s:new Map(),
   return new TextDecoder().decode(await C.decrypt({name:'AES-GCM',iv:unb64(p[2])},K,unb64(p[3])))}catch(e){return null}},
  // m.plain: decrypted text ('' if none, null if this device can't read it); m.re: reply info
  async openMsg(m){if(m.plain!==undefined)return m;let p='';if(m.text)p=m.text.startsWith('g1.')?await this.openG(m.text):await this.open(m.text);
-  m.plain=p;m.re=null;m.lp=null;m.f=null;m.cg=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null;if(o.cg&&typeof o.cg.id==='string')m.cg=o.cg;if(o.f&&m.enc&&o.f.k)m.f=o.f}catch(e){}}return m},
+  m.plain=p;m.re=null;m.lp=null;m.f=null;m.cg=null;m.nw=null;if(p&&p.charCodeAt(0)===123&&p.startsWith('{"v":2')){try{const o=JSON.parse(p);m.plain=o.t||'';m.re=o.re||null;m.lp=o.lp||null;if(o.cg&&typeof o.cg.id==='string')m.cg=o.cg;if(o.f&&m.enc&&o.f.k)m.f=o.f;m.nw=newsPost(o.nw)}catch(e){}}return m},
  openAll(ms){return Promise.all(ms.map(m=>this.openMsg(m)))}};
 
 /* ---------- other people's keys ---------- */
@@ -123,16 +123,23 @@ const Keys={_at:new Map(),
 
 /* ---------- chats ---------- */
 const convKey=m=>m.group?'g:'+m.group:'u:'+(m.from===meId()?m.to:m.from);
+// A News post shared in a chat ({nw}): only these fields, each with a size limit; anything else is dropped.
+function newsPost(n){
+ if(!n||typeof n!=='object'||!/^[a-f0-9]{20}$/.test(n.id||''))return null;
+ const str=(v,k)=>typeof v==='string'?v.slice(0,k):'',url=v=>typeof v==='string'&&/^https:\/\/[^\s"<>]+$/.test(v)&&v.length<=1500?v:'';
+ const out={id:n.id,t:str(n.t,300),s:str(n.s,80),d:str(n.d,400),i:url(n.i),u:url(n.u),st:Number.isFinite(n.st)?Math.round(n.st):0,m:str(n.m,1000)};
+ return out.t?out:null
+}
 const Chat={
  recent:()=>list('messages',{sort:'-created',perPage:300,fields:'id,from,to,group,text,image,video,enc,created,collectionId'}),
  groups:async()=>Grp.openAll(await all('groups',{sort:'-updated'})),
  dm:(uid,before)=>list('messages',{filter:'((from='+q(meId())+'&&to='+q(uid)+')||(from='+q(uid)+'&&to='+q(meId())+'))'+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  grp:(gid,before)=>list('messages',{filter:'group='+q(gid)+(before?'&&created<'+q(before):''),sort:'-created',perPage:60}),
  // cid: our own record id, so sending the same message again (after a dropped connection) can't store it twice
- async send({to,group,text,re,file,lp,cid,cg}){let body={from:meId()};if(cid)body.id=cid;let plain=text||'',sealed=null;
+ async send({to,group,text,re,file,lp,cid,cg,nw}){let body={from:meId()};if(cid)body.id=cid;let plain=text||'',sealed=null;nw=newsPost(nw);
   // photos/videos are locked on this device; the key rides inside the encrypted text
   if(file&&await Media.ok()){await Safe.check(file.blob,file.kind);sealed=await Media.seal(file.blob,file.kind,file.name)}
-  if((plain&&(re||lp||cg))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined,cg:cg||undefined});
+  if((plain&&(re||lp||cg||nw))||sealed)plain=JSON.stringify({v:2,t:plain,re:re||undefined,lp:lp||undefined,f:sealed?sealed.meta:undefined,cg:cg||undefined,nw:nw||undefined});
   if(plain)await Keys.fresh(group?group.members:[to]);
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}

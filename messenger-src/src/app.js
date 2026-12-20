@@ -59,6 +59,7 @@ function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
  else if(m.doc)s=I('doc')+'<span>'+esc(m.doc.name||'')+'</span>';
+ else if(m.nw)s=I('bulletin')+'<span>'+esc(m.nw.m||m.nw.t)+'</span>';
  else if(isVid(m))s=I('film')+'<span>'+esc(m.plain||t('Video'))+'</span>';
  else if(isPic(m))s=(isGif(m)?'<span class="gtag">GIF</span>':I('image'))+'<span>'+esc(m.plain||(isGif(m)?t('GIF'):t('Photo')))+'</span>';
  else s='<span>'+esc(m.plain||'')+'</span>';
@@ -261,7 +262,7 @@ async function onLive(topic,d){
  else if(topic==='_open'){/* reconnected: catch up on anything missed */catchUp()}}
 let catchT=0;function catchUp(){clearTimeout(catchT);catchT=setTimeout(async()=>{if(!me())return;try{await loadConvs();fillChats();badges();if(CUR)Conv.refresh()}catch(e){}},400)}
 function inAppNote(c,m){const n=$('#note')||document.body.appendChild(Object.assign(document.createElement('button'),{id:'note',type:'button'}));
- n.dataset.chat=c.key;n.dataset.at=m.created;n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
+ n.dataset.chat=c.key;n.dataset.at=m.created;n.className='innote';n.innerHTML=convAv(c,'sm')+'<span><b>'+esc(convName(c))+'</b><span>'+(m.plain===null?t('Encrypted message'):esc(m.nw?m.nw.m||m.nw.t:m.plain||(isVid(m)?t('Video'):isPic(m)?t('Photo'):'')))+'</span></span>';
  n.onclick=()=>{n.classList.remove('on');go('#/'+c.kind+'/'+c.id)};requestAnimationFrame(()=>{if(n.dataset.at>(S.read?.[n.dataset.chat]||''))n.classList.add('on')});clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('on'),4000)}
 
 /* backup for the live connection: phones pause it in the background */

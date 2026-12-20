@@ -11,11 +11,13 @@ for(const lang of ['en','de','nl','fr','it','ro']){
  assert(html.includes('https://i.ytimg.com/vi/9VP9LVPAw5s/hqdefault.jpg'));
  assert(html.includes('href="https://www.youtube.com/watch?v=9VP9LVPAw5s"'));
  assert(html.includes('class="newsPlayHere"')&&html.includes('aria-expanded="false"'));
+ assert(html.includes('<button type="button" class="newsVideoPoster"')&&!html.includes('newsVideoWatch'));
  assert(!html.includes('<iframe')&&!html.includes('autoplay=1'));assert(!html.includes('undefined'));
  assert(!render({...x,embedVideoId:'https://example.com/evil'},lang).includes('<iframe'));
- const sourceOnly=render(x,lang);assert(sourceOnly.includes('class="newsMediaSource" href="'+x.url+'"'));
- assert(render({...x,image:'https://example.com/approved.jpg'},lang).includes('class="newsMediaSource" href="'+x.url+'"'));
- const direct=render({...x,video:'https://example.com/approved.mp4'},lang);assert(direct.includes('<video playsinline controls')&&direct.includes('class="newsMediaSource" hidden'));
+ // Paul2 (2026-12-20): no "visuals at the source" box; the picture or video sits in the post.
+ const sourceOnly=render(x,lang);assert(!sourceOnly.includes('newsMediaSource')&&!sourceOnly.includes('<img')&&!sourceOnly.includes('<video'));
+ const photo=render({...x,image:'https://example.com/approved.jpg'},lang);assert(photo.includes('<img class="newsPhoto"')&&photo.includes('width="16" height="9"')&&!photo.includes('newsMediaSource'));
+ const direct=render({...x,video:'https://example.com/approved.mp4'},lang);assert(direct.includes('<video playsinline controls')&&!direct.includes('newsMediaSource'));
 }
 assert(/\.newsVideoEmbed\{[^}]*aspect-ratio:16\/9;min-height:200px/.test(css));
 assert(/\.newsVideoEmbed>iframe\{[^}]*width:100%;height:100%/.test(css));
@@ -28,4 +30,6 @@ assert.equal(box.children[0],poster);
 play.onclick();const frame=box.children[0];assert(frame.src==='https://www.youtube.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1'&&frame.allowFullscreen&&frame.referrerPolicy==='strict-origin-when-cross-origin');
 assert.equal(attrs['aria-expanded'],'true');
 play.onclick();assert.equal(box.children[0],poster);assert.equal(attrs['aria-expanded'],'false');preview.onerror();assert(preview.hidden);
+// Paul2 (2026-12-20): videos play inside the post; tapping the picture opens the player, not YouTube.
+poster.onclick();assert.equal(box.children[0].src,'https://www.youtube.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1');assert.equal(attrs['aria-expanded'],'true');
 console.log('Six locale preview cards, direct link, opt-in player, close/retry, direct media and unsafe ID rejection passed');

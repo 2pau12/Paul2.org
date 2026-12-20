@@ -28,10 +28,10 @@ assert not k.match_channel_video(story(title='New science discovery'),videos+[(v
 metadata={'@context':'https://schema.org','@graph':[{'@type':'NewsArticle','headline':'New science discovery','video':{'@type':'VideoObject','embedUrl':f'https://www.youtube.com/embed/{clip}', 'thumbnailUrl':'https://www.aljazeera.com/test.jpg'}},{'@type':'VideoObject','name':'Unrelated recommended clip','embedUrl':f'https://www.youtube.com/embed/{other}'}]}
 k.read=lambda *a,**kw:('<script type="application/ld+json">'+json.dumps(metadata)+'</script>').encode()
 x=story(title='New science discovery');assert k.page_media(x,'aljazeera.com')
-assert x['embedVideoId']==clip and not x['image'] and not x['video']
-# Ordinary commercial MP4 is not copied, but the article is identified as video.
+assert x['embedVideoId']==clip and not x['video']
+# The MP4 and picture the publisher declares for sharing play inside the post (Paul2, 2026-12-20).
 k.read=lambda *a,**kw:b'<meta property="og:video" content="https://www.aljazeera.com/clip.mp4"><meta property="og:image" content="https://www.aljazeera.com/article.jpg">'
-x=story(title='Different story');assert k.page_media(x,'aljazeera.com');assert x['videoAtSource'] and x['mediaAvailable'] and not x.get('embedVideoId') and not x['image'] and not x['video']
+x=story(title='Different story');assert k.page_media(x,'aljazeera.com');assert x['videoAtSource'] and x['mediaAvailable'] and not x.get('embedVideoId') and x['image'].endswith('article.jpg') and x['video'].endswith('clip.mp4')
 # Exact old post is backfilled without waiting for a full RSS refresh.
 with tempfile.TemporaryDirectory() as tmp:
  k.DB=Path(tmp)/'news.db'

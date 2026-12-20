@@ -24,6 +24,9 @@ def run(body, reply, route="smart"):
     return p2athena.study(body, gen, LOCK, "test", route), gen.calls
 
 
+# A phrase that only the long (PC) chat prompt contains.
+LONG = "Respond to the latest message and extract structured data"
+
 class ExactMath(unittest.TestCase):
     def test_answers_without_a_model(self):
         self.assertIn("0.2", p2athena.exact_math("what's 7 divided by 35"))
@@ -122,7 +125,7 @@ class Chat(unittest.TestCase):
         # so nothing was saved. Athena now reads the plain facts from the student's own words.
         said = "Hello! I hear you, and I completely understand the frustration with your grades. It is normal to feel that way with a demanding job."
         def generate(req, lang, _a, route):
-            if "In this turn" in req["messages"][0]["content"]:
+            if LONG in req["messages"][0]["content"]:
                 raise ValueError("pc offline")
             generate.users.append(req["messages"][1]["content"])
             return {"mode": "basic", "text": said + " Which language first?"}
@@ -149,10 +152,10 @@ class Chat(unittest.TestCase):
         # Dec 18: with the PC off, the server model (one CPU) first had to read the 3,000-token prompt, which took over a
         # minute, and the second message timed out ("Thaleon could not answer"). Now it gets the short prompt right away.
         def generate(req, lang, _a, route):
-            generate.seen.append((route, "In this turn" in req["messages"][0]["content"], req.get("_pc_only")))
+            generate.seen.append((route, LONG in req["messages"][0]["content"], req.get("_pc_only")))
             if req.get("_pc_only"):
                 return {"text": "", "mode": "offline"}          # what p2ai.generate says when the PC does not answer
-            if "In this turn" in req["messages"][0]["content"]:
+            if LONG in req["messages"][0]["content"]:
                 raise AssertionError("the long prompt reached the server model")
             return {"mode": "basic", "text": json.dumps({"intent": "question", "reply": "Mitochondria make energy for the cell."})}
         generate.seen = []
@@ -357,7 +360,7 @@ class LearningTools(unittest.TestCase):
         self.assertEqual(out["grades"][1]["score"], 0.0)  # a zero is still a grade
         self.assertEqual(out["grades"][1]["kind"], "exam")
         self.assertEqual(out["grades"][2]["date"], "")  # no grades from the future
-        self.assertEqual(out["report"], {"periods": "trimesters", "subjects": [{"name": "French", "dw": 40.0, "ex": 60.0, "exams": [1, 3]}]})
+        self.assertEqual(out["report"], {"periods": "trimesters", "subjects": [{"name": "French", "dw": 40.0, "ex": 60.0, "exams": [1, 3], "carry": None}]})
 
     def test_language_subjects_keep_the_words_and_explain_in_the_own_language(self):
         rule = p2athena._bilingual("French", "nl")

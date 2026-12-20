@@ -39,7 +39,7 @@ assert(!minimal.children.some(n=>n.className==='newsExpand'));
 const long='The complete publisher excerpt can be shown without an additional request. '.repeat(8).trim();
 const full=run({...story,sourceTruncated:false,detail:long,hasMore:false},'en').description;
 full.children.find(n=>n.className==='newsExpand').onclick();assert.equal(full.children[0],long);assert(!full.children.some(n=>n.className==='newsContinue'));
-const report='This original report contains enough words for a useful preview and a longer continuation that was prepared before opening the article. Its second sentence can be revealed without sending a question to the model.';
+const report='This original report contains enough words for a useful preview and a longer continuation that was prepared before opening the article. Its second sentence can be revealed without sending a question to the model. A third sentence explains who is involved and why the story matters, and a fourth says what is expected to happen next, so Show more reveals a real amount of extra information.';
 const r=run({...story,sourceTruncated:false,hasMore:false,detailKind:'summary',detail:report},'en').description;
 r.children.find(n=>n.className==='newsExpand').onclick();assert.equal(r.children[0],report);
 assert(!/api\/p2\/ai|req\(|moreCache/.test(source.slice(start,end)));

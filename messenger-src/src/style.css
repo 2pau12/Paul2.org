@@ -1982,3 +1982,6 @@ html,body{background:var(--panel)}
 .newsStory footer button[data-ask]{color:var(--accent)}
 .newsStory footer button[data-save][aria-pressed=true]{color:var(--accent)}
 .newsStory footer [data-save][aria-pressed=true] path{fill:currentColor}
+/* A post sent in a chat shows its first whole sentences, never cut off with "…" (Paul2, Dec 21) */
+.nwc .nwd{display:block;-webkit-line-clamp:none;overflow:visible}
+.newsStory>p[hidden]{display:none}

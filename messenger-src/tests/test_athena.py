@@ -236,6 +236,18 @@ class Chat(unittest.TestCase):
         self.assertEqual(out["plans"], [{"date": today, "from": "19:00", "to": "01:00", "what": "Party"}])
         self.assertEqual((out["intent"], out["ops"][0]["op"], out["ops"][0]["subject"]), ("replan", "now", "Greek"))
 
+    def test_only_school_or_personal_use(self):
+        # Paul2, Dec 20: Plan has only School and Personal use. Thaleon is told so, and a setup op for anything else opens nothing.
+        today = datetime.date.today().isoformat()
+        q = {"mode": "chat", "question": "I'm at university now, switch Plan to university", "context": json.dumps({"today": today, "purpose": "school"})}
+        out, calls = run(q, {"intent": "chat", "reply": "Plan only has School and Personal use.", "ops": [{"op": "setup", "edu": "university"}]})
+        self.assertNotIn("setup", out)
+        self.assertIn("Plan has no university", calls[0]["messages"][0]["content"])
+        out, _ = run(q, {"intent": "chat", "reply": "Choose again.", "ops": [{"op": "setup", "edu": "university", "personal": True}]})
+        self.assertEqual(out["setup"], {"edu": "", "personal": True})
+        out, _ = run(q, {"intent": "chat", "reply": "Choose again.", "ops": [{"op": "setup", "edu": "none", "personal": True}]})
+        self.assertEqual(out["setup"], {"edu": "none", "personal": True})
+
     def test_calendar_reaches_thaleon(self):
         cal = {"connected": True, "tomorrow": ["08:25–16:25 school: Latijn, Wiskunde"],
                "tests": [{"date": "2027-01-08", "time": "10:20", "title": "Wiskunde: toets hoofdstuk 4", "in_athena": False}],

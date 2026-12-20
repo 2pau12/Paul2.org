@@ -69,7 +69,7 @@ const Cal=(()=>{
   if(m)return {kind:'smartschool',url:'https://'+m[1].toLowerCase()+m[2]};
   m=text.match(/^https:\/\/(?:calendar|www)\.google\.com(\/calendar\/ical\/(?!\.\.?\/)[\w.%@+-]{1,200}\/(?:private-[0-9a-f]{16,64}|public)\/basic\.ics)(?:[?#].*)?$/i);
   if(m)return {kind:'google',url:'https://calendar.google.com'+m[1]};
-  m=text.match(/^https:\/\/(outlook\.live\.com|outlook\.office365\.com)(\/owa\/calendar(?:\/(?!\.\.?\/)[\w.%@+=-]{1,200}){2,4}\/(?:calendar|reachcalendar)\.ics)(?:[?#].*)?$/i);
+  m=text.match(/^https:\/\/(outlook\.live\.com|outlook\.office365\.com|outlook\.office\.com)(\/owa\/calendar(?:\/(?!\.\.?\/)[\w.%@+=-]{1,200}){2,4}\/(?:calendar|reachcalendar)\.ics)(?:[?#].*)?$/i);
   if(m)return {kind:'outlook',url:'https://'+m[1].toLowerCase()+m[2]};
   throw {planner:'link'}
  }

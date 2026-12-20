@@ -80,7 +80,8 @@ with tempfile.TemporaryDirectory() as tmp:
  def model(body,*args):
   data=json.loads(body['messages'][1]['content'])
   assert len(data['detail'].split())>22
-  assert 'Answer in' in body['messages'][0]['content']
+  # The question prompt, which also covers "explain it simpler" and "what does this word mean" (no fixed buttons).
+  assert all(w in body['messages'][0]['content'] for w in ('Answer the reader','more simply','what a word'))
   return {'text':'The police are investigating the escape.'}
  assert k.ask({'story':story['id'],'q':'What happened?','lang':'en'},model,threading.Semaphore(1),'mock','medium')['text']
  k.read=original

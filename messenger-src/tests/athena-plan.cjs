@@ -33,6 +33,10 @@ assert(topicMin('photosynthesis')>topicMin('cells'),'weak topic gets more time')
 const q=project();q.settings.pace='early';A.schedule(q);
 const last=id=>q.plan.sessions.filter(x=>x.exam===id&&x.kind==='learn').map(x=>x.date).sort().at(-1);
 assert(last('bio')<'2027-01-02','finish early: learning done well before the test, got '+last('bio'));
+// Personal use only: the list is ranked by what matters most, so the goal at the top gets the most time (as the setup text says).
+{const g=A.newProject('Goals');g.exams=[{id:'es',title:'Spanish',type:'language',date:'2027-02-01',topics:[],files:[]},{id:'gt',title:'Guitar',type:'goal',date:'2027-02-01',topics:[],files:[]}];g.rank=['es','gt'];
+ const was=A.S.purpose;A.S.purpose='personal';const w=A.weights(g);assert(w.es>w.gt,'personal: the top goal gets more time '+JSON.stringify(w));
+ A.S.purpose='school';const v=A.weights(g);assert(v.es<v.gt,'school: the strongest (top) gets less time');A.S.purpose=was}
 // Done sessions survive a rebuild.
 s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.id===id&&x.done),'done session kept');
 

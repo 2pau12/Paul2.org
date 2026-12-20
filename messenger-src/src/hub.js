@@ -71,6 +71,12 @@ const Hub=(()=>{
   const uid=meId(),pipe=new MessageChannel();
   pipe.port1.onmessage=async ev=>{
    const out=ev.ports[0],{path,body}=ev.data;
+   // Plan asks for the calendar (or to add its sessions to it) right here, not in a pop-up window.
+   if(out&&path==='/plan/service'&&f.isConnected&&me()&&meId()===uid){
+    try{const r=await P2Services.act({action:body?.action,plan:body?.plan,remove:body?.remove},uid);if(f.isConnected&&meId()===uid)out.postMessage({status:200,body:r})}
+    catch(err){out.postMessage({status:200,body:{error:err?.message||''}})}
+    return
+   }
    if(!out||!f.isConnected||!me()||meId()!==uid||!['/api/p2/athena/state','/api/p2/athena/file','/api/p2/athena/work','/api/p2/athena/push','/api/p2/stt'].includes(path))return;
    try{
     if(path==='/api/p2/athena/push'&&body?.op==='subscribeHere'){
@@ -330,12 +336,12 @@ const Hub=(()=>{
    ro:['Niciun rezultat în sursele colectate până acum.','Caută alte știri pe web ↗','Indexat','Titlu din indexul știrilor. Deschide sursa pentru articol.','Indexul extins este temporar indisponibil.']
   }[locale]);
   const extraWords=({
-   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player','Shortened by AI (Thaleon) · may contain mistakes','Original article ↗'],
-   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen','Von KI (Thaleon) gekürzt · kann Fehler enthalten','Originalartikel ↗'],
-   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten','Ingekort door AI (Thaleon) · kan fouten bevatten','Origineel artikel ↗'],
-   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur','Raccourci par l’IA (Thaleon) · peut contenir des erreurs','Article original ↗'],
-   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore','Riassunto dall’IA (Thaleon) · può contenere errori','Articolo originale ↗'],
-   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul','Rezumat de AI (Thaleon) · poate conține greșeli','Articolul original ↗']
+   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player','Shortened by AI (Thaleon) · may contain mistakes'],
+   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen','Von KI (Thaleon) gekürzt · kann Fehler enthalten'],
+   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten','Ingekort door AI (Thaleon) · kan fouten bevatten'],
+   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur','Raccourci par l’IA (Thaleon) · peut contenir des erreurs'],
+   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore','Riassunto dall’IA (Thaleon) · può contenere errori'],
+   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul','Rezumat de AI (Thaleon) · poate conține greșeli']
   }[locale]);
   let appending=false;
   function story(x){
@@ -349,8 +355,9 @@ const Hub=(()=>{
    const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
    const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
    el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p>'+esc(snippet.slice(0,330))+(cut?'…':'')+'</p>'+
-   // An AI summary always says so, and that it can be wrong, with the original one tap away (Paul2, Dec 20).
-   '<small class="newsAiNote"'+(x.detailKind==='summary'?'':' hidden')+'>'+I('thaleon','s')+'<span>'+esc(extraWords[6])+'</span><a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[7])+'</a></small>'+
+   // An AI summary always says so, and that it can be wrong (Paul2, Dec 20). No second link to the
+   // publisher here: the Source link at the top of the post is the only one (Paul2's Show more rules).
+   '<small class="newsAiNote"'+(x.detailKind==='summary'?'':' hidden')+'>'+I('thaleon','s')+'<span>'+esc(extraWords[6])+'</span></small>'+
    // The publisher's own share picture or video sits in the post (no "visuals at the source" box).
    // Its box has a fixed 16:9 shape before it loads, so nothing below it moves.
    (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
@@ -376,7 +383,8 @@ const Hub=(()=>{
      else{
       const frame=document.createElement('iframe');frame.title=extraWords[3]+' '+x.source+' — '+x.title;
       frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
-      frame.src='https://www.youtube.com/embed/'+embed+'?playsinline=1&autoplay=1';
+      // YouTube's privacy-enhanced player: no tracking cookies before play, and it asks people to sign in less often.
+      frame.src='https://www.youtube-nocookie.com/embed/'+embed+'?playsinline=1&autoplay=1&rel=0';
       box.replaceChildren(frame);play.textContent=extraWords[5]
      }
      play.setAttribute('aria-expanded',String(!opened))
@@ -442,10 +450,10 @@ const Hub=(()=>{
    });
    function mark(){bookmark.setAttribute('aria-pressed',prefs.saved.includes(x.id))}
    mark();bookmark.onclick=async()=>{bookmark.disabled=true;const done=toggle('saved',x.id);mark();await done;if(!alive())return;bookmark.disabled=false;if(mode==='saved'&&!prefs.saved.includes(x.id))load()};
-   const share=()=>pickPeople(w(16),[me(),...(S.friends||[]).filter(f=>f.id!==uid)],1,async ids=>{
-    if(!ids.length||!alive()||!await confirmBox(w(16),x.title+' → '+uname(USERS.get(ids[0])||me()),t('Send'))||!alive())return;
-    try{await Chat.send({to:ids[0],text:x.title+'\nhttps://paul2.org/#/news/'+x.id+'\n'+x.url,cid:newId()});toast(t('Done'))}catch(e){toast(e.message)}
-   });
+   // Send the post itself (not a link): what this person sees now, headline, picture and the start of the summary.
+   const share=()=>{const text=(displayed.detail||x.detail||'').replace(/\s+/g,' ').trim();
+    sharePost({id:x.id,t:String(displayed.title||x.title),s:x.source,st:x.stamp,u:/^https:\/\//.test(x.url)?x.url:'',
+     i:img?x.image:embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':'',d:text.length>260?text.slice(0,text.lastIndexOf(' ',250)>150?text.lastIndexOf(' ',250):250)+'…':text})};
    find('[data-share]').onclick=share;
    const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date+'T00:00',end:x.date+'T23:59',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/calendar')};
    if(x.scheduled)find('[data-add]').onclick=add;
@@ -702,5 +710,52 @@ const Hub=(()=>{
   if(!alive())return;
   if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }
- return {following,strings,syncTheme,open,plan,rail,more,command,label,draft:null}
+ // A News post sent in a chat is the post itself (Paul2, Dec 20): publisher, headline, picture and a short summary.
+ // Tapping it opens the post in News. Older apps still get the headline and a link as text.
+ const shareWords={
+  en:['Send post','Add a message (optional)','Send','Sent','Paul2 News','Search chats','Pick up to 10 chats.'],
+  nl:['Bericht versturen','Voeg een bericht toe (optioneel)','Versturen','Verstuurd','Paul2 Nieuws','Chats zoeken','Kies maximaal 10 chats.'],
+  fr:['Envoyer l’article','Ajouter un message (facultatif)','Envoyer','Envoyé','Paul2 Actualités','Rechercher des discussions','Choisissez au maximum 10 discussions.'],
+  de:['Beitrag senden','Nachricht hinzufügen (optional)','Senden','Gesendet','Paul2 Nachrichten','Chats suchen','Wähle bis zu 10 Chats.'],
+  it:['Invia articolo','Aggiungi un messaggio (facoltativo)','Invia','Inviato','Paul2 Notizie','Cerca chat','Scegli fino a 10 chat.'],
+  ro:['Trimite articolul','Adaugă un mesaj (opțional)','Trimite','Trimis','Paul2 Știri','Caută conversații','Alege cel mult 10 conversații.']};
+ const sw=i=>(shareWords[LANG]||shareWords.en)[i];
+ function card(nw){
+  if(!nw||!/^[a-f0-9]{20}$/.test(nw.id||''))return '';
+  const mark=typeof marks[nw.s]==='string'?'<img src="'+esc(marks[nw.s])+'" alt="" referrerpolicy="no-referrer">':I('globe','s');
+  const when=nw.st>0?new Date(nw.st*1000).toLocaleDateString(LOC(),{day:'numeric',month:'short'}):'';
+  const pic=/^https:\/\//.test(nw.i||'')?'<img class="nwimg" src="'+esc(nw.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="16" height="9" onerror="this.remove()">':'';
+  return '<div class="nwc" role="link" tabindex="0" data-news="'+nw.id+'" aria-label="'+esc(sw(4)+': '+nw.t)+'"><span class="nwh"><span class="brandMark">'+mark+'</span><b>'+esc(nw.s||'')+'</b>'+(when?'<small>'+esc(when)+'</small>':'')+'</span><b class="nwt">'+esc(nw.t||'')+'</b>'+pic+(nw.d?'<span class="nwd">'+esc(nw.d)+'</span>':'')+'<small class="nwf">'+I('bulletin','s')+esc(sw(4))+'</small></div>'
+ }
+ function sharePost(nw){
+  if(!me())return;
+  if(!me().verified){toast(t('Confirm your email to send messages.'));return}
+  const seen=new Set(),list=[];
+  const add=(kind,id)=>{const k=kind+':'+id;if(seen.has(k)||(kind==='g'?!S.groups.get(id):kind==='u'&&id!==meId()&&(!USERS.get(id)||S.blocks?.has?.(id))))return;seen.add(k);list.push({kind,id,key:k})};
+  add('u',meId());
+  for(const c of [...S.convs.values()].filter(c=>c.kind==='u'||c.kind==='g').sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))))add(c.kind,c.id);
+  for(const f of S.friends||[])add('u',f.id);
+  const name=c=>c.kind==='u'&&c.id===meId()?P2Services.w(0):convName(c),pic=c=>c.kind==='u'&&c.id===meId()?av(me(),'sm'):convAv(c,'sm');
+  const sel=new Set();
+  const thumb=/^https:\/\//.test(nw.i||'')?'<img src="'+esc(nw.i)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'';
+  const box=sheet('<h3>'+esc(sw(0))+'</h3><div class="nwmini">'+thumb+'<span><small>'+esc(nw.s||'')+'</small><b>'+esc(nw.t||'')+'</b></span></div><label class="search" style="margin:4px 0 8px">'+I('search')+'<input type="search" placeholder="'+esc(sw(5))+'" autocomplete="off"></label><div class="pick nwpick"></div><textarea class="in nwmsg" rows="1" maxlength="1000" placeholder="'+esc(sw(1))+'"></textarea><div class="btns"><button class="btn" type="button" data-send disabled>'+I('send','s')+esc(sw(2))+'</button></div>');
+  const find=$('input[type=search]',box),pick=$('.nwpick',box),go=$('[data-send]',box),note=$('.nwmsg',box);
+  const fill=()=>{const q=find.value.trim().toLowerCase();
+   pick.innerHTML=list.filter(c=>!q||name(c).toLowerCase().includes(q)||(c.kind==='u'&&(USERS.get(c.id)?.username||'').toLowerCase().includes(q))).slice(0,60).map(c=>'<button class="row'+(sel.has(c.key)?' sel':'')+'" type="button" data-k="'+esc(c.key)+'">'+pic(c)+'<span class="mid"><span class="nm">'+esc(name(c))+'</span></span><span class="tick">'+I('check')+'</span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends yet.')+'</div>';
+   $$('[data-k]',pick).forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<10)sel.add(k);else toast(sw(6));go.disabled=!sel.size;fill()})};
+  find.oninput=fill;fill();
+  note.oninput=()=>{note.style.height='auto';note.style.height=Math.min(120,note.scrollHeight)+'px'};
+  go.onclick=()=>busy(go,async()=>{
+   if(!sel.size||go.disabled)return;go.disabled=true;
+   const m=note.value.trim().slice(0,1000),post={...nw,m},text=(m?m+'\n\n':'')+nw.t+'\nhttps://paul2.org/#/news/'+nw.id;
+   let sent=0,fail='';
+   for(const k of sel){const c=list.find(x=>x.key===k);if(!c)continue;
+    try{await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?S.groups.get(c.id):null,text,nw:post,cid:newId()});sent++;
+     const key=c.kind+':'+c.id,cv=S.convs.get(key);if(cv){cv.at=new Date().toISOString()}}
+    catch(e){fail=e.message||t('Something went wrong.')}}
+   if(sent){closeSheet();toast(sw(3)+(sel.size>1?' · '+sent+'/'+sel.size:''));try{fillChats()}catch{}}
+   if(fail){toast(fail);go.disabled=false}
+  })
+ }
+ return {following,strings,syncTheme,open,plan,rail,more,command,label,card,sharePost,draft:null}
 })();

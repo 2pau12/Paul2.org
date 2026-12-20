@@ -17,8 +17,11 @@ for(const lang of ['en','de','nl','fr','it','ro']){
  // Paul2 (2026-12-20): no "visuals at the source" box; the picture or video sits in the post.
  const sourceOnly=render(x,lang);assert(!sourceOnly.includes('newsMediaSource')&&!sourceOnly.includes('<img')&&!sourceOnly.includes('<video'));
  const photo=render({...x,image:'https://example.com/approved.jpg'},lang);assert(photo.includes('<img class="newsPhoto"')&&photo.includes('width="16" height="9"')&&!photo.includes('newsMediaSource'));
- // Paul2 (2026-12-20): an AI summary says it was shortened by AI and may contain mistakes, with the original one tap away.
- const summary=render({...x,detailKind:'summary'},lang);assert(summary.includes('<small class="newsAiNote">')&&summary.includes('href="https://www.aljazeera.com/video/example"'));
+ // Paul2 (2026-12-20): an AI summary says it was shortened by AI and may contain mistakes.
+ // The Source link at the top stays the only link to the publisher (no extra "read at the source" link).
+ const summary=render({...x,detailKind:'summary'},lang),note=summary.slice(summary.indexOf('<small class="newsAiNote">'),summary.indexOf('</small>',summary.indexOf('<small class="newsAiNote">')));
+ assert(note.length>30&&!note.includes('<a')&&/Thaleon/.test(note));
+ assert.equal(summary.split('href="https://www.aljazeera.com/video/example"').length-1,1);
  assert(sourceOnly.includes('<small class="newsAiNote" hidden>'));
  const direct=render({...x,video:'https://example.com/approved.mp4'},lang);assert(direct.includes('<video playsinline controls')&&!direct.includes('newsMediaSource'));
 }
@@ -30,9 +33,9 @@ const behavior=new Function('embed','x','extraWords','find','stableChange','docu
 let attrs={},preview={},poster={querySelector:()=>preview},box={children:[poster],replaceChildren(...nodes){this.children=nodes}},play={getAttribute:k=>attrs[k],setAttribute:(k,v)=>attrs[k]=v};
 behavior('9VP9LVPAw5s',x,['','','','Video from','Play here','Close player'],s=>({'.newsVideoEmbed':box,'.newsVideoPoster':poster,'.newsPlayHere':play})[s],f=>f(),{createElement:tag=>({tag})});
 assert.equal(box.children[0],poster);
-play.onclick();const frame=box.children[0];assert(frame.src==='https://www.youtube.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1'&&frame.allowFullscreen&&frame.referrerPolicy==='strict-origin-when-cross-origin');
+play.onclick();const frame=box.children[0];assert(frame.src==='https://www.youtube-nocookie.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1&rel=0'&&frame.allowFullscreen&&frame.referrerPolicy==='strict-origin-when-cross-origin');
 assert.equal(attrs['aria-expanded'],'true');
 play.onclick();assert.equal(box.children[0],poster);assert.equal(attrs['aria-expanded'],'false');preview.onerror();assert(preview.hidden);
 // Paul2 (2026-12-20): videos play inside the post; tapping the picture opens the player, not YouTube.
-poster.onclick();assert.equal(box.children[0].src,'https://www.youtube.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1');assert.equal(attrs['aria-expanded'],'true');
+poster.onclick();assert.equal(box.children[0].src,'https://www.youtube-nocookie.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1&rel=0');assert.equal(attrs['aria-expanded'],'true');
 console.log('Six locale preview cards, direct link, opt-in player, close/retry, direct media and unsafe ID rejection passed');

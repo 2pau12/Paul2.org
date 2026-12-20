@@ -38,5 +38,18 @@ with tempfile.TemporaryDirectory() as d:
  with k.connect() as c:c.execute('DELETE FROM translations WHERE story=? AND lang=?',(x['id'],'it'))
  for altered in [dict(samples['it'],detail=samples['en']['detail']),dict(samples['it'],detail=samples['it']['detail'].replace('12','13')),dict(samples['it'],detail=samples['it']['detail'].replace('non ','')),dict(samples['it'],detail='https://example.com'),dict(samples['it'],previous='')]:
   result=k.translate(base,lambda *a:{'text':json.dumps(altered)},lock,'model');assert result=={'error':'translation'},result
+ # An invalid field is retried independently, keeping successful fields.
+ calls_before=[]
+ def repair(body,lang,src,route):
+  data=json.loads(body['messages'][1]['content']);calls_before.append(set(data))
+  if len(calls_before)==1:return {'text':'Translation:\n```json\n'+json.dumps(dict(samples['it'],detail=samples['it']['detail'].replace('12','13')))+'\n```'}
+  assert set(data)=={'detail'}
+  return {'text':json.dumps({'detail':samples['it']['detail']})}
+ assert k.translate(base,repair,lock,'model')['translated']==samples['it']
+ assert calls_before==[set(samples['en']),{'detail'}]
+ with k.connect() as c:c.execute('DELETE FROM translations WHERE story=? AND lang=?',(x['id'],'it'))
+ stale=k.translate(dict(base,version=x['updated']+1),fail,lock,'model')
+ assert stale['error']=='changed' and stale['story']['title']==x['title'] and stale['story']['updated']==x['updated']
+ assert not any(key.startswith('_') for key in stale['story'])
  assert k.translate(base,mock,lock,'model')['translated']==samples['it']
  print('Stale version, untranslated passage, changed numbers, negation, links, missing field and recovery checks passed')

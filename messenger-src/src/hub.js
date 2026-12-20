@@ -327,12 +327,12 @@ const Hub=(()=>{
    ro:['Niciun rezultat în sursele colectate până acum.','Caută alte știri pe web ↗','Indexat','Titlu din indexul știrilor. Deschide sursa pentru articol.','Indexul extins este temporar indisponibil.']
   }[locale]);
   const extraWords=({
-   en:['Read the full story at the source','Visuals at the source','Watch video at the source','Watch on YouTube','Video from'],
-   de:['Ganzen Artikel bei der Quelle lesen','Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von'],
-   nl:['Lees het volledige artikel bij de bron','Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van'],
-   fr:['Lire l’article complet à la source','Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de'],
-   it:['Leggi l’articolo completo alla fonte','Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di'],
-   ro:['Citește articolul complet la sursă','Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la']
+   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player'],
+   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen'],
+   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten'],
+   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur'],
+   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore'],
+   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul']
   }[locale]);
   let appending=false;
   function story(x){
@@ -341,13 +341,14 @@ const Hub=(()=>{
    const source='<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(x.source+' · '+x.title)+' ↗</a>';
    const media=u=>{try{const m=new URL(u);return m.protocol==='https:'&&!m.username&&!m.password&&(!m.port||m.port==='443')&&!!u}catch{return false}};
    const img=media(x.image),vid=media(x.video),embed=typeof x.embedVideoId==='string'&&/^[A-Za-z0-9_-]{11}$/.test(x.embedVideoId)?x.embedVideoId:'';
-   const embedPlayer=embed?'<div class="newsVideoEmbed"><iframe loading="lazy" title="'+esc(extraWords[4]+' '+x.source+' — '+x.title)+'" src="https://www.youtube-nocookie.com/embed/'+embed+'?playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="newsVideoAttribution"><span>'+esc(extraWords[4]+' '+x.source)+'</span><a href="https://www.youtube.com/watch?v='+embed+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[3])+' ↗</a></div>':'';
+   const watchUrl=embed?'https://www.youtube.com/watch?v='+embed:'';
+   const embedPlayer=embed?'<div class="newsVideoEmbed"><a class="newsVideoPoster" href="'+watchUrl+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(extraWords[2]+' — '+x.title)+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg"><span class="newsVideoPlay">'+I('play','s')+'</span><span class="newsVideoWatch">'+esc(extraWords[2])+' ↗</span></a></div><div class="newsVideoAttribution"><span>'+esc(extraWords[3]+' '+x.source)+'</span><div class="newsVideoActions"><button type="button" class="newsPlayHere" aria-expanded="false">'+esc(extraWords[4])+'</button><a href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[2])+' ↗</a></div></div>':'';
    const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
    const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
    el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p>'+esc(snippet.slice(0,330))+(cut?'…':'')+'</p>'+
    (embed?embedPlayer:vid?'<video playsinline controls preload="none" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
    (!embed&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
-   (!embed&&(x.mediaAvailable||x.videoAtSource||img||vid)?'<a class="newsMediaSource" '+(vid||img&&!x.videoAtSource?'hidden ':'')+'href="'+url+'" target="_blank" rel="noopener noreferrer">'+I(x.videoAtSource||vid?'play':'image','s')+esc(extraWords[x.videoAtSource||vid?2:1])+' ↗</a>':'')+
+   (!embed&&(x.mediaAvailable||x.videoAtSource||img||vid)?'<a class="newsMediaSource" '+(vid||img&&!x.videoAtSource?'hidden ':'')+'href="'+url+'" target="_blank" rel="noopener noreferrer">'+I(x.videoAtSource||vid?'play':'image','s')+esc(extraWords[x.videoAtSource||vid?1:0])+' ↗</a>':'')+
    (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
    '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
    const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
@@ -355,6 +356,23 @@ const Hub=(()=>{
    if(img&&!vid&&!embed){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove();const a=find('.newsMediaSource');if(a)a.hidden=false});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
     photo.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='newsZoom';dialog.setAttribute('aria-label',find('h2').textContent);const close=document.createElement('button');close.textContent='×';close.ariaLabel=t('Close');dialog.append(close,photo.cloneNode(false));document.body.append(dialog);dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()};
     photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click()}}
+   }
+   if(embed){
+    // Never auto-load a cross-site player; a direct watch link remains available
+    // even when YouTube cannot authenticate this embedded browsing context.
+    const box=find('.newsVideoEmbed'),poster=find('.newsVideoPoster'),play=find('.newsPlayHere');
+    const preview=poster.querySelector('img');preview.onerror=()=>{preview.hidden=true};
+    play.onclick=()=>stableChange(()=>{
+     const opened=play.getAttribute('aria-expanded')==='true';
+     if(opened){box.replaceChildren(poster);play.textContent=extraWords[4]}
+     else{
+      const frame=document.createElement('iframe');frame.title=extraWords[3]+' '+x.source+' — '+x.title;
+      frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
+      frame.src='https://www.youtube.com/embed/'+embed+'?playsinline=1&autoplay=1';
+      box.replaceChildren(frame);play.textContent=extraWords[5]
+     }
+     play.setAttribute('aria-expanded',String(!opened))
+    })
    }
    let displayed=x,displayLang=x.language||'en',expanded=false;
    const title=find('h2'),description=find(':scope > p'),previous=find(':scope > details');
@@ -364,31 +382,30 @@ const Hub=(()=>{
     const text=displayed.detail||'',sourceEnds=/\s*(?:…|\.\.\.)$/.test(text);
     const clean=text.replace(/\s*(?:…|\.\.\.)$/,'');
     const words=Array.from(clean.matchAll(/\S+/gu));
-    const maxWords=sourceEnds||x.sourceTruncated?16:45,maxChars=sourceEnds||x.sourceTruncated?160:330;
+    const partial=sourceEnds||x.sourceTruncated;
+    const maxWords=partial?22:x.detailKind==='summary'?20:32,maxChars=partial?250:260;
     let end=clean.length;
     if(words.length>maxWords)end=Math.min(end,words[maxWords].index);
     if(clean.length>maxChars){
      const boundary=words.find(w=>w.index+w[0].length>maxChars);
      if(boundary&&boundary.index>0)end=Math.min(end,boundary.index);
     }
+    // Do not offer Show more for a preview with only a few words left.
+    if(words.filter(w=>w.index>=end).length<10&&clean.length-end<100)end=clean.length;
     const canExpand=end<clean.length;
     title.textContent=displayed.title;title.lang=displayLang;
     description.lang=x.indexed&&!text?locale:displayLang;
     description.replaceChildren(document.createTextNode(x.indexed&&!text?archiveWords[3]:expanded?clean:clean.slice(0,end).trimEnd()));
     const photo=find(':scope > img');if(photo)photo.alt=displayed.title;
     if(previous&&displayed.previous){previous.lastChild.textContent=displayed.previous;previous.lang=displayLang;const summary=find('details > summary');if(summary)summary.lang=locale}
-    // An ellipsis is itself actionable. If no further excerpt is available,
-    // go straight to the publisher instead of inventing a continuation.
+    // Expand only text already supplied by the feed; never invent a continuation.
     if(canExpand&&!expanded){
      const more=document.createElement('button');more.className='newsExpand';more.type='button';
      more.textContent='… '+w(28);more.lang=locale;more.setAttribute('aria-expanded','false');
      more.onclick=()=>{expanded=true;stableChange(paintText);find('.newsExpand')?.focus({preventScroll:true})};
      description.append(' ',more);
     }else{
-     if(sourceEnds||x.sourceTruncated||x.hasMore&&(x.detail||'').length<=330){
-      const link=document.createElement('a');link.className='newsContinue';link.href=url==='#'?'#':x.url;link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=(sourceEnds?'… ':'')+extraWords[0]+' ↗';link.lang=locale;description.append(' ',link);
-     }
+     if(sourceEnds||x.sourceTruncated)description.append('…');
      if(canExpand&&expanded){
       const less=document.createElement('button');less.className='newsExpand';less.type='button';less.textContent=w(34);less.lang=locale;
       less.setAttribute('aria-expanded','true');less.onclick=()=>{expanded=false;stableChange(paintText);find('.newsExpand')?.focus({preventScroll:true})};
@@ -437,42 +454,55 @@ const Hub=(()=>{
    const from=String(x.language||'en').toLowerCase().split(/[-_]/)[0];
    if(from!==locale){
     const status=document.createElement('button');status.type='button';status.className='translation';title.before(status);
-    const sourceLang=languageName(from),targetLang=languageName(locale),key=JSON.stringify([x.id,x.updated||0,from,locale,x.title,x.detail,x.brief,x.previous]);
-    let translated=null,original=false,busy=false;
+    const sourceLang=languageName(from),targetLang=languageName(locale);
+    const cacheKey=()=>JSON.stringify([x.id,x.updated||0,from,locale,x.title,x.detail,x.brief,x.previous]);
+    let key=cacheKey(),translated=null,original=false,busy=false,attempts=0,retryTimer;
+    const visible=()=>{const r=el.getBoundingClientRect(),v=wrap.getBoundingClientRect();return r.bottom>v.top-220&&r.top<v.bottom+220};
     function updateStatus(text,state,click){status.textContent=text;status.dataset.state=state;status.onclick=click||null;status.disabled=state==='loading';status.setAttribute('aria-label',text)}
     function paint(){stableChange(()=>{
      displayed=original?x:translated;displayLang=original?from:locale;paintText();
      updateStatus(original?transWords.back(targetLang):transWords.from(sourceLang)+' · '+transWords.original,original?'original':'translated',()=>{original=!original;paint()})
     })}
-    function unavailable(){stableChange(()=>{displayed=x;displayLang=from;paintText();updateStatus(transWords.pending+' · '+transWords.retry,'error',translate)})}
+    function unavailable(){stableChange(()=>{displayed=x;displayLang=from;paintText();updateStatus(transWords.pending+' · '+transWords.retry,'error',()=>{attempts=0;translate()})})}
     function accept(r){
      const data=r?.translated;
      if(!data||r.from!==from||r.lang&&r.lang!==locale||typeof data.title!=='string'||!data.title.trim())return false;
      return ['detail','brief','previous'].every(k=>!x[k]||typeof data[k]==='string'&&data[k].trim())
     }
+    function retry(){
+     if(!alive()||!el.isConnected)return;
+     // Leave the original readable. Requeue a bounded retry without holding
+     // up other articles while Thaleon is busy or the network is recovering.
+     if(attempts>=4){unavailable();return}
+     const delay=[3000,9000,22000,45000][attempts++];
+     updateStatus(transWords.pending+' · '+transWords.retry,'error',()=>{attempts=0;translate()});
+     clearTimeout(retryTimer);retryTimer=setTimeout(()=>{if(alive()&&el.isConnected&&visible())translate()},delay)
+    }
     function translate(){
      if(busy||!alive()||!el.isConnected)return;
+     clearTimeout(retryTimer);
      const cached=translationCache.get(key);
      if(cached){translated=cached;original=false;paint();return}
      busy=true;updateStatus(transWords.loading,'loading');
      translationQueue=translationQueue.catch(()=>{}).then(async()=>{
-      if(!alive()||!el.isConnected)return;
+      if(!alive()||!el.isConnected){busy=false;return}
+      let retryNeeded=false;
       try{
-       let r;
-       // Briefly retry transient model contention; never claim an unsuccessful translation.
-       for(const delay of [0,1400,3000]){
-        if(delay)await pause(delay);
-        if(!alive()||!el.isConnected)return;
-        r=await api({translate:x.id,lang:locale,version:x.updated||0});
-        if(r.error!=='busy')break
-       }
+       const r=await api({translate:x.id,lang:locale,version:x.updated||0});
        if(!alive()||!el.isConnected)return;
-       if(r.error==='changed'){updateStatus(transWords.changed,'error',()=>load(false,true));return}
-       if(!accept(r))throw Error('translation');
+       if(r.error==='changed'){
+        const fresh=r.story;
+        if(fresh?.id===x.id&&fresh.language===from&&typeof fresh.title==='string'&&typeof fresh.detail==='string'&&fresh.updated){
+         stableChange(()=>{for(const k of ['title','detail','brief','previous','updated','sourceTruncated','hasMore','detailKind'])x[k]=fresh[k];key=cacheKey();displayed=x;paintText()});retryNeeded=true
+        }else{updateStatus(transWords.changed,'error',()=>load(false,true))}
+        return
+       }
+       if(!accept(r)){retryNeeded=['busy','translation','offline'].includes(r.error)||!r.error;if(!retryNeeded)unavailable();return}
        translated=r.translated;translationCache.set(key,translated);
        if(translationCache.size>120)translationCache.delete(translationCache.keys().next().value);
-       original=false;paint()
-      }catch{if(alive()&&el.isConnected)unavailable()}finally{busy=false}
+       attempts=0;original=false;paint()
+      }catch(e){if(![400,401,403,404].includes(e.status))retryNeeded=true;else if(alive()&&el.isConnected)unavailable()}
+      finally{busy=false;if(retryNeeded)retry()}
      })
     }
     updateStatus(transWords.loading,'loading');

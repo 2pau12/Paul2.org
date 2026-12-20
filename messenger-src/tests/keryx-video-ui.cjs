@@ -8,10 +8,10 @@ const render=new Function('x','locale',`const LANG=locale,el={},esc=s=>String(s?
 const x={source:'Al Jazeera',title:'5.7 magnitude earthquake hits eastern Turkiye',topic:'World',id:'a'.repeat(20),url:'https://www.aljazeera.com/video/example',stamp:1797741600,detail:'Surveillance footage from a restaurant.',mediaAvailable:true,videoAtSource:true};
 for(const lang of ['en','de','nl','fr','it','ro']){
  const html=render({...x,embedVideoId:'9VP9LVPAw5s'},lang);
- assert(html.includes('https://www.youtube-nocookie.com/embed/9VP9LVPAw5s?playsinline=1'));
+ assert(html.includes('https://i.ytimg.com/vi/9VP9LVPAw5s/hqdefault.jpg'));
  assert(html.includes('href="https://www.youtube.com/watch?v=9VP9LVPAw5s"'));
- assert(html.includes('referrerpolicy="strict-origin-when-cross-origin"')&&html.includes('loading="lazy"')&&html.includes('allowfullscreen'));
- assert(!html.includes('autoplay=1'));assert(!html.includes('undefined'));
+ assert(html.includes('class="newsPlayHere"')&&html.includes('aria-expanded="false"'));
+ assert(!html.includes('<iframe')&&!html.includes('autoplay=1'));assert(!html.includes('undefined'));
  assert(!render({...x,embedVideoId:'https://example.com/evil'},lang).includes('<iframe'));
  const sourceOnly=render(x,lang);assert(sourceOnly.includes('class="newsMediaSource" href="'+x.url+'"'));
  assert(render({...x,image:'https://example.com/approved.jpg'},lang).includes('class="newsMediaSource" href="'+x.url+'"'));
@@ -19,4 +19,13 @@ for(const lang of ['en','de','nl','fr','it','ro']){
 }
 assert(/\.newsVideoEmbed\{[^}]*aspect-ratio:16\/9;min-height:200px/.test(css));
 assert(/\.newsVideoEmbed>iframe\{[^}]*width:100%;height:100%/.test(css));
-console.log('Six locale player cards, source fallback, mobile size reservation, direct videos and unsafe embed rejection passed');
+// Exercise opening and closing the player without external requests.
+const start=hub.indexOf('   if(embed){'),end=hub.indexOf('   let displayed=',start);
+const behavior=new Function('embed','x','extraWords','find','stableChange','document',hub.slice(start,end));
+let attrs={},preview={},poster={querySelector:()=>preview},box={children:[poster],replaceChildren(...nodes){this.children=nodes}},play={getAttribute:k=>attrs[k],setAttribute:(k,v)=>attrs[k]=v};
+behavior('9VP9LVPAw5s',x,['','','','Video from','Play here','Close player'],s=>({'.newsVideoEmbed':box,'.newsVideoPoster':poster,'.newsPlayHere':play})[s],f=>f(),{createElement:tag=>({tag})});
+assert.equal(box.children[0],poster);
+play.onclick();const frame=box.children[0];assert(frame.src==='https://www.youtube.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1'&&frame.allowFullscreen&&frame.referrerPolicy==='strict-origin-when-cross-origin');
+assert.equal(attrs['aria-expanded'],'true');
+play.onclick();assert.equal(box.children[0],poster);assert.equal(attrs['aria-expanded'],'false');preview.onerror();assert(preview.hidden);
+console.log('Six locale preview cards, direct link, opt-in player, close/retry, direct media and unsafe ID rejection passed');

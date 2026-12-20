@@ -11,12 +11,17 @@ assert k.report_eligible(x) and k.valid_report(x,report)
 assert not k.valid_report(x,evidence)
 assert not k.valid_report(x,report+' The project costs 999 euros.')
 assert not k.valid_report(x,report+' https://example.com')
+# Paul2 (Dec 21: "I want more info"): summaries aim for 80–150 words and up to 180 are accepted.
+long_x=dict(x,_evidence=' '.join([evidence]*6))
+assert 150<=len(' '.join([report]*5).split())<=180 and k.valid_report(long_x,' '.join([report]*5))
+assert len(' '.join([report]*6).split())>180 and not k.valid_report(long_x,' '.join([report]*6))
 with tempfile.TemporaryDirectory() as tmp:
  k.DB=Path(tmp)/'news.db'
  with k.connect() as c:k.save(c,x,now)
  key=x['id']
  def model(body,lang,src,route):
   assert body['_pc_only'] and route=='medium' and lang=='en'
+  assert '80–150 words' in body['messages'][0]['content'] and body['max_tokens']>=560
   assert json.loads(body['messages'][1]['content'])['detail']==evidence
   return {'text':report}
  assert k.ask({'report':key},model,threading.Semaphore(1),'mock','medium')['text']==report

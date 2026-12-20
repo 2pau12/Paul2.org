@@ -169,12 +169,11 @@ const Conv={
   if(ai){
    c.insertAdjacentHTML('afterbegin','<div class="note info" id="pcnotice" hidden></div>');AI.notice()}
   const ta=$('#ta');ta.value=CUR.draft||'';const fit=()=>{
-   const prev=ta.scrollTop;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+1,180)+'px';
-   ta.scrollTop=ta.selectionEnd===ta.value.length?ta.scrollHeight:prev
+   const prev=ta.scrollTop;ta.style.height='0px';const h=Math.max(42,Math.min(ta.scrollHeight+1,180));ta.style.height=h+'px';if(ta.scrollHeight>ta.clientHeight&&ta.selectionEnd!==ta.value.length)ta.scrollTop=prev
   };fit();
   ta.oninput=()=>{fit();if(ai){LS.set(AI.k()+'-draft',ta.value||null);CUR.draft=ta.value;return}const d=LS.get('p2m-drafts')||{};if(ta.value)d[CUR.key]=ta.value;else delete d[CUR.key];LS.set('p2m-drafts',d);CUR.draft=ta.value;Typing.me(ta)};
-  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)this.send()}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
-  $('#snd').onclick=()=>{this.send();ta.focus()};if($('#att'))$('#att').onclick=()=>$('#file').click();if($('#gifb'))$('#gifb').onclick=()=>gifPick();if($('#mic'))$('#mic').onclick=()=>Dict.start(ta,$('#mic'));lpWatch(ta);
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)this.send().catch(()=>{})}if(e.key==='Escape'&&CUR.re){CUR.re=null;this.replyBar()}};
+  $('#snd').addEventListener('pointerdown',e=>{if(document.activeElement===ta)e.preventDefault()});$('#snd').onclick=()=>{this.send().catch(()=>{})};if($('#att'))$('#att').onclick=()=>$('#file').click();if($('#gifb'))$('#gifb').onclick=()=>gifPick();if($('#mic'))$('#mic').onclick=()=>Dict.start(ta,$('#mic'));lpWatch(ta);
   $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ai?AI.attach(f):this.media(f)};
   if($('#emo'))$('#emo').onclick=e=>{e.stopPropagation();let p=$('.emoji');if(p){p.remove();return}p=document.createElement('div');p.className='emoji';p.innerHTML='<strong>Paul2</strong>'+P2Faces.keys.map((x,i)=>'<button type="button" data-char="'+x+'">'+P2Faces.face(x,i)+'</button>').join('')+'<hr>'+EMOJI.filter(x=>!P2Faces.keys.includes(x)).concat('🤩 😜 🥰 😮 🫶 👋 🥹 🫡 😬 💀 🎧 🚀 🌍 🌻 🏆 🍀'.split(' ')).map(x=>'<button type="button">'+x+'</button>').join('');$('#main').appendChild(p);
    p.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const s=ta.selectionStart??ta.value.length;ta.setRangeText(b.dataset.char||b.textContent,s,ta.selectionEnd??s,'end');ta.dispatchEvent(new Event('input'));ta.focus()};
@@ -191,17 +190,18 @@ const Conv={
   if(c.kind==='o')return this.broadcast(text,file);if(c.kind==='a')return AI.send(text);stat(c.kind==='g'?'message-group':'message','Message sent',1);
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   let lp=null;const url=!file&&PREFS.linkprev!==false&&LP.first(text);
+  const re=c.re;if(!file&&ta?.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}if(!file&&CUR===c){c.re=null;this.replyBar()}
   if(url&&url!==c.lpOff){lp=c.lp&&c.lp.u===url?c.lp:await Promise.race([LP.get(url),new Promise(r=>setTimeout(()=>r(null),2500))])}
   c.lp=null;c.lpOff='';const lb=$('#lpbar');if(lb)lb.innerHTML='';
   const cid=!file&&c.retry&&c.retry.text===text?c.retry.id:newId();c.retry=null;
-  const re=c.re;const tmp={id:'tmp'+Date.now(),_tmp:1,from:meId(),plain:text,re,lp,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''};
-  if(!file){if(ta){ta.value='';ta.dispatchEvent(new Event('input'))}c.re=null;this.replyBar();c.msgs.push(tmp);const l=$('#mlist');const prev=c.msgs[c.msgs.length-2];l.insertAdjacentHTML('beforeend',this.html(tmp,prev,''));l.lastElementChild.style.opacity=.6;this.bottom(true)}
+  const tmp={id:'tmp'+Date.now(),_tmp:1,from:meId(),plain:text,re,lp,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''};
+  if(!file){c.msgs.push(tmp);if(CUR===c){const l=$('#mlist');const prev=c.msgs[c.msgs.length-2];if(l){l.insertAdjacentHTML('beforeend',this.html(tmp,prev,''));l.lastElementChild.style.opacity=.6;this.bottom(true)}}}
   try{let m;try{m=await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?(S.groups.get(c.id)||c.group):null,text,re,file,lp,cid})}
    catch(e){const got=c.msgs.find(x=>x.id===cid);if(got)m=got;else{if(!file)c.retry={text,id:cid};throw e}}
    m.plain=text;m.re=re||null;m.lp=lp||null;blip('send');
    if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);if(!c.msgs.some(x=>x.id===m.id)){c.msgs.push(m)}dedupe(c);await this.paint();this.bottom()}
    const cv=S.convs.get(c.key)||{key:c.key,kind:c.kind,id:c.id,unread:0};cv.last=m;cv.at=m.created;S.convs.set(c.key,cv);markRead(c.key,m.created);fillChats()}
-  catch(e){SENT.k='';if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);await this.paint();if(!file&&ta&&!ta.value){ta.value=text;ta.dispatchEvent(new Event('input'))}}toast(e.message);throw e}},
+  catch(e){SENT.k='';if(CUR===c){const i=c.msgs.indexOf(tmp);if(i>=0)c.msgs.splice(i,1);await this.paint();if(!file&&ta?.isConnected&&!ta.value){ta.value=text;ta.dispatchEvent(new Event('input'))}}toast(e.message);throw e}},
  async broadcast(text,file){const c=CUR;if(!file&&!await confirmBox(t('Send to everyone?'),t('Every Paul2 user gets this message from the official Paul2 account, with a notification.'),t('Send to everyone')))return;
   const ta=$('#ta');try{const r=await Official.send(text,file);if(file&&r&&!r.image&&!r.video)toast(t('The server needs an update before you can send photos or videos to everyone.'));if(ta&&!file){ta.value='';ta.dispatchEvent(new Event('input'))}stat('broadcast','Announcement sent',1);
    if(!(file&&r&&!r.image&&!r.video))toast(t('Sent to everyone')+(r&&r.devices?' · '+t('{n} devices notified',{n:r.devices}):''));if(CUR===c&&!c.msgs.some(x=>x.id===r.id)){c.msgs.push(Official.msg(r));await this.paint();this.bottom(true)}markRead(OFFKEY,r.created)}

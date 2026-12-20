@@ -49,7 +49,7 @@ html.shortvp .call{padding-bottom:18px}
 html.shortvp .sheet{padding-bottom:20px}
 /* ---------- layout ---------- */
 #app{position:fixed;inset:0;display:flex}
-html.kb #app{bottom:auto;height:var(--vh,100dvh);transform:translateY(var(--vtop,0px))}
+html.kb #app{top:var(--vtop,0px);bottom:auto;height:var(--vh,100dvh)}
 .rail{display:none}
 .side{width:100%;display:flex;flex-direction:column;background:var(--panel);min-width:0}
 .main{display:none;flex:1;min-width:0;flex-direction:column;background:var(--chatbg);position:relative}
@@ -1750,3 +1750,25 @@ html.dark .emailItem .emailStatus.verified,html.dark .emailItem .emailStatus.ver
 .hubOpen:hover{color:var(--accent)}
 .hubPicks .sw input{width:auto;height:auto}
 .newsAiBrief[hidden]{display:none}
+
+/* Stabilize mobile text fields and keep keyboard overlays in the visible viewport. */
+html.kb .scrim{top:var(--vtop,0px);bottom:auto;height:var(--vh,100dvh)}
+html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
+@media(max-width:759px){input:not([type=range]),textarea,select{font-size:16px!important}.comp textarea{min-width:0;min-height:44px;line-height:1.45;overflow-wrap:break-word}.comp .send,.comp .ibtn,.comp .mic{touch-action:manipulation}.comp textarea:focus{outline:none}}
+.newsScroll{overflow-anchor:none}
+.newsStory>:is(img,video){aspect-ratio:16/9;height:auto;object-fit:contain;max-height:440px;margin:12px 0}
+.newsStory>.newsMediaSource{display:flex;align-items:center;gap:7px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:13px;margin:10px 0}
+.newsStory>.newsMediaSource[hidden]{display:none}
+.newsStory .newsExpand,.newsStory .newsContinue{display:inline;color:var(--accent);font:inherit;font-weight:650;padding:2px 0;white-space:normal;overflow-wrap:anywhere;vertical-align:baseline;margin:0;text-decoration:none}.newsStory .newsExpand:hover,.newsStory .newsContinue:hover{text-decoration:underline}
+.newsStory .newsExpand[hidden]{display:none}
+.newsArchive{font-size:13px;color:var(--muted);padding:14px 18px;border-bottom:1px solid var(--line)}.newsArchive a{color:var(--accent);font-weight:600;display:inline-block;padding:6px 0}
+
+/* iOS: the embedded Plan receives the real visible frame size. Its two page
+   headers must not compete with the chat when the software keyboard is open. */
+#planView{height:0;min-width:0;display:block}
+@media(max-width:759px){
+ html.kb .main:has(>#planView)> .hubHead{display:none}
+ html.iosapp.kb .main:has(>#planView){padding-top:max(0px,calc(env(safe-area-inset-top) - var(--vtop,0px)))}
+}
+
+.newsStory .newsMediaCredit{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin:-5px 0 10px;overflow-wrap:anywhere}

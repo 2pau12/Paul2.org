@@ -211,6 +211,8 @@ s[0].done=true;const id=s[0].id;A.schedule(p);assert(p.plan.sessions.some(x=>x.i
  assert(L.gradeCommand('Set Maths to 70% exams and 30% tests'));assert(s.dw===30&&s.ex===70);
  assert(L.gradeCommand('Maths resets each trimester'));assert(!s.carry);
  assert(L.gradeCommand('Maths continues across terms'));assert(s.carry);
+ assert(L.gradeCommand('mY TOTAL GRADE ARE 70% exams and 30% tests'));assert(s.dw===30&&s.ex===70&&r.defaultDw===30);
+ assert(L.gradeCommand('My overall grades are 40% tests and 60% exams'));assert(s.dw===40&&s.ex===60&&r.defaultDw===40);
  assert(!L.gradeCommand('Did I get 70% on my test?'));
  console.log('Grade weighting, carry/reset, chat and report replacement passed');
 }

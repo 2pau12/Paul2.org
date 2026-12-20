@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="22dede34b1">
+<meta name="p2-build" content="51b850eea5">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1816,6 +1816,12 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
  .newsPage .newsBar{top:calc(-1 * var(--newsHeadSlide,0px))}
  .newsTabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);padding-right:28px}
 }
+/* "Shortened by AI (Thaleon) · may contain mistakes · Original article" under an AI summary. */
+.newsStory .newsAiNote{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;color:var(--muted);font-size:12px;line-height:1.35;margin:0 0 10px}
+.newsStory .newsAiNote[hidden]{display:none}
+.newsStory .newsAiNote .ic{width:14px;height:14px;flex:none;color:var(--accent)}
+.newsStory .newsAiNote a{color:var(--accent);font-weight:600;text-decoration:none}
+.newsStory .newsAiNote a:hover{text-decoration:underline}
 
 </style>
 </head>
@@ -3684,12 +3690,12 @@ const Hub=(()=>{
    ro:['Niciun rezultat în sursele colectate până acum.','Caută alte știri pe web ↗','Indexat','Titlu din indexul știrilor. Deschide sursa pentru articol.','Indexul extins este temporar indisponibil.']
   }[locale]);
   const extraWords=({
-   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player'],
-   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen'],
-   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten'],
-   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur'],
-   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore'],
-   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul']
+   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player','Shortened by AI (Thaleon) · may contain mistakes','Original article ↗'],
+   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen','Von KI (Thaleon) gekürzt · kann Fehler enthalten','Originalartikel ↗'],
+   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten','Ingekort door AI (Thaleon) · kan fouten bevatten','Origineel artikel ↗'],
+   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur','Raccourci par l’IA (Thaleon) · peut contenir des erreurs','Article original ↗'],
+   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore','Riassunto dall’IA (Thaleon) · può contenere errori','Articolo originale ↗'],
+   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul','Rezumat de AI (Thaleon) · poate conține greșeli','Articolul original ↗']
   }[locale]);
   let appending=false;
   function story(x){
@@ -3703,6 +3709,8 @@ const Hub=(()=>{
    const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
    const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
    el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p>'+esc(snippet.slice(0,330))+(cut?'…':'')+'</p>'+
+   // An AI summary always says so, and that it can be wrong, with the original one tap away (Paul2, Dec 20).
+   '<small class="newsAiNote"'+(x.detailKind==='summary'?'':' hidden')+'>'+I('thaleon','s')+'<span>'+esc(extraWords[6])+'</span><a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[7])+'</a></small>'+
    // The publisher's own share picture or video sits in the post (no "visuals at the source" box).
    // Its box has a fixed 16:9 shape before it loads, so nothing below it moves.
    (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
@@ -3755,6 +3763,7 @@ const Hub=(()=>{
     if(words.filter(w=>w.index>=end).length<10&&clean.length-end<100)end=clean.length;
     const canExpand=end<clean.length;
     title.textContent=displayed.title;title.lang=displayLang;
+    const aiNote=find('.newsAiNote');if(aiNote)aiNote.hidden=x.detailKind!=='summary';
     description.lang=x.indexed&&!text?locale:displayLang;
     description.replaceChildren(document.createTextNode(x.indexed&&!text?archiveWords[3]:expanded?clean:clean.slice(0,end).trimEnd()));
     const photo=find(':scope > img');if(photo)photo.alt=displayed.title;
@@ -5211,7 +5220,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='22dede34b1';let updLast=0,updShown=false;
+const BUILD='51b850eea5';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

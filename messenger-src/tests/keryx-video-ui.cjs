@@ -17,6 +17,9 @@ for(const lang of ['en','de','nl','fr','it','ro']){
  // Paul2 (2026-12-20): no "visuals at the source" box; the picture or video sits in the post.
  const sourceOnly=render(x,lang);assert(!sourceOnly.includes('newsMediaSource')&&!sourceOnly.includes('<img')&&!sourceOnly.includes('<video'));
  const photo=render({...x,image:'https://example.com/approved.jpg'},lang);assert(photo.includes('<img class="newsPhoto"')&&photo.includes('width="16" height="9"')&&!photo.includes('newsMediaSource'));
+ // Paul2 (2026-12-20): an AI summary says it was shortened by AI and may contain mistakes, with the original one tap away.
+ const summary=render({...x,detailKind:'summary'},lang);assert(summary.includes('<small class="newsAiNote">')&&summary.includes('href="https://www.aljazeera.com/video/example"'));
+ assert(sourceOnly.includes('<small class="newsAiNote" hidden>'));
  const direct=render({...x,video:'https://example.com/approved.mp4'},lang);assert(direct.includes('<video playsinline controls')&&!direct.includes('newsMediaSource'));
 }
 assert(/\.newsVideoEmbed\{[^}]*aspect-ratio:16\/9;min-height:200px/.test(css));

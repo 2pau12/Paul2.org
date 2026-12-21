@@ -226,38 +226,6 @@ const Cal=(()=>{
   const synced=sc.filter(e=>e.task&&!done.has(e.sourceId)&&!hidden.has(e.sourceId)).map(e=>({...e,due:e.start,ref:e.sourceId}));
   return [...local.filter(e=>!e.done),...synced].sort((a,b)=>(a.due?+read(a.due):Infinity)-(b.due?+read(b.due):Infinity))
  }
- /* Read only, for "Hey Thaleon, what's on my plan today?": what Plan shows for one day (today unless a YYYY-MM-DD is given),
-    with no prompts and no UI. Own items, moved or hidden linked items and the linked calendars, like Plan itself.
-    events: {title,start,end,allDay,location,src}, start/end 'HH:MM' on that day ('' when it began earlier, ends later or is all day).
-    todos: open to-dos due that day or earlier, {title,due:'YYYY-MM-DD',time:'HH:MM' or '',late,src}. src: plan, smartschool, google or outlook. */
- async function today(v){
-  const id=meId(),none={events:[],todos:[]};
-  v=v==null?date(new Date()):String(v);
-  if(!id||!/^\d{4}-\d\d-\d\d$/.test(v)||!ok(v)||!await Media.caps('calendar'))return none;
-  let ev=events,sc=school;
-  // Plan already open with everything loaded: use it. Otherwise read the encrypted rows and the linked calendars once.
-  if(!(uid===id&&root?.isConnected&&!loading&&day)){
-   const rows=await all(col,{sort:'id'});
-   ev=[];let linked=null;
-   for(const row of rows){
-    let data;try{data=JSON.parse(await E2E.open(row.payload))}catch{continue}
-    if(row.planner){linked=feedList(data);continue}
-    if(data?.todo||data?.colors||(data?.start&&data.end)||(data?.sourceId&&data.changes))ev.push({...data,id:row.id,school:false})
-   }
-   if(!linked)try{const cached=LS.get(feedsKey());linked=cached?feedList({feeds:JSON.parse(await E2E.open(cached))}):[]}catch{linked=[]}
-   sc=[];
-   for(const f of linked)try{sc.push(...(await feed(f)).events)}catch{}
-   if(id!==meId())return none
-  }
-  const d=read(v),next=add(d,1),src=e=>e.school?e.kind||'smartschool':'plan';
-  const events_=combined(ev,sc).filter(e=>!e.task&&read(e.start)<next&&read(e.end)>d)
-   .sort((a,b)=>!!b.allDay-!!a.allDay||read(a.start)-read(b.start))
-   .map(e=>{const a=read(e.start),b=read(e.end),timed=!e.allDay;
-    return {title:String(e.title||''),start:timed&&a>=d?time(a):'',end:timed&&b<next?time(b):'',allDay:!!e.allDay,location:String(e.location||''),src:src(e)}});
-  const todos=tasks(ev,sc).filter(e=>e.due&&read(e.due)<next).map(e=>{const at=read(e.due);
-   return {title:String(e.title||''),due:date(at),time:e.due.length>10?time(at):'',late:+at<+d,src:src(e)}});
-  return {events:events_,todos}
- }
  // Ticking off stays a tap. A ticked to-do keeps its title, so it can still be read back later.
  async function tickOff(e,check,box){
   const id=meId();
@@ -498,7 +466,7 @@ const Cal=(()=>{
   }
   return failed?t('Check which changes were saved.'):warn
  }
- // From anywhere in the app (the Thaleon chat, "Add with Thaleon" on a message, voice): Plan opens and shows the changes.
+ // From anywhere in the app (the Thaleon chat, "Add with Thaleon" on a message): Plan opens and shows the changes.
  function later(spec){
   spec.uid=meId();spec.at=Date.now();
   if(!root?.isConnected||loading){pending=spec;if(!root?.isConnected)go('#/plan')}else dispatch(spec)
@@ -824,5 +792,5 @@ const Cal=(()=>{
   };
   if(e.school&&e.id)$('.restore',box).onclick=()=>busy($('.restore',box),()=>persist(e,null,box).catch(()=>toast(t('Something went wrong.'))))
  }
- return {open,reset,ask,command,today,tell:text=>later({tell:String(text||'').trim().slice(0,800)})}
+ return {open,reset,ask,command,tell:text=>later({tell:String(text||'').trim().slice(0,800)})}
 })();

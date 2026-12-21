@@ -2,8 +2,7 @@
    Search places and addresses, see photos, ratings, menus and opening hours (open now or not, in the place's own
    time), rate and review, add photos, save and share places, and get directions on foot, by bike or by car.
    Places come from OpenStreetMap through our server (/api/p2/places/*). Ratings, reviews and photos are Paul2
-   users' own (place_reviews, place_photos). Saved places are end-to-end encrypted (place_saved).
-   Hey Thaleon uses it too (places-voice.js). */
+   users' own (place_reviews, place_photos). Saved places are end-to-end encrypted (place_saved). */
 const MAPDARK='https://tiles.openfreemap.org/styles/dark';
 const Places=(()=>{
 const st={root:null,map:null,ready:false,mode:'',shown:'',text:'',cat:'',res:null,list:[],sel:null,det:null,place:null,tz:'',
@@ -147,10 +146,10 @@ function grab(){const s=$('#psheet'),g=$('#pgrab'),pm=$('#pmap');let y0=0,h0=0,o
  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSnap(st.snap==='full'?'half':'full')}})}
 
-/* ---------- start page: try Hey Thaleon, recent searches, saved places ---------- */
+/* ---------- start page: recent searches, saved places ---------- */
 function home(){st.filt={open:0,sort:'',vg:0,v:0,gf:0,h:0,k:0,wc:0,os:0,to:0,de:0};st.noneOpen=0;chips('cat');const inp=$('#pq');if(inp&&document.activeElement!==inp){inp.value='';$('#pclr').hidden=true}
  const rc=LS.get('p2m-map-recent-'+meId())||[],sv=SV.all();
- let h='<p class="ptry">'+I('thaleon')+'<span>'+esc(W('try'))+'</span></p>';
+ let h='';
  if(rc.length)h+='<div class="phsec"><div class="psech"><h3>'+esc(W('recent'))+'</h3><button class="lnk" type="button" id="prcx">'+esc(W('clear'))+'</button></div>'+
   rc.slice(0,6).map(x=>'<button class="prc" type="button" data-q="'+esc(x)+'">'+I('clock')+'<span>'+esc(x)+'</span></button>').join('')+'</div>';
  h+='<div class="phsec"><div class="psech"><h3>'+esc(W('savedPlaces'))+'</h3></div>'+(sv.length?sv.slice(0,60).map(item).join(''):'<p class="pnone">'+esc(W('noSaved'))+'</p>')+'</div>';
@@ -180,12 +179,11 @@ function filterSheet(){const f=st.filt,food=foodSearch();
 /* ---------- search ---------- */
 // the server understands the words ("schnitzel", "toilet paper", "swimming", "Walibi", "Narcissenlaan 17 Gent")
 async function ask(text,cat,o={}){const m=st.map,b={q:String(text||'').slice(0,200),lang:LANG};if(cat)b.cat=cat;
- if(m&&!o.voice){const c=m.getCenter(),z=m.getZoom(),bb=m.getBounds();b.at={lat:c.lat,lon:c.lng};
+ if(m){const c=m.getCenter(),z=m.getZoom(),bb=m.getBounds();b.at={lat:c.lat,lon:c.lng};
   // a category looks in what you see on the map, unless that's only a few streets (then around the middle of it)
   const hk=hav({lat:bb.getNorth(),lon:c.lng},{lat:bb.getSouth(),lon:c.lng}),wk=hav({lat:c.lat,lon:bb.getWest()},{lat:c.lat,lon:bb.getEast()});
   if((o.area||(cat&&z>=12.5&&Math.min(hk,wk)>=1500))&&bb.getNorth()-bb.getSouth()<2.9&&bb.getEast()-bb.getWest()<2.9)b.bbox=[bb.getSouth(),bb.getWest(),bb.getNorth(),bb.getEast()]}
  if(st.me){b.loc={lat:st.me.lat,lon:st.me.lon};if(!b.at)b.at=b.loc}
- if(o.voice)b.voice=true;
  let r;try{r=await req('/api/p2/places/search',{body:b,retry:1})}catch(e){return{fail:1,old:e.status===404?1:0,msg:e.status===404?W('srvOld'):e.status>=500?W('fail'):e.message,places:[]}}
  if(r.need==='loc'&&!st.me&&!o.again){if(await locate(true,false))return ask(text,cat,Object.assign({},o,{again:1}))}
  (r.places||[]).forEach(p=>{if(!st.cache.has(p.id))st.cache.set(p.id,p)});return r}
@@ -197,7 +195,7 @@ async function run(text,cat,o={}){const tok=++st.stok;st.text=text||'';st.cat=ca
  if(r.need==='loc'){body('<p class="pnone">'+esc(W('needLoc'))+'</p><p class="pnone"><button class="btn sm" type="button" id="plocb">'+I('locate')+'<span>'+esc(W('locate'))+'</span></button></p>','half');
   $('#plocb').onclick=async()=>{if(await locate(true,true))run(text,cat,o)};return r}
  show(r,text,cat);return r}
-// show an answer on the map and in the list (also used by Hey Thaleon)
+// show an answer on the map and in the list
 function show(r,text,cat){st.res=r;st.text=text||'';st.cat=cat||'';st.tz=r.tz||'';const auto=!!(r.intent&&r.intent.open&&!st.filt.open);if(auto)st.filt.open=1;
  let L=filtered();st.noneOpen=0;
  // "open now?" but nothing is: show them all and say so, rather than an empty list
@@ -492,9 +490,9 @@ return{open,leave,word:W,ask,show,goTo,locate,findP,title,stateOf,hoursLine,SV,s
    '<div class="repact"><button class="btn sm danger" type="button" data-plrm="'+m[1]+':'+m[2]+'">'+I('trash','s')+esc(W('removeMap'))+'</button></div>'},
  repWire(box,done){box.querySelectorAll('[data-plrm]').forEach(b=>b.onclick=()=>busy(b,async()=>{const [k,id]=b.dataset.plrm.split(':');
   try{await kill(k==='review'?'place_reviews':'place_photos',id);toast(t('Done'));done&&done()}catch(e){toast(e.status===404?t('Done'):e.message)}}))},
- // Hey Thaleon: show one place on the map
+ // the Thaleon chat's Map button: show one place on the map
  showOne(p,tz){if(!p)return;st.cache.set(p.id,p);if(tz)st.tz=tz;const h='#/map/'+p.id;if(location.hash===h){st.shown='';if(ROUTE&&ROUTE.view==='map')open($('#main'))}else nav(h)},
- // Hey Thaleon: show a list of answers on the map (already searched, so it isn't searched again)
+ // the Thaleon chat's Map button: show a list of answers on the map (already searched, so it isn't searched again)
  showList(r,text){st.res=r;st.text=text||'';st.cat='';st.tz=r.tz||'';(r.places||[]).forEach(p=>st.cache.set(p.id,p));const h='#/map/s/'+encodeURIComponent(st.text);
   if(location.hash===h){st.shown='';if(ROUTE&&ROUTE.view==='map')open($('#main'))}else nav(h)}};
 })();

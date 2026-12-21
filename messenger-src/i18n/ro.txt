@@ -915,344 +915,199 @@
 914|Săptămâna trecută
 915|Toată ziua
 916|Eveniment nou
-917|Titlu
-918|Început
-919|Loc
-920|Notițe
-921|Șters
-922|Conectează
-923|Deconectează
-924|Adaugă cu Thaleon
-925|Nimic planificat în această zi.
-926|Sfârșitul trebuie să fie după început.
-927|Calendar indisponibil. Încearcă mai târziu.
-928|Unele evenimente nu au putut fi decriptate.
-929|Actualizarea Smartschool a eșuat. Verifică linkul.
-930|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Evenimentele școlare nu pot fi editate.
-931|Se trimit doar textul de mai jos și data de referință. Verifică schița înainte de salvare.
-932|Fotbal mâine la ora 17 în parc
-933|Nu s-a putut crea schița. Adaugă manual evenimentul.
-934|Zi
-935|Săptămână
-936|Modificările se aplică doar în calendarul Paul2.
-937|Lecția originală
-938|Restabilește
-939|Restabilit
-940|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Modificările rămân în Paul2.
-941|Culoare
-942|Implicit
-943|Indigo
-944|Galben
-945|Nu s-au găsit evenimente.
-946|Verifică ce modificări au fost salvate.
-947|Paul2 transcrie în timp ce vorbești și verifică textul când te oprești.
-948|Minute înainte de început
-949|Paul2 primește ora notificării. Salvarea activează notificările pe acest dispozitiv.
-950|Alege o oră viitoare.
-951|Niciun eveniment găsit.
-952|De făcut
-953|Sarcină
-954|Sarcină nouă
-955|Termen
-956|Test
-957|Teme
-958|Lecții ascunse
-959|Totul e gata!
-960|Copiază linkul ICS complet din Planner.
-961|Link respins. Creează un profil ICS nou.
-962|Smartschool nu răspunde. Reîncearcă într-un minut.
-963|Selectează mai puține elemente în profilul ICS.
-964|Calendar ilizibil.
-965|Linkul nu poate fi salvat pe acest dispozitiv.
-966|Planner indisponibil. Verifică actualizarea serverului Paul2.
-967|Unele evenimente nu au fost importate.
-968|Ora limită
-969|Fără termen
-970|Istoric
-971|Fișiere
-972|Conversațiile și fișierele rămân în acest browser. Ștergerea datelor site-ului le elimină.
-973|Ștergi conversația?
-974|Mesajele și fișierele salvate vor fi eliminate din browser.
-975|Alege un fișier pentru acest chat.
-976|Conversația nu a putut fi salvată.
-977|Fișierul nu a putut fi salvat.
-978|Fișierul nu a putut fi deschis.
-979|Qwen3 trimite întrebarea, mesajele recente și detaliile anterioare relevante din acest chat către PC-ul Paul2.
-980|Sincronizare întreruptă. Vom reîncerca automat.
-981|Conversația se va șterge de pe toate dispozitivele tale.
-982|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
-983|Opțiuni calendar
-984|Apel de test
-985|Apeluri când Paul2 e închis
-986|Arată un apel de test
-987|Vezi cum apare un apel primit pe acest computer.
-988|Computerul tău ar trebui să arate acum un apel de test.
-989|Când te sună cineva, apare o mică alertă cu Răspunde și Respinge în colțul ecranului, chiar și când Paul2 e închis. Pentru asta, browserul trebuie să ruleze în fundal:
-990|Chrome: Setări › Sistem › activează „Continuă să rulezi aplicațiile de fundal când Google Chrome este închis”.
-991|Edge: Setări › Sistem și performanță › activează „Continuă rularea extensiilor și aplicațiilor de fundal când Microsoft Edge este închis”.
-992|Lasă browserul să ruleze în fundal. Când e închis complet, nu poate arăta apeluri.
-993|Windows: Setări › Sistem › Notificări › lasă browserul pornit și Nu deranja oprit.
-994|Mac: Configurări sistem › Notificări › browserul tău › alege Alerte, ca apelurile să rămână pe ecran.
-995|Provoacă-l pe {n} la șah
-996|Culorile se aleg la întâmplare când provocarea este acceptată.
-997|Timp pentru fiecare jucător
-998|Secunde în plus pe mutare
-999|Trimite provocarea
-1000|Serverul are nevoie de o actualizare înainte să poți juca șah.
-1001|Provocare la șah
-1002|prin șah mat
-1003|prin abandon
-1004|la timp
-1005|prin pat
-1006|prea puține piese pentru a câștiga
-1007|aceeași poziție de trei ori
-1008|50 de mutări fără capturare
-1009|prin acord
-1010|Partidă anulată
-1011|Remiză
-1012|Ai câștigat
-1013|{n} a câștigat
-1014|Șah
-1015|{n} mutări
-1016|Vezi partida
-1017|Revanșă
-1018|{n} te provoacă la o partidă de șah
-1019|Se așteaptă ca {n} să accepte…
-1020|Această provocare a expirat.
-1021|Provocare anulată
-1022|Ai refuzat
-1023|{n} a refuzat
-1024|Este rândul tău
-1025|Este rândul lui {n}
-1026|Deschide tabla
-1027|fiecare
-1028|{n} a acceptat provocarea ta la șah
-1029|Această partidă nu mai există.
-1030|Chat
-1031|{n} propune remiză
-1032|Acceptă remiza
-1033|Ai propus remiză
-1034|Este rândul tău. Ceasurile pornesc după ce fiecare a mutat o dată.
-1035|Se așteaptă prima mutare a lui {n}…
-1036|Vezi tabla
-1037|Propune remiză
-1038|Anulează partida
-1039|Abandonează
-1040|Întoarce tabla
-1041|Nicio mutare încă
-1042|Piese
-1043|Anulezi această partidă?
-1044|Abandonezi această partidă?
-1045|{n} câștigă partida.
-1046|Joacă șah
-1047|Aceasta nu este partida ta.
-1048|Doar persoana provocată poate răspunde.
-1049|La această provocare s-a răspuns deja.
-1050|Această partidă s-a terminat.
-1051|Timpul a expirat.
-1052|Mai este timp pe ceas.
-1053|Nu este rândul tău.
-1054|Tabla s-a schimbat. Încearcă din nou.
-1055|Mutarea nu este permisă.
-1056|Poți provoca doar persoanele care ți-au acceptat cererea de prietenie.
-1057|Alege un timp pentru fiecare jucător.
-1058|Ai trimis multe provocări în această oră. Încearcă mai târziu.
-1059|{n} vrea să-și ia înapoi ultima mutare
-1060|Permite
-1061|Ai cerut să-ți iei înapoi mutarea
-1062|Ia înapoi
-1063|Mutarea a fost luată înapoi
-1064|Nu există nicio mutare de luat înapoi.
-1065|Arată lista
-1066|Ascunde lista
-1067|Arată
-1068|Ascunde
-1069|Conversații Thaleon
-1070|Adaugă un fișier
-1071|Se citește {n}…
-1072|Fișierul este foarte lung. Thaleon a păstrat primele 250.000 de caractere.
-1073|Fișierul este prea mare (max. 10 MB).
-1074|Thaleon poate citi fișiere PDF, Word, PowerPoint și text.
-1075|Acest PDF este o scanare fără text, așa că Thaleon nu îl poate citi.
-1076|Fișierul nu conține text.
-1077|Thaleon nu poate citi fișiere acum. Încearcă din nou peste un minut.
-1078|Fișierul nu a putut fi citit.
-1079|{n} pagini
-1080|Thaleon poate folosi acest fișier în restul conversației
-1081|Copiază Adresa secretă în format iCal din setările Google Calendar.
-1082|Copiază linkul ICS din Publicați un calendar în setările Outlook.
-1083|Google a refuzat acest link. Copiază din nou adresa secretă.
-1084|Outlook a refuzat acest link. Publică din nou calendarul și copiază noul link ICS.
-1085|{n} nu a răspuns. Încearcă din nou peste un minut.
-1086|Acest calendar este prea mare pentru a fi importat.
-1087|Poți conecta cel mult 5 calendare.
-1088|Acest calendar este deja conectat.
-1089|Calendare conectate
-1090|Calendar conectat
-1091|Adaugă un calendar
-1092|Google Calendar pe calculator: Setări → alege calendarul → Integrează calendarul → copiază Adresa secretă în format iCal.
-1093|Outlook pe web: Setări → Calendar → Calendare partajate → Publicați un calendar → Poate vizualiza toate detaliile → Publicare → copiază linkul ICS.
-1094|La Google și Outlook pot trece câteva ore până când modificările noi apar aici.
-1095|Lipește linkul privat al calendarului. Paul2 îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Paul2.
-1096|Cont
-1097|Profil, parolă și securitate
-1098|Poză de profil
-1099|Descriere
-1100|Schimbă poza
-1101|Spune-i lui Thaleon ce schimbi
-1102|Doar această propoziție și data ajung la Thaleon, nu și Planul tău.
-1103|Nu există în Planul tău
-1104|Thaleon nu a găsit nimic de schimbat. Încearcă să spui altfel.
-1105|Ca să adaugi sau să schimbi ceva, spune-i lui Thaleon.
-1106|Schimbă cu Thaleon
-1107|Elemente ascunse
-1108|Original
-1109|De exemplu: „Dentist vineri de la 3 la 4 și cumpără lapte”
-1110|Adaugă în Planul meu:
-1111|Acest browser nu poate asculta „Hey Thaleon”. Încearcă Chrome, Edge sau Safari.
-1112|Permite accesul la microfon ca să folosești „Hey Thaleon”.
-1113|„Hey Thaleon” nu a putut porni pe acest dispozitiv.
-1114|Mă gândesc…
-1115|Nu-l găsesc pe {name} în contactele tale.
-1116|Îl sun pe {name}.
-1117|Uită-te pe ecran.
-1118|Iată {what} pe Spotify. Atinge butonul ca să pornești redarea.
-1119|Deschide în Spotify
-1120|Salut, sunt Thaleon. Spune „Hey Thaleon” oricând ai nevoie de mine.
-1121|Vocile lui Thaleon vin odată cu următoarea actualizare a serverului.
-1122|Oprește
-1123|Thaleon vorbește…
-1124|Pornește…
-1125|Se pregătește…
-1126|Pus pe pauză în timpul apelurilor și al dictării.
-1127|Ascultă după „Hey Thaleon”.
-1128|Ascultă
-1129|Ascultă „Hey Thaleon”
-1130|Spune „Hey Thaleon” cât timp Paul2 e deschis, apoi întreabă orice. Fraza e recunoscută pe acest dispozitiv: nu se trimite nimic până nu o spui.
-1131|Pe iPhone și iPad ascultă cât timp Paul2 e deschis pe ecran. Când telefonul e blocat, folosește „Hey Siri, Thaleon” (mai jos).
-1132|Pe un computer continuă să asculte cât timp Paul2 e deschis, chiar și într-o filă în fundal.
-1133|Lumină în jurul ecranului
-1134|O lumină albastră se plimbă pe margine cât vorbești cu Thaleon și cât îți răspunde.
-1135|Vocea lui Thaleon
-1136|Viteză
-1137|Mai încet
-1138|Mai repede
-1139|Vocile sunt făcute cu Piper, un motor vocal deschis, din înregistrări care pot fi folosite liber.
-1140|Hey Siri, Thaleon
-1141|Întreabă-l pe Thaleon de pe un iPhone blocat
-1142|O scurtătură îți permite să spui „Hey Siri, Thaleon” și să întrebi, fără să deschizi Paul2.
-1143|Trei pași rapizi, apoi spune pur și simplu „Hey Thaleon”.
-1144|Microfon
-1145|Paul2 ascultă fraza doar pe acest dispozitiv.
-1146|Atinge un nume ca să-l auzi.
-1147|O lumină albastră cât vorbești și cât răspunde Thaleon.
-1148|Permis
-1149|Spune „Hey Thaleon” ca să începi.
-1150|Apple nu lasă aplicațiile să asculte când iPhone-ul e blocat, așa că folosim o scurtătură Siri care îl întreabă pe Thaleon în locul tău.
-1151|Creează cheia mea Siri
-1152|Deschide aplicația Scurtături (Shortcuts) și atinge +. Numește scurtătura „Thaleon”.
-1153|Adaugă acțiunea „Dictează textul” (Dictate Text).
-1154|Adaugă „Obține conținutul URL-ului” (Get Contents of URL) cu această adresă, metoda POST, corp JSON și două câmpuri text: key = cheia ta Siri, q = Textul dictat.
-1155|Adaugă „Rostește textul” (Speak Text) cu Conținutul URL-ului.
-1156|Spune „Hey Siri, Thaleon”, apoi întreabă.
-1157|Oricine are cheia îl poate întreba pe Thaleon în numele tău, așa că păstreaz-o privată. O cheie nouă o oprește pe cea veche.
-1158|Asta vine odată cu următoarea actualizare a serverului.
-1159|Răspunde
-1160|Voce feminină
-1161|Voce masculină
-1162|Britanic
-1163|Flamand
-1164|Hey Thaleon, voce, lumină
-1165|Bună dimineața!
-1166|Bună ziua!
-1167|Bună seara!
-1168|Azi e {date}.
-1169|Azi nu ai nimic planificat.
-1170|Azi ai un singur lucru:
-1171|Azi ai {n} lucruri:
-1172|O sarcină:
-1173|{n} sarcini:
-1174|și
-1175|La ora {h}: {temp} grade, {what}.
-1176|La ora {h}: {temp} grade.
-1177|Încearcă: „Hey Thaleon, bună dimineața”, „Hey Thaleon, sună-o pe Anna”, „Hey Thaleon, pune Coldplay” sau „Hey Thaleon, cum e vremea în București?”
-1178|grade
-1179|kilometri pe oră
-1180|Mâine nu ai nimic planificat.
-1181|Mâine ai un singur lucru:
-1182|Mâine ai {n} lucruri:
-1183|Bine, nu îl trimit.
-1184|Respins.
-1185|Ce să-i trimit lui {name}?
-1186|Trimit „{text}” lui {name}?
-1187|Nu am putut deschide conversația.
-1188|Nu s-a trimis. Încearcă din nou peste puțin timp.
-1189|Trimis.
-1190|Niciun mesaj nou.
-1191|Ai un mesaj nou.
-1192|Ai {n} mesaje noi.
-1193|{name} a trimis {n} mesaje. Ultimul: {text}
-1194|{name}: {text}
-1195|Și altele în conversațiile tale.
-1196|un fișier
-1197|o postare din News
-1198|un videoclip
-1199|o fotografie
-1200|Nu pot accesa știrile acum.
-1201|Unu:
-1202|Doi:
-1203|Trei:
-1204|Iată cele mai importante știri.
-1205|Vrei să afli mai multe despre una dintre ele?
-1206|Care: prima, a doua sau a treia?
-1207|Încă nu există un rezumat pentru aceasta.
-1208|Modul luminos e activat.
-1209|Modul întunecat e activat.
-1210|Aceasta e viteza mea normală.
-1211|Lumina e oprită.
-1212|Lumina e pornită.
-1213|Bine, nu mai ascult. Mă poți porni din nou din Setări.
-1214|Aceasta e noua mea voce: {name}.
-1215|Nu pot vorbi mai încet de atât.
-1216|Nu pot vorbi mai repede de atât.
-1217|Bine, vorbesc mai încet.
-1218|Bine, vorbesc mai repede.
-1219|Nu rulează niciun cronometru.
-1220|Cronometrul e oprit.
-1221|Au mai rămas {time}.
-1222|Pentru cât timp?
-1223|Cronometru setat pentru {time}.
-1224|o oră
-1225|{n} ore
-1226|un minut
-1227|{n} minute
-1228|o secundă
-1229|{n} secunde
-1230|Cronometrul tău de {time} s-a terminat.
-1231|Merge peste tot în aplicație: „deschide știrile”, „trimite-i lui Anna: sunt pe drum”, „mesaje noi?”, „care sunt știrile?”, „explică asta” la o știre, „răspunde” când sună, „pune un cronometru de 10 minute”, „modul întunecat”, „vorbește mai încet”.
-1232|{name} a trimis {n} mesaje: {text}
-1233|Atinge ca să vezi în Thaleon
-1234|Doi pași rapizi, apoi spune doar „Hey Thaleon”.
-1235|iPhone-ul cere microfonul de fiecare dată când deschizi Paul2 de pe ecranul principal. Așa e regula Apple pentru aplicațiile web. În Safari îl poți permite pentru totdeauna: deschide paul2.org, atinge meniul paginii de lângă adresă, apoi Setări site web, Microfon, Permite.
-1236|Ca iPhone-ul să nu mai ceară microfonul de fiecare dată: atinge meniul paginii de lângă adresă, apoi Setări site web, Microfon, Permite.
-1237|Atinge ca să pornești „Hey Thaleon”
-1238|Atinge aici ca să înceapă să asculte.
-1239|Continuă conversația
-1240|După ce răspunde, Thaleon continuă să asculte, ca să poți întreba mai departe sau dezbate fără să mai spui „{w}”. Spune „stop” când ai terminat.
-1241|Data trecută: cuvintele nu au putut fi verificate.
-1242|Data trecută: niciun cuvânt clar.
-1243|Data trecută a auzit: „{text}”
-1244|Data trecută a auzit: „{text}”. Acesta nu e cuvântul de activare, așa că a rămas tăcut.
-1245|Atinge ca să pornești „{w}”
-1246|Salut, sunt Thaleon. Spune „{w}” oricând ai nevoie de mine.
-1247|Ascultă după „{w}”.
-1248|Ascultă „{w}”
-1249|Spune „{w}” cât timp Paul2 e deschis, apoi întreabă orice. Fraza e recunoscută pe acest dispozitiv: nu se trimite nimic până nu o spui.
-1250|Încearcă: „{w}, bună dimineața”, „{w}, sună-o pe Anna”, „{w}, pune Coldplay” sau „{w}, cum e vremea în București?”
-1251|Doi pași rapizi, apoi spune doar „{w}”.
-1252|Spune „{w}” ca să începi.
-1253|Cuvânt de activare
-1254|Amândouă
-1255|Microfonul tău e pornit.
-1256|Microfonul tău e oprit.
-1257|În pauză cât timp dictezi.
+917|Loc
+918|Șters
+919|Conectează
+920|Deconectează
+921|Adaugă cu Thaleon
+922|Nimic planificat în această zi.
+923|Sfârșitul trebuie să fie după început.
+924|Calendar indisponibil. Încearcă mai târziu.
+925|Unele evenimente nu au putut fi decriptate.
+926|Actualizarea Smartschool a eșuat. Verifică linkul.
+927|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Evenimentele școlare nu pot fi editate.
+928|Se trimit doar textul de mai jos și data de referință. Verifică schița înainte de salvare.
+929|Fotbal mâine la ora 17 în parc
+930|Nu s-a putut crea schița. Adaugă manual evenimentul.
+931|Zi
+932|Săptămână
+933|Modificările se aplică doar în calendarul Paul2.
+934|Lecția originală
+935|Restabilește
+936|Restabilit
+937|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Modificările rămân în Paul2.
+938|Culoare
+939|Indigo
+940|Galben
+941|Nu s-au găsit evenimente.
+942|Verifică ce modificări au fost salvate.
+943|Paul2 transcrie în timp ce vorbești și verifică textul când te oprești.
+944|Minute înainte de început
+945|Paul2 primește ora notificării. Salvarea activează notificările pe acest dispozitiv.
+946|Alege o oră viitoare.
+947|Niciun eveniment găsit.
+948|De făcut
+949|Sarcină
+950|Sarcină nouă
+951|Termen
+952|Test
+953|Teme
+954|Lecții ascunse
+955|Totul e gata!
+956|Copiază linkul ICS complet din Planner.
+957|Link respins. Creează un profil ICS nou.
+958|Smartschool nu răspunde. Reîncearcă într-un minut.
+959|Selectează mai puține elemente în profilul ICS.
+960|Calendar ilizibil.
+961|Linkul nu poate fi salvat pe acest dispozitiv.
+962|Planner indisponibil. Verifică actualizarea serverului Paul2.
+963|Unele evenimente nu au fost importate.
+964|Ora limită
+965|Fără termen
+966|Istoric
+967|Fișiere
+968|Conversațiile și fișierele rămân în acest browser. Ștergerea datelor site-ului le elimină.
+969|Ștergi conversația?
+970|Mesajele și fișierele salvate vor fi eliminate din browser.
+971|Alege un fișier pentru acest chat.
+972|Conversația nu a putut fi salvată.
+973|Fișierul nu a putut fi salvat.
+974|Fișierul nu a putut fi deschis.
+975|Qwen3 trimite întrebarea, mesajele recente și detaliile anterioare relevante din acest chat către PC-ul Paul2.
+976|Sincronizare întreruptă. Vom reîncerca automat.
+977|Conversația se va șterge de pe toate dispozitivele tale.
+978|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
+979|Opțiuni calendar
+980|Apel de test
+981|Apeluri când Paul2 e închis
+982|Arată un apel de test
+983|Vezi cum apare un apel primit pe acest computer.
+984|Computerul tău ar trebui să arate acum un apel de test.
+985|Când te sună cineva, apare o mică alertă cu Răspunde și Respinge în colțul ecranului, chiar și când Paul2 e închis. Pentru asta, browserul trebuie să ruleze în fundal:
+986|Chrome: Setări › Sistem › activează „Continuă să rulezi aplicațiile de fundal când Google Chrome este închis”.
+987|Edge: Setări › Sistem și performanță › activează „Continuă rularea extensiilor și aplicațiilor de fundal când Microsoft Edge este închis”.
+988|Lasă browserul să ruleze în fundal. Când e închis complet, nu poate arăta apeluri.
+989|Windows: Setări › Sistem › Notificări › lasă browserul pornit și Nu deranja oprit.
+990|Mac: Configurări sistem › Notificări › browserul tău › alege Alerte, ca apelurile să rămână pe ecran.
+991|Provoacă-l pe {n} la șah
+992|Culorile se aleg la întâmplare când provocarea este acceptată.
+993|Timp pentru fiecare jucător
+994|Secunde în plus pe mutare
+995|Trimite provocarea
+996|Serverul are nevoie de o actualizare înainte să poți juca șah.
+997|Provocare la șah
+998|prin șah mat
+999|prin abandon
+1000|la timp
+1001|prin pat
+1002|prea puține piese pentru a câștiga
+1003|aceeași poziție de trei ori
+1004|50 de mutări fără capturare
+1005|prin acord
+1006|Partidă anulată
+1007|Remiză
+1008|Ai câștigat
+1009|{n} a câștigat
+1010|Șah
+1011|{n} mutări
+1012|Vezi partida
+1013|Revanșă
+1014|{n} te provoacă la o partidă de șah
+1015|Se așteaptă ca {n} să accepte…
+1016|Această provocare a expirat.
+1017|Provocare anulată
+1018|Ai refuzat
+1019|{n} a refuzat
+1020|Este rândul tău
+1021|Este rândul lui {n}
+1022|Deschide tabla
+1023|fiecare
+1024|{n} a acceptat provocarea ta la șah
+1025|Această partidă nu mai există.
+1026|Chat
+1027|{n} propune remiză
+1028|Acceptă remiza
+1029|Ai propus remiză
+1030|Este rândul tău. Ceasurile pornesc după ce fiecare a mutat o dată.
+1031|Se așteaptă prima mutare a lui {n}…
+1032|Vezi tabla
+1033|Propune remiză
+1034|Anulează partida
+1035|Abandonează
+1036|Întoarce tabla
+1037|Nicio mutare încă
+1038|Piese
+1039|Anulezi această partidă?
+1040|Abandonezi această partidă?
+1041|{n} câștigă partida.
+1042|Joacă șah
+1043|Aceasta nu este partida ta.
+1044|Doar persoana provocată poate răspunde.
+1045|La această provocare s-a răspuns deja.
+1046|Această partidă s-a terminat.
+1047|Timpul a expirat.
+1048|Mai este timp pe ceas.
+1049|Nu este rândul tău.
+1050|Tabla s-a schimbat. Încearcă din nou.
+1051|Mutarea nu este permisă.
+1052|Poți provoca doar persoanele care ți-au acceptat cererea de prietenie.
+1053|Alege un timp pentru fiecare jucător.
+1054|Ai trimis multe provocări în această oră. Încearcă mai târziu.
+1055|{n} vrea să-și ia înapoi ultima mutare
+1056|Permite
+1057|Ai cerut să-ți iei înapoi mutarea
+1058|Ia înapoi
+1059|Mutarea a fost luată înapoi
+1060|Nu există nicio mutare de luat înapoi.
+1061|Arată lista
+1062|Ascunde lista
+1063|Arată
+1064|Ascunde
+1065|Conversații Thaleon
+1066|Adaugă un fișier
+1067|Se citește {n}…
+1068|Fișierul este foarte lung. Thaleon a păstrat primele 250.000 de caractere.
+1069|Fișierul este prea mare (max. 10 MB).
+1070|Thaleon poate citi fișiere PDF, Word, PowerPoint și text.
+1071|Acest PDF este o scanare fără text, așa că Thaleon nu îl poate citi.
+1072|Fișierul nu conține text.
+1073|Thaleon nu poate citi fișiere acum. Încearcă din nou peste un minut.
+1074|Fișierul nu a putut fi citit.
+1075|{n} pagini
+1076|Thaleon poate folosi acest fișier în restul conversației
+1077|Copiază Adresa secretă în format iCal din setările Google Calendar.
+1078|Copiază linkul ICS din Publicați un calendar în setările Outlook.
+1079|Google a refuzat acest link. Copiază din nou adresa secretă.
+1080|Outlook a refuzat acest link. Publică din nou calendarul și copiază noul link ICS.
+1081|{n} nu a răspuns. Încearcă din nou peste un minut.
+1082|Acest calendar este prea mare pentru a fi importat.
+1083|Poți conecta cel mult 5 calendare.
+1084|Acest calendar este deja conectat.
+1085|Calendare conectate
+1086|Calendar conectat
+1087|Adaugă un calendar
+1088|Google Calendar pe calculator: Setări → alege calendarul → Integrează calendarul → copiază Adresa secretă în format iCal.
+1089|Outlook pe web: Setări → Calendar → Calendare partajate → Publicați un calendar → Poate vizualiza toate detaliile → Publicare → copiază linkul ICS.
+1090|La Google și Outlook pot trece câteva ore până când modificările noi apar aici.
+1091|Lipește linkul privat al calendarului. Paul2 îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Paul2.
+1092|Cont
+1093|Profil, parolă și securitate
+1094|Poză de profil
+1095|Descriere
+1096|Schimbă poza
+1097|Spune-i lui Thaleon ce schimbi
+1098|Doar această propoziție și data ajung la Thaleon, nu și Planul tău.
+1099|Nu există în Planul tău
+1100|Thaleon nu a găsit nimic de schimbat. Încearcă să spui altfel.
+1101|Ca să adaugi sau să schimbi ceva, spune-i lui Thaleon.
+1102|Schimbă cu Thaleon
+1103|Elemente ascunse
+1104|Original
+1105|De exemplu: „Dentist vineri de la 3 la 4 și cumpără lapte”
+1106|Adaugă în Planul meu:
+1107|Lumină în jurul ecranului
+1108|O lumină albastră se plimbă pe margine cât vorbești cu Thaleon și cât îți răspunde.
+1109|O lumină albastră cât vorbești și cât răspunde Thaleon.
+1110|Răspunde
+1111|Lumina e oprită.
+1112|Lumina e pornită.

@@ -30,9 +30,9 @@ const Nav={on:false,
   else{if(r)return{txt:t('Continue on {r}',{r}),ic:'straight'};return{txt:ty==='new name'||ty==='continue'?t('Continue'):t('Go straight'),ic:'straight'}}
   return{txt:r?t('{a} onto {r}',{a,r}):a,ic}},
  // ---------- screen
- // o.mode: 'foot', 'bike' or 'car' (from the Map or Hey Thaleon); o.quiet: Thaleon is already talking, so the first instruction isn't spoken
+ // o.mode: 'foot', 'bike' or 'car' (from the Map)
  async open(place,how,o){o=o||{};if(this.on)this.close();if(!place||typeof place.lat!=='number')return;
-  if(['foot','bike','car'].includes(o.mode))LS.set('p2m-nav-mode',o.mode);this.hush=!!o.quiet;this.leftNow=null;
+  if(['foot','bike','car'].includes(o.mode))LS.set('p2m-nav-mode',o.mode);
   this.dest={name:place.name||'',lat:place.lat,lon:place.lon};this.mode=LS.get('p2m-nav-mode')||'foot';this.voice=LS.get('p2m-nav-voice')!==0;
   this.on=true;this.follow=true;this.route=null;this.pos=null;this.off=0;this.spoken={};this.arrived=false;this.idx=0;this.ready=false;this.me=null;
   this.gen=(this.gen||0)+1;this.busy=false;
@@ -83,7 +83,7 @@ const Nav={on:false,
   // where you were a moment ago (the Map or the last directions): start finding the way now, the GPS corrects it
   const k=[this.lastFix,typeof Places!=='undefined'&&Places.st&&Places.st.me].filter(x=>x&&x.at&&Date.now()-x.at<60000).sort((a,b)=>b.at-a.at)[0];
   if(k&&!this.pos)this.moved({coords:{latitude:k.lat,longitude:k.lon,accuracy:k.acc||50,heading:null,speed:null}})},
- close(fromPop){if(!this.on)return;this.on=false;this.done(null);if(this.watch!=null)navigator.geolocation.clearWatch(this.watch);this.watch=null;clearTimeout(this.ovt);
+ close(fromPop){if(!this.on)return;this.on=false;if(this.watch!=null)navigator.geolocation.clearWatch(this.watch);this.watch=null;clearTimeout(this.ovt);
   if(window.speechSynthesis)speechSynthesis.cancel();if(this.lock){this.lock.release().catch(()=>{});this.lock=null}
   document.removeEventListener('keydown',this.onkey);document.removeEventListener('visibilitychange',this.onvis);window.removeEventListener('popstate',this.onpop);
   if(this.map){try{this.map.remove()}catch(e){}this.map=null}this.me=null;if(this.ov)this.ov.remove();this.ov=null;barColor&&barColor();if(!fromPop&&history.state&&history.state.nav)history.back()},
@@ -101,19 +101,15 @@ const Nav={on:false,
   // a route that comes back after these directions were closed (or replaced) is thrown away
   const g=this.gen;
   try{const r=await req('/api/p2/route',{body:{from:{lat:this.pos.lat,lon:this.pos.lon},to:{lat:this.dest.lat,lon:this.dest.lon},mode:this.mode}});if(!this.on||g!==this.gen)return;this.setRoute(r)}
-  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?W('navOld'):t(e.message));this.done(null)}}
+  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?W('navOld'):t(e.message))}}
   finally{if(g===this.gen)this.busy=false}},
- // Hey Thaleon waits for the route to say how long it takes (fresh: only a route found from now on)
- wait(ms,fresh){if(this.route&&!fresh)return Promise.resolve(this.route);return new Promise(res=>{const w={res};w.t=setTimeout(()=>{this.waiters=(this.waiters||[]).filter(x=>x!==w);res(null)},ms||9000);(this.waiters=this.waiters||[]).push(w)})},
- done(r){const L=this.waiters||[];this.waiters=[];L.forEach(w=>{clearTimeout(w.t);w.res(r)})},
- setMode(m){const b=this.ov&&this.ov.querySelector('.navmodes button[data-m="'+m+'"]');if(b)b.click()},
- setRoute(r){const L1=r.line||[];if(L1.length<2){this.msg(t('No way found to get there.'));this.done(null);return}
+ setRoute(r){const L1=r.line||[];if(L1.length<2){this.msg(t('No way found to get there.'));return}
   const cum=[0];for(let i=1;i<L1.length;i++)cum.push(cum[i-1]+this.dm({lat:L1[i-1][0],lon:L1[i-1][1]},{lat:L1[i][0],lon:L1[i][1]}));
   let j=0;const st=(r.steps||[]).map(s=>{let best=j,bd=1e12;for(let i=j;i<L1.length;i++){const d=this.dm({lat:s.at[0],lon:s.at[1]},{lat:L1[i][0],lon:L1[i][1]});if(d<bd){bd=d;best=i}if(bd<1&&i>best+3)break}j=best;return Object.assign({},s,{along:cum[best]})});
   this.route={line:L1,cum,total:cum[cum.length-1],dur:r.dur||0,steps:st,mode:r.mode};this.idx=0;this.off=0;this.spoken={};this.cut=0;
   if(this.ready)this.paintRoute();
   // first a look at the whole way, then follow you like a sat-nav
-  this.overview();clearTimeout(this.ovt);this.ovt=setTimeout(()=>{if(this.on&&this.follow)this.cam(true)},3500);this.track(true);this.done(this.route)},
+  this.overview();clearTimeout(this.ovt);this.ovt=setTimeout(()=>{if(this.on&&this.follow)this.cam(true)},3500);this.track(true)},
  paintRoute(){const m=this.map;if(!m||!this.route)return;const foot=this.mode==='foot';
   m.setLayoutProperty('rt-dots','visibility',foot?'visible':'none');['rt-case','rt-line'].forEach(id=>m.setLayoutProperty(id,'visibility',foot?'none':'visible'));this.cutRoute(0,0)},
  cutRoute(i,f){const m=this.map,r=this.route;if(!m||!r||!this.ready)return;const L1=r.line,ll=x=>[x[1],x[0]];
@@ -148,12 +144,11 @@ const Nav={on:false,
   let i=r.steps.findIndex(x=>x.along>s+3&&x.type!=='depart');if(i<0)i=r.steps.length-1;const st=r.steps[i],toTurn=Math.max(0,st.along-s);
   const now=this.say(st,i===r.steps.length-1),nx=r.steps[i+1],then=nx&&nx.along-st.along<120&&nx.type!=='arrive'?this.say(nx,false):null;
   this.show(now,this.fmtD(toTurn),then);
-  const secs=r.dur*(left/Math.max(1,r.total));this.leftNow={secs,dist:left};$('#naveta').textContent=this.fmtT(secs);
+  const secs=r.dur*(left/Math.max(1,r.total));$('#naveta').textContent=this.fmtT(secs);
   $('#navsub').textContent=this.fmtD(left)+' · '+t('Arrive {t}',{t:this.clock(Date.now()+secs*1000)});
   // talk: once a bit before the turn, once at the turn
   const far={foot:60,bike:120,car:400}[this.mode],near={foot:15,bike:25,car:60}[this.mode],low=x=>x.charAt(0).toLowerCase()+x.slice(1);
-  if(fresh&&!this.spoken.start&&this.hush){this.spoken.start=1;this.hush=false}
-  else if(fresh&&!this.spoken.start){this.spoken.start=1;this.speak(toTurn>near?t('In {d}, {a}',{d:this.fmtD(toTurn),a:low(now.txt)}):now.txt)}
+  if(fresh&&!this.spoken.start){this.spoken.start=1;this.speak(toTurn>near?t('In {d}, {a}',{d:this.fmtD(toTurn),a:low(now.txt)}):now.txt)}
   else if(toTurn<=near&&!this.spoken['n'+i]){this.spoken['n'+i]=1;this.spoken['f'+i]=1;this.speak(now.txt+(then?'. '+t('Then {a}',{a:low(then.txt)}):''))}
   else if(toTurn<=far&&toTurn>near*2&&!this.spoken['f'+i]){this.spoken['f'+i]=1;this.speak(t('In {d}, {a}',{d:this.fmtD(Math.round(toTurn/10)*10),a:low(now.txt)}))}
   this.draw()},

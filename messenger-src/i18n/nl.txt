@@ -915,344 +915,199 @@
 914|Vorige week
 915|Hele dag
 916|Nieuwe afspraak
-917|Titel
-918|Begin
-919|Locatie
-920|Notities
-921|Verwijderd
-922|Koppelen
-923|Ontkoppelen
-924|Toevoegen met Thaleon
-925|Niets gepland op deze dag.
-926|Het einde moet na het begin liggen.
-927|Agenda niet beschikbaar. Probeer het later opnieuw.
-928|Sommige afspraken konden niet worden ontsleuteld.
-929|Vernieuwen mislukt. Controleer je Smartschool-link.
-930|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Schoolafspraken zijn alleen-lezen.
-931|Alleen onderstaande tekst en de referentiedatum worden gedeeld. Controleer het voorstel voor je opslaat.
-932|Morgen om 17 uur voetballen in het park
-933|Geen voorstel beschikbaar. Voeg de afspraak handmatig toe.
-934|Dag
-935|Week
-936|Wijzigingen gelden alleen in je Paul2-agenda.
-937|Originele les
-938|Herstellen
-939|Hersteld
-940|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Wijzigingen blijven in Paul2.
-941|Kleur
-942|Standaard
-943|Indigo
-944|Geel
-945|Geen afspraken gevonden.
-946|Controleer welke wijzigingen zijn opgeslagen.
-947|Paul2 zet je stem tijdens het spreken om in tekst en controleert die als je stopt.
-948|Minuten voor aanvang
-949|Paul2 ontvangt het herinneringstijdstip. Opslaan activeert meldingen op dit apparaat.
-950|Kies een tijdstip in de toekomst.
-951|Geen overeenkomende afspraken.
-952|Takenlijst
-953|Taak
-954|Nieuwe taak
-955|Deadline
-956|Toets
-957|Huiswerk
-958|Verborgen lessen
-959|Alles gedaan!
-960|Kopieer de volledige ICS-link uit Planner.
-961|Smartschool weigert deze link. Maak een nieuw ICS-profiel.
-962|Smartschool antwoordt niet. Probeer over een minuut opnieuw.
-963|Selecteer minder items in het ICS-profiel.
-964|Deze link gaf geen leesbare agenda.
-965|Kan de link niet opslaan op dit apparaat.
-966|Planner niet beschikbaar. Controleer de Paul2-serverupdate.
-967|Sommige afspraken konden niet worden ingevoerd.
-968|Tijdstip
-969|Geen deadline
-970|Chatgeschiedenis
-971|Bestanden
-972|Chats en bestanden blijven in deze browser. Als je sitegegevens wist, verdwijnen ze.
-973|Chat verwijderen?
-974|Dit verwijdert berichten en opgeslagen bestanden uit deze browser.
-975|Kies een bestand voor deze chat.
-976|Kan deze chat niet opslaan.
-977|Kan dit bestand niet opslaan.
-978|Kan dit bestand niet openen.
-979|Qwen3 deelt je vraag, recente berichten en relevante eerdere informatie uit deze chat met de pc van Paul2.
-980|Synchronisatie gepauzeerd. We proberen het automatisch opnieuw.
-981|Dit wist het gesprek op al je apparaten.
-982|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
-983|Agendaopties
-984|Testoproep
-985|Oproepen als Paul2 dicht is
-986|Toon een testoproep
-987|Zie hoe een inkomende oproep op deze computer verschijnt.
-988|Je computer toont nu een testoproep.
-989|Als iemand belt, verschijnt er een kleine melding met Opnemen en Weigeren in de hoek van je scherm, ook als Paul2 dicht is. Je browser moet daarvoor op de achtergrond blijven draaien:
-990|Chrome: Instellingen › Systeem › zet “Achtergrond-apps blijven uitvoeren als Google Chrome is gesloten” aan.
-991|Edge: Instellingen › Systeem en prestaties › zet “Doorgaan met het uitvoeren van extensies en apps op de achtergrond wanneer Microsoft Edge is gesloten” aan.
-992|Laat je browser op de achtergrond draaien. Als de browser helemaal dicht is, kan hij geen oproepen tonen.
-993|Windows: Instellingen › Systeem › Meldingen › laat je browser aan en Niet storen uit.
-994|Mac: Systeeminstellingen › Berichtgeving › je browser › kies Meldingen, zodat oproepen op je scherm blijven.
-995|Daag {n} uit voor schaak
-996|Wie wit of zwart speelt wordt willekeurig gekozen zodra de uitdaging is aanvaard.
-997|Tijd per speler
-998|Extra seconden per zet
-999|Uitdaging sturen
-1000|De server heeft een update nodig voordat je kunt schaken.
-1001|Schaakuitdaging
-1002|door schaakmat
-1003|door opgave
-1004|op tijd
-1005|door pat
-1006|te weinig stukken om te winnen
-1007|drie keer dezelfde stelling
-1008|50 zetten zonder slag
-1009|in onderling overleg
-1010|Partij geannuleerd
-1011|Remise
-1012|Je hebt gewonnen
-1013|{n} heeft gewonnen
-1014|Schaken
-1015|{n} zetten
-1016|Partij bekijken
-1017|Revanche
-1018|{n} daagt je uit voor een partij schaak
-1019|Wachten tot {n} aanvaardt…
-1020|Deze uitdaging is verlopen.
-1021|Uitdaging geannuleerd
-1022|Je hebt geweigerd
-1023|{n} heeft geweigerd
-1024|Jij bent aan zet
-1025|{n} is aan zet
-1026|Bord openen
-1027|elk
-1028|{n} heeft je schaakuitdaging aanvaard
-1029|Deze partij bestaat niet meer.
-1030|Chat
-1031|{n} biedt remise aan
-1032|Remise aannemen
-1033|Je hebt remise aangeboden
-1034|Jij bent aan zet. De klokken starten zodra jullie allebei één zet hebben gedaan.
-1035|Wachten op de eerste zet van {n}…
-1036|Bord bekijken
-1037|Remise aanbieden
-1038|Partij annuleren
-1039|Opgeven
-1040|Bord draaien
-1041|Nog geen zetten
-1042|Stukken
-1043|Deze partij annuleren?
-1044|Deze partij opgeven?
-1045|{n} wint de partij.
-1046|Schaken
-1047|Dit is niet jouw partij.
-1048|Alleen wie je uitdaagde kan antwoorden.
-1049|Op deze uitdaging is al geantwoord.
-1050|Deze partij is voorbij.
-1051|De tijd is op.
-1052|Er staat nog tijd op de klok.
-1053|Je bent niet aan zet.
-1054|Het bord is veranderd. Probeer opnieuw.
-1055|Die zet mag niet.
-1056|Je kunt alleen mensen uitdagen die je vriendschapsverzoek hebben aanvaard.
-1057|Kies een tijd per speler.
-1058|Je hebt dit uur veel uitdagingen gestuurd. Probeer het later opnieuw.
-1059|{n} wil de laatste zet terugnemen
-1060|Toestaan
-1061|Je vroeg om je zet terug te nemen
-1062|Terugnemen
-1063|De zet is teruggenomen
-1064|Er is geen zet om terug te nemen.
-1065|Lijst tonen
-1066|Lijst verbergen
-1067|Tonen
-1068|Verbergen
-1069|Thaleon-chats
-1070|Bestand toevoegen
-1071|{n} lezen…
-1072|Dat bestand is erg lang. Thaleon bewaarde de eerste 250.000 tekens.
-1073|Dat bestand is te groot (max. 10 MB).
-1074|Thaleon kan pdf-, Word-, PowerPoint- en tekstbestanden lezen.
-1075|Deze pdf is een scan zonder tekst, dus Thaleon kan hem niet lezen.
-1076|Dat bestand bevat geen tekst.
-1077|Thaleon kan nu geen bestanden lezen. Probeer het over een minuut opnieuw.
-1078|Dat bestand kon niet worden gelezen.
-1079|{n} pagina’s
-1080|Thaleon kan dit bestand de rest van deze chat gebruiken
-1081|Kopieer het Geheim adres in iCal-indeling uit de instellingen van Google Agenda.
-1082|Kopieer de ICS-koppeling uit Een agenda publiceren in de instellingen van Outlook.
-1083|Google weigerde deze link. Kopieer het geheime adres opnieuw.
-1084|Outlook weigerde deze link. Publiceer de agenda opnieuw en kopieer de nieuwe ICS-koppeling.
-1085|{n} reageerde niet. Probeer het over een minuut opnieuw.
-1086|Deze agenda is te groot om te importeren.
-1087|Je kunt maximaal 5 agenda’s koppelen.
-1088|Deze agenda is al gekoppeld.
-1089|Gekoppelde agenda’s
-1090|Gekoppelde agenda
-1091|Agenda toevoegen
-1092|Google Agenda op een computer: Instellingen → kies je agenda → Agenda integreren → kopieer het Geheim adres in iCal-indeling.
-1093|Outlook op het web: Instellingen → Agenda → Gedeelde agenda’s → Een agenda publiceren → Kan alle details bekijken → Publiceren → kopieer de ICS-koppeling.
-1094|Bij Google en Outlook kan het een paar uur duren voor nieuwe wijzigingen hier verschijnen.
-1095|Plak je privé agendalink. Paul2 leest hem als je de agenda opent of vernieuwt. Wijzigingen blijven in Paul2.
-1096|Account
-1097|Profiel, wachtwoord en beveiliging
-1098|Profielfoto
-1099|Beschrijving
-1100|Foto wijzigen
-1101|Zeg Thaleon wat er verandert
-1102|Alleen deze zin en de datum gaan naar Thaleon, niet je Plan.
-1103|Niet gevonden in je Plan
-1104|Thaleon vond niets om te veranderen. Zeg het eens anders.
-1105|Iets toevoegen of veranderen? Zeg het tegen Thaleon.
-1106|Wijzig met Thaleon
-1107|Verborgen items
-1108|Origineel
-1109|Bijvoorbeeld: “Tandarts vrijdag van 3 tot 4 en melk kopen”
-1110|Zet in mijn Plan:
-1111|Deze browser kan niet luisteren naar “Hey Thaleon”. Probeer Chrome, Edge of Safari.
-1112|Geef toegang tot de microfoon om “Hey Thaleon” te gebruiken.
-1113|“Hey Thaleon” kon niet starten op dit apparaat.
-1114|Even denken…
-1115|Ik kan {name} niet vinden in je contacten.
-1116|Ik bel {name}.
-1117|Kijk even op het scherm.
-1118|Hier is {what} op Spotify. Tik op de knop om af te spelen.
-1119|Openen in Spotify
-1120|Hoi, ik ben Thaleon. Zeg “Hey Thaleon” wanneer je me nodig hebt.
-1121|De stemmen van Thaleon komen met de volgende serverupdate.
-1122|Stop
-1123|Thaleon praat…
-1124|Starten…
-1125|Even klaarmaken…
-1126|Gepauzeerd tijdens gesprekken en dicteren.
-1127|Luistert naar “Hey Thaleon”.
-1128|Beluisteren
-1129|Luisteren naar “Hey Thaleon”
-1130|Zeg “Hey Thaleon” terwijl Paul2 open is en vraag wat je wilt. De zin wordt op dit apparaat herkend: er wordt niets verstuurd tot je hem zegt.
-1131|Op iPhone en iPad luistert het zolang Paul2 open op het scherm staat. Is je telefoon vergrendeld, gebruik dan “Hé Siri, Thaleon” (hieronder).
-1132|Op een computer blijft het luisteren zolang Paul2 open is, ook in een tabblad op de achtergrond.
-1133|Licht rond het scherm
-1134|Een blauw licht loopt langs de rand terwijl je met Thaleon praat en terwijl Thaleon antwoordt.
-1135|Stem van Thaleon
-1136|Snelheid
-1137|Trager
-1138|Sneller
-1139|De stemmen zijn gemaakt met Piper, een open spraakprogramma, uit opnames die vrij gebruikt mogen worden.
-1140|Hé Siri, Thaleon
-1141|Vraag het Thaleon vanaf een vergrendelde iPhone
-1142|Met een opdracht zeg je “Hé Siri, Thaleon” en stel je je vraag, zonder Paul2 te openen.
-1143|Drie snelle stappen, daarna zeg je gewoon “Hey Thaleon”.
-1144|Microfoon
-1145|Paul2 luistert alleen op dit apparaat naar de zin.
-1146|Tik op een naam om hem te horen.
-1147|Een blauw licht terwijl je praat en terwijl Thaleon antwoordt.
-1148|Toegestaan
-1149|Zeg “Hey Thaleon” om te beginnen.
-1150|Apple laat apps niet luisteren als een iPhone vergrendeld is, dus dit gebruikt een Siri-opdracht die het Thaleon voor je vraagt.
-1151|Maak mijn Siri-sleutel
-1152|Open de app Opdrachten en tik op +. Noem de opdracht “Thaleon”.
-1153|Voeg de actie “Dicteer tekst” toe.
-1154|Voeg “Haal inhoud van URL op” toe met dit adres, methode POST, body JSON, en twee tekstvelden: key = je Siri-sleutel, q = Gedicteerde tekst.
-1155|Voeg “Spreek tekst uit” toe met de Inhoud van URL.
-1156|Zeg “Hé Siri, Thaleon” en stel dan je vraag.
-1157|Met de sleutel kan iedereen Thaleon vragen stellen in jouw naam, dus houd hem privé. Een nieuwe sleutel maken zet de oude stop.
-1158|Dit komt met de volgende serverupdate.
-1159|Opnemen
-1160|Vrouwenstem
-1161|Mannenstem
-1162|Brits
-1163|Vlaams
-1164|Hey Thaleon, stem, licht
-1165|Goedemorgen!
-1166|Goedemiddag!
-1167|Goedenavond!
-1168|Het is {date}.
-1169|Er staat vandaag niets gepland.
-1170|Vandaag heb je één ding:
-1171|Vandaag heb je {n} dingen:
-1172|Eén taak:
-1173|{n} taken:
-1174|en
-1175|Om {h} uur: {temp} graden, {what}.
-1176|Om {h} uur: {temp} graden.
-1177|Probeer: “Hey Thaleon, goedemorgen”, “Hey Thaleon, bel Anna”, “Hey Thaleon, speel Coldplay” of “Hey Thaleon, wat is het weer in Brussel?”
-1178|graden
-1179|kilometer per uur
-1180|Er staat morgen niets gepland.
-1181|Morgen heb je één ding:
-1182|Morgen heb je {n} dingen:
-1183|Oké, ik verstuur het niet.
-1184|Geweigerd.
-1185|Wat moet ik naar {name} sturen?
-1186|“{text}” naar {name} sturen?
-1187|Ik kon dat gesprek niet openen.
-1188|Dat is niet verstuurd. Probeer het zo opnieuw.
-1189|Verstuurd.
-1190|Geen nieuwe berichten.
-1191|Je hebt één nieuw bericht.
-1192|Je hebt {n} nieuwe berichten.
-1193|{name} stuurde {n} berichten. Het laatste: {text}
-1194|{name}: {text}
-1195|En meer in je gesprekken.
-1196|een bestand
-1197|een nieuwsbericht
-1198|een video
-1199|een foto
-1200|Ik kan het nieuws nu niet bereiken.
-1201|Eén:
-1202|Twee:
-1203|Drie:
-1204|Dit is het belangrijkste nieuws.
-1205|Wil je meer horen over een ervan?
-1206|Welke: de eerste, de tweede of de derde?
-1207|Hier is nog geen samenvatting van.
-1208|De lichte modus staat aan.
-1209|De donkere modus staat aan.
-1210|Dit is mijn normale snelheid.
-1211|Het licht staat uit.
-1212|Het licht staat aan.
-1213|Oké, ik luister niet meer. Je kunt me weer aanzetten in Instellingen.
-1214|Dit is mijn nieuwe stem: {name}.
-1215|Langzamer kan ik niet.
-1216|Sneller kan ik niet.
-1217|Oké, ik praat langzamer.
-1218|Oké, ik praat sneller.
-1219|Er loopt geen timer.
-1220|De timer staat uit.
-1221|Nog {time}.
-1222|Voor hoelang?
-1223|Timer gezet op {time}.
-1224|1 uur
-1225|{n} uur
-1226|1 minuut
-1227|{n} minuten
-1228|1 seconde
-1229|{n} seconden
-1230|Je timer van {time} is afgelopen.
-1231|Het werkt overal in de app: “open Nieuws”, “stuur Anna: ik ben onderweg”, “nieuwe berichten?”, “wat is het nieuws?”, “leg dit uit” bij een nieuwsbericht, “opnemen” als er gebeld wordt, “zet een timer van 10 minuten”, “donkere modus”, “praat langzamer”.
-1232|{name} stuurde {n} berichten: {text}
-1233|Tik om het in Thaleon te zien
-1234|Twee snelle stappen, en dan zeg je gewoon “Hey Thaleon”.
-1235|Een iPhone vraagt de microfoon elke keer dat je Paul2 opent vanaf het beginscherm. Dat is de regel van Apple voor webapps. In Safari kun je hem voorgoed toestaan: open paul2.org, tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
-1236|Zo vraagt je iPhone de microfoon niet elke keer: tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
-1237|Tik om “Hey Thaleon” te starten
-1238|Tik hier om te beginnen met luisteren.
-1239|Het gesprek laten doorgaan
-1240|Na een antwoord blijft Thaleon luisteren, zodat je kunt doorvragen of discussiëren zonder opnieuw “{w}” te zeggen. Zeg “stop” als je klaar bent.
-1241|Vorige keer: de woorden konden niet gecontroleerd worden.
-1242|Vorige keer: geen duidelijke woorden.
-1243|Vorige keer hoorde het: “{text}”
-1244|Vorige keer hoorde het: “{text}”. Dat is niet het wekwoord, dus het bleef stil.
-1245|Tik om “{w}” te starten
-1246|Hoi, ik ben Thaleon. Zeg “{w}” wanneer je me nodig hebt.
-1247|Luistert naar “{w}”.
-1248|Luisteren naar “{w}”
-1249|Zeg “{w}” terwijl Paul2 open is en vraag wat je wilt. De zin wordt op dit apparaat herkend: er wordt niets verstuurd tot je hem zegt.
-1250|Probeer: “{w}, goedemorgen”, “{w}, bel Anna”, “{w}, speel Coldplay” of “{w}, wat is het weer in Brussel?”
-1251|Twee snelle stappen, en dan zeg je gewoon “{w}”.
-1252|Zeg “{w}” om te beginnen.
-1253|Wekwoord
-1254|Allebei
-1255|Je microfoon staat aan.
-1256|Je microfoon is uit.
-1257|Gepauzeerd terwijl je dicteert.
+917|Locatie
+918|Verwijderd
+919|Koppelen
+920|Ontkoppelen
+921|Toevoegen met Thaleon
+922|Niets gepland op deze dag.
+923|Het einde moet na het begin liggen.
+924|Agenda niet beschikbaar. Probeer het later opnieuw.
+925|Sommige afspraken konden niet worden ontsleuteld.
+926|Vernieuwen mislukt. Controleer je Smartschool-link.
+927|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Schoolafspraken zijn alleen-lezen.
+928|Alleen onderstaande tekst en de referentiedatum worden gedeeld. Controleer het voorstel voor je opslaat.
+929|Morgen om 17 uur voetballen in het park
+930|Geen voorstel beschikbaar. Voeg de afspraak handmatig toe.
+931|Dag
+932|Week
+933|Wijzigingen gelden alleen in je Paul2-agenda.
+934|Originele les
+935|Herstellen
+936|Hersteld
+937|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Wijzigingen blijven in Paul2.
+938|Kleur
+939|Indigo
+940|Geel
+941|Geen afspraken gevonden.
+942|Controleer welke wijzigingen zijn opgeslagen.
+943|Paul2 zet je stem tijdens het spreken om in tekst en controleert die als je stopt.
+944|Minuten voor aanvang
+945|Paul2 ontvangt het herinneringstijdstip. Opslaan activeert meldingen op dit apparaat.
+946|Kies een tijdstip in de toekomst.
+947|Geen overeenkomende afspraken.
+948|Takenlijst
+949|Taak
+950|Nieuwe taak
+951|Deadline
+952|Toets
+953|Huiswerk
+954|Verborgen lessen
+955|Alles gedaan!
+956|Kopieer de volledige ICS-link uit Planner.
+957|Smartschool weigert deze link. Maak een nieuw ICS-profiel.
+958|Smartschool antwoordt niet. Probeer over een minuut opnieuw.
+959|Selecteer minder items in het ICS-profiel.
+960|Deze link gaf geen leesbare agenda.
+961|Kan de link niet opslaan op dit apparaat.
+962|Planner niet beschikbaar. Controleer de Paul2-serverupdate.
+963|Sommige afspraken konden niet worden ingevoerd.
+964|Tijdstip
+965|Geen deadline
+966|Chatgeschiedenis
+967|Bestanden
+968|Chats en bestanden blijven in deze browser. Als je sitegegevens wist, verdwijnen ze.
+969|Chat verwijderen?
+970|Dit verwijdert berichten en opgeslagen bestanden uit deze browser.
+971|Kies een bestand voor deze chat.
+972|Kan deze chat niet opslaan.
+973|Kan dit bestand niet opslaan.
+974|Kan dit bestand niet openen.
+975|Qwen3 deelt je vraag, recente berichten en relevante eerdere informatie uit deze chat met de pc van Paul2.
+976|Synchronisatie gepauzeerd. We proberen het automatisch opnieuw.
+977|Dit wist het gesprek op al je apparaten.
+978|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
+979|Agendaopties
+980|Testoproep
+981|Oproepen als Paul2 dicht is
+982|Toon een testoproep
+983|Zie hoe een inkomende oproep op deze computer verschijnt.
+984|Je computer toont nu een testoproep.
+985|Als iemand belt, verschijnt er een kleine melding met Opnemen en Weigeren in de hoek van je scherm, ook als Paul2 dicht is. Je browser moet daarvoor op de achtergrond blijven draaien:
+986|Chrome: Instellingen › Systeem › zet “Achtergrond-apps blijven uitvoeren als Google Chrome is gesloten” aan.
+987|Edge: Instellingen › Systeem en prestaties › zet “Doorgaan met het uitvoeren van extensies en apps op de achtergrond wanneer Microsoft Edge is gesloten” aan.
+988|Laat je browser op de achtergrond draaien. Als de browser helemaal dicht is, kan hij geen oproepen tonen.
+989|Windows: Instellingen › Systeem › Meldingen › laat je browser aan en Niet storen uit.
+990|Mac: Systeeminstellingen › Berichtgeving › je browser › kies Meldingen, zodat oproepen op je scherm blijven.
+991|Daag {n} uit voor schaak
+992|Wie wit of zwart speelt wordt willekeurig gekozen zodra de uitdaging is aanvaard.
+993|Tijd per speler
+994|Extra seconden per zet
+995|Uitdaging sturen
+996|De server heeft een update nodig voordat je kunt schaken.
+997|Schaakuitdaging
+998|door schaakmat
+999|door opgave
+1000|op tijd
+1001|door pat
+1002|te weinig stukken om te winnen
+1003|drie keer dezelfde stelling
+1004|50 zetten zonder slag
+1005|in onderling overleg
+1006|Partij geannuleerd
+1007|Remise
+1008|Je hebt gewonnen
+1009|{n} heeft gewonnen
+1010|Schaken
+1011|{n} zetten
+1012|Partij bekijken
+1013|Revanche
+1014|{n} daagt je uit voor een partij schaak
+1015|Wachten tot {n} aanvaardt…
+1016|Deze uitdaging is verlopen.
+1017|Uitdaging geannuleerd
+1018|Je hebt geweigerd
+1019|{n} heeft geweigerd
+1020|Jij bent aan zet
+1021|{n} is aan zet
+1022|Bord openen
+1023|elk
+1024|{n} heeft je schaakuitdaging aanvaard
+1025|Deze partij bestaat niet meer.
+1026|Chat
+1027|{n} biedt remise aan
+1028|Remise aannemen
+1029|Je hebt remise aangeboden
+1030|Jij bent aan zet. De klokken starten zodra jullie allebei één zet hebben gedaan.
+1031|Wachten op de eerste zet van {n}…
+1032|Bord bekijken
+1033|Remise aanbieden
+1034|Partij annuleren
+1035|Opgeven
+1036|Bord draaien
+1037|Nog geen zetten
+1038|Stukken
+1039|Deze partij annuleren?
+1040|Deze partij opgeven?
+1041|{n} wint de partij.
+1042|Schaken
+1043|Dit is niet jouw partij.
+1044|Alleen wie je uitdaagde kan antwoorden.
+1045|Op deze uitdaging is al geantwoord.
+1046|Deze partij is voorbij.
+1047|De tijd is op.
+1048|Er staat nog tijd op de klok.
+1049|Je bent niet aan zet.
+1050|Het bord is veranderd. Probeer opnieuw.
+1051|Die zet mag niet.
+1052|Je kunt alleen mensen uitdagen die je vriendschapsverzoek hebben aanvaard.
+1053|Kies een tijd per speler.
+1054|Je hebt dit uur veel uitdagingen gestuurd. Probeer het later opnieuw.
+1055|{n} wil de laatste zet terugnemen
+1056|Toestaan
+1057|Je vroeg om je zet terug te nemen
+1058|Terugnemen
+1059|De zet is teruggenomen
+1060|Er is geen zet om terug te nemen.
+1061|Lijst tonen
+1062|Lijst verbergen
+1063|Tonen
+1064|Verbergen
+1065|Thaleon-chats
+1066|Bestand toevoegen
+1067|{n} lezen…
+1068|Dat bestand is erg lang. Thaleon bewaarde de eerste 250.000 tekens.
+1069|Dat bestand is te groot (max. 10 MB).
+1070|Thaleon kan pdf-, Word-, PowerPoint- en tekstbestanden lezen.
+1071|Deze pdf is een scan zonder tekst, dus Thaleon kan hem niet lezen.
+1072|Dat bestand bevat geen tekst.
+1073|Thaleon kan nu geen bestanden lezen. Probeer het over een minuut opnieuw.
+1074|Dat bestand kon niet worden gelezen.
+1075|{n} pagina’s
+1076|Thaleon kan dit bestand de rest van deze chat gebruiken
+1077|Kopieer het Geheim adres in iCal-indeling uit de instellingen van Google Agenda.
+1078|Kopieer de ICS-koppeling uit Een agenda publiceren in de instellingen van Outlook.
+1079|Google weigerde deze link. Kopieer het geheime adres opnieuw.
+1080|Outlook weigerde deze link. Publiceer de agenda opnieuw en kopieer de nieuwe ICS-koppeling.
+1081|{n} reageerde niet. Probeer het over een minuut opnieuw.
+1082|Deze agenda is te groot om te importeren.
+1083|Je kunt maximaal 5 agenda’s koppelen.
+1084|Deze agenda is al gekoppeld.
+1085|Gekoppelde agenda’s
+1086|Gekoppelde agenda
+1087|Agenda toevoegen
+1088|Google Agenda op een computer: Instellingen → kies je agenda → Agenda integreren → kopieer het Geheim adres in iCal-indeling.
+1089|Outlook op het web: Instellingen → Agenda → Gedeelde agenda’s → Een agenda publiceren → Kan alle details bekijken → Publiceren → kopieer de ICS-koppeling.
+1090|Bij Google en Outlook kan het een paar uur duren voor nieuwe wijzigingen hier verschijnen.
+1091|Plak je privé agendalink. Paul2 leest hem als je de agenda opent of vernieuwt. Wijzigingen blijven in Paul2.
+1092|Account
+1093|Profiel, wachtwoord en beveiliging
+1094|Profielfoto
+1095|Beschrijving
+1096|Foto wijzigen
+1097|Zeg Thaleon wat er verandert
+1098|Alleen deze zin en de datum gaan naar Thaleon, niet je Plan.
+1099|Niet gevonden in je Plan
+1100|Thaleon vond niets om te veranderen. Zeg het eens anders.
+1101|Iets toevoegen of veranderen? Zeg het tegen Thaleon.
+1102|Wijzig met Thaleon
+1103|Verborgen items
+1104|Origineel
+1105|Bijvoorbeeld: “Tandarts vrijdag van 3 tot 4 en melk kopen”
+1106|Zet in mijn Plan:
+1107|Licht rond het scherm
+1108|Een blauw licht loopt langs de rand terwijl je met Thaleon praat en terwijl Thaleon antwoordt.
+1109|Een blauw licht terwijl je praat en terwijl Thaleon antwoordt.
+1110|Opnemen
+1111|Het licht staat uit.
+1112|Het licht staat aan.

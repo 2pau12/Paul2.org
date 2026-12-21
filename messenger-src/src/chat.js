@@ -122,8 +122,8 @@ const Conv={
    if(big)cls+='" style="background:transparent;box-shadow:none;padding:0 2px;color:var(--text)'}
   if(m.err)cls+=' aierr';
   return h+'<div class="m'+(mine?' me':'')+(first?' first':'')+'" data-id="'+m.id+'">'+who+'<div class="'+cls+'">'+body+'</div><span class="mact"><button type="button" data-act aria-label="'+t('More')+'">'+I('moreh','s')+'</button></span></div>'},
- wire(root){root.querySelectorAll('.m:not([data-w])').forEach(el=>{el.dataset.w=1;const id=el.dataset.id;
-   el.querySelector('[data-act]').onclick=e=>{e.stopPropagation();this.actions(id)};
+ wire(root){root.querySelectorAll('.m[data-id]:not([data-w])').forEach(el=>{el.dataset.w=1;const id=el.dataset.id;
+   const act=el.querySelector('[data-act]');if(act)act.onclick=e=>{e.stopPropagation();this.actions(id)};
    el.addEventListener('contextmenu',e=>{if(e.target.closest('a,video'))return;e.preventDefault();this.actions(id)});
    let lp=0;el.addEventListener('touchstart',e=>{if(e.target.closest('a,video'))return;lp=setTimeout(()=>{lp=0;if(navigator.vibrate)navigator.vibrate(10);this.actions(id)},480)},{passive:true});
    ['touchend','touchmove','touchcancel'].forEach(k=>el.addEventListener(k,()=>{clearTimeout(lp)},{passive:true}));

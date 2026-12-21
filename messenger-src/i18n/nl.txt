@@ -287,7 +287,7 @@
 286|Doe je niet voor als iemand anders.
 287|Niets illegaals.
 288|Houd een bericht ingedrukt (of gebruik ⋯) om het te melden. Moderators kunnen inhoud verwijderen en accounts verbannen.
-289|Laatst bijgewerkt: 10 december 2026
+289|Laatst bijgewerkt: 21 december 2026
 290|Wat we bewaren
 291|Je e-mailadres, gebruikersnaam, naam, foto en bio; wie je vrienden zijn; je groepen; en je berichten in versleutelde vorm. We bewaren ook de foto’s en video’s die je stuurt, en een lijst van je oproepen (wie en wanneer, nooit wat er gezegd is).
 292|Wat we niet kunnen zien
@@ -297,7 +297,7 @@
 296|Geen advertenties, niets verkopen
 297|Er zijn geen advertenties en we verkopen of delen je gegevens nooit. Alles staat op onze eigen server in de EU (Helsinki).
 298|Jouw keuzes
-299|Je kunt je gegevens downloaden of je account verwijderen wanneer je wilt via Instellingen > Account en beveiliging.
+299|Je kunt je gegevens downloaden of je account verwijderen wanneer je wilt via Instellingen > Account.
 300|Contact
 301|Vragen? Mail ons via
 302|Taal
@@ -749,8 +749,8 @@
 748|Dit bestand kon niet gecontroleerd worden op je toestel. Probeer het opnieuw.
 749|Dit kan niet verzonden worden: het lijkt naakt te bevatten.
 750|Dit verhaal kan niet gelezen worden op dit toestel.
-751|Foto's, video's, GIF's en verhalen zijn ook end-to-end versleuteld. Je toestel controleert ze op naakt voor het verzenden (daarvoor wordt niets geüpload), en het toestel van de ontvanger vervaagt alles wat op naakt lijkt.
-752|Je e-mail, gebruikersnaam, naam, foto en bio; wie je vrienden zijn; je groepen; en je berichten, foto's, video's en verhalen in vergrendelde (versleutelde) vorm. We bewaren ook een lijst van je oproepen (wie en wanneer, nooit wat er gezegd werd).
+751|Foto's, video's en GIF's zijn ook end-to-end versleuteld. Je toestel controleert ze op naakt voor het verzenden (daarvoor wordt niets geüpload), en het toestel van de ontvanger vervaagt alles wat op naakt lijkt.
+752|Je e-mail, gebruikersnaam, naam, foto en bio; wie je vrienden zijn; je groepen; en je berichten, foto's en video's in vergrendelde (versleutelde) vorm. We bewaren ook een lijst van je oproepen (wie en wanneer, nooit wat er gezegd werd).
 753|Deze worden vergrendeld op je toestel voordat ze geüpload worden, dus onze server bewaart alleen onleesbare bestanden die enkel de mensen in de chat kunnen openen. Je toestel controleert ze op naakt voor het verzenden, en het toestel van de ontvanger vervaagt alles wat op naakt lijkt. Als iemand een foto of video meldt, stuurt hun app die naar onze moderators. Foto's en video's verzonden vóór 11 december 2026 werden bewaard zonder end-to-end versleuteling.
 754|Verhalen worden getoond aan de vrienden die je hebt wanneer je ze plaatst en worden na 24 uur verwijderd. Ze zijn end-to-end versleuteld voor die vrienden.
 755|Scherm delen
@@ -868,7 +868,7 @@
 867|Gemelde accounts bekijken
 868|Je bent moderator
 869|Bekijk wat mensen melden. Markeer het als afgehandeld als het in orde is, of blokkeer een account dat de regels breekt.
-870|Vragen? Gebruik Feedback sturen in de app, of mail ons via
+870|Vragen? Gebruik Support in Instellingen > Hulp, of mail ons via
 871|Foto versturen
 872|Video versturen
 873|Die video is te groot (max. 100 MB).

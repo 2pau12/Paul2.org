@@ -5,7 +5,7 @@ function t(s,vars){let r=(LANG!=='en'&&TR[LANG]&&TR[LANG][s])||s;if(vars)for(con
 function setLang(l){LANG=l;LS.set('p2m-lang',l);document.documentElement.lang=l;savePrefs({lang:l})}
 
 // 'mono' = black and white like X (Paul2, Dec 21: "black and white not blue"), the default; the colours stay to pick
-const ACCENTS=[['mono','Paul2'],['#2b5cff','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red'],['#4b5563','Graphite']];
+const ACCENTS=[['#1d9bf0','Paul2'],['mono','Graphite'],['#2b5cff','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red']];
 const WALLS={
  none:['None',''],
  dots:['Dots','radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1.4px)','18px 18px'],
@@ -15,9 +15,10 @@ const WALLS={
  mint:['Mint','linear-gradient(160deg,color-mix(in srgb,#0f9d8a 18%,var(--chatbg)),var(--chatbg) 60%)','cover'],
  sunset:['Sunset','linear-gradient(170deg,color-mix(in srgb,#f07c1e 16%,var(--chatbg)),color-mix(in srgb,#e5407a 12%,var(--chatbg)) 50%,color-mix(in srgb,#7c4dff 12%,var(--chatbg)))','cover'],
  night:['Night','radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,#7c4dff 20%,transparent),transparent 45%)','cover']};
-const PDEF={theme:'system',accent:'mono',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
+const PDEF={theme:'system',accent:'#1d9bf0',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
 // Paul2 blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
-const monoFix=p=>{if(p.accent==='#2b5cff'&&!p.accentSet)p.accent='mono';return p};
+// Dec 21 22:44 Paul2: like Twitter before X, blue accents instead of black: everyone who never picked a colour gets Twitter blue
+const monoFix=p=>{if((p.accent==='#2b5cff'||p.accent==='mono'||!p.accent)&&!p.accentSet)p.accent='#1d9bf0';return p};
 let PREFS=monoFix(Object.assign({},PDEF,LS.get('p2m-prefs')||{}));
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);

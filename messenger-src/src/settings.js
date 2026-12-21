@@ -1,7 +1,7 @@
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['account','user','Account','Profile, password and security'],['notifications','bell','Notifications','Alerts for messages and calls'],
- ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['thaleon','thaleon','Thaleon','Hey Thaleon, voice, light'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
+ ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
 const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
 const REVIEW_SEC=['reports','flag','Reports','Check reported accounts'];
 // Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
@@ -20,7 +20,7 @@ function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').fo
 
 function settingsPage(el,id){if(id==='profile')return go('#/settings/account');const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
  el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
- ({account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,thaleon:sThaleon,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
+ ({account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
 
 function identityName(u){return '<div class="identityName"><h2 class="vbn">'+esc(uname(u))+vb(u)+'</h2><div class="u">'+esc(uhandle(u))+'</div></div>'}
 function accountProfile(u){

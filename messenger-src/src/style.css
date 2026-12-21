@@ -2315,6 +2315,20 @@ h3 .pnote{display:block;font-weight:400;margin:6px 0 0}
 }
 .pmap .lnk,.prsheet .lnk{padding:4px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 @media(hover:hover){.pmap .lnk:hover,.prsheet .lnk:hover{text-decoration:underline}}
+html.deskbar .thpill{display:none!important}   /* Thaleon for Windows shows the drop-down at the top of the screen instead */
+/* chess against Thaleon: the level under the board buttons */
+.chlvl{display:flex;align-items:center;gap:12px;margin-top:12px;max-width:420px}
+.chlvl>span{font-size:13.5px;color:var(--muted);font-weight:600}
+.chlvl .seg{flex:1}.chlvl .seg button{white-space:nowrap;padding:0 8px}
+html.desk #rinst{display:none!important}   /* already the app */
+.chb .sq.chhint{outline:4px solid var(--accent);outline-offset:-4px;z-index:3}   /* Thaleon’s hint in a game against Thaleon: the whole square, over the piece */
+/* Paul2 for Windows: browser, search engine and server in Settings > Thaleon (desk-pc.js) */
+.deskeng select,#deskhost{display:block;width:100%;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:14.5px}
+#deskhost{margin-top:8px}
+.deskbr .t b{font-weight:600}
+/* the game buttons keep their words on one line; when the board is narrow the row wraps instead */
+.chcol .chacts .btn{white-space:nowrap;flex:1 1 auto;min-width:max-content;overflow-wrap:normal}
+.chcol .chacts .btn span{overflow:visible;text-overflow:clip}
 /* Map rows that scroll sideways (Paul2, Dec 21, PC: "there is no way for me to scroll this"): with a mouse they get
    round arrows at the ends and can be dragged; the chips also follow the mouse wheel. Phones and touchpads swipe. */
 .prow{position:relative;min-width:0}

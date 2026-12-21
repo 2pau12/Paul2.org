@@ -7,8 +7,18 @@ now=int(time.time())
 xml=f"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><language>nl</language><item><title>Gevangene ontsnapt uit gevangenis</title><link>https://www.vrt.be/vrtnws/test-story</link><pubDate>{dt.datetime.fromtimestamp(now,dt.timezone.utc).isoformat()}</pubDate><description>De politie onderzoekt een ontsnapping uit een Belgische gevangenis. Er is een onderzoek ingesteld en lokale autoriteiten hebben een verklaring gepubliceerd. Het nieuwsbericht geeft aanvullende informatie over het onderzoek en de omstandigheden van de ontsnapping.</description><media:group><media:content url="https://www.vrt.be/vrtnws/test.jpg" type="image/jpeg" width="640"/><media:content url="https://evil.example/x.mp4" type="video/mp4"/></media:group></item></channel></rss>""".encode()
 story=next(k.rss(xml,'VRT NWS','World','vrt.be'))
 # Paul2 (2026-12-20): the publisher's own feed picture is shown in the post, credited.
-assert story['hasMore'] and story['mediaAvailable'] and story['image'].endswith('test.jpg') and not story['video'] and story['mediaCredit']
-assert len(story['detail'].split())==22 and len(story['_evidence'].split())>22
+assert story['mediaAvailable'] and story['image'].endswith('test.jpg') and not story['video'] and story['mediaCredit']
+# Paul2 (2026-12-21): never a half sentence. A short description (35 words) is shown whole; a longer one is quoted
+# up to its first whole sentences (about 40 words) without "…", and Thaleon's summary takes over from there.
+assert story['detail']==story['_evidence'] and not story['hasMore'] and not story['detail'].endswith('…')
+longer=xml.replace('de omstandigheden van de ontsnapping.</description>'.encode(),'de omstandigheden van de ontsnapping. De gevangene werd later op de dag in Antwerpen gezien. Agenten vragen getuigen om zich te melden bij de lokale politie. Het parket geeft vrijdag meer uitleg.</description>'.encode())
+cut=next(k.rss(longer,'VRT NWS','World','vrt.be'))
+assert cut['hasMore'] and cut['sourceTruncated'] and cut['detail'].endswith('ontsnapping.') and len(cut['detail'].split())<=40 and '…' not in cut['detail']
+assert k.whole_sentences('De politie onderzoekt de zaak. De verdachte werd gisteren in…')=='De politie onderzoekt de zaak.'
+assert k.whole_sentences('Der Sturm kam am 3. Dezember. Tausende Haushalte waren ohne…')=='Der Sturm kam am 3. Dezember.'
+assert k.whole_sentences('The U.S. envoy met Dr. Smith on Monday. Talks on trade and [+812 chars]')=='The U.S. envoy met Dr. Smith on Monday.'
+assert k.whole_sentences('Only a partial sentence…')=='' and k.whole_sentences('A subtitle without a full stop')=='A subtitle without a full stop'
+assert k.first_sentences(' '.join(['Word']*60)+'. Second sentence.')==''
 # A publisher that asks us to stop is switched off by name.
 os.environ['KERYX_NO_MEDIA']='DW|VRT NWS'
 optout=next(k.rss(xml,'VRT NWS','World','vrt.be'))

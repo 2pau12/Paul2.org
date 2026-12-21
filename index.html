@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="9ea83f9755">
+<meta name="p2-build" content="178aeced79">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2005,6 +2005,9 @@ html,body{background:var(--panel)}
 .newsStory footer button[data-ask]{color:var(--accent)}
 .newsStory footer button[data-save][aria-pressed=true]{color:var(--accent)}
 .newsStory footer [data-save][aria-pressed=true] path{fill:currentColor}
+/* A post sent in a chat shows its first whole sentences, never cut off with "…" (Paul2, Dec 21) */
+.nwc .nwd{display:block;-webkit-line-clamp:none;overflow:visible}
+.newsStory>p[hidden]{display:none}
 
 /* ---------- Hey Thaleon: the blue light around the screen and the small status pill (src/voice.js) ---------- */
 @property --tha{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -2036,8 +2039,8 @@ body.thaleon .thpill{bottom:calc(92px + env(safe-area-inset-bottom))}
 .thpill .thx svg{width:16px;height:16px}
 @keyframes throt{to{transform:rotate(360deg)}}
 @keyframes thpulse{50%{transform:scale(1.15)}}
-.heyst{display:block;margin-top:4px;color:var(--accent);font-weight:600}
-.heyst.red{color:var(--danger)}
+.item .heyst{display:block;margin-top:4px;color:var(--accent);font-weight:600}
+.item .heyst.red{color:var(--danger)}
 .item.thvoice.on b{color:var(--accent)}
 .item.thvoice .thplay{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--raise);flex:none}
 .item.thvoice .thplay.busy{opacity:.5}
@@ -3828,6 +3831,30 @@ const Hub=(()=>{
   if(!/^(?:please |can you |could you |bitte |thaleon,? )?(?:show|find|search|open|follow|hide|save|zeige?|suche?|öffne|toon|zoek|montre|cherche|mostra|cerca|arată|news|keryx)\b/i.test(text))return false;
   pending={uid:meId(),text};go('#/news');return true
  }
+ // News text: whole sentences only (Paul2, Dec 21: "the posts all end on ... in the middle of the sentence").
+ // A sentence ends at . ! ? (plus closing quotes or brackets) when the next one starts with a capital letter, a digit
+ // or a quote. Abbreviations (Mr., Dr., U.S., e.g.), initials and numbered days (am 3. Dezember) are not ends.
+ const NEWS_ABBR=/(?:^|[\s(])(?:mr|mrs|ms|dr|prof|st|jr|sr|vs|etc|e\.g|i\.e|no|nr|ca|bzw|usw|z\.b|dhr|mevr|mme|sig|dott|ing|gen|lt|col|sgt|rev|hon|inc|ltd|co|corp|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.$/i;
+ function sentenceEnds(text){
+  const ends=[],re=/[.!?\u3002\uff01\uff1f]+["'\u201d\u2019\u00bb)\]]*(?=\s+["'\u201c\u2018\u00ab(\[]?[\p{Lu}\p{N}])/gu;let m;
+  while((m=re.exec(text))){
+   const before=text.slice(Math.max(0,m.index-12),m.index+1);
+   if(m[0][0]==='.'&&(/(?:^|[\s(.])\p{L}\.$/u.test(before)||/(?:^|\s)\d+\.$/.test(before)||NEWS_ABBR.test(before)))continue;
+   ends.push(m.index+m[0].length)}
+  return ends}
+ // A text that stops mid-sentence ("…", "...", "[…]", "[+123 chars]", or cut for length) ends at its last full sentence.
+ // With no full sentence left there is no text: the headline, picture and Source link stay.
+ function wholeSentences(text,cut){
+  text=String(text||'').trim();
+  const mark=/\s*(?:\u2026|\.{3,}|\[(?:\u2026|\.{3}|\+\d+ chars)\]|\((?:\u2026|\.{3})\))$/u;
+  if(mark.test(text)){text=text.replace(mark,'');cut=true}
+  if(!cut||/[.!?\u3002\uff01\uff1f]["'\u201d\u2019\u00bb)\]]*$/u.test(text))return text;
+  const ends=sentenceEnds(text);return ends.length?text.slice(0,ends.at(-1)):''}
+ // The first whole sentences that fit in max characters (the preview of a post sent in a chat).
+ function firstSentences(text,max){
+  text=wholeSentences(text,String(text||'').length>=2000);if(text.length<=max)return text;
+  const at=sentenceEnds(text).filter(i=>i<=max).at(-1);return at?text.slice(0,at):''}
+ // News text end
  async function open(el,id){
   const uid=meId(),locale=LANG,alive=()=>me()&&uid===meId()&&locale===LANG&&wrap.isConnected;
   el.innerHTML='<div class="newsScroll"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+w(0)+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind"><input type="search" maxlength="160" placeholder="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
@@ -3983,7 +4010,7 @@ const Hub=(()=>{
   let appending=false;
   function story(x){
    const el=document.createElement('article');el.className='newsStory';el.dataset.story=x.id;
-   const url=/^https:\/\//.test(x.url)?esc(x.url):'#',snippet=x.detail||'',cut=snippet.length>330;
+   const url=/^https:\/\//.test(x.url)?esc(x.url):'#';
    const source='<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(x.source+' · '+x.title)+' ↗</a>';
    const media=u=>{try{const m=new URL(u);return m.protocol==='https:'&&!m.username&&!m.password&&(!m.port||m.port==='443')&&!!u}catch{return false}};
    const img=media(x.image),vid=media(x.video),embed=typeof x.embedVideoId==='string'&&/^[A-Za-z0-9_-]{11}$/.test(x.embedVideoId)?x.embedVideoId:'';
@@ -3991,7 +4018,7 @@ const Hub=(()=>{
    const embedPlayer=embed?'<div class="newsVideoEmbed"><button type="button" class="newsVideoPoster" aria-label="'+esc(extraWords[4]+' — '+x.title)+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg"><span class="newsVideoPlay">'+I('play','s')+'</span></button></div><div class="newsVideoAttribution"><span>'+esc(extraWords[3]+' '+x.source)+'</span><div class="newsVideoActions"><button type="button" class="newsPlayHere" aria-expanded="false">'+esc(extraWords[4])+'</button><a href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[2])+' ↗</a></div></div>':'';
    const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
    const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
-   el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p>'+esc(snippet.slice(0,330))+(cut?'…':'')+'</p>'+
+   el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p></p>'+
    // An AI summary always says so, and that it can be wrong (Paul2, Dec 20). No second link to the
    // publisher here: the Source link at the top of the post is the only one (Paul2's Show more rules).
    '<small class="newsAiNote"'+(x.detailKind==='summary'?'':' hidden')+'>'+I('thaleon','s')+'<span>'+esc(extraWords[6])+'</span></small>'+
@@ -4030,42 +4057,26 @@ const Hub=(()=>{
    let displayed=x,displayLang=x.language||'en',expanded=false;
    const title=find('h2'),description=find(':scope > p'),previous=find(':scope > details');
    function paintText(){
-    // Expand the exact already-loaded publisher excerpt (or its existing
-    // translation). Never switch from an AI summary to a different passage.
-    const text=displayed.detail||'',sourceEnds=/\s*(?:…|\.\.\.)$/.test(text);
-    const clean=text.replace(/\s*(?:…|\.\.\.)$/,'');
-    const words=Array.from(clean.matchAll(/\S+/gu));
-    const partial=sourceEnds||x.sourceTruncated;
-    // A summary opens with about two lines and Show more reveals the rest (up to ~120 words).
-    const maxWords=partial?22:x.detailKind==='summary'?30:32,maxChars=partial?250:x.detailKind==='summary'?230:260;
-    let end=clean.length;
-    if(words.length>maxWords)end=Math.min(end,words[maxWords].index);
-    if(clean.length>maxChars){
-     const boundary=words.find(w=>w.index+w[0].length>maxChars);
-     if(boundary&&boundary.index>0)end=Math.min(end,boundary.index);
-    }
-    // Do not offer Show more for a preview with only a few words left.
-    if(words.filter(w=>w.index>=end).length<10&&clean.length-end<100)end=clean.length;
-    const canExpand=end<clean.length;
+    // The whole text at once: every Thaleon summary and every short publisher text is shown in full (Paul2, Dec 21:
+    // "I want more info"). Only a long publisher text opens with its first sentences and Show more. Never a half
+    // sentence (wholeSentences). Expand only text already supplied by the feed; never invent a continuation.
+    const raw=displayed.detail||'',text=wholeSentences(raw,raw.length>=2000);
+    const words=Array.from(text.matchAll(/\S+/gu));
+    let end=text.length;
+    if(words.length>190){const at=sentenceEnds(text).find(i=>i>=words[70].index);if(at)end=at}
+    const canExpand=end<text.length,indexed=x.indexed&&!text;
     title.textContent=displayed.title;title.lang=displayLang;
     const aiNote=find('.newsAiNote');if(aiNote)aiNote.hidden=x.detailKind!=='summary';
-    description.lang=x.indexed&&!text?locale:displayLang;
-    description.replaceChildren(document.createTextNode(x.indexed&&!text?archiveWords[3]:expanded?clean:clean.slice(0,end).trimEnd()));
+    description.hidden=!text&&!indexed;
+    description.lang=indexed?locale:displayLang;
+    description.replaceChildren(document.createTextNode(indexed?archiveWords[3]:expanded||!canExpand?text:text.slice(0,end).trimEnd()));
     const photo=find(':scope > img');if(photo)photo.alt=displayed.title;
     if(previous&&displayed.previous){previous.lastChild.textContent=displayed.previous;previous.lang=displayLang;const summary=find('details > summary');if(summary)summary.lang=locale}
-    // Expand only text already supplied by the feed; never invent a continuation.
-    if(canExpand&&!expanded){
+    if(canExpand){
      const more=document.createElement('button');more.className='newsExpand';more.type='button';
-     more.textContent='… '+w(28);more.lang=locale;more.setAttribute('aria-expanded','false');
-     more.onclick=()=>{expanded=true;stableChange(paintText);find('.newsExpand')?.focus({preventScroll:true})};
+     more.textContent=expanded?w(34):w(28);more.lang=locale;more.setAttribute('aria-expanded',String(expanded));
+     more.onclick=()=>{expanded=!expanded;stableChange(paintText);find('.newsExpand')?.focus({preventScroll:true})};
      description.append(' ',more);
-    }else{
-     if(sourceEnds||x.sourceTruncated)description.append('…');
-     if(canExpand&&expanded){
-      const less=document.createElement('button');less.className='newsExpand';less.type='button';less.textContent=w(34);less.lang=locale;
-      less.setAttribute('aria-expanded','true');less.onclick=()=>{expanded=false;stableChange(paintText);find('.newsExpand')?.focus({preventScroll:true})};
-      description.append(' ',less);
-     }
     }
    }
    paintText();
@@ -4090,7 +4101,7 @@ const Hub=(()=>{
    // Send the post itself (not a link): what this person sees now, headline, picture and the start of the summary.
    const share=()=>{const text=(displayed.detail||x.detail||'').replace(/\s+/g,' ').trim();
     sharePost({id:x.id,t:String(displayed.title||x.title),s:x.source,st:x.stamp,u:/^https:\/\//.test(x.url)?x.url:'',
-     i:img?x.image:embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':'',d:text.length>260?text.slice(0,text.lastIndexOf(' ',250)>150?text.lastIndexOf(' ',250):250)+'…':text})};
+     i:img?x.image:embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':'',d:firstSentences(text,240)})};
    find('[data-share]').onclick=share;
    const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date+'T00:00',end:x.date+'T23:59',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/calendar')};
    if(x.scheduled)find('[data-add]').onclick=add;
@@ -4362,7 +4373,7 @@ const Hub=(()=>{
   const mark=typeof marks[nw.s]==='string'?'<img src="'+esc(marks[nw.s])+'" alt="" referrerpolicy="no-referrer">':I('globe','s');
   const when=nw.st>0?new Date(nw.st*1000).toLocaleDateString(LOC(),{day:'numeric',month:'short'}):'';
   const pic=/^https:\/\//.test(nw.i||'')?'<img class="nwimg" src="'+esc(nw.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="16" height="9" onerror="this.remove()">':'';
-  return '<div class="nwc" role="link" tabindex="0" data-news="'+nw.id+'" aria-label="'+esc(sw(4)+': '+nw.t)+'"><span class="nwh"><span class="brandMark">'+mark+'</span><b>'+esc(nw.s||'')+'</b>'+(when?'<small>'+esc(when)+'</small>':'')+'</span><b class="nwt">'+esc(nw.t||'')+'</b>'+pic+(nw.d?'<span class="nwd">'+esc(nw.d)+'</span>':'')+'<small class="nwf">'+I('bulletin','s')+esc(sw(4))+'</small></div>'
+  return '<div class="nwc" role="link" tabindex="0" data-news="'+nw.id+'" aria-label="'+esc(sw(4)+': '+nw.t)+'"><span class="nwh"><span class="brandMark">'+mark+'</span><b>'+esc(nw.s||'')+'</b>'+(when?'<small>'+esc(when)+'</small>':'')+'</span><b class="nwt">'+esc(nw.t||'')+'</b>'+pic+(wholeSentences(nw.d)?'<span class="nwd">'+esc(wholeSentences(nw.d))+'</span>':'')+'<small class="nwf">'+I('bulletin','s')+esc(sw(4))+'</small></div>'
  }
  function sharePost(nw){
   if(!me())return;
@@ -5557,7 +5568,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='9ea83f9755';let updLast=0,updShown=false;
+const BUILD='178aeced79';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

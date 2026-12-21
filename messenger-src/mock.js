@@ -142,7 +142,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/push/sub')return{ok:true};
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};
  if(p==='/api/p2/rt/test'){emit('p2','',{t:'ping'},[MEID]);return{tabs:1}}
- if(p==='/api/p2/call/ice')return{iceServers:[]};
+ if(p==='/api/p2/call/ice')return window.P2_ICE||{iceServers:[]};
  if(p==='/api/p2/receipts'){DB.receipts=DB.receipts||[];const out=[];for(const it of (B.items||[])){const [k,id]=String(it.chat).split(':');const peer=k==='u'?id:'',group=k==='g'?id:'';
    let r=DB.receipts.find(x=>x.user===MEID&&x.peer===peer&&x.group===group);if(!r){r={id:rid(),user:MEID,peer,group,delivered:'',read:''};DB.receipts.push(r)}
    const d=String(it.d||'').replace('T',' '),rr=String(it.r||'').replace('T',' ');if(rr>r.read)r.read=rr;if(d>r.delivered)r.delivered=d;if(r.read>r.delivered)r.delivered=r.read;out.push(r);

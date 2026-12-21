@@ -2247,3 +2247,4 @@ html:not(.mono){--hl:var(--accent)}
 /* Dec 21 23:00 (Paul2): no logo at the top of News on phones; and the bottom bar must not ride up on the keyboard */
 .phLogo{display:none!important}
 @media(max-width:759px){body:has(input:focus,textarea:focus,[contenteditable=true]:focus) #app>.tabs{display:none!important}}
+@media(max-width:759px){#app>.rail{transition:transform .14s cubic-bezier(.2,.8,.2,1),visibility .14s}}

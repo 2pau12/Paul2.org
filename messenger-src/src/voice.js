@@ -60,7 +60,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    if(s==='granted'||this.okVisit||!IOS){this.hideTap();await this.start();return}
    this.waitTap=true;this.status();if(!this.tapShown)this.tapOffer()}
   finally{this.asking=false}},
- tapOffer(){this.show('tap',t('Tap to start “Hey Thaleon”'));const p=$('#thpill');if(!p)return;this.tapShown=true;
+ tapOffer(){this.show('tap',t('Tap to start “{w}”',{w:Hey.wordName()}));const p=$('#thpill');if(!p)return;this.tapShown=true;
   p.onclick=e=>{if(e.target.closest('.thx')){this.hideTap();return}this.tapStart()};
   clearTimeout(this.tt);this.tt=setTimeout(()=>this.hideTap(),12000)},
  hideTap(){clearTimeout(this.tt);const p=$('#thpill');if(p&&this.mode==='tap'){p.onclick=null;this.show(null)}},
@@ -89,11 +89,14 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(['listen','think','speak'].includes(this.st)&&this.since&&now-this.since>(this.st==='think'?150000:40000))this.end();   // stuck: back to listening for the phrase
   if(this.ctx&&this.st!=='off'){
    if(this.ctx.state!=='running')try{this.ctx.resume()}catch(e){}
+   // the browser keeps sound off until the first click on the page (Chrome, Opera GX): no sound comes in, so offer the tap
+   if(this.ctx.state==='suspended'&&!document.hidden){this.lastAudio=now;this.waitTap=true;this.status();if(!this.tapShown&&this.st==='idle')this.tapOffer();return}
+   if(this.waitTap&&this.ctx.state==='running'){this.waitTap=false;this.hideTap();this.status()}
    const tr=this.stream&&this.stream.getAudioTracks()[0];
    if(this.lastAudio&&now-this.lastAudio>12000&&!document.hidden||tr&&tr.readyState==='ended'){this.lastAudio=0;this.stop()}}},   // the microphone went quiet: start it again (tick does)
  paused(){return (typeof inCall==='function'&&inCall())||(typeof Dict!=='undefined'&&Dict.on)},
  // ---------- audio in ----------
- audio(d){const {pcm,rms}=d;this.lastAudio=Date.now();
+ audio(d){const {pcm,rms}=d;this.lastAudio=Date.now();this.rms=rms;
   if(this.st==='idle'){
    if(rms<this.nf*2.5)this.nf=this.nf*0.97+rms*0.03;
    this.pre.push(pcm);if(this.pre.length>25)this.pre.shift();   // the last 2 s: the wake phrase itself, checked again by speech to text
@@ -107,14 +110,17 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(rms>th){if(!this.verify||this.k>5)this.voiced++;this.quiet=0}else this.quiet++;
   if(!this.started&&this.voiced>=2)this.started=true;
   if(this.started&&this.quiet>=(this.endQuiet||12))return this.heard();
-  if(!this.started&&n>=75)return this.end();          // nothing said within 6 s
+  if(!this.started&&n>=(this.talking?250:75))return this.end();   // nothing said within 6 s (20 s in conversation mode)
   if(n>=150)return this.heard()},                      // 12 s at most
  fromWorker(d){
   if(d.type==='ready'){this.ready=true;this.status();return}
   if(d.type==='error'){this.err=t('“Hey Thaleon” couldn’t start on this device.');this.status();return}
   if(d.type!=='score'||this.st!=='idle')return;
   const th=+LS.get('p2m-hey-th')||0.5;
-  this.hits=d.s>=th?this.hits+1:0;this.word=d.w||'thaleon';
+  let sc=d.s,w=d.w||'thaleon';
+  if(d.all){sc=0;for(const [k,v] of Object.entries(d.all))if(Hey.wordOk(k)&&v>sc){sc=v;w=k}}else if(!Hey.wordOk(w))sc=0;   // only the chosen wake word
+  d={s:sc};this.heardWord=w;
+  this.hits=d.s>=th?this.hits+1:0;
   if(d.s>=Math.min(0.9,th+0.3)||this.hits>=2)this.wake()},
  // ---------- one conversation turn ----------
  // Paul2 (Dec 21): it woke up when nobody said "Hey Thaleon". So a wake is first checked in silence: the last
@@ -124,7 +130,8 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   this.worker.postMessage({type:'reset'});this.hits=0;const tok=++this.token,pre=this.pre.slice();
   this.listen(pre,true,true);this.pre=[];
   this.check=(async()=>{let ok=true;
-   try{const r=await req('/api/p2/stt',{body:{audio:Hey.wav(Hey.join(pre)),lang:LANG,preview:true}});ok=Hey.afterWake(r.text||'',true)!==null}catch(e){}   // can't check: let the question decide
+   let heard=null;try{const r=await req('/api/p2/stt',{body:{audio:Hey.wav(Hey.join(pre)),lang:LANG,preview:true}});heard=String(r.text||'').trim();ok=Hey.afterWake(heard,true)!==null}catch(e){}   // can't check: let the question decide
+   this.lastWake={at:Date.now(),text:heard,ok};this.status();   // shown in Settings > Thaleon, to see what it heard
    if(tok!==this.token)return false;
    if(!ok){this.end();return false}
    this.chime('wake');if(this.st==='listen'){this.show('listen',t('Listening…'));if(!this.started)this.n0=this.rec.length}   // the 6 s to start talking count from the chime
@@ -149,14 +156,23 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(reply)await this.say(reply,tok);
   if(tok!==this.token)return;
   if(/[?？]\s*$/.test(reply||'')){this.extra=null;this.chime('wake');return this.listen()}   // Thaleon asked something back
-  const extra=this.extra;this.extra=null;this.end();if(extra)this.offer(extra)},
+  // conversation mode (Paul2, Dec 21): after the answer it keeps listening, no "Hey Thaleon" needed, until "stop"
+  if(Hey.talkOn()&&!Hey.STOP.test(text)){if(this.extra)this.keep=this.extra;this.extra=null;this.talking=true;return this.listen()}
+  const extra=this.extra||this.keep;this.extra=null;this.keep=null;this.end();if(extra)this.offer(extra)},
+ talkOn(){return !!PREFS.thtalk},
+ // Paul2 (Dec 21): "bingbing works better than thalon so use bing bing as default". Settings > Thaleon > Wake word.
+ word(){return ['bingbing','thaleon','both'].includes(PREFS.thword)?PREFS.thword:'both'},   // both work; the app shows BingBing
+ wordOk(w){const c=Hey.word();return c==='both'||c===w},
+ wordName(){return Hey.word()==='thaleon'?'Hey Thaleon':'BingBing'},
+ // what ends a conversation: "stop", "stop listening", "that's all", "bye"... in the six languages
+ STOP:/^(?:(?:ok(?:ay)?|thanks?|thank you|bedankt|merci|danke|mulțumesc|multumesc|grazie)[\s,.!]*)?(?:stop(?:\s+listening)?|stopp?(?:en)?|stop met luisteren|hou op|cancel|never ?mind|nothing|be quiet|that'?s (?:all|it)|bye|goodbye|see you|dat is alles|dat was het|laat maar|doei|arr[eê]te(?:\s+d'écouter)?|c'est tout|au revoir|laisse tomber|hör auf(?:\s+zuzuhören)?|das war'?s|tschüss|abbrechen|gata|ajunge|asta e tot|la revedere|nu mai asculta|basta|smetti(?:\s+di ascoltare)?|è tutto|arrivederci|annulla)[\s.!]*$/iu,
  // a link or places go with the answer: the pill stays for a few seconds, a tap opens them
  offer({label,run}){const p=$('#thpill');if(!p)return;const tok=this.token;
   p.className='thpill on done';p.querySelector('.tx').textContent=label;
   const go=e=>{if(e.target.closest('.thx'))return;p.onclick=null;this.show(null);run()};p.onclick=go;
   clearTimeout(this.ot);this.ot=setTimeout(()=>{if(tok===this.token&&/ done/.test(p.className)){p.onclick=null;this.show(null)}},8000)},
  fail(msg){this.chime('none');this.show('think',msg||t('Something went wrong.'));clearTimeout(this.ft);this.ft=setTimeout(()=>{if(this.st==='think')this.end()},2600)},
- end(off){this.token++;this.check=null;this.again=false;this.replyLang=null;this.spoken=null;clearTimeout(this.ft);clearTimeout(this.ot);const pp=$('#thpill');if(pp)pp.onclick=null;if(typeof HeyApp!=='undefined')HeyApp.pending=null;this.stopVoice();this.rec=[];if(this.st!=='off'&&!off)this.st=this.ctx?'idle':'off';this.show(null)},
+ end(off){const keep=this.keep;this.keep=null;this.talking=false;this.token++;this.check=null;this.again=false;this.replyLang=null;this.spoken=null;clearTimeout(this.ft);clearTimeout(this.ot);const pp=$('#thpill');if(pp)pp.onclick=null;if(typeof HeyApp!=='undefined')HeyApp.pending=null;this.stopVoice();this.rec=[];if(this.st!=='off'&&!off)this.st=this.ctx?'idle':'off';this.show(null);if(keep&&!off)this.offer(keep)},
  // a timer going off: three chimes, then Thaleon says it (also when "Hey Thaleon" is switched off)
  async announce(text){if(this.st!=='idle'&&this.st!=='off')return;const tok=++this.token;
   for(let i=0;i<3;i++){this.chime('wake');await new Promise(r=>setTimeout(r,700))}
@@ -167,7 +183,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   const app=await HeyApp.run(text);if(app!=null)return app;
   if(typeof Places!=='undefined'&&Places.voice){const r=await Places.voice(text);if(r!=null)return r}
   if(typeof ThChess!=='undefined'){const r=await ThChess.voice(text);if(r!=null)return r}   // "let's play chess": a game against Thaleon (chess-thaleon.js)
-  if(/^(stop|cancel|never ?mind|nothing|be quiet|that'?s all|stopp?en?|annuleer|laat maar|arr[eê]te|annule|laisse tomber|hör auf|abbrechen|vergiss es|gata|anulează|las[ăa]|basta|annulla|lascia stare)[.!]*$/i.test(text))return '';
+  if(/^(stop|cancel|never ?mind|nothing|be quiet|that'?s all|stopp?en?|annuleer|laat maar|arr[eê]te|annule|laisse tomber|hör auf|abbrechen|vergiss es|gata|anulează|las[ăa]|basta|annulla|lascia stare)[.!]*$/i.test(text)||Hey.STOP.test(text))return '';
   let m=text.match(/^(?:please\s+|can you\s+|could you\s+)?(video\s?call|call|ring|phone|bel|videobel|appelle|appeler|ruf|anrufen|videoanruf|sună|suna|apelează|apeleaza|chiama|videochiama)(?:-[lo]|-le|-i)?\s+(.+?)(?:\s+(?:an|op))?(?:\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore))?[.!?]*$/i);
   if(m){const who=m[2].replace(/^(to|naar|à|an|pe|a)\s+/i,''),f=this.friend(who);
    if(!f)return t('I can’t find {name} in your contacts.',{name:who});
@@ -273,7 +289,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   u.onend=u.onerror=ok;this.utt=u;this.local=true;speechSynthesis.speak(u)})},
  stopVoice(){try{if(this.src){const s=this.src;this.src=null;this.an=null;s.onended&&s.onended();s.stop()}}catch(e){}if(this.local){try{speechSynthesis.cancel()}catch(e){}this.local=false}},
  async sample(id,btn){const v=this.voices().find(x=>x[0]===id);if(!v)return;btn&&btn.classList.add('busy');
-  try{const txt=t('Hi, I’m Thaleon. Say “Hey Thaleon” whenever you need me.');const r=await req('/api/p2/thaleon/tts',{body:{text:txt,lang:LANG,voice:id,speed:this.speed()}}).catch(e=>e);
+  try{const txt=t('Hi, I’m Thaleon. Say “{w}” whenever you need me.',{w:Hey.wordName()});const r=await req('/api/p2/thaleon/tts',{body:{text:txt,lang:LANG,voice:id,speed:this.speed()}}).catch(e=>e);
    if(!r||!r.audio){toast(t('Thaleon’s voices arrive with the next server update.'));return}
    this.stopVoice();const b=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));const buf=await actx().decodeAudioData(b.buffer);const tok=++this.token;
    this.show('speak',null,true);await this.play(buf,tok);if(tok===this.token)this.show(null)}
@@ -321,30 +337,37 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  afterWake(s,phrase){const w=String(s||'').trim().split(/\s+/).filter(Boolean),plain=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
   const hey=a=>/^(hey|hee|hei|hej|ehi|ehy|hay|heey|heyy|he|hi|eh|ei|ey|ok|okay|a)$/.test(a);
   for(let i=0;i<Math.min(w.length,phrase?6:10);i++){const a=plain(w[i]);
-   if(hey(a)&&Hey.isName(plain(w[i+1]||''),plain(w[i+2]||'')))return Hey.clean(w.slice(i).join(' '));
-   if(i===0&&Hey.isName(a,plain(w[1]||''),true))return Hey.clean(w.join(' '))   // speech to text sometimes drops a quick "hey"
-   if(Hey.isBing(a,plain(w[i+1]||'')))return Hey.clean(w.slice(i).join(' '))}
+   const th=Hey.wordOk('thaleon'),bb=Hey.wordOk('bingbing');
+   if(th&&hey(a)&&Hey.isName(plain(w[i+1]||''),plain(w[i+2]||'')))return Hey.clean(w.slice(i).join(' '));
+   if(th&&i===0&&Hey.isName(a,plain(w[1]||''),true))return Hey.clean(w.join(' '))   // speech to text sometimes drops a quick "hey"
+   if(bb&&Hey.isBing(a,plain(w[i+1]||'')))return Hey.clean(w.slice(i).join(' '))}
   return null},
- // Paul2 (Dec 21): "it should wake up with BingBing", but as an easter egg, not advertised anywhere: a backup for when
- // "Hey Thaleon" isn't recognised. Written as "BingBing", "Bing Bing", "Bing, bing", "Bing-bing".
+ // "BingBing" (Paul2, Dec 21; the default wake word since "bingbing works better"). Written as "BingBing",
+ // "Bing Bing", "Bing, bing", "Bing-bing".
  // "Bing" once, "bing bong", "ping pong", "bling bling", "bingo" and "Ben Ben" don't count.
  isBing(a,b){const one='b(?:ing|eng|in+g?)';return new RegExp('^'+one+one+'s?$').test(a)||new RegExp('^'+one+'$').test(a)&&new RegExp('^'+one+'s?$').test(b||'')},
- isName(a,b,strict){const sim=x=>{x=x.replace(/^th/,'t').replace(/^d/,'t').replace(/ll/g,'l').replace(/y/g,'i');return /^t.*n$/.test(x)?Hey.sim(x,'taleon'):0};   // starts like "Th", ends on "n": not Sally, Salion, Galleon, talent
+ isName(a,b,strict){const sim=x=>{x=x.replace(/^(?:st|s|i)(?=t?h?al)/,'t').replace(/^th/,'t').replace(/^d/,'t').replace(/ll/g,'l').replace(/y/g,'i');return /^t.*n$/.test(x)?Hey.sim(x,'taleon'):0};   // starts like "Th", ends on "n": not Sally, Galleon, talent
+   // Paul2's own "Hey Thaleon" gets written "Hey Stallion" and "Salion" by speech to text (Dec 21), so those count
   const need=strict?0.8:0.65;if(a.length>=4&&sim(a)>=need)return true;
   return !!b&&a.length<=4&&(a+b).length>=6&&sim(a+b)>=need},   // "the leon", "tal eon"
  clean(s){s=String(s||'').trim().replace(/^[\s,.!?…-]+/,'');
   s=s.replace(/^(?:(?:hey|hé|hi|ok(?:ay)?)[\s,.!-]*)?b(?:ing|eng|in+g?)[\s,.!-]*b(?:ing|eng|in+g?)s?\b[\s,.!?…-]*/i,'');   // "BingBing, ..." 
-  s=s.replace(/^((hey|hé|hee|hei|hej|ehi|ehy|hay|heey|heyy|hi|ey|a|ok(ay)?)[\s,.!-]*)?(t?h?al+e?[iy]?[oa]n|leon|lion|t?h?al+ion|the lion|tally on|taleon|thalia|italian)\b[\s,.!?…-]*/i,'');
+  s=s.replace(/^((hey|hé|hee|hei|hej|ehi|ehy|hay|heey|heyy|hi|ey|a|ok(ay)?)[\s,.!-]*)?(s?t?h?al+e?[iy]?[oa]n|leon|lion|s?t?h?al+ion|the lion|tally on|taleon|thalia|italian)\b[\s,.!?…-]*/i,'');
   return s.replace(/^[\s,.!?…-]+/,'').trim()},
  speakable(s){return String(s||'').replace(/```[\s\S]*?```/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|~]+/g,'')
   .replace(/^\s*[-•]\s+/gm,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s*°\s*C\b/g,' '+t('degrees')).replace(/(\d)\s*km\/h\b/g,'$1 '+t('kilometres per hour')).replace(/\n{2,}/g,'. ').replace(/\n/g,', ').replace(/\s{2,}/g,' ').replace(/([.!?])\s*\./g,'$1').trim()},
  sentences(s){const raw=s.split(/(?<=[.!?…])\s+/),out=[];for(const x of raw){if(out.length&&(out[out.length-1].length<40||x.length<12)&&out[out.length-1].length+x.length<260)out[out.length-1]+=' '+x;else out.push(x)}
   return out.flatMap(x=>x.length<=300?[x]:x.match(/.{1,280}(\s|$)/g)).map(x=>x.trim()).filter(Boolean)},
  status(){const el=$('#heyst');if(!el)return;
-  const tap=this.st==='off'&&this.enabled()&&this.waitTap&&!this.err;el.classList.toggle('tap',tap);
+  const tap=(this.st==='off'||this.ctx&&this.ctx.state==='suspended')&&this.enabled()&&this.waitTap&&!this.err;el.classList.toggle('tap',tap);
   el.onclick=tap?e=>{e.preventDefault();e.stopPropagation();this.tapStart()}:null;
-  el.textContent=this.err||(tap?t('Tap here to start listening.'):this.st==='off'?(this.enabled()?t('Starting…'):t('Off')):!this.ready?t('Getting ready…'):this.paused()?t('Paused during calls and dictation.'):t('Listening for “Hey Thaleon”.'));
-  el.classList.toggle('red',!!this.err)}};
+  el.textContent=this.err||(tap?t('Tap here to start listening.'):this.st==='off'?(this.enabled()?t('Starting…'):t('Off')):!this.ready?t('Getting ready…'):this.paused()?t('Paused during calls and dictation.'):t('Listening for “{w}”.',{w:Hey.wordName()}));
+  el.classList.toggle('red',!!this.err);
+  // what it heard the last time it woke up (Paul2, Dec 21: "hey thaleon doesnt work on pc"), and a bar that moves with the mic
+  const lw=this.lastWake,lt=$('#heylast');
+  if(lt){const fresh=lw&&Date.now()-lw.at<600000&&this.st!=='off';lt.hidden=!fresh;
+   if(fresh)lt.textContent=lw.text==null?t('Last time: the words couldn’t be checked.'):!lw.text?t('Last time: no clear words.'):lw.ok?t('Last time it heard: “{text}”',{text:lw.text.slice(0,80).replace(/[.!?…]+$/,'')}):t('Last time it heard: “{text}”. That isn’t the wake word, so it stayed quiet.',{text:lw.text.slice(0,80).replace(/[.!?…]+$/,'')})}
+  const lv=$('#heylv');if(lv){lv.hidden=!this.ctx||this.st==='off';clearInterval(this.lvT);if(!lv.hidden)this.lvT=setInterval(()=>{const b=$('#heylv i');if(!b){clearInterval(this.lvT);return}b.style.width=Math.min(100,Math.round(Math.sqrt(this.rms||0)*260))+'%'},120)}}};
 setInterval(()=>Hey.tick(),2000);
 // back after a while (an iPhone app opened again from the background): offer the tap again
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Hey.away=Date.now();else if(Hey.away&&Date.now()-Hey.away>300000)Hey.tapShown=false});
@@ -354,8 +377,10 @@ document.addEventListener('keydown',()=>{try{if(ACX&&ACX.state==='suspended')ACX
 function sThaleon(w){
  const vrow=([id,name,g,acc])=>'<button class="item thvoice'+(Hey.voice()===id?' on':'')+'" type="button" data-v="'+esc(id)+'">'+I(Hey.voice()===id?'check':'sound')+'<span class="t"><b>'+esc(name)+'</b><small>'+t(g==='f'?'Female voice':'Male voice')+(acc?' · '+t(acc):'')+'</small></span><span class="ibtn thplay" role="button" tabindex="0" data-p="'+esc(id)+'" aria-label="'+esc(t('Listen'))+'">'+I('play')+'</span></button>';
  w.innerHTML='<div class="group"><div class="gt">Hey Thaleon</div>'+
-  '<label class="item">'+I('mic')+'<span class="t"><b>'+t('Listen for “Hey Thaleon”')+'</b><small>'+t('Say “Hey Thaleon” while Paul2 is open, then ask anything. The phrase is recognised on this device: nothing is sent until you say it.')+'</small><small id="heyst" class="heyst"></small></span>'+sw('hey',Hey.enabled())+'</label>'+
-  '<div class="item">'+I('info')+'<span class="t"><small>'+(IOS?t('On iPhone and iPad it listens while Paul2 is open on the screen. When the phone is locked, use “Hey Siri, Thaleon” (below).')+'</small><small class="thtry">'+(navigator.standalone?t('iPhone asks for the microphone each time you open Paul2 from the Home Screen. That’s Apple’s rule for web apps. In Safari it can be allowed for good: open paul2.org, tap the page menu next to the address, then Website Settings, Microphone, Allow.'):t('To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow.')):t('On a computer it keeps listening while Paul2 is open, also in a tab in the background.'))+'</small><small class="thtry">'+t('Try: “Hey Thaleon, good morning”, “Hey Thaleon, call Anna”, “Hey Thaleon, play Coldplay” or “Hey Thaleon, what’s the weather in Brussels?”')+'</small><small class="thtry">'+t('It works all over the app: “open News”, “send Anna: I’m on my way”, “any new messages?”, “what’s the news?”, “explain this” on a News story, “answer” when a call rings, “set a timer for 10 minutes”, “dark mode”, “speak slower”.')+'</small></span></div>'+
+  '<label class="item">'+I('mic')+'<span class="t"><b>'+t('Listen for “{w}”',{w:Hey.wordName()})+'</b><small>'+t('Say “{w}” while Paul2 is open, then ask anything. The phrase is recognised on this device: nothing is sent until you say it.',{w:Hey.wordName()})+'</small><small id="heyst" class="heyst"></small><span class="heylv" id="heylv" hidden><i></i></span><small id="heylast" class="heylast" hidden></small></span>'+sw('hey',Hey.enabled())+'</label>'+
+  '<div class="item thword">'+I('mic')+'<span class="t"><b>'+t('Wake word')+'</b><div style="margin-top:8px">'+seg('thword',[['bingbing','BingBing'],['thaleon','Hey Thaleon'],['both',t('Both')]],Hey.word())+'</div></span></div>'+
+  '<label class="item">'+I('chat')+'<span class="t"><b>'+t('Keep the conversation going')+'</b><small>'+t('After answering, Thaleon keeps listening, so you can ask a follow-up or debate without saying “{w}” again. Say “stop” when you’re done.',{w:Hey.wordName()})+'</small></span>'+sw('thtalk',Hey.talkOn())+'</label>'+
+  '<div class="item">'+I('info')+'<span class="t"><small>'+(IOS?t('On iPhone and iPad it listens while Paul2 is open on the screen. When the phone is locked, use “Hey Siri, Thaleon” (below).')+'</small><small class="thtry">'+(navigator.standalone?t('iPhone asks for the microphone each time you open Paul2 from the Home Screen. That’s Apple’s rule for web apps. In Safari it can be allowed for good: open paul2.org, tap the page menu next to the address, then Website Settings, Microphone, Allow.'):t('To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow.')):t('On a computer it keeps listening while Paul2 is open, also in a tab in the background.'))+'</small><small class="thtry">'+t('Try: “{w}, good morning”, “{w}, call Anna”, “{w}, play Coldplay” or “{w}, what’s the weather in Brussels?”',{w:Hey.wordName()})+'</small><small class="thtry">'+t('It works all over the app: “open News”, “send Anna: I’m on my way”, “any new messages?”, “what’s the news?”, “explain this” on a News story, “answer” when a call rings, “set a timer for 10 minutes”, “dark mode”, “speak slower”.')+'</small></span></div>'+
   '</div>'+
   '<div class="group"><div class="gt">'+t('Thaleon’s voice')+'</div>'+Hey.voices().map(vrow).join('')+
   '<p class="hint" style="padding:6px 16px 12px">'+t('Voices are made with Piper, an open speech engine, from recordings that may be used freely.')+(LANG==='fr'?' SIWIS (CC BY 4.0).':LANG==='it'&&Hey.voice().includes('serena')?' Serena: MLS (CC BY 4.0).':'')+'</p></div>'+
@@ -363,6 +388,8 @@ function sThaleon(w){
   '<div class="group"><div class="gt">'+t('Speed')+'</div><div style="padding:6px 16px 16px">'+seg('thspd',[[0.88,t('Slower')],[1,t('Normal')],[1.12,t('Faster')]],[0.88,1,1.12].reduce((a,b)=>Math.abs(b-Hey.speed())<Math.abs(a-Hey.speed())?b:a))+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Hey Siri, Thaleon')+'</div><button class="item" type="button" id="thsiri">'+I('phone')+'<span class="t"><b>'+t('Ask Thaleon from a locked iPhone')+'</b><small>'+t('A shortcut lets you say “Hey Siri, Thaleon” and ask, without opening Paul2.')+'</small></span>'+I('chev','chev')+'</button></div>';
  Hey.status();
+ $('#thtalk').onchange=e=>savePrefs({thtalk:e.target.checked});
+ wireSeg('thword',v=>{savePrefs({thword:v});sThaleon(w)});
  $('#hey').onchange=async e=>{const on=e.target.checked;if(on){e.target.checked=false;heySetup()}else{await Hey.setOn(false)}};
  w.querySelectorAll('.thvoice').forEach(b=>b.onclick=e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();return Hey.sample(p.dataset.p,p)}
   savePrefs({thvoice:Object.assign({},PREFS.thvoice||{},{[LANG]:b.dataset.v})});sThaleon(w);Hey.sample(b.dataset.v)});
@@ -371,7 +398,7 @@ function sThaleon(w){
  if(typeof Desk!=='undefined')Desk.settings(w)}   // Thaleon anywhere on this PC (desk.js)
 // Switching it on is one short setup: the microphone, the voice, the light.
 function heySetup(){
- const el=sheet('<div class="thsetup"><h3>Hey Thaleon</h3><p>'+t('Two quick steps, then just say “Hey Thaleon”.')+'</p>'+
+ const el=sheet('<div class="thsetup"><h3>Hey Thaleon</h3><p>'+t('Two quick steps, then just say “{w}”.',{w:Hey.wordName()})+'</p>'+
   '<ol class="thsteps"><li><b>'+t('Microphone')+'</b><span>'+t('Paul2 listens for the phrase on this device only.')+'</span><button class="btn sm" type="button" id="thmic">'+I('mic','s')+t('Allow')+'</button></li>'+
   '<li><b>'+t('Thaleon’s voice')+'</b><span>'+t('Tap a name to hear it.')+'</span><div class="thvs">'+Hey.voices().map(([id,name])=>'<button type="button" class="chip'+(Hey.voice()===id?' on':'')+'" data-v="'+esc(id)+'">'+esc(name)+'</button>').join('')+'</div></li>'+
   '</ol>'+
@@ -381,7 +408,7 @@ function heySetup(){
  mic.onclick=async()=>{const ok=await Hey.setOn(true);if(ok)ready();else toast(Hey.err||t('Allow the microphone to use “Hey Thaleon”.'))};
  el.querySelectorAll('.thvs [data-v]').forEach(b=>b.onclick=()=>{el.querySelectorAll('.thvs .chip').forEach(x=>x.classList.toggle('on',x===b));savePrefs({thvoice:Object.assign({},PREFS.thvoice||{},{[LANG]:b.dataset.v})});Hey.sample(b.dataset.v)});
  el.querySelector('[data-no]').onclick=()=>{closeSheet();Hey.setOn(false);refreshThaleonPage()};
- done.onclick=()=>{closeSheet();toast(t('Say “Hey Thaleon” to start.'));refreshThaleonPage()}}
+ done.onclick=()=>{closeSheet();toast(t('Say “{w}” to start.',{w:Hey.wordName()}));refreshThaleonPage()}}
 function refreshThaleonPage(){const w=$('#sp');if(w&&ROUTE.view==='settings'&&ROUTE.id==='thaleon')sThaleon(w)}
 // "Hey Siri, Thaleon": a personal key for a Shortcut, so a locked iPhone can ask Thaleon (answers are read out by Siri)
 async function siriSetup(){

@@ -1237,3 +1237,19 @@
 1236|Ca iPhone-ul să nu mai ceară microfonul de fiecare dată: atinge meniul paginii de lângă adresă, apoi Setări site web, Microfon, Permite.
 1237|Atinge ca să pornești „Hey Thaleon”
 1238|Atinge aici ca să înceapă să asculte.
+1239|Continuă conversația
+1240|După ce răspunde, Thaleon continuă să asculte, ca să poți întreba mai departe sau dezbate fără să mai spui „{w}”. Spune „stop” când ai terminat.
+1241|Data trecută: cuvintele nu au putut fi verificate.
+1242|Data trecută: niciun cuvânt clar.
+1243|Data trecută a auzit: „{text}”
+1244|Data trecută a auzit: „{text}”. Acesta nu e cuvântul de activare, așa că a rămas tăcut.
+1245|Atinge ca să pornești „{w}”
+1246|Salut, sunt Thaleon. Spune „{w}” oricând ai nevoie de mine.
+1247|Ascultă după „{w}”.
+1248|Ascultă „{w}”
+1249|Spune „{w}” cât timp Paul2 e deschis, apoi întreabă orice. Fraza e recunoscută pe acest dispozitiv: nu se trimite nimic până nu o spui.
+1250|Încearcă: „{w}, bună dimineața”, „{w}, sună-o pe Anna”, „{w}, pune Coldplay” sau „{w}, cum e vremea în București?”
+1251|Doi pași rapizi, apoi spune doar „{w}”.
+1252|Spune „{w}” ca să începi.
+1253|Cuvânt de activare
+1254|Amândouă

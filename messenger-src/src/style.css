@@ -2026,6 +2026,9 @@ html #heyst.tap{color:#2b5cff;font-weight:600;cursor:pointer}
 @keyframes thpulse{50%{transform:scale(1.15)}}
 .item .heyst{display:block;margin-top:4px;color:var(--accent);font-weight:600}
 .item .heyst.red{color:var(--danger)}
+.item .heylv{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;max-width:220px;overflow:hidden}.item .heylv[hidden],.item .heylast[hidden]{display:none}
+.item .heylv i{display:block;height:100%;width:0;background:#2b5cff;border-radius:2px;transition:width .1s linear}
+.item .heylast{display:block;margin-top:4px}
 .item.thvoice.on b{color:var(--accent)}
 .item.thvoice .thplay{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--raise);flex:none}
 .item.thvoice .thplay.busy{opacity:.5}

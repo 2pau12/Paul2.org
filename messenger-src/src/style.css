@@ -2217,10 +2217,9 @@ html.mono .newsTabs [aria-pressed=true]:after{background:var(--hl)}
 html.mono .newsPage :is(.directory,.translation,.newsMeta .sourceLink),html.mono .newsAside .allSources,
 html.mono.dark .newsPage :is(.directory,.translation,.newsMeta .sourceLink),html.mono.dark .newsAside .allSources{color:var(--hl)}
 html.mono .badge,html.mono #app .badge{background:var(--hl);color:#fff}
-.newsPage .newsStory footer [data-vote="1"][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote="1"][aria-pressed=true]{color:var(--like)}
+/* (no pink likes: Paul2 asked on Dec 21 for a pressed like to be filled in black/white, no colour) */
 .newsStory footer [data-save][aria-pressed=true],html.dark .newsPage .newsStory footer [data-save][aria-pressed=true]{color:var(--hl)}
 @media(hover:hover){
- .newsPage .newsStory footer [data-vote="1"]:hover{color:var(--like)}
  .newsPage .newsStory footer :is([data-save],[data-share]):hover{color:var(--hl)}
 }
 @keyframes p2pop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
@@ -2241,3 +2240,7 @@ html.mono .badge,html.mono #app .badge{background:var(--hl);color:#fff}
  .shead .pbtn .ic{width:20px;height:20px}
  .shead h1{min-width:0;overflow-wrap:break-word}
 }
+/* Dec 21 22:44 (Paul2): "lets aim more into the direction of look twitter had before x ... instead of black accents blue ones".
+   Twitter blue is the default colour now: buttons, links, the selected tab, your own chat bubbles; white text on it in dark mode too. */
+html.dark:not(.mono){--accent-ink:#ffffff}
+html:not(.mono){--hl:var(--accent)}

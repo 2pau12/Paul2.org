@@ -120,6 +120,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/file'){if(window.P2_FAKE_DOC)return window.P2_FAKE_DOC(B);return{error:'read'}}
+ if(p==='/api/p2/thaleon/tts'){if(window.P2_FAKE_TTS)return window.P2_FAKE_TTS(B);throw Object.assign(new Error('Not found.'),{status:404})}
+ if(p==='/api/p2/thaleon/siri-key')return{key:'th_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)};
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/viewing'){window.__viewing=B.chat;return{ok:true}}
  // chess: the same rules file as the real server (load src/chess-rules.js before this file for chess)

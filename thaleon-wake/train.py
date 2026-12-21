@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Trains the "Thaleon" wake word model for openWakeWord, from scratch, on a normal computer (no GPU).
+"""Trains the "Hey Thaleon" wake word model for openWakeWord, from scratch, on a normal computer (no GPU).
 
+Only "Hey Thaleon" wakes it: "Thaleon" on its own (in a sentence about Thaleon) must not.
 Everything it learns from is made here, so the model is ours to use and sell:
-  * "Thaleon" spoken by 900+ synthetic voices (Piper en_US-libritts-high, trained only on LibriTTS,
+  * "Hey Thaleon" spoken by 900+ synthetic voices (Piper en_US-libritts-high, trained only on LibriTTS,
     CC BY 4.0) and a Flemish voice (Piper nl-rdh-medium, CC0), in several pronunciations,
     speeds and rooms, over noise and background talk;
-  * lots of things that are NOT "Thaleon": look-alike words ("the lion", "Thalia", "stallion"...),
+  * lots of things that are NOT "Hey Thaleon": "Thaleon" alone, "hey" + look-alikes ("hey Leon", "hey Siri"),
+    look-alike words ("the lion", "Thalia", "stallion"...),
     ordinary sentences, noise and music-like sounds.
 openWakeWord's own feature models (melspectrogram + Google's speech embedding, Apache 2.0) turn
 audio into features; only a small network on top is trained here and saved as ONNX.
 
-  python3 train_wakeword.py --voices DIR --out thaleon.onnx [--positives 6000] [--negatives 9000]
+  python3 train.py --voices DIR --out thaleon.onnx [--positives 6000] [--negatives 9000]
 """
 import argparse
 import math
@@ -24,10 +26,20 @@ import numpy as np
 SR = 16000
 WIN = int(2.0 * SR)     # each training clip is 2 s; the model looks at the last 1.28 s
 
-# How people may say it. The model learns all of them; the Pi's Whisper check accepts the same.
-SAY = ["Thaleon", "Thalion", "Thaleon.", "Thaleon!", "Thaleon?", "Tha-lay-on", "Ta-lay-on", "Thay-lee-on",
-       "Thal-ee-on", "Tah-lee-on", "Thalleon", "Taleon", "Talion"]
-SAY_NL = ["Thaleon", "Taleon", "Ta-lee-jon", "Tha-lee-on", "Talejon"]
+# How people may say it. The model learns all of them.
+NAME = ["Thaleon", "Thalion", "Tha-lay-on", "Ta-lay-on", "Thay-lee-on", "Thal-ee-on", "Tah-lee-on", "Thalleon",
+        "Taleon", "Talion"]
+SAY = (["Hey " + n for n in NAME] + ["Hey, " + n for n in NAME[:4]] + ["Hey Thaleon.", "Hey Thaleon!", "Hey Thaleon?",
+       "Hay Thaleon", "Hey Talion!", "Heyy Thaleon"])
+SAY_NL = ["Hé Thaleon", "Hee Taleon", "Hey Talejon", "Hé Ta-lee-on", "Hey Thaleon"]
+# the name alone, or in a sentence without "hey", must not wake it
+NAME_ALONE = NAME + ["Thaleon.", "Thaleon!", "Thaleon?", "Thaleon, what time is it?", "I asked Thaleon yesterday.",
+                     "Thaleon is my assistant.", "Okay Thaleon.", "Thanks Thaleon.", "They named it Thaleon."]
+HEY_OTHER = ["hey Leon", "hey Taylor", "hey the lion", "hey Thalia", "hey Italian", "hey stallion", "hey Siri",
+             "hey Google", "hey there", "hey Talia", "hey Natalia", "hey Napoleon", "hey Avalon", "hey you", "hey Theo",
+             "hey Ellen", "hey Teflon", "hey Taiwan", "hey Toulon", "hey tell you on", "hey everyone", "hey Dylan",
+             "hey Helen", "hey Allen", "hey Daniel", "hey Talon", "hey Valerie", "hey Natalie", "hey Tyler", "hey Jarvis",
+             "hey Mycroft", "hey Alexa", "hey Siri, play music", "hey, how are you?", "hey hey"]
 
 CONFUSE = ["the lion", "Thalia", "tally", "Taylor", "Italian", "stallion", "medallion", "battalion", "Napoleon",
            "chameleon", "galleon", "tell you on", "the Leon", "Leon", "Nathalie", "Natalia", "talent", "telephone",
@@ -39,7 +51,8 @@ CONFUSE = ["the lion", "Thalia", "tally", "Taylor", "Italian", "stallion", "meda
            "melon", "Helen", "Ellen", "Allen", "Dylan", "Teflon", "Taiwan", "Tehran", "Toulon", "Thalys",
            "tell young", "tall one", "the line", "tail on", "Thalberg", "hey Leon", "say Leon", "Napoli",
            "mahogany", "Tagalog", "Galleon", "Caledonian", "Marathon", "Parthenon", "Thal"]
-CONFUSE_NL = ["de leeuw", "Thalia", "taal", "Italië", "Napoleon", "kameleon", "talent", "telefoon", "Leon",
+CONFUSE = CONFUSE + NAME_ALONE * 3 + HEY_OTHER
+CONFUSE_NL = ["Thaleon", "Taleon", "hé Leon", "hé daar", "hoi Thaleon?", "de leeuw", "Thalia", "taal", "Italië", "Napoleon", "kameleon", "talent", "telefoon", "Leon",
               "Natalie", "ballon", "salon", "miljoen", "de lijn", "tal van", "dag Leon", "Valentijn"]
 
 WORDS = ("the of and to in is you that it he was for on are as with his they at be this have from or one had by "

@@ -1,0 +1,55 @@
+{
+  "name": "paul2-desktop",
+  "productName": "Paul2",
+  "version": "1.0.0",
+  "description": "Paul2 for Windows, with Thaleon: a shortcut and Hey Thaleon from anywhere on your PC",
+  "main": "main.js",
+  "author": "Paul2",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "org.paul2.app",
+    "productName": "Paul2",
+    "copyright": "\u00a9 2026 Paul2",
+    "files": [
+      "main.js",
+      "win.js",
+      "helper.ps1",
+      "preload-app.js",
+      "preload-bar.js",
+      "bar.html",
+      "icon.png",
+      "tray.png",
+      "tray-dark.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": true,
+      "executableName": "Paul2"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Paul2-Setup.exe",
+      "shortcutName": "Paul2",
+      "runAfterFinish": true
+    },
+    "asarUnpack": [
+      "helper.ps1"
+    ]
+  }
+}

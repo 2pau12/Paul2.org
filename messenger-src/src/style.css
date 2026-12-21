@@ -2315,3 +2315,9 @@ h3 .pnote{display:block;font-weight:400;margin:6px 0 0}
 }
 .pmap .lnk,.prsheet .lnk{padding:4px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 @media(hover:hover){.pmap .lnk:hover,.prsheet .lnk:hover{text-decoration:underline}}
+html.deskbar .thpill{display:none!important}   /* Thaleon for Windows shows the drop-down at the top of the screen instead */
+/* chess against Thaleon: the level under the board buttons */
+.chlvl{display:flex;align-items:center;gap:12px;margin-top:12px;max-width:420px}
+.chlvl>span{font-size:13.5px;color:var(--muted);font-weight:600}
+.chlvl .seg{flex:1}.chlvl .seg button{white-space:nowrap;padding:0 8px}
+html.desk #rinst{display:none!important}   /* already the app */

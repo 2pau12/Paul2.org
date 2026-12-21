@@ -1,0 +1,20 @@
+// The bridge from the Paul2 page to Paul2 for Windows (Thaleon anywhere on the PC). Only paul2.org gets it (main.js checks the sender too).
+const { contextBridge, ipcRenderer } = require('electron');
+const ok = location.origin === 'https://paul2.org' || (process.env.P2_URL && location.href.startsWith(process.env.P2_URL));
+const EVENTS = ['hotkey', 'ctx', 'typed', 'typing', 'cancel', 'offer', 'hey', 'cfg', 'go'];
+if (ok) contextBridge.exposeInMainWorld('p2desk', {
+  version: '1.0.0',
+  on: (ch, fn) => { if (EVENTS.includes(ch) && typeof fn === 'function') ipcRenderer.on('p2:' + ch, (e, d) => fn(d)); },
+  bar: s => ipcRenderer.send('bar', s),
+  lv: v => ipcRenderer.send('lv', v),
+  state: s => ipcRenderer.send('state', s),
+  showApp: () => ipcRenderer.send('showApp'),
+  context: () => ipcRenderer.invoke('context'),
+  type: text => ipcRenderer.invoke('type', String(text)),
+  open: url => ipcRenderer.invoke('open', String(url)),
+  app: name => ipcRenderer.invoke('app', String(name)),
+  media: (k, n) => ipcRenderer.invoke('media', { k, n }),
+  local: o => ipcRenderer.invoke('local', o),
+  get: () => ipcRenderer.invoke('get'),
+  set: o => ipcRenderer.invoke('set', o)
+});

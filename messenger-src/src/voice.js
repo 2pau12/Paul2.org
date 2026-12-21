@@ -102,7 +102,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   const th=Math.max(0.012,this.nf*3.5),n=this.rec.length-this.n0;
   if(rms>th){this.voiced++;this.quiet=0}else this.quiet++;
   if(!this.started&&this.voiced>=2)this.started=true;
-  if(this.started&&this.quiet>=12)return this.heard();
+  if(this.started&&this.quiet>=(this.endQuiet||12))return this.heard();
   if(!this.started&&n>=75)return this.end();          // nothing said within 6 s
   if(n>=150)return this.heard()},                      // 12 s at most
  fromWorker(d){
@@ -159,6 +159,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   // the rest of the app first: tabs, messages, News, calls, settings, timers (voice-app.js), then the Map (places.js)
   const app=await HeyApp.run(text);if(app!=null)return app;
   if(typeof Places!=='undefined'&&Places.voice){const r=await Places.voice(text);if(r!=null)return r}
+  if(typeof ThChess!=='undefined'){const r=ThChess.voice(text);if(r!=null)return r}   // "let's play chess": a game against Thaleon (chess-thaleon.js)
   if(/^(stop|cancel|never ?mind|nothing|be quiet|that'?s all|stopp?en?|annuleer|laat maar|arr[eê]te|annule|laisse tomber|hör auf|abbrechen|vergiss es|gata|anulează|las[ăa]|basta|annulla|lascia stare)[.!]*$/i.test(text))return '';
   let m=text.match(/^(?:please\s+|can you\s+|could you\s+)?(video\s?call|call|ring|phone|bel|videobel|appelle|appeler|ruf|anrufen|videoanruf|sună|suna|apelează|apeleaza|chiama|videochiama)(?:-[lo]|-le|-i)?\s+(.+?)(?:\s+(?:an|op))?(?:\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore))?[.!?]*$/i);
   if(m){const who=m[2].replace(/^(to|naar|à|an|pe|a)\s+/i,''),f=this.friend(who);
@@ -352,7 +353,8 @@ function sThaleon(w){
  w.querySelectorAll('.thvoice').forEach(b=>b.onclick=e=>{const p=e.target.closest('[data-p]');if(p){e.preventDefault();return Hey.sample(p.dataset.p,p)}
   savePrefs({thvoice:Object.assign({},PREFS.thvoice||{},{[LANG]:b.dataset.v})});sThaleon(w);Hey.sample(b.dataset.v)});
  wireSeg('thspd',v=>savePrefs({thspeed:+v}));
- $('#thsiri').onclick=siriSetup}
+ $('#thsiri').onclick=siriSetup;
+ if(typeof Desk!=='undefined')Desk.settings(w)}   // Thaleon anywhere on this PC (desk.js)
 // Switching it on is one short setup: the microphone, the voice, the light.
 function heySetup(){
  const el=sheet('<div class="thsetup"><h3>Hey Thaleon</h3><p>'+t('Two quick steps, then just say “Hey Thaleon”.')+'</p>'+

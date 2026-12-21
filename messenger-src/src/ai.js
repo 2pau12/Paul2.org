@@ -162,6 +162,7 @@ const AI={wait:false,
 
   if(Hub.command(text))return;
   if(Cal.command(text))return;
+  if(typeof ThChess!=='undefined'&&ThChess.PLAY.test(text.toLowerCase().replace(/[’`]/g,"'"))){const r=ThChess.voice(text);if(r!=null)return}   // "let's play chess": a game against Thaleon
   const owner=meId(),memory=this.memory(this.all(),text);
   const talk=this.all().filter(m=>!m.err&&!m.doc),hist=talk.slice(pc?-12:-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   const prevAI=talk.filter(m=>m.from==='ai').slice(-1)[0],docs=this.docs();

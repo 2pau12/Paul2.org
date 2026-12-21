@@ -168,9 +168,10 @@ s("", bbox=[47.36, 8.52, 47.39, 8.56])
 assert len(asked) == n, asked[n:]
 print("places-search: all good")
 
-# 14. through Thaleon's whole answer: places come before links ("go to Walibi"), but "go to YouTube" stays a link
+# 14. through Thaleon's whole answer. The Map was removed (Paul2, Dec 21), so "go to Walibi" (directions) no longer
+# gets places with a route; "go to YouTube" stays a link and shops/restaurants still come as places.
 a = p2ai.answer("let's go to Walibi", [], "en", loc=HERE_LOC)
-assert a.get("nav") and a["places"][0]["name"] == "Walibi Belgium", a
+assert not a.get("nav"), a
 a = p2ai.answer("go to youtube", [], "en", loc=HERE_LOC)
 assert not a.get("places") and "youtube" in json.dumps(a).lower(), a
 a = p2ai.answer("where can I buy toilet paper?", [], "en", loc=HERE_LOC)

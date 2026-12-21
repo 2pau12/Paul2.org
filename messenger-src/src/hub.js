@@ -1,4 +1,4 @@
-/* News (Keryx), the navigation rail and the More menu. Plan (calendar.js) lives in Paul2 itself since Dec 21. */
+/* News (Keryx) and the navigation menu. */
 const Hub=(()=>{
  const words={
  en:'News|Plan|More|For you|Top|Latest|Today|Upcoming|Saved|Following|Search stories|Interests|All topics|Follow|Unfollow|Save|Share|Source|Scheduled|Published|No stories found|Refresh|Choose your interests|Everything|Without politics|Politics only|Add to Plan|Ask Thaleon|Show more|Your briefing|Updated|No stories available yet|Follow a topic|Search or ask Thaleon…|Show less|No matching source information.|Choose shortcuts',
@@ -47,16 +47,10 @@ const Hub=(()=>{
   // Between phone and laptop width (a tablet held upright) the menu shows icons only unless the person opened it,
   // so the chat keeps its room. The logo opens and closes the names at every width.
   const tight=()=>innerWidth>=760&&innerWidth<900;
-  const paint=()=>{nav.classList.toggle('compact',tight()?prefs.narrow!==false:prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=prefs.hide.includes(b.dataset.tab);LS.set(key,prefs)};
+  const paint=()=>{nav.classList.toggle('compact',tight()?prefs.narrow!==false:prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=false;LS.set(key,prefs)};
   let sized;addEventListener('resize',()=>{clearTimeout(sized);sized=setTimeout(()=>{if(nav.isConnected&&meId())paint()},160)});
   const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">Paul2</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);if(tight())prefs.narrow=!nav.classList.contains('compact');else prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
-  const edit=document.createElement('button');edit.className='rbtn';edit.dataset.more='';edit.type='button';edit.title=w(36);edit.setAttribute('aria-label',w(36));edit.setAttribute('aria-haspopup','dialog');edit.innerHTML=I('moreh')+'<span class="rl">'+w(2)+'</span>';nav.querySelector('.grow').before(edit);
-  edit.onclick=()=>{const bs=$$('[data-tab]:not([data-tab="settings"]):not([data-tab="chats"])',nav);
-   const hints={en:['Tap a section to open it. Use the switches to show or hide shortcuts in your navigation.','Show'],de:['Tippe auf einen Bereich, um ihn zu öffnen. Mit den Schaltern blendest du Verknüpfungen ein oder aus.','Anzeigen'],nl:['Tik op een onderdeel om het te openen. Gebruik de schakelaars om snelkoppelingen in je navigatie te tonen of te verbergen.','Tonen'],fr:['Touchez une section pour l’ouvrir. Utilisez les interrupteurs pour afficher ou masquer les raccourcis.','Afficher'],it:['Tocca una sezione per aprirla. Usa gli interruttori per mostrare o nascondere le scorciatoie nella navigazione.','Mostra'],ro:['Atinge o secțiune pentru a o deschide. Folosește comutatoarele pentru a afișa sau ascunde scurtăturile.','Arată']}[LANG];
-   const box=sheet('<h3>'+w(36)+'</h3><p class="hint">'+hints[0]+'</p><div class="hubPicks">'+bs.map((x,i)=>'<div class="hubPick"><button type="button" class="hubOpen" data-open="'+i+'">'+x.querySelector('svg').outerHTML+'<span>'+esc(x.querySelector('.rl').textContent)+'</span></button><label class="sw"><input type="checkbox" data-show="'+x.dataset.tab+'" aria-label="'+esc(hints[1]+' '+x.title)+'" '+(!x.hidden?'checked':'')+'><i></i></label></div>').join('')+'</div>');
-   $$('input',box).forEach((x,i)=>x.onchange=()=>{bs[i].hidden=!x.checked;prefs.hide=bs.filter(y=>y.hidden).map(y=>y.dataset.tab);paint()});
-   $$('[data-open]',box).forEach(x=>x.onclick=()=>{closeSheet();bs[x.dataset.open].click()})
-  };paint()
+  paint()
   const edge=document.createElement('button'),shade=document.createElement('button');
   edge.className='railEdge';edge.ariaLabel=t('Main');shade.className='railShade';shade.ariaLabel=t('Close');
   nav.after(edge,shade);
@@ -66,7 +60,7 @@ const Hub=(()=>{
   const tip=(n=0)=>{
    if(LS.get(tipKey)||tipEl||!nav.isConnected||n>120)return;
    if(innerWidth>=760||$('#scrim')||$('#auth')||ROUTE.view!=='chats'||document.body.classList.contains('open')||nav.classList.contains('opened'))return setTimeout(tip,1500,n+1);
-   const names=['news','plan','map','thaleon'].map(k=>$('[data-tab="'+k+'"]:not([hidden]) .rl',nav)?.textContent).filter(Boolean).join(', ');
+   const names=['bookmarks','contacts'].map(k=>$('[data-tab="'+k+'"]:not([hidden]) .rl',nav)?.textContent).filter(Boolean).join(', ');
    tipEl=document.createElement('div');tipEl.className='railTip';tipEl.setAttribute('role','status');
    tipEl.innerHTML='<p>'+esc(hw(17,names))+'</p><button type="button" class="btn sm">'+esc(hw(18))+'</button>';
    edge.after(tipEl);edge.classList.add('hint');tipEl.onclick=tipOff
@@ -97,7 +91,6 @@ const Hub=(()=>{
    },{passive:false});
   }
  }
- function more(){menu([['news/saved','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([path,icon,name])=>({icon,label:label(name)||t(name),run:()=>go('#/'+path)})),w(2))}
  const marks=/*PUBLISHER_MARKS*/{};
  const prefsPath='/api/p2/keryx/prefs';
  const strings=()=>({
@@ -517,15 +510,13 @@ const Hub=(()=>{
     sharePost({id:x.id,t:String(displayed.title||x.title),s:x.source,st:x.stamp,u:/^https:\/\//.test(x.url)?x.url:'',
      i:img?x.image:embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':'',d:firstSentences(text,240)})};
    find('[data-share]').onclick=share;
-   const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date,end:'',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/plan')};
-   if(x.scheduled)find('[data-add]').onclick=add;
    const hist=[];
    qa.innerHTML='<div></div><p class="qaHint">'+esc(hw(15))+'</p><form class="newsFind"><input required maxlength="850" placeholder="'+esc(hw(16))+'" aria-label="'+w(27)+'"><button aria-label="'+w(27)+'">'+I('send','s')+'</button></form>';
    find('[data-ask]').onclick=()=>{qa.hidden=!qa.hidden;if(!qa.hidden)$('input',qa).focus()};
    $('form',qa).onsubmit=async e=>{
     e.preventDefault();const field=$('input',qa),q=field.value.trim();if(!q||field.disabled)return;
-    const action=/^(?:please |can you )?(save|follow|unfollow|share|add to (?:my )?calendar)(?: this(?: story)?)?[.!?]*$/i.exec(q)?.[1].toLowerCase();
-    if(action){field.value='';if(action==='share')return share();if(action.startsWith('add')&&x.scheduled)return add();if(action.endsWith('follow'))return visit(x.source);if(action==='save'){const k='saved';if(prefs[k].includes(x.id)!==(action!=='unfollow'))toggle(k,x.id);mark();return}}
+    const action=/^(?:please |can you )?(save|follow|unfollow|share)(?: this(?: story)?)?[.!?]*$/i.exec(q)?.[1].toLowerCase();
+    if(action){field.value='';if(action==='share')return share();if(action.endsWith('follow'))return visit(x.source);if(action==='save'){const k='saved';if(prefs[k].includes(x.id)!==(action!=='unfollow'))toggle(k,x.id);mark();return}}
     field.disabled=true;field.value='';qa.classList.add('asked');const a=document.createElement('p'),u=document.createElement('b');u.textContent=q;a.textContent='Thaleon …';qa.firstChild.append(u,a);
     try{const tier=AI.tier(),r=await req('/api/p2/ai/ask',{body:{q,story:x.id,history:hist.slice(-4),lang:LANG,tier,pcOptIn:tier!=='easy'}});a.textContent=r.text||w(35);hist.push({r:'u',t:q},{r:'a',t:a.textContent});a.insertAdjacentHTML('beforeend','<br>'+source)}
     catch(err){a.textContent=err.message}finally{field.disabled=false}
@@ -795,7 +786,7 @@ const Hub=(()=>{
   // top of For you, on wide screens a list in the side panel. Its place is kept free while it loads, so nothing jumps.
   const topNow=document.createElement('section');topNow.className='topNow';topNow.hidden=true;topNow.innerHTML='<h3></h3><div class="topStrip"></div>';$('h3',topNow).textContent=hw(1);
   // With a mouse the row gets round arrows and can be dragged, like the rows on the Map.
-  try{Places.hrow($('.topStrip',topNow))}catch{}
+  hrow($('.topStrip',topNow))
   const safeUrl=u=>{try{const m=new URL(u);return m.protocol==='https:'&&!m.username&&!m.password&&(!m.port||m.port==='443')}catch{return false}};
   const picOf=x=>safeUrl(x.image)?x.image:typeof x.embedVideoId==='string'&&/^[A-Za-z0-9_-]{11}$/.test(x.embedVideoId)?'https://i.ytimg.com/vi/'+x.embedVideoId+'/hqdefault.jpg':'';
   let topSeq=0;
@@ -932,5 +923,5 @@ const Hub=(()=>{
   async set(on){const uid=meId(),r=await req('/api/p2/keryx/alerts',{body:on===undefined?{}:{on:!!on}});if(uid===meId())LS.set('newsalerts-'+uid,!!r.on);return !!r.on}};
  // Signing out: forget the feed that was kept for a quick return.
  function reset(){feedCache=null;translationCache.clear();badge(0)}
- return {following,strings,open,rail,more,command,label,card,sharePost,badge,reset,alerts,draft:null}
+ return {following,strings,open,rail,command,label,card,sharePost,badge,reset,alerts}
 })();

@@ -144,14 +144,11 @@ const Conv={
  near(){const b=$('#msgs');return!b||b.scrollHeight-b.scrollTop-b.clientHeight<200},
  bottom(smooth){const b=$('#msgs');if(!b)return;const go=()=>b.scrollTo({top:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
  actions(id){const m=CUR&&CUR.msgs.find(x=>x.id===id);if(!m||m._tmp)return;const mine=m.from===meId();
-  if(CUR.kind==='a')return menu([m.plain&&{icon:'calendar',label:t('Add with Thaleon'),run:()=>Cal.ask(m.plain,m.created)},
-   m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},{icon:'trash',label:t('Delete'),red:1,run:()=>AI.del(m.id)}]);
-  if(CUR.kind==='o')return menu([m.plain&&{icon:'calendar',label:t('Add with Thaleon'),run:()=>Cal.ask(m.plain,m.created)},
-   m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},
+  if(CUR.kind==='a')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},{icon:'trash',label:t('Delete'),red:1,run:()=>AI.del(m.id)}]);
+  if(CUR.kind==='o')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},
    me().mod&&{icon:'trash',label:t('Delete for everyone'),red:1,run:async()=>{if(!await confirmBox(t('Delete this message?'),t('It will be removed for everyone.'),t('Delete'),{danger:1}))return;try{await Official.del(m.id);this.remove(m.id);loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}}}]);
   menu([m.plain!==null&&{icon:'reply',label:t('Reply'),run:()=>this.reply(m)},
    {icon:'clock',label:REM.list.some(r=>r.chat===CUR.key&&r.msg===m.id&&!r.done)?t('Change reminder'):t('Remind me later'),run:()=>remindPick(CUR.key,m.id)},
-   m.plain&&{icon:'calendar',label:t('Add with Thaleon'),run:()=>Cal.ask(m.plain,m.created)},
    m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},
    (m.image||m.video)&&{icon:'download',label:t('Open full size'),run:async()=>window.open(fileUrl(m,m.image||m.video,'',await fileToken()),'_blank','noopener')},
    m.f&&{icon:'download',label:t('Save'),run:async()=>{try{const u=await Media.url(m,'enc',m.f);const a=document.createElement('a');a.href=u;a.download=(m.f.t==='video'?'Paul2 video':'Paul2 photo')+'.'+((m.f.m||'').split('/')[1]||'jpg').replace('quicktime','mov');document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message)}}},

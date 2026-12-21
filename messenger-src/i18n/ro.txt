@@ -1231,3 +1231,7 @@
 1230|Cronometrul tău de {time} s-a terminat.
 1231|Merge peste tot în aplicație: „deschide știrile”, „trimite-i lui Anna: sunt pe drum”, „mesaje noi?”, „care sunt știrile?”, „explică asta” la o știre, „răspunde” când sună, „pune un cronometru de 10 minute”, „modul întunecat”, „vorbește mai încet”.
 1232|{name} a trimis {n} mesaje: {text}
+1233|Atinge ca să vezi în Thaleon
+1234|Doi pași rapizi, apoi spune doar „Hey Thaleon”.
+1235|iPhone-ul cere microfonul de fiecare dată când deschizi Paul2 de pe ecranul principal. Așa e regula Apple pentru aplicațiile web. În Safari îl poți permite pentru totdeauna: deschide paul2.org, atinge meniul paginii de lângă adresă, apoi Setări site web, Microfon, Permite.
+1236|Ca iPhone-ul să nu mai ceară microfonul de fiecare dată: atinge meniul paginii de lângă adresă, apoi Setări site web, Microfon, Permite.

@@ -1231,3 +1231,7 @@
 1230|Je timer van {time} is afgelopen.
 1231|Het werkt overal in de app: “open Nieuws”, “stuur Anna: ik ben onderweg”, “nieuwe berichten?”, “wat is het nieuws?”, “leg dit uit” bij een nieuwsbericht, “opnemen” als er gebeld wordt, “zet een timer van 10 minuten”, “donkere modus”, “praat langzamer”.
 1232|{name} stuurde {n} berichten: {text}
+1233|Tik om het in Thaleon te zien
+1234|Twee snelle stappen, en dan zeg je gewoon “Hey Thaleon”.
+1235|Een iPhone vraagt de microfoon elke keer dat je Paul2 opent vanaf het beginscherm. Dat is de regel van Apple voor webapps. In Safari kun je hem voorgoed toestaan: open paul2.org, tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
+1236|Zo vraagt je iPhone de microfoon niet elke keer: tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.

@@ -1231,3 +1231,7 @@
 1230|Il tuo timer di {time} è finito.
 1231|Funziona in tutta l’app: “apri le notizie”, “scrivi ad Anna: sto arrivando”, “nuovi messaggi?”, “che notizie ci sono?”, “spiega questo” su una notizia, “rispondi” quando squilla, “imposta un timer di 10 minuti”, “modalità scura”, “parla più lentamente”.
 1232|{name} ha mandato {n} messaggi: {text}
+1233|Tocca per vederlo in Thaleon
+1234|Due passi veloci, poi di’ solo “Hey Thaleon”.
+1235|L’iPhone chiede il microfono ogni volta che apri Paul2 dalla schermata Home. È la regola di Apple per le web app. In Safari puoi consentirlo per sempre: apri paul2.org, tocca il menu della pagina accanto all’indirizzo, poi Impostazioni sito web, Microfono, Consenti.
+1236|Per non far chiedere il microfono all’iPhone ogni volta: tocca il menu della pagina accanto all’indirizzo, poi Impostazioni sito web, Microfono, Consenti.

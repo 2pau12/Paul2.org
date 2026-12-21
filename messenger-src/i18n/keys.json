@@ -1231,5 +1231,9 @@
   "{n} seconds",
   "Your {time} timer is done.",
   "It works all over the app: “open News”, “send Anna: I’m on my way”, “any new messages?”, “what’s the news?”, “explain this” on a News story, “answer” when a call rings, “set a timer for 10 minutes”, “dark mode”, “speak slower”.",
-  "{name} sent {n} messages: {text}"
+  "{name} sent {n} messages: {text}",
+  "Tap to see it in Thaleon",
+  "Two quick steps, then just say “Hey Thaleon”.",
+  "iPhone asks for the microphone each time you open Paul2 from the Home Screen. That’s Apple’s rule for web apps. In Safari it can be allowed for good: open paul2.org, tap the page menu next to the address, then Website Settings, Microphone, Allow.",
+  "To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow."
 ]

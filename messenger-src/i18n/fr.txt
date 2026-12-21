@@ -1231,3 +1231,7 @@
 1230|Ton minuteur de {time} est terminé.
 1231|Ça marche partout dans l’app : « ouvre les actualités », « envoie à Anna : j’arrive », « des nouveaux messages ? », « quelles sont les infos ? », « explique ça » sur un article, « réponds » quand ça sonne, « mets un minuteur de 10 minutes », « mode sombre », « parle plus lentement ».
 1232|{name} a envoyé {n} messages : {text}
+1233|Touche pour le voir dans Thaleon
+1234|Deux étapes rapides, puis dis simplement « Hey Thaleon ».
+1235|L’iPhone demande le micro à chaque fois que tu ouvres Paul2 depuis l’écran d’accueil. C’est la règle d’Apple pour les apps web. Dans Safari, tu peux l’autoriser pour de bon : ouvre paul2.org, touche le menu de la page à côté de l’adresse, puis Réglages du site web, Micro, Autoriser.
+1236|Pour que l’iPhone arrête de demander le micro à chaque fois : touche le menu de la page à côté de l’adresse, puis Réglages du site web, Micro, Autoriser.

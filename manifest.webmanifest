@@ -2,11 +2,11 @@
   "name": "Paul2",
   "short_name": "Paul2",
   "description": "Private messaging and calls. End-to-end encrypted, no ads.",
-  "start_url": "/#/chats",
+  "start_url": "/#/news",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#2b5cff",
+  "theme_color": "#000000",
   "categories": [
     "social",
     "communication"

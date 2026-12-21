@@ -124,16 +124,16 @@ function callsClosed(st){const ua=navigator.userAgent;
 function sLook(w){
  w.innerHTML='<div class="group"><div class="gt">'+t('Preview')+'</div><div class="preview"><div class="m first"><div class="b">'+t('Hey! Did you see the new design?')+'<span class="meta">10:41</span></div></div><div class="m me first"><div class="b">'+t('Yes, it looks great')+' 🎉<span class="meta">10:42'+I('check')+'</span></div></div></div></div>'+
   '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['system',t('System')],['light',t('Light')],['dark',t('Dark')]],PREFS.theme)+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Colour')+'</div><div class="swatches">'+ACCENTS.map(([c,n])=>'<button class="swatch'+(PREFS.accent===c?' on':'')+'" type="button" data-c="'+c+'" style="background:'+c+'" title="'+t(n)+'" aria-label="'+t(n)+'"></button>').join('')+
-   '<label class="swatch" title="'+t('Custom')+'" style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);cursor:pointer"><input type="color" id="cc" value="'+PREFS.accent+'" style="opacity:0;width:100%;height:100%;cursor:pointer"></label></div></div>'+
+  '<div class="group"><div class="gt">'+t('Colour')+'</div><div class="swatches">'+ACCENTS.map(([c,n])=>'<button class="swatch'+(PREFS.accent===c?' on':'')+'" type="button" data-c="'+c+'" style="background:'+(c==='mono'?'linear-gradient(135deg,#0f1419 50%,#ffffff 50%);box-shadow:inset 0 0 0 1px #cfd9de':c)+'" title="'+t(n)+'" aria-label="'+t(n)+'"></button>').join('')+
+   '<label class="swatch" title="'+t('Custom')+'" style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);cursor:pointer"><input type="color" id="cc" value="'+(PREFS.accent==='mono'?'#0f1419':PREFS.accent)+'" style="opacity:0;width:100%;height:100%;cursor:pointer"></label></div></div>'+
   '<div class="group"><div class="gt">'+t('Chat wallpaper')+'</div><div class="walls">'+Object.entries(WALLS).map(([k,v])=>'<button class="wall'+(PREFS.wall===k?' on':'')+'" type="button" data-w="'+k+'" style="background-color:var(--chatbg);background-image:'+(v[1]||'none')+';background-size:'+(v[2]||'auto')+'"><span>'+t(v[0])+'</span></button>').join('')+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Text size')+'</div><div style="padding:6px 16px 16px">'+seg('fs',[[14,t('Small')],[15,t('Normal')],[16,t('Large')],[18,t('Huge')]],PREFS.fs)+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Message bubbles')+'</div><div style="padding:6px 16px 16px">'+seg('bb',[['round',t('Round')],['soft',t('Soft')],['square',t('Square')]],PREFS.bubble)+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Chat list')+'</div><div style="padding:6px 16px 16px">'+seg('dn',[['normal',t('Comfortable')],['compact',t('Compact')]],PREFS.density)+'</div></div>'+
   '<button class="btn ghost wide" type="button" id="rs">'+t('Reset to default')+'</button>';
  wireSeg('th',v=>savePrefs({theme:v}));wireSeg('fs',v=>savePrefs({fs:+v}));wireSeg('bb',v=>savePrefs({bubble:v}));wireSeg('dn',v=>savePrefs({density:v}));
- w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savePrefs({accent:b.dataset.c});sLook(w)});
- $('#cc').onchange=e=>{savePrefs({accent:e.target.value});sLook(w)};
+ w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savePrefs({accent:b.dataset.c,accentSet:true});sLook(w)});
+ $('#cc').onchange=e=>{savePrefs({accent:e.target.value,accentSet:true});sLook(w)};
  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{savePrefs({wall:b.dataset.w});w.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#rs').onclick=()=>{const {muted}=PREFS;savePrefs(Object.assign({},PDEF,{muted}));sLook(w)}}
 

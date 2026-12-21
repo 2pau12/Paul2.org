@@ -2039,9 +2039,6 @@ input{text-overflow:ellipsis}
  /* the floating tab bar is back on the list screens and in News: Chats, News, Thaleon, Calls one tap away */
  body:not(.open) #app>.tabs,body.hub-open:not(.thaleon) #app>.tabs{display:flex!important;position:absolute}
  html.kb body #app>.tabs,body.cal-open #app>.tabs{display:none!important}
- #app>.tabs .tab span:not(.badge){font-size:11px;font-weight:600;letter-spacing:-.1px}
- #app>.tabs .tab.on span:not(.badge){font-weight:700}
- #app>.tabs .tab.on .ic{stroke-width:2.2}
  /* room under the last row so the bar never covers it */
  .side .sbody{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  html.shortvp .side .sbody{padding-bottom:88px}
@@ -2070,8 +2067,78 @@ input{text-overflow:ellipsis}
  .side .row{min-height:74px;gap:13px;padding:0 16px}
  .side .row .nm{font-size:16.5px;letter-spacing:-.2px}
  .side .row .sub{font-size:14.5px}
- /* Messages: rounder bubbles with a soft corner on the sender's side */
- .main:not(.vega) .m .b{border-radius:20px;padding-top:8px;padding-bottom:8px}
- .main:not(.vega) .m:not(.me).first .b{border-top-left-radius:7px}
- .main:not(.vega) .m.me.first .b{border-top-right-radius:7px}
 }
+
+/* ================= Like X (Paul2, Dec 21 20:34): black and white, not blue; squarer bubbles; profile pictures as
+   rounded squares (people and news outlets); phones get X's icon-only bar with Thaleon in the middle ================= */
+:root{--accent:#0f1419;--accent-ink:#ffffff;--cta:var(--accent);--cta-ink:var(--accent-ink);--cta-hover:color-mix(in srgb,var(--accent) 86%,#fff);--logo-ink:#ffffff;--avr:26%}
+:root.dark{--accent:#eff3f4;--accent-ink:#0f1419;--cta:var(--accent);--cta-ink:var(--accent-ink);--cta-hover:color-mix(in srgb,var(--accent) 86%,#000);--logo-ink:#000000}
+.badge,#app .badge{background:var(--accent);color:var(--accent-ink)}
+/* someone who picked a colour in Settings > Appearance keeps it, with white text on it */
+:root[style*="--accent:"]{--accent-ink:#ffffff}
+.btn:hover{background:var(--cta-hover)}
+/* the Paul2 logo: a black square with a white P (white with a black P in dark mode) */
+.rail .logo,.hubFold>svg,.phLogo,.empty .logo,.loading .logo,.av.off{color:var(--text)}
+#app>.rail .hubFold>svg{color:var(--text)}
+/* Thaleon: the same black and white */
+.av.ai{background:var(--text);color:var(--panel)}
+.aihero .av.ai{background:var(--text);color:var(--panel)}
+/* profile pictures and news outlets: rounded squares */
+.av,.av img,.avpick,.newsAvatar,.newsAvatar .brandMark,.brandMark,.phMe .av{border-radius:var(--avr)!important}
+.av.ai{border-radius:var(--avr)}
+.st .ring,.sring{border-radius:calc(var(--avr) + 4%)}
+.st .ring:not(.seen):not(.none)::before,.sring::before{border-radius:calc(var(--avr) + 4%);background:var(--text);animation:none}
+.st .ring.seen{background:var(--line)}
+.st .ring .av{box-shadow:0 0 0 2.5px var(--panel)}
+/* pictures without a photo: grey with dark letters instead of bright colours */
+.av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#cfd9de!important;color:#0f1419}
+:root.dark .av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#333639!important;color:#e7e9ea}
+/* messages: squarer bubbles; mine are black (white in dark mode) */
+:root{--out:var(--accent);--out-ink:var(--accent-ink)}
+#main .b{border-radius:var(--r-bubble)}
+#main .m:not(.me).first .b{border-top-left-radius:3px}
+#main .m.me.first .b{border-top-right-radius:3px}
+#main .m.me .b .meta .tk.read{color:inherit;opacity:1}
+#main .m.me .b .meta{color:color-mix(in srgb,var(--out-ink) 70%,transparent)}
+.chip.on,.chips .chip.on{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}
+.phMe,.phLogo,#app>.rail .phoneOnly{display:none}
+@media(max-width:759px){
+ /* X's bottom bar: full width, icons only, Thaleon in the middle */
+ body:not(.open) #app>.tabs,body.hub-open:not(.thaleon) #app>.tabs{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 4px max(4px,calc(env(safe-area-inset-bottom) - 10px));gap:0;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:none}
+ html.shortvp body #app>.tabs{bottom:0;padding-bottom:4px}
+ #app>.tabs .tab{padding:10px 0;border-radius:0;background:none!important;color:var(--text)}
+ #app>.tabs .tab>span:not(.badge){display:none}
+ #app>.tabs .tab>.ic{width:26px;height:26px;stroke-width:1.75}
+ #app>.tabs .tab.on>.ic{stroke-width:2.6}
+ #app>.tabs .tab .badge{top:4px;left:calc(50% + 4px);background:var(--accent);color:var(--accent-ink)}
+ /* your picture at the top left opens the menu; News shows the Paul2 logo in the middle, like X */
+ .phMe{display:block;flex:none;padding:0;margin-right:12px;line-height:0}
+ .phMe .av{width:34px;height:34px;font-size:13px}
+ .hubHead{position:relative}
+ .hubHead h1{display:none}
+ .phLogo{display:block;position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);pointer-events:none}
+ .phLogo svg{width:100%;height:100%;display:block}
+ /* the slide-out menu, like X's: you on top, then Bookmarks, Calls, Contacts, Settings */
+ #app>.rail{gap:2px}
+ #app>.rail .hubFold,#app>.rail #rinst,#app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:none!important}
+ #app>.rail .phoneOnly{display:flex}
+ #app>.rail .grow{display:none}
+ #app>.rail .me{order:-1;position:static!important;margin:4px 0 18px!important;padding:6px 4px!important;flex-direction:column;align-items:flex-start!important;gap:10px;background:none!important;box-shadow:none!important}
+ #app>.rail .me::before{display:none}
+ #app>.rail .me .av{width:44px;height:44px}
+ #app>.rail .me .person b{font-size:18px}
+ #app>.rail .me .meSet{display:none}
+ #app>.rail .rbtn:not(.me) .rl{font-size:20px;font-weight:700;letter-spacing:-.3px}
+ #app>.rail .rbtn.on{background:none;color:var(--text)}
+ /* no pull tab on the edge any more (the picture opens the menu); the edge still takes the swipe */
+ .railEdge{width:14px;opacity:0}
+ .railEdge:after{display:none}
+ .railTip{display:none!important}
+}
+/* the rest of the blue: Thaleon's model dot and slider, call buttons in chat */
+.tierDot{background:var(--text);animation:none}
+.tierHeading strong,.tierSteps button[aria-pressed=true]{color:var(--text)}
+.tierSlider{--accent:var(--text)}
+.chcall .chc-ic{background:var(--text);color:var(--panel)}
+@media(max-width:759px){.hubHead .phMe{margin-right:auto}}

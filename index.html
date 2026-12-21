@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="b406205554">
+<meta name="p2-build" content="1e51db844a">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2688,7 +2688,7 @@ const PDEF={theme:'system',accent:'#1d9bf0',wall:'none',fs:15,bubble:'round',den
 // Paul2 blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
 // Dec 21 22:44 Paul2: like Twitter before X, blue accents instead of black: everyone who never picked a colour gets Twitter blue
 // Dec 21 23:03: no more colour, text size, bubble or list choices; everyone gets the same look (theme and wallpaper stay)
-const monoFix=p=>Object.assign(p,{accent:'#1d9bf0',fs:15,bubble:'round',density:'normal'});
+const monoFix=p=>Object.assign(p,{accent:'#1d9bf0',fs:15,bubble:'round',density:'normal',wall:'none'});
 let PREFS=monoFix(Object.assign({},PDEF,LS.get('p2m-prefs')||{}));
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);
@@ -5149,7 +5149,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='b406205554';let updLast=0,updShown=false;
+const BUILD='1e51db844a';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -5984,7 +5984,7 @@ const REVIEW_SEC=['reports','flag','Moderation','Questions, feedback and reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
 function settingsMenu(el){const sel=ROUTE.id==='profile'?'account':ROUTE.id||(isWide()?'account':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
-  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):k==='appearance'?t('Theme')+', '+t('Chat wallpaper').toLowerCase():t(s))+'</span></span>':'')+'</span></button>').join('')+
+  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):k==='appearance'?t('Light')+', '+t('Dark').toLowerCase():t(s))+'</span></span>':'')+'</span></button>').join('')+
   '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm sico red">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
   '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
  $('#lo').onclick=logout}
@@ -6101,10 +6101,8 @@ function callsClosed(st){const ua=navigator.userAgent;
 // Appearance (Paul2, Dec 21 23:03): "remove the customizability, only keep dark and light mode as an option, plain background and the presets"
 function sLook(w){
  w.innerHTML='<div class="group"><div class="gt">'+t('Preview')+'</div><div class="preview"><div class="m first"><div class="b">'+t('Hey! Did you see the new design?')+'<span class="meta">10:41</span></div></div><div class="m me first"><div class="b">'+t('Yes, it looks great')+' 🎉<span class="meta">10:42'+I('check')+'</span></div></div></div></div>'+
-  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['light',t('Light')],['dark',t('Dark')]],isDark()?'dark':'light')+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Chat wallpaper')+'</div><div class="walls">'+Object.entries(WALLS).map(([k,v])=>'<button class="wall'+(PREFS.wall===k?' on':'')+'" type="button" data-w="'+k+'" style="background-color:var(--chatbg);background-image:'+(v[1]||'none')+';background-size:'+(v[2]||'auto')+'"><span>'+t(v[0])+'</span></button>').join('')+'</div></div>';
- wireSeg('th',v=>savePrefs({theme:v}));
- w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{savePrefs({wall:b.dataset.w});w.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))})}
+  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['light',t('Light')],['dark',t('Dark')]],isDark()?'dark':'light')+'</div></div>';
+ wireSeg('th',v=>savePrefs({theme:v}));}
 
 function sChats(w){
  w.innerHTML='<div class="group"><label class="item">'+I('send')+'<span class="t"><b>'+t('Enter sends the message')+'</b><small>'+t('Shift + Enter makes a new line.')+'</small></span>'+sw('en',PREFS.enter)+'</label>'+

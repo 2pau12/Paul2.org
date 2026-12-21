@@ -301,7 +301,7 @@
 300|Contact
 301|Întrebări? Scrie-ne la
 302|Limbă
-303|Conversații și apeluri private, știri, un planificator, o hartă și Thaleon AI. Fără reclame, niciodată.
+303|Conversații și apeluri private, știri și Thaleon AI. Fără reclame, niciodată.
 304|Continuă cu Google
 305|sau
 306|E-mail sau nume de utilizator

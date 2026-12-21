@@ -156,6 +156,16 @@ async function loadConvs(){
  map.set(AIKEY,AI.conv());
 
  S.convs=map}
+// The first page is drawn before friends and requests have arrived. A page opened directly (a reload on Contacts, New chat,
+// New group, Notifications or someone's profile) kept showing no friends until you left and came back. Draw it again once.
+function afterFirstLoad(){const r=ROUTE,el=$('#side');if(!el)return;
+ const q=el.querySelector('input[type=search]'),again=()=>{const x=$('#side input[type=search]');if(x)x.dispatchEvent(new Event('input'))};
+ if(r.view==='new'||r.view==='newgroup')again();
+ else if(r.tab==='contacts'){const v=q?q.value:'';drawSide();const x=$('#side input[type=search]');if(x&&v){x.value=v;again()}}
+ else if(r.tab==='notifications')Notif.list(el);
+ if(r.view==='p')drawMain();
+ // a chat opened directly with someone who is no longer a friend: lock the message box now, as it is when opened from the list
+ if(r.view==='u'&&CUR&&CUR.kind==='u'&&!$('#comp.locked')&&CUR.id!==meId()&&(S.blocks.has(CUR.id)||!S.friends.some(f=>f.id===CUR.id))&&!(USERS.get(CUR.id)||{}).gone)Conv.composer()}
 async function loadFriends(){try{S.friends=await Friends.list()}catch(e){S.friends=S.friends||[]}}
 async function loadReqs(){try{S.reqs=await Friends.requests();await Promise.all(S.reqs.map(r=>user(r.from===meId()?r.to:r.from)))}catch(e){}}
 async function loadBlocks(){try{const b=await Friends.blocks();S.blocks=new Map(b.map(x=>[x.blocked,x.id]))}catch(e){}}
@@ -295,7 +305,7 @@ async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacen
 async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
  if(window.crypto&&crypto.subtle){if(Link.needed())Link.screen();else E2E.key().then(()=>{Backup.sync();Backup.nudge()}).catch(()=>{})}
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
- route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
+ route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();afterFirstLoad();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
 window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open');Hub.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */

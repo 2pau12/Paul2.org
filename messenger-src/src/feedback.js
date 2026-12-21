@@ -18,7 +18,7 @@ const Sup={list:[],open:'',
  markSeen(f){if(!f)return;const s=Sup.seen();s[f.id]=f.last||f.created;LS.set(Sup.seenKey(),s);Sup.dot()},
  unread(f){return f.lastby==='staff'&&(f.last||'')>(Sup.seen()[f.id]||'')},
  async load(){if(!me())return;try{const r=await list('feedback',{filter:'user='+q(meId()),sort:'-last,-created',perPage:30});Sup.list=r.items||[]}catch(e){Sup.list=[]}Sup.dot();return Sup.list},
- dot(){const n=Sup.list.filter(Sup.unread).length;document.querySelectorAll('.fbdot').forEach(d=>d.hidden=!n)},
+ dot(){const n=Sup.list.filter(Sup.unread).length;document.querySelectorAll('.fbdot').forEach(d=>d.hidden=!n);if(typeof badges==='function'&&$('#app'))badges()},
  // live: a new message in a conversation
  live(d){if(Sup.open===d.id)Sup.refresh&&Sup.refresh();
   if(d.from!==meId()){Sup.load();fbLive()}},

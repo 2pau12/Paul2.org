@@ -2146,9 +2146,14 @@ input{text-overflow:ellipsis}
 /* Phones: the Thaleon chat keeps the bottom bar, so its message box sits above the bar instead of under it
    (the bar covered the box and the Send button). With the keyboard open the bar is hidden and the box drops back. */
 @media(max-width:759px){
- html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
- html.shortvp:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:59px}
+ :root{--phbar:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
+ html.shortvp{--phbar:59px}
+ html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:var(--phbar)}
+ html:not(.kb) body.thaleon:not(.open) .jumpdown{bottom:calc(84px + var(--phbar))}
+ /* New group has no bottom bar (body.subpage), so its list does not need the bar's room under it */
+ .side .sbody.pick{padding-bottom:12px}
 }
+.pickFoot{padding:10px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 /* Chats (Paul2, Dec 21): under the search, a filter dropdown on the left and a "New" dropdown on the right */
 .cbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 16px 10px}
 .ddbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 14px;border-radius:9999px;border:1px solid var(--line2,var(--line));font-weight:700;font-size:15px;color:var(--text);background:none;white-space:nowrap}
@@ -2162,3 +2167,6 @@ input{text-overflow:ellipsis}
 .nrow .ntext{display:block;color:var(--muted);margin-top:2px;white-space:normal}
 /* New chat / New group are steps, not lists: no bottom bar over their buttons */
 @media(max-width:759px){body.subpage #app>.tabs{display:none!important}}
+/* The menu's Settings row is for the phone drawer only. On wider screens Settings is the gear next to the picture and name,
+   but the row showed there too (its hide rule lost to "#app>.rail .rbtn:not(.me){display:flex}"). */
+@media(min-width:760px){#app>.rail .rbtn.phoneOnly{display:none!important}}

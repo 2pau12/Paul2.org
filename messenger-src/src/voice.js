@@ -104,9 +104,16 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(/[?？]\s*$/.test(reply||'')){this.chime('wake');return this.listen()}   // Thaleon asked something back
   this.end()},
  fail(msg){this.chime('none');this.show('think',msg||t('Something went wrong.'));clearTimeout(this.ft);this.ft=setTimeout(()=>{if(this.st==='think')this.end()},2600)},
- end(off){this.token++;clearTimeout(this.ft);this.stopVoice();this.rec=[];if(this.st!=='off'&&!off)this.st=this.ctx?'idle':'off';this.show(null)},
+ end(off){this.token++;clearTimeout(this.ft);if(typeof HeyApp!=='undefined')HeyApp.pending=null;this.stopVoice();this.rec=[];if(this.st!=='off'&&!off)this.st=this.ctx?'idle':'off';this.show(null)},
+ // a timer going off: three chimes, then Thaleon says it (also when "Hey Thaleon" is switched off)
+ async announce(text){if(this.st!=='idle'&&this.st!=='off')return;const tok=++this.token;
+  for(let i=0;i<3;i++){this.chime('wake');await new Promise(r=>setTimeout(r,700))}
+  if(tok!==this.token)return;await this.say(text,tok);if(tok===this.token)this.end()},
  // what was said -> what Thaleon says back
  async handle(text){
+  // the rest of the app first: tabs, messages, News, calls, settings, timers (voice-app.js), then the Map (places.js)
+  const app=await HeyApp.run(text);if(app!=null)return app;
+  if(typeof Places!=='undefined'&&Places.voice){const r=await Places.voice(text);if(r!=null)return r}
   if(/^(stop|cancel|never ?mind|nothing|be quiet|that'?s all|stopp?en?|annuleer|laat maar|arr[eê]te|annule|laisse tomber|hör auf|abbrechen|vergiss es|gata|anulează|las[ăa]|basta|annulla|lascia stare)[.!]*$/i.test(text))return '';
   let m=text.match(/^(?:please\s+|can you\s+|could you\s+)?(video\s?call|call|ring|phone|bel|videobel|appelle|appeler|ruf|anrufen|videoanruf|sună|suna|apelează|apeleaza|chiama|videochiama)(?:-[lo]|-le|-i)?\s+(.+?)(?:\s+(?:an|op))?(?:\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore))?[.!?]*$/i);
   if(m){const who=m[2].replace(/^(to|naar|à|an|pe|a)\s+/i,''),f=this.friend(who);
@@ -168,7 +175,8 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  async say(text,tok){text=Hey.speakable(text);if(!text)return;this.st='speak';this.show('speak',null);
   const parts=Hey.sentences(text);let next=this.tts(parts[0]);
   for(let i=0;i<parts.length;i++){const buf=await next;if(tok!==this.token)return;next=i+1<parts.length?this.tts(parts[i+1]):null;
-   if(buf)await this.play(buf,tok);else{await this.speakLocal(parts.slice(i).join(' '),tok);return}
+   // the pill shows the sentence being said, so a question like “Send … to Mila?” can be read too
+   if(buf){this.show('speak',parts[i]);await this.play(buf,tok)}else{const rest=parts.slice(i).join(' ');this.show('speak',rest);await this.speakLocal(rest,tok);return}
    if(tok!==this.token)return}},
  async tts(text){try{const r=await req('/api/p2/thaleon/tts',{body:{text,lang:LANG,voice:this.voice(),speed:this.speed()}});
    if(!r.audio)return null;const b=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));return await actx().decodeAudioData(b.buffer)}catch(e){return null}},
@@ -248,7 +256,7 @@ function sThaleon(w){
  const vrow=([id,name,g,acc])=>'<button class="item thvoice'+(Hey.voice()===id?' on':'')+'" type="button" data-v="'+esc(id)+'">'+I(Hey.voice()===id?'check':'sound')+'<span class="t"><b>'+esc(name)+'</b><small>'+t(g==='f'?'Female voice':'Male voice')+(acc?' · '+t(acc):'')+'</small></span><span class="ibtn thplay" role="button" tabindex="0" data-p="'+esc(id)+'" aria-label="'+esc(t('Listen'))+'">'+I('play')+'</span></button>';
  w.innerHTML='<div class="group"><div class="gt">Hey Thaleon</div>'+
   '<label class="item">'+I('mic')+'<span class="t"><b>'+t('Listen for “Hey Thaleon”')+'</b><small>'+t('Say “Hey Thaleon” while Paul2 is open, then ask anything. The phrase is recognised on this device: nothing is sent until you say it.')+'</small><small id="heyst" class="heyst"></small></span>'+sw('hey',Hey.enabled())+'</label>'+
-  '<div class="item">'+I('info')+'<span class="t"><small>'+(IOS?t('On iPhone and iPad it listens while Paul2 is open on the screen. When the phone is locked, use “Hey Siri, Thaleon” (below).'):t('On a computer it keeps listening while Paul2 is open, also in a tab in the background.'))+'</small><small class="thtry">'+t('Try: “Hey Thaleon, good morning”, “Hey Thaleon, call Anna”, “Hey Thaleon, play Coldplay” or “Hey Thaleon, what’s the weather in Brussels?”')+'</small></span></div>'+
+  '<div class="item">'+I('info')+'<span class="t"><small>'+(IOS?t('On iPhone and iPad it listens while Paul2 is open on the screen. When the phone is locked, use “Hey Siri, Thaleon” (below).'):t('On a computer it keeps listening while Paul2 is open, also in a tab in the background.'))+'</small><small class="thtry">'+t('Try: “Hey Thaleon, good morning”, “Hey Thaleon, call Anna”, “Hey Thaleon, play Coldplay” or “Hey Thaleon, what’s the weather in Brussels?”')+'</small><small class="thtry">'+t('It works all over the app: “open News”, “send Anna: I’m on my way”, “any new messages?”, “what’s the news?”, “explain this” on a News story, “answer” when a call rings, “set a timer for 10 minutes”, “dark mode”, “speak slower”.')+'</small></span></div>'+
   '<label class="item">'+I('sun')+'<span class="t"><b>'+t('Light around the screen')+'</b><small>'+t('A blue light runs around the edge while you talk to Thaleon and while it answers.')+'</small></span>'+sw('thglowsw',Hey.glowOn())+'</label></div>'+
   '<div class="group"><div class="gt">'+t('Thaleon’s voice')+'</div>'+Hey.voices().map(vrow).join('')+
   '<div class="item">'+I('sound')+'<span class="t"><b>'+t('Speed')+'</b></span>'+seg('thspd',[[0.88,t('Slower')],[1,t('Normal')],[1.12,t('Faster')]],[0.88,1,1.12].reduce((a,b)=>Math.abs(b-Hey.speed())<Math.abs(a-Hey.speed())?b:a))+'</div>'+

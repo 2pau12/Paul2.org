@@ -1181,3 +1181,53 @@
 1180|Mâine nu ai nimic planificat.
 1181|Mâine ai un singur lucru:
 1182|Mâine ai {n} lucruri:
+1183|Bine, nu îl trimit.
+1184|Respins.
+1185|Ce să-i trimit lui {name}?
+1186|Trimit „{text}” lui {name}?
+1187|Nu am putut deschide conversația.
+1188|Nu s-a trimis. Încearcă din nou peste puțin timp.
+1189|Trimis.
+1190|Niciun mesaj nou.
+1191|Ai un mesaj nou.
+1192|Ai {n} mesaje noi.
+1193|{name} a trimis {n} mesaje. Ultimul: {text}
+1194|{name}: {text}
+1195|Și altele în conversațiile tale.
+1196|un fișier
+1197|o postare din News
+1198|un videoclip
+1199|o fotografie
+1200|Nu pot accesa știrile acum.
+1201|Unu:
+1202|Doi:
+1203|Trei:
+1204|Iată cele mai importante știri.
+1205|Vrei să afli mai multe despre una dintre ele?
+1206|Care: prima, a doua sau a treia?
+1207|Încă nu există un rezumat pentru aceasta.
+1208|Modul luminos e activat.
+1209|Modul întunecat e activat.
+1210|Aceasta e viteza mea normală.
+1211|Lumina e oprită.
+1212|Lumina e pornită.
+1213|Bine, nu mai ascult. Mă poți porni din nou din Setări.
+1214|Aceasta e noua mea voce: {name}.
+1215|Nu pot vorbi mai încet de atât.
+1216|Nu pot vorbi mai repede de atât.
+1217|Bine, vorbesc mai încet.
+1218|Bine, vorbesc mai repede.
+1219|Nu rulează niciun cronometru.
+1220|Cronometrul e oprit.
+1221|Au mai rămas {time}.
+1222|Pentru cât timp?
+1223|Cronometru setat pentru {time}.
+1224|o oră
+1225|{n} ore
+1226|un minut
+1227|{n} minute
+1228|o secundă
+1229|{n} secunde
+1230|Cronometrul tău de {time} s-a terminat.
+1231|Merge peste tot în aplicație: „deschide știrile”, „trimite-i lui Anna: sunt pe drum”, „mesaje noi?”, „care sunt știrile?”, „explică asta” la o știre, „răspunde” când sună, „pune un cronometru de 10 minute”, „modul întunecat”, „vorbește mai încet”.
+1232|{name} a trimis {n} mesaje: {text}

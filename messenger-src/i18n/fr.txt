@@ -1181,3 +1181,53 @@
 1180|Rien n’est prévu demain.
 1181|Demain, tu as une chose :
 1182|Demain, tu as {n} choses :
+1183|D’accord, je ne l’envoie pas.
+1184|Refusé.
+1185|Qu’est-ce que j’envoie à {name} ?
+1186|J’envoie « {text} » à {name} ?
+1187|Je n’ai pas pu ouvrir cette discussion.
+1188|Ça n’est pas parti. Réessaie dans un instant.
+1189|Envoyé.
+1190|Pas de nouveaux messages.
+1191|Tu as un nouveau message.
+1192|Tu as {n} nouveaux messages.
+1193|{name} a envoyé {n} messages. Le dernier : {text}
+1194|{name} : {text}
+1195|Et d’autres dans tes discussions.
+1196|un fichier
+1197|un article de News
+1198|une vidéo
+1199|une photo
+1200|Je n’arrive pas à joindre les actualités pour l’instant.
+1201|Un :
+1202|Deux :
+1203|Trois :
+1204|Voici les principales actualités.
+1205|Tu veux en savoir plus sur l’une d’elles ?
+1206|Laquelle : la première, la deuxième ou la troisième ?
+1207|Il n’y a pas encore de résumé pour celle-ci.
+1208|Le mode clair est activé.
+1209|Le mode sombre est activé.
+1210|C’est ma vitesse normale.
+1211|La lumière est éteinte.
+1212|La lumière est allumée.
+1213|D’accord, j’arrête d’écouter. Tu peux me réactiver dans les Paramètres.
+1214|Voici ma nouvelle voix : {name}.
+1215|Je ne peux pas parler plus lentement.
+1216|Je ne peux pas parler plus vite.
+1217|D’accord, je parle plus lentement.
+1218|D’accord, je parle plus vite.
+1219|Aucun minuteur n’est en cours.
+1220|Le minuteur est arrêté.
+1221|Il reste {time}.
+1222|Pour combien de temps ?
+1223|Minuteur réglé sur {time}.
+1224|1 heure
+1225|{n} heures
+1226|1 minute
+1227|{n} minutes
+1228|1 seconde
+1229|{n} secondes
+1230|Ton minuteur de {time} est terminé.
+1231|Ça marche partout dans l’app : « ouvre les actualités », « envoie à Anna : j’arrive », « des nouveaux messages ? », « quelles sont les infos ? », « explique ça » sur un article, « réponds » quand ça sonne, « mets un minuteur de 10 minutes », « mode sombre », « parle plus lentement ».
+1232|{name} a envoyé {n} messages : {text}

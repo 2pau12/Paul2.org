@@ -1181,3 +1181,53 @@
 1180|Morgen ist nichts geplant.
 1181|Morgen hast du eine Sache:
 1182|Morgen hast du {n} Sachen:
+1183|Okay, ich schicke es nicht.
+1184|Abgelehnt.
+1185|Was soll ich {name} schicken?
+1186|„{text}“ an {name} schicken?
+1187|Ich konnte den Chat nicht öffnen.
+1188|Das wurde nicht gesendet. Versuch es gleich noch mal.
+1189|Gesendet.
+1190|Keine neuen Nachrichten.
+1191|Du hast eine neue Nachricht.
+1192|Du hast {n} neue Nachrichten.
+1193|{name} hat {n} Nachrichten geschickt. Die letzte: {text}
+1194|{name}: {text}
+1195|Und mehr in deinen Chats.
+1196|eine Datei
+1197|ein News-Beitrag
+1198|ein Video
+1199|ein Foto
+1200|Ich komme gerade nicht an die Nachrichten.
+1201|Erstens:
+1202|Zweitens:
+1203|Drittens:
+1204|Hier sind die wichtigsten Nachrichten.
+1205|Möchtest du mehr über eine davon hören?
+1206|Welche: die erste, die zweite oder die dritte?
+1207|Dafür gibt es noch keine Zusammenfassung.
+1208|Der helle Modus ist an.
+1209|Der dunkle Modus ist an.
+1210|Das ist mein normales Tempo.
+1211|Das Licht ist aus.
+1212|Das Licht ist an.
+1213|Okay, ich höre nicht mehr zu. Du kannst mich in den Einstellungen wieder einschalten.
+1214|Das ist meine neue Stimme: {name}.
+1215|Langsamer geht es nicht.
+1216|Schneller geht es nicht.
+1217|Okay, ich spreche langsamer.
+1218|Okay, ich spreche schneller.
+1219|Es läuft kein Timer.
+1220|Der Timer ist aus.
+1221|Noch {time}.
+1222|Für wie lange?
+1223|Timer auf {time} gestellt.
+1224|1 Stunde
+1225|{n} Stunden
+1226|1 Minute
+1227|{n} Minuten
+1228|1 Sekunde
+1229|{n} Sekunden
+1230|Dein Timer über {time} ist abgelaufen.
+1231|Es funktioniert überall in der App: „öffne News“, „schreib Anna: ich bin unterwegs“, „neue Nachrichten?“, „was gibt’s Neues?“, „erklär das“ bei einem News-Beitrag, „annehmen“, wenn es klingelt, „stell einen Timer auf 10 Minuten“, „dunkler Modus“, „sprich langsamer“.
+1232|{name} hat {n} Nachrichten geschickt: {text}

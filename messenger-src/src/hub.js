@@ -1,16 +1,16 @@
-/* Plan runs at its own origin. Never send Messenger tokens or private keys to a frame. */
+/* News (Keryx), the navigation rail and the More menu. Plan (calendar.js) lives in Paul2 itself since Dec 21. */
 const Hub=(()=>{
  const words={
- en:'News|Plan|More|For you|Top|Latest|Today|Upcoming|Saved|Following|Search stories|Interests|All topics|Follow|Unfollow|Save|Share|Source|Scheduled|Published|No stories found|Refresh|Choose your interests|Everything|Without politics|Politics only|Open calendar|Ask Thaleon|Show more|Your briefing|Updated|No stories available yet|Follow a topic|Search or ask Thaleon…|Show less|No matching source information.|Choose shortcuts',
- de:'Nachrichten|Plan|Mehr|Für dich|Wichtig|Neu|Heute|Demnächst|Gespeichert|Abonniert|Beiträge suchen|Interessen|Alle Themen|Folgen|Entfolgen|Speichern|Teilen|Quelle|Geplant|Veröffentlicht|Keine Treffer|Aktualisieren|Deine Interessen|Alles|Ohne Politik|Nur Politik|Kalender öffnen|Thaleon fragen|Mehr anzeigen|Dein Überblick|Aktualisiert|Noch keine Beiträge|Thema folgen|Suchen oder Thaleon fragen…|Weniger|Keine passenden Informationen.|Navigation',
- nl:'Nieuws|Plan|Meer|Voor jou|Belangrijk|Nieuw|Vandaag|Binnenkort|Bewaard|Volgend|Zoeken|Interesses|Alle onderwerpen|Volgen|Ontvolgen|Bewaren|Delen|Bron|Gepland|Gepubliceerd|Geen resultaten|Vernieuwen|Kies je interesses|Alles|Zonder politiek|Alleen politiek|Agenda openen|Vraag Thaleon|Meer|Je overzicht|Bijgewerkt|Nog geen berichten|Volg een onderwerp|Zoek of vraag Thaleon…|Minder|Geen informatie.|Navigatie',
- fr:'Actualités|Plan|Plus|Pour vous|À la une|Récent|Aujourd’hui|À venir|Enregistrés|Suivis|Rechercher|Intérêts|Tous les sujets|Suivre|Ne plus suivre|Enregistrer|Partager|Source|Prévu|Publié|Aucun résultat|Actualiser|Vos centres d’intérêt|Tout|Sans politique|Politique uniquement|Calendrier|Demander à Thaleon|Plus|Votre sélection|Mis à jour|Pas encore d’articles|Suivre un sujet|Rechercher ou demander à Thaleon…|Moins|Information indisponible.|Navigation',
- it:'Notizie|Piano|Altro|Per te|Principali|Ultime|Oggi|In arrivo|Salvati|Seguiti|Cerca|Interessi|Tutti|Segui|Non seguire|Salva|Condividi|Fonte|Previsto|Pubblicato|Nessun risultato|Aggiorna|Scegli interessi|Tutto|Senza politica|Solo politica|Calendario|Chiedi a Thaleon|Altro|Riepilogo|Aggiornato|Nessun articolo|Segui argomento|Cerca o chiedi a Thaleon…|Meno|Informazione non disponibile.|Navigazione',
- ro:'Știri|Plan|Mai mult|Pentru tine|Top|Recente|Azi|În curând|Salvate|Urmărite|Caută|Interese|Toate|Urmărește|Nu mai urmări|Salvează|Trimite|Sursa|Programat|Publicat|Fără rezultate|Actualizează|Alege interesele|Toate|Fără politică|Doar politică|Calendar|Întreabă Thaleon|Mai mult|Rezumat|Actualizat|Nu există articole|Urmărește un subiect|Caută sau întreabă…|Mai puțin|Informații indisponibile.|Navigare'};
+ en:'News|Plan|More|For you|Top|Latest|Today|Upcoming|Saved|Following|Search stories|Interests|All topics|Follow|Unfollow|Save|Share|Source|Scheduled|Published|No stories found|Refresh|Choose your interests|Everything|Without politics|Politics only|Add to Plan|Ask Thaleon|Show more|Your briefing|Updated|No stories available yet|Follow a topic|Search or ask Thaleon…|Show less|No matching source information.|Choose shortcuts',
+ de:'Nachrichten|Plan|Mehr|Für dich|Wichtig|Neu|Heute|Demnächst|Gespeichert|Abonniert|Beiträge suchen|Interessen|Alle Themen|Folgen|Entfolgen|Speichern|Teilen|Quelle|Geplant|Veröffentlicht|Keine Treffer|Aktualisieren|Deine Interessen|Alles|Ohne Politik|Nur Politik|Zum Plan hinzufügen|Thaleon fragen|Mehr anzeigen|Dein Überblick|Aktualisiert|Noch keine Beiträge|Thema folgen|Suchen oder Thaleon fragen…|Weniger|Keine passenden Informationen.|Navigation',
+ nl:'Nieuws|Plan|Meer|Voor jou|Belangrijk|Nieuw|Vandaag|Binnenkort|Bewaard|Volgend|Zoeken|Interesses|Alle onderwerpen|Volgen|Ontvolgen|Bewaren|Delen|Bron|Gepland|Gepubliceerd|Geen resultaten|Vernieuwen|Kies je interesses|Alles|Zonder politiek|Alleen politiek|Toevoegen aan Plan|Vraag Thaleon|Meer|Je overzicht|Bijgewerkt|Nog geen berichten|Volg een onderwerp|Zoek of vraag Thaleon…|Minder|Geen informatie.|Navigatie',
+ fr:'Actualités|Plan|Plus|Pour vous|À la une|Récent|Aujourd’hui|À venir|Enregistrés|Suivis|Rechercher|Intérêts|Tous les sujets|Suivre|Ne plus suivre|Enregistrer|Partager|Source|Prévu|Publié|Aucun résultat|Actualiser|Vos centres d’intérêt|Tout|Sans politique|Politique uniquement|Ajouter au Plan|Demander à Thaleon|Plus|Votre sélection|Mis à jour|Pas encore d’articles|Suivre un sujet|Rechercher ou demander à Thaleon…|Moins|Information indisponible.|Navigation',
+ it:'Notizie|Piano|Altro|Per te|Principali|Ultime|Oggi|In arrivo|Salvati|Seguiti|Cerca|Interessi|Tutti|Segui|Non seguire|Salva|Condividi|Fonte|Previsto|Pubblicato|Nessun risultato|Aggiorna|Scegli interessi|Tutto|Senza politica|Solo politica|Aggiungi al Piano|Chiedi a Thaleon|Altro|Riepilogo|Aggiornato|Nessun articolo|Segui argomento|Cerca o chiedi a Thaleon…|Meno|Informazione non disponibile.|Navigazione',
+ ro:'Știri|Plan|Mai mult|Pentru tine|Top|Recente|Azi|În curând|Salvate|Urmărite|Caută|Interese|Toate|Urmărește|Nu mai urmări|Salvează|Trimite|Sursa|Programat|Publicat|Fără rezultate|Actualizează|Alege interesele|Toate|Fără politică|Doar politică|Adaugă în Plan|Întreabă Thaleon|Mai mult|Rezumat|Actualizat|Nu există articole|Urmărește un subiect|Caută sau întreabă…|Mai puțin|Informații indisponibile.|Navigare'};
  const w=i=>(words[LANG]||words.en).split('|')[i],bookmarkLabel=()=>({en:'Bookmarks',de:'Lesezeichen',nl:'Bladwijzers',fr:'Favoris',it:'Segnalibri',ro:'Marcaje'}[LANG]||'Bookmarks'),label=k=>k==='Bookmarks'?bookmarkLabel():w(['News','Plan','More'].indexOf(k));
  const topics=['Space','Science','Environment','Technology','Politics','Economy','World'];
  const topic=k=>k==='World'?({de:'Welt',fr:'Monde',nl:'Wereld',it:'Mondo',ro:'Lume'}[LANG]||'World'):({de:['Weltraum','Wissenschaft','Umwelt','Technologie','Politik','Wirtschaft'],nl:['Ruimte','Wetenschap','Milieu','Technologie','Politiek','Economie'],fr:['Espace','Science','Environnement','Technologie','Politique','Économie'],it:['Spazio','Scienza','Ambiente','Tecnologia','Politica','Economia'],ro:['Spațiu','Știință','Mediu','Tehnologie','Politică','Economie']}[LANG]||topics)[topics.indexOf(k)]||k;
- const tabs=['personal','following','top','latest','today','upcoming','saved'],origin='https://api.paul2.org';
+ const tabs=['personal','following','top','latest','today','upcoming','saved'];
  function rail(){
   const nav=$('.rail');if(!nav||nav.querySelector('.hubFold'))return;
   const key='rail-'+meId(),saved=LS.get(key),prefs={hide:Array.isArray(saved?.hide)?saved.hide:[],small:saved?.small===true};
@@ -23,7 +23,6 @@ const Hub=(()=>{
    $$('input',box).forEach((x,i)=>x.onchange=()=>{bs[i].hidden=!x.checked;prefs.hide=bs.filter(y=>y.hidden).map(y=>y.dataset.tab);paint()});
    $$('[data-open]',box).forEach(x=>x.onclick=()=>{closeSheet();bs[x.dataset.open].click()})
   };paint()
-  syncTheme();
   const edge=document.createElement('button'),shade=document.createElement('button');
   edge.className='railEdge';edge.ariaLabel=t('Main');shade.className='railShade';shade.ariaLabel=t('Close');
   nav.after(edge,shade);
@@ -43,59 +42,6 @@ const Hub=(()=>{
   }
  }
  function more(){menu([['news/saved','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([path,icon,name])=>({icon,label:label(name)||t(name),run:()=>go('#/'+path)})),w(2))}
- function syncTheme(){
-  const dark=isDark();
-  $('#planView')?.contentWindow?.postMessage({type:'plan-theme',dark},origin)
- }
- function plan(el){
-  if(el.querySelector('#planView'))return;
-  el.innerHTML='<header class="hubHead"><h1>'+w(1)+'</h1><button class="ibtn" data-go="#/calendar/tasks" title="'+t('To-do list')+'" aria-label="'+t('To-do list')+'">'+I('check')+'</button><button class="ibtn" data-go="#/calendar/links" title="'+t('Linked calendars')+'" aria-label="'+t('Linked calendars')+'">'+I('link')+'</button><button class="btn ghost sm" data-go="#/calendar">'+I('calendar','s')+w(26)+'</button></header><iframe title="'+w(1)+'" id="planView" allow="microphone https://api.paul2.org" src="'+origin+'/plan/?plan"></iframe>';
- }
- let planObserver,planStateObserver;
- function syncPlanViewport(f){
-  if(!f?.isConnected)return;
-  f.contentWindow?.postMessage({type:'plan-viewport',height:Math.round(f.getBoundingClientRect().height),keyboard:document.documentElement.classList.contains('kb')},origin)
- }
- addEventListener('message',e=>{
-  const f=$('#planView');if(!f||e.origin!==origin||e.source!==f.contentWindow||!me())return;
-  if(e.data?.type==='plan-input'&&typeof e.data.editing==='boolean'){
-   window.__p2PlanEditing=e.data.editing;window.dispatchEvent(new Event('p2-plan-focus'));return
-  }
-  if(e.data?.type!=='plan-ready')return;
-  window.__p2PlanEditing=false;
-  planObserver?.disconnect();planStateObserver?.disconnect();
-  const ro=new ResizeObserver(()=>{if(f.isConnected)syncPlanViewport(f);else{ro.disconnect();mo.disconnect()}});
-  const mo=new MutationObserver(()=>{if(f.isConnected)syncPlanViewport(f);else{ro.disconnect();mo.disconnect()}});
-  planObserver=ro;planStateObserver=mo;ro.observe(f);
-  mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-  const uid=meId(),pipe=new MessageChannel();
-  pipe.port1.onmessage=async ev=>{
-   const out=ev.ports[0],{path,body}=ev.data;
-   // Plan asks for the calendar (or to add its sessions to it) right here, not in a pop-up window.
-   if(out&&path==='/plan/service'&&f.isConnected&&me()&&meId()===uid){
-    try{const r=await P2Services.act({action:body?.action,plan:body?.plan,remove:body?.remove},uid);if(f.isConnected&&meId()===uid)out.postMessage({status:200,body:r})}
-    catch(err){out.postMessage({status:200,body:{error:err?.message||''}})}
-    return
-   }
-   if(!out||!f.isConnected||!me()||meId()!==uid||!['/api/p2/athena/state','/api/p2/athena/file','/api/p2/athena/work','/api/p2/athena/push','/api/p2/stt'].includes(path))return;
-   try{
-    if(path==='/api/p2/athena/push'&&body?.op==='subscribeHere'){
-     if(!pushOK()||!await confirmBox(w(1),t('Notifications'),t('Continue'))||!f.isConnected||meId()!==uid)throw Error();
-     if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error();
-     const reg=await Push.reg();await navigator.serviceWorker.ready;
-     const {key}=await req('/api/p2/push/key');
-     const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
-     const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
-     if(!f.isConnected||meId()!==uid)return;
-     const j=sub.toJSON();
-     await req(path,{body:{op:'sub',endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG}});
-     out.postMessage({status:200,body:{ok:true}});return
-    }
-    const result=await req(path,{body,method:'POST'});if(f.isConnected&&me()&&meId()===uid)out.postMessage({status:200,body:result})}
-   catch(err){out.postMessage({status:err.status||503,body:err.data||{}})}
-  };
-  e.source.postMessage({type:'plan-init',uid,lang:LANG,dark:document.documentElement.classList.contains('dark')},origin,[pipe.port2]);syncPlanViewport(f)
- });
  const marks=/*PUBLISHER_MARKS*/{};
  const prefsPath='/api/p2/keryx/prefs';
  const strings=()=>({
@@ -387,7 +333,7 @@ const Hub=(()=>{
    (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
    (!embed&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
    (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
-   '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
+   '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'" aria-label="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
    const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
    find('.newsAvatar').append(logo(x.source));find('.newsAvatar').onclick=find('.publisherName').onclick=()=>visit(x.source);
    if(img&&!vid&&!embed){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove()});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
@@ -463,7 +409,7 @@ const Hub=(()=>{
     sharePost({id:x.id,t:String(displayed.title||x.title),s:x.source,st:x.stamp,u:/^https:\/\//.test(x.url)?x.url:'',
      i:img?x.image:embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':'',d:firstSentences(text,240)})};
    find('[data-share]').onclick=share;
-   const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date+'T00:00',end:x.date+'T23:59',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/calendar')};
+   const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date,end:'',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/plan')};
    if(x.scheduled)find('[data-add]').onclick=add;
    const hist=[];
    qa.innerHTML='<div></div><form class="newsFind"><input required maxlength="850" placeholder="'+w(27)+'…"><button>'+I('send','s')+'</button></form>';
@@ -765,5 +711,5 @@ const Hub=(()=>{
    if(fail){toast(fail);go.disabled=false}
   })
  }
- return {following,strings,syncTheme,open,plan,rail,more,command,label,card,sharePost,draft:null}
+ return {following,strings,open,rail,more,command,label,card,sharePost,draft:null}
 })();

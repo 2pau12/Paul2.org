@@ -1099,5 +1099,15 @@
   "Profile, password and security",
   "Profile picture",
   "Description",
-  "Change picture"
+  "Change picture",
+  "Tell Thaleon what to change",
+  "Only this sentence and the date go to Thaleon, not your Plan.",
+  "Not found in your Plan",
+  "Thaleon found nothing to change. Try saying it differently.",
+  "To add or change something, tell Thaleon.",
+  "Change with Thaleon",
+  "Hidden items",
+  "Original",
+  "For example: “Dentist on Friday from 3 to 4 and buy milk”",
+  "Add to my Plan:"
 ]

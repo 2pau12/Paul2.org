@@ -27,7 +27,7 @@ function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.to
  st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
  st.setProperty('--r-bubble',{round:'18px',soft:'12px',square:'6px'}[PREFS.bubble]||'18px');
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');
- barColor();document.documentElement.lang=LANG;if(document.querySelector('#planView'))Hub.syncTheme()}
+ barColor();document.documentElement.lang=LANG}
 /* the browser/system bars take this colour (on iPhone also the strip under the app) */
 function barColor(){const c=!!document.querySelector('#call:not(.mini),#inc');document.documentElement.classList.toggle('incall',c);const m=$('meta[name=theme-color]');if(m)m.content=c?(isDark()?'#0b0e13':'#eef0f4'):isDark()?'#14171c':'#ffffff'}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',applyPrefs);

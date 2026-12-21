@@ -1099,3 +1099,13 @@
 1098|Poză de profil
 1099|Descriere
 1100|Schimbă poza
+1101|Spune-i lui Thaleon ce schimbi
+1102|Doar această propoziție și data ajung la Thaleon, nu și Planul tău.
+1103|Nu există în Planul tău
+1104|Thaleon nu a găsit nimic de schimbat. Încearcă să spui altfel.
+1105|Ca să adaugi sau să schimbi ceva, spune-i lui Thaleon.
+1106|Schimbă cu Thaleon
+1107|Elemente ascunse
+1108|Original
+1109|De exemplu: „Dentist vineri de la 3 la 4 și cumpără lapte”
+1110|Adaugă în Planul meu:

@@ -2149,3 +2149,16 @@ input{text-overflow:ellipsis}
  html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
  html.shortvp:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:59px}
 }
+/* Chats (Paul2, Dec 21): under the search, a filter dropdown on the left and a "New" dropdown on the right */
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 16px 10px}
+.ddbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 14px;border-radius:9999px;border:1px solid var(--line2,var(--line));font-weight:700;font-size:15px;color:var(--text);background:none;white-space:nowrap}
+.ddbtn .ic{width:16px;height:16px;flex:none}
+.ddbtn>.ic:last-child{transform:rotate(90deg);opacity:.7}
+.ddbtn.pri{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}
+.ddbtn:hover{background:var(--hover)}.ddbtn.pri:hover{background:var(--cta-hover)}
+/* notifications can be blue (Paul2, Dec 21), like X's */
+[data-tab=notifications] .badge,#app [data-tab=notifications] .badge,#app>.tabs .tab[data-tab=notifications] .badge{background:#1d9bf0;color:#fff}
+.nrow .ntxt{display:block;white-space:normal;line-height:1.35}
+.nrow .ntext{display:block;color:var(--muted);margin-top:2px;white-space:normal}
+/* New chat / New group are steps, not lists: no bottom bar over their buttons */
+@media(max-width:759px){body.subpage #app>.tabs{display:none!important}}

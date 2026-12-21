@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Packs the "Hey Thaleon" wake word for the Paul2 app (vendor/thaleon/wake.bin + wake.json).
+"""Packs the wake words for the Paul2 app (vendor/thaleon/wake.bin + wake.json): "Hey Thaleon" and, since
+Dec 21, "BingBing" (bingbing.py). Both share steps 1 and 2; each has its own small detector (step 3).
 
 The app runs openWakeWord's three steps itself, in a Web Worker, so no audio leaves the device:
   1. mel spectrogram (window + mel matrix from openWakeWord's melspectrogram.onnx; the FFT runs in JS)
   2. Google's speech embedding (the 20 small convolutions of embedding_model.onnx, run with TensorFlow.js)
-  3. our Thaleon detector (the small network that train.py makes)
+  3. a detector per wake word (the small networks that train.py and bingbing.py make). "head" is Hey Thaleon's
+     (older app versions read only that one); "heads" lists every word: [{name, head}]
 Weights are stored as float16 to halve the download. Each stored array is [byte offset, count, 'h' (float16) or 'f' (float32)].
 
-  python export_web.py --head thaleon.onnx --out ../vendor/thaleon
+  python export_web.py --head hey_thaleon.onnx --extra bingbing=bingbing.onnx --out ../vendor/thaleon
 """
 import argparse, json, os
 import numpy as np
@@ -29,6 +31,7 @@ def main():
     ap.add_argument("--head", required=True, help="the Thaleon detector made by train.py")
     ap.add_argument("--out", required=True)
     ap.add_argument("--models", default=None, help="folder with melspectrogram.onnx and embedding_model.onnx")
+    ap.add_argument("--extra", action="append", default=[], help="name=detector.onnx, another wake word")
     a = ap.parse_args()
     src = a.models or oww_models()
 
@@ -87,14 +90,21 @@ def main():
     spec["embed"] = layers
 
     # 3. the Thaleon detector: Reshape -> (MatMul Add Relu) x2 -> MatMul Add Sigmoid
-    hm = onnx.load(a.head)
-    ini = {i.name: numpy_helper.to_array(i) for i in hm.graph.initializer}
-    head = []
-    for i in range(3):
-        W, b = ini["W%d" % i], ini["b%d" % i]
-        head.append({"w": put(W), "in": int(W.shape[0]), "out": int(W.shape[1]), "b": put(b)})
+    def detector(path):
+        hm = onnx.load(path)
+        ini = {i.name: numpy_helper.to_array(i) for i in hm.graph.initializer}
+        head = []
+        for i in range(3):
+            W, b = ini["W%d" % i], ini["b%d" % i]
+            head.append({"w": put(W), "in": int(W.shape[0]), "out": int(W.shape[1]), "b": put(b)})
+        return head
+    head = detector(a.head)
     spec["head"] = head
     spec["frames"] = int(head[0]["in"] // 96)
+    spec["heads"] = [{"name": "thaleon", "head": head}]
+    for x in a.extra:
+        name, path = x.split("=", 1)
+        spec["heads"].append({"name": name, "head": detector(path)})
 
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "wake.bin"), "wb") as f:

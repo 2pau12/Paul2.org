@@ -1,9 +1,10 @@
-/* "Hey Thaleon" wake word, run on this device in a Web Worker. Nothing here sends audio anywhere.
+/* The wake words ("Hey Thaleon" and "BingBing"), run on this device in a Web Worker. Nothing here sends audio anywhere.
    The same three steps as openWakeWord (Apache 2.0): mel spectrogram -> Google's speech embedding
-   (TensorFlow.js, WebAssembly) -> Paul2's own Thaleon detector. Weights: wake.bin / wake.json,
+   (TensorFlow.js, WebAssembly) -> Paul2's own small detector for each wake word. Weights: wake.bin / wake.json,
    made by thaleon-wake/export_web.py.
    Messages in:  {type:'init'}  {type:'audio', pcm: Float32Array (16 kHz, -1..1)}  {type:'reset'}
-   Messages out: {type:'ready', backend}  {type:'score', s, at}  {type:'error', message} */
+   Messages out: {type:'ready', backend, words}  {type:'score', s, w, all, at}  {type:'error', message}
+     s = the highest score, w = the wake word that scored it ('thaleon' or 'bingbing'), all = {word: score} */
 'use strict';
 const ThaleonWake = (() => {
   function f16(h) {
@@ -47,7 +48,8 @@ const ThaleonWake = (() => {
       const [kh, kw, ci, co] = l.shape;
       return Object.assign({}, l, { W: tf.tensor4d(arr(buf, l.w), [kh, kw, ci, co]), B: tf.tensor1d(arr(buf, l.b)) });
     });
-    const head = spec.head.map(h => ({ W: arr(buf, h.w), b: arr(buf, h.b), n: h.in, m: h.out }));
+    const load = hd => hd.map(h => ({ W: arr(buf, h.w), b: arr(buf, h.b), n: h.in, m: h.out }));
+    const heads = (spec.heads || [{ name: 'thaleon', head: spec.head }]).map(h => ({ name: h.name, layers: load(h.head) }));
     const FR = spec.frames;
     let raw = new Float32Array(0), pending = 0, mel = [], feats = [];
 
@@ -89,9 +91,20 @@ const ThaleonWake = (() => {
       });
     }
 
-    function detect() {
-      let x = new Float32Array(FR * 96);
-      feats.slice(-FR).forEach((f, i) => x.set(f, i * 96));
+    function detect() {            // {s, w, all}: the best wake word and every word's score
+      const x0 = new Float32Array(FR * 96);
+      feats.slice(-FR).forEach((f, i) => x0.set(f, i * 96));
+      const all = {};
+      let best = { s: -1, w: '' };
+      for (const hd of heads) {
+        const s = run(hd.layers, x0);
+        all[hd.name] = s;
+        if (s > best.s) best = { s, w: hd.name };
+      }
+      return { s: best.s, w: best.w, all };
+    }
+
+    function run(head, x) {
       head.forEach((h, li) => {
         const y = new Float32Array(h.m);
         for (let j = 0; j < h.m; j++) {
@@ -106,7 +119,7 @@ const ThaleonWake = (() => {
 
     return {
       reset() { raw = new Float32Array(0); pending = 0; mel = []; feats = []; },
-      // 16 kHz audio in (-1..1); returns the new scores (one per 80 ms), null while warming up
+      // 16 kHz audio in (-1..1); returns the new results {s, w, all} (one per 80 ms), null while warming up
       feed(pcm) {
         const scores = [];
         const next = new Float32Array(raw.length + pcm.length);
@@ -126,7 +139,7 @@ const ThaleonWake = (() => {
         }
         return scores;
       },
-      melFrames, embed
+      melFrames, embed, words: heads.map(h => h.name)
     };
   }
   return { create };
@@ -147,7 +160,7 @@ if (typeof self !== 'undefined' && typeof importScripts === 'function') {
         const v = d.v ? '?v=' + d.v : '';
         const [spec, buf] = await Promise.all([fetch(base + 'wake.json' + v).then(r => r.json()), fetch(base + 'wake.bin' + v).then(r => r.arrayBuffer())]);
         engine = ThaleonWake.create(tf, buf, spec);
-        self.postMessage({ type: 'ready', backend });
+        self.postMessage({ type: 'ready', backend, words: engine.words });
         for (const p of queue.splice(0)) self.onmessage({ data: p });
       } catch (e) { self.postMessage({ type: 'error', message: String(e && e.message || e) }); }
       return;
@@ -158,7 +171,7 @@ if (typeof self !== 'undefined' && typeof importScripts === 'function') {
       const t0 = performance.now();
       const scores = engine.feed(d.pcm);
       const ms = performance.now() - t0;
-      for (const s of scores) if (s !== null) self.postMessage({ type: 'score', s, ms, at: d.at || 0 });
+      for (const r of scores) if (r !== null) self.postMessage({ type: 'score', s: r.s, w: r.w, all: r.all, ms, at: d.at || 0 });
     }
   };
 }

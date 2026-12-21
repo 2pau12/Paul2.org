@@ -2244,3 +2244,6 @@ html.mono .badge,html.mono #app .badge{background:var(--hl);color:#fff}
    Twitter blue is the default colour now: buttons, links, the selected tab, your own chat bubbles; white text on it in dark mode too. */
 html.dark:not(.mono){--accent-ink:#ffffff}
 html:not(.mono){--hl:var(--accent)}
+/* Dec 21 23:00 (Paul2): no logo at the top of News on phones; and the bottom bar must not ride up on the keyboard */
+.phLogo{display:none!important}
+@media(max-width:759px){body:has(input:focus,textarea:focus,[contenteditable=true]:focus) #app>.tabs{display:none!important}}

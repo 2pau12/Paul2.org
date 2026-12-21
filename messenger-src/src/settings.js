@@ -8,7 +8,7 @@ const REVIEW_SEC=['reports','flag','Moderation','Questions, feedback and reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
 function settingsMenu(el){const sel=ROUTE.id==='profile'?'account':ROUTE.id||(isWide()?'account':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
-  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):k==='appearance'?t('Theme')+', '+t('Chat wallpaper').toLowerCase():t(s))+'</span></span>':'')+'</span></button>').join('')+
+  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):k==='appearance'?t('Light')+', '+t('Dark').toLowerCase():t(s))+'</span></span>':'')+'</span></button>').join('')+
   '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm sico red">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
   '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
  $('#lo').onclick=logout}
@@ -125,10 +125,8 @@ function callsClosed(st){const ua=navigator.userAgent;
 // Appearance (Paul2, Dec 21 23:03): "remove the customizability, only keep dark and light mode as an option, plain background and the presets"
 function sLook(w){
  w.innerHTML='<div class="group"><div class="gt">'+t('Preview')+'</div><div class="preview"><div class="m first"><div class="b">'+t('Hey! Did you see the new design?')+'<span class="meta">10:41</span></div></div><div class="m me first"><div class="b">'+t('Yes, it looks great')+' 🎉<span class="meta">10:42'+I('check')+'</span></div></div></div></div>'+
-  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['light',t('Light')],['dark',t('Dark')]],isDark()?'dark':'light')+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Chat wallpaper')+'</div><div class="walls">'+Object.entries(WALLS).map(([k,v])=>'<button class="wall'+(PREFS.wall===k?' on':'')+'" type="button" data-w="'+k+'" style="background-color:var(--chatbg);background-image:'+(v[1]||'none')+';background-size:'+(v[2]||'auto')+'"><span>'+t(v[0])+'</span></button>').join('')+'</div></div>';
- wireSeg('th',v=>savePrefs({theme:v}));
- w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{savePrefs({wall:b.dataset.w});w.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))})}
+  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['light',t('Light')],['dark',t('Dark')]],isDark()?'dark':'light')+'</div></div>';
+ wireSeg('th',v=>savePrefs({theme:v}));}
 
 function sChats(w){
  w.innerHTML='<div class="group"><label class="item">'+I('send')+'<span class="t"><b>'+t('Enter sends the message')+'</b><small>'+t('Shift + Enter makes a new line.')+'</small></span>'+sw('en',PREFS.enter)+'</label>'+

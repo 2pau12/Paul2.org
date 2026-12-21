@@ -19,7 +19,7 @@ const PDEF={theme:'system',accent:'#1d9bf0',wall:'none',fs:15,bubble:'round',den
 // Paul2 blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
 // Dec 21 22:44 Paul2: like Twitter before X, blue accents instead of black: everyone who never picked a colour gets Twitter blue
 // Dec 21 23:03: no more colour, text size, bubble or list choices; everyone gets the same look (theme and wallpaper stay)
-const monoFix=p=>Object.assign(p,{accent:'#1d9bf0',fs:15,bubble:'round',density:'normal'});
+const monoFix=p=>Object.assign(p,{accent:'#1d9bf0',fs:15,bubble:'round',density:'normal',wall:'none'});
 let PREFS=monoFix(Object.assign({},PDEF,LS.get('p2m-prefs')||{}));
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);

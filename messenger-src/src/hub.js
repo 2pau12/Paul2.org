@@ -520,8 +520,11 @@ const Hub=(()=>{
    const source='<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(x.source+' · '+x.title)+' ↗</a>';
    const media=u=>{try{const m=new URL(u);return m.protocol==='https:'&&!m.username&&!m.password&&(!m.port||m.port==='443')&&!!u}catch{return false}};
    const img=media(x.image),vid=media(x.video),embed=typeof x.embedVideoId==='string'&&/^[A-Za-z0-9_-]{11}$/.test(x.embedVideoId)?x.embedVideoId:'';
+   // The publisher's own player (Al Jazeera, France 24): only these exact addresses, the same list as in keryx.py.
+   const player=!embed&&!vid&&typeof x.embedUrl==='string'&&/^https:\/\/(?:players\.brightcove\.net\/\d{5,20}\/[\w-]{1,60}\/index\.html\?videoId=\d{5,20}|embed\.france24\.com\/[a-z]{2}\/video\/[\w-]{8,60})$/.test(x.embedUrl)?x.embedUrl:'';
    const watchUrl=embed?'https://www.youtube.com/watch?v='+embed:'';
-   const embedPlayer=embed?'<div class="newsVideoEmbed"><button type="button" class="newsVideoPoster" aria-label="'+esc(extraWords[4]+' — '+x.title)+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg"><span class="newsVideoPlay">'+I('play','s')+'</span></button></div><div class="newsVideoAttribution"><span>'+esc(extraWords[3]+' '+x.source)+'</span><div class="newsVideoActions"><button type="button" class="newsPlayHere" aria-expanded="false">'+esc(extraWords[4])+'</button><a href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[2])+' ↗</a></div></div>':'';
+   const posterUrl=embed?'https://i.ytimg.com/vi/'+embed+'/hqdefault.jpg':player&&img?x.image:'';
+   const embedPlayer=embed||player?'<div class="newsVideoEmbed'+(x.videoShort?' tall':'')+'"><button type="button" class="newsVideoPoster" aria-label="'+esc(extraWords[4]+' — '+x.title)+'">'+(posterUrl?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="'+esc(posterUrl)+'">':'')+'<span class="newsVideoPlay">'+I('play','s')+'</span></button></div><div class="newsVideoAttribution"><span>'+esc(extraWords[3]+' '+x.source)+'</span><div class="newsVideoActions"><button type="button" class="newsPlayHere" aria-expanded="false">'+esc(extraWords[4])+'</button>'+(embed?'<a href="'+watchUrl+'" target="_blank" rel="noopener noreferrer">'+esc(extraWords[2])+' ↗</a>':'')+'</div></div>':'';
    const thumb='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 10h4v11H3zM7 11l5-8q.6-1 2 0 1.5 1 .3 6H20q2 0 1.5 3l-2 7q-.4 2-3 2H7Z"/></svg>';
    const voteButtons=[1,-1].map((v,i)=>'<button data-vote="'+v+'" aria-label="'+(([{en:'Upvote',de:'Gefällt mir',fr:'J’aime',nl:'Vind ik leuk',it:'Mi piace',ro:'Îmi place'},{en:'Downvote',de:'Gefällt mir nicht',fr:'Je n’aime pas',nl:'Vind ik niet leuk',it:'Non mi piace',ro:'Nu îmi place'}][i])[LANG])+'">'+thumb+'<span></span></button>').join('');
    el.innerHTML='<button class="newsAvatar" aria-label="'+esc(x.source)+'"></button><div class="newsMeta"><button class="publisherName">'+esc(x.source)+'</button><span>·</span>'+esc(regions.of(area[x.source]||'EU'))+' · '+esc(topic(x.topic))+'<span>·</span><time title="'+esc(date(x.stamp))+'">'+ (x.scheduled?w(18)+' '+esc(x.date):(x.indexed?archiveWords[2]+' · ':'')+relative(x.stamp))+'</time><a class="sourceLink" href="'+url+'" target="_blank" rel="noopener noreferrer">'+w(17)+' ↗</a></div><h2>'+esc(x.title)+'</h2><p></p>'+
@@ -530,23 +533,23 @@ const Hub=(()=>{
    '<small class="newsAiNote"'+(x.detailKind==='summary'?'':' hidden')+'>'+I('thaleon','s')+'<span>'+esc(extraWords[6])+'</span></small>'+
    // The publisher's own share picture or video sits in the post (no "visuals at the source" box).
    // Its box has a fixed 16:9 shape before it loads, so nothing below it moves.
-   (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
-   (!embed&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
+   (embedPlayer?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
+   (!embedPlayer&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
    (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
    (x.coverage>=2&&!eventId?'<button type="button" class="newsCover" title="'+esc(sideWord(3))+'">'+I('globe','s')+'<span>'+esc(sideWord(0)+' · '+sideWord(1,x.coverage))+'</span>'+I('chev','s')+'</button>':'')+
    '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'" aria-label="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
    const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
    find('.newsAvatar').append(logo(x.source));find('.newsAvatar').onclick=find('.publisherName').onclick=()=>visit(x.source);
    {const more=find('.newsCover');if(more)more.onclick=()=>cover(x)}
-   if(img&&!vid&&!embed){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove()});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
+   if(img&&!vid&&!embedPlayer){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove()});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
     photo.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='newsZoom';dialog.setAttribute('aria-label',find('h2').textContent);const close=document.createElement('button');close.textContent='×';close.ariaLabel=t('Close');dialog.append(close,photo.cloneNode(false));document.body.append(dialog);dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()};
     photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click()}}
    }
-   if(embed){
+   if(embedPlayer){
     // Never auto-load a cross-site player (it loads on a tap); a direct watch link remains available
     // even when YouTube cannot authenticate this embedded browsing context.
     const box=find('.newsVideoEmbed'),poster=find('.newsVideoPoster'),play=find('.newsPlayHere');
-    const preview=poster.querySelector('img');preview.onerror=()=>{preview.hidden=true};
+    const preview=poster.querySelector('img');if(preview)preview.onerror=()=>{preview.hidden=true};
     // Tapping the picture plays the video right here; "Watch on YouTube" stays below as the fallback.
     poster.onclick=()=>play.onclick();
     play.onclick=()=>stableChange(()=>{
@@ -556,7 +559,7 @@ const Hub=(()=>{
       const frame=document.createElement('iframe');frame.title=extraWords[3]+' '+x.source+' — '+x.title;
       frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
       // YouTube's privacy-enhanced player: no tracking cookies before play, and it asks people to sign in less often.
-      frame.src='https://www.youtube-nocookie.com/embed/'+embed+'?playsinline=1&autoplay=1&rel=0';
+      frame.src=embed?'https://www.youtube-nocookie.com/embed/'+embed+'?playsinline=1&autoplay=1&rel=0':player+(player.includes('?')?'&':'?')+'autoplay=1';
       box.replaceChildren(frame);play.textContent=extraWords[5]
      }
      play.setAttribute('aria-expanded',String(!opened))

@@ -1253,3 +1253,6 @@
 1252|Dis « {w} » pour commencer.
 1253|Mot d’activation
 1254|Les deux
+1255|Ton micro est activé.
+1256|Ton micro est coupé.
+1257|En pause pendant que tu dictes.

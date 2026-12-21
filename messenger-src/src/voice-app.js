@@ -8,7 +8,7 @@ const HeyApp={
  timers:[],
  async run(text){
   const s=text.trim(),l=s.toLowerCase().replace(/[’`]/g,"'");
-  for(const f of [this.confirm,this.ringing,this.timer,this.nav,this.send,this.readNew,this.headlines,this.more,this.explain,this.settings]){
+  for(const f of [this.confirm,this.ringing,this.incall,this.timer,this.nav,this.send,this.readNew,this.headlines,this.more,this.explain,this.settings]){
    const r=await f.call(this,s,l);if(r!=null)return r}
   return null},
  YES:/^(?:yes|yeah|yep|yup|sure|ok(?:ay)?|send(?: it)?|do it|go ahead|ja|jawel|jazeker|doe maar|verstuur|oui|ouais|vas-y|envoie|bien sûr|genau|klar|schick|da|sigur|trimite|sì|si|certo|manda|invia)\b/i,
@@ -27,6 +27,15 @@ const HeyApp={
   if(/^(?:answer|accept|pick up|take it|opnemen|neem op|aannemen|réponds|décroche|accepte|annehmen|abheben|geh ran|răspunde|raspunde|acceptă|rispondi|accetta)\b/i.test(l)){Call.join(c);return ''}
   if(/^(?:decline|reject|ignore|hang up|not now|weigeren|weiger|negeer|niet opnemen|refuse|rejette|ignore|ablehnen|nicht jetzt|respinge|refuză|ignoră|rifiuta|ignora)\b/i.test(l)){Call.decline(c);return t('Declined.')}
   return null},
+
+ // ---------- in a call (Paul2, Dec 21: BingBing also works while in a call): "hang up", "mute", "unmute" ----------
+ async incall(s,l){if(typeof CALL==='undefined'||typeof inCall!=='function'||!inCall())return null;l=l.replace(/[.!?]+$/,'').replace(/\s+please$/,'');
+  if(/^(?:hang up|end (?:the |this )?call|stop (?:the |this )?call|leave (?:the |this )?call|ophangen|hang op|leg (?:de verbinding )?neer|beëindig (?:het |dit )?gesprek|gesprek beëindigen|raccroche|raccrocher|termine l'appel|quitte l'appel|auflegen|leg auf|anruf beenden|beende den anruf|închide|inchide|închide apelul|inchide apelul|încheie apelul|incheie apelul|riattacca|termina (?:la )?chiamata|chiudi (?:la )?chiamata)$/.test(l)){await Call.hangup();return ''}
+  const mute=/^(?:mute(?: me| myself| (?:the |my )?mic(?:rophone)?)?|microphone off|mic off|dempen|demp (?:mijn )?microfoon|microfoon uit|zet (?:mijn )?microfoon uit|coupe (?:le |mon )?micro|mets-moi en sourdine|sourdine|stummschalten|schalte mich stumm|mikro(?:fon)? aus|oprește microfonul|opreste microfonul|pune-mă pe mut|pune-ma pe mut|silenzia(?:mi)?(?: il microfono)?|disattiva (?:il )?microfono|muto)$/,
+   unmute=/^(?:unmute(?: me| myself| (?:the |my )?mic(?:rophone)?)?|microphone on|mic on|microfoon aan|zet (?:mijn )?microfoon aan|réactive (?:le |mon )?micro|enlève la sourdine|stummschaltung aufheben|mikro(?:fon)? an|pornește microfonul|porneste microfonul|riattiva (?:il )?microfono|togli (?:il )?muto)$/;
+  const on=unmute.test(l)?true:mute.test(l)?false:null;if(on===null)return null;
+  CALL.muted=!on;CALL.local&&CALL.local.getAudioTracks().forEach(x=>x.enabled=on);if(typeof draw==='function')draw();
+  return on?t('Your microphone is on.'):t('Your microphone is off.')},
 
  // ---------- tabs: "open News", "go to my calendar", "go back" ----------
  TABS:[

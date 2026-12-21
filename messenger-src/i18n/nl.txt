@@ -1253,3 +1253,6 @@
 1252|Zeg “{w}” om te beginnen.
 1253|Wekwoord
 1254|Allebei
+1255|Je microfoon staat aan.
+1256|Je microfoon is uit.
+1257|Gepauzeerd terwijl je dicteert.

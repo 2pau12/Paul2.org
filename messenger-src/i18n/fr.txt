@@ -1235,3 +1235,5 @@
 1234|Deux étapes rapides, puis dis simplement « Hey Thaleon ».
 1235|L’iPhone demande le micro à chaque fois que tu ouvres Paul2 depuis l’écran d’accueil. C’est la règle d’Apple pour les apps web. Dans Safari, tu peux l’autoriser pour de bon : ouvre paul2.org, touche le menu de la page à côté de l’adresse, puis Réglages du site web, Micro, Autoriser.
 1236|Pour que l’iPhone arrête de demander le micro à chaque fois : touche le menu de la page à côté de l’adresse, puis Réglages du site web, Micro, Autoriser.
+1237|Touche pour lancer « Hey Thaleon »
+1238|Touche ici pour commencer à écouter.

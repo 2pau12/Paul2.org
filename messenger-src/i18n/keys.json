@@ -1235,5 +1235,7 @@
   "Tap to see it in Thaleon",
   "Two quick steps, then just say “Hey Thaleon”.",
   "iPhone asks for the microphone each time you open Paul2 from the Home Screen. That’s Apple’s rule for web apps. In Safari it can be allowed for good: open paul2.org, tap the page menu next to the address, then Website Settings, Microphone, Allow.",
-  "To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow."
+  "To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow.",
+  "Tap to start “Hey Thaleon”",
+  "Tap here to start listening."
 ]

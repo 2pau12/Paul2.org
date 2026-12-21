@@ -2018,6 +2018,8 @@ body.thaleon .thpill{bottom:calc(92px + env(safe-area-inset-bottom))}
 .thpill.listen .thsp svg{animation:thpulse 1.2s ease-in-out infinite}
 .thpill .tx{font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .thpill.speak .tx{-webkit-line-clamp:3}
+.thpill.tap{cursor:pointer}.thpill.tap .thwave{display:none}.thpill.tap .tx{font-weight:600}
+html #heyst.tap{color:#2b5cff;font-weight:600;cursor:pointer}
 .thpill .thx{flex:none;width:32px;height:32px;border-radius:50%;background:var(--raise);color:var(--text);display:grid;place-items:center}
 .thpill .thx svg{width:16px;height:16px}
 @keyframes throt{to{transform:rotate(360deg)}}

@@ -1235,3 +1235,5 @@
 1234|Twee snelle stappen, en dan zeg je gewoon “Hey Thaleon”.
 1235|Een iPhone vraagt de microfoon elke keer dat je Paul2 opent vanaf het beginscherm. Dat is de regel van Apple voor webapps. In Safari kun je hem voorgoed toestaan: open paul2.org, tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
 1236|Zo vraagt je iPhone de microfoon niet elke keer: tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
+1237|Tik om “Hey Thaleon” te starten
+1238|Tik hier om te beginnen met luisteren.

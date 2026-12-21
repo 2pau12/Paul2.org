@@ -52,11 +52,12 @@ const HeyApp={
   return null},
 
  // a friend or a group by (part of) its name; strict = the whole text must be the name
- who(name,strict){const n=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),q=n(name).replace(/^(?:to|naar|aan|a|à|an|lui|pe|cu)\s+/,'').replace(/'?s$/,'');
+ who(name,strict,withScore){const n=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),q=n(name).replace(/^(?:to|naar|aan|a|à|an|lui|pe|cu)\s+/,'').replace(/'?s$/,'');
   if(!q)return null;let best=null,score=0;
   const cands=[];for(const f of S.friends||[])cands.push({hash:'#/u/'+f.id,key:'u:'+f.id,name:uname(f),names:[uname(f),f.name,f.username,(f.name||'').split(' ')[0]]});
   for(const g of S.groups.values())if(g&&g.name)cands.push({hash:'#/g/'+g.id,key:'g:'+g.id,name:g.name,names:[g.name]});
   for(const c of cands)for(const x of c.names){const v=n(x);if(!v)continue;const sc=v===q?1:!strict&&(v.startsWith(q)||q.startsWith(v))?0.85:Hey.sim(v,q);if(sc>score){score=sc;best=c}}
+  if(withScore)return score>=(strict?0.8:0.72)?{c:best,score}:null;
   return score>=(strict?0.8:0.72)?best:null},
 
  // ---------- messages: "send Mila: I'm on my way", "tell Sam I'm late", in an open chat "reply: see you soon" ----------
@@ -69,7 +70,8 @@ const HeyApp={
    if(!m)return null;
    // the name is the first one to three words that match a friend or a group
    const words=m[1].split(/\s+/);
-   for(let k=Math.min(3,words.length);k>=1;k--){const c=this.who(words.slice(0,k).join(' ').replace(/[,:;.!?]+$/,''),true);if(c){to=c;msg=words.slice(k).join(' ');break}}
+   // the closest match wins, so "send Mila Jansen I am on my way" keeps the "I" (a longer name only wins a tie)
+   let top=0;for(let k=Math.min(3,words.length);k>=1;k--){const r=this.who(words.slice(0,k).join(' ').replace(/[,:;.!?]+$/,''),true,true);if(r&&r.score>top){top=r.score;to=r.c;msg=words.slice(k).join(' ')}}
    if(!to){if(/^(?:send|stuur|envoie|schick|sende|trimite|manda|invia)\b/i.test(s)){const name=words[0].replace(/[,:;.!?]+$/,'');return /^(?:me|mij|moi|mir|mie|mi|a|an|the|een|de|het|un|une|le|la|ein|eine|einen|die|der|das|o|il|lo)$/i.test(name)?null:t('I can’t find {name} in your contacts.',{name})}return null}
    if(/^(?:send|stuur|laat)$/i.test(s.split(/\s+/)[0])&&/^(?:weten|know)\b/i.test(msg))msg=msg.replace(/^(?:weten|know)\s*/i,'');
   }

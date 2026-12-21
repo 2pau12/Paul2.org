@@ -1099,3 +1099,72 @@
 1098|Profilbild
 1099|Beschreibung
 1100|Bild ändern
+1101|Dieser Browser kann nicht auf „Hey Thaleon“ hören. Versuch es mit Chrome, Edge oder Safari.
+1102|Erlaube das Mikrofon, um „Hey Thaleon“ zu nutzen.
+1103|„Hey Thaleon“ konnte auf diesem Gerät nicht starten.
+1104|Ich denke nach…
+1105|Ich finde {name} nicht in deinen Kontakten.
+1106|Ich rufe {name} an.
+1107|Schau mal auf den Bildschirm.
+1108|Hier ist {what} auf Spotify. Tippe auf den Knopf, um es abzuspielen.
+1109|In Spotify öffnen
+1110|Hallo, ich bin Thaleon. Sag „Hey Thaleon“, wann immer du mich brauchst.
+1111|Thaleons Stimmen kommen mit dem nächsten Server-Update.
+1112|Stopp
+1113|Thaleon spricht…
+1114|Startet…
+1115|Wird vorbereitet…
+1116|Pausiert während Anrufen und Diktieren.
+1117|Hört auf „Hey Thaleon“.
+1118|Anhören
+1119|Auf „Hey Thaleon“ hören
+1120|Sag „Hey Thaleon“, während Paul2 offen ist, und frag, was du willst. Der Satz wird auf diesem Gerät erkannt: Nichts wird gesendet, bevor du ihn sagst.
+1121|Auf iPhone und iPad hört es zu, solange Paul2 auf dem Bildschirm offen ist. Ist das Handy gesperrt, nutze „Hey Siri, Thaleon“ (unten).
+1122|Auf einem Computer hört es weiter zu, solange Paul2 offen ist, auch in einem Tab im Hintergrund.
+1123|Licht um den Bildschirm
+1124|Ein blaues Licht läuft am Rand entlang, während du mit Thaleon sprichst und während es antwortet.
+1125|Thaleons Stimme
+1126|Tempo
+1127|Langsamer
+1128|Schneller
+1129|Die Stimmen entstehen mit Piper, einer offenen Sprachsoftware, aus Aufnahmen, die frei genutzt werden dürfen.
+1130|Hey Siri, Thaleon
+1131|Frag Thaleon auf einem gesperrten iPhone
+1132|Mit einem Kurzbefehl sagst du „Hey Siri, Thaleon“ und fragst, ohne Paul2 zu öffnen.
+1133|Drei schnelle Schritte, dann sag einfach „Hey Thaleon“.
+1134|Mikrofon
+1135|Paul2 hört nur auf diesem Gerät auf den Satz.
+1136|Tippe auf einen Namen, um ihn zu hören.
+1137|Ein blaues Licht, während du sprichst und während Thaleon antwortet.
+1138|Erlaubt
+1139|Sag „Hey Thaleon“, um zu starten.
+1140|Apple lässt Apps nicht zuhören, wenn ein iPhone gesperrt ist. Darum nutzt das einen Siri-Kurzbefehl, der Thaleon für dich fragt.
+1141|Meinen Siri-Schlüssel erstellen
+1142|Öffne die App Kurzbefehle und tippe auf +. Nenne den Kurzbefehl „Thaleon“.
+1143|Füge die Aktion „Text diktieren“ hinzu.
+1144|Füge „Inhalte von URL abrufen“ mit dieser Adresse hinzu, Methode POST, Haupttext der Anfrage JSON, und zwei Textfelder: key = dein Siri-Schlüssel, q = Diktierter Text.
+1145|Füge „Text sprechen“ mit den Inhalten von URL hinzu.
+1146|Sag „Hey Siri, Thaleon“ und frag dann.
+1147|Wer den Schlüssel hat, kann Thaleon in deinem Namen fragen, also halte ihn geheim. Ein neuer Schlüssel macht den alten ungültig.
+1148|Das kommt mit dem nächsten Server-Update.
+1149|Annehmen
+1150|Weibliche Stimme
+1151|Männliche Stimme
+1152|Britisch
+1153|Flämisch
+1154|Hey Thaleon, Stimme, Licht
+1155|Guten Morgen!
+1156|Guten Tag!
+1157|Guten Abend!
+1158|Heute ist {date}.
+1159|Heute ist nichts geplant.
+1160|Heute hast du eine Sache:
+1161|Heute hast du {n} Sachen:
+1162|Eine Aufgabe:
+1163|{n} Aufgaben:
+1164|und
+1165|Um {h} Uhr: {temp} Grad, {what}.
+1166|Um {h} Uhr: {temp} Grad.
+1167|Probier: „Hey Thaleon, guten Morgen“, „Hey Thaleon, ruf Anna an“, „Hey Thaleon, spiel Coldplay“ oder „Hey Thaleon, wie ist das Wetter in Brüssel?“
+1168|Grad
+1169|Kilometer pro Stunde

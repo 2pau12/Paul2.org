@@ -1099,3 +1099,72 @@
 1098|Poză de profil
 1099|Descriere
 1100|Schimbă poza
+1101|Acest browser nu poate asculta „Hey Thaleon”. Încearcă Chrome, Edge sau Safari.
+1102|Permite accesul la microfon ca să folosești „Hey Thaleon”.
+1103|„Hey Thaleon” nu a putut porni pe acest dispozitiv.
+1104|Mă gândesc…
+1105|Nu-l găsesc pe {name} în contactele tale.
+1106|Îl sun pe {name}.
+1107|Uită-te pe ecran.
+1108|Iată {what} pe Spotify. Atinge butonul ca să pornești redarea.
+1109|Deschide în Spotify
+1110|Salut, sunt Thaleon. Spune „Hey Thaleon” oricând ai nevoie de mine.
+1111|Vocile lui Thaleon vin odată cu următoarea actualizare a serverului.
+1112|Oprește
+1113|Thaleon vorbește…
+1114|Pornește…
+1115|Se pregătește…
+1116|Pus pe pauză în timpul apelurilor și al dictării.
+1117|Ascultă după „Hey Thaleon”.
+1118|Ascultă
+1119|Ascultă „Hey Thaleon”
+1120|Spune „Hey Thaleon” cât timp Paul2 e deschis, apoi întreabă orice. Fraza e recunoscută pe acest dispozitiv: nu se trimite nimic până nu o spui.
+1121|Pe iPhone și iPad ascultă cât timp Paul2 e deschis pe ecran. Când telefonul e blocat, folosește „Hey Siri, Thaleon” (mai jos).
+1122|Pe un computer continuă să asculte cât timp Paul2 e deschis, chiar și într-o filă în fundal.
+1123|Lumină în jurul ecranului
+1124|O lumină albastră se plimbă pe margine cât vorbești cu Thaleon și cât îți răspunde.
+1125|Vocea lui Thaleon
+1126|Viteză
+1127|Mai încet
+1128|Mai repede
+1129|Vocile sunt făcute cu Piper, un motor vocal deschis, din înregistrări care pot fi folosite liber.
+1130|Hey Siri, Thaleon
+1131|Întreabă-l pe Thaleon de pe un iPhone blocat
+1132|O scurtătură îți permite să spui „Hey Siri, Thaleon” și să întrebi, fără să deschizi Paul2.
+1133|Trei pași rapizi, apoi spune pur și simplu „Hey Thaleon”.
+1134|Microfon
+1135|Paul2 ascultă fraza doar pe acest dispozitiv.
+1136|Atinge un nume ca să-l auzi.
+1137|O lumină albastră cât vorbești și cât răspunde Thaleon.
+1138|Permis
+1139|Spune „Hey Thaleon” ca să începi.
+1140|Apple nu lasă aplicațiile să asculte când iPhone-ul e blocat, așa că folosim o scurtătură Siri care îl întreabă pe Thaleon în locul tău.
+1141|Creează cheia mea Siri
+1142|Deschide aplicația Scurtături (Shortcuts) și atinge +. Numește scurtătura „Thaleon”.
+1143|Adaugă acțiunea „Dictează textul” (Dictate Text).
+1144|Adaugă „Obține conținutul URL-ului” (Get Contents of URL) cu această adresă, metoda POST, corp JSON și două câmpuri text: key = cheia ta Siri, q = Textul dictat.
+1145|Adaugă „Rostește textul” (Speak Text) cu Conținutul URL-ului.
+1146|Spune „Hey Siri, Thaleon”, apoi întreabă.
+1147|Oricine are cheia îl poate întreba pe Thaleon în numele tău, așa că păstreaz-o privată. O cheie nouă o oprește pe cea veche.
+1148|Asta vine odată cu următoarea actualizare a serverului.
+1149|Răspunde
+1150|Voce feminină
+1151|Voce masculină
+1152|Britanic
+1153|Flamand
+1154|Hey Thaleon, voce, lumină
+1155|Bună dimineața!
+1156|Bună ziua!
+1157|Bună seara!
+1158|Azi e {date}.
+1159|Azi nu ai nimic planificat.
+1160|Azi ai un singur lucru:
+1161|Azi ai {n} lucruri:
+1162|O sarcină:
+1163|{n} sarcini:
+1164|și
+1165|La ora {h}: {temp} grade, {what}.
+1166|La ora {h}: {temp} grade.
+1167|Încearcă: „Hey Thaleon, bună dimineața”, „Hey Thaleon, sună-o pe Anna”, „Hey Thaleon, pune Coldplay” sau „Hey Thaleon, cum e vremea în București?”
+1168|grade
+1169|kilometri pe oră

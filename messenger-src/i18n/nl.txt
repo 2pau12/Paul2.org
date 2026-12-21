@@ -1099,3 +1099,72 @@
 1098|Profielfoto
 1099|Beschrijving
 1100|Foto wijzigen
+1101|Deze browser kan niet luisteren naar “Hey Thaleon”. Probeer Chrome, Edge of Safari.
+1102|Geef toegang tot de microfoon om “Hey Thaleon” te gebruiken.
+1103|“Hey Thaleon” kon niet starten op dit apparaat.
+1104|Even denken…
+1105|Ik kan {name} niet vinden in je contacten.
+1106|Ik bel {name}.
+1107|Kijk even op het scherm.
+1108|Hier is {what} op Spotify. Tik op de knop om af te spelen.
+1109|Openen in Spotify
+1110|Hoi, ik ben Thaleon. Zeg “Hey Thaleon” wanneer je me nodig hebt.
+1111|De stemmen van Thaleon komen met de volgende serverupdate.
+1112|Stop
+1113|Thaleon praat…
+1114|Starten…
+1115|Even klaarmaken…
+1116|Gepauzeerd tijdens gesprekken en dicteren.
+1117|Luistert naar “Hey Thaleon”.
+1118|Beluisteren
+1119|Luisteren naar “Hey Thaleon”
+1120|Zeg “Hey Thaleon” terwijl Paul2 open is en vraag wat je wilt. De zin wordt op dit apparaat herkend: er wordt niets verstuurd tot je hem zegt.
+1121|Op iPhone en iPad luistert het zolang Paul2 open op het scherm staat. Is je telefoon vergrendeld, gebruik dan “Hé Siri, Thaleon” (hieronder).
+1122|Op een computer blijft het luisteren zolang Paul2 open is, ook in een tabblad op de achtergrond.
+1123|Licht rond het scherm
+1124|Een blauw licht loopt langs de rand terwijl je met Thaleon praat en terwijl Thaleon antwoordt.
+1125|Stem van Thaleon
+1126|Snelheid
+1127|Trager
+1128|Sneller
+1129|De stemmen zijn gemaakt met Piper, een open spraakprogramma, uit opnames die vrij gebruikt mogen worden.
+1130|Hé Siri, Thaleon
+1131|Vraag het Thaleon vanaf een vergrendelde iPhone
+1132|Met een opdracht zeg je “Hé Siri, Thaleon” en stel je je vraag, zonder Paul2 te openen.
+1133|Drie snelle stappen, daarna zeg je gewoon “Hey Thaleon”.
+1134|Microfoon
+1135|Paul2 luistert alleen op dit apparaat naar de zin.
+1136|Tik op een naam om hem te horen.
+1137|Een blauw licht terwijl je praat en terwijl Thaleon antwoordt.
+1138|Toegestaan
+1139|Zeg “Hey Thaleon” om te beginnen.
+1140|Apple laat apps niet luisteren als een iPhone vergrendeld is, dus dit gebruikt een Siri-opdracht die het Thaleon voor je vraagt.
+1141|Maak mijn Siri-sleutel
+1142|Open de app Opdrachten en tik op +. Noem de opdracht “Thaleon”.
+1143|Voeg de actie “Dicteer tekst” toe.
+1144|Voeg “Haal inhoud van URL op” toe met dit adres, methode POST, body JSON, en twee tekstvelden: key = je Siri-sleutel, q = Gedicteerde tekst.
+1145|Voeg “Spreek tekst uit” toe met de Inhoud van URL.
+1146|Zeg “Hé Siri, Thaleon” en stel dan je vraag.
+1147|Met de sleutel kan iedereen Thaleon vragen stellen in jouw naam, dus houd hem privé. Een nieuwe sleutel maken zet de oude stop.
+1148|Dit komt met de volgende serverupdate.
+1149|Opnemen
+1150|Vrouwenstem
+1151|Mannenstem
+1152|Brits
+1153|Vlaams
+1154|Hey Thaleon, stem, licht
+1155|Goedemorgen!
+1156|Goedemiddag!
+1157|Goedenavond!
+1158|Het is {date}.
+1159|Er staat vandaag niets gepland.
+1160|Vandaag heb je één ding:
+1161|Vandaag heb je {n} dingen:
+1162|Eén taak:
+1163|{n} taken:
+1164|en
+1165|Om {h} uur: {temp} graden, {what}.
+1166|Om {h} uur: {temp} graden.
+1167|Probeer: “Hey Thaleon, goedemorgen”, “Hey Thaleon, bel Anna”, “Hey Thaleon, speel Coldplay” of “Hey Thaleon, wat is het weer in Brussel?”
+1168|graden
+1169|kilometer per uur

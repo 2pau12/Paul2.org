@@ -1099,3 +1099,72 @@
 1098|Foto profilo
 1099|Descrizione
 1100|Cambia foto
+1101|Questo browser non può ascoltare “Hey Thaleon”. Prova Chrome, Edge o Safari.
+1102|Consenti il microfono per usare “Hey Thaleon”.
+1103|“Hey Thaleon” non è riuscito ad avviarsi su questo dispositivo.
+1104|Ci penso…
+1105|Non trovo {name} nei tuoi contatti.
+1106|Chiamo {name}.
+1107|Dai un’occhiata allo schermo.
+1108|Ecco {what} su Spotify. Tocca il pulsante per riprodurlo.
+1109|Apri in Spotify
+1110|Ciao, sono Thaleon. Di’ “Hey Thaleon” quando hai bisogno di me.
+1111|Le voci di Thaleon arrivano con il prossimo aggiornamento del server.
+1112|Ferma
+1113|Thaleon sta parlando…
+1114|Avvio…
+1115|Preparazione…
+1116|In pausa durante chiamate e dettatura.
+1117|In ascolto di “Hey Thaleon”.
+1118|Ascolta
+1119|Ascolta “Hey Thaleon”
+1120|Di’ “Hey Thaleon” mentre Paul2 è aperto, poi chiedi quello che vuoi. La frase viene riconosciuta su questo dispositivo: non viene inviato nulla finché non la dici.
+1121|Su iPhone e iPad ascolta finché Paul2 è aperto sullo schermo. Quando il telefono è bloccato, usa “Ehi Siri, Thaleon” (qui sotto).
+1122|Su un computer continua ad ascoltare finché Paul2 è aperto, anche in una scheda in background.
+1123|Luce intorno allo schermo
+1124|Una luce blu scorre lungo il bordo mentre parli con Thaleon e mentre risponde.
+1125|Voce di Thaleon
+1126|Velocità
+1127|Più lenta
+1128|Più veloce
+1129|Le voci sono create con Piper, un motore vocale aperto, da registrazioni che si possono usare liberamente.
+1130|Ehi Siri, Thaleon
+1131|Chiedi a Thaleon da un iPhone bloccato
+1132|Una comanda rapida ti permette di dire “Ehi Siri, Thaleon” e chiedere, senza aprire Paul2.
+1133|Tre passaggi veloci, poi di’ semplicemente “Hey Thaleon”.
+1134|Microfono
+1135|Paul2 ascolta la frase solo su questo dispositivo.
+1136|Tocca un nome per ascoltarlo.
+1137|Una luce blu mentre parli e mentre Thaleon risponde.
+1138|Consentito
+1139|Di’ “Hey Thaleon” per iniziare.
+1140|Apple non permette alle app di ascoltare quando un iPhone è bloccato, quindi si usa una comanda rapida di Siri che chiede a Thaleon per te.
+1141|Crea la mia chiave Siri
+1142|Apri l’app Comandi Rapidi e tocca +. Chiama la comanda “Thaleon”.
+1143|Aggiungi l’azione “Detta testo”.
+1144|Aggiungi “Ottieni contenuti dell’URL” con questo indirizzo, metodo POST, corpo della richiesta JSON, e due campi testo: key = la tua chiave Siri, q = Testo dettato.
+1145|Aggiungi “Leggi testo” con i Contenuti dell’URL.
+1146|Di’ “Ehi Siri, Thaleon”, poi chiedi.
+1147|Chiunque abbia la chiave può chiedere a Thaleon a nome tuo, quindi tienila privata. Creare una nuova chiave disattiva la vecchia.
+1148|Arriva con il prossimo aggiornamento del server.
+1149|Rispondi
+1150|Voce femminile
+1151|Voce maschile
+1152|Britannica
+1153|Fiamminga
+1154|Hey Thaleon, voce, luce
+1155|Buongiorno!
+1156|Buon pomeriggio!
+1157|Buonasera!
+1158|Oggi è {date}.
+1159|Oggi non c’è niente in programma.
+1160|Oggi hai una cosa:
+1161|Oggi hai {n} cose:
+1162|Una cosa da fare:
+1163|{n} cose da fare:
+1164|e
+1165|Alle {h}: {temp} gradi, {what}.
+1166|Alle {h}: {temp} gradi.
+1167|Prova: “Hey Thaleon, buongiorno”, “Hey Thaleon, chiama Anna”, “Hey Thaleon, metti i Coldplay” o “Hey Thaleon, che tempo fa a Bruxelles?”
+1168|gradi
+1169|chilometri orari

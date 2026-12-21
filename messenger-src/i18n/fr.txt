@@ -1099,3 +1099,72 @@
 1098|Photo de profil
 1099|Description
 1100|Modifier la photo
+1101|Ce navigateur ne peut pas écouter « Hey Thaleon ». Essaie Chrome, Edge ou Safari.
+1102|Autorise le micro pour utiliser « Hey Thaleon ».
+1103|« Hey Thaleon » n’a pas pu démarrer sur cet appareil.
+1104|Je réfléchis…
+1105|Je ne trouve pas {name} dans tes contacts.
+1106|J’appelle {name}.
+1107|Regarde l’écran.
+1108|Voici {what} sur Spotify. Touche le bouton pour l’écouter.
+1109|Ouvrir dans Spotify
+1110|Salut, je suis Thaleon. Dis « Hey Thaleon » quand tu as besoin de moi.
+1111|Les voix de Thaleon arrivent avec la prochaine mise à jour du serveur.
+1112|Arrêter
+1113|Thaleon parle…
+1114|Démarrage…
+1115|Préparation…
+1116|En pause pendant les appels et la dictée.
+1117|À l’écoute de « Hey Thaleon ».
+1118|Écouter
+1119|Écouter « Hey Thaleon »
+1120|Dis « Hey Thaleon » quand Paul2 est ouvert, puis demande ce que tu veux. La phrase est reconnue sur cet appareil : rien n’est envoyé avant que tu la dises.
+1121|Sur iPhone et iPad, il écoute tant que Paul2 est ouvert à l’écran. Quand le téléphone est verrouillé, utilise « Dis Siri, Thaleon » (ci-dessous).
+1122|Sur un ordinateur, il continue d’écouter tant que Paul2 est ouvert, même dans un onglet en arrière-plan.
+1123|Lumière autour de l’écran
+1124|Une lumière bleue fait le tour de l’écran pendant que tu parles à Thaleon et pendant qu’il répond.
+1125|Voix de Thaleon
+1126|Vitesse
+1127|Plus lent
+1128|Plus rapide
+1129|Les voix sont faites avec Piper, un moteur vocal ouvert, à partir d’enregistrements libres d’utilisation.
+1130|Dis Siri, Thaleon
+1131|Demande à Thaleon depuis un iPhone verrouillé
+1132|Un raccourci te permet de dire « Dis Siri, Thaleon » et de poser ta question, sans ouvrir Paul2.
+1133|Trois étapes rapides, puis dis simplement « Hey Thaleon ».
+1134|Micro
+1135|Paul2 écoute la phrase uniquement sur cet appareil.
+1136|Touche un nom pour l’écouter.
+1137|Une lumière bleue pendant que tu parles et pendant que Thaleon répond.
+1138|Autorisé
+1139|Dis « Hey Thaleon » pour commencer.
+1140|Apple ne laisse pas les apps écouter quand un iPhone est verrouillé, donc on utilise un raccourci Siri qui demande à Thaleon pour toi.
+1141|Créer ma clé Siri
+1142|Ouvre l’app Raccourcis et touche +. Nomme le raccourci « Thaleon ».
+1143|Ajoute l’action « Dicter le texte ».
+1144|Ajoute « Obtenir le contenu de l’URL » avec cette adresse, méthode POST, corps de requête JSON, et deux champs texte : key = ta clé Siri, q = Texte dicté.
+1145|Ajoute « Énoncer le texte » avec le Contenu de l’URL.
+1146|Dis « Dis Siri, Thaleon », puis pose ta question.
+1147|Toute personne qui a la clé peut interroger Thaleon en ton nom, alors garde-la privée. Créer une nouvelle clé désactive l’ancienne.
+1148|Ceci arrive avec la prochaine mise à jour du serveur.
+1149|Répondre
+1150|Voix féminine
+1151|Voix masculine
+1152|Britannique
+1153|Flamand
+1154|Hey Thaleon, voix, lumière
+1155|Bonjour !
+1156|Bon après-midi !
+1157|Bonsoir !
+1158|Nous sommes {date}.
+1159|Rien n’est prévu aujourd’hui.
+1160|Aujourd’hui, tu as une chose :
+1161|Aujourd’hui, tu as {n} choses :
+1162|Une tâche :
+1163|{n} tâches :
+1164|et
+1165|À {h} heures : {temp} degrés, {what}.
+1166|À {h} heures : {temp} degrés.
+1167|Essaie : « Hey Thaleon, bonjour », « Hey Thaleon, appelle Anna », « Hey Thaleon, mets Coldplay » ou « Hey Thaleon, quelle est la météo à Bruxelles ? »
+1168|degrés
+1169|kilomètres par heure

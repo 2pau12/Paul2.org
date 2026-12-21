@@ -1,3 +1,11 @@
+// Groups have at most 4 people, so group calls work well (Paul2, Dec 21). The server checks it too.
+const GMAX=4;
+const g4w=i=>({en:['A group can have up to 4 people, so group calls work well.','This group is full (4 people).'],
+ nl:['Een groep kan maximaal 4 mensen hebben, zodat groepsgesprekken goed werken.','Deze groep is vol (4 mensen).'],
+ fr:['Un groupe peut compter 4 personnes au maximum, pour que les appels de groupe fonctionnent bien.','Ce groupe est complet (4 personnes).'],
+ de:['Eine Gruppe kann höchstens 4 Personen haben, damit Gruppenanrufe gut funktionieren.','Diese Gruppe ist voll (4 Personen).'],
+ ro:['Un grup poate avea cel mult 4 persoane, ca apelurile de grup să meargă bine.','Acest grup este plin (4 persoane).'],
+ it:['Un gruppo può avere al massimo 4 persone, così le chiamate di gruppo funzionano bene.','Questo gruppo è pieno (4 persone).']}[LANG]||[])[i]||['A group can have up to 4 people, so group calls work well.','This group is full (4 people).'][i];
 /* ================= contacts, profiles, groups ================= */
 const isFriend=id=>!!(S.friends&&S.friends.some(f=>f.id===id));
 const reqWith=id=>S.reqs.find(r=>r.from===id||r.to===id);
@@ -69,7 +77,7 @@ async function groupInfo(d,id){let g=S.groups.get(id);if(!g)return;await Promise
   '<h2>'+esc(g.name)+'</h2><div class="u">'+t('Group')+' · '+t('{n} members',{n:ms.length})+'</div>'+(adm?'<button class="btn sm ghost" type="button" id="gren" style="margin-top:8px">'+I('edit','s')+t('Rename')+'</button>':'')+'</div>'+
   '<div class="actions"><button class="act" type="button" data-gc="0">'+I('phone')+t('Voice')+'</button><button class="act" type="button" data-gc="1">'+I('video')+t('Video')+'</button></div>'+
   '<div class="group">'+muteItem('g:'+id)+remindItem('g:'+id)+'<button class="item" type="button" id="ginv">'+I('link')+'<span class="t"><b>'+t('Invite link')+'</b><small>'+t('Anyone with the link can join this group')+'</small></span>'+I('chev','chev')+'</button></div>'+
-  '<div class="group"><div class="gt">'+t('{n} members',{n:ms.length})+'</div>'+(adm&&ms.length<20?'<button class="item" type="button" id="gadd"><span class="av sm" style="background:var(--accent)">'+I('userplus')+'</span><span class="t"><b>'+t('Add members')+'</b></span></button>':'')+
+  '<div class="group"><div class="gt">'+t('{n} members',{n:ms.length})+'</div>'+(adm&&ms.length<GMAX?'<button class="item" type="button" id="gadd"><span class="av sm" style="background:var(--accent)">'+I('userplus')+'</span><span class="t"><b>'+t('Add members')+'</b></span></button>':'')+
   ms.map(mid=>{const u=USERS.get(mid),isA=(g.admins||[]).includes(mid);return'<button class="item" type="button" data-m="'+mid+'">'+av(u,'sm')+'<span class="t"><b>'+esc(mid===meId()?t('You'):uname(u))+'</b><small>'+esc(uhandle(u))+'</small></span>'+(isA?'<span class="tag">'+t('Admin')+'</span>':'')+'</button>'}).join('')+'</div>'+
   '<div class="group"><button class="item red" type="button" id="gleave">'+I('leave')+'<span class="t"><b>'+t('Leave group')+'</b></span></button></div></div></div>';
  closeDrawerBtn();wireMute('g:'+id);wireRemind('g:'+id);$('#ginv').onclick=()=>inviteSheet(g,adm);
@@ -77,7 +85,7 @@ async function groupInfo(d,id){let g=S.groups.get(id);if(!g)return;await Promise
  const upd=async(body,msg)=>{try{const r=await Chat.updateGroup(id,body);S.groups.set(id,r);if(CUR&&CUR.key==='g:'+id){CUR.group=r;Conv.head()}fillChats();groupInfo(d,id);if(msg)toast(msg)}catch(e){toast(e.message)}};
  const gi=$('#gimg');if(gi)gi.onchange=async e=>{const f=e.target.files[0];if(!f)return;upd({pic:await shrink(f,512,true)})};
  const rn=$('#gren');if(rn)rn.onclick=()=>{const s=sheet('<h3>'+t('Rename group')+'</h3><input class="in" id="gn" maxlength="40" value="'+esc(g.name)+'" autofocus><div class="btns"><button class="btn" type="button" id="gs">'+t('Save')+'</button></div>');$('#gs').onclick=()=>{const v=$('#gn').value.trim();if(v){closeSheet();upd({name:v})}}};
- const ga=$('#gadd');if(ga)ga.onclick=()=>pickPeople(t('Add members'),(S.friends||[]).filter(f=>!(g.members||[]).includes(f.id)),20-ms.length,async ids=>{if(ids.length)await upd({members:[...g.members,...ids]},t('Added'))});
+ const ga=$('#gadd');if(ga)ga.onclick=()=>pickPeople(t('Add members'),(S.friends||[]).filter(f=>!(g.members||[]).includes(f.id)),GMAX-ms.length,async ids=>{if(ids.length)await upd({members:[...g.members,...ids]},t('Added'))});
  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const mid=b.dataset.m;if(mid===meId())return;const u=USERS.get(mid),isA=(g.admins||[]).includes(mid);
   menu([{icon:'user',label:t('View profile'),run:()=>go('#/p/'+mid)},isFriend(mid)&&{icon:'chat',label:t('Message'),run:()=>go('#/u/'+mid)},
    adm&&!isA&&{icon:'crown',label:t('Make admin'),run:()=>upd({admins:[...g.admins,mid]})},adm&&isA&&{icon:'crown',label:t('Remove as admin'),run:()=>upd({admins:g.admins.filter(x=>x!==mid)})},
@@ -89,7 +97,7 @@ const isAdminOf=g=>!!(g&&(g.admins||[]).includes(meId()));
 function pickPeople(title,people,max,done){const sel=new Set();
  const s=sheet('<h3>'+esc(title)+'</h3><label class="search" style="margin:4px 0 8px">'+I('search')+'<input type="search" id="pq" placeholder="'+t('Search')+'" autocomplete="off"></label><div class="pick" id="pl" style="max-height:50vh;overflow:auto;margin:0 -20px"></div><div class="btns"><button class="btn" type="button" id="pd">'+t('Done')+'</button></div>');
  const fill=()=>{const term=$('#pq').value.toLowerCase();$('#pl').innerHTML=people.filter(u=>!term||uname(u).toLowerCase().includes(term)||(u.username||'').includes(term)).map(u=>'<button class="row'+(sel.has(u.id)?' sel':'')+'" type="button" data-p="'+u.id+'">'+av(u,'sm')+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span><span class="sub"><span>@'+esc(u.username||'')+'</span></span></span><span class="tick">'+I('check')+'</span></button>').join('')||'<div class="blank" style="padding:20px">'+t('No friends to add.')+'</div>';
-  $$('#pl [data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(sel.has(id))sel.delete(id);else if(sel.size<max)sel.add(id);else toast(t('A group can have up to 20 people.'));fill()})};
+  $$('#pl [data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(sel.has(id))sel.delete(id);else if(sel.size<max)sel.add(id);else toast(g4w(0));fill()})};
  $('#pq').oninput=fill;fill();$('#pd').onclick=()=>{closeSheet();done([...sel])}}
 
 function newChat(el){el.innerHTML='<div class="shead"><button class="ibtn" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><h1 style="font-size:19px">'+t('New chat')+'</h1></div><label class="search">'+I('search')+'<input type="search" id="nq" placeholder="'+t('Search friends')+'" autocomplete="off" autofocus></label><div class="sbody" id="nl"></div>';
@@ -101,13 +109,13 @@ function newChat(el){el.innerHTML='<div class="shead"><button class="ibtn" type=
 function newGroup(el){const sel=new Set();let img=null;
  el.innerHTML='<div class="shead"><button class="ibtn" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><h1 style="font-size:19px">'+t('New group')+'</h1></div>'+
   '<div style="display:flex;gap:12px;align-items:center;padding:4px 14px 12px"><label class="avpick" id="gp"><span class="av" style="background:var(--raise);color:var(--muted)">'+I('camera')+'</span><input type="file" accept="image/*" id="gi" hidden></label><input class="in" id="gname" maxlength="40" placeholder="'+t('Group name')+'"></div>'+
-  '<div class="pickbar" id="pb"></div><label class="search">'+I('search')+'<input type="search" id="gq" placeholder="'+t('Search friends')+'" autocomplete="off"></label><div class="sbody pick" id="gl"></div>'+
+  '<p class="hint" style="margin:0 16px 8px">'+esc(g4w(0))+'</p><div class="pickbar" id="pb"></div><label class="search">'+I('search')+'<input type="search" id="gq" placeholder="'+t('Search friends')+'" autocomplete="off"></label><div class="sbody pick" id="gl"></div>'+
   '<div class="pickFoot"><button class="btn wide" type="button" id="gmk" disabled>'+t('Create group')+'</button></div>';
  const fill=()=>{const term=$('#gq').value.toLowerCase();const fs=(S.friends||[]).filter(u=>!term||uname(u).toLowerCase().includes(term)||(u.username||'').includes(term)).sort((a,b)=>uname(a).localeCompare(uname(b)));
   $('#gl').innerHTML=fs.map(u=>'<button class="row'+(sel.has(u.id)?' sel':'')+'" type="button" data-p="'+u.id+'">'+av(u,'sm')+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span><span class="sub"><span>@'+esc(u.username||'')+'</span></span></span><span class="tick">'+I('check')+'</span></button>').join('')||'<div class="blank" style="padding:20px">'+t('Add friends first, then make a group with them.')+'</div>';
   $('#pb').innerHTML=[...sel].map(id=>'<span class="pchip">'+av(USERS.get(id),'xs')+esc(uname(USERS.get(id)).split(' ')[0])+'</span>').join('');
   $('#gmk').disabled=!sel.size||!$('#gname').value.trim();
-  $$('#gl [data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(sel.has(id))sel.delete(id);else if(sel.size<19)sel.add(id);else toast(t('A group can have up to 20 people.'));fill()})};
+  $$('#gl [data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(sel.has(id))sel.delete(id);else if(sel.size<GMAX-1)sel.add(id);else toast(g4w(0));fill()})};
  $('#gq').oninput=fill;$('#gname').oninput=fill;fill();
  $('#gi').onchange=async e=>{const f=e.target.files[0];if(!f)return;img=await shrink(f,512,true);$('#gp .av').outerHTML='<span class="av"><img src="'+URL.createObjectURL(img)+'" alt=""></span>'};
  $('#gmk').onclick=()=>busy($('#gmk'),async()=>{if(!me().verified)return toast(t('Confirm your email first.'));try{const g=await Chat.createGroup($('#gname').value.trim(),[...sel],img);S.groups.set(g.id,g);S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});go('#/g/'+g.id)}catch(e){toast(e.message)}})}

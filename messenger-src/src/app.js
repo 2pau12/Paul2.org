@@ -31,7 +31,7 @@ const NAVW={Home:{en:'Home',nl:'Home',fr:'Accueil',de:'Startseite',it:'Home',ro:
 const tabL=l=>NAVW[l]?NAVW[l][LANG]||NAVW[l].en:l==='Notifications'?Notif.w(0):Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
 // the gear next to the picture and name opens Settings; the picture and name themselves are not clickable
 function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
-function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
+function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&c.kind!=='o'&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
  set('chats',n);set('notifications',Notif.count());set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
@@ -39,7 +39,7 @@ async function route(){if(!me())return;if(location.hash==='#/profile'||location.
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
  document.body.classList.toggle('hub-open',['news','profile'].includes(r.view));const detail=['news','profile','service','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
- document.body.classList.toggle('open',!!detail);document.body.classList.toggle('thaleon',r.view==='a');
+ document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
 window.addEventListener('resize',()=>{if(ROUTE.view==='settings'&&!ROUTE.id&&isWide())go('#/settings/account')});
@@ -51,13 +51,16 @@ function drawSide(){const el=$('#side'),r=ROUTE;
  if(r.tab==='notifications')return Notif.list(el);
  if(r.tab==='chats')return chatList(el);if(r.tab==='calls')return callList(el);if(r.tab==='contacts')return contactList(el);if(r.tab==='settings')return settingsMenu(el)}
 
+const CFILT=[['all','All','chat'],['unread','Unread','mail'],['groups','Groups','users'],['later','Later','clock']];
 function chatList(el){
- if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1>'+fbBtn()+'<button class="pbtn" type="button" data-go="#/new" title="'+t('New chat')+'" aria-label="'+t('New chat')+'">'+I('plus')+'<span>'+t('New chat')+'</span></button></div>'+
+ if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="cq" placeholder="'+t('Search chats')+'" autocomplete="off" spellcheck="false"></label>'+
-  '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups'],['later','Later']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+(k==='later'?I('clock','s'):'')+t(l)+'</button>').join('')+'</div>'+
-  '<div class="sbody chatlist"><div id="strow"></div><div id="banners"></div><div id="clist" role="list"></div></div>';
-  fitHead(el);$('#fbB').onclick=feedbackSheet;Sup.dot();$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
-  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
+  // Paul2 (Dec 21): the filters in a dropdown, and a "New" dropdown (New chat, New group) under the search; no stories row
+  '<div class="cbar"><button class="ddbtn" type="button" id="cfilt" aria-haspopup="menu"><span></span>'+I('chev')+'</button><button class="ddbtn pri" type="button" id="cnew" aria-haspopup="menu">'+I('plus')+'<span>'+t('New chat')+'</span>'+I('chev')+'</button></div>'+
+  '<div class="sbody chatlist"><div id="banners"></div><div id="clist" role="list"></div></div>';
+  fitHead(el);$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
+  $('#cfilt').onclick=()=>menu(CFILT.map(([k,l,i])=>({icon:S.filter===k?'check':i,label:t(l),run:()=>{S.filter=k;fillChats()}})));
+  $('#cnew').onclick=()=>menu([{icon:'chat',label:t('New chat'),run:()=>go('#/new')},{icon:'users',label:t('New group'),run:()=>go('#/newgroup')}])}
  fillChats()}
 function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Thaleon';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
 function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
@@ -71,9 +74,10 @@ function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?
  if(m.from===meId())s=Rcpt.icon(Rcpt.state(m,c.key))+s;else if(c.kind==='g'){const u=USERS.get(m.from);if(u)s='<span style="flex:none;max-width:40%">'+esc((u.name||u.username||'').split(' ')[0])+':</span>'+s}
  return s}
 function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===S.filter));
- const ban=$('#banners');if(ban)ban.innerHTML=banners();wireBanners();const sr=$('#strow');if(sr){sr.innerHTML=S.loaded&&ST.loaded?storyRow():'';wireStories(sr)}
+ const ban=$('#banners');if(ban)ban.innerHTML=banners();wireBanners();const cf=$('#cfilt span');if(cf){const f=CFILT.find(x=>x[0]===S.filter)||CFILT[0];cf.textContent=t(f[1])}
  if(!S.loaded){box.innerHTML=skeleton();return}
- let cs=[...S.convs.values()].filter(c=>c.kind!=='a').sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+ // Paul2's messages to everyone are in Notifications now, not in the chats list (Paul2, Dec 21)
+ let cs=[...S.convs.values()].filter(c=>c.kind!=='a'&&c.kind!=='o').sort((a,b)=>(b.at||'').localeCompare(a.at||''));
  const remOf=k=>REM.list.filter(r=>r.chat===k&&!r.done).sort((a,b)=>Rem.due(b)-Rem.due(a)||a.at.localeCompare(b.at))[0];
  if(S.filter==='unread')cs=cs.filter(c=>c.unread||(remOf(c.key)&&Rem.due(remOf(c.key))));if(S.filter==='groups')cs=cs.filter(c=>c.kind==='g');
  if(S.filter==='later')cs=cs.filter(c=>remOf(c.key)).sort((a,b)=>{const x=remOf(a.key),y=remOf(b.key);return Rem.due(y)-Rem.due(x)||x.at.localeCompare(y.at)});
@@ -126,10 +130,10 @@ function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.vie
  if(r.view==='g')groupInfo(d,r.id);else userInfo(d,r.id)}
 
 /* ---------- loading data ---------- */
-async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Story.load(),Chess.probe(),Sup.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
+async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Chess.probe(),Sup.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
 async function loadConvs(){
  ReadSync.start();const owner=meId(),fresh=!S.read;
- const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;
+ const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;S.ann=an;
  S.groups=new Map(gs.map(g=>[g.id,g]));const ms=r.items||[];await E2E.openAll(ms);
  if(owner!==meId())return;const first=fresh&&!S.read;S.read=S.read||{};const map=new Map();
  for(const g of gs)map.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created||g.updated,last:null,unread:0});
@@ -271,7 +275,7 @@ async function onLive(topic,d){
   else{await Grp.open(g);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
   fillChats()}
  else if(topic==='announcements'){const a=d.record;if(!a)return;
-  if(d.action==='create'){const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
+  if(d.action==='create'){(S.ann=S.ann||[]).unshift(a);const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
    const open=CUR&&CUR.key===OFFKEY&&!document.hidden;if(open){Conv.add(m);markRead(OFFKEY,m.created)}else if(ReadSync.add(c,m)){blip('in');if(!document.hidden)inAppNote(c,m)}fillChats();badges()}
   else if(d.action==='delete'){Conv.remove(a.id);loadConvs().then(()=>{fillChats();badges()})}}
  else if(topic==='notices'){if(d.action==='create'){S.notices.unshift(d.record);fillChats()}}
@@ -340,7 +344,7 @@ function sideFold(flip){const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-si
 // The phone's Search button (like X's): News with the search box ready to type in
 function newsSearch(){const f=()=>{const i=$('.newsFind input');if(i){i.focus();i.scrollIntoView({block:'nearest'})}};if(ROUTE.view==='news'&&!ROUTE.id)return f();tabGo('#/news');setTimeout(f,350)}
 // Phones, like X: your picture at the top left of each list opens the menu (a swipe from the left edge does too)
-function phoneMe(){if(!me())return;for(const h of $$('#app .shead,#app .hubHead')){if(h.querySelector('.phMe'))continue;
+function phoneMe(){if(!me())return;for(const h of $$('#app .shead,#app .hubHead')){if(h.querySelector('.phMe')||h.querySelector('[aria-label="'+t('Back')+'"]'))continue;
  const b=document.createElement('button');b.type='button';b.className='phMe';b.setAttribute('aria-label',t('Main'));b.innerHTML=av(me(),'sm');
  b.onclick=e=>{e.stopPropagation();$('.railEdge')?.click()};h.prepend(b);
  if(h.classList.contains('hubHead')&&!h.querySelector('.phLogo'))h.insertAdjacentHTML('beforeend','<span class="phLogo" aria-hidden="true">'+logo()+'</span>')}}

@@ -2067,3 +2067,11 @@ body.thaleon .thpill{bottom:calc(92px + env(safe-area-inset-bottom))}
 .thpill .thwave{display:flex}
 
 .thpill.done{cursor:pointer}.thpill.done .tx{color:#2b5cff;font-weight:700}.thpill.done .thwave{display:none}
+
+/* News like and dislike (Paul2, Dec 21): no circle or colour around them. A pressed one is simply filled in black
+   (white in dark mode); the counts stay. */
+.newsPage .newsStory footer [data-vote],.newsPage .newsStory footer [data-vote]:hover,.newsPage .newsStory footer [data-vote]:focus-visible,
+html.dark .newsPage .newsStory footer [data-vote]{background:none;box-shadow:none;border:0}
+.newsPage .newsStory footer [data-vote]:hover{color:var(--text)}
+.newsPage .newsStory footer [data-vote][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote][aria-pressed=true]{color:var(--text)}
+.newsPage .newsStory footer [data-vote][aria-pressed=true] svg{fill:currentColor}

@@ -348,6 +348,29 @@ END:VTODO
 END:VCALENDAR""", 'school.smartschool.be')['events']
         tasks = {e['title']: e['task'] for e in school}
         self.assertEqual(tasks, {'Wiskunde': '', 'Toets hoofdstuk 3': 'test', 'Taak Frans, oefening 4': 'homework'})
+        # Dutch compound words (Paul2, Dec 21: a Latin to-do was missing from the list).
+        words = {'Latijn': '', 'Les Latijn': '', 'Lichamelijke opvoeding': '', 'Latijn: leertaak': 'homework', 'Herhalingstoets Latijn': 'test',
+                 'Latijn instudeeropdracht': 'homework', 'Latijn: woordjes leren': 'homework', 'Latijn - vertaling p. 45': 'homework',
+                 'Grammaticatoets': 'test', 'Oefeningen wiskunde': 'homework', 'Interro de français': 'test', 'Temă la română': 'homework'}
+        for title, kind in words.items():
+            got = 'test' if p2calendar.TEST_WORDS.search(title) else 'homework' if p2calendar.HOMEWORK_WORDS.search(title) else ''
+            self.assertEqual(got, kind, title)
+        kinds = p2calendar.parse(f"""BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+UID:bring-1
+DTSTART;VALUE=DATE:{y}0112
+SUMMARY:Latijn
+CATEGORIES:Meebrengen
+END:VEVENT
+BEGIN:VEVENT
+UID:rep-1
+DTSTART;VALUE=DATE:{y}0113
+SUMMARY:Latijn
+X-SMARTSCHOOL-ELEMENT:Herhalingstoets
+END:VEVENT
+END:VCALENDAR""", 'school.smartschool.be')['events']
+        self.assertEqual(sorted(e['task'] for e in kinds), ['homework', 'test'])
 
     def test_big_old_google_calendar(self):
         """Ten years of history stays out, so the feed is neither refused as too big nor slow."""

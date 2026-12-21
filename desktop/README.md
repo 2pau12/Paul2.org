@@ -50,5 +50,9 @@ Thaleon on the server.
   the mock build of the web app served on that port; `P2_SELFTEST=/path/to/script.js` runs a script that gets
   `{app, cfg, hotkey, toApp, appWin, bar, ...}` (fake microphone on). The Windows helper can't run there.
 
+Where people get it: `download/Paul2-Setup.exe` in the site (https://paul2.org/download/Paul2-Setup.exe), linked from
+Settings > Thaleon in a browser on Windows. A new version: copy the new installer over that file. GitHub refuses files over
+100 MB, so keep it under that.
+
 The installer isn't code-signed, so Windows SmartScreen says "Windows protected your PC" the first time:
 More info, then Run anyway. A code-signing certificate removes that.

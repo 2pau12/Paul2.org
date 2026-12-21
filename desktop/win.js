@@ -32,7 +32,8 @@ class Win {
     return new Promise(res => {
       const t = setTimeout(() => { this.wait.delete(id); res(null); }, ms || 1500);
       this.wait.set(id, j => { clearTimeout(t); res(j); });
-      try { this.ps.stdin.write(JSON.stringify(Object.assign({ id, op }, extra || {})) + '\n'); } catch (e) { clearTimeout(t); this.wait.delete(id); res(null); }
+      // only ASCII goes down the pipe (é, ș, emoji as \u escapes), whatever code page PowerShell reads with
+      try { this.ps.stdin.write(JSON.stringify(Object.assign({ id, op }, extra || {})).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) + '\n'); } catch (e) { clearTimeout(t); this.wait.delete(id); res(null); }
     });
   }
   // the window in front and the box with the cursor: {hwnd,title,proc,editable(true|false|null),password,field}

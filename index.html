@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="af7470509c">
+<meta name="p2-build" content="a609d5344a">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2345,6 +2345,10 @@ html.deskbar .thpill{display:none!important}   /* Thaleon for Windows shows the 
 .chlvl .seg{flex:1}.chlvl .seg button{white-space:nowrap;padding:0 8px}
 html.desk #rinst{display:none!important}   /* already the app */
 .chb .sq.hint{box-shadow:inset 0 0 0 4px var(--accent)}   /* Thaleon’s hint in a game against Thaleon */
+/* Paul2 for Windows: browser, search engine and server in Settings > Thaleon (desk-pc.js) */
+.deskeng select,#deskhost{display:block;width:100%;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:14.5px}
+#deskhost{margin-top:8px}
+.deskbr .t b{font-weight:600}
 
 </style>
 </head>
@@ -5816,7 +5820,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='af7470509c';let updLast=0,updShown=false;
+const BUILD='a609d5344a';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -6156,7 +6160,8 @@ const AI={wait:false,
   finally{this.reading=false}},
  docs(){return ThFiles.collect(this.log().read(),this.cid())},
  conv(){const ms=this.all(),last=ms[ms.length-1]||null;return{key:AIKEY,kind:'a',id:'ai',last,at:last?last.created:'',unread:0}},
- msg(from,text,x){return Object.assign({id:'ai'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),from,plain:text,re:null,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''},x||{})},
+ // each message at least 1 ms after the last one, so a question and its answer made together keep their order
+ msg(from,text,x){const now=Math.max(Date.now(),(this._t||0)+1);this._t=now;return Object.assign({id:'ai'+now.toString(36)+Math.random().toString(36).slice(2,6),from,plain:text,re:null,created:pbDate(now).replace('Z','')+'Z',image:'',video:''},x||{})},
  me(){if(!USERS.has('ai'))USERS.set('ai',{id:'ai',name:'Thaleon',username:''})},
  list(){this.me();this.log().sync();return{items:this.all().slice().reverse()}},
  sync(){const cv=this.conv();S.convs.set(AIKEY,cv);fillChats();const el=CUR?.kind==='a'&&$('#aiconv span');if(el)el.textContent=this.title()},
@@ -7834,7 +7839,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(CUR?.kind==='a'&&!CUR.loading){CUR.msgs.push(um,am);await Conv.paint();Conv.bottom(true)}
   AI.sync();stat('ai-question','Asked Thaleon',1);
   return Object.assign({},am,{say:typeof r.say==='string'?r.say:''})},
- MORNING:/^(?:good ?morning|morning summary|my morning|goedemorgen|goeiemorgen|bonjour|bon matin|guten morgen|moin|bună dimineața|buna dimineata|bună dimineaţa|buongiorno)(?:\s+thaleon)?[.!]*$/iu,
+ MORNING:/^(?:good ?morning|morning summary|my morning|(?:my |the |a )?(?:morning |daily )?briefing|brief me|give me (?:my|the) (?:morning )?(?:briefing|summary)|goedemorgen|goeiemorgen|ochtendbriefing|ochtendoverzicht|bonjour|bon matin|(?:mon )?briefing du matin|guten morgen|moin|morgenbriefing|(?:mein )?morgen-briefing|bună dimineața|buna dimineata|bună dimineaţa|rezumatul (?:de )?dimineții|rezumatul diminetii|buongiorno|briefing (?:del mattino|mattutino)|riepilogo del mattino)(?:\s+thaleon)?[.!]*$/iu,
  TODAY:/^(?:what'?s|what is|what do i have|what have i got|do i have anything|anything|wat (?:staat|heb ik|is er)|heb ik|qu'?est-ce que|qu'?ai-je|ai-je|was (?:steht|habe ich|hab ich|ist)|habe ich|ce (?:am|e|este|program)|am ceva|cosa (?:ho|c'è)|che cosa ho|ho qualcosa)\b.*\b(?:today|vandaag|aujourd'hui|heute|azi|astăzi|astazi|oggi|tomorrow|morgen|demain|mâine|maine|domani)\b/iu,
  TOMORROW:/\b(?:tomorrow|morgen|demain|mâine|maine|domani)\b/iu,
  NOTPLAN:/\b(?:weather|weer|météo|meteo|wetter|vremea|vreme|tempo|temperature|temperatuur|news|nieuws|nouvelles|actualités|nachrichten|știri|stiri|notizie)\b/iu,
@@ -7850,6 +7855,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   const plan=Hey.planToday();if(plan)try{out.push(this.dayText(await plan(iso),tomorrow))}catch(e){}
   const city=greet&&LS.get('p2m-th-city-'+meId());
   if(city)try{const r=await req('/api/p2/ai/ask',{body:{q:'weather in '+city+' today',history:[],lang:LANG,voice:true}});if(r&&/°C/.test(r.text||''))out.push(r.say||Hey.weatherSpeech(r.text))}catch(e){}
+  if(greet&&typeof Brief!=='undefined')try{out.push(...await Brief.more())}catch(e){}   // new messages and the top news (brief.js)
   return this.local(said,out.join(' '))},
  dayText(d,tomorrow){const ev=Array.isArray(d?.events)?d.events.filter(e=>e&&e.title):[],td=Array.isArray(d?.todos)?d.todos.filter(x=>x&&x.title):[],parts=[];
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+t('and')+' '+a[a.length-1],at=e=>e.allDay||!e.start?e.title:String(e.start).slice(-5).replace(/^0/,'')+' '+e.title;
@@ -8202,6 +8208,33 @@ const HeyApp={
   Hey.announce(msg)}};
 setInterval(()=>{if(!HeyApp.tt)HeyApp.arm()},20000);setTimeout(()=>HeyApp.arm(),3000);
 
+/* ---------- The morning briefing (Paul2, Dec 21: "morning summary briefing") ----------
+   "Good morning" / "morning briefing" already says the date, today's plan and the weather (Hey.morning in voice.js).
+   This adds who wrote to you, the top news and a goodbye; on the PC it's offered the first time you use it in the
+   morning (desk-pc.js). Own words in 6 languages (BW), so the app's i18n keys stay untouched. */
+const BW={
+ en:{one:'You have one new message, from {who}.',many:'You have {n} new messages, from {who}.',none:'No new messages.',news:'In the news:',more:'Say “tell me more about the first one” to hear more.',city:'Tell me your city once, like “what’s the weather in Bucharest?”, and the weather will be in your briefing too.',bye:'Have a good day!',and:'and'},
+ nl:{one:'Je hebt één nieuw bericht, van {who}.',many:'Je hebt {n} nieuwe berichten, van {who}.',none:'Geen nieuwe berichten.',news:'In het nieuws:',more:'Zeg “vertel meer over de eerste” om meer te horen.',city:'Zeg één keer je stad, zoals “wat is het weer in Boekarest?”, dan zit het weer ook in je briefing.',bye:'Fijne dag!',and:'en'},
+ fr:{one:'Tu as un nouveau message, de {who}.',many:'Tu as {n} nouveaux messages, de {who}.',none:'Pas de nouveaux messages.',news:'Dans l’actualité :',more:'Dis « dis-m’en plus sur le premier » pour en savoir plus.',city:'Dis-moi une fois ta ville, comme « quel temps fait-il à Bucarest ? », et la météo sera aussi dans ton briefing.',bye:'Bonne journée !',and:'et'},
+ de:{one:'Du hast eine neue Nachricht, von {who}.',many:'Du hast {n} neue Nachrichten, von {who}.',none:'Keine neuen Nachrichten.',news:'In den Nachrichten:',more:'Sag „erzähl mir mehr über die erste“, um mehr zu hören.',city:'Sag mir einmal deine Stadt, etwa „wie ist das Wetter in Bukarest?“, dann ist das Wetter auch in deinem Briefing.',bye:'Einen schönen Tag!',and:'und'},
+ ro:{one:'Ai un mesaj nou, de la {who}.',many:'Ai {n} mesaje noi, de la {who}.',none:'Niciun mesaj nou.',news:'În știri:',more:'Spune „spune-mi mai multe despre prima” ca să afli mai mult.',city:'Spune-mi o dată orașul tău, de exemplu „cum e vremea în București?”, și vremea va fi și în rezumatul tău.',bye:'O zi bună!',and:'și'},
+ it:{one:'Hai un nuovo messaggio, da {who}.',many:'Hai {n} nuovi messaggi, da {who}.',none:'Nessun nuovo messaggio.',news:'Nelle notizie:',more:'Di’ “dimmi di più sulla prima” per saperne di più.',city:'Dimmi una volta la tua città, come “che tempo fa a Bucarest?”, e il meteo sarà anche nel tuo briefing.',bye:'Buona giornata!',and:'e'}};
+const bw=(k,o)=>{let s=(BW[LANG]||BW.en)[k]||BW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
+const Brief={
+ // what comes after the date, plan and weather
+ async more(){const out=[];
+  if(!LS.get('p2m-th-city-'+meId()))out.push(bw('city'));
+  try{const list=[...S.convs.values()].filter(c=>c.unread>0&&c.kind!=='a'&&c.last);
+   const n=list.reduce((a,c)=>a+c.unread,0),names=[...new Set(list.map(c=>convName(c)))].slice(0,4);
+   const who=names.length<2?names.join(''):names.slice(0,-1).join(', ')+' '+bw('and')+' '+names[names.length-1];
+   out.push(!n?bw('none'):n===1?bw('one',{who}):bw('many',{n,who}))}catch(e){}
+  try{const r=await req('/api/p2/keryx',{body:{query:'',seen:[],mode:'top',offset:0,lang:LANG}});
+   const items=(r&&Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.title).slice(0,3);
+   if(items.length&&typeof HeyApp!=='undefined'){HeyApp.news={items,until:Date.now()+15*60000};
+    out.push(bw('news')+' '+items.map(x=>HeyApp.title(x)+'.').join(' ')+' '+bw('more'))}}catch(e){}
+  out.push(bw('bye'));
+  return out}};
+
 /* ================= Thaleon anywhere on the PC: Paul2 for Windows (desktop/ in the repo) =================
    Paul2 (Dec 21): "a Jarvis for PC and laptop", "built into the Paul2 app on PC and laptop", "one can turn it on in
    settings". Paul2 for Windows runs this same app in a window that hides to the tray. Switched on in Settings > Thaleon
@@ -8284,7 +8317,10 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   p2desk.on('typing',()=>{this.typing=true;if(Hey.st==='listen'){Hey.token++;Hey.st=Hey.ctx?'idle':'off';Hey.rec=[];this.after()}});
   p2desk.on('typed',text=>this.typed(text));
   p2desk.on('cancel',()=>{this.typing=false;Hey.end()});
-  p2desk.on('offer',()=>{const r=this.run;this.run=null;p2desk.showApp();if(r)r()});
+  p2desk.on('offer',()=>{const r=this.run;this.run=null;if(!(r&&r.noApp))p2desk.showApp();if(r)r()});
+  // screen control: each step it takes keeps the turn alive; the morning briefing on the day's first use
+  p2desk.on('pcstep',()=>{Hey.since=Date.now()});
+  p2desk.on('morning',()=>{if(typeof DeskPC!=='undefined')DeskPC.morning()});
   p2desk.on('hey',on=>Hey.setOn(!!on));
   // the bars in the drop-down move with your voice and with Thaleon's
   let lv=0;setInterval(()=>{const m=Hey.mode;if(!m||!this.active){lv=0;return}let x=0;
@@ -8331,7 +8367,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   if(on){h+='<div class="gt" style="padding-top:10px">'+esc(dw('keyh'))+'</div>'+keys.map(([k,l])=>'<button class="item deskkey'+(c.key===k?' on':'')+'" type="button" data-k="'+esc(k)+'">'+I(c.key===k?'check':'key')+'<span class="t"><b>'+esc(l)+'</b></span></button>').join('')+
    '<label class="item">'+I('key')+'<span class="t"><b>'+esc(dw('copi'))+'</b><small>'+esc(dw('copid'))+'</small></span>'+sw('deskcopi',!!c.copilot)+'</label>'+
    '<label class="item">'+I('monitor')+'<span class="t"><b>'+esc(dw('boot'))+'</b><small>'+esc(dw('bootd'))+'</small></span>'+sw('deskboot',!!c.startup)+'</label>'+
-   (c.ollama?'<label class="item">'+I('settings')+'<span class="t"><b>'+esc(dw('ollama'))+'</b><small>'+esc(dw('ollamad'))+'</small></span>'+sw('deskai',!!c.localAI)+'</label>':'')}
+   (c.ollama?'<label class="item">'+I('settings')+'<span class="t"><b>'+esc(dw('ollama'))+'</b><small>'+esc(dw('ollamad'))+'</small></span>'+sw('deskai',!!c.localAI)+'</label>':'')+
+   (typeof DeskPC!=='undefined'?DeskPC.settings(c):'')}
   h+='</div>';
   const old=w.querySelector('#deskset');if(old)old.outerHTML=h;else w.insertAdjacentHTML('afterbegin',h);   // first on the page, so it's easy to find
   const set=async o=>{try{const n=await p2desk.set(o);if(n){this.cfg=n;this.active=!!n.bar;document.documentElement.classList.toggle('deskbar',this.active)}}catch(e){}this.settings(w)};
@@ -8339,7 +8376,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   q('deskbar').onchange=e=>set({bar:e.target.checked});
   if(on){q('deskcopi').onchange=e=>set({copilot:e.target.checked});q('deskboot').onchange=e=>set({startup:e.target.checked});
    if(q('deskai'))q('deskai').onchange=e=>set({localAI:e.target.checked});
-   w.querySelectorAll('.deskkey').forEach(b=>b.onclick=()=>set({key:b.dataset.k}))}},
+   w.querySelectorAll('.deskkey').forEach(b=>b.onclick=()=>set({key:b.dataset.k}));
+   if(typeof DeskPC!=='undefined')DeskPC.bind(w,set,()=>this.settings(w))}},
  // "send to dad on Paul2 that I love him" -> "send to dad that I love him"
  tidyAsk(s){s=String(s||'');
   // "send to dad that I love him" -> the message says "I love you"
@@ -8372,13 +8410,17 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   'google docs':'https://docs.google.com/',spotify:'spotify:',discord:'https://discord.com/app',amazon:'https://www.amazon.com/'},
  APPS:{notepad:'notepad',kladblok:'notepad','bloc-notes':'notepad',editor:'notepad',calculator:'calc',rekenmachine:'calc',calculatrice:'calc',rechner:'calc',taschenrechner:'calc',calculator2:'calc',calcolatrice:'calc',
   'file explorer':'explorer',explorer:'explorer',verkenner:'explorer',bestanden:'explorer','my files':'explorer',paint:'mspaint',word:'winword',excel:'excel',powerpoint:'powerpnt',
-  'task manager':'taskmgr',taakbeheer:'taskmgr','windows settings':'ms-settings:','windows-instellingen':'ms-settings:','snipping tool':'snippingtool',knipprogramma:'snippingtool'},
+  'task manager':'taskmgr',taakbeheer:'taskmgr',claude:'claude','claude app':'claude','windows settings':'ms-settings:','windows-instellingen':'ms-settings:','snipping tool':'snippingtool',knipprogramma:'snippingtool'},
  async handle(text){const l=text.toLowerCase().replace(/[’`]/g,"'").replace(/[.!?]+$/,'').trim();
   const ctx=await this.getCtx(),title=String(ctx.title||'');
   // a game against Thaleon itself (in Paul2): hints and "make the best move" are fine there
   if(typeof ThChess!=='undefined'&&ThChess.inGame()&&/^paul2\b|^paul2$/i.test(title.replace(/\s+-.*$/,'')||'paul2')&&(ThChess.HINT.test(l)||this.CHESSDO.test(l))){const r=await ThChess.hint(text);if(r!=null)return r}
   if(this.CHESSDO.test(l)||this.CHESSSITE.test(title)&&this.CHESSWORD.test(l))return dw('chess');
   if((this.QUIZ.test(l)||this.QUIZSITE.test(title))&&this.QUIZDO.test(l))return dw('quiz');
+  // a "yes" to Thaleon's question, @paul2's own commands, then YouTube (desk-pc.js, desk-yt.js)
+  const pc=typeof DeskPC!=='undefined'?DeskPC:null;
+  if(pc){let r=pc.pending?await pc.handle(text,l,ctx,true):null;if(r==null)r=await pc.mine(l);if(r!=null)return r}
+  if(typeof DeskYT!=='undefined'){const r=await DeskYT.handle(text,l,ctx);if(r!=null)return r}
   for(const [k,n,re] of this.MEDIA)if(re.test(l)){await p2desk.media(k,n);return ''}
   let m=text.match(this.ZET)||text.match(this.PLAY);
   if(m&&!/\b(?:game|spel|jeu|spiel|joc|gioco|chess|schaak|échecs|schach|șah|scacchi)\b/i.test(m[1])){const what=m[1].trim();await p2desk.open('spotify:search:'+encodeURIComponent(what));return dw('spotify',{what})}
@@ -8389,6 +8431,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
    if(/^(?:paul\s?2|paul2\.org|thaleon)$/.test(k)){p2desk.showApp();return ''}
    if(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/\S*)?$/.test(k)){await p2desk.open('https://'+k);return ''}}
   if(/^(?:show|open)\s+(?:the\s+)?(?:paul\s?2|app)$|^(?:toon|open)\s+paul\s?2$/.test(l)){p2desk.showApp();return ''}
+  // searches, Wikipedia, research, and doing things on the screen (desk-pc.js)
+  if(pc){const r=await pc.handle(text,l,ctx);if(r!=null)return r}
   if(ctx.password&&(this.literal(text)||this.WRITE.test(l)))return dw('pass');
   if(this.literal(text))return this.write(text,ctx,true);
   if(this.wantsWrite(text,l,ctx))return this.write(text,ctx,false);
@@ -8436,6 +8480,438 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   if(/^["“„«].*["”»]$/s.test(s))s=s.slice(1,-1);
   return s.trim().slice(0,6000)}};
 Desk.init();
+
+/* ---------- Thaleon and YouTube, in Paul2 for Windows (Paul2, Dec 21) ----------
+   "open YouTube and show me a video of your choice", "show me a random video on my For You", "show me something
+   different", "search for … and then show me the 2nd video", "full screen", "skip 30 seconds", "pause the video".
+   YouTube opens in Paul2's own YouTube window (desktop/yt.js), where Thaleon numbers the videos it sees.
+   Own words in 6 languages (YW), so the app's i18n keys stay untouched. */
+const YW={
+ en:{home:'Here’s YouTube. Say a number, like “the 2nd one”.',list:'Here are videos for {q}. Say a number, like “the 2nd one”.',
+  n:'Number {n}: {title}.',fy:'From your For You: {title}.',pick:'I picked this one: {title}.',next:'Next: {title}.',
+  empty:'Your For You is empty in this window. Sign in to YouTube there once (top right), then ask again.',
+  none:'There’s no number {n} on this page.',nolist:'Open YouTube or search first, then say a number.',
+  consent:'YouTube asks about cookies first. Choose in the window, then ask me again.',fail:'YouTube didn’t answer. Try again in a moment.',
+  nowin:'YouTube isn’t open.',a:'a video',
+  topics:['amazing science experiments','funny animals compilation','satisfying videos','incredible football goals','relaxing nature 4k','how it’s made','space explained','street food tour','magic tricks explained','lego builds']},
+ nl:{home:'Hier is YouTube. Zeg een nummer, zoals “de 2e”.',list:'Hier zijn video’s over {q}. Zeg een nummer, zoals “de 2e”.',
+  n:'Nummer {n}: {title}.',fy:'Uit je Voor jou: {title}.',pick:'Ik koos deze: {title}.',next:'Volgende: {title}.',
+  empty:'Je Voor jou is leeg in dit venster. Log daar één keer in bij YouTube (rechtsboven) en vraag het dan opnieuw.',
+  none:'Er is geen nummer {n} op deze pagina.',nolist:'Open eerst YouTube of zoek iets, en zeg dan een nummer.',
+  consent:'YouTube vraagt eerst over cookies. Kies in het venster en vraag het me dan opnieuw.',fail:'YouTube antwoordt niet. Probeer het zo meteen opnieuw.',
+  nowin:'YouTube is niet open.',a:'een video',
+  topics:['verbazingwekkende wetenschapsexperimenten','grappige dieren','satisfying video’s','mooiste voetbalgoals','ontspannende natuur 4k','hoe wordt het gemaakt','de ruimte uitgelegd','street food','goocheltrucs uitgelegd','lego bouwen']},
+ fr:{home:'Voici YouTube. Dis un numéro, comme « la 2e ».',list:'Voici des vidéos sur {q}. Dis un numéro, comme « la 2e ».',
+  n:'Numéro {n} : {title}.',fy:'De ta page Pour toi : {title}.',pick:'J’ai choisi celle-ci : {title}.',next:'Suivante : {title}.',
+  empty:'Ta page Pour toi est vide dans cette fenêtre. Connecte-toi une fois à YouTube (en haut à droite), puis redemande.',
+  none:'Il n’y a pas de numéro {n} sur cette page.',nolist:'Ouvre d’abord YouTube ou fais une recherche, puis dis un numéro.',
+  consent:'YouTube demande d’abord pour les cookies. Choisis dans la fenêtre, puis redemande-moi.',fail:'YouTube ne répond pas. Réessaie dans un instant.',
+  nowin:'YouTube n’est pas ouvert.',a:'une vidéo',
+  topics:['expériences scientifiques incroyables','animaux drôles','vidéos satisfaisantes','plus beaux buts de foot','nature relaxante 4k','comment c’est fabriqué','l’espace expliqué','street food','tours de magie expliqués','constructions lego']},
+ de:{home:'Hier ist YouTube. Sag eine Nummer, zum Beispiel „das 2.“.',list:'Hier sind Videos zu {q}. Sag eine Nummer, zum Beispiel „das 2.“.',
+  n:'Nummer {n}: {title}.',fy:'Aus deinen Empfehlungen: {title}.',pick:'Ich habe dieses ausgesucht: {title}.',next:'Als Nächstes: {title}.',
+  empty:'Deine Startseite ist in diesem Fenster leer. Melde dich dort einmal bei YouTube an (oben rechts) und frag dann noch mal.',
+  none:'Auf dieser Seite gibt es keine Nummer {n}.',nolist:'Öffne zuerst YouTube oder such etwas, dann sag eine Nummer.',
+  consent:'YouTube fragt zuerst nach Cookies. Wähl im Fenster und frag mich dann noch mal.',fail:'YouTube antwortet nicht. Versuch es gleich noch mal.',
+  nowin:'YouTube ist nicht offen.',a:'ein Video',
+  topics:['erstaunliche Wissenschaftsexperimente','lustige Tiere','satisfying Videos','unglaubliche Fußballtore','entspannende Natur 4k','wie es gemacht wird','das Weltall erklärt','Street Food','Zaubertricks erklärt','Lego bauen']},
+ ro:{home:'Iată YouTube. Spune un număr, de exemplu „al 2-lea”.',list:'Iată videoclipuri despre {q}. Spune un număr, de exemplu „al 2-lea”.',
+  n:'Numărul {n}: {title}.',fy:'Din Pentru tine: {title}.',pick:'L-am ales pe acesta: {title}.',next:'Următorul: {title}.',
+  empty:'Pagina ta Pentru tine e goală în această fereastră. Conectează-te o dată la YouTube acolo (dreapta sus), apoi întreabă din nou.',
+  none:'Nu există numărul {n} pe această pagină.',nolist:'Deschide mai întâi YouTube sau caută ceva, apoi spune un număr.',
+  consent:'YouTube întreabă mai întâi despre cookie-uri. Alege în fereastră, apoi întreabă-mă din nou.',fail:'YouTube nu răspunde. Încearcă din nou imediat.',
+  nowin:'YouTube nu e deschis.',a:'un videoclip',
+  topics:['experimente științifice uimitoare','animale amuzante','videoclipuri satisfăcătoare','cele mai frumoase goluri','natură relaxantă 4k','cum se face','spațiul explicat','street food','trucuri de magie explicate','construcții lego']},
+ it:{home:'Ecco YouTube. Di’ un numero, come “il 2°”.',list:'Ecco i video su {q}. Di’ un numero, come “il 2°”.',
+  n:'Numero {n}: {title}.',fy:'Dai tuoi Per te: {title}.',pick:'Ho scelto questo: {title}.',next:'Il prossimo: {title}.',
+  empty:'La tua pagina Per te è vuota in questa finestra. Accedi una volta a YouTube lì (in alto a destra), poi chiedi di nuovo.',
+  none:'Non c’è il numero {n} in questa pagina.',nolist:'Apri prima YouTube o cerca qualcosa, poi di’ un numero.',
+  consent:'YouTube chiede prima dei cookie. Scegli nella finestra, poi chiedimelo di nuovo.',fail:'YouTube non risponde. Riprova tra un attimo.',
+  nowin:'YouTube non è aperto.',a:'un video',
+  topics:['esperimenti scientifici incredibili','animali divertenti','video soddisfacenti','gol incredibili','natura rilassante 4k','come è fatto','lo spazio spiegato','street food','trucchi di magia spiegati','costruzioni lego']}};
+const yw=(k,o)=>{let s=(YW[LANG]||YW.en)[k]||YW.en[k]||k;if(typeof s!=='string')return s;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
+
+const DeskYT={at:0,
+ YT:/\b(?:youtube|you tube|yt)\b/,
+ VIDEO:/\b(?:videos?|vids?|video's|filmpjes?|vidéos?|clips?|videoclip(?:uri|ul)?|filmchen)\b/,
+ FY:/\b(?:fy|fyp|for ?you(?: page)?|my feed|feed|home ?page|start ?page|recommend\w*|suggest\w*|voor jou|aanbevol\w*|pour toi|recommand\w*|für dich|empfehl\w*|empfohlen\w*|pentru tine|recomand\w*|per te|consigliat\w*)\b/,
+ CHOICE:/\b(?:random(?:ly)?|your choice|of your choosing|you choose|you pick|pick (?:one|a video|something)|surprise me|any video|anything|willekeurig\w*|naar keuze|jouw keuze|kies (?:jij|zelf|maar)|verras me|au hasard|aléatoire|ton choix|choisis|surprends-moi|zufällig\w*|deine wahl|such (?:du )?(?:eins|eines|was) aus|überrasch mich|aleatori\w*|la alegere|la alegerea ta|alege tu|surprinde-mă|surprinde-ma|a caso|casuale|tua scelta|scegli tu|sorprendimi)\b/,
+ DIFF:/\b(?:something (?:else|different)|another (?:one|video|vid)|different (?:one|video)|a different one|not this one|skip this (?:one|video)|i don'?t like (?:this|it)|iets anders|een ander(?:e)?(?: video)?|nog een(?: andere)?|niet deze|quelque chose d'autre|autre chose|une autre|pas celle-là|etwas anderes|ein anderes|noch eins|nicht das|altceva|alt video|altul|nu asta|qualcos'altro|qualcosa di diverso|un altro|non questo)\b/,
+ NEXT:/^(?:(?:show me |play )?(?:the )?next (?:one|video)|volgende(?: video)?|la suivante|vidéo suivante|nächstes(?: video)?|das nächste|următorul(?: video)?|urmatorul(?: video)?|il prossimo|prossimo video)$/,
+ THEN:/\s+(?:and|en|et|und|și|si|e)\s+(?:then\s+|dan\s+|daarna\s+|puis\s+|ensuite\s+|dann\s+|danach\s+|apoi\s+|poi\s+)?(?=(?:show|play|open|put|click|pick|watch|choose|select|toon|laat|speel|kies|montre|joue|ouvre|choisis|zeig|spiel|öffne|nimm|wähl|arată|arata|pune|deschide|alege|mostra|fammi|riproduci|apri|scegli|metti)\b)/,
+ SEARCH:[
+  /^(?:please\s+)?(?:search|look up|find|look for|zoek(?: op)?|cherche|recherche|such\w*|caută|cauta|cerca)\s+(?:(?:on|op|sur|auf|pe|su|in)\s+(?:youtube|you tube|yt)\s+)?(?:for\s+|naar\s+|nach\s+|după\s+|dupa\s+)?(.+?)(?:\s+(?:on|op|sur|auf|pe|su|in)\s+(?:youtube|you tube|yt))?$/,
+  /^(?:youtube|you tube)\s+(?!(?:open|aan|up)$)(.+)$/,
+  /^(?:please\s+)?(?:play|show(?: me)?|put on|watch|speel|toon(?: me)?|laat (?:me )?(?:.+ )?zien|joue|montre(?:-moi)?|zeig(?: mir)?|spiel|arată(?:-mi)?|arata(?:-mi)?|pune|mostrami|fammi vedere|riproduci|metti)\s+(.+?)\s+(?:on|op|sur|auf|pe|su|in)\s+(?:youtube|you tube|yt)$/,
+  /^(?:please\s+)?(?:show me|find me|give me|play me|play|toon me|laat me|zoek|montre-moi|trouve-moi|zeig mir|such mir|arată-mi|arata-mi|găsește-mi|mostrami|trovami|fammi vedere)\s+(?:a |an |some |een |een paar |un |une |des |ein |eine |einige |niște |un |dei |delle |qualche )?(?:videos?|vids?|video's|filmpjes?|vidéos?|clips?|videoclipuri)\s+(?:of|about|on|from|with|showing|van|over|met|de|sur|avec|à propos de|von|über|mit|zu|despre|cu|cu |di|su|con)\s+(.+)$/],
+ ORD:[[1,'first|1st|eerste|1ste|premier|première|1er|1re|erste[nrs]?|primul|prima|primo|1°'],[2,'second|2nd|tweede|2de|2e|deuxième|deuxieme|seconde?|2ème|zweite[nrs]?|al doilea|a doua|al 2-lea|secondo|seconda|2°'],[3,'third|3rd|derde|3de|3e|troisième|troisieme|3ème|dritte[nrs]?|al treilea|a treia|al 3-lea|terzo|terza|3°'],[4,'fourth|4th|vierde|4de|4e|quatrième|4ème|vierte[nrs]?|al patrulea|a patra|al 4-lea|quarto|quarta|4°'],[5,'fifth|5th|vijfde|5de|5e|cinquième|5ème|fünfte[nrs]?|al cincilea|a cincea|al 5-lea|quinto|quinta|5°'],[6,'sixth|6th|zesde|6de|6e|sixième|6ème|sechste[nrs]?|al șaselea|al saselea|a șasea|a sasea|sesto|sesta'],[7,'seventh|7th|zevende|7de|7e|septième|siebte[nrs]?|al șaptelea|al saptelea|a șaptea|a saptea|settimo|settima'],[8,'eighth|8th|achtste|8ste|8e|huitième|achte[nrs]?|al optulea|a opta|ottavo|ottava'],[9,'ninth|9th|negende|9de|9e|neuvième|neunte[nrs]?|al nouălea|al noualea|a noua|nono|nona'],[10,'tenth|10th|tiende|10de|10e|dixième|zehnte[nrs]?|al zecelea|a zecea|decimo|decima']],
+ NUMW:{one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,een:1,'één':1,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,negen:9,tien:10,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,sept:7,huit:8,neuf:9,dix:10,eins:1,zwei:2,drei:3,'fünf':5,sechs:6,sieben:7,neun:9,zehn:10,unu:1,doi:2,trei:3,patru:4,cinci:5,'șase':6,sase:6,'șapte':7,sapte:7,opt:8,'nouă':9,noua:9,zece:10,uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10},
+ LAST:/\b(?:the last|last one|last video|laatste|dernière|dernier|letzte[nrs]?|ultimul|ultima|ultimo)\b/,
+ // "the 2nd one", "number 3", "nummer twee", "la troisième" -> 2, 3, 2, 3; "the last one" -> -1; nothing -> null
+ ord(l){if(this.LAST.test(l))return -1;
+  for(const [n,w] of this.ORD.slice().reverse())if(new RegExp('(?:^|[\\s\'’-])(?:'+w+')(?=$|[\\s.,!?])').test(l))return n;
+  let m=l.match(/\b(?:number|nummer|numéro|numero|numărul|numarul|nr\.?|no\.?)\s+(\d{1,2}|\p{L}+)/u)||l.match(/#\s*(\d{1,2})\b/);
+  if(m){const x=+m[1]||this.NUMW[m[1]];if(x)return x}
+  m=l.match(/^(?:(?:show|play|open|click|watch|pick|take|toon|speel|kies|neem|montre|joue|prends|zeig|spiel|nimm|arată|arata|pune|alege|mostra|riproduci|scegli|metti)(?:\s+(?:me|mij|moi|mir|mi))?\s+)?(?:(?:the|de|het|la|le|il|lo|die|das|den|video|filmpje)\s+)?(\d{1,2}|\p{L}+)(?:\s+(?:one|video|vid|result|please|deze|ene|alsjeblieft|svp|bitte|te rog|per favore))?$/u);
+  if(m){const x=+m[1]||this.NUMW[m[1]];if(x)return x}
+  return null},
+ short(s){s=String(s||'').replace(/\s+/g,' ').trim();if(s.length<=90)return s;const c=s.slice(0,90),i=c.lastIndexOf(' ');return (i>50?c.slice(0,i):c)+'…'},
+ async run(op,a){this.at=Date.now();try{return await p2desk.yt(op,a)||{}}catch(e){return {error:1}}},
+ // what Thaleon says about what happened in the YouTube window
+ say(r,how){if(!r||r.error)return yw('fail');if(r.consent)return yw('consent');if(r.nolist)return yw('nolist');
+  if(r.empty)return yw('empty');if(r.none)return yw('none',{n:this.lastN||''});
+  if(r.title||r.n){const title=this.short(r.title)||yw('a');return yw(how||'n',{n:r.n,title})}
+  return ''},
+ recent(){return Date.now()-this.at<30*60000},
+ async handle(text,l,ctx){
+  if(!window.p2desk||!p2desk.yt)return null;
+  l=l.replace(/\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore)$/,'').trim();
+  const yt=this.YT.test(l),vid=this.VIDEO.test(l);
+  // the video that's playing (only when YouTube was used, or the sentence says "video")
+  const c=await this.control(l,yt||vid);if(c!=null)return c;
+  // "a random video on my For You", "a video of your choice"
+  if((yt||vid||this.recent())&&(this.FY.test(l)&&(yt||vid)||this.CHOICE.test(l)&&(yt||vid)))return this.random(!this.FY.test(l));
+  // "show me something different", "another one", "the next one"
+  if(this.recent()&&this.DIFF.test(l)&&!/\b(?:search|zoek|cherche|such|caută|cauta|cerca)\b/.test(l))return this.say(await this.run('other'),'next');
+  if(this.recent()&&this.NEXT.test(l))return this.say(await this.run('next'),'next');
+  // "search for cats and then show me the 2nd video"
+  const parts=l.split(this.THEN),first=parts[0],then=parts.length>1?parts.slice(1).join(' '):'';
+  let q=null;for(const re of this.SEARCH){const m=first.match(re);if(m){q=m[1];break}}
+  if(q!=null){q=q.replace(/^(?:a |an |some |een |un |une |ein |eine )?(?:videos?|vids?|filmpjes?|vidéos?)\s+(?:of|about|on|van|over|de|sur|von|über|despre|di|su)\s+/,'').replace(/\s+(?:videos?|vids?|filmpjes?|vidéos?)$/,'').trim();
+   // "search for X" goes to YouTube only when it's about videos, or YouTube is what was used just now
+   // (YouTube in front counts too; "search Netflix for …" and "… on Amazon" are other sites, see desk-pc.js)
+   const other=!yt&&typeof DeskPC!=='undefined'&&(()=>{const m=first.match(/\s(?:on|op|sur|auf|pe|su|in)\s+([a-z. ]{1,20})$/)||first.match(/^(?:search|zoek(?: op)?|cherche sur|such\w* (?:auf|in|bei)|caută pe|cauta pe|cerca su)\s+([a-z. ]{1,20}?)\s+(?:for|naar|pour|nach|după|dupa|per)\s/);return !!(m&&DeskPC.site(m[1]))||/^(?:search|zoek|cherche|such|caută|cauta|cerca)\w*\s+(?:the web|the internet|online|op internet|sur internet|im internet|pe internet|su internet)\b/.test(first)})();
+   const forYT=!other&&(yt||vid||(then&&this.ord(then)!=null)||/youtube/i.test(ctx&&ctx.title||''));
+   if(forYT&&q&&!/^(?:youtube|you tube|yt)$/.test(q)){
+    if(/^(?:something|anything|iets|quelque chose|etwas|ceva|qualcosa)$/.test(q))return this.random(true);
+    const r=await this.run('search',q);if(r.consent||r.error)return this.say(r);
+    let n=then?this.ord(then):null;
+    if(n==null&&then&&/\b(?:play|watch|open|speel|joue|spiel|pune|riproduci|it|het|le|es|lo)\b/.test(then))n=1;
+    // "show me a video of X": one video, so play the first; "show me videos of X": the list
+    if(n==null&&/^(?:please\s+)?(?:show me|play me|play|give me|toon me|montre-moi|zeig mir|arată-mi|arata-mi|mostrami|fammi vedere)\s+(?:a|an|een|un|une|ein|eine|uno)\s+(?:video|vid|filmpje|vidéo|videoclip)\b/.test(first))n=1;
+    if(n==null&&/\bon (?:youtube|you tube|yt)$/.test(first)&&/^(?:play|speel|joue|spiel|pune|riproduci|metti)\b/.test(first))n=1;
+    if(n!=null){this.lastN=n;return this.say(await this.run('pick',n))}
+    return r.count?yw('list',{q}):yw('fail')}}
+  // "the 2nd one", "number 3" (after YouTube showed its numbers)
+  if(!then&&l.split(/\s+/).length<=8&&!/\b(?:minutes?|seconds?|minuten|seconden|secondes|sekunden|minuti|secondi|secunde)\b/.test(l)){
+   const n=this.ord(l);
+   if(n!=null&&(this.recent()||yt||vid)){const st=await this.run('state');if(st.open&&st.list||yt||vid){this.lastN=n;return this.say(await this.run('pick',n))}}}
+  // "open YouTube", "go to YouTube"
+  if(/^(?:please\s+)?(?:open(?: up)?|start|launch|go to|show(?: me)?|ga naar|open|toon|ouvre|lance|va sur|öffne|starte|geh auf|deschide|pornește|porneste|du-te pe|apri|avvia|vai su)\s+(?:the\s+)?(?:youtube|you tube)(?:\s+(?:app|website|site))?$|^(?:youtube|you tube)(?:\s+(?:open|openen|aan|please))?$/.test(l)){
+   const r=await this.run('home');if(r.consent||r.error)return this.say(r);return yw('home')}
+  if(/^(?:close|stop|hide|sluit|ferme|schließ|schliess|închide|inchide|chiudi)\s+(?:the\s+)?(?:youtube|you tube)$/.test(l)){await this.run('close');return ''}
+  return null},
+ async random(choice){
+  let r=await this.run('random');
+  if(r.empty&&choice){   // nothing on the start page yet (not signed in): Thaleon picks a topic
+   const topics=yw('topics'),q=topics[Math.floor(Math.random()*topics.length)];
+   const s=await this.run('search',q);if(s.consent||s.error)return this.say(s);
+   r=await this.run('pick',1+Math.floor(Math.random()*Math.min(5,s.count||1)));return this.say(r,'pick')}
+  return this.say(r,choice?'pick':'fy')},
+ // pause, play, full screen, skip ahead or back, YouTube's own next video, start over, subtitles
+ async control(l,named){
+  const FULL=/\b(?:full ?screen|fullscreen|volledig scherm|beeldvullend|plein écran|plein ecran|vollbild|ecran complet|ecran întreg|schermo intero)\b/;
+  const SEC=l.match(/\b(\d{1,3}|a|an|one|half a|een|une?|eine?|o|un|mezzo)\s*(seconds?|secs?|minutes?|mins?|seconden|minuten|minuut|secondes|sekunden|minute|secunde|minut|secondi|minuti|minuto)\b/);
+  let k=null,n=0;
+  if(FULL.test(l))k=/\b(?:exit|leave|close|stop|off|uit|verlaat|sluit|quitte|sors|ferme|beend\w*|verlass\w*|ieși|iesi|închide|inchide|esci|chiudi)\b/.test(l)?'exitfull':'full';
+  else if(SEC&&/\b(?:skip|forward|fast forward|ahead|jump|go|vooruit|spoel|doorspoelen|verder|avance|saute|vor|spul|spring|înainte|inainte|sari|avanti|salta|back|rewind|backward|terug|recule|retour|zurück|înapoi|inapoi|indietro)\b/.test(l)){
+   const x=SEC[1];n=+x||(/^half/.test(x)?0.5:1);if(/^(?:m)/.test(SEC[2]))n*=60;
+   if(/\b(?:back|rewind|backward|terug|recule|retour|zurück|înapoi|inapoi|indietro)\b/.test(l))n=-n;k='seek'}
+  else if(/^(?:start (?:it )?over|from the (?:start|beginning)|restart(?: the video)?|opnieuw(?: beginnen)?|vanaf het begin|recommence|depuis le début|von vorne|nochmal von vorne|de la început|de la inceput|da capo|dall'inizio|ricomincia)$/.test(l))k='restart';
+  else if(/\b(?:subtitles?|captions?|ondertitel\w*|sous-titres?|untertitel\w*|subtitrar\w*|sottotitoli)\b/.test(l))k='captions';
+  else if(/^(?:pause|stop|resume|play|continue|unpause)(?: (?:the |this )?(?:video|youtube|it))?$|^(?:pauze|pauzeer|stop|hervat|speel verder|ga verder)(?: (?:de |het )?(?:video|filmpje|youtube))?$|^(?:pause|reprends|arrête|mets en pause)(?: (?:la )?(?:vidéo|youtube))?$|^(?:pausier\w*|pause|stopp|weiter|fortsetzen)(?: (?:das )?(?:video|youtube))?$|^(?:pauză|pauza|pune pauză|oprește|opreste|continuă|continua)(?: (?:videoclipul|video|youtube))?$|^(?:pausa|metti in pausa|ferma|riprendi|continua)(?: (?:il )?(?:video|youtube))?$/.test(l)){
+   const st=await this.run('state');
+   // plain "pause" goes to YouTube only when YouTube is what's playing (or was used last); otherwise it's the music
+   if(!st.open||!st.video)return named&&/\b(?:video|youtube|filmpje|vidéo)\b/.test(l)?yw('nowin'):null;
+   const stop=/^(?:pause|stop|pauze|pauzeer|arrête|mets en pause|pausier|stopp|pauză|pauza|pune pauză|oprește|opreste|pausa|metti in pausa|ferma)\b/.test(l);
+   if(!st.playing&&stop)return null;
+   if(!named&&!st.playing&&!this.recent())return null;
+   k=stop?'pause':'play'}
+  else if(/^(?:skip (?:this )?(?:video|ad)|next video on youtube)$/.test(l))k=null;
+  if(!k)return null;
+  if(k!=='seek'&&k!=='pause'&&k!=='play'&&!named&&!this.recent()){const st=await this.run('state');if(!st.open)return null}
+  const r=await this.run('ctl',{k,n});
+  if(r.nowindow)return named||k==='full'?yw('nowin'):null;
+  return ''}};
+
+/* ---------- More of Thaleon in Paul2 for Windows (Paul2, Dec 21) ----------
+   - websites in the browser you picked, searches with your search engine ("search for …", "google …",
+     "search Netflix for …"), Wikipedia read out loud ("look up … on Wikipedia")
+   - research: "research …" gathers Wikipedia and the news, writes a short report with sources into the Thaleon chat
+   - the morning briefing, offered the first time you use the PC in the morning
+   - only for @paul2: away mode ("I'll be away for two weeks"), PowerShell, the server, p2update (asks first)
+   - screen control: "open Claude and go to project … and say …", "take over: …", "click …"
+   Own words in 6 languages (XW), so the app's i18n keys stay untouched. */
+const XW={
+ en:{brH:'Open websites in',brDef:'Windows’ default browser',enH:'Search with',morn:'Morning briefing',mornd:'The first time you use your PC in the morning, Thaleon offers your briefing: plan, weather, messages and news.',
+  see:'Screen control',seed:'Thaleon looks at your screen and clicks and types for you. Esc, or moving the mouse, stops it.',seeNo:'Needs a model that can see your screen (about 6 GB, in Ollama).',seeGet:'Download it',seeGetting:'Downloading… this takes a while. You can keep using your PC.',seeOk:'Ready ({m}).',seeFailDl:'The download didn’t work. Is Ollama running?',
+  own:'Only for you (@paul2)',host:'Your server (for p2update)',hostd:'Like root@your-server-ip, or a name from your SSH config.',save:'Save',awayOn:'Away mode is on until {date}.',awayOff:'Away mode: say “I’ll be away for two weeks”.',awayStop:'Turn off away mode',
+  search:'Here’s {engine} for {q}.',site:'Here’s {site} for {q}.',wikiOpen:'The article is open in your browser.',wikiNone:'I couldn’t find that on Wikipedia.',
+  researching:'Researching {q}…',reportTitle:'Research: {q}',sources:'Sources',researchDone:'The full report with sources is in your Thaleon chat.',researchNone:'I couldn’t find enough about {q}.',openReport:'Open the report',
+  owner:'That only works on Paul2’s own account.',
+  awayAsk:'While you’re away I’ll keep this PC awake for {days} days: no sleep, Windows updates paused so it won’t restart, Ollama and Paul2 starting with Windows, and a check every 5 minutes that the AI models still answer. Windows will ask for permission once. Shall I?',
+  awayDone:'Away mode is on until {date}. The PC stays awake and the AI models keep running.',awayUpd:'Windows updates aren’t paused yet: click “Pause updates” on the page I opened.',awayNoOllama:'I didn’t find Ollama, so make sure it starts with Windows.',awayTip:'One thing only you can do: in the BIOS, set “Restore on AC power loss” to On, so it starts again after a power cut.',
+  back:'Welcome back! Away mode is off and the sleep settings are back to how they were.',noHost:'Add your server first: Settings, Thaleon, Your server.',
+  shell:'Opening PowerShell.',ssh:'Connecting to your server in PowerShell.',updAsk:'Run p2update on {host}?',updDone:'Running p2update on your server. Watch the PowerShell window.',
+  seeNoModel:'For that I need a model that can see your screen. Download it in Settings, Thaleon (about 6 GB).',seeNoOllama:'Screen control needs Ollama on this PC.',
+  seeStop:'Stopped.',seeMouse:'You moved the mouse, so I stopped.',seeLimit:'I stopped: that took too many steps.',seeFail:'I couldn’t finish that.',seeWhat:'What should I do on your screen?',seeBusy:'I’m already busy on your screen. Press Esc to stop me.',
+  opened:'I opened {what}.',no:'Okay, I won’t.',morningQ:'Good morning! Want your briefing?',morningBtn:'Hear it'},
+ nl:{brH:'Websites openen in',brDef:'Standaardbrowser van Windows',enH:'Zoeken met',morn:'Ochtendbriefing',mornd:'De eerste keer dat je je pc ’s ochtends gebruikt, biedt Thaleon je briefing aan: planning, weer, berichten en nieuws.',
+  see:'Scherm bedienen',seed:'Thaleon kijkt naar je scherm en klikt en typt voor je. Esc, of zelf de muis bewegen, stopt het.',seeNo:'Heeft een model nodig dat je scherm kan zien (ongeveer 6 GB, in Ollama).',seeGet:'Downloaden',seeGetting:'Bezig met downloaden… dit duurt even. Je kan je pc gewoon gebruiken.',seeOk:'Klaar ({m}).',seeFailDl:'Het downloaden lukte niet. Draait Ollama?',
+  own:'Alleen voor jou (@paul2)',host:'Je server (voor p2update)',hostd:'Zoals root@ip-van-je-server, of een naam uit je SSH-config.',save:'Bewaren',awayOn:'Afwezigheidsmodus staat aan tot {date}.',awayOff:'Afwezigheidsmodus: zeg “ik ben twee weken weg”.',awayStop:'Afwezigheidsmodus uitzetten',
+  search:'Hier is {engine} voor {q}.',site:'Hier is {site} voor {q}.',wikiOpen:'Het artikel staat open in je browser.',wikiNone:'Dat vond ik niet op Wikipedia.',
+  researching:'Ik zoek {q} uit…',reportTitle:'Onderzoek: {q}',sources:'Bronnen',researchDone:'Het volledige verslag met bronnen staat in je Thaleon-chat.',researchNone:'Ik vond niet genoeg over {q}.',openReport:'Verslag openen',
+  owner:'Dat werkt alleen op het eigen account van Paul2.',
+  awayAsk:'Terwijl je weg bent hou ik deze pc {days} dagen wakker: geen slaapstand, Windows-updates gepauzeerd zodat hij niet herstart, Ollama en Paul2 starten met Windows, en elke 5 minuten kijk ik of de AI-modellen nog antwoorden. Windows vraagt één keer toestemming. Zal ik?',
+  awayDone:'Afwezigheidsmodus staat aan tot {date}. De pc blijft wakker en de AI-modellen blijven draaien.',awayUpd:'De Windows-updates zijn nog niet gepauzeerd: klik op “Updates onderbreken” op de pagina die ik opende.',awayNoOllama:'Ik vond Ollama niet, zorg dat het met Windows start.',awayTip:'Eén ding kan alleen jij: zet in het BIOS “Restore on AC power loss” op On, zodat hij na een stroompanne weer start.',
+  back:'Welkom terug! De afwezigheidsmodus staat uit en de slaapstand staat weer zoals voordien.',noHost:'Voeg eerst je server toe: Instellingen, Thaleon, Je server.',
+  shell:'Ik open PowerShell.',ssh:'Ik maak verbinding met je server in PowerShell.',updAsk:'p2update uitvoeren op {host}?',updDone:'p2update draait op je server. Kijk mee in het PowerShell-venster.',
+  seeNoModel:'Daarvoor heb ik een model nodig dat je scherm kan zien. Download het in Instellingen, Thaleon (ongeveer 6 GB).',seeNoOllama:'Scherm bedienen heeft Ollama nodig op deze pc.',
+  seeStop:'Gestopt.',seeMouse:'Je bewoog de muis, dus ik stopte.',seeLimit:'Ik stopte: dat waren te veel stappen.',seeFail:'Dat kreeg ik niet klaar.',seeWhat:'Wat moet ik op je scherm doen?',seeBusy:'Ik ben al bezig op je scherm. Druk op Esc om me te stoppen.',
+  opened:'Ik opende {what}.',no:'Oké, dan niet.',morningQ:'Goedemorgen! Wil je je briefing?',morningBtn:'Laat horen'},
+ fr:{brH:'Ouvrir les sites dans',brDef:'Le navigateur par défaut de Windows',enH:'Rechercher avec',morn:'Briefing du matin',mornd:'La première fois que tu utilises ton PC le matin, Thaleon te propose ton briefing : planning, météo, messages et actus.',
+  see:'Contrôle de l’écran',seed:'Thaleon regarde ton écran, clique et tape pour toi. Échap, ou bouger la souris, l’arrête.',seeNo:'Il faut un modèle qui voit ton écran (environ 6 Go, dans Ollama).',seeGet:'Le télécharger',seeGetting:'Téléchargement… ça prend du temps. Tu peux continuer à utiliser ton PC.',seeOk:'Prêt ({m}).',seeFailDl:'Le téléchargement n’a pas marché. Ollama tourne-t-il ?',
+  own:'Seulement pour toi (@paul2)',host:'Ton serveur (pour p2update)',hostd:'Comme root@ip-de-ton-serveur, ou un nom de ta config SSH.',save:'Enregistrer',awayOn:'Le mode absence est actif jusqu’au {date}.',awayOff:'Mode absence : dis « je serai absent deux semaines ».',awayStop:'Désactiver le mode absence',
+  search:'Voici {engine} pour {q}.',site:'Voici {site} pour {q}.',wikiOpen:'L’article est ouvert dans ton navigateur.',wikiNone:'Je n’ai pas trouvé ça sur Wikipédia.',
+  researching:'Je me renseigne sur {q}…',reportTitle:'Recherche : {q}',sources:'Sources',researchDone:'Le rapport complet avec les sources est dans ton chat Thaleon.',researchNone:'Je n’ai pas trouvé assez sur {q}.',openReport:'Ouvrir le rapport',
+  owner:'Ça ne marche que sur le compte de Paul2.',
+  awayAsk:'Pendant ton absence, je garde ce PC éveillé {days} jours : pas de veille, mises à jour Windows en pause pour qu’il ne redémarre pas, Ollama et Paul2 au démarrage de Windows, et une vérification toutes les 5 minutes que les modèles d’IA répondent. Windows demandera l’autorisation une fois. Je le fais ?',
+  awayDone:'Le mode absence est actif jusqu’au {date}. Le PC reste éveillé et les modèles d’IA continuent de tourner.',awayUpd:'Les mises à jour Windows ne sont pas encore en pause : clique sur « Suspendre les mises à jour » sur la page que j’ai ouverte.',awayNoOllama:'Je n’ai pas trouvé Ollama, vérifie qu’il démarre avec Windows.',awayTip:'Une chose que toi seul peux faire : dans le BIOS, mets « Restore on AC power loss » sur On, pour qu’il redémarre après une coupure de courant.',
+  back:'Bon retour ! Le mode absence est désactivé et la mise en veille est comme avant.',noHost:'Ajoute d’abord ton serveur : Paramètres, Thaleon, Ton serveur.',
+  shell:'J’ouvre PowerShell.',ssh:'Je me connecte à ton serveur dans PowerShell.',updAsk:'Lancer p2update sur {host} ?',updDone:'p2update tourne sur ton serveur. Regarde la fenêtre PowerShell.',
+  seeNoModel:'Pour ça, il me faut un modèle qui voit ton écran. Télécharge-le dans Paramètres, Thaleon (environ 6 Go).',seeNoOllama:'Le contrôle de l’écran a besoin d’Ollama sur ce PC.',
+  seeStop:'Arrêté.',seeMouse:'Tu as bougé la souris, alors je me suis arrêté.',seeLimit:'Je me suis arrêté : il fallait trop d’étapes.',seeFail:'Je n’ai pas pu finir.',seeWhat:'Que dois-je faire sur ton écran ?',seeBusy:'Je suis déjà occupé sur ton écran. Appuie sur Échap pour m’arrêter.',
+  opened:'J’ai ouvert {what}.',no:'D’accord, je ne le fais pas.',morningQ:'Bonjour ! Tu veux ton briefing ?',morningBtn:'Écouter'},
+ de:{brH:'Websites öffnen in',brDef:'Standardbrowser von Windows',enH:'Suchen mit',morn:'Morgen-Briefing',mornd:'Wenn du deinen PC morgens zum ersten Mal benutzt, bietet Thaleon dein Briefing an: Plan, Wetter, Nachrichten und News.',
+  see:'Bildschirm steuern',seed:'Thaleon schaut auf deinen Bildschirm und klickt und tippt für dich. Esc, oder die Maus selbst bewegen, stoppt es.',seeNo:'Braucht ein Modell, das deinen Bildschirm sieht (etwa 6 GB, in Ollama).',seeGet:'Herunterladen',seeGetting:'Wird heruntergeladen… das dauert. Du kannst deinen PC weiter benutzen.',seeOk:'Bereit ({m}).',seeFailDl:'Der Download hat nicht geklappt. Läuft Ollama?',
+  own:'Nur für dich (@paul2)',host:'Dein Server (für p2update)',hostd:'Wie root@ip-deines-servers, oder ein Name aus deiner SSH-Config.',save:'Speichern',awayOn:'Der Abwesenheitsmodus ist an bis {date}.',awayOff:'Abwesenheitsmodus: sag „ich bin zwei Wochen weg“.',awayStop:'Abwesenheitsmodus ausschalten',
+  search:'Hier ist {engine} für {q}.',site:'Hier ist {site} für {q}.',wikiOpen:'Der Artikel ist in deinem Browser offen.',wikiNone:'Das habe ich auf Wikipedia nicht gefunden.',
+  researching:'Ich recherchiere {q}…',reportTitle:'Recherche: {q}',sources:'Quellen',researchDone:'Der ganze Bericht mit Quellen ist in deinem Thaleon-Chat.',researchNone:'Ich habe nicht genug über {q} gefunden.',openReport:'Bericht öffnen',
+  owner:'Das geht nur auf Paul2s eigenem Konto.',
+  awayAsk:'Während du weg bist, halte ich diesen PC {days} Tage wach: kein Ruhezustand, Windows-Updates pausiert, damit er nicht neu startet, Ollama und Paul2 starten mit Windows, und alle 5 Minuten prüfe ich, ob die KI-Modelle noch antworten. Windows fragt einmal um Erlaubnis. Soll ich?',
+  awayDone:'Der Abwesenheitsmodus ist an bis {date}. Der PC bleibt wach und die KI-Modelle laufen weiter.',awayUpd:'Die Windows-Updates sind noch nicht pausiert: klick auf der geöffneten Seite auf „Updates pausieren“.',awayNoOllama:'Ich habe Ollama nicht gefunden, sorg dafür, dass es mit Windows startet.',awayTip:'Eins kannst nur du: stell im BIOS „Restore on AC power loss“ auf On, damit er nach einem Stromausfall wieder startet.',
+  back:'Willkommen zurück! Der Abwesenheitsmodus ist aus und der Ruhezustand ist wieder wie vorher.',noHost:'Trag zuerst deinen Server ein: Einstellungen, Thaleon, Dein Server.',
+  shell:'Ich öffne PowerShell.',ssh:'Ich verbinde mich in PowerShell mit deinem Server.',updAsk:'p2update auf {host} ausführen?',updDone:'p2update läuft auf deinem Server. Schau ins PowerShell-Fenster.',
+  seeNoModel:'Dafür brauche ich ein Modell, das deinen Bildschirm sieht. Lade es in Einstellungen, Thaleon herunter (etwa 6 GB).',seeNoOllama:'Bildschirm steuern braucht Ollama auf diesem PC.',
+  seeStop:'Gestoppt.',seeMouse:'Du hast die Maus bewegt, also habe ich aufgehört.',seeLimit:'Ich habe aufgehört: das waren zu viele Schritte.',seeFail:'Das habe ich nicht geschafft.',seeWhat:'Was soll ich auf deinem Bildschirm tun?',seeBusy:'Ich bin schon auf deinem Bildschirm beschäftigt. Drück Esc, um mich zu stoppen.',
+  opened:'Ich habe {what} geöffnet.',no:'Okay, dann nicht.',morningQ:'Guten Morgen! Willst du dein Briefing?',morningBtn:'Anhören'},
+ ro:{brH:'Deschide site-urile în',brDef:'Browserul implicit din Windows',enH:'Caută cu',morn:'Rezumatul de dimineață',mornd:'Prima dată când folosești PC-ul dimineața, Thaleon îți oferă rezumatul: plan, vreme, mesaje și știri.',
+  see:'Control al ecranului',seed:'Thaleon se uită la ecranul tău și dă clic și scrie pentru tine. Esc, sau mișcarea mouse-ului, îl oprește.',seeNo:'Are nevoie de un model care vede ecranul (cam 6 GB, în Ollama).',seeGet:'Descarcă-l',seeGetting:'Se descarcă… durează puțin. Poți folosi PC-ul în continuare.',seeOk:'Gata ({m}).',seeFailDl:'Descărcarea n-a mers. Rulează Ollama?',
+  own:'Doar pentru tine (@paul2)',host:'Serverul tău (pentru p2update)',hostd:'De exemplu root@ip-ul-serverului, sau un nume din configurația SSH.',save:'Salvează',awayOn:'Modul plecat e activ până pe {date}.',awayOff:'Modul plecat: spune „voi fi plecat două săptămâni”.',awayStop:'Oprește modul plecat',
+  search:'Iată {engine} pentru {q}.',site:'Iată {site} pentru {q}.',wikiOpen:'Articolul e deschis în browser.',wikiNone:'N-am găsit asta pe Wikipedia.',
+  researching:'Mă documentez despre {q}…',reportTitle:'Cercetare: {q}',sources:'Surse',researchDone:'Raportul complet cu surse e în chatul tău cu Thaleon.',researchNone:'N-am găsit destule despre {q}.',openReport:'Deschide raportul',
+  owner:'Asta merge doar pe contul lui Paul2.',
+  awayAsk:'Cât ești plecat, țin PC-ul treaz {days} zile: fără somn, actualizările Windows puse pe pauză ca să nu repornească, Ollama și Paul2 pornesc cu Windows, și verific la fiecare 5 minute că modelele AI răspund. Windows va cere permisiunea o dată. Să fac asta?',
+  awayDone:'Modul plecat e activ până pe {date}. PC-ul rămâne treaz și modelele AI merg mai departe.',awayUpd:'Actualizările Windows nu sunt încă pe pauză: apasă „Întrerupe actualizările” pe pagina pe care am deschis-o.',awayNoOllama:'N-am găsit Ollama, asigură-te că pornește cu Windows.',awayTip:'Un lucru doar tu poți face: în BIOS, pune „Restore on AC power loss” pe On, ca să pornească din nou după o pană de curent.',
+  back:'Bine ai revenit! Modul plecat e oprit și setările de somn sunt ca înainte.',noHost:'Adaugă mai întâi serverul: Setări, Thaleon, Serverul tău.',
+  shell:'Deschid PowerShell.',ssh:'Mă conectez la serverul tău în PowerShell.',updAsk:'Rulez p2update pe {host}?',updDone:'p2update rulează pe serverul tău. Urmărește fereastra PowerShell.',
+  seeNoModel:'Pentru asta am nevoie de un model care vede ecranul. Descarcă-l în Setări, Thaleon (cam 6 GB).',seeNoOllama:'Controlul ecranului are nevoie de Ollama pe acest PC.',
+  seeStop:'M-am oprit.',seeMouse:'Ai mișcat mouse-ul, așa că m-am oprit.',seeLimit:'M-am oprit: erau prea mulți pași.',seeFail:'N-am reușit să termin.',seeWhat:'Ce să fac pe ecranul tău?',seeBusy:'Sunt deja ocupat pe ecranul tău. Apasă Esc ca să mă oprești.',
+  opened:'Am deschis {what}.',no:'Bine, nu fac.',morningQ:'Bună dimineața! Vrei rezumatul?',morningBtn:'Ascultă'},
+ it:{brH:'Apri i siti in',brDef:'Il browser predefinito di Windows',enH:'Cerca con',morn:'Briefing del mattino',mornd:'La prima volta che usi il PC al mattino, Thaleon ti offre il briefing: piano, meteo, messaggi e notizie.',
+  see:'Controllo dello schermo',seed:'Thaleon guarda il tuo schermo e clicca e scrive per te. Esc, o muovere il mouse, lo ferma.',seeNo:'Serve un modello che veda lo schermo (circa 6 GB, in Ollama).',seeGet:'Scaricalo',seeGetting:'Download in corso… ci vuole un po’. Puoi continuare a usare il PC.',seeOk:'Pronto ({m}).',seeFailDl:'Il download non è riuscito. Ollama è in esecuzione?',
+  own:'Solo per te (@paul2)',host:'Il tuo server (per p2update)',hostd:'Come root@ip-del-server, o un nome dalla tua configurazione SSH.',save:'Salva',awayOn:'La modalità assenza è attiva fino al {date}.',awayOff:'Modalità assenza: di’ “starò via due settimane”.',awayStop:'Disattiva la modalità assenza',
+  search:'Ecco {engine} per {q}.',site:'Ecco {site} per {q}.',wikiOpen:'L’articolo è aperto nel browser.',wikiNone:'Non l’ho trovato su Wikipedia.',
+  researching:'Faccio ricerche su {q}…',reportTitle:'Ricerca: {q}',sources:'Fonti',researchDone:'Il rapporto completo con le fonti è nella tua chat con Thaleon.',researchNone:'Non ho trovato abbastanza su {q}.',openReport:'Apri il rapporto',
+  owner:'Funziona solo sull’account di Paul2.',
+  awayAsk:'Mentre sei via tengo questo PC acceso per {days} giorni: niente sospensione, aggiornamenti di Windows in pausa così non si riavvia, Ollama e Paul2 all’avvio di Windows, e ogni 5 minuti controllo che i modelli di IA rispondano. Windows chiederà il permesso una volta. Procedo?',
+  awayDone:'La modalità assenza è attiva fino al {date}. Il PC resta acceso e i modelli di IA continuano a girare.',awayUpd:'Gli aggiornamenti di Windows non sono ancora in pausa: clicca “Sospendi aggiornamenti” nella pagina che ho aperto.',awayNoOllama:'Non ho trovato Ollama, assicurati che parta con Windows.',awayTip:'Una cosa puoi farla solo tu: nel BIOS imposta “Restore on AC power loss” su On, così si riaccende dopo un blackout.',
+  back:'Bentornato! La modalità assenza è disattivata e la sospensione è come prima.',noHost:'Aggiungi prima il server: Impostazioni, Thaleon, Il tuo server.',
+  shell:'Apro PowerShell.',ssh:'Mi collego al tuo server in PowerShell.',updAsk:'Eseguo p2update su {host}?',updDone:'p2update è in esecuzione sul server. Guarda la finestra di PowerShell.',
+  seeNoModel:'Per questo mi serve un modello che veda lo schermo. Scaricalo in Impostazioni, Thaleon (circa 6 GB).',seeNoOllama:'Il controllo dello schermo ha bisogno di Ollama su questo PC.',
+  seeStop:'Fermato.',seeMouse:'Hai mosso il mouse, quindi mi sono fermato.',seeLimit:'Mi sono fermato: servivano troppi passaggi.',seeFail:'Non sono riuscito a finire.',seeWhat:'Cosa devo fare sul tuo schermo?',seeBusy:'Sto già lavorando sul tuo schermo. Premi Esc per fermarmi.',
+  opened:'Ho aperto {what}.',no:'Va bene, non lo faccio.',morningQ:'Buongiorno! Vuoi il tuo briefing?',morningBtn:'Ascolta'}};
+const xw=(k,o)=>{let s=(XW[LANG]||XW.en)[k]||XW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
+
+const DeskPC={pending:null,pulling:false,
+ owner(){return String(me()?.username||'').toLowerCase()==='paul2'},
+ YES:/^(?:yes|yeah|yep|yup|sure|ok(?:ay)?|do it|go ahead|go|please|carry on|continue|ja|jawel|jazeker|doe maar|ga je gang|ga verder|oui|ouais|vas-y|bien sûr|continue|genau|klar|mach|mach weiter|weiter|da|sigur|fă-o|fa-o|continuă|continua|sì|si|certo|vai|procedi|continua)\b/i,
+ NO:/^(?:no|nope|don'?t|cancel|stop|never ?mind|nee|neen|niet|annuleer|stop|non|annule|arrête|nein|abbrechen|stopp|nu|anulează|anuleaza|oprește|opreste|no grazie|annulla|fermati)\b/i,
+ SITEQ:{amazon:['Amazon','https://www.amazon.com/s?k='],netflix:['Netflix','https://www.netflix.com/search?q='],reddit:['Reddit','https://www.reddit.com/search/?q='],
+  github:['GitHub','https://github.com/search?q='],twitch:['Twitch','https://www.twitch.tv/search?term='],tiktok:['TikTok','https://www.tiktok.com/search?q='],
+  x:['X','https://x.com/search?q='],twitter:['X','https://x.com/search?q='],instagram:['Instagram','https://www.instagram.com/explore/search/keyword/?q='],
+  ebay:['eBay','https://www.ebay.com/sch/i.html?_nkw='],'bol.com':['bol','https://www.bol.com/be/nl/s/?searchtext='],bol:['bol','https://www.bol.com/be/nl/s/?searchtext='],
+  emag:['eMAG','https://www.emag.ro/search/'],imdb:['IMDb','https://www.imdb.com/find/?q='],pinterest:['Pinterest','https://www.pinterest.com/search/pins/?q='],
+  linkedin:['LinkedIn','https://www.linkedin.com/search/results/all/?keywords='],soundcloud:['SoundCloud','https://soundcloud.com/search?q='],
+  'google images':['Google Images','https://www.google.com/search?tbm=isch&q='],images:['Google Images','https://www.google.com/search?tbm=isch&q='],
+  'google translate':['Google Translate','https://translate.google.com/?text='],translate:['Google Translate','https://translate.google.com/?text='],
+  google:['Google','https://www.google.com/search?q='],bing:['Bing','https://www.bing.com/search?q='],duckduckgo:['DuckDuckGo','https://duckduckgo.com/?q='],ecosia:['Ecosia','https://www.ecosia.org/search?q='],
+  spotify:['Spotify','spotify:search:']},
+ ON:'(?:on|op|sur|auf|pe|su|in|at|bij)',
+ // ---------- everything this file answers; null = not for it ----------
+ async handle(text,l,ctx,first){
+  if(first){const p=this.pending;this.pending=null;   // the answer to Thaleon's last question
+   if(!p||Date.now()>p.until)return null;
+   if(this.NO.test(l))return p.kind==='screen'?xw('seeStop'):xw('no');
+   if(p.kind==='screen')return this.screen(null,{resume:true,answer:text});
+   if(this.YES.test(l)){if(p.kind==='away')return this.awayGo(p.days);if(p.kind==='update')return this.term('update')}
+   return null}
+  let r;
+  if((r=await this.research(text,l))!=null)return r;
+  if((r=await this.wiki(text,l))!=null)return r;
+  if((r=await this.search(text,l))!=null)return r;
+  if((r=await this.screenAsk(text,l))!=null)return r;
+  return null},
+ // ---------- only for @paul2 ----------
+ AWAY:/\b(?:i'?ll be|i will be|i'?m going to be|i am going to be|i'?m going|i am going|going)\s+(?:\w+\s+){0,2}away\b|\baway mode(?:\s+on)?$|^(?:turn on|start|switch on) away mode|\bkeep (?:my |the |this )?(?:pc|computer|laptop) (?:on|awake|running)\b|\b(?:make sure|ensure) (?:that )?(?:my |the |this )?(?:pc|computer|laptop) (?:doesn'?t|does not|won'?t|will not) (?:sleep|shut|turn off|stop|go to sleep)|\bik ben (?:\w+\s+){0,3}weg\b|\bik ga (?:\w+\s+){0,3}weg\b|afwezigheidsmodus(?: aan)?$|\bje (?:serai|vais être) absente?\b|\bje pars (?:pour )?\w+ (?:jours|semaines)|mode absence|\bich bin (?:\w+\s+){0,3}weg\b|\bich werde (?:\w+\s+){0,3}weg sein\b|abwesenheitsmodus(?: an)?$|\bvoi fi plecat[ăa]?\b|\bplec (?:pentru |pe )?\w+ (?:zile|săptămâni|saptamani)|modul plecat|\bsarò via\b|\bstarò via\b|\bsarò fuori\b|modalità assenza/,
+ BACK:/^(?:i'?m back|i am back|(?:turn off|stop|end|switch off) away mode|away mode off|ik ben (?:weer )?terug|afwezigheidsmodus uit|je suis (?:de )?retour|désactive le mode absence|ich bin (?:wieder )?zurück|abwesenheitsmodus aus|m-am întors|m-am intors|am revenit|oprește modul plecat|sono tornat[oa]|disattiva (?:la )?modalità assenza)/,
+ UPD:/\bp2 ?update\b|\bupdate (?:the |my )?(?:paul2 )?server\b|\bserver (?:updaten|bijwerken)\b/,
+ SSH:/\b(?:connect|ssh|log ?in|sign in|verbind\w*|connecte\w*|verbinde\w*|conectează|conecteaza|collega\w*)\b.*\b(?:server|hetzner|serveur)\b|^ssh\b/,
+ SHELL:/^(?:please\s+)?(?:open|start|launch|run|ga naar|ouvre|lance|öffne|starte|deschide|pornește|porneste|apri|avvia)\s+(?:a\s+|een\s+|un\s+|une\s+|ein\s+|eine\s+)?(?:new\s+)?(?:powershell|power shell|terminal|the terminal|windows terminal|command prompt|cmd|opdrachtprompt)$/,
+ async mine(l){
+  const upd=this.UPD.test(l),away=this.AWAY.test(l)&&!/\b(?:what|how|why|wat|hoe|comment|wie|cum|come)\b/.test(l.split(' ')[0]),back=this.BACK.test(l),ssh=this.SSH.test(l),sh=this.SHELL.test(l);
+  if(!(upd||away||back||ssh||sh))return null;
+  if(!this.owner())return xw('owner');
+  if(back)return this.awayOff();
+  if(away){const days=this.days(l);this.pending={kind:'away',days,until:Date.now()+90000};return xw('awayAsk',{days})}
+  const host=Desk.cfg&&Desk.cfg.sshHost;
+  if(upd){if(!host)return xw('noHost');this.pending={kind:'update',until:Date.now()+60000};return xw('updAsk',{host})}
+  if(ssh){if(!host)return xw('noHost');return this.term('ssh')}
+  return this.term('shell')},
+ days(l){const W={a:1,one:1,two:2,three:3,four:4,een:1,'één':1,twee:2,drie:3,vier:4,un:1,une:1,deux:2,trois:3,quatre:4,ein:1,eine:1,einen:1,zwei:2,drei:3,'o':1,'două':2,doua:2,trei:3,patru:4,uno:1,una:1,due:2,tre:3,quattro:4};
+  const m=l.match(/\b(\d{1,2}|a|an|one|two|three|four|een|één|twee|drie|vier|un|une|deux|trois|quatre|ein|eine|einen|zwei|drei|o|două|doua|trei|patru|uno|una|due|tre|quattro)\s+(days?|weeks?|months?|dagen|dag|weken|week|maand|jours?|semaines?|mois|tage?n?|wochen?|monate?n?|zile|zi|săptămâni|saptamani|săptămână|saptamana|luni|lună|luna|giorni|giorno|settimane|settimana|mesi|mese)\b/);
+  if(!m)return 14;const n=+m[1]||W[m[1]]||1,u=m[2];
+  return Math.min(60,/^(?:w|se|săp|sap)/.test(u)?n*7:/^(?:mo|maa|moi|lun|me)/.test(u)?n*30:n)},
+ async awayGo(days){Hey.show('think',null);let r;try{r=await p2desk.away({on:true,days})}catch(e){}
+  if(!r||!r.on)return xw('seeFail');
+  const date=new Date(r.until).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}),out=[xw('awayDone',{date})];
+  if(!(r.done||[]).includes('updates'))out.push(xw('awayUpd'));
+  if(r.ollama==='none')out.push(xw('awayNoOllama'));
+  out.push(xw('awayTip'));
+  try{Desk.cfg=await p2desk.get()}catch(e){}
+  return out.join(' ')},
+ async awayOff(){try{await p2desk.away({on:false})}catch(e){}try{Desk.cfg=await p2desk.get()}catch(e){}return xw('back')},
+ async term(op){let r;try{r=await p2desk.term(op)}catch(e){}
+  if(r==='nohost')return xw('noHost');if(r!=='ok')return xw('seeFail');
+  return xw(op==='update'?'updDone':op==='ssh'?'ssh':'shell')},
+ // ---------- searches and websites ----------
+ site(name){name=name.replace(/^(?:the\s+)?/,'').replace(/\.com$/,m=>name==='bol.com'?m:'').trim();return this.SITEQ[name]?[name,...this.SITEQ[name]]:null},
+ async open(url){try{await p2desk.open(url)}catch(e){}},
+ async search(text,l){
+  const S='(?:search|look up|find|look for|zoek(?: op)?|cherche|such\\w*|caută|cauta|cerca)';
+  let m=l.match(new RegExp('^(?:please\\s+)?'+S+'\\s+(?:for\\s+|naar\\s+|nach\\s+|după\\s+|dupa\\s+)?(.+?)\\s+'+this.ON+'\\s+([a-z. ]{1,20})$'))
+   ||l.match(/^(?:please\s+)?(?:search|zoek(?: op)?|cherche sur|such\w* (?:auf|in|bei)|caută pe|cauta pe|cerca su)\s+([a-z. ]{1,20}?)\s+(?:for|naar|pour|nach|după|dupa|per)\s+(.+)$/)&&(([a,b,c])=>[a,c,b])(l.match(/^(?:please\s+)?(?:search|zoek(?: op)?|cherche sur|such\w* (?:auf|in|bei)|caută pe|cauta pe|cerca su)\s+([a-z. ]{1,20}?)\s+(?:for|naar|pour|nach|după|dupa|per)\s+(.+)$/))
+   ||l.match(/^(?:please\s+)?(?:open|go to|ga naar|ouvre|öffne|deschide|apri)\s+([a-z. ]{1,20}?)\s+(?:and|en|et|und|și|si|e)\s+(?:search|look|zoek|cherche|such\w*|caută|cauta|cerca)(?:\s+(?:for|naar|pour|nach|după|dupa|per))?\s+(.+)$/)&&(([a,b,c])=>[a,c,b])(l.match(/^(?:please\s+)?(?:open|go to|ga naar|ouvre|öffne|deschide|apri)\s+([a-z. ]{1,20}?)\s+(?:and|en|et|und|și|si|e)\s+(?:search|look|zoek|cherche|such\w*|caută|cauta|cerca)(?:\s+(?:for|naar|pour|nach|după|dupa|per))?\s+(.+)$/));
+  if(m){const s=this.site(m[2]);
+   if(s&&!/^(?:youtube|wikipedia|wiki)$/.test(s[0])){const q=m[1].trim();
+    if(s[0]==='spotify'){await this.open('spotify:search:'+encodeURIComponent(q));return dw('spotify',{what:q})}
+    await this.open(s[2]+encodeURIComponent(q));return xw('site',{site:s[1],q})}}
+  // "google cats", "search the web for cats", "search for cats" (your search engine)
+  m=l.match(/^(google|bing)\s+(?!it$)(.+)$/);
+  if(m){const e=this.SITEQ[m[1]];await this.open(e[1]+encodeURIComponent(m[2]));return xw('search',{engine:e[0],q:m[2]})}
+  m=l.match(/^(?:please\s+)?(?:search (?:the web |the internet |online |on the internet |on google |on the web )?for|search online|look up online|zoek (?:op internet |online |op het web |op google )?naar|cherche (?:sur internet |en ligne |sur google |sur le web )|recherche (?:sur internet |en ligne |sur google )|such (?:im internet |online |bei google |im web )?nach|caută (?:pe internet |online |pe google )|cauta (?:pe internet |online |pe google )|cerca (?:su internet |online |su google |sul web ))\s*(.+)$/);
+  if(m&&m[1].length>1){const c=Desk.cfg||{},e=(c.engines||[]).find(x=>x[0]===c.engine)||['google','Google','https://www.google.com/search?q='];
+   await this.open(e[2]+encodeURIComponent(m[1]));return xw('search',{engine:e[1],q:m[1]})}
+  return null},
+ // ---------- Wikipedia ----------
+ W:'(?:wikipedia|wikipédia|wiki)',
+ async wikiGet(q,lang,n,sentences){
+  const u='https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit='+n+'&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exlimit='+n+'&redirects=1'+(sentences?'&exsentences='+sentences:'&exchars=1500');
+  let r=null;try{r=await p2desk.wiki(u)}catch(e){}
+  const pages=((r&&r.query&&r.query.pages)||[]).sort((a,b)=>(a.index||9)-(b.index||9));
+  return pages.filter(p=>p.extract&&!/may refer to|kan verwijzen naar|peut désigner|steht für|se poate referi|può riferirsi/i.test(p.extract)).map(p=>({title:p.title,site:'Wikipedia',url:p.fullurl||'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),text:String(p.extract).replace(/\s+/g,' ').trim()}))},
+ async wiki(text,l){
+  const W=this.W,lang=Hey.spoken||LANG;
+  if(new RegExp('\\brandom '+W+' (?:article|page)\\b|^(?:show me |open )?(?:a )?random '+W+'\\b|willekeurig '+W+'|'+W+' au hasard|zufällige[rn]? '+W+'|'+W+' aleator|'+W+' a caso').test(l)){
+   let r=null;try{r=await p2desk.wiki('https://'+lang+'.wikipedia.org/api/rest_v1/page/random/summary')}catch(e){}
+   if(!r||!r.extract)return xw('wikiNone');
+   await this.open(r.content_urls&&r.content_urls.desktop&&r.content_urls.desktop.page||'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(r.title));
+   return r.title+'. '+this.sentences(r.extract,3)+' '+xw('wikiOpen')}
+  const m=l.match(new RegExp('^'+W+'\\s+(.+)$'))||l.match(new RegExp('^(?:please\\s+)?(?:look up|search|find|open|show me|zoek(?: op)?|cherche|such\\w*|caută|cauta|cerca)\\s+(.+?)\\s+'+this.ON+'\\s+'+W+'$'))
+   ||l.match(new RegExp('^(?:please\\s+)?(?:search|zoek(?: op)?|cherche sur|such\\w* (?:auf|in)|caută pe|cauta pe|cerca su)\\s+'+W+'\\s+(?:for\\s+|naar\\s+|pour\\s+|nach\\s+|după\\s+|dupa\\s+|per\\s+)?(.+)$'))
+   ||l.match(new RegExp('^(?:what does|what do(?:es)?|wat zegt|que dit|was sagt|ce spune|cosa dice)\\s+'+W+'\\s+(?:say\\s+|zeggen\\s+)?(?:about|over|sur|über|despre|su)\\s+(.+)$'))
+   ||l.match(new RegExp('^(?:please\\s+)?(?:open|show(?: me)?|toon|ouvre|montre|öffne|zeig|deschide|arată|apri|mostra)\\s+(?:the\\s+|de\\s+|la\\s+|die\\s+|il\\s+)?'+W+'(?:\\s+(?:page|article|artikel|pagina|seite|articol|articolo))?\\s+(?:about|on|for|of|over|van|sur|de|über|zu|von|despre|su|di)\\s+(.+)$'));
+  if(!m)return null;
+  const q=m[1].replace(/[?.!]+$/,'').trim();if(!q)return null;
+  let hits=await this.wikiGet(q,lang,1,3);if(!hits.length&&lang!=='en')hits=await this.wikiGet(q,'en',1,3);
+  if(!hits.length)return xw('wikiNone');
+  await this.open(hits[0].url);
+  return hits[0].title+'. '+this.sentences(hits[0].text,3)+' '+xw('wikiOpen')},
+ sentences(s,n){const parts=String(s||'').match(/[^.!?]+[.!?]+(?:\s|$)/g)||[String(s||'')];return parts.slice(0,n).join('').trim()},
+ // ---------- research ----------
+ RESEARCH:/^(?:please\s+|can you\s+|could you\s+)?(?:research|do (?:some |a )?research (?:on|about|into)|find out (?:everything |all |more |what you can )?(?:about|on)|look into|dig into|investigate|make (?:me )?a report (?:on|about)|onderzoek|zoek (?:alles )?uit (?:over )?|doe (?:wat )?onderzoek naar|maak een verslag over|fais (?:des |une )recherches? sur|renseigne-toi sur|fais un rapport sur|recherchier\w*(?: über| zu)?|mach (?:eine |mal eine )?recherche (?:zu|über)|schreib einen bericht über|cercetează|cerceteaza|documentează-te despre|documenteaza-te despre|fă un raport despre|fa un raport despre|fai (?:una |delle )?ricerc(?:a|he) su|informati su|fai un rapporto su)\s+(.+)$/,
+ async research(text,l){const m=l.match(this.RESEARCH);if(!m)return null;
+  const q=m[1].replace(/[?.!]+$/,'').replace(/^(?:about|on|over|sur|über|despre|su)\s+/,'').trim();if(q.length<2)return null;
+  const lang=Hey.spoken||LANG;
+  Hey.show('think',xw('researching',{q}));const alive=setInterval(()=>{Hey.since=Date.now()},5000);
+  try{
+   const news=async()=>{try{const r=await req('/api/p2/keryx',{body:{query:q,mode:'search',seen:[],offset:0,lang:LANG}});
+     return (r&&Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.title&&/^https:/.test(x.url||'')).slice(0,4).map(x=>({title:HeyApp.title(x),site:x.source||'News',url:x.url,date:x.date||(x.stamp?new Date(x.stamp*1000).toLocaleDateString(LOC()):''),text:String((HeyApp.tr(x)||{}).detail||x.detail||x.brief||'').replace(/\s+/g,' ').slice(0,900)}))}catch(e){return []}};
+   const [a,b,c]=await Promise.all([this.wikiGet(q,lang,4),lang!=='en'?this.wikiGet(q,'en',3):Promise.resolve([]),news()]);
+   const src=[...a,...b.filter(x=>!a.some(y=>y.title===x.title)),...c].slice(0,9);
+   if(!src.length)return xw('researchNone',{q});
+   const notes=src.map((s,i)=>'['+(i+1)+'] '+s.title+' ('+s.site+(s.date?', '+s.date:'')+'): '+s.text).join('\n\n').slice(0,9000);
+   const sys='You write a short research report for the user, in '+(Desk.LANGNAME[lang]||'English')+', using ONLY the numbered notes. '+
+    'Start with 2 or 3 sentences that answer the topic directly. Then a line that says "Key points:" (in that language) and 4 to 7 points, each starting with "• " and ending with the note numbers it comes from, like [1] or [2][4]. '+
+    'If the notes disagree or something is unclear, end with a line that says "Open questions:" (in that language) and 1 or 2 points. Plain text: no markdown, no # headings, no tables. Don’t invent anything that isn’t in the notes.';
+   let body='';
+   try{const r=await p2desk.local({system:sys,prompt:'Topic: '+q+'\n\nNotes:\n'+notes});if(r&&r.text)body=Desk.tidy(r.text)}catch(e){}
+   if(!body){const tier=AI.tier();try{const r=await req('/api/p2/ai/ask',{body:{q:sys+'\n\nTopic: '+q+'\n\nNotes:\n'+notes.slice(0,3500),history:[],lang,tier,pcOptIn:tier!=='easy'}});if(r&&!r.retry&&r.kind!=='unknown')body=Desk.tidy(r.text||'')}catch(e){}}
+   if(!body)body=src[0].text+'\n\n'+src.slice(1,6).map(s=>'• '+s.title+(s.site!=='Wikipedia'?' ('+s.site+')':'')).join('\n');   // no model answered: the notes themselves
+   const report=xw('reportTitle',{q})+'\n\n'+body+'\n\n'+xw('sources')+':\n'+src.map((s,i)=>'['+(i+1)+'] '+s.title+', '+s.site+': '+s.url).join('\n');
+   await Hey.local(text,report);
+   Hey.extra={label:xw('openReport'),run:()=>{go('#/a/ai');if(window.p2desk)p2desk.showApp()}};
+   const first=body.split(/\n\s*\n|\n(?=•)/)[0].replace(/\[\d+\]/g,'');
+   return this.sentences(first,3)+' '+xw('researchDone')}
+  finally{clearInterval(alive)}},
+ // ---------- screen control ----------
+ SEE:/^(?:please\s+)?(?:take over|take control(?: of (?:my |the )?(?:screen|pc|computer))?|use my (?:screen|pc|computer|mouse)(?: to)?|control my (?:screen|pc|computer)(?: and)?|on (?:my|the) screen|do (?:this|it) on (?:my|the) screen|neem (?:het |mijn scherm )?over|op mijn scherm|bedien mijn (?:scherm|pc)|prends le contrôle(?: de mon écran)?|sur mon écran|übernimm(?: meinen bildschirm)?|auf meinem bildschirm|preia controlul|pe ecranul meu|prendi il controllo|sul mio schermo)\b[:,]?\s*(.*)$/,
+ ONE:/^(?:please\s+)?(?:click|double[- ]?click|right[- ]?click|press the|tap (?:on )?the|scroll (?:up|down)|klik|dubbelklik|rechtsklik|scroll (?:omhoog|omlaag)|clique|double-clique|fais défiler|klick\w*|doppelklick\w*|scroll\w* (?:hoch|runter)|apasă|apasa|dă clic|da clic|fă clic|fa clic|derulează|deruleaza|clicca|fai clic|scorri)\b/,
+ OPENTHEN:/^(?:please\s+)?(?:open|start|launch|ga naar|ouvre|lance|öffne|starte|deschide|apri|avvia)\s+(?:the\s+|de\s+|het\s+|le\s+|la\s+|die\s+|das\s+|il\s+)?([\w. -]{2,30}?)(?:\s+(?:app|website|site))?\s*,?\s+(?:and|en|et|und|și|si|e)\s+(?:then\s+|dan\s+|puis\s+|dann\s+|apoi\s+|poi\s+)?(.+)$/,
+ async screenAsk(text,l){
+  let m=text.trim().match(new RegExp(this.SEE.source,'i')),goal=null,opened=null;
+  if(m){goal=m[1].trim();if(!goal)return xw('seeWhat')}
+  else if(this.ONE.test(l))goal=text;
+  else if((m=l.match(this.OPENTHEN))){
+   const k=m[1].trim().replace(/^my\s+/,''),site=Desk.SITES[k],app=Desk.APPS[k];
+   if(!(site||app||k==='claude'||k==='powershell'))return null;
+   if(k==='powershell'&&!this.owner())return xw('owner');
+   if(k==='claude')await p2desk.app('claude');else if(site)await this.open(site);else await p2desk.app(app);
+   opened=k;goal=text;await new Promise(r=>setTimeout(r,3500))}   // let it open before Thaleon looks
+  if(!goal)return null;
+  const r=await this.screen(goal,{});
+  if(opened&&/nomodel|noollama/.test(r.kind||''))return xw('opened',{what:opened.charAt(0).toUpperCase()+opened.slice(1)})+' '+r.text;
+  return r.text},
+ async screen(goal,o){
+  if(o&&o.resume){const r=await this.screenRun({resume:true,answer:o.answer});return r.text}
+  return this.screenRun({goal})},
+ async screenRun(o){
+  Hey.show('think',null);const alive=setInterval(()=>{Hey.since=Date.now()},4000);let r=null;
+  try{r=await p2desk.screen(o)}catch(e){}finally{clearInterval(alive)}
+  if(!r)return {text:xw('seeFail')};
+  if(r.busy)return {text:xw('seeBusy')};
+  if(r.nomodel)return {kind:r.ollama?'nomodel':'noollama',text:r.ollama?xw('seeNoModel'):xw('seeNoOllama')};
+  if(r.refused)return {text:/kahoot|quiz|blooket|gimkit|wooclap|mentimeter|socrative/i.test(String(r.title||''))?dw('quiz'):dw('chess')};
+  if(r.ask){this.pending={kind:'screen',until:Date.now()+120000};return {text:/[?？]\s*$/.test(r.ask)?r.ask:r.ask+'?'}}
+  if(r.done)return {text:r.say||dw('done')};
+  if(r.stopped)return {text:r.stopped==='mouse'?xw('seeMouse'):r.stopped==='steps'||r.stopped==='time'?xw('seeLimit'):xw('seeStop')};
+  return {text:xw('seeFail')}},
+ // ---------- the morning briefing, offered on the day's first use of the PC ----------
+ morning(){if(!Desk.active||!me()?.verified||!(Desk.cfg&&Desk.cfg.morning))return;
+  const now=new Date(),h=now.getHours();if(h<4||h>=12)return;
+  const day=now.toDateString();if(LS.get('p2-brief-day-'+meId())===day)return;LS.set('p2-brief-day-'+meId(),day);
+  Desk.run=Object.assign(()=>this.brief(),{noApp:true});
+  p2desk.bar({mode:'done',text:xw('morningQ'),offer:xw('morningBtn'),keep:30000})},
+ async brief(){const tok=++Hey.token;Hey.st='think';Hey.since=Date.now();Hey.show('think',null);
+  let text='';try{text=await Hey.morning(Hey.speakable(xw('morningBtn')),true)}catch(e){}
+  if(tok!==Hey.token)return;if(text)await Hey.say(text,tok);if(tok===Hey.token)Hey.end()},
+ // ---------- Settings > Thaleon, under "Thaleon anywhere on this PC" ----------
+ settings(c){const opt=(id,cls,on,label)=>'<button class="item '+cls+(on?' on':'')+'" type="button" data-v="'+esc(id)+'">'+I(on?'check':'globe')+'<span class="t"><b>'+esc(label)+'</b></span></button>';
+  let h='<div class="gt" style="padding-top:10px">'+esc(xw('brH'))+'</div>'+(c.browsers||[['default','']]).map(([id,n])=>opt(id,'deskbr',(c.browser||'default')===id,id==='default'?xw('brDef'):n)).join('')+
+   '<div class="gt" style="padding-top:10px">'+esc(xw('enH'))+'</div><div class="item deskeng">'+I('search')+'<span class="t"><select id="deskeng" aria-label="'+esc(xw('enH'))+'">'+(c.engines||[]).map(([id,n])=>'<option value="'+esc(id)+'"'+(c.engine===id?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span></div>'+
+   '<label class="item">'+I('sun')+'<span class="t"><b>'+esc(xw('morn'))+'</b><small>'+esc(xw('mornd'))+'</small></span>'+sw('deskmorn',!!c.morning)+'</label>'+
+   '<div class="item">'+I('monitor')+'<span class="t"><b>'+esc(xw('see'))+'</b><small>'+esc(xw('seed'))+'</small>'+(c.see?'<small class="heyst">'+esc(xw('seeOk',{m:c.see}))+'</small>':c.ollama?'<small>'+esc(this.pulling?xw('seeGetting'):xw('seeNo'))+'</small>':'<small>'+esc(xw('seeNoOllama'))+'</small>')+'</span>'+(!c.see&&c.ollama&&!this.pulling?'<button class="btn sm" type="button" id="desksee">'+esc(xw('seeGet'))+'</button>':'')+'</div>';
+  if(this.owner())h+='<div class="gt" style="padding-top:10px">'+esc(xw('own'))+'</div>'+
+   '<div class="item">'+I('key')+'<span class="t"><b>'+esc(xw('host'))+'</b><small>'+esc(xw('hostd'))+'</small><input id="deskhost" type="text" spellcheck="false" autocomplete="off" placeholder="root@…" value="'+esc(c.sshHost||'')+'"></span><button class="btn sm" type="button" id="deskhostok">'+esc(xw('save'))+'</button></div>'+
+   '<div class="item">'+I('moon')+'<span class="t"><b>'+esc(c.awayUntil?xw('awayOn',{date:new Date(c.awayUntil).toLocaleDateString(LOC(),{day:'numeric',month:'long'})}):xw('awayOff'))+'</b></span>'+(c.awayUntil?'<button class="btn sm" type="button" id="deskawayoff">'+esc(xw('awayStop'))+'</button>':'')+'</div>';
+  return h},
+ bind(w,set,redraw){const q=id=>w.querySelector('#'+id);
+  w.querySelectorAll('.deskbr').forEach(b=>b.onclick=()=>set({browser:b.dataset.v}));
+  if(q('deskeng'))q('deskeng').onchange=e=>set({engine:e.target.value});
+  if(q('deskmorn'))q('deskmorn').onchange=e=>set({morning:e.target.checked});
+  if(q('deskhostok'))q('deskhostok').onclick=()=>set({sshHost:q('deskhost').value.trim()});
+  if(q('deskawayoff'))q('deskawayoff').onclick=async()=>{await this.awayOff();redraw()};
+  if(q('desksee'))q('desksee').onclick=async()=>{this.pulling=true;redraw();let r=null;try{r=await p2desk.screen({pull:true})}catch(e){}this.pulling=false;if(!(r&&r.ok))toast(xw('seeFailDl'));set({})}}};
 
 /* ================= linking a new device (QR code) ================= */
 // Chats are end-to-end encrypted with a key that lives on your device. A new phone or computer gets that

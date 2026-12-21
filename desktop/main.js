@@ -6,11 +6,13 @@
      Talk, or type in it.
    - The thinking happens in the Paul2 page (messenger-src/src/desk.js); this file does what a web page can't:
      the shortcut, the bar, typing into another app's box, media keys, opening apps, Spotify's search. */
-const { app, BrowserWindow, globalShortcut, Tray, Menu, ipcMain, screen, shell, session, clipboard, nativeImage, desktopCapturer, nativeTheme } = require('electron');
+const { app, BrowserWindow, globalShortcut, Tray, Menu, ipcMain, screen, shell, session, clipboard, nativeImage, desktopCapturer, nativeTheme, powerMonitor, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const win = require('./win');
+const yt = require('./yt');
+const pc = require('./pc');
 
 const ORIGIN = process.env.P2_URL ? new URL(process.env.P2_URL).origin : 'https://paul2.org';
 const START = process.env.P2_URL || ORIGIN + '/';
@@ -29,7 +31,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 // ---------- settings ----------
 const CFG = () => path.join(app.getPath('userData'), 'thaleon.json');
-let cfg = { bar: false, key: 'Alt+Space', copilot: true, startup: true, localAI: true };
+let cfg = { bar: false, key: 'Alt+Space', copilot: true, startup: true, localAI: true, browser: 'default', engine: 'google', morning: true, sshHost: '', awayUntil: 0, awayWas: null };
 try { cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(CFG(), 'utf8'))); } catch (e) {}
 const save = () => { try { fs.writeFileSync(CFG(), JSON.stringify(cfg, null, 1)); } catch (e) {} };
 const KEYS = [['Alt+Space', 'Alt + Space'], ['Control+Alt+Space', 'Ctrl + Alt + Space'], ['Control+Shift+Space', 'Ctrl + Shift + Space'], ['Alt+T', 'Alt + T'], ['Control+Alt+T', 'Ctrl + Alt + T']];
@@ -125,10 +127,12 @@ function registerKeys() {
 // ---------- the tray ----------
 function menu() {
   const label = (KEYS.find(k => k[0] === cfg.key) || [0, cfg.key])[1];
-  tray.setToolTip(cfg.bar ? 'Paul2 · Thaleon: ' + label : 'Paul2');
+  const away = cfg.awayUntil > Date.now() ? ' · away mode until ' + new Date(cfg.awayUntil).toLocaleDateString() : '';
+  tray.setToolTip((cfg.bar ? 'Paul2 · Thaleon: ' + label : 'Paul2') + away);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open Paul2', click: showApp },
     ...(cfg.bar ? [{ label: 'Ask Thaleon    ' + label, click: hotkey }] : []),
+    { label: 'YouTube', click: () => yt.run('show') },
     { label: 'Thaleon settings', click: () => { showApp(); toApp('go', '#/settings/thaleon'); } },
     { type: 'separator' },
     { label: 'Quit Paul2', click: () => { quitting = true; app.quit(); } }
@@ -137,12 +141,19 @@ function menu() {
 // what Settings > Thaleon shows and changes
 async function cfgOut() {
   const tags = await local('/api/tags', null, 400);
-  return { bar: !!cfg.bar, key: cfg.key, copilot: !!cfg.copilot, startup: !!cfg.startup, localAI: !!cfg.localAI, keyOk, keys: KEYS, ollama: !!(tags && (tags.models || []).length) };
+  const models = (tags && tags.models || []).map(m => m.name);
+  return { bar: !!cfg.bar, key: cfg.key, copilot: !!cfg.copilot, startup: !!cfg.startup, localAI: !!cfg.localAI, keyOk, keys: KEYS, ollama: !!models.length,
+    see: pc.SEE.find(n => models.includes(n)) || models.find(n => /qwen.*vl|llava|gemma3|minicpm-v|llama3\.2-vision/i.test(n)) || null,
+    browser: cfg.browser, browsers: pc.browsers(), engine: cfg.engine, engines: Object.entries(pc.ENGINES).map(([k, v]) => [k, v[0], v[1]]),
+    morning: !!cfg.morning, sshHost: cfg.sshHost || '', awayUntil: cfg.awayUntil > Date.now() ? cfg.awayUntil : 0 };
 }
 ipcMain.handle('get', async e => fromApp(e) ? cfgOut() : null);
 ipcMain.handle('set', async (e, o) => {
   if (!fromApp(e) || !o || typeof o !== 'object') return null;
-  for (const k of ['bar', 'copilot', 'startup', 'localAI']) if (typeof o[k] === 'boolean') cfg[k] = o[k];
+  for (const k of ['bar', 'copilot', 'startup', 'localAI', 'morning']) if (typeof o[k] === 'boolean') cfg[k] = o[k];
+  if (typeof o.browser === 'string' && pc.browsers().some(b => b[0] === o.browser)) cfg.browser = o.browser;
+  if (typeof o.engine === 'string' && pc.ENGINES[o.engine]) cfg.engine = o.engine;
+  if (typeof o.sshHost === 'string' && (o.sshHost === '' || /^[a-z0-9._-]+(@[a-z0-9._-]+)?(:\d{1,5})?$/i.test(o.sshHost.trim()))) cfg.sshHost = o.sshHost.trim();
   if (typeof o.key === 'string' && KEYS.some(x => x[0] === o.key)) cfg.key = o.key;
   save(); registerKeys(); startup();
   if (!cfg.bar) { toApp('cancel'); hideBar(); }
@@ -184,16 +195,28 @@ ipcMain.handle('open', async (e, url) => {
     const q = url.replace(/^spotify:search:/i, ''); url = 'https://open.spotify.com/' + (q && q !== url ? 'search/' + q : '');
   }
   if (!/^(https:|spotify:|ms-settings:|mailto:)/i.test(url)) return false;
-  await shell.openExternal(url); return true;
+  return pc.openUrl(url, cfg);   // websites in the browser you chose in Settings
 });
 const APPS = ['notepad', 'calc', 'explorer', 'mspaint', 'winword', 'excel', 'powerpnt', 'taskmgr', 'snippingtool', 'ms-settings:'];
 ipcMain.handle('app', async (e, name) => {
-  if (!fromApp(e) || !APPS.includes(name)) return false;
+  if (!fromApp(e)) return false;
+  if (name === 'claude') {   // the Claude app if it's installed, otherwise claude.ai in your browser
+    const exe = path.join(process.env.LOCALAPPDATA || '', 'AnthropicClaude', 'claude.exe');
+    if (process.platform === 'win32' && fs.existsSync(exe)) { require('child_process').spawn(exe, [], { detached: true, stdio: 'ignore' }).unref(); return 'app'; }
+    await pc.openUrl('https://claude.ai/', cfg); return 'web';
+  }
+  if (name === 'powershell') return pc.terminal('shell') === 'ok';
+  if (!APPS.includes(name)) return false;
   if (name.endsWith(':')) { await shell.openExternal(name); return true; }
   require('child_process').spawn('cmd.exe', ['/d', '/c', 'start', '""', name], { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
   return true;
 });
 ipcMain.handle('media', async (e, o) => fromApp(e) && o ? win.key(String(o.k), +o.n || 1) : false);
+// Thaleon's YouTube window (yt.js): For You, search, "the 2nd one", "something different", pause, full screen
+ipcMain.handle('yt', async (e, op, a) => {
+  if (!fromApp(e) || typeof op !== 'string') return null;
+  try { return await yt.run(op, a); } catch (err) { return { error: String(err && err.message || err) }; }
+});
 // Ollama on this computer (Paul2's PC has it for Thaleon's bigger models): asked directly it's faster than going
 // through the server. Only localhost; nothing leaves the PC.
 function local(pathname, body, ms) {
@@ -217,6 +240,24 @@ ipcMain.handle('local', async (e, o) => {
   return text ? { text: String(text).replace(/<think>[\s\S]*?<\/think>/g, '').trim(), model } : null;
 });
 
+// Wikipedia for "look it up on Wikipedia" and research (from here, so the page needs no extra permissions)
+ipcMain.handle('wiki', async (e, url) => {
+  if (!fromApp(e) || typeof url !== 'string' || !/^https:\/\/[a-z-]{2,12}\.wikipedia\.org\/(?:w\/api\.php|api\/rest_v1\/)/.test(url)) return null;
+  try { const r = await net.fetch(url, { headers: { 'Api-User-Agent': 'Paul2-Thaleon/1.0 (https://paul2.org)' } }); return r.ok ? await r.json() : null; } catch (err) { return null; }
+});
+// away mode, PowerShell and the server (the page only offers these to @paul2 and asks first)
+const ollamaUp = async () => !!(await local('/api/tags', null, 3000));
+ipcMain.handle('away', async (e, o) => { if (!fromApp(e) || !o) return null; const r = await pc.away(o, cfg, save, ollamaUp); if (tray) menu(); return r; });
+ipcMain.handle('term', async (e, op) => fromApp(e) && ['shell', 'ssh', 'update'].includes(op) ? pc.terminal(op, cfg.sshHost) : null);
+// screen control
+ipcMain.handle('screen', async (e, o) => {
+  if (!fromApp(e) || !o || typeof o !== 'object') return null;
+  if (o.stop) { pc.stopControl(); return { ok: true }; }
+  if (o.pull) return { ok: await pc.pullModel({ ollama: local }) };
+  return pc.control(o, { ollama: local, chat: (body, ms) => local('/api/chat', body, ms), cfg, hideBar: () => { hideBar(); }, step: d => toApp('pcstep', d),
+    openApp: name => { const n = String(name).toLowerCase().replace(/\.exe$/, ''); if (APPS.includes(n)) require('child_process').spawn('cmd.exe', ['/d', '/c', 'start', '""', n], { windowsHide: true, detached: true, stdio: 'ignore' }).unref(); } });
+});
+
 // ---------- what the bar says ----------
 ipcMain.on('bar:typed', (e, text) => { if (fromBar(e) && typeof text === 'string' && text.trim()) { typingNow = false; toApp('typed', text.slice(0, 2000)); } });
 ipcMain.on('bar:typing', e => { if (fromBar(e)) { typingNow = true; toApp('typing'); } });
@@ -238,6 +279,11 @@ app.whenReady().then(() => {
   registerKeys();
   startup();
   fixShortcut();
+  pc.awayResume(cfg, save, ollamaUp);
+  // the morning briefing: the first time the PC is used in the morning (the page decides if it's the day's first)
+  const morning = () => { if (cfg.bar && cfg.morning) toApp('morning'); };
+  powerMonitor.on('unlock-screen', morning); powerMonitor.on('resume', () => setTimeout(morning, 4000));
+  setTimeout(morning, 25000);
   if (process.env.P2_SELFTEST) require(process.env.P2_SELFTEST)({ app, cfg, hotkey, registerKeys, cfgOut, toApp, get appWin() { return appWin; }, get bar() { return bar; } });   // checks on Linux, see README
 });
 app.on('second-instance', showApp);

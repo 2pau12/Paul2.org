@@ -80,7 +80,10 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   p2desk.on('typing',()=>{this.typing=true;if(Hey.st==='listen'){Hey.token++;Hey.st=Hey.ctx?'idle':'off';Hey.rec=[];this.after()}});
   p2desk.on('typed',text=>this.typed(text));
   p2desk.on('cancel',()=>{this.typing=false;Hey.end()});
-  p2desk.on('offer',()=>{const r=this.run;this.run=null;p2desk.showApp();if(r)r()});
+  p2desk.on('offer',()=>{const r=this.run;this.run=null;if(!(r&&r.noApp))p2desk.showApp();if(r)r()});
+  // screen control: each step it takes keeps the turn alive; the morning briefing on the day's first use
+  p2desk.on('pcstep',()=>{Hey.since=Date.now()});
+  p2desk.on('morning',()=>{if(typeof DeskPC!=='undefined')DeskPC.morning()});
   p2desk.on('hey',on=>Hey.setOn(!!on));
   // the bars in the drop-down move with your voice and with Thaleon's
   let lv=0;setInterval(()=>{const m=Hey.mode;if(!m||!this.active){lv=0;return}let x=0;
@@ -127,7 +130,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   if(on){h+='<div class="gt" style="padding-top:10px">'+esc(dw('keyh'))+'</div>'+keys.map(([k,l])=>'<button class="item deskkey'+(c.key===k?' on':'')+'" type="button" data-k="'+esc(k)+'">'+I(c.key===k?'check':'key')+'<span class="t"><b>'+esc(l)+'</b></span></button>').join('')+
    '<label class="item">'+I('key')+'<span class="t"><b>'+esc(dw('copi'))+'</b><small>'+esc(dw('copid'))+'</small></span>'+sw('deskcopi',!!c.copilot)+'</label>'+
    '<label class="item">'+I('monitor')+'<span class="t"><b>'+esc(dw('boot'))+'</b><small>'+esc(dw('bootd'))+'</small></span>'+sw('deskboot',!!c.startup)+'</label>'+
-   (c.ollama?'<label class="item">'+I('settings')+'<span class="t"><b>'+esc(dw('ollama'))+'</b><small>'+esc(dw('ollamad'))+'</small></span>'+sw('deskai',!!c.localAI)+'</label>':'')}
+   (c.ollama?'<label class="item">'+I('settings')+'<span class="t"><b>'+esc(dw('ollama'))+'</b><small>'+esc(dw('ollamad'))+'</small></span>'+sw('deskai',!!c.localAI)+'</label>':'')+
+   (typeof DeskPC!=='undefined'?DeskPC.settings(c):'')}
   h+='</div>';
   const old=w.querySelector('#deskset');if(old)old.outerHTML=h;else w.insertAdjacentHTML('afterbegin',h);   // first on the page, so it's easy to find
   const set=async o=>{try{const n=await p2desk.set(o);if(n){this.cfg=n;this.active=!!n.bar;document.documentElement.classList.toggle('deskbar',this.active)}}catch(e){}this.settings(w)};
@@ -135,7 +139,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   q('deskbar').onchange=e=>set({bar:e.target.checked});
   if(on){q('deskcopi').onchange=e=>set({copilot:e.target.checked});q('deskboot').onchange=e=>set({startup:e.target.checked});
    if(q('deskai'))q('deskai').onchange=e=>set({localAI:e.target.checked});
-   w.querySelectorAll('.deskkey').forEach(b=>b.onclick=()=>set({key:b.dataset.k}))}},
+   w.querySelectorAll('.deskkey').forEach(b=>b.onclick=()=>set({key:b.dataset.k}));
+   if(typeof DeskPC!=='undefined')DeskPC.bind(w,set,()=>this.settings(w))}},
  // "send to dad on Paul2 that I love him" -> "send to dad that I love him"
  tidyAsk(s){s=String(s||'');
   // "send to dad that I love him" -> the message says "I love you"
@@ -168,13 +173,17 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   'google docs':'https://docs.google.com/',spotify:'spotify:',discord:'https://discord.com/app',amazon:'https://www.amazon.com/'},
  APPS:{notepad:'notepad',kladblok:'notepad','bloc-notes':'notepad',editor:'notepad',calculator:'calc',rekenmachine:'calc',calculatrice:'calc',rechner:'calc',taschenrechner:'calc',calculator2:'calc',calcolatrice:'calc',
   'file explorer':'explorer',explorer:'explorer',verkenner:'explorer',bestanden:'explorer','my files':'explorer',paint:'mspaint',word:'winword',excel:'excel',powerpoint:'powerpnt',
-  'task manager':'taskmgr',taakbeheer:'taskmgr','windows settings':'ms-settings:','windows-instellingen':'ms-settings:','snipping tool':'snippingtool',knipprogramma:'snippingtool'},
+  'task manager':'taskmgr',taakbeheer:'taskmgr',claude:'claude','claude app':'claude','windows settings':'ms-settings:','windows-instellingen':'ms-settings:','snipping tool':'snippingtool',knipprogramma:'snippingtool'},
  async handle(text){const l=text.toLowerCase().replace(/[’`]/g,"'").replace(/[.!?]+$/,'').trim();
   const ctx=await this.getCtx(),title=String(ctx.title||'');
   // a game against Thaleon itself (in Paul2): hints and "make the best move" are fine there
   if(typeof ThChess!=='undefined'&&ThChess.inGame()&&/^paul2\b|^paul2$/i.test(title.replace(/\s+-.*$/,'')||'paul2')&&(ThChess.HINT.test(l)||this.CHESSDO.test(l))){const r=await ThChess.hint(text);if(r!=null)return r}
   if(this.CHESSDO.test(l)||this.CHESSSITE.test(title)&&this.CHESSWORD.test(l))return dw('chess');
   if((this.QUIZ.test(l)||this.QUIZSITE.test(title))&&this.QUIZDO.test(l))return dw('quiz');
+  // a "yes" to Thaleon's question, @paul2's own commands, then YouTube (desk-pc.js, desk-yt.js)
+  const pc=typeof DeskPC!=='undefined'?DeskPC:null;
+  if(pc){let r=pc.pending?await pc.handle(text,l,ctx,true):null;if(r==null)r=await pc.mine(l);if(r!=null)return r}
+  if(typeof DeskYT!=='undefined'){const r=await DeskYT.handle(text,l,ctx);if(r!=null)return r}
   for(const [k,n,re] of this.MEDIA)if(re.test(l)){await p2desk.media(k,n);return ''}
   let m=text.match(this.ZET)||text.match(this.PLAY);
   if(m&&!/\b(?:game|spel|jeu|spiel|joc|gioco|chess|schaak|échecs|schach|șah|scacchi)\b/i.test(m[1])){const what=m[1].trim();await p2desk.open('spotify:search:'+encodeURIComponent(what));return dw('spotify',{what})}
@@ -185,6 +194,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
    if(/^(?:paul\s?2|paul2\.org|thaleon)$/.test(k)){p2desk.showApp();return ''}
    if(/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/\S*)?$/.test(k)){await p2desk.open('https://'+k);return ''}}
   if(/^(?:show|open)\s+(?:the\s+)?(?:paul\s?2|app)$|^(?:toon|open)\s+paul\s?2$/.test(l)){p2desk.showApp();return ''}
+  // searches, Wikipedia, research, and doing things on the screen (desk-pc.js)
+  if(pc){const r=await pc.handle(text,l,ctx);if(r!=null)return r}
   if(ctx.password&&(this.literal(text)||this.WRITE.test(l)))return dw('pass');
   if(this.literal(text))return this.write(text,ctx,true);
   if(this.wantsWrite(text,l,ctx))return this.write(text,ctx,false);

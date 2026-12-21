@@ -195,7 +195,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(CUR?.kind==='a'&&!CUR.loading){CUR.msgs.push(um,am);await Conv.paint();Conv.bottom(true)}
   AI.sync();stat('ai-question','Asked Thaleon',1);
   return Object.assign({},am,{say:typeof r.say==='string'?r.say:''})},
- MORNING:/^(?:good ?morning|morning summary|my morning|goedemorgen|goeiemorgen|bonjour|bon matin|guten morgen|moin|bună dimineața|buna dimineata|bună dimineaţa|buongiorno)(?:\s+thaleon)?[.!]*$/iu,
+ MORNING:/^(?:good ?morning|morning summary|my morning|(?:my |the |a )?(?:morning |daily )?briefing|brief me|give me (?:my|the) (?:morning )?(?:briefing|summary)|goedemorgen|goeiemorgen|ochtendbriefing|ochtendoverzicht|bonjour|bon matin|(?:mon )?briefing du matin|guten morgen|moin|morgenbriefing|(?:mein )?morgen-briefing|bună dimineața|buna dimineata|bună dimineaţa|rezumatul (?:de )?dimineții|rezumatul diminetii|buongiorno|briefing (?:del mattino|mattutino)|riepilogo del mattino)(?:\s+thaleon)?[.!]*$/iu,
  TODAY:/^(?:what'?s|what is|what do i have|what have i got|do i have anything|anything|wat (?:staat|heb ik|is er)|heb ik|qu'?est-ce que|qu'?ai-je|ai-je|was (?:steht|habe ich|hab ich|ist)|habe ich|ce (?:am|e|este|program)|am ceva|cosa (?:ho|c'è)|che cosa ho|ho qualcosa)\b.*\b(?:today|vandaag|aujourd'hui|heute|azi|astăzi|astazi|oggi|tomorrow|morgen|demain|mâine|maine|domani)\b/iu,
  TOMORROW:/\b(?:tomorrow|morgen|demain|mâine|maine|domani)\b/iu,
  NOTPLAN:/\b(?:weather|weer|météo|meteo|wetter|vremea|vreme|tempo|temperature|temperatuur|news|nieuws|nouvelles|actualités|nachrichten|știri|stiri|notizie)\b/iu,
@@ -211,6 +211,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   const plan=Hey.planToday();if(plan)try{out.push(this.dayText(await plan(iso),tomorrow))}catch(e){}
   const city=greet&&LS.get('p2m-th-city-'+meId());
   if(city)try{const r=await req('/api/p2/ai/ask',{body:{q:'weather in '+city+' today',history:[],lang:LANG,voice:true}});if(r&&/°C/.test(r.text||''))out.push(r.say||Hey.weatherSpeech(r.text))}catch(e){}
+  if(greet&&typeof Brief!=='undefined')try{out.push(...await Brief.more())}catch(e){}   // new messages and the top news (brief.js)
   return this.local(said,out.join(' '))},
  dayText(d,tomorrow){const ev=Array.isArray(d?.events)?d.events.filter(e=>e&&e.title):[],td=Array.isArray(d?.todos)?d.todos.filter(x=>x&&x.title):[],parts=[];
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+t('and')+' '+a[a.length-1],at=e=>e.allDay||!e.start?e.title:String(e.start).slice(-5).replace(/^0/,'')+' '+e.title;

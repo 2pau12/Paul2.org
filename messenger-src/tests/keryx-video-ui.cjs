@@ -23,19 +23,30 @@ for(const lang of ['en','de','nl','fr','it','ro']){
  assert(note.length>30&&!note.includes('<a')&&/Thaleon/.test(note));
  assert.equal(summary.split('href="https://www.aljazeera.com/video/example"').length-1,1);
  assert(sourceOnly.includes('<small class="newsAiNote" hidden>'));
+ // Al Jazeera's and France 24's own players: a picture first, the player only after a tap, no YouTube link.
+ const bright='https://players.brightcove.net/665003303001/6tKQRAx7lu_default/index.html?videoId=6410005397112';
+ const own=render({...x,image:'https://example.com/approved.jpg',embedUrl:bright},lang);
+ assert(own.includes('newsVideoPoster')&&own.includes('src="https://example.com/approved.jpg"')&&!own.includes('youtube')&&!own.includes('<iframe')&&!own.includes('newsPhoto'));
+ for(const bad of ['https://evil.example/players.brightcove.net/1/a/index.html?videoId=1','http://players.brightcove.net/665003303001/a/index.html?videoId=6410005397112',bright+'&x=1',bright+'"onload="'])assert(!render({...x,embedUrl:bad},lang).includes('newsVideoEmbed'));
+ assert(render({...x,embedVideoId:'9VP9LVPAw5s',videoShort:true},lang).includes('newsVideoEmbed tall'));
  const direct=render({...x,video:'https://example.com/approved.mp4'},lang);assert(direct.includes('<video playsinline controls')&&!direct.includes('newsMediaSource'));
 }
 assert(/\.newsVideoEmbed\{[^}]*aspect-ratio:16\/9;min-height:200px/.test(css));
 assert(/\.newsVideoEmbed>iframe\{[^}]*width:100%;height:100%/.test(css));
 // Exercise opening and closing the player without external requests.
-const start=hub.indexOf('   if(embed){'),end=hub.indexOf('   let displayed=',start);
-const behavior=new Function('embed','x','extraWords','find','stableChange','document',hub.slice(start,end));
+const start=hub.indexOf('   if(embedPlayer){'),end=hub.indexOf('   let displayed=',start);
+const behavior=new Function('embed','player','x','extraWords','find','stableChange','document','const embedPlayer=embed||player;'+hub.slice(start,end));
 let attrs={},preview={},poster={querySelector:()=>preview},box={children:[poster],replaceChildren(...nodes){this.children=nodes}},play={getAttribute:k=>attrs[k],setAttribute:(k,v)=>attrs[k]=v};
-behavior('9VP9LVPAw5s',x,['','','','Video from','Play here','Close player'],s=>({'.newsVideoEmbed':box,'.newsVideoPoster':poster,'.newsPlayHere':play})[s],f=>f(),{createElement:tag=>({tag})});
+behavior('9VP9LVPAw5s','',x,['','','','Video from','Play here','Close player'],s=>({'.newsVideoEmbed':box,'.newsVideoPoster':poster,'.newsPlayHere':play})[s],f=>f(),{createElement:tag=>({tag})});
 assert.equal(box.children[0],poster);
 play.onclick();const frame=box.children[0];assert(frame.src==='https://www.youtube-nocookie.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1&rel=0'&&frame.allowFullscreen&&frame.referrerPolicy==='strict-origin-when-cross-origin');
 assert.equal(attrs['aria-expanded'],'true');
 play.onclick();assert.equal(box.children[0],poster);assert.equal(attrs['aria-expanded'],'false');preview.onerror();assert(preview.hidden);
 // Paul2 (2026-12-20): videos play inside the post; tapping the picture opens the player, not YouTube.
 poster.onclick();assert.equal(box.children[0].src,'https://www.youtube-nocookie.com/embed/9VP9LVPAw5s?playsinline=1&autoplay=1&rel=0');assert.equal(attrs['aria-expanded'],'true');
+{
+ const at={},b={children:[poster],replaceChildren(...n){this.children=n}},p={getAttribute:k=>at[k],setAttribute:(k,v)=>at[k]=v},own='https://players.brightcove.net/665003303001/6tKQRAx7lu_default/index.html?videoId=6410005397112';
+ behavior('',own,x,['','','','Video from','Play here','Close player'],s=>({'.newsVideoEmbed':b,'.newsVideoPoster':poster,'.newsPlayHere':p})[s],f=>f(),{createElement:tag=>({tag})});
+ p.onclick();assert.equal(b.children[0].src,own+'&autoplay=1');p.onclick();assert.equal(b.children[0],poster);
+}
 console.log('Six locale preview cards, direct link, opt-in player, close/retry, direct media and unsafe ID rejection passed');

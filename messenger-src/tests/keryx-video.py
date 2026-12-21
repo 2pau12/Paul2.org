@@ -20,7 +20,7 @@ xml=f'''<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.c
 <entry><yt:channelId>not-the-official-channel</yt:channelId><yt:videoId>{other}</yt:videoId><title>New science discovery</title><published>2026-12-20T08:00:00Z</published></entry></feed>'''.encode()
 k.read=lambda url,timeout=12:xml
 videos=k.channel_videos('Al Jazeera');assert len(videos)==1
-fresh=story(title='New science discovery');assert k.match_channel_video(fresh,videos) and fresh['embedVideoId']==clip
+fresh=story(title='New science discovery');assert k.match_channel_video(fresh,videos)==clip
 assert not k.match_channel_video(story(title='New science discovery explained'),videos)
 assert not k.match_channel_video(story(title='New science discovery',stamp=now-8*86400),videos)
 assert not k.match_channel_video(story(title='New science discovery'),videos+[(videos[0][0],videos[0][1],other)])

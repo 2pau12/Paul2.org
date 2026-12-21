@@ -2321,3 +2321,4 @@ html.deskbar .thpill{display:none!important}   /* Thaleon for Windows shows the 
 .chlvl>span{font-size:13.5px;color:var(--muted);font-weight:600}
 .chlvl .seg{flex:1}.chlvl .seg button{white-space:nowrap;padding:0 8px}
 html.desk #rinst{display:none!important}   /* already the app */
+.chb .sq.hint{box-shadow:inset 0 0 0 4px var(--accent)}   /* Thaleon’s hint in a game against Thaleon */

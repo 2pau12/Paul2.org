@@ -171,6 +171,8 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   'task manager':'taskmgr',taakbeheer:'taskmgr','windows settings':'ms-settings:','windows-instellingen':'ms-settings:','snipping tool':'snippingtool',knipprogramma:'snippingtool'},
  async handle(text){const l=text.toLowerCase().replace(/[’`]/g,"'").replace(/[.!?]+$/,'').trim();
   const ctx=await this.getCtx(),title=String(ctx.title||'');
+  // a game against Thaleon itself (in Paul2): hints and "make the best move" are fine there
+  if(typeof ThChess!=='undefined'&&ThChess.inGame()&&/^paul2\b|^paul2$/i.test(title.replace(/\s+-.*$/,'')||'paul2')&&(ThChess.HINT.test(l)||this.CHESSDO.test(l))){const r=await ThChess.hint(text);if(r!=null)return r}
   if(this.CHESSDO.test(l)||this.CHESSSITE.test(title)&&this.CHESSWORD.test(l))return dw('chess');
   if((this.QUIZ.test(l)||this.QUIZSITE.test(title))&&this.QUIZDO.test(l))return dw('quiz');
   for(const [k,n,re] of this.MEDIA)if(re.test(l)){await p2desk.media(k,n);return ''}

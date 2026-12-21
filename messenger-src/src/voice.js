@@ -159,7 +159,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   // the rest of the app first: tabs, messages, News, calls, settings, timers (voice-app.js), then the Map (places.js)
   const app=await HeyApp.run(text);if(app!=null)return app;
   if(typeof Places!=='undefined'&&Places.voice){const r=await Places.voice(text);if(r!=null)return r}
-  if(typeof ThChess!=='undefined'){const r=ThChess.voice(text);if(r!=null)return r}   // "let's play chess": a game against Thaleon (chess-thaleon.js)
+  if(typeof ThChess!=='undefined'){const r=await ThChess.voice(text);if(r!=null)return r}   // "let's play chess": a game against Thaleon (chess-thaleon.js)
   if(/^(stop|cancel|never ?mind|nothing|be quiet|that'?s all|stopp?en?|annuleer|laat maar|arr[eê]te|annule|laisse tomber|hör auf|abbrechen|vergiss es|gata|anulează|las[ăa]|basta|annulla|lascia stare)[.!]*$/i.test(text))return '';
   let m=text.match(/^(?:please\s+|can you\s+|could you\s+)?(video\s?call|call|ring|phone|bel|videobel|appelle|appeler|ruf|anrufen|videoanruf|sună|suna|apelează|apeleaza|chiama|videochiama)(?:-[lo]|-le|-i)?\s+(.+?)(?:\s+(?:an|op))?(?:\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore))?[.!?]*$/i);
   if(m){const who=m[2].replace(/^(to|naar|à|an|pe|a)\s+/i,''),f=this.friend(who);

@@ -43,7 +43,9 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  async setOn(on){if(!meId())return;this.blocked=false;LS.set('p2m-hey-'+meId(),!!on);if(on){const ok=await this.start();if(!ok){LS.set('p2m-hey-'+meId(),false);return false}}else this.stop();this.status();return true},
  // Paul2 (Dec 21): don't keep asking for the microphone. It starts only while Paul2 is on the screen, and after
  // "Don't Allow" it waits until it's switched on again in Settings instead of asking again every few seconds.
- tick(){const want=this.enabled()&&me()?.verified&&!document.querySelector('.thsetup');if(want&&this.st==='off'&&!this.starting&&!this.blocked&&!document.hidden)this.start();else if(!want&&this.st!=='off'&&!document.querySelector('.thsetup'))this.stop()},
+ // Paul2 (Dec 21, Windows app): "it worked once and then it stopped". Whatever hangs (a voice that never says it's
+ // done, a request that never answers, the sound card going to sleep), it heals itself here every 2 s.
+ tick(){this.heal();const want=this.enabled()&&me()?.verified&&!document.querySelector('.thsetup');if(want&&this.st==='off'&&!this.starting&&!this.blocked&&!document.hidden)this.start();else if(!want&&this.st!=='off'&&!document.querySelector('.thsetup'))this.stop()},
  async start(){if(this.ctx)return true;this.starting=true;this.err='';
   try{
    if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode||!window.Worker||!window.WebAssembly){this.err=t('This browser can’t listen for “Hey Thaleon”. Try Chrome, Edge or Safari.');return false}
@@ -56,16 +58,22 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    const w=new Worker('/vendor/thaleon/wake-worker.js?v='+TH_WAKE_V);
    w.onmessage=e=>this.fromWorker(e.data);w.onerror=()=>{this.err=t('“Hey Thaleon” couldn’t start on this device.');this.status()};
    w.postMessage({type:'init',v:TH_WAKE_V});
-   Object.assign(this,{ctx:A,stream,node,srcNode:src,mute,worker:w,st:'idle',pre:[],hits:0});
+   Object.assign(this,{ctx:A,stream,node,srcNode:src,mute,worker:w,st:'idle',pre:[],hits:0,lastAudio:Date.now()});
    stream.getAudioTracks().forEach(tr=>tr.onended=()=>{this.stop();if(this.enabled())setTimeout(()=>this.tick(),1500)});
    return true}
   finally{this.starting=false;this.status()}},
  stop(){this.end(true);try{this.node&&this.node.disconnect();this.srcNode&&this.srcNode.disconnect();this.mute&&this.mute.disconnect()}catch(e){}
   if(this.stream)this.stream.getTracks().forEach(x=>x.stop());if(this.worker)this.worker.terminate();
   Object.assign(this,{ctx:null,stream:null,node:null,worker:null,st:'off',ready:false});this.status()},
+ heal(){const now=Date.now();
+  if(['listen','think','speak'].includes(this.st)&&this.since&&now-this.since>(this.st==='think'?150000:40000))this.end();   // stuck: back to listening for the phrase
+  if(this.ctx&&this.st!=='off'){
+   if(this.ctx.state!=='running')try{this.ctx.resume()}catch(e){}
+   const tr=this.stream&&this.stream.getAudioTracks()[0];
+   if(this.lastAudio&&now-this.lastAudio>12000&&!document.hidden||tr&&tr.readyState==='ended'){this.lastAudio=0;this.stop()}}},   // the microphone went quiet: start it again (tick does)
  paused(){return (typeof inCall==='function'&&inCall())||(typeof Dict!=='undefined'&&Dict.on)},
  // ---------- audio in ----------
- audio(d){const {pcm,rms}=d;
+ audio(d){const {pcm,rms}=d;this.lastAudio=Date.now();
   if(this.st==='idle'){
    if(rms<this.nf*2.5)this.nf=this.nf*0.97+rms*0.03;
    this.pre.push(pcm);if(this.pre.length>25)this.pre.shift();   // the last 2 s: the wake phrase itself, checked again by speech to text
@@ -98,9 +106,9 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    if(tok!==this.token)return false;
    if(!ok){this.end();return false}
    this.chime('wake');if(this.st==='listen')this.show('listen',t('Listening…'));return true})()},
- listen(pre,verify,quiet){this.st='listen';this.rec=pre||[];this.n0=this.rec.length;this.verify=!!verify;this.voiced=0;this.quiet=0;this.started=false;this.mic=0;
+ listen(pre,verify,quiet){this.st='listen';this.since=Date.now();this.rec=pre||[];this.n0=this.rec.length;this.verify=!!verify;this.voiced=0;this.quiet=0;this.started=false;this.mic=0;
   if(!quiet){this.check=null;this.show('listen',t('Listening…'))}},
- async heard(){const tok=this.token,pcm=Hey.join(this.rec);this.rec=[];this.st='think';
+ async heard(){const tok=this.token,pcm=Hey.join(this.rec);this.rec=[];this.st='think';this.since=Date.now();
   let sure=false;if(this.check){if(!(await this.check))return;sure=true}this.check=null;if(tok!==this.token)return;
   this.show('think',t('Thinking…'));
   let text='';
@@ -219,16 +227,23 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   const parts=Hey.sentences(text);let next=this.tts(parts[0]);
   for(let i=0;i<parts.length;i++){const buf=await next;if(tok!==this.token)return;next=i+1<parts.length?this.tts(parts[i+1]):null;
    // the pill shows the sentence being said, so a question like “Send … to Mila?” can be read too
-   if(buf){this.show('speak',parts[i]);await this.play(buf,tok)}else{const rest=parts.slice(i).join(' ');this.show('speak',rest);await this.speakLocal(rest,tok);return}
+   this.since=Date.now();if(buf){this.show('speak',parts[i]);await this.play(buf,tok)}else{const rest=parts.slice(i).join(' ');this.show('speak',rest);await this.speakLocal(rest,tok);return}
    if(tok!==this.token)return}},
  async tts(text){const lang=this.replyLang||LANG;try{const r=await req('/api/p2/thaleon/tts',{body:{text,lang,voice:this.voice(lang),speed:this.speed()}});
    if(!r.audio)return null;const b=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));return await actx().decodeAudioData(b.buffer)}catch(e){return null}},
- play(buf,tok){return new Promise(ok=>{const A=actx();try{if(A.state==='suspended')A.resume()}catch(e){}
+ play(buf,tok){return new Promise(res=>{const A=actx();try{if(A.state==='suspended')A.resume()}catch(e){}
+  let done=false;const ok=()=>{if(!done){done=true;clearTimeout(w);res()}},w=setTimeout(ok,buf.duration*1000+1500);
   const s=A.createBufferSource(),an=A.createAnalyser();an.fftSize=512;s.buffer=buf;s.connect(an);an.connect(A.destination);
   this.src=s;this.an=an;this.abuf=new Float32Array(an.fftSize);s.onended=()=>{if(this.src===s){this.src=null;this.an=null}ok()};s.start()})},
  // before the server has Thaleon's voices (or if it can't be reached): the device's own voice
- speakLocal(text,tok){return new Promise(ok=>{if(!window.speechSynthesis||tok!==this.token)return ok();
-  const u=new SpeechSynthesisUtterance(text);u.lang=({en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'})[this.replyLang||LANG]||SRLANG();u.rate=this.speed();u.onend=u.onerror=()=>{this.local=false;ok()};this.local=true;speechSynthesis.speak(u)})},
+ speakLocal(text,tok){if(!window.speechSynthesis)return Promise.resolve();const parts=Hey.sentences(text);
+  return (async()=>{for(const p of parts){if(tok!==this.token)return;this.since=Date.now();await this.speakOne(p,tok)}})()},
+ speakOne(text,tok){return new Promise(res=>{if(tok!==this.token)return res();
+  const u=new SpeechSynthesisUtterance(text);u.lang=({en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'})[this.replyLang||LANG]||SRLANG();u.rate=this.speed();
+  let done=false;const ok=()=>{if(done)return;done=true;clearTimeout(w);clearInterval(q);this.local=false;this.utt=null;res()};
+  const w=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}ok()},2500+text.length*110/this.speed());
+  let seen=false;const q=setInterval(()=>{if(speechSynthesis.speaking)seen=true;else if(seen||!speechSynthesis.pending)ok()},400);
+  u.onend=u.onerror=ok;this.utt=u;this.local=true;speechSynthesis.speak(u)})},
  stopVoice(){try{if(this.src){const s=this.src;this.src=null;this.an=null;s.onended&&s.onended();s.stop()}}catch(e){}if(this.local){try{speechSynthesis.cancel()}catch(e){}this.local=false}},
  async sample(id,btn){const v=this.voices().find(x=>x[0]===id);if(!v)return;btn&&btn.classList.add('busy');
   try{const txt=t('Hi, I’m Thaleon. Say “Hey Thaleon” whenever you need me.');const r=await req('/api/p2/thaleon/tts',{body:{text:txt,lang:LANG,voice:id,speed:this.speed()}}).catch(e=>e);

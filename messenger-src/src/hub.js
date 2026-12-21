@@ -26,6 +26,15 @@ const Hub=(()=>{
   it:[n=>n==='1'?'1 nuova notizia':n+' nuove notizie','In primo piano ora',n=>n+' fonti ne parlano',n=>'Una notizia, '+n+' fonti','Come ne parlano le diverse fonti. Prima le più recenti.','Avvisi per le grandi notizie','Ricevi un avviso quando molte fonti parlano della stessa grande notizia. Al massimo 3 al giorno, mai di notte (22:00–07:00 in Belgio).','Attiva gli avvisi','Disattiva gli avvisi','Non ora','Gli avvisi sono attivi','Gli avvisi sono disattivati','Non perderti le grandi notizie','Scrivi un argomento, una persona, una squadra o un luogo. «Per te» mostrerà più notizie al riguardo.','es. Formula 1','Chiedi qualsiasi cosa su questa notizia. Per esempio: «Spiegalo in modo più semplice» o «Che cosa significa …?»','La tua domanda…',n=>'Scorri dal bordo sinistro o tocca questa barra per aprire il menu: '+n+'.','Ho capito'],
   ro:[n=>n==='1'?'1 știre nouă':n+roDe(n)+' știri noi','Cele mai importante acum',n=>n+roDe(n)+' surse relatează',n=>'O știre, '+n+roDe(n)+' surse','Cum relatează diferite surse. Cele mai noi primele.','Alerte pentru știri importante','Primești o alertă când multe surse relatează aceeași știre importantă. Cel mult 3 pe zi, niciuna noaptea (22:00–07:00 în Belgia).','Activează alertele','Dezactivează alertele','Nu acum','Alertele sunt active','Alertele sunt oprite','Nu rata nicio știre importantă','Scrie un subiect, o persoană, o echipă sau un loc. „Pentru tine” va arăta mai multe știri despre el.','ex. Formula 1','Întreabă orice despre această știre. De exemplu: „Explică mai simplu” sau „Ce înseamnă …?”','Întrebarea ta…',n=>'Glisează de la marginea din stânga sau atinge această bară ca să deschizi meniul: '+n+'.','Am înțeles']};
  const hw=(i,n)=>{const v=(hookWords[LANG]||hookWords.en)[i];return typeof v==='function'?v(String(n)):v};
+ // "All sides" (Paul2, Dec 21): one event as publishers in different countries report it, side by side.
+ const sideWords={
+  en:['All sides',n=>n==='1'?'1 publisher':n+' publishers',n=>n==='1'?'1 country':n+' countries','How publishers in different countries report the same event.','All countries',n=>n==='1'?'1 more report':n+' more reports','Only one publisher has reported this so far.','Stories are matched automatically, so one may not belong here.'],
+  de:['Alle Perspektiven',n=>n==='1'?'1 Quelle':n+' Quellen',n=>n==='1'?'1 Land':n+' Länder','So berichten Quellen aus verschiedenen Ländern über dasselbe Ereignis.','Alle Länder',n=>n==='1'?'1 weiterer Beitrag':n+' weitere Beiträge','Bisher berichtet nur eine Quelle darüber.','Die Beiträge werden automatisch zugeordnet. Manchmal passt einer nicht dazu.'],
+  nl:['Alle kanten',n=>n==='1'?'1 bron':n+' bronnen',n=>n==='1'?'1 land':n+' landen','Zo berichten bronnen uit verschillende landen over hetzelfde nieuws.','Alle landen',n=>n==='1'?'nog 1 bericht':'nog '+n+' berichten','Tot nu toe bericht maar één bron hierover.','Berichten worden automatisch bij elkaar gezet. Soms hoort er een niet bij.'],
+  fr:['Tous les angles',n=>n==='1'?'1 source':n+' sources',n=>n+' pays','Comment des sources de différents pays parlent du même événement.','Tous les pays',n=>n==='1'?'1 autre article':n+' autres articles','Pour l’instant, une seule source en parle.','Les articles sont regroupés automatiquement. Il peut y avoir des erreurs.'],
+  it:['Tutte le versioni',n=>n==='1'?'1 fonte':n+' fonti',n=>n==='1'?'1 Paese':n+' Paesi','Come le fonti di diversi Paesi raccontano lo stesso evento.','Tutti i Paesi',n=>n==='1'?'1 altro articolo':'altri '+n+' articoli','Per ora ne parla una sola fonte.','Le notizie sono raggruppate automaticamente. Qualcuna può essere fuori posto.'],
+  ro:['Toate perspectivele',n=>n==='1'?'1 sursă':n+roDe(n)+' surse',n=>n==='1'?'1 țară':n+roDe(n)+' țări','Cum relatează surse din țări diferite același eveniment.','Toate țările',n=>n==='1'?'încă o știre':'încă '+n+roDe(n)+' știri','Deocamdată relatează o singură sursă.','Știrile sunt grupate automat. Uneori una poate fi greșit încadrată.']};
+ const sideWord=(i,n)=>{const v=(sideWords[LANG]||sideWords.en)[i];return typeof v==='function'?v(String(n)):v};
  // The feed as it was when News was last open (this session only), so it opens at once, where you left it.
  let feedCache=null,badgeOn=false,badgeAt=0;
  const translationCache=new Map();
@@ -229,7 +238,7 @@ const Hub=(()=>{
   // On phones the title row scrolls away and only search + tabs stay pinned (the notch strip stays covered).
   const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
   if(window.ResizeObserver)new ResizeObserver(fitBar).observe(head);else fitBar();
-  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',eventSize=1,since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
+  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
   badge(0);
   const words2=({en:'Filters|All sources|From|Through|Photos or videos only|Apply|Clear',de:'Filter|Alle Quellen|Von|Bis|Nur Fotos oder Videos|Anwenden|Zurücksetzen',nl:'Filters|Alle bronnen|Van|Tot en met|Alleen foto’s of video’s|Toepassen|Wissen',fr:'Filtres|Toutes les sources|Du|Au|Photos ou vidéos uniquement|Appliquer|Effacer',it:'Filtri|Tutte le fonti|Da|A|Solo foto o video|Applica|Cancella',ro:'Filtre|Toate sursele|De la|Până la|Doar imagini sau videoclipuri|Aplică|Șterge'}[LANG]).split('|');
   const filter=document.createElement('button');filter.type='button';filter.className='newsFilter';filter.textContent=words2[0];
@@ -279,12 +288,13 @@ const Hub=(()=>{
   Object.assign(intl,{'Reuters':['GB','en','agency','www.reuters.com'],'ABC News (US)':['US','en','tv','abcnews.com'],'BRUZZ':['BE','nl','digital','www.bruzz.be']});
   const regions=new Intl.DisplayNames([LANG],{type:'region'}),languages=new Intl.DisplayNames([LANG],{type:'language'});
   const area={'NASA':'US','NASA JPL':'US','NOAA':'US','NIST':'US','Federal Reserve':'US','European Parliament':'EU','GOV.UK':'GB'};
+  const kinds={};
   for(const [name,[code,lang,kind,home]] of Object.entries(intl)){
    area[name]=code;
    const types={public:['Public broadcaster','Öffentlich-rechtlicher Rundfunk','Publieke omroep','Audiovisuel public','Servizio pubblico','Radiodifuzor public'],paper:['Newspaper','Zeitung','Krant','Journal','Quotidiano','Ziar'],digital:['Digital publication','Online-Medium','Online medium','Média numérique','Testata digitale','Publicație digitală'],tv:['News channel','Nachrichtensender','Nieuwszender','Chaîne d’information','Canale di notizie','Canal de știri'],magazine:['Magazine','Magazin','Tijdschrift','Magazine','Rivista','Revistă'],agency:['News agency','Nachrichtenagentur','Persbureau','Agence de presse','Agenzia di stampa','Agenție de presă']};
    const exile=name==='The Moscow Times'?['Russian independent newsroom based in the Netherlands since 2022','Unabhängige russische Redaktion, seit 2022 in den Niederlanden','Onafhankelijke Russische redactie, sinds 2022 in Nederland','Rédaction indépendante russe installée aux Pays-Bas depuis 2022','Redazione indipendente russa nei Paesi Bassi dal 2022','Redacție rusă independentă stabilită în Țările de Jos din 2022'][li]:'';
    const desc=exile||name+' · '+types[kind][li]+' · '+regions.of(code)+' · '+languages.of(lang);
-   providers[name]=[home,...Array(6).fill(desc)]
+   providers[name]=[home,...Array(6).fill(desc)];kinds[name]=exile||types[kind][li]
   }
   const copy=['Translated from|Original|Translating…|Retry translation|Publishers|Ask about','Übersetzt aus|Original|Wird übersetzt…|Erneut übersetzen|Quellen|Frage zu','Vertaald uit het|Origineel|Vertalen…|Opnieuw vertalen|Bronnen|Vraag over','Traduit depuis :|Original|Traduction…|Réessayer|Sources|Question sur','Tradotto da|Originale|Traduzione…|Riprova|Fonti|Domanda su','Tradus din|Original|Se traduce…|Reîncearcă|Surse|Întreabă despre'][li].split('|');
   const transWords={
@@ -354,9 +364,9 @@ const Hub=(()=>{
    if(!Object.hasOwn(providers,name))return;
    if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
   }
-  // Every publisher's report of one event (the "N publishers report this" line and the cards on top).
+  // Every publisher's report of one event (the "All sides" button on a post and the cards on top).
   function cover(x){
-   if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};publisher='';eventId=x.id;eventSize=x.coverage||1;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
+   if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
   }
   // Back from a publisher's page or an event: the feed as it was, at the same place.
   function leave(){
@@ -364,10 +374,89 @@ const Hub=(()=>{
    const c=feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&feedCache.mode===mode&&plain()?feedCache:null;
    if(c)load(false,false,c);else load().then(()=>wrap.scrollTop=p.top)
   }
-  function eventHead(n){
+  // All sides: one card per publisher with its own headline, one sentence and the link to the article. The post that
+  // was tapped and its country come first, then the other countries, newest first.
+  const areaOf=x=>area[x.source]||'EU';
+  function sides(items){
+   const tapped=items.find(x=>x.id===eventId),by=new Map();
+   for(const x of [...items].sort((a,b)=>(b===tapped)-(a===tapped)||b.stamp-a.stamp))by.has(x.source)?by.get(x.source).push(x):by.set(x.source,[x]);
+   const countries=[...new Set([...by.values()].map(l=>areaOf(l[0])))];
+   const reports=countries.flatMap(c=>[...by.values()].filter(l=>areaOf(l[0])===c));
    const card=document.createElement('section');card.className='pubPage eventPage';
-   card.innerHTML='<header><button class="ibtn" data-return aria-label="'+t('Back')+'">'+I('back')+'</button><h2></h2></header><p class="hint"></p>';
-   $('h2',card).textContent=hw(3,n);$('p',card).textContent=hw(4);$('[data-return]',card).onclick=leave;body.append(card)
+   card.innerHTML='<header><button class="ibtn" data-return aria-label="'+t('Back')+'">'+I('back')+'</button><h2></h2></header><p class="sidesCount"></p><p class="hint"></p>';
+   $('h2',card).textContent=sideWord(0);$('.sidesCount',card).textContent=sideWord(1,by.size)+' · '+sideWord(2,countries.length);
+   $('.hint',card).textContent=sideWord(by.size>1?3:6);$('[data-return]',card).onclick=leave;
+   const chips=document.createElement('div');chips.className='newsChips sidesChips';
+   const grid=document.createElement('div');grid.className='sidesGrid';
+   const show=c=>{
+    $$('button',chips).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)));
+    grid.replaceChildren(...reports.filter(l=>!c||areaOf(l[0])===c).map(side))};
+   if(countries.length>1)for(const c of ['',...countries]){
+    const b=document.createElement('button');b.type='button';b.dataset.c=c;b.textContent=c?regions.of(c):sideWord(4);b.onclick=()=>show(c);chips.append(b)}
+   const note=document.createElement('p');note.className='sidesNote';
+   note.textContent=[by.size>1?sideWord(7):'',items.some(x=>x.detailKind==='summary')?extraWords[6]+'.':''].filter(Boolean).join(' ');
+   body.append(card);if(chips.firstChild)body.append(chips);body.append(grid,note);show('')
+  }
+  function side([x,...others]){
+   const el=document.createElement('article');el.className='sideCard';
+   el.innerHTML='<b class="sideCountry"></b><header><button type="button" class="sidePub"><span><strong></strong><small></small></span></button></header><h3><button type="button"></button></h3><p></p><footer><a class="sourceLink" target="_blank" rel="noopener noreferrer"></a></footer>';
+   const pub=$('.sidePub',el),head=$('h3 button',el),text=$('p',el),link=$('.sourceLink',el);
+   $('.sideCountry',el).textContent=regions.of(areaOf(x));pub.prepend(logo(x.source));$('strong',pub).textContent=x.source;
+   $('small',pub).textContent=[kinds[x.source],relative(x.stamp)].filter(Boolean).join(' · ');$('small',pub).title=date(x.stamp);
+   pub.onclick=()=>visit(x.source);
+   if(/^https:\/\//.test(x.url)){link.href=x.url;link.textContent=w(17)+' ↗';link.setAttribute('aria-label',w(17)+': '+x.source)}else link.remove();
+   // One sentence at most: the headline and the link carry the publisher's side.
+   const paint=(d,lang)=>{
+    head.textContent=d.title;head.lang=text.lang=lang;
+    const raw=String(d.detail||''),all=wholeSentences(raw,raw.length>=2000),first=all.slice(0,sentenceEnds(all)[0]??all.length);
+    text.textContent=first.length<=260&&first!==d.title?first:'';text.hidden=!text.textContent};
+   const from=String(x.language||'en').toLowerCase().split(/[-_]/)[0];
+   paint(x,from);
+   if(from!==locale)translateSide(x,from,el,paint);
+   // The headline opens the whole post here, with its picture, Ask Thaleon and the rest.
+   head.onclick=()=>stableChange(()=>{
+    const full=document.createElement('div'),less=document.createElement('button');full.className='sideFull';
+    less.type='button';less.className='newsExpand';less.textContent=w(34);
+    less.onclick=()=>{stableChange(()=>full.replaceWith(el));head.focus({preventScroll:true})};
+    full.append(less,story(x));el.replaceWith(full);less.focus({preventScroll:true})});
+   if(others.length){
+    const d=document.createElement('details'),s=document.createElement('summary');s.textContent=sideWord(5,others.length);d.append(s);
+    for(const o of others){const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';if(/^https:\/\//.test(o.url))a.href=o.url;
+     const done=readyTranslation(o,String(o.language||'en').toLowerCase().split(/[-_]/)[0]);a.textContent=(done||o).title+' ↗';d.append(a)}
+    el.append(d)}
+   return el
+  }
+  // A finished translation of a post: from this session, or sent along with the feed.
+  const translationKey=(x,from)=>JSON.stringify([x.id,x.updated||0,from,locale,x.title,x.detail,x.brief,x.previous]);
+  const goodTranslation=(x,from,r)=>!!r?.translated&&r.from===from&&(!r.lang||r.lang===locale)&&typeof r.translated.title==='string'&&!!r.translated.title.trim()&&['detail','brief','previous'].every(k=>!x[k]||typeof r.translated[k]==='string');
+  function readyTranslation(x,from){
+   const key=translationKey(x,from);
+   if(!translationCache.has(key)&&goodTranslation(x,from,x.translated))translationCache.set(key,x.translated.translated);
+   return translationCache.get(key)
+  }
+  function translateSide(x,from,el,paint){
+   const b=document.createElement('button');b.type='button';b.className='translation';$('h3',el).before(b);
+   let original=false,tries=0;
+   const label=(text,state,click)=>{b.textContent=text;b.dataset.state=state;b.disabled=!click;b.onclick=click||null};
+   const done=v=>stableChange(()=>{
+    paint(original?x:v,original?from:locale);
+    label(original?transWords.back(languageName(locale)):transWords.from(languageName(from))+' · '+transWords.original,original?'original':'translated',()=>{original=!original;done(v)})});
+   const ready=readyTranslation(x,from);if(ready)return done(ready);
+   const failed=()=>label(transWords.pending+' · '+transWords.retry,'error',()=>{tries=0;start()});
+   const start=()=>{
+    label(transWords.loading,'loading');
+    // The same queue as the feed: one translation at a time, only for what is on screen.
+    translationQueue=translationQueue.catch(()=>{}).then(async()=>{
+     if(!alive()||!el.isConnected)return failed();
+     try{
+      const r=await api({translate:x.id,lang:locale,version:x.updated||0});
+      if(goodTranslation(x,from,r)){translationCache.set(translationKey(x,from),r.translated);if(translationCache.size>120)translationCache.delete(translationCache.keys().next().value);return done(r.translated)}
+      failed();if(['busy','translation','offline'].includes(r.error)&&++tries<3)setTimeout(()=>{if(alive()&&el.isConnected&&b.dataset.state==='error')start()},tries*8000)
+     }catch{failed()}
+    })};
+   label(transWords.loading,'loading');
+   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();start()}},{root:wrap,rootMargin:'120px'});io.observe(el)}
+   else queueMicrotask(start)
   }
   function profile(){
    const name=publisher,info=providers[name],history=[];
@@ -444,7 +533,7 @@ const Hub=(()=>{
    (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
    (!embed&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
    (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
-   (x.coverage>=2&&!eventId?'<button type="button" class="newsCover" title="'+esc(hw(4))+'">'+I('bubbles','s')+'<span>'+esc(hw(2,x.coverage))+'</span>'+I('chev','s')+'</button>':'')+
+   (x.coverage>=2&&!eventId?'<button type="button" class="newsCover" title="'+esc(sideWord(3))+'">'+I('globe','s')+'<span>'+esc(sideWord(0)+' · '+sideWord(1,x.coverage))+'</span>'+I('chev','s')+'</button>':'')+
    '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'" aria-label="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
    const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
    find('.newsAvatar').append(logo(x.source));find('.newsAvatar').onclick=find('.publisherName').onclick=()=>visit(x.source);
@@ -733,13 +822,17 @@ const Hub=(()=>{
     if(r.now)modern=true;
     if(params.mode==='following')r.items=r.items.filter(x=>prefs.publishers.includes(x.source));
 
+    if(eventId){
+     // The comparison needs every report at once, not page by page.
+     const all=r.items.slice();let last=r;
+     for(let i=0;i<4&&last.more&&last.items.length;i++){last=await api({...params,offset:all.length});if(!alive()||n!==seq)return;all.push(...last.items)}
+     rows=new Set(all.map(x=>x.id));cacheLive=false;body.replaceChildren();
+     if(all.length)sides([...new Map(all.map(x=>[x.id,x])).values()]);
+     else{const card=document.createElement('section');card.className='pubPage eventPage';card.innerHTML='<header><button class="ibtn" data-return aria-label="'+t('Back')+'">'+I('back')+'</button><h2></h2></header>';$('h2',card).textContent=sideWord(0);$('[data-return]',card).onclick=leave;body.append(card);body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+esc(w(20))+'</div>')}
+     refreshAside();placeTop();return true
+    }
     if(!append){rows=new Set();body.replaceChildren();
      if(publisher)profile();
-     if(eventId){
-      // The post that was tapped comes first, then the others, newest first.
-      const i=r.items.findIndex(x=>x.id===eventId);if(i>0)r.items.unshift(...r.items.splice(i,1));
-      eventHead(r.more?Math.max(eventSize,1):Math.max(1,new Set(r.items.map(x=>x.source)).size))
-     }
      if((query||single)&&!savedPage){
      const bar=document.createElement('div');bar.className='newsChips';
      for(const term of (query?[query]:[])){

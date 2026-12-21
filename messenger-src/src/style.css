@@ -2248,3 +2248,40 @@ html:not(.mono){--hl:var(--accent)}
 .phLogo{display:none!important}
 @media(max-width:759px){body:has(input:focus,textarea:focus,[contenteditable=true]:focus) #app>.tabs{display:none!important}}
 @media(max-width:759px){#app>.rail{transition:transform .14s cubic-bezier(.2,.8,.2,1),visibility .14s}}
+/* ---------- All sides (Paul2, Dec 21): one event as publishers in different countries report it. Two columns where
+   there is room, one under the other on phones so headlines stay easy to compare. ---------- */
+.eventPage .sidesCount{margin:8px 0 0;padding-left:2px;font-size:15px;font-weight:700;line-height:1.35}
+.eventPage .sidesCount+.hint{margin-top:3px}
+.newsContent .sidesChips{flex-wrap:nowrap;overflow-x:auto;margin:12px 0 0;padding-bottom:2px}
+.sidesChips button{flex:none;white-space:nowrap}
+.newsContent:has(.sidesGrid){container-type:inline-size}
+.sidesGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+@container (min-width:540px){.sidesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 20px}}
+@container (min-width:900px){.sidesGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sideCard{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px 15px 12px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.sideCountry{font-size:13px;font-weight:700;line-height:1.3;color:var(--accent);margin-bottom:9px}
+.sidePub{display:flex;align-items:center;gap:10px;max-width:100%;text-align:left;color:var(--text)}
+.sidePub .brandMark{flex:none;width:34px;height:34px}
+.sidePub>span:last-child{min-width:0}
+.sidePub strong,.sidePub small{display:block;line-height:1.3}
+.sidePub strong{font-size:14.5px;font-weight:700}
+.sidePub small{font-size:12.5px;color:var(--muted);font-weight:400}
+.sideCard h3{margin:10px 0 0;width:100%}
+.sideCard h3 button{display:block;width:100%;text-align:left;color:var(--text);font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.2px;hyphens:auto}
+@media(hover:hover){.sideCard h3 button:hover,.sidePub:hover strong{text-decoration:underline;text-underline-offset:2px}}
+.sideCard>p{margin:7px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.sideCard>p[hidden]{display:none}
+.sideCard .translation{margin-top:8px;padding:2px 0;font-size:12px;line-height:1.35;max-width:100%}
+.sideCard .translation+h3{margin-top:3px}
+.sideCard .translation:is([data-state=loading],[data-state=error]){color:var(--muted)}
+.sideCard footer{margin-top:auto;padding-top:9px}
+.sideCard .sourceLink,.sideCard details a{color:var(--accent);font-size:13.5px;font-weight:600;text-decoration:none}
+.sideCard .sourceLink{display:inline-block;padding:5px 0}
+.sideCard .sourceLink:hover,.sideCard details a:hover{text-decoration:underline}
+.sideCard details{width:100%;font-size:13px;color:var(--muted);margin-top:4px}
+.sideCard summary{cursor:pointer;padding:5px 0}
+.sideCard details a{display:block;padding:6px 0;line-height:1.35}
+.sideFull{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sideFull>.newsExpand{display:block;margin:0;padding:12px 16px 0}
+.sideFull .newsStory{border:0}
+.sidesNote{margin:0;padding:4px 20px 26px;font-size:12.5px;line-height:1.45;color:var(--muted)}

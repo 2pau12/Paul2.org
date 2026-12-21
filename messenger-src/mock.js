@@ -112,6 +112,8 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/link/new'){const id=Math.random().toString(36).slice(2,8).toUpperCase().replace(/[^A-Z2-9]/g,'X');localStorage.setItem('mocklink:'+id,JSON.stringify({epub:B.epub}));return{id}}
  {const lm=/^\/api\/p2\/link\/([A-Z0-9]{6})(\/fill)?$/.exec(p);if(lm){const L=JSON.parse(localStorage.getItem('mocklink:'+lm[1])||'null');if(!L)throw Object.assign(new Error('This code has expired. Make a new one.'),{status:404});
   if(lm[2]){Object.assign(L,B);localStorage.setItem('mocklink:'+lm[1],JSON.stringify(L));return{ok:true}}return{epub:L.epub,done:!!L.ct,opub:L.opub,iv:L.iv,ct:L.ct}}}
+ // the Map: a test page can plug in places, reviews, photos and saved places (window.P2_FAKE_PLACES)
+ if(p.startsWith('/api/p2/places/')||/^\/api\/collections\/place_(reviews|photos|saved)\/records/.test(p)){if(window.P2_FAKE_PLACES)return window.P2_FAKE_PLACES(p,method,B,F,Q,MEID,me);err(404,'Not found')}
  if(p==='/api/p2/route'){if(window.P2_FAKE_ROUTE)return window.P2_FAKE_ROUTE(B);await new Promise(r=>setTimeout(r,500));
   // an L-shaped walk: east along the start street, then north/south to the place
   const a=[B.from.lat,B.from.lon],z=[B.to.lat,B.to.lon],c=[a[0],z[1]],line=[];for(let i=0;i<=10;i++)line.push([a[0],a[1]+(c[1]-a[1])*i/10]);for(let i=1;i<=10;i++)line.push([c[0]+(z[0]-c[0])*i/10,c[1]]);

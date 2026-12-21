@@ -1,0 +1,665 @@
+{
+"elements": [
+{
+"type": "node",
+"id": 9000000,
+"tags": {
+"amenity": "restaurant",
+"name": "Zum Goldenen Schnitzel",
+"cuisine": "schnitzel;austrian",
+"opening_hours": "Mo-Sa 11:30-14:00,17:30-23:00; Su 11:30-21:00",
+"website": "https://example.org/schnitzel",
+"phone": "+41 44 000 11 22",
+"outdoor_seating": "yes",
+"wheelchair": "yes",
+"reservation": "recommended",
+"website:menu": "https://example.org/schnitzel/menu"
+},
+"lat": 47.370548,
+"lon": 8.534017
+},
+{
+"type": "node",
+"id": 9000001,
+"tags": {
+"amenity": "restaurant",
+"name": "Wirtshaus am Hirschenplatz",
+"cuisine": "german;regional",
+"opening_hours": "Tu-Su 11:00-23:00",
+"diet:vegetarian": "yes",
+"takeaway": "no",
+"addr:street": "Limmatquai",
+"addr:housenumber": "117",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.367405,
+"lon": 8.541718
+},
+{
+"type": "node",
+"id": 9000002,
+"tags": {
+"amenity": "restaurant",
+"name": "Pizzeria Limmatblick",
+"cuisine": "pizza;italian",
+"opening_hours": "Mo-Su 11:00-23:00",
+"takeaway": "yes",
+"delivery": "yes",
+"website": "https://example.org/limmatblick",
+"diet:vegan": "yes",
+"addr:street": "Limmatquai",
+"addr:housenumber": "31",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.372843,
+"lon": 8.53175
+},
+{
+"type": "node",
+"id": 9000003,
+"tags": {
+"amenity": "restaurant",
+"name": "Trattoria Nonna Lia",
+"cuisine": "italian;pasta",
+"opening_hours": "Mo-Fr 11:30-14:00,18:00-22:30; Sa 18:00-23:00; PH off",
+"outdoor_seating": "yes"
+},
+"lat": 47.367634,
+"lon": 8.53949
+},
+{
+"type": "node",
+"id": 9000004,
+"tags": {
+"amenity": "restaurant",
+"name": "Sushi Kaze",
+"cuisine": "sushi;japanese",
+"opening_hours": "Tu-Sa 11:30-14:00,17:30-22:00",
+"takeaway": "yes"
+},
+"lat": 47.368048,
+"lon": 8.535465
+},
+{
+"type": "node",
+"id": 9000005,
+"tags": {
+"amenity": "restaurant",
+"name": "Golden Lotus",
+"cuisine": "chinese",
+"opening_hours": "Mo-Su 11:00-22:00",
+"addr:street": "Rennweg",
+"addr:housenumber": "6",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.378346,
+"lon": 8.542542
+},
+{
+"type": "node",
+"id": 9000006,
+"tags": {
+"amenity": "restaurant",
+"name": "Saffron House",
+"cuisine": "indian;curry",
+"opening_hours": "Mo-Su 11:00-14:30,17:00-22:30",
+"diet:vegetarian": "yes",
+"diet:halal": "yes",
+"addr:street": "Seefeldstrasse",
+"addr:housenumber": "16",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.373458,
+"lon": 8.533663
+},
+{
+"type": "node",
+"id": 9000007,
+"tags": {
+"amenity": "restaurant",
+"name": "Green Bowl",
+"cuisine": "salad;vegan",
+"opening_hours": "Mo-Fr 08:00-20:00; Sa 10:00-18:00",
+"diet:vegan": "only"
+},
+"lat": 47.373636,
+"lon": 8.542205
+},
+{
+"type": "node",
+"id": 9000008,
+"tags": {
+"amenity": "restaurant",
+"name": "Brasserie du Lac",
+"cuisine": "french",
+"opening_hours": "Mo-Sa 12:00-14:30,18:30-23:00",
+"stars": "1",
+"website": "https://example.org/lac",
+"addr:street": "Limmatquai",
+"addr:housenumber": "71",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.367788,
+"lon": 8.542424
+},
+{
+"type": "node",
+"id": 9000009,
+"tags": {
+"amenity": "restaurant",
+"name": "El Toro Steakhouse",
+"cuisine": "steak_house",
+"opening_hours": "Tu-Su 17:00-23:30"
+},
+"lat": 47.375401,
+"lon": 8.542287
+},
+{
+"type": "node",
+"id": 9000010,
+"tags": {
+"amenity": "restaurant",
+"name": "Taverna Mykonos",
+"cuisine": "greek",
+"opening_hours": "Mo-Su 11:30-23:00",
+"outdoor_seating": "yes"
+},
+"lat": 47.372705,
+"lon": 8.541634
+},
+{
+"type": "node",
+"id": 9000011,
+"tags": {
+"amenity": "fast_food",
+"name": "Burger Werk",
+"cuisine": "burger",
+"opening_hours": "Mo-Th 11:00-23:00; Fr,Sa 11:00-02:00; Su 12:00-22:00",
+"takeaway": "yes",
+"addr:street": "Rennweg",
+"addr:housenumber": "102",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.37232,
+"lon": 8.549469
+},
+{
+"type": "node",
+"id": 9000012,
+"tags": {
+"amenity": "fast_food",
+"name": "Kebab Anatolia",
+"cuisine": "kebab;turkish",
+"opening_hours": "Mo-Su 10:00-04:00",
+"diet:halal": "yes",
+"takeaway": "yes",
+"addr:street": "Niederdorfstrasse",
+"addr:housenumber": "68",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.368747,
+"lon": 8.546597
+},
+{
+"type": "node",
+"id": 9000013,
+"tags": {
+"amenity": "fast_food",
+"name": "Frietkot Belgica",
+"cuisine": "friture;fries",
+"opening_hours": "We-Su 12:00-21:00",
+"takeaway": "only",
+"addr:street": "Seefeldstrasse",
+"addr:housenumber": "10",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.372689,
+"lon": 8.53787
+},
+{
+"type": "node",
+"id": 9000014,
+"tags": {
+"amenity": "restaurant",
+"name": "Noodle Bar Wok&Go",
+"cuisine": "noodle;asian",
+"opening_hours": "Mo-Sa 11:00-21:30"
+},
+"lat": 47.367976,
+"lon": 8.539362
+},
+{
+"type": "node",
+"id": 9000015,
+"tags": {
+"amenity": "cafe",
+"name": "Café Grossmünster",
+"cuisine": "coffee_shop;breakfast",
+"opening_hours": "Mo-Fr 07:00-19:00; Sa,Su 08:00-18:00",
+"outdoor_seating": "yes",
+"internet_access": "wlan",
+"addr:street": "Schifflände",
+"addr:housenumber": "10",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.3684,
+"lon": 8.540779
+},
+{
+"type": "node",
+"id": 9000016,
+"tags": {
+"amenity": "cafe",
+"name": "Kaffeerösterei Bohne",
+"cuisine": "coffee_shop",
+"opening_hours": "Mo-Sa 07:30-18:30"
+},
+"lat": 47.376057,
+"lon": 8.542461
+},
+{
+"type": "node",
+"id": 9000017,
+"tags": {
+"amenity": "ice_cream",
+"name": "Gelateria Dolce",
+"opening_hours": "Mo-Su 12:00-22:00",
+"cuisine": "ice_cream",
+"addr:street": "Seefeldstrasse",
+"addr:housenumber": "103",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.370422,
+"lon": 8.544906
+},
+{
+"type": "node",
+"id": 9000018,
+"tags": {
+"amenity": "bar",
+"name": "Bar Nachtfalter",
+"opening_hours": "Tu-Sa 18:00-02:00"
+},
+"lat": 47.372203,
+"lon": 8.547799
+},
+{
+"type": "node",
+"id": 9000019,
+"tags": {
+"amenity": "pub",
+"name": "The Old Fiddler",
+"opening_hours": "Mo-Su 16:00-01:00",
+"addr:street": "Schifflände",
+"addr:housenumber": "40",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.372426,
+"lon": 8.544283
+},
+{
+"type": "node",
+"id": 9000020,
+"tags": {
+"shop": "supermarket",
+"name": "FreshMarkt Limmatquai",
+"opening_hours": "Mo-Sa 07:00-21:00",
+"brand": "FreshMarkt"
+},
+"lat": 47.374589,
+"lon": 8.550862
+},
+{
+"type": "node",
+"id": 9000021,
+"tags": {
+"shop": "supermarket",
+"name": "FreshMarkt Central",
+"opening_hours": "Mo-Sa 07:00-22:00; Su 09:00-20:00",
+"brand": "FreshMarkt"
+},
+"lat": 47.370057,
+"lon": 8.538716
+},
+{
+"type": "node",
+"id": 9000022,
+"tags": {
+"shop": "convenience",
+"name": "Kiosk 24",
+"opening_hours": "24/7",
+"addr:street": "Limmatquai",
+"addr:housenumber": "64",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.366782,
+"lon": 8.540234
+},
+{
+"type": "node",
+"id": 9000023,
+"tags": {
+"shop": "chemist",
+"name": "Drogerie Sonnenschein",
+"opening_hours": "Mo-Fr 08:30-19:00; Sa 09:00-17:00",
+"addr:street": "Rennweg",
+"addr:housenumber": "51",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.367237,
+"lon": 8.546365
+},
+{
+"type": "node",
+"id": 9000024,
+"tags": {
+"amenity": "pharmacy",
+"name": "Apotheke am Bellevue",
+"opening_hours": "Mo-Fr 08:00-20:00; Sa 09:00-18:00",
+"dispensing": "yes",
+"addr:street": "Bahnhofstrasse",
+"addr:housenumber": "52",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.371387,
+"lon": 8.548428
+},
+{
+"type": "node",
+"id": 9000025,
+"tags": {
+"shop": "bakery",
+"name": "Bäckerei Kornfeld",
+"opening_hours": "Mo-Sa 06:00-18:30; Su 07:00-12:00"
+},
+"lat": 47.373368,
+"lon": 8.548668
+},
+{
+"type": "node",
+"id": 9000026,
+"tags": {
+"shop": "butcher",
+"name": "Metzgerei Huber",
+"opening_hours": "Tu-Fr 08:00-18:30; Sa 07:30-16:00",
+"addr:street": "Niederdorfstrasse",
+"addr:housenumber": "88",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.3773,
+"lon": 8.536568
+},
+{
+"type": "node",
+"id": 9000027,
+"tags": {
+"shop": "books",
+"name": "Buchhandlung Seitenwind",
+"opening_hours": "Mo-Fr 09:30-19:00; Sa 09:30-18:00",
+"addr:street": "Rennweg",
+"addr:housenumber": "20",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.377552,
+"lon": 8.550155
+},
+{
+"type": "node",
+"id": 9000028,
+"tags": {
+"shop": "florist",
+"name": "Blumen Rosengarten",
+"opening_hours": "Mo-Sa 08:00-18:30",
+"addr:street": "Seefeldstrasse",
+"addr:housenumber": "24",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.369399,
+"lon": 8.535667
+},
+{
+"type": "way",
+"id": 9000029,
+"tags": {
+"leisure": "sports_centre",
+"name": "Hallenbad Limmat",
+"sport": "swimming",
+"opening_hours": "Mo-Fr 06:00-22:00; Sa,Su 08:00-20:00",
+"website": "https://example.org/hallenbad",
+"fee": "yes",
+"wheelchair": "yes",
+"addr:street": "Niederdorfstrasse",
+"addr:housenumber": "79",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"center": {
+"lat": 47.369784,
+"lon": 8.531082
+}
+},
+{
+"type": "node",
+"id": 9000030,
+"tags": {
+"leisure": "swimming_pool",
+"name": "Seebad Utoquai",
+"opening_hours": "May-Sep: Mo-Su 09:00-20:00",
+"access": "yes"
+},
+"lat": 47.373579,
+"lon": 8.550062
+},
+{
+"type": "node",
+"id": 9000031,
+"tags": {
+"leisure": "swimming_pool",
+"access": "private"
+},
+"lat": 47.372944,
+"lon": 8.543352
+},
+{
+"type": "way",
+"id": 9000032,
+"tags": {
+"leisure": "park",
+"name": "Lindenhof"
+},
+"center": {
+"lat": 47.367175,
+"lon": 8.548991
+}
+},
+{
+"type": "way",
+"id": 9000033,
+"tags": {
+"leisure": "park",
+"name": "Platzspitzpark",
+"opening_hours": "Mo-Su 06:00-21:00",
+"addr:street": "Bahnhofstrasse",
+"addr:housenumber": "51",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"center": {
+"lat": 47.377431,
+"lon": 8.546957
+}
+},
+{
+"type": "node",
+"id": 9000034,
+"tags": {
+"leisure": "playground",
+"name": "Spielplatz Rechberg",
+"addr:street": "Limmatquai",
+"addr:housenumber": "27",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.367794,
+"lon": 8.543686
+},
+{
+"type": "node",
+"id": 9000035,
+"tags": {
+"leisure": "fitness_centre",
+"name": "PowerGym City",
+"opening_hours": "Mo-Fr 06:00-23:00; Sa,Su 08:00-20:00"
+},
+"lat": 47.372008,
+"lon": 8.533199
+},
+{
+"type": "node",
+"id": 9000036,
+"tags": {
+"amenity": "cinema",
+"name": "Kino Lichtspiel",
+"opening_hours": "Mo-Su 13:00-24:00",
+"website": "https://example.org/kino",
+"addr:street": "Niederdorfstrasse",
+"addr:housenumber": "79",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.36778,
+"lon": 8.542336
+},
+{
+"type": "node",
+"id": 9000037,
+"tags": {
+"tourism": "museum",
+"name": "Museum der Stadtgeschichte",
+"opening_hours": "Tu-Su 10:00-17:00; Th 10:00-20:00"
+},
+"lat": 47.366819,
+"lon": 8.548487
+},
+{
+"type": "node",
+"id": 9000038,
+"tags": {
+"amenity": "fuel",
+"brand": "Petrolino",
+"opening_hours": "24/7",
+"addr:street": "Niederdorfstrasse",
+"addr:housenumber": "61",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.368357,
+"lon": 8.536045
+},
+{
+"type": "node",
+"id": 9000039,
+"tags": {
+"amenity": "charging_station",
+"operator": "VoltPunkt"
+},
+"lat": 47.368036,
+"lon": 8.547979
+},
+{
+"type": "node",
+"id": 9000040,
+"tags": {
+"amenity": "atm",
+"operator": "Kantonalbank",
+"addr:street": "Limmatquai",
+"addr:housenumber": "96",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.372325,
+"lon": 8.540677
+},
+{
+"type": "node",
+"id": 9000041,
+"tags": {
+"amenity": "parking",
+"name": "Parkhaus Urania",
+"fee": "yes"
+},
+"lat": 47.370783,
+"lon": 8.536295
+},
+{
+"type": "node",
+"id": 9000042,
+"tags": {
+"amenity": "toilets",
+"fee": "no",
+"wheelchair": "yes"
+},
+"lat": 47.368518,
+"lon": 8.531462
+},
+{
+"type": "node",
+"id": 9000043,
+"tags": {
+"amenity": "post_office",
+"name": "Post Rennweg",
+"opening_hours": "Mo-Fr 08:00-18:30; Sa 08:30-16:00",
+"addr:street": "Limmatquai",
+"addr:housenumber": "98",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.373103,
+"lon": 8.533932
+},
+{
+"type": "node",
+"id": 9000044,
+"tags": {
+"railway": "station",
+"name": "Zürich Stadelhofen",
+"public_transport": "station"
+},
+"lat": 47.373101,
+"lon": 8.55057
+},
+{
+"type": "node",
+"id": 9000045,
+"tags": {
+"tourism": "hotel",
+"name": "Hotel Seeblick",
+"stars": "4",
+"website": "https://example.org/seeblick",
+"addr:street": "Rennweg",
+"addr:housenumber": "46",
+"addr:postcode": "8001",
+"addr:city": "Zürich"
+},
+"lat": 47.375202,
+"lon": 8.536222
+}
+]
+}

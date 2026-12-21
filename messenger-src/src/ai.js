@@ -93,8 +93,8 @@ const AI={wait:false,
  },
  badge(m){const label=this.modelName(m.mode);return label?'<small style="display:block;color:var(--muted);font-size:12px;margin:0 0 4px">'+esc(label)+'</small>':''},
  k:()=>'p2m-ai-'+meId(),
- wire(m){const {id,created,from,plain,mode,src,acts,places,pick,asked,dir,nav,err,c,doc,x,fx}=m;
-  return {id,at:+dt(created)||Date.now(),r:from==='ai'?'a':'u',t:plain,mode,src,acts,places,pick,asked,dir,nav,err,c,doc,x,fx}},
+ wire(m){const {id,created,from,plain,mode,src,acts,places,pick,asked,dir,nav,travel,err,c,doc,x,fx}=m;
+  return {id,at:+dt(created)||Date.now(),r:from==='ai'?'a':'u',t:plain,mode,src,acts,places,pick,asked,dir,nav,travel,err,c,doc,x,fx}},
  log(){
   const user=meId();
   if(this.owner!==user){
@@ -173,7 +173,7 @@ const AI={wait:false,
    if(shared&&shared.files.length){body.files=shared.files;body.fileNames=shared.fileNames}
    let r=await req('/api/p2/ai/ask',{body});
    if(r.need==='loc'){const loc=await this.where();if(loc)r=await req('/api/p2/ai/ask',{body:Object.assign(body,{loc})});else r={text:t('I need your location for that. Allow it, or tell me the city.')}}
-   am=this.msg('ai',r.text,{fx:body.files?1:0,mode:r.mode||null,src:r.kind==='source'?lastAI?.src||null:r.src||null,err:r.retry?1:0,acts:r.acts||null,places:r.places||null,pick:r.pick,asked:r.asked?1:0,dir:r.dir,nav:r.nav?1:0})}
+   am=this.msg('ai',r.text,{fx:body.files?1:0,mode:r.mode||null,src:r.kind==='source'?lastAI?.src||null:r.src||null,err:r.retry?1:0,acts:r.acts||null,places:r.places||null,pick:r.pick,asked:r.asked?1:0,dir:r.dir,nav:r.nav?1:0,travel:['foot','bike','car'].includes(r.travel)?r.travel:null})}
   catch(e){am=this.msg('ai',e.status===404?t('Thaleon isn’t switched on yet. Try again a bit later.'):e.message,{err:1})}
   this.wait=false;if(owner!==meId())return;this.push(am);if(CUR===c||CUR?.kind==="a"){
    const view=$('#msgs'),y=view?.scrollTop||0,follow=!view||view.scrollHeight-y-view.clientHeight<80;
@@ -181,18 +181,22 @@ const AI={wait:false,
    if(CUR===c&&view){if(follow)Conv.bottom(true);else{view.scrollTop=y;$('#jump')?.classList.remove('hidden')}}
   }this.sync();blip('in');
   // "take me there": open the directions straight away
-  if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0]),450);return am},
+  if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0],0,{mode:am.travel}),450);return am},
  where(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>ok(null),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})})},
  // directions open the phone's own maps app, which starts from where you are
  dirUrl(p){const d=p.lat+','+p.lon;return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name):'https://www.google.com/maps/dir/?api=1&destination='+d},
  extras(m){let h='';const safe=u=>/^https:\/\//.test(u||'');
   if(Array.isArray(m.places)&&m.places.length){h+='<div class="aiplaces">'+m.places.map((p,i)=>{if(typeof p.lat!=='number'||typeof p.lon!=='number')return'';
    const big=m.dir===i;return'<div class="aiplace'+(big?' go':'')+'">'+(m.places.length>1?'<span class="n">'+(i+1)+'</span>':'')+'<div class="pi"><b>'+esc(p.name)+'</b>'+
-    ([p.cuisine,p.addr].filter(Boolean).length?'<small>'+esc([p.cuisine,p.addr].filter(Boolean).join(' · '))+'</small>':'')+(p.hours?'<small>'+I('clock','s')+esc(p.hours)+'</small>':'')+
+    ([p.cuisine?pcuis(p.cuisine):'',p.addr].filter(Boolean).length?'<small>'+esc([p.cuisine?pcuis(p.cuisine):'',p.addr].filter(Boolean).join(' · '))+'</small>':'')+
+    // "Open · Closes 23:00" like on the Map, else the hours as the place wrote them
+    (p.hours?'<small class="aihr">'+I('clock','s')+'<span>'+(Places.hoursLine({h:p.hours},'')||esc(p.hours))+'</span></small>':'')+
     '<span class="pb"><button class="aibtn pri" type="button" data-nav="'+esc(m.id)+':'+i+'">'+I('send','s')+t('Directions')+'</button>'+
     (safe(p.menu)?'<a class="aibtn" href="'+esc(p.menu)+'" target="_blank" rel="noopener noreferrer">'+t('Menu')+'</a>':'')+
-    (safe(p.site)?'<a class="aibtn" href="'+esc(p.site)+'" target="_blank" rel="noopener noreferrer">'+t('Website')+'</a>':'')+'</span></div></div>'}).join('')+'</div>'}
+    (safe(p.site)?'<a class="aibtn" href="'+esc(p.site)+'" target="_blank" rel="noopener noreferrer">'+t('Website')+'</a>':'')+
+    (/^[nwr]\d{1,12}$/.test(p.id||'')?'<a class="aibtn" href="#/map/'+esc(p.id)+'" data-go="#/map/'+esc(p.id)+'">'+I('map','s')+esc(Places.word('map'))+'</a>':'')+'</span></div></div>'}).join('')+'</div>'}
   if(Array.isArray(m.acts)&&m.acts.length)h+='<span class="aiacts">'+m.acts.map(a=>safe(a.url)?'<a class="aibtn pri" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(a.label||a.url)+'</a>':
+   /^#\/map\/s\/[A-Za-z0-9%._~!*'()-]{1,400}$/.test(a.go||'')?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+I('map','s')+esc(a.label||Places.word('map'))+'</a>':
    /^#\/[a-z0-9\/]*$/.test(a.go||'')?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+t('Open')+': '+esc(t(a.label||''))+'</a>':'').join('')+'</span>';
   return h},
  info(){const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+aiAv('xl')+'<h3 style="margin:12px 0 4px">Thaleon</h3><p class="hint" style="margin:0 0 14px">'+t('Quick answers')+'</p></div>'+

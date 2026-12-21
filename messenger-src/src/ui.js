@@ -163,3 +163,35 @@ function blip(kind){if(!PREFS.sounds)return;try{const A=actx();if(A.state==='sus
  const notes=kind==='send'?[[880,0,.07]]:[[740,0,.09],[988,.1,.12]];
  for(const [f,s,l] of notes){const o=A.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start(t0+s);o.stop(t0+s+l+.03);g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(kind==='send'?.05:.09,t0+s+.012);g.gain.linearRampToValueAtTime(0,t0+s+l)}}catch(e){}}
 document.addEventListener('pointerdown',()=>{try{if(ACX&&ACX.state==='suspended')ACX.resume()}catch(e){}},{passive:true});
+
+// Rows that scroll sideways (like "Top stories now"). Paul2 (Dec 21, PC): "there is no way for me to scroll this".
+// A mouse can't swipe, so on a PC they get round arrows at the ends, dragging with the mouse and, with wheel set,
+// the mouse wheel. Phones and touchpads keep swiping as before.
+function hrow(el,wheel){if(!el||el._hr)return;el._hr=1;
+ const box=document.createElement('div');box.className='prow'+(wheel?' pcr':'');el.before(box);box.append(el);
+ const arrow=d=>{const b=document.createElement('button');b.type='button';b.className='prb '+d;b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.innerHTML=I('chev');
+  b.onclick=()=>el.scrollBy({left:(d==='l'?-1:1)*Math.max(120,el.clientWidth*.7),behavior:'smooth'});box.append(b);return b};
+ const L=arrow('l'),R=arrow('r');
+ const upd=()=>{const max=el.scrollWidth-el.clientWidth,l=max>2&&el.scrollLeft>2,r=max>2&&el.scrollLeft<max-2;L.hidden=!l;R.hidden=!r;box.classList.toggle('ml',l);box.classList.toggle('mr',r)};
+ el.addEventListener('scroll',upd,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(upd).observe(el);
+ new MutationObserver(()=>{el.scrollLeft=0;upd()}).observe(el,{childList:true});
+ requestAnimationFrame(upd);
+ if(wheel)el.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const max=el.scrollWidth-el.clientWidth;if(max<=2)return;
+  const d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?el.clientWidth:1);if(d<0&&el.scrollLeft<=0||d>0&&el.scrollLeft>=max-1)return;
+  e.preventDefault();el.scrollLeft+=d},{passive:false});
+ let x0=0,s0=0,moved=false,id=null,snap=false;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;x0=e.clientX;s0=el.scrollLeft;moved=false;id=e.pointerId;snap=!/none/.test(getComputedStyle(el).scrollSnapType||'none')});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0;
+  if(!moved&&Math.abs(dx)>6){moved=true;el.classList.add('pdrag');try{el.setPointerCapture(id)}catch(_){}}
+  if(moved)el.scrollLeft=s0-dx});
+ const up=e=>{if(e.pointerId!==id)return;id=null;
+  // photos stop at a photo: a drag goes on to the next (or back to the one before), like a swipe
+  let to=null;if(moved&&snap){const d=el.scrollLeft-s0,r0=el.getBoundingClientRect().left,max=el.scrollWidth-el.clientWidth,
+   at=[...el.children].map(c=>Math.round(el.scrollLeft+c.getBoundingClientRect().left-r0));
+   if(d>30)to=Math.min(max,at.find(x=>x>s0+2)??max);else if(d<-30)to=Math.max(0,[...at].reverse().find(x=>x<s0-2)??0);else to=s0}
+  el.classList.remove('pdrag');if(to!=null)el.scrollTo({left:to,behavior:'smooth'});
+  if(moved)setTimeout(()=>{moved=false},0)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);   // a drag isn't a tap on a chip or photo
+ el.addEventListener('dragstart',e=>e.preventDefault())}

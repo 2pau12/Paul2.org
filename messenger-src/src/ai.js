@@ -162,13 +162,12 @@ const AI={wait:false,
   const ta=$('#ta');if(ta&&ta.value.trim()===text){ta.value='';ta.dispatchEvent(new Event('input'))}
 
   if(Hub.command(text))return;
-  if(Cal.command(text))return;
   if(typeof ThChess!=='undefined'){const l=text.toLowerCase().replace(/[’`]/g,"'");if(ThChess.PLAY.test(l)||ThChess.HINT.test(l)&&ThChess.inGame()&&/^#\/chess\/thaleon/.test(location.hash)){const r=await ThChess.chat(text);if(r!=null){if(typeof r==='string'&&r&&!ThChess.PLAY.test(l))toast(r);return}}}   // "let's play chess": a game against Thaleon
   const owner=meId(),memory=this.memory(this.all(),text);
   const talk=this.all().filter(m=>!m.err&&!m.doc),hist=talk.slice(pc?-12:-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   const prevAI=talk.filter(m=>m.from==='ai').slice(-1)[0],docs=this.docs();
   const shared=docs.length?ThFiles.pick(docs,text,pc?22000:3500,!!(prevAI&&prevAI.fx&&text.split(/\s+/).length<14)):null;
-  Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;if(owner!==meId()||CUR!==c){this.wait=false;return}await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
+  const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;if(owner!==meId()||CUR!==c){this.wait=false;return}await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
   const lastAI=this.all().filter(m=>m.from==='ai'&&!m.err).slice(-1)[0];
   const ctx=lastAI&&lastAI.places?{places:lastAI.places,pick:lastAI.pick,asked:!!lastAI.asked}:null;
   let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,tier,pcOptIn:pc,hasSource:!!lastAI?.src?.url};if(opt.voice)body.voice=true;
@@ -182,27 +181,23 @@ const AI={wait:false,
    CUR.msgs.push(am);await Conv.paint();
    if(CUR===c&&view){if(follow)Conv.bottom(true);else{view.scrollTop=y;$('#jump')?.classList.remove('hidden')}}
   }this.sync();blip('in');
-  // "take me there": open the directions straight away
-  if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0],0,{mode:am.travel}),450);return am},
+  return am},
  where(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>ok(null),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})})},
- // directions open the phone's own maps app, which starts from where you are
+ // places (restaurants, shops) as cards with their menu and website; the Map and directions were removed (Dec 21)
  extras(m){let h='';const safe=u=>/^https:\/\//.test(u||'');
   if(Array.isArray(m.places)&&m.places.length){h+='<div class="aiplaces">'+m.places.map((p,i)=>{if(typeof p.lat!=='number'||typeof p.lon!=='number')return'';
    const big=m.dir===i;return'<div class="aiplace'+(big?' go':'')+'">'+(m.places.length>1?'<span class="n">'+(i+1)+'</span>':'')+'<div class="pi"><b>'+esc(p.name)+'</b>'+
-    ([p.cuisine?pcuis(p.cuisine):'',p.addr].filter(Boolean).length?'<small>'+esc([p.cuisine?pcuis(p.cuisine):'',p.addr].filter(Boolean).join(' · '))+'</small>':'')+
-    // "Open · Closes 23:00" like on the Map, else the hours as the place wrote them
-    (p.hours?'<small class="aihr">'+I('clock','s')+'<span>'+(Places.hoursLine({h:p.hours},'')||esc(p.hours))+'</span></small>':'')+
-    '<span class="pb"><button class="aibtn pri" type="button" data-nav="'+esc(m.id)+':'+i+'">'+I('send','s')+t('Directions')+'</button>'+
+    ([p.cuisine?String(p.cuisine).replace(/_/g,' ').replace(/;/g,', '):'',p.addr].filter(Boolean).length?'<small>'+esc([p.cuisine?String(p.cuisine).replace(/_/g,' ').replace(/;/g,', '):'',p.addr].filter(Boolean).join(' · '))+'</small>':'')+
+    (p.hours?'<small class="aihr">'+I('clock','s')+'<span>'+esc(p.hours)+'</span></small>':'')+
+    '<span class="pb">'+
     (safe(p.menu)?'<a class="aibtn" href="'+esc(p.menu)+'" target="_blank" rel="noopener noreferrer">'+t('Menu')+'</a>':'')+
-    (safe(p.site)?'<a class="aibtn" href="'+esc(p.site)+'" target="_blank" rel="noopener noreferrer">'+t('Website')+'</a>':'')+
-    (/^[nwr]\d{1,12}$/.test(p.id||'')?'<a class="aibtn" href="#/map/'+esc(p.id)+'" data-go="#/map/'+esc(p.id)+'">'+I('map','s')+esc(Places.word('map'))+'</a>':'')+'</span></div></div>'}).join('')+'</div>'}
+    (safe(p.site)?'<a class="aibtn" href="'+esc(p.site)+'" target="_blank" rel="noopener noreferrer">'+t('Website')+'</a>':'')+'</span></div></div>'}).join('')+'</div>'}
   if(Array.isArray(m.acts)&&m.acts.length)h+='<span class="aiacts">'+m.acts.map(a=>safe(a.url)?'<a class="aibtn pri" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">'+I('link','s')+esc(a.label||a.url)+'</a>':
-   /^#\/map\/s\/[A-Za-z0-9%._~!*'()-]{1,400}$/.test(a.go||'')?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+I('map','s')+esc(a.label||Places.word('map'))+'</a>':
-   /^#\/[a-z0-9\/]*$/.test(a.go||'')?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+t('Open')+': '+esc(t(a.label||''))+'</a>':'').join('')+'</span>';
+   /^#\/[a-z0-9\/]*$/.test(a.go||'')&&!/^#\/(map|plan|calendar)\b/.test(a.go)?'<a class="aibtn pri" href="'+esc(a.go)+'" data-go="'+esc(a.go)+'">'+t('Open')+': '+esc(t(a.label||''))+'</a>':'').join('')+'</span>';
   return h},
  info(){const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+aiAv('xl')+'<h3 style="margin:12px 0 4px">Thaleon</h3><p class="hint" style="margin:0 0 14px">'+t('Quick answers')+'</p></div>'+
   '<div class="group"><div class="item"><span class="t"><b>'+t('AI model')+'</b><small>'+this.processingNote()+'</small></span>'+this.picker('aipc')+'</div></div>'+
-  '<div class="group">'+[['sun',t('Weather anywhere, today and tomorrow')],['calc',t('Sums and percentages')],['clock',t('The time in any city')],['globe',t('Quick facts: countries, history, science, words')],['send',t('Restaurants anywhere, with directions')]].map(([i,l])=>'<div class="item">'+I(i)+'<span class="t"><b style="font-weight:500">'+l+'</b></span></div>').join('')+'</div>'+
+  '<div class="group">'+[['sun',t('Weather anywhere, today and tomorrow')],['calc',t('Sums and percentages')],['clock',t('The time in any city')],['globe',t('Quick facts: countries, history, science, words')]].map(([i,l])=>'<div class="item">'+I(i)+'<span class="t"><b style="font-weight:500">'+l+'</b></span></div>').join('')+'</div>'+
   '<p>'+t('Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.')+'</p>'+
   '<p>'+t('Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.')+'</p>'+
   '<p class="hint">'+t('It can make mistakes, so check important things. Weather by MET Norway + GeoNames (CC BY 4.0). Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+

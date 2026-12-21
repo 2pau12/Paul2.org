@@ -11,7 +11,7 @@ logo = logo.replace('<svg ', '<svg aria-hidden="true" ', 1)
 old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
 m = re.search(r"window\.P2_CONTACT\|\|'([^']+)'", old) or re.search(r'mailto:([^"]+)"', old)
 contact = m.group(1) if m else ''
-order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js']
+order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'notif.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js']
 js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
 js = js.replace('/*LOGO*/', logo).replace('/*CONTACT*/', contact)
 js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"
@@ -42,7 +42,7 @@ html = f'''<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>try{{var p=JSON.parse(localStorage.getItem('p2m-prefs')||'{{}}');if(p.theme==='dark'||(p.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){{document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#14171c'}}}}catch(e){{}}</script>
+<script>try{{var p=JSON.parse(localStorage.getItem('p2m-prefs')||'{{}}');if(p.theme==='dark'||(p.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){{document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#000000'}}}}catch(e){{}}</script>
 <style>
 {css}
 </style>

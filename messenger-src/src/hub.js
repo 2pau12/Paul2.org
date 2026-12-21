@@ -65,7 +65,7 @@ const Hub=(()=>{
    tipEl.innerHTML='<p>'+esc(hw(17,names))+'</p><button type="button" class="btn sm">'+esc(hw(18))+'</button>';
    edge.after(tipEl);edge.classList.add('hint');tipEl.onclick=tipOff
   };
-  setTimeout(tip,1800);
+  // no first-visit note any more: like X, your picture at the top left opens the menu (Dec 21)
   const drawer=on=>{
    if(on)tipOff();
    nav.classList.toggle('opened',on);edge.setAttribute('aria-expanded',String(on));

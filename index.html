@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="4f42fa2bdd">
+<meta name="p2-build" content="5147ee5c3a">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>try{var p=JSON.parse(localStorage.getItem('p2m-prefs')||'{}');if(p.theme==='dark'||(p.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#14171c'}}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('p2m-prefs')||'{}');if(p.theme==='dark'||(p.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#000000'}}catch(e){}</script>
 <style>
 /* ---------- Paul2 Messenger ---------- */
 :root{
@@ -2062,9 +2062,6 @@ input{text-overflow:ellipsis}
  /* the floating tab bar is back on the list screens and in News: Chats, News, Thaleon, Calls one tap away */
  body:not(.open) #app>.tabs,body.hub-open:not(.thaleon) #app>.tabs{display:flex!important;position:absolute}
  html.kb body #app>.tabs,body.cal-open #app>.tabs{display:none!important}
- #app>.tabs .tab span:not(.badge){font-size:11px;font-weight:600;letter-spacing:-.1px}
- #app>.tabs .tab.on span:not(.badge){font-weight:700}
- #app>.tabs .tab.on .ic{stroke-width:2.2}
  /* room under the last row so the bar never covers it */
  .side .sbody{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  html.shortvp .side .sbody{padding-bottom:88px}
@@ -2093,16 +2090,86 @@ input{text-overflow:ellipsis}
  .side .row{min-height:74px;gap:13px;padding:0 16px}
  .side .row .nm{font-size:16.5px;letter-spacing:-.2px}
  .side .row .sub{font-size:14.5px}
- /* Messages: rounder bubbles with a soft corner on the sender's side */
- .main:not(.vega) .m .b{border-radius:20px;padding-top:8px;padding-bottom:8px}
- .main:not(.vega) .m:not(.me).first .b{border-top-left-radius:7px}
- .main:not(.vega) .m.me.first .b{border-top-right-radius:7px}
 }
+
+/* ================= Like X (Paul2, Dec 21 20:34): black and white, not blue; squarer bubbles; profile pictures as
+   rounded squares (people and news outlets); phones get X's icon-only bar with Thaleon in the middle ================= */
+:root{--accent:#0f1419;--accent-ink:#ffffff;--cta:var(--accent);--cta-ink:var(--accent-ink);--cta-hover:color-mix(in srgb,var(--accent) 86%,#fff);--logo-ink:#ffffff;--avr:26%}
+:root.dark{--accent:#eff3f4;--accent-ink:#0f1419;--cta:var(--accent);--cta-ink:var(--accent-ink);--cta-hover:color-mix(in srgb,var(--accent) 86%,#000);--logo-ink:#000000}
+.badge,#app .badge{background:var(--accent);color:var(--accent-ink)}
+/* someone who picked a colour in Settings > Appearance keeps it, with white text on it */
+:root[style*="--accent:"]{--accent-ink:#ffffff}
+.btn:hover{background:var(--cta-hover)}
+/* the Paul2 logo: a black square with a white P (white with a black P in dark mode) */
+.rail .logo,.hubFold>svg,.phLogo,.empty .logo,.loading .logo,.av.off{color:var(--text)}
+#app>.rail .hubFold>svg{color:var(--text)}
+/* Thaleon: the same black and white */
+.av.ai{background:var(--text);color:var(--panel)}
+.aihero .av.ai{background:var(--text);color:var(--panel)}
+/* profile pictures and news outlets: rounded squares */
+.av,.av img,.avpick,.newsAvatar,.newsAvatar .brandMark,.brandMark,.phMe .av{border-radius:var(--avr)!important}
+.av.ai{border-radius:var(--avr)}
+.st .ring,.sring{border-radius:calc(var(--avr) + 4%)}
+.st .ring:not(.seen):not(.none)::before,.sring::before{border-radius:calc(var(--avr) + 4%);background:var(--text);animation:none}
+.st .ring.seen{background:var(--line)}
+.st .ring .av{box-shadow:0 0 0 2.5px var(--panel)}
+/* pictures without a photo: grey with dark letters instead of bright colours */
+.av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#cfd9de!important;color:#0f1419}
+:root.dark .av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#333639!important;color:#e7e9ea}
+/* messages: squarer bubbles; mine are black (white in dark mode) */
+:root{--out:var(--accent);--out-ink:var(--accent-ink)}
+#main .b{border-radius:var(--r-bubble)}
+#main .m:not(.me).first .b{border-top-left-radius:3px}
+#main .m.me.first .b{border-top-right-radius:3px}
+#main .m.me .b .meta .tk.read{color:inherit;opacity:1}
+#main .m.me .b .meta{color:color-mix(in srgb,var(--out-ink) 70%,transparent)}
+.chip.on,.chips .chip.on{background:var(--cta);color:var(--cta-ink);border-color:var(--cta)}
+.phMe,.phLogo,#app>.rail .phoneOnly{display:none}
+@media(max-width:759px){
+ /* X's bottom bar: full width, icons only, Thaleon in the middle */
+ body:not(.open) #app>.tabs,body.hub-open:not(.thaleon) #app>.tabs{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 4px max(4px,calc(env(safe-area-inset-bottom) - 10px));gap:0;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:none}
+ html.shortvp body #app>.tabs{bottom:0;padding-bottom:4px}
+ #app>.tabs .tab{padding:10px 0;border-radius:0;background:none!important;color:var(--text)}
+ #app>.tabs .tab>span:not(.badge){display:none}
+ #app>.tabs .tab>.ic{width:26px;height:26px;stroke-width:1.75}
+ #app>.tabs .tab.on>.ic{stroke-width:2.6}
+ #app>.tabs .tab .badge{top:4px;left:calc(50% + 4px);background:var(--accent);color:var(--accent-ink)}
+ /* your picture at the top left opens the menu; News shows the Paul2 logo in the middle, like X */
+ .phMe{display:block;flex:none;padding:0;margin-right:12px;line-height:0}
+ .phMe .av{width:34px;height:34px;font-size:13px}
+ .hubHead{position:relative}
+ .hubHead h1{display:none}
+ .phLogo{display:block;position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);pointer-events:none}
+ .phLogo svg{width:100%;height:100%;display:block}
+ /* the slide-out menu, like X's: you on top, then Bookmarks, Calls, Contacts, Settings */
+ #app>.rail{gap:2px}
+ #app>.rail .hubFold,#app>.rail #rinst,#app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:none!important}
+ #app>.rail .phoneOnly{display:flex}
+ #app>.rail .grow{display:none}
+ #app>.rail .me{order:-1;position:static!important;margin:4px 0 18px!important;padding:6px 4px!important;flex-direction:column;align-items:flex-start!important;gap:10px;background:none!important;box-shadow:none!important}
+ #app>.rail .me::before{display:none}
+ #app>.rail .me .av{width:44px;height:44px}
+ #app>.rail .me .person b{font-size:18px}
+ #app>.rail .me .meSet{display:none}
+ #app>.rail .rbtn:not(.me) .rl{font-size:20px;font-weight:700;letter-spacing:-.3px}
+ #app>.rail .rbtn.on{background:none;color:var(--text)}
+ /* no pull tab on the edge any more (the picture opens the menu); the edge still takes the swipe */
+ .railEdge{width:14px;opacity:0}
+ .railEdge:after{display:none}
+ .railTip{display:none!important}
+}
+/* the rest of the blue: Thaleon's model dot and slider, call buttons in chat */
+.tierDot{background:var(--text);animation:none}
+.tierHeading strong,.tierSteps button[aria-pressed=true]{color:var(--text)}
+.tierSlider{--accent:var(--text)}
+.chcall .chc-ic{background:var(--text);color:var(--panel)}
+@media(max-width:759px){.hubHead .phMe{margin-right:auto}}
 
 </style>
 </head>
 <body>
-<div class="loading" id="loading"><div class="lmid"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#2b5cff"/><g transform="translate(-26 0)"><path d="M168 108 H330 C384 108 414 140 414 192 V236 C414 288 384 318 330 318 H244 V392 C244 404 236 410 226 404 L164 362 C154 356 150 348 150 336 V126 C150 114 156 108 168 108 Z" fill="#ffffff"/><path d="M256.18 282.09Q249.14999999999998 282.09 244.01999999999998 276.77Q238.89 271.45 238.89 264.42Q238.89 260.81 239.745 257.58Q240.6 254.35 242.12 251.405Q243.64 248.46 245.73 245.99Q250.67 239.72 257.89 234.59Q265.11 229.46 272.9 224.9Q280.69 220.34 287.53 215.78Q294.37 211.22 298.645 205.89999999999998Q302.91999999999996 200.57999999999998 302.91999999999996 194.12Q302.91999999999996 192.22 302.06499999999994 189.27499999999998Q301.21 186.32999999999998 298.16999999999996 183.95499999999998Q295.13 181.57999999999998 288.48 181.57999999999998Q284.49 181.57999999999998 281.64 182.625Q278.78999999999996 183.67000000000002 277.08 185.66500000000002Q275.37 187.66 274.515 190.60500000000002Q273.65999999999997 193.55 273.65999999999997 197.35Q273.65999999999997 201.34 272.9 205.04500000000002Q272.14 208.75 268.53 211.125Q264.92 213.5 256.18 213.5Q247.63 213.5 244.01999999999998 210.935Q240.41 208.37 239.64999999999998 204.285Q238.89 200.2 238.89 196.01999999999998Q238.89 187.28 242.21499999999997 178.54000000000002Q245.54 169.8 252.0 162.675Q258.46 155.55 267.58 151.18Q276.7 146.81 288.28999999999996 146.81Q302.15999999999997 146.81 313.37 153.555Q324.58 160.3 331.23 171.60500000000002Q337.88 182.91 337.88 196.97Q337.88 206.28 334.84000000000003 213.88Q331.8 221.48 326.95500000000004 227.46499999999997Q322.11 233.45 316.6 237.725Q311.09 242.0 305.96 244.755Q300.83 247.51 297.40999999999997 248.83999999999997Q293.99 250.17 293.23 250.17L295.13 247.13H325.15Q329.52 247.13 333.51 247.89Q337.5 248.65 339.97 252.35500000000002Q342.44 256.06 342.44 264.8Q342.44 273.16 339.875 276.865Q337.31 280.57 333.225 281.33Q329.14 282.09 324.77 282.09Z" fill="#2b5cff"/></g></svg></div><div class="lname">Paul2</div></div><div class="lbar"><i></i></div></div>
+<div class="loading" id="loading"><div class="lmid"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="currentColor"/><g transform="translate(-26 0)"><path d="M168 108 H330 C384 108 414 140 414 192 V236 C414 288 384 318 330 318 H244 V392 C244 404 236 410 226 404 L164 362 C154 356 150 348 150 336 V126 C150 114 156 108 168 108 Z" style="fill:var(--logo-ink,#fff)"/><path d="M256.18 282.09Q249.14999999999998 282.09 244.01999999999998 276.77Q238.89 271.45 238.89 264.42Q238.89 260.81 239.745 257.58Q240.6 254.35 242.12 251.405Q243.64 248.46 245.73 245.99Q250.67 239.72 257.89 234.59Q265.11 229.46 272.9 224.9Q280.69 220.34 287.53 215.78Q294.37 211.22 298.645 205.89999999999998Q302.91999999999996 200.57999999999998 302.91999999999996 194.12Q302.91999999999996 192.22 302.06499999999994 189.27499999999998Q301.21 186.32999999999998 298.16999999999996 183.95499999999998Q295.13 181.57999999999998 288.48 181.57999999999998Q284.49 181.57999999999998 281.64 182.625Q278.78999999999996 183.67000000000002 277.08 185.66500000000002Q275.37 187.66 274.515 190.60500000000002Q273.65999999999997 193.55 273.65999999999997 197.35Q273.65999999999997 201.34 272.9 205.04500000000002Q272.14 208.75 268.53 211.125Q264.92 213.5 256.18 213.5Q247.63 213.5 244.01999999999998 210.935Q240.41 208.37 239.64999999999998 204.285Q238.89 200.2 238.89 196.01999999999998Q238.89 187.28 242.21499999999997 178.54000000000002Q245.54 169.8 252.0 162.675Q258.46 155.55 267.58 151.18Q276.7 146.81 288.28999999999996 146.81Q302.15999999999997 146.81 313.37 153.555Q324.58 160.3 331.23 171.60500000000002Q337.88 182.91 337.88 196.97Q337.88 206.28 334.84000000000003 213.88Q331.8 221.48 326.95500000000004 227.46499999999997Q322.11 233.45 316.6 237.725Q311.09 242.0 305.96 244.755Q300.83 247.51 297.40999999999997 248.83999999999997Q293.99 250.17 293.23 250.17L295.13 247.13H325.15Q329.52 247.13 333.51 247.89Q337.5 248.65 339.97 252.35500000000002Q342.44 256.06 342.44 264.8Q342.44 273.16 339.875 276.865Q337.31 280.57 333.225 281.33Q329.14 282.09 324.77 282.09Z" fill="currentColor"/></g></svg></div><div class="lname">Paul2</div></div><div class="lbar"><i></i></div></div>
 <noscript>Paul2 needs JavaScript to run.</noscript>
 <script>
 (()=>{'use strict';
@@ -2498,7 +2565,8 @@ let LANG=(()=>{const s=LS.get('p2m-lang')||LS.get('paul2-lang');if(s&&LANGS.some
 function t(s,vars){let r=(LANG!=='en'&&TR[LANG]&&TR[LANG][s])||s;if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return r}
 function setLang(l){LANG=l;LS.set('p2m-lang',l);document.documentElement.lang=l;savePrefs({lang:l})}
 
-const ACCENTS=[['#2b5cff','Paul2'],['#2c6bed','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red'],['#4b5563','Graphite']];
+// 'mono' = black and white like X (Paul2, Dec 21: "black and white not blue"), the default; the colours stay to pick
+const ACCENTS=[['mono','Paul2'],['#2b5cff','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red'],['#4b5563','Graphite']];
 const WALLS={
  none:['None',''],
  dots:['Dots','radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1.4px)','18px 18px'],
@@ -2508,22 +2576,25 @@ const WALLS={
  mint:['Mint','linear-gradient(160deg,color-mix(in srgb,#0f9d8a 18%,var(--chatbg)),var(--chatbg) 60%)','cover'],
  sunset:['Sunset','linear-gradient(170deg,color-mix(in srgb,#f07c1e 16%,var(--chatbg)),color-mix(in srgb,#e5407a 12%,var(--chatbg)) 50%,color-mix(in srgb,#7c4dff 12%,var(--chatbg)))','cover'],
  night:['Night','radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,#7c4dff 20%,transparent),transparent 45%)','cover']};
-const PDEF={theme:'system',accent:'#2b5cff',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
-let PREFS=Object.assign({},PDEF,LS.get('p2m-prefs')||{});
+const PDEF={theme:'system',accent:'mono',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
+// Paul2 blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
+const monoFix=p=>{if(p.accent==='#2b5cff'&&!p.accentSet)p.accent='mono';return p};
+let PREFS=monoFix(Object.assign({},PDEF,LS.get('p2m-prefs')||{}));
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);
  prefT=setTimeout(()=>{const p=Object.assign({},PREFS,{lang:LANG});edit('users',meId(),{prefs:p}).then(r=>{if(r&&r.id)setMe(r)}).catch(()=>{})},900)}
 /* light/dark is chosen per device (a phone and a computer can differ); everything else follows the account */
-function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&Object.keys(p).length){const {lang,...rest}=p;const mine=LS.get('p2m-prefs')||{};PREFS=Object.assign({},PDEF,rest);if(mine.theme)PREFS.theme=mine.theme;LS.set('p2m-prefs',PREFS);if(lang&&LANGS.some(l=>l[0]===lang)&&lang!==LANG){LANG=lang;LS.set('p2m-lang',lang)}applyPrefs()}}
+function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&Object.keys(p).length){const {lang,...rest}=p;const mine=LS.get('p2m-prefs')||{};PREFS=monoFix(Object.assign({},PDEF,rest));if(mine.theme)PREFS.theme=mine.theme;LS.set('p2m-prefs',PREFS);if(lang&&LANGS.some(l=>l[0]===lang)&&lang!==LANG){LANG=lang;LS.set('p2m-lang',lang)}applyPrefs()}}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isDark(){return PREFS.theme==='dark'||(PREFS.theme==='system'&&darkMQ.matches)}
 function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.toggle('dark',isDark());r.classList.toggle('compact',PREFS.density==='compact');
- st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
- st.setProperty('--r-bubble',{round:'18px',soft:'12px',square:'6px'}[PREFS.bubble]||'18px');
+ if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
+ // bubbles are squarer since Dec 21 (Paul2: "the chat bubbles should be more squared")
+ st.setProperty('--r-bubble',{round:'12px',soft:'8px',square:'4px'}[PREFS.bubble]||'12px');
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');
  barColor();document.documentElement.lang=LANG}
 /* the browser/system bars take this colour (on iPhone also the strip under the app) */
-function barColor(){const c=!!document.querySelector('#call:not(.mini),#inc');document.documentElement.classList.toggle('incall',c);const m=$('meta[name=theme-color]');if(m)m.content=c?(isDark()?'#0b0e13':'#eef0f4'):isDark()?'#14171c':'#ffffff'}
+function barColor(){const c=!!document.querySelector('#call:not(.mini),#inc');document.documentElement.classList.toggle('incall',c);const m=$('meta[name=theme-color]');if(m)m.content=c?(isDark()?'#0b0e13':'#eef0f4'):isDark()?'#000000':'#ffffff'}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',applyPrefs);
 const TR={};
 
@@ -2573,6 +2644,7 @@ const IC={
  shield:'<path d="M12 3 4.5 6v5.5c0 4.8 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.7 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z"/>',
  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
  belloff:'<path d="M6 16v-5a6 6 0 0 1 .7-2.8M9 5.7A6 6 0 0 1 18 11v4M20 18H4l2-2"/><path d="M10 21h4M3 3l18 18"/>',
  palette:'<path d="M12 3a9 9 0 0 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="8" r="1.2"/>',
@@ -2608,7 +2680,7 @@ const IC={
  inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/>'};
 const I=(n,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';
 const p2Brand=()=>logo();
-const LOGO_SVG=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="#2b5cff"/><g transform="translate(-26 0)"><path d="M168 108 H330 C384 108 414 140 414 192 V236 C414 288 384 318 330 318 H244 V392 C244 404 236 410 226 404 L164 362 C154 356 150 348 150 336 V126 C150 114 156 108 168 108 Z" fill="#ffffff"/><path d="M256.18 282.09Q249.14999999999998 282.09 244.01999999999998 276.77Q238.89 271.45 238.89 264.42Q238.89 260.81 239.745 257.58Q240.6 254.35 242.12 251.405Q243.64 248.46 245.73 245.99Q250.67 239.72 257.89 234.59Q265.11 229.46 272.9 224.9Q280.69 220.34 287.53 215.78Q294.37 211.22 298.645 205.89999999999998Q302.91999999999996 200.57999999999998 302.91999999999996 194.12Q302.91999999999996 192.22 302.06499999999994 189.27499999999998Q301.21 186.32999999999998 298.16999999999996 183.95499999999998Q295.13 181.57999999999998 288.48 181.57999999999998Q284.49 181.57999999999998 281.64 182.625Q278.78999999999996 183.67000000000002 277.08 185.66500000000002Q275.37 187.66 274.515 190.60500000000002Q273.65999999999997 193.55 273.65999999999997 197.35Q273.65999999999997 201.34 272.9 205.04500000000002Q272.14 208.75 268.53 211.125Q264.92 213.5 256.18 213.5Q247.63 213.5 244.01999999999998 210.935Q240.41 208.37 239.64999999999998 204.285Q238.89 200.2 238.89 196.01999999999998Q238.89 187.28 242.21499999999997 178.54000000000002Q245.54 169.8 252.0 162.675Q258.46 155.55 267.58 151.18Q276.7 146.81 288.28999999999996 146.81Q302.15999999999997 146.81 313.37 153.555Q324.58 160.3 331.23 171.60500000000002Q337.88 182.91 337.88 196.97Q337.88 206.28 334.84000000000003 213.88Q331.8 221.48 326.95500000000004 227.46499999999997Q322.11 233.45 316.6 237.725Q311.09 242.0 305.96 244.755Q300.83 247.51 297.40999999999997 248.83999999999997Q293.99 250.17 293.23 250.17L295.13 247.13H325.15Q329.52 247.13 333.51 247.89Q337.5 248.65 339.97 252.35500000000002Q342.44 256.06 342.44 264.8Q342.44 273.16 339.875 276.865Q337.31 280.57 333.225 281.33Q329.14 282.09 324.77 282.09Z" fill="#2b5cff"/></g></svg>`;let LOGON=0;const logo=()=>{const n=++LOGON;return LOGO_SVG.replace(/id="(g|h)"/g,'id="$1'+n+'"').replace(/url\(#(g|h)\)/g,'url(#$1'+n+')')};
+const LOGO_SVG=`<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="104" fill="currentColor"/><g transform="translate(-26 0)"><path d="M168 108 H330 C384 108 414 140 414 192 V236 C414 288 384 318 330 318 H244 V392 C244 404 236 410 226 404 L164 362 C154 356 150 348 150 336 V126 C150 114 156 108 168 108 Z" style="fill:var(--logo-ink,#fff)"/><path d="M256.18 282.09Q249.14999999999998 282.09 244.01999999999998 276.77Q238.89 271.45 238.89 264.42Q238.89 260.81 239.745 257.58Q240.6 254.35 242.12 251.405Q243.64 248.46 245.73 245.99Q250.67 239.72 257.89 234.59Q265.11 229.46 272.9 224.9Q280.69 220.34 287.53 215.78Q294.37 211.22 298.645 205.89999999999998Q302.91999999999996 200.57999999999998 302.91999999999996 194.12Q302.91999999999996 192.22 302.06499999999994 189.27499999999998Q301.21 186.32999999999998 298.16999999999996 183.95499999999998Q295.13 181.57999999999998 288.48 181.57999999999998Q284.49 181.57999999999998 281.64 182.625Q278.78999999999996 183.67000000000002 277.08 185.66500000000002Q275.37 187.66 274.515 190.60500000000002Q273.65999999999997 193.55 273.65999999999997 197.35Q273.65999999999997 201.34 272.9 205.04500000000002Q272.14 208.75 268.53 211.125Q264.92 213.5 256.18 213.5Q247.63 213.5 244.01999999999998 210.935Q240.41 208.37 239.64999999999998 204.285Q238.89 200.2 238.89 196.01999999999998Q238.89 187.28 242.21499999999997 178.54000000000002Q245.54 169.8 252.0 162.675Q258.46 155.55 267.58 151.18Q276.7 146.81 288.28999999999996 146.81Q302.15999999999997 146.81 313.37 153.555Q324.58 160.3 331.23 171.60500000000002Q337.88 182.91 337.88 196.97Q337.88 206.28 334.84000000000003 213.88Q331.8 221.48 326.95500000000004 227.46499999999997Q322.11 233.45 316.6 237.725Q311.09 242.0 305.96 244.755Q300.83 247.51 297.40999999999997 248.83999999999997Q293.99 250.17 293.23 250.17L295.13 247.13H325.15Q329.52 247.13 333.51 247.89Q337.5 248.65 339.97 252.35500000000002Q342.44 256.06 342.44 264.8Q342.44 273.16 339.875 276.865Q337.31 280.57 333.225 281.33Q329.14 282.09 324.77 282.09Z" fill="currentColor"/></g></svg>`;let LOGON=0;const logo=()=>{const n=++LOGON;return LOGO_SVG.replace(/id="(g|h)"/g,'id="$1'+n+'"').replace(/url\(#(g|h)\)/g,'url(#$1'+n+')')};
 const GOOGLE='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 /* avatars: picture if there is one, otherwise initials on a colour picked from the id */
@@ -2735,29 +2807,32 @@ const go=h=>{if(location.hash===h)route();else location.hash=h};
 const tabGo=h=>{if(location.hash===h)route();else location.replace(h)};
 
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
- // Plan and the Map were removed (Paul2, Dec 21): old links to them open the chats.
- if(h.startsWith('community')||h==='games'||h===''||/^(plan|calendar|map)(\/|$)/.test(h))h='chats';
+ // Home is News, like X's home timeline (Paul2, Dec 21). Plan and the Map were removed: old links to them open the chats.
+ if(h==='')h='news';
+ if(h.startsWith('community')||h==='games'||/^(plan|calendar|map)(\/|$)/.test(h))h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
  if(p[0]==='news')r.tab=p[1]==='saved'?'bookmarks':'news';else if(p[0]==='a')r.tab='thaleon';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
- else if(p[0]==='profile')r.tab='profile';else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join'||p[0]==='chess')r.tab='chats';
+ else if(p[0]==='notifications')r.tab='notifications';else if(p[0]==='profile')r.tab='profile';else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join'||p[0]==='chess')r.tab='chats';
  return r}
 
 function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(sideFold,0);setTimeout(Hub.rail,0);document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
- [['chats','chat','Chats'],['news','bulletin','News'],['bookmarks','bookmark','Bookmarks'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
+  // X's order: Home (News), Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
+ [['news','home','Home'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
  '<div class="grow"></div><button class="rbtn" type="button" id="rside">'+I('panel')+'<span class="rl"></span></button><div class="rbtn me accountStamp"></div></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
- '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['news','bulletin','News'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
- $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;tabGo(k==='thaleon'?'#/a/ai':k==='bookmarks'?'#/news/saved':k==='settings'&&isWide()?'#/settings/account':'#/'+k);return}
+ '<nav class="tabs" aria-label="'+t('Main')+'">'+[['news','home','Home'],['search','search','Search'],['thaleon','thaleon','Thaleon'],['notifications','bell','Notifications'],['chats','chat','Chats']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'" title="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
+ $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;if(k==='search')return newsSearch();tabGo(k==='thaleon'?'#/a/ai':k==='bookmarks'?'#/news/saved':k==='settings'&&isWide()?'#/settings/account':'#/'+k);return}
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}})}
 
 // Thaleon is a name, the same in every language; its tooltip says "Ask Thaleon" in the user's language
-const tabL=l=>Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
+const NAVW={Home:{en:'Home',nl:'Home',fr:'Accueil',de:'Startseite',it:'Home',ro:'Acasă'},Search:{en:'Search',nl:'Zoeken',fr:'Rechercher',de:'Suchen',it:'Cerca',ro:'Caută'}};
+const tabL=l=>NAVW[l]?NAVW[l][LANG]||NAVW[l].en:l==='Notifications'?Notif.w(0):Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
 // the gear next to the picture and name opens Settings; the picture and name themselves are not clickable
 function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
- set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
+ set('chats',n);set('notifications',Notif.count());set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
 
 async function route(){if(!me())return;if(location.hash==='#/profile'||location.hash==='#/settings/profile')history.replaceState(null,'','#/settings/account');const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
@@ -2772,6 +2847,7 @@ window.addEventListener('resize',()=>{if(ROUTE.view==='settings'&&!ROUTE.id&&isW
 function drawSide(){const el=$('#side'),r=ROUTE;
  if(r.view==='profile'){el.innerHTML='';return}
  if(r.view==='new')return newChat(el);if(r.view==='newgroup')return newGroup(el);
+ if(r.tab==='notifications')return Notif.list(el);
  if(r.tab==='chats')return chatList(el);if(r.tab==='calls')return callList(el);if(r.tab==='contacts')return contactList(el);if(r.tab==='settings')return settingsMenu(el)}
 
 function chatList(el){
@@ -3050,6 +3126,15 @@ function sideFold(flip){const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-si
  document.body.classList.toggle('sidehide',on);const l=on?t('Show list'):t('Hide list');b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',on);b.querySelector('svg').outerHTML=I(on?'panelopen':'panel');b.querySelector('.rl').textContent=on?t('Show'):t('Hide');
  b.onclick=()=>{sideFold(true);if(Chess.cur)Chess.draw()}}
 
+// The phone's Search button (like X's): News with the search box ready to type in
+function newsSearch(){const f=()=>{const i=$('.newsFind input');if(i){i.focus();i.scrollIntoView({block:'nearest'})}};if(ROUTE.view==='news'&&!ROUTE.id)return f();tabGo('#/news');setTimeout(f,350)}
+// Phones, like X: your picture at the top left of each list opens the menu (a swipe from the left edge does too)
+function phoneMe(){if(!me())return;for(const h of $$('#app .shead,#app .hubHead')){if(h.querySelector('.phMe'))continue;
+ const b=document.createElement('button');b.type='button';b.className='phMe';b.setAttribute('aria-label',t('Main'));b.innerHTML=av(me(),'sm');
+ b.onclick=e=>{e.stopPropagation();$('.railEdge')?.click()};h.prepend(b);
+ if(h.classList.contains('hubHead')&&!h.querySelector('.phLogo'))h.insertAdjacentHTML('beforeend','<span class="phLogo" aria-hidden="true">'+logo()+'</span>')}}
+new MutationObserver(()=>{if($('#app'))phoneMe()}).observe(document.documentElement,{childList:true,subtree:true});
+
 // One incremental text log per account. Both origins use the same wire format.
 // Acknowledgement and cursor are cached together. Retrying an insert is safe.
 function assistantLog(user,post,legacy,changed,failed){
@@ -3312,7 +3397,7 @@ async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
  el.innerHTML='<header class="chead" id="chead"></header>'+'<div class="msgs'+(kind==='a'?' ai-scroll':'')+'" id="msgs"><div class="inner" id="mlist"></div></div><button class="jumpdown hidden" type="button" id="jump" aria-label="'+t('Scroll down')+'">'+I('arrowdown')+'</button><div id="comp"></div>';
  Conv.head();Conv.composer();
  $('#mlist').innerHTML=topNote();
- const ms=$('#msgs');ms.addEventListener('scroll',()=>{const near=ms.scrollHeight-ms.scrollTop-ms.clientHeight<160;$('#jump').classList.toggle('hidden',near);if(ms.scrollTop<120&&CUR&&CUR.more&&!CUR.loading)Conv.older()},{passive:true});
+ const ms=$('#msgs');ms.addEventListener('scroll',()=>{const near=ms.scrollHeight-ms.scrollTop-ms.clientHeight<160;$('#jump')?.classList.toggle('hidden',near);if(ms.scrollTop<120&&CUR&&CUR.more&&!CUR.loading)Conv.older()},{passive:true});
  $('#jump').onclick=()=>Conv.bottom(true);
  await Conv.load();Push.clear('chat-'+id);const rr=CUR&&CUR.key===key&&Rem.seen(key);if(rr&&rr.msg)flashMsg(rr.msg)}
 
@@ -3729,7 +3814,7 @@ const Hub=(()=>{
    tipEl.innerHTML='<p>'+esc(hw(17,names))+'</p><button type="button" class="btn sm">'+esc(hw(18))+'</button>';
    edge.after(tipEl);edge.classList.add('hint');tipEl.onclick=tipOff
   };
-  setTimeout(tip,1800);
+  // no first-visit note any more: like X, your picture at the top left opens the menu (Dec 21)
   const drawer=on=>{
    if(on)tipOff();
    nav.classList.toggle('opened',on);edge.setAttribute('aria-expanded',String(on));
@@ -4920,7 +5005,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='4f42fa2bdd';let updLast=0,updShown=false;
+const BUILD='5147ee5c3a';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -4928,6 +5013,45 @@ async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))ret
   updShown=true;const el=document.createElement('div');el.className='updbar';el.setAttribute('role','status');el.innerHTML='<span>'+t('A new version of Paul2 is ready.')+'</span><button class="btn" type="button">'+I('refresh','s')+t('Update')+'</button><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x','s')+'</button>';
   el.querySelector('.btn').onclick=()=>location.reload();el.querySelector('.ibtn').onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(()=>checkUpdate(true),20*60e3);setTimeout(()=>checkUpdate(true),15e3);
+
+/* ================= Notifications (Paul2, Dec 21: "a notifications window too at the bottom", like X) =================
+   One list of what needs you: friend requests, missed calls, reminders that are due and messages from Paul2.
+   Nothing new is stored: it is built from what the app already loads (S.reqs, S.calls, REM.list, S.notices). */
+const Notif=(()=>{
+ const words={
+  en:['Notifications','sent you a friend request','Missed call','Missed video call','Reminder','Message from Paul2','Nothing new','Friend requests, missed calls and reminders show up here.','Accept','Open'],
+  nl:['Meldingen','stuurde je een vriendschapsverzoek','Gemiste oproep','Gemiste video-oproep','Herinnering','Bericht van Paul2','Niets nieuws','Vriendschapsverzoeken, gemiste oproepen en herinneringen komen hier.','Accepteren','Openen'],
+  fr:['Notifications','vous a envoyé une demande d’ami','Appel manqué','Appel vidéo manqué','Rappel','Message de Paul2','Rien de nouveau','Les demandes d’ami, appels manqués et rappels apparaissent ici.','Accepter','Ouvrir'],
+  de:['Mitteilungen','hat dir eine Freundschaftsanfrage geschickt','Verpasster Anruf','Verpasster Videoanruf','Erinnerung','Nachricht von Paul2','Nichts Neues','Freundschaftsanfragen, verpasste Anrufe und Erinnerungen erscheinen hier.','Annehmen','Öffnen'],
+  ro:['Notificări','ți-a trimis o cerere de prietenie','Apel ratat','Apel video ratat','Memento','Mesaj de la Paul2','Nimic nou','Cererile de prietenie, apelurile ratate și mementourile apar aici.','Acceptă','Deschide'],
+  it:['Notifiche','ti ha inviato una richiesta di amicizia','Chiamata persa','Videochiamata persa','Promemoria','Messaggio da Paul2','Niente di nuovo','Le richieste di amicizia, le chiamate perse e i promemoria compaiono qui.','Accetta','Apri']};
+ const w=i=>(words[LANG]||words.en)[i];
+ // the number on the bell: friend requests to me, missed calls not seen yet, messages from Paul2
+ const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length;
+ function items(){
+  const out=[];
+  for(const r of S.reqs.filter(r=>r.to===meId())){const u=USERS.get(r.from);if(u)out.push({at:r.created,html:row(av(u),'<b>'+esc(uname(u))+'</b> '+esc(w(1)),r.created,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+esc(w(8))+'</button>','#/p/'+u.id)})}
+  for(const c of (S.calls||[]).filter(c=>c.from!==meId()&&!c.answered&&c.ended).slice(0,30)){const g=c.group&&S.groups.get(c.group),u=g?null:USERS.get(c.from);
+   out.push({at:c.created,html:row(g?gav(g):av(u),'<b>'+esc(g?g.name:uname(u))+'</b> · '+esc(w(c.video?3:2)),c.created,'',g?'#/g/'+g.id:u?'#/u/'+u.id:'#/calls')})}
+  for(const x of REM.list.filter(x=>!x.done&&Rem.due(x))){const k=String(x.chat||''),cv=S.convs.get(k);
+   out.push({at:x.at,html:row('<span class="av nbadge">'+I('clock')+'</span>','<b>'+esc(w(4))+'</b>'+(cv?' · '+esc(convName(cv)):''),x.at,'','#/'+k.replace(':','/'))})}
+  for(const n of S.notices||[])out.push({at:n.created,html:row(officialAv(''),'<b>'+esc(w(5))+'</b><span class="ntext">'+esc(n.text||'')+'</span>',n.created,'','',n.id)});
+  return out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
+ function row(pic,text,at,end,go,notice){
+  return'<div class="row nrow"'+(go?' data-go="'+esc(go)+'" role="button" tabindex="0"':notice?' data-notice="'+esc(notice)+'" role="button" tabindex="0"':'')+'>'+pic+'<span class="mid"><span class="ntxt">'+text+'</span><span class="sub"><span>'+esc(at?shortWhen(at):'')+'</span></span></span>'+(end?'<span class="end">'+end+'</span>':'')+'</div>'}
+ async function list(el){
+  el.innerHTML='<div class="shead"><h1>'+esc(w(0))+'</h1></div><div class="sbody" id="nlist">'+skeleton()+'</div>';fitHead(el);
+  // missed calls count as seen once this page is open, like on the Calls page
+  try{if(!S.calls||Date.now()-(S.callsAt||0)>3e4){const r=await CallAPI.history();S.calls=r.items||[];S.callsAt=Date.now()}
+   await Promise.all(S.calls.map(c=>c.from&&c.from!==meId()?user(c.from):0))}catch(e){}
+  S.missed=0;LS.set('p2m-callseen',new Date().toISOString());badges();
+  if(ROUTE.tab!=='notifications')return;const box=$('#nlist');if(!box)return;
+  const all=items();
+  box.innerHTML=all.length?all.map(x=>x.html).join(''):'<div class="blank">'+I('bell')+'<b>'+esc(w(6))+'</b>'+esc(w(7))+'</div>';
+  box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{e.stopPropagation();busy(b,async()=>{try{await Friends.accept(b.dataset.acc);await Promise.all([loadReqs(),loadFriends()]);badges();list(el)}catch(err){toast(err.message)}})});
+  box.querySelectorAll('[data-notice]').forEach(b=>b.onclick=async()=>{try{await kill('notices',b.dataset.notice)}catch(e){}S.notices=S.notices.filter(n=>n.id!==b.dataset.notice);badges();list(el)});
+  box.querySelectorAll('[data-go][role=button]').forEach(b=>b.onkeydown=e=>{if(e.key==='Enter')go(b.dataset.go)})}
+ return{list,count,w}})();
 
 /* ================= invite friends -> Ambassador badge ================= */
 // Each person has a link paul2.org/#/invite/<their id>. Someone who signs up with it, or types the
@@ -5827,16 +5951,16 @@ function callsClosed(st){const ua=navigator.userAgent;
 function sLook(w){
  w.innerHTML='<div class="group"><div class="gt">'+t('Preview')+'</div><div class="preview"><div class="m first"><div class="b">'+t('Hey! Did you see the new design?')+'<span class="meta">10:41</span></div></div><div class="m me first"><div class="b">'+t('Yes, it looks great')+' 🎉<span class="meta">10:42'+I('check')+'</span></div></div></div></div>'+
   '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['system',t('System')],['light',t('Light')],['dark',t('Dark')]],PREFS.theme)+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Colour')+'</div><div class="swatches">'+ACCENTS.map(([c,n])=>'<button class="swatch'+(PREFS.accent===c?' on':'')+'" type="button" data-c="'+c+'" style="background:'+c+'" title="'+t(n)+'" aria-label="'+t(n)+'"></button>').join('')+
-   '<label class="swatch" title="'+t('Custom')+'" style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);cursor:pointer"><input type="color" id="cc" value="'+PREFS.accent+'" style="opacity:0;width:100%;height:100%;cursor:pointer"></label></div></div>'+
+  '<div class="group"><div class="gt">'+t('Colour')+'</div><div class="swatches">'+ACCENTS.map(([c,n])=>'<button class="swatch'+(PREFS.accent===c?' on':'')+'" type="button" data-c="'+c+'" style="background:'+(c==='mono'?'linear-gradient(135deg,#0f1419 50%,#ffffff 50%);box-shadow:inset 0 0 0 1px #cfd9de':c)+'" title="'+t(n)+'" aria-label="'+t(n)+'"></button>').join('')+
+   '<label class="swatch" title="'+t('Custom')+'" style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);cursor:pointer"><input type="color" id="cc" value="'+(PREFS.accent==='mono'?'#0f1419':PREFS.accent)+'" style="opacity:0;width:100%;height:100%;cursor:pointer"></label></div></div>'+
   '<div class="group"><div class="gt">'+t('Chat wallpaper')+'</div><div class="walls">'+Object.entries(WALLS).map(([k,v])=>'<button class="wall'+(PREFS.wall===k?' on':'')+'" type="button" data-w="'+k+'" style="background-color:var(--chatbg);background-image:'+(v[1]||'none')+';background-size:'+(v[2]||'auto')+'"><span>'+t(v[0])+'</span></button>').join('')+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Text size')+'</div><div style="padding:6px 16px 16px">'+seg('fs',[[14,t('Small')],[15,t('Normal')],[16,t('Large')],[18,t('Huge')]],PREFS.fs)+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Message bubbles')+'</div><div style="padding:6px 16px 16px">'+seg('bb',[['round',t('Round')],['soft',t('Soft')],['square',t('Square')]],PREFS.bubble)+'</div></div>'+
   '<div class="group"><div class="gt">'+t('Chat list')+'</div><div style="padding:6px 16px 16px">'+seg('dn',[['normal',t('Comfortable')],['compact',t('Compact')]],PREFS.density)+'</div></div>'+
   '<button class="btn ghost wide" type="button" id="rs">'+t('Reset to default')+'</button>';
  wireSeg('th',v=>savePrefs({theme:v}));wireSeg('fs',v=>savePrefs({fs:+v}));wireSeg('bb',v=>savePrefs({bubble:v}));wireSeg('dn',v=>savePrefs({density:v}));
- w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savePrefs({accent:b.dataset.c});sLook(w)});
- $('#cc').onchange=e=>{savePrefs({accent:e.target.value});sLook(w)};
+ w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savePrefs({accent:b.dataset.c,accentSet:true});sLook(w)});
+ $('#cc').onchange=e=>{savePrefs({accent:e.target.value,accentSet:true});sLook(w)};
  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{savePrefs({wall:b.dataset.w});w.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#rs').onclick=()=>{const {muted}=PREFS;savePrefs(Object.assign({},PDEF,{muted}));sLook(w)}}
 

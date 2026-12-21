@@ -4,7 +4,8 @@ let LANG=(()=>{const s=LS.get('p2m-lang')||LS.get('paul2-lang');if(s&&LANGS.some
 function t(s,vars){let r=(LANG!=='en'&&TR[LANG]&&TR[LANG][s])||s;if(vars)for(const k in vars)r=r.split('{'+k+'}').join(vars[k]);return r}
 function setLang(l){LANG=l;LS.set('p2m-lang',l);document.documentElement.lang=l;savePrefs({lang:l})}
 
-const ACCENTS=[['#2b5cff','Paul2'],['#2c6bed','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red'],['#4b5563','Graphite']];
+// 'mono' = black and white like X (Paul2, Dec 21: "black and white not blue"), the default; the colours stay to pick
+const ACCENTS=[['mono','Paul2'],['#2b5cff','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red'],['#4b5563','Graphite']];
 const WALLS={
  none:['None',''],
  dots:['Dots','radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1.4px)','18px 18px'],
@@ -14,21 +15,24 @@ const WALLS={
  mint:['Mint','linear-gradient(160deg,color-mix(in srgb,#0f9d8a 18%,var(--chatbg)),var(--chatbg) 60%)','cover'],
  sunset:['Sunset','linear-gradient(170deg,color-mix(in srgb,#f07c1e 16%,var(--chatbg)),color-mix(in srgb,#e5407a 12%,var(--chatbg)) 50%,color-mix(in srgb,#7c4dff 12%,var(--chatbg)))','cover'],
  night:['Night','radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,#7c4dff 20%,transparent),transparent 45%)','cover']};
-const PDEF={theme:'system',accent:'#2b5cff',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
-let PREFS=Object.assign({},PDEF,LS.get('p2m-prefs')||{});
+const PDEF={theme:'system',accent:'mono',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
+// Paul2 blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
+const monoFix=p=>{if(p.accent==='#2b5cff'&&!p.accentSet)p.accent='mono';return p};
+let PREFS=monoFix(Object.assign({},PDEF,LS.get('p2m-prefs')||{}));
 let prefT=0;
 function savePrefs(ch,local){Object.assign(PREFS,ch);LS.set('p2m-prefs',PREFS);applyPrefs();if(local||!me())return;clearTimeout(prefT);
  prefT=setTimeout(()=>{const p=Object.assign({},PREFS,{lang:LANG});edit('users',meId(),{prefs:p}).then(r=>{if(r&&r.id)setMe(r)}).catch(()=>{})},900)}
 /* light/dark is chosen per device (a phone and a computer can differ); everything else follows the account */
-function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&Object.keys(p).length){const {lang,...rest}=p;const mine=LS.get('p2m-prefs')||{};PREFS=Object.assign({},PDEF,rest);if(mine.theme)PREFS.theme=mine.theme;LS.set('p2m-prefs',PREFS);if(lang&&LANGS.some(l=>l[0]===lang)&&lang!==LANG){LANG=lang;LS.set('p2m-lang',lang)}applyPrefs()}}
+function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&Object.keys(p).length){const {lang,...rest}=p;const mine=LS.get('p2m-prefs')||{};PREFS=monoFix(Object.assign({},PDEF,rest));if(mine.theme)PREFS.theme=mine.theme;LS.set('p2m-prefs',PREFS);if(lang&&LANGS.some(l=>l[0]===lang)&&lang!==LANG){LANG=lang;LS.set('p2m-lang',lang)}applyPrefs()}}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isDark(){return PREFS.theme==='dark'||(PREFS.theme==='system'&&darkMQ.matches)}
 function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.toggle('dark',isDark());r.classList.toggle('compact',PREFS.density==='compact');
- st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
- st.setProperty('--r-bubble',{round:'18px',soft:'12px',square:'6px'}[PREFS.bubble]||'18px');
+ if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
+ // bubbles are squarer since Dec 21 (Paul2: "the chat bubbles should be more squared")
+ st.setProperty('--r-bubble',{round:'12px',soft:'8px',square:'4px'}[PREFS.bubble]||'12px');
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');
  barColor();document.documentElement.lang=LANG}
 /* the browser/system bars take this colour (on iPhone also the strip under the app) */
-function barColor(){const c=!!document.querySelector('#call:not(.mini),#inc');document.documentElement.classList.toggle('incall',c);const m=$('meta[name=theme-color]');if(m)m.content=c?(isDark()?'#0b0e13':'#eef0f4'):isDark()?'#14171c':'#ffffff'}
+function barColor(){const c=!!document.querySelector('#call:not(.mini),#inc');document.documentElement.classList.toggle('incall',c);const m=$('meta[name=theme-color]');if(m)m.content=c?(isDark()?'#0b0e13':'#eef0f4'):isDark()?'#000000':'#ffffff'}
 darkMQ.addEventListener&&darkMQ.addEventListener('change',applyPrefs);
 const TR={};

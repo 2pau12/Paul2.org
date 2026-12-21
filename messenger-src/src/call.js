@@ -170,8 +170,10 @@ function miniDrag(el){let d=null;
 // x,y = top-left corner. Default: top right, under the chat's top bar, away from the message box
 function miniPlace(x,y){const el=CALL.el;if(!el)return;if(!CALL.mini||CALL.pip||!isWide()){el.style.left=el.style.top='';return}
  const w=el.offsetWidth||340,h=el.offsetHeight||240;
- if(x==null){let p=null;try{p=JSON.parse(LS.get('p2m-minipos')||'null')}catch(e){}if(p){x=p.x*innerWidth;y=p.y*innerHeight}else{x=innerWidth-w-20;y=76}}
- el.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,x)))+'px';el.style.top=Math.round(Math.max(8,Math.min(innerHeight-h-8,y)))+'px'}
+ // iPad Home Screen app: the app starts under a plain strip at the top; the small window stays below it too
+ const top0=Math.max(0,Math.round(($('#app')||el).getBoundingClientRect().top)||0);
+ if(x==null){let p=null;try{p=JSON.parse(LS.get('p2m-minipos')||'null')}catch(e){}if(p){x=p.x*innerWidth;y=p.y*innerHeight}else{x=innerWidth-w-20;y=top0+76}}
+ el.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,x)))+'px';el.style.top=Math.round(Math.max(top0+8,Math.min(innerHeight-h-8,y)))+'px'}
 addEventListener('resize',()=>{if(CALL.mini)miniPlace()});
 
 /* ---------- pop out: the call floats above every app, also when Paul2 is in the background ----------

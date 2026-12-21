@@ -287,7 +287,7 @@
 286|Gib dich nicht als jemand anderes aus.
 287|Nichts Illegales.
 288|Halte eine Nachricht gedrückt (oder nutze ⋯), um sie zu melden. Moderatoren können Inhalte entfernen und Konten sperren.
-289|Zuletzt aktualisiert: 10. Dezember 2026
+289|Zuletzt aktualisiert: 21. Dezember 2026
 290|Was wir speichern
 291|Deine E-Mail-Adresse, deinen Benutzernamen, Namen, dein Bild und deine Bio; wer deine Freunde sind; deine Gruppen; und deine Nachrichten in verschlossener (verschlüsselter) Form. Wir speichern auch die Fotos und Videos, die du sendest, und eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde).
 292|Was wir nicht sehen können
@@ -297,7 +297,7 @@
 296|Keine Werbung, kein Verkauf
 297|Es gibt keine Werbung und wir verkaufen oder teilen deine Daten nie. Alles liegt auf unserem eigenen Server in der EU (Helsinki).
 298|Deine Wahl
-299|Du kannst deine Daten jederzeit herunterladen oder dein Konto löschen, unter Einstellungen > Konto und Sicherheit.
+299|Du kannst deine Daten jederzeit herunterladen oder dein Konto löschen, unter Einstellungen > Konto.
 300|Kontakt
 301|Fragen? Schreib uns an
 302|Sprache
@@ -749,8 +749,8 @@
 748|Diese Datei konnte auf deinem Gerät nicht geprüft werden. Versuch es noch einmal.
 749|Das kann nicht gesendet werden: Es scheint Nacktheit zu enthalten.
 750|Diese Story kann auf diesem Gerät nicht gelesen werden.
-751|Fotos, Videos, GIFs und Storys sind ebenfalls Ende-zu-Ende-verschlüsselt. Dein Gerät prüft sie vor dem Senden auf Nacktheit (dafür wird nichts hochgeladen), und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht.
-752|Deine E-Mail, dein Benutzername, Name, Bild und Bio; wer deine Freunde sind; deine Gruppen; und deine Nachrichten, Fotos, Videos und Storys in gesperrter (verschlüsselter) Form. Außerdem speichern wir eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde).
+751|Fotos, Videos und GIFs sind ebenfalls Ende-zu-Ende-verschlüsselt. Dein Gerät prüft sie vor dem Senden auf Nacktheit (dafür wird nichts hochgeladen), und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht.
+752|Deine E-Mail, dein Benutzername, Name, Bild und Bio; wer deine Freunde sind; deine Gruppen; und deine Nachrichten, Fotos und Videos in gesperrter (verschlüsselter) Form. Außerdem speichern wir eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde).
 753|Sie werden auf deinem Gerät gesperrt, bevor sie hochgeladen werden, daher speichert unser Server nur unlesbare Dateien, die nur die Personen im Chat öffnen können. Dein Gerät prüft sie vor dem Senden auf Nacktheit, und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht. Wenn jemand ein Foto oder Video meldet, schickt seine App es an unsere Moderatoren. Fotos und Videos, die vor dem 11. Dezember 2026 gesendet wurden, wurden ohne Ende-zu-Ende-Verschlüsselung gespeichert.
 754|Storys werden den Freunden gezeigt, die du beim Posten hast, und nach 24 Stunden gelöscht. Sie sind für diese Freunde Ende-zu-Ende-verschlüsselt.
 755|Teilt Bildschirm
@@ -868,7 +868,7 @@
 867|Gemeldete Konten prüfen
 868|Du bist Moderator
 869|Prüfe, was gemeldet wird. Markiere es als erledigt, wenn alles in Ordnung ist, oder sperre ein Konto, das gegen die Regeln verstößt.
-870|Fragen? Nutze Feedback senden in der App oder schreib uns an
+870|Fragen? Nutze Support unter Einstellungen > Hilfe oder schreib uns an
 871|Foto senden
 872|Video senden
 873|Das Video ist zu groß (max. 100 MB).

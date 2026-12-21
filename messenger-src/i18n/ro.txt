@@ -287,7 +287,7 @@
 286|Nu te da drept altcineva.
 287|Nimic ilegal.
 288|Ține apăsat pe un mesaj (sau folosește ⋯) ca să-l raportezi. Moderatorii pot șterge conținut și pot bana conturi.
-289|Ultima actualizare: 10 decembrie 2026
+289|Ultima actualizare: 21 decembrie 2026
 290|Ce păstrăm
 291|E-mailul, numele de utilizator, numele, poza și descrierea ta; cine îți sunt prietenii; grupurile tale; și mesajele tale în formă încuiată (criptată). Păstrăm și fotografiile și videoclipurile pe care le trimiți și o listă a apelurilor tale (cine și când, niciodată ce s-a spus).
 292|Ce nu putem vedea
@@ -297,7 +297,7 @@
 296|Fără reclame, fără vânzare
 297|Nu există reclame și nu vindem și nu distribuim niciodată datele tale. Totul e stocat pe serverul nostru propriu din UE (Helsinki).
 298|Alegerile tale
-299|Îți poți descărca datele sau șterge contul oricând din Setări > Cont și securitate.
+299|Îți poți descărca datele sau șterge contul oricând din Setări > Cont.
 300|Contact
 301|Întrebări? Scrie-ne la
 302|Limbă
@@ -749,8 +749,8 @@
 748|Fișierul nu a putut fi verificat pe dispozitivul tău. Încearcă din nou.
 749|Nu se poate trimite: pare să conțină nuditate.
 750|Această poveste nu poate fi citită pe acest dispozitiv.
-751|Fotografiile, videoclipurile, GIF-urile și poveștile sunt și ele criptate integral. Dispozitivul tău verifică dacă există nuditate înainte de trimitere (nu se încarcă nimic pentru asta), iar dispozitivul destinatarului estompează tot ce pare nuditate.
-752|E-mailul, numele de utilizator, numele, poza și descrierea ta; cine sunt prietenii tăi; grupurile tale; și mesajele, fotografiile, videoclipurile și poveștile tale în formă blocată (criptată). Păstrăm și o listă a apelurilor tale (cine și când, niciodată ce s-a spus).
+751|Fotografiile, videoclipurile și GIF-urile sunt și ele criptate integral. Dispozitivul tău verifică dacă există nuditate înainte de trimitere (nu se încarcă nimic pentru asta), iar dispozitivul destinatarului estompează tot ce pare nuditate.
+752|E-mailul, numele de utilizator, numele, poza și descrierea ta; cine sunt prietenii tăi; grupurile tale; și mesajele, fotografiile și videoclipurile tale în formă blocată (criptată). Păstrăm și o listă a apelurilor tale (cine și când, niciodată ce s-a spus).
 753|Acestea sunt blocate pe dispozitivul tău înainte de a fi încărcate, așa că serverul nostru păstrează doar fișiere ilizibile pe care doar persoanele din chat le pot deschide. Dispozitivul tău verifică dacă există nuditate înainte de trimitere, iar dispozitivul destinatarului estompează tot ce pare nuditate. Dacă cineva raportează o fotografie sau un videoclip, aplicația lui îl trimite moderatorilor noștri. Fotografiile și videoclipurile trimise înainte de 11 decembrie 2026 au fost stocate fără criptare integrală.
 754|Poveștile sunt arătate prietenilor pe care îi ai când le publici și sunt șterse după 24 de ore. Sunt criptate integral pentru acești prieteni.
 755|Partajează ecranul
@@ -868,7 +868,7 @@
 867|Verifică conturile raportate
 868|Ești moderator
 869|Verifică ce raportează oamenii. Marchează ca rezolvat dacă e în regulă sau interzice un cont care încalcă regulile.
-870|Întrebări? Folosește Trimite feedback din aplicație sau scrie-ne la
+870|Întrebări? Folosește Suport din Setări > Ajutor sau scrie-ne la
 871|Trimite fotografia
 872|Trimite videoclipul
 873|Videoclipul este prea mare (max. 100 MB).

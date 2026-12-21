@@ -2189,6 +2189,17 @@ input{text-overflow:ellipsis}
  html.iosapp #app .shead{padding-top:14px}
  html.iosapp #app .chead{padding-top:8px}
  html.iosapp #app .hubHead{padding-top:12px}
+ /* the sign-in screens' language picker sat under that strip, only its lower edge showed */
+ html.iosapp .langsel{top:calc(var(--iptop) + 10px)}
+ /* The same for everything that covers the whole screen instead of sitting inside the app's box: chat and group info
+    (its title and Close button were under the strip), the photo viewer (its Close and Download buttons), a call
+    (the name of who you are calling) and the pages opened from a link. */
+ html.iosapp .drawer.on{top:var(--iptop)}
+ html.iosapp .lightbox .ibtn{top:calc(var(--iptop) + 12px)}
+ html.iosapp .call:not(.mini){padding-top:calc(var(--iptop) + 6px)}
+ html.iosapp .linkov{padding-top:calc(var(--iptop) + 24px)}
+ /* behind a photo the strip is black like the viewer, not a white band across it */
+ html.iosapp:has(.lightbox)::before{background:#000}
 }
 /* Top stories pictures: Safari left them empty (height:100% inside a grid box); pin them to the box instead */
 .topPic{position:relative}
@@ -2293,3 +2304,43 @@ html:not(.mono){--hl:var(--accent)}
 .sideFull>.newsExpand{display:block;margin:0;padding:12px 16px 0}
 .sideFull .newsStory{border:0}
 .sidesNote{margin:0;padding:4px 20px 26px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+
+/* ---- Dec 22 full review (phone, iPad, laptop, PC in six languages) ---- */
+/* Pop-up messages: "left:50%" left them only half the screen, so on phones they wrapped into a narrow column and
+   split long words ("Freundschaftsanfr age"). They now take the width of their text, up to the screen. */
+#toast{width:max-content}
+/* A button's label breaks between words, not inside one ("Herausforderu ng senden"): the span inside followed the
+   page's break-anywhere rule, so the button did not know how much room its longest word needs. */
+.item>.btn>span,.sheet .btns .btn>span,.chacts .btn>span,.invacts .btn>span{overflow-wrap:normal}
+/* 320 px phones: one long word as a sheet title ("Datenschutzerklärung") fits on its line. */
+@media(max-width:350px){.sheet h3{font-size:17.5px;hyphens:auto;-webkit-hyphens:auto}}
+/* Thaleon's start screen: smaller picture and fewer example questions on short screens, so the note at the top,
+   the examples and the message box all fit; the "New chat" chip gets the room it needs in French and Romanian */
+@media(max-width:759px){
+ .main.vega .aihero{margin-top:10px}
+ .aihero .av.xl{width:64px;height:64px}
+ .aihero h2,.main.vega .aihero h2{font-size:24px;margin:8px 0 2px}
+ .aihero p{margin-bottom:12px}
+}
+@media(max-width:759px) and (max-height:849px){.aiidea:nth-child(n+5){display:none}}
+@media(max-width:759px) and (max-height:819px){.aiidea:nth-child(n+4){display:none}}
+@media(max-width:759px) and (max-height:709px){.aiidea:nth-child(n+3){display:none}}
+@media(max-width:759px) and (max-height:655px){.aiidea:nth-child(n+2){display:none}}
+@media(max-width:759px) and (max-height:599px){.aihero p{display:none}}
+@media(min-width:760px) and (max-height:819px){.aiidea:nth-child(n+5){display:none}}
+@media(min-width:760px) and (max-height:719px){.aiidea:nth-child(n+4){display:none}}
+@media(min-width:760px) and (max-height:665px){.aiidea:nth-child(n+3){display:none}}
+@media(min-width:760px) and (max-height:611px){.aiidea:nth-child(n+2){display:none}}
+@media(min-width:760px) and (max-height:559px){
+ .main.vega .aihero{margin-top:6px}
+ .aihero .av.xl{width:40px;height:40px}
+ .aihero h2,.main.vega .aihero h2{font-size:22px;margin:4px 0 0}
+ .aihero p{display:none}
+}
+@media(max-width:620px){
+ #chead:has(.aiconv){padding-left:10px}
+ #chead:has(.aiconv) .who{gap:0;min-width:0;width:36px}
+ #chead:has(.aiconv) .aiconv{padding:0 8px 0 10px}
+ #chead:has(.aiconv) #ainew{width:36px}
+ #chead:has(.aiconv) .tierTrigger{padding-left:9px;padding-right:9px;gap:6px}
+}

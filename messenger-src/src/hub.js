@@ -351,7 +351,7 @@ const Hub=(()=>{
    }
   };
 
-  let publisher='',prior=null,translationQueue=Promise.resolve();
+  let publisher='',prior=null,viaEvent=null,eventStory=null,translationQueue=Promise.resolve();
   function logo(name){
    const b=document.createElement('span');b.className='brandMark';b.innerHTML=I('globe');
    if(!Object.hasOwn(providers,name))return b;
@@ -362,14 +362,29 @@ const Hub=(()=>{
   }
   function visit(name){
    if(!Object.hasOwn(providers,name))return;
-   if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
+   if(!publisher&&!eventId)stepIn();else if(eventId&&eventStory)viaEvent=eventStory;eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
   }
   // Every publisher's report of one event (the "All sides" button on a post and the cards on top).
   function cover(x){
-   if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
+   if(!publisher&&!eventId)stepIn();viaEvent=null;eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
   }
+  // Opening a publisher's page or "All sides" is one step in the browser's history, so the phone's back swipe and
+  // the Back button of the browser close it like its own Back button does, instead of leaving News.
+  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop};try{history.pushState({p2news:1},'',location.hash)}catch{}}
+  const stepOut=()=>{
+   if(!wrap.isConnected)return removeEventListener('popstate',stepOut);
+   if(alive()&&(publisher||eventId)&&/^#\/news(\/saved)?$/.test(location.hash)&&!(history.state&&history.state.p2news))back()
+  };
+  addEventListener('popstate',stepOut);
+  // News opened on that extra step without its page (the menu was used meanwhile, or a reload): step back to the feed's own entry.
+  if(history.state&&history.state.p2news&&/^#\/news(\/saved)?$/.test(location.hash))try{history.back()}catch{}
+  function leave(){if(history.state&&history.state.p2news)try{return history.back()}catch{}back()}
   // Back from a publisher's page or an event: the feed as it was, at the same place.
-  function leave(){
+  function back(){
+   // A publisher's page opened from "All sides" goes back to "All sides" first, not straight to the feed.
+   if(publisher&&viaEvent){const x=viaEvent;viaEvent=null;try{history.pushState({p2news:1},'',location.hash)}catch{}
+    eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';return load()}
+   viaEvent=null;
    const p=prior||{mode:'personal',query:'',single:'',filters:{},top:0};prior=null;publisher='';eventId='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();
    const c=feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&feedCache.mode===mode&&plain()?feedCache:null;
    if(c)load(false,false,c);else load().then(()=>wrap.scrollTop=p.top)
@@ -481,7 +496,11 @@ const Hub=(()=>{
    };body.append(card)
   }
   function reflect(){const n=Object.values(filters).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n)}
-  function switchTo(m,q=''){publisher='';eventId='';single='';query=q;input.value=q;mode=m;load()}
+  function switchTo(m,q=''){
+   // a tab chosen on a publisher's page or in "All sides" also closes that page's step in the browser's history
+   const sub=publisher||eventId;publisher='';eventId='';viaEvent=null;single='';query=q;input.value=q;mode=m;
+   if(sub&&m!=='saved'&&history.state&&history.state.p2news)try{history.back()}catch{}
+   load()}
   // A plain tab: no search, no single post, no publisher page, no event, no filters.
   const plain=()=>!query&&!single&&!publisher&&!eventId&&!Object.values(filters).some(Boolean);
   function toggle(key,a){const l=prefs[key];prefs[key]=l.includes(a)?l.filter(x=>x!==a):[a,...l].slice(0,key==='watch'?25:350);return save()}
@@ -807,10 +826,10 @@ const Hub=(()=>{
    const savedPage=mode==='saved'&&!single&&!publisher;
    if(!append){wrap.classList.toggle('bookmarksView',savedPage);
    handle.textContent=savedPage?bookmarkLabel():w(0);$('[data-prefs]',wrap).hidden=savedPage;
-   directory.hidden=savedPage||mode==='following'&&!query&&!single&&!publisher;
+   directory.hidden=savedPage;
    if(alive()&&ROUTE.view==='news'&&!single&&(!ROUTE.id||ROUTE.id==='saved')){
     const next=savedPage?'#/news/saved':'#/news';
-    if(location.hash!==next){history.replaceState(null,'',next);ROUTE=parseRoute()}
+    if(location.hash!==next){history.replaceState(history.state,'',next);ROUTE=parseRoute()}
     $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===ROUTE.tab||(savedPage&&b.classList.contains('tab')&&b.dataset.tab==='news')))
    }
    positionSearch();}
@@ -861,7 +880,7 @@ const Hub=(()=>{
     }else if(cacheLive&&feedCache&&!cached){feedCache.items.push(...r.items);feedCache.offset=offset;feedCache.more=!!r.more;feedCache.last=r.last}
     if(r.more){const next=document.createElement('button');next.className='btn ghost newsNext';next.textContent=w(28);next.onclick=()=>{next.disabled=true;load(true)};body.append(next);
      if('IntersectionObserver' in window){const obs=observer=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){obs.disconnect();if(n===seq&&alive())next.click()}},{root:wrap,rootMargin:'240px'});obs.observe(next)}}
-    else if(r.last)body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+w(30)+' · '+date(r.last)+'</div>');
+    else if(typeof r.last==='number'&&r.last>0)body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+w(30)+' · '+date(r.last)+'</div>');
     if(query&&!append&&!single&&!savedPage){const notice=document.createElement('div');notice.className='newsArchive';const status=r.archive&&r.archive!=='ok'?archiveWords[4]:'';if(status)notice.append(document.createTextNode(status+' '));const link=document.createElement('a');link.href='https://news.google.com/search?q='+encodeURIComponent(query);link.target='_blank';link.rel='noopener noreferrer';link.textContent=archiveWords[1];notice.append(link);const chips=$('.newsChips',body);if(chips&&r.items.length)chips.after(notice);else body.append(notice)}
     if(cached)wrap.scrollTop=cached.y||0;
     return true

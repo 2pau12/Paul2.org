@@ -287,7 +287,7 @@
 286|Ne te fais pas passer pour quelqu’un d’autre.
 287|Rien d’illégal.
 288|Appuie longuement sur un message (ou utilise ⋯) pour le signaler. Les modérateurs peuvent supprimer du contenu et bannir des comptes.
-289|Dernière mise à jour : 10 décembre 2026
+289|Dernière mise à jour : 21 décembre 2026
 290|Ce que nous conservons
 291|Ton e-mail, ton nom d’utilisateur, ton nom, ta photo et ta bio ; qui sont tes amis ; tes groupes ; et tes messages sous forme verrouillée (chiffrée). Nous conservons aussi les photos et vidéos que tu envoies, et une liste de tes appels (qui et quand, jamais ce qui a été dit).
 292|Ce que nous ne pouvons pas voir
@@ -297,7 +297,7 @@
 296|Pas de pub, pas de revente
 297|Il n’y a pas de publicité et nous ne vendons ni ne partageons jamais tes données. Tout est stocké sur notre propre serveur dans l’UE (Helsinki).
 298|Tes choix
-299|Tu peux télécharger tes données ou supprimer ton compte à tout moment dans Réglages > Compte et sécurité.
+299|Tu peux télécharger tes données ou supprimer ton compte à tout moment dans Réglages > Compte.
 300|Contact
 301|Des questions ? Écris-nous à
 302|Langue
@@ -749,8 +749,8 @@
 748|Impossible de vérifier ce fichier sur ton appareil. Réessaie.
 749|Impossible d’envoyer ceci : cela semble contenir de la nudité.
 750|Cette story ne peut pas être lue sur cet appareil.
-751|Les photos, vidéos, GIF et stories sont aussi chiffrés de bout en bout. Ton appareil vérifie l’absence de nudité avant l’envoi (rien n’est envoyé pour cette vérification), et l’appareil du destinataire floute tout ce qui ressemble à de la nudité.
-752|Ton e-mail, nom d’utilisateur, nom, photo et bio ; qui sont tes amis ; tes groupes ; et tes messages, photos, vidéos et stories sous forme verrouillée (chiffrée). Nous gardons aussi une liste de tes appels (qui et quand, jamais ce qui a été dit).
+751|Les photos, vidéos et GIF sont aussi chiffrés de bout en bout. Ton appareil vérifie l’absence de nudité avant l’envoi (rien n’est envoyé pour cette vérification), et l’appareil du destinataire floute tout ce qui ressemble à de la nudité.
+752|Ton e-mail, nom d’utilisateur, nom, photo et bio ; qui sont tes amis ; tes groupes ; et tes messages, photos et vidéos sous forme verrouillée (chiffrée). Nous gardons aussi une liste de tes appels (qui et quand, jamais ce qui a été dit).
 753|Ils sont verrouillés sur ton appareil avant d’être envoyés, donc notre serveur ne garde que des fichiers illisibles que seules les personnes de la discussion peuvent ouvrir. Ton appareil vérifie l’absence de nudité avant l’envoi, et l’appareil du destinataire floute tout ce qui ressemble à de la nudité. Si quelqu’un signale une photo ou une vidéo, son app l’envoie à nos modérateurs. Les photos et vidéos envoyées avant le 11 décembre 2026 ont été stockées sans chiffrement de bout en bout.
 754|Les stories sont montrées aux amis que tu as au moment de la publication et sont supprimées après 24 heures. Elles sont chiffrées de bout en bout pour ces amis.
 755|Partage d’écran
@@ -868,7 +868,7 @@
 867|Voir les comptes signalés
 868|Tu es modérateur
 869|Vérifie ce que les gens signalent. Marque-le comme traité si tout va bien, ou bannis un compte qui enfreint les règles.
-870|Des questions ? Utilisez Envoyer un avis dans l’app, ou écrivez-nous à
+870|Des questions ? Utilise Support dans Réglages > Aide, ou écris-nous à
 871|Envoyer la photo
 872|Envoyer la vidéo
 873|Cette vidéo est trop lourde (100 Mo max).

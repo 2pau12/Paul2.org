@@ -287,7 +287,7 @@
 286|Non fingere di essere qualcun altro.
 287|Niente di illegale.
 288|Tieni premuto un messaggio (o usa ⋯) per segnalarlo. I moderatori possono rimuovere contenuti e bannare account.
-289|Ultimo aggiornamento: 10 dicembre 2026
+289|Ultimo aggiornamento: 21 dicembre 2026
 290|Cosa conserviamo
 291|La tua email, il nome utente, il nome, l’immagine e la bio; chi sono i tuoi amici; i tuoi gruppi; e i tuoi messaggi in forma bloccata (crittografata). Conserviamo anche le foto e i video che invii e un elenco delle tue chiamate (chi e quando, mai cosa è stato detto).
 292|Cosa non possiamo vedere
@@ -297,7 +297,7 @@
 296|Niente pubblicità, niente vendita
 297|Non ci sono pubblicità e non vendiamo né condividiamo mai i tuoi dati. Tutto è salvato sul nostro server nell’UE (Helsinki).
 298|Le tue scelte
-299|Puoi scaricare i tuoi dati o eliminare il tuo account in qualsiasi momento in Impostazioni > Account e sicurezza.
+299|Puoi scaricare i tuoi dati o eliminare il tuo account in qualsiasi momento in Impostazioni > Account.
 300|Contatto
 301|Domande? Scrivici a
 302|Lingua
@@ -749,8 +749,8 @@
 748|Impossibile controllare questo file sul tuo dispositivo. Riprova.
 749|Non si può inviare: sembra contenere nudità.
 750|Questa storia non può essere letta su questo dispositivo.
-751|Anche foto, video, GIF e storie sono crittografati end-to-end. Il tuo dispositivo li controlla per la nudità prima dell’invio (per quel controllo non viene caricato niente) e il dispositivo di chi riceve sfoca tutto ciò che sembra nudità.
-752|La tua email, il nome utente, il nome, l’immagine e la bio; chi sono i tuoi amici; i tuoi gruppi; e i tuoi messaggi, foto, video e storie in forma bloccata (crittografata). Conserviamo anche un elenco delle tue chiamate (chi e quando, mai cosa è stato detto).
+751|Anche foto, video e GIF sono crittografati end-to-end. Il tuo dispositivo li controlla per la nudità prima dell’invio (per quel controllo non viene caricato niente) e il dispositivo di chi riceve sfoca tutto ciò che sembra nudità.
+752|La tua email, il nome utente, il nome, l’immagine e la bio; chi sono i tuoi amici; i tuoi gruppi; e i tuoi messaggi, foto e video in forma bloccata (crittografata). Conserviamo anche un elenco delle tue chiamate (chi e quando, mai cosa è stato detto).
 753|Vengono bloccati sul tuo dispositivo prima di essere caricati, quindi il nostro server conserva solo file criptati che possono aprire solo le persone nella chat. Il tuo dispositivo li controlla per la nudità prima dell’invio e il dispositivo di chi riceve sfoca tutto ciò che sembra nudità. Se qualcuno segnala una foto o un video, la sua app lo invia ai nostri moderatori. Le foto e i video inviati prima dell’11 dicembre 2026 sono stati salvati senza crittografia end-to-end.
 754|Le storie vengono mostrate agli amici che hai quando le pubblichi e vengono eliminate dopo 24 ore. Sono crittografate end-to-end per quegli amici.
 755|Condivisione schermo
@@ -868,7 +868,7 @@
 867|Controlla gli account segnalati
 868|Sei un moderatore
 869|Controlla cosa segnalano le persone. Segna come gestita se va tutto bene, oppure banna un account che infrange le regole.
-870|Domande? Usa Invia feedback nell’app, oppure scrivici a
+870|Domande? Usa Supporto in Impostazioni > Aiuto, oppure scrivici a
 871|Invia foto
 872|Invia video
 873|Il video è troppo grande (max 100 MB).

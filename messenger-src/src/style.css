@@ -2147,8 +2147,9 @@ input{text-overflow:ellipsis}
 @media(max-width:759px){
  :root{--phbar:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
  html.shortvp{--phbar:59px}
- html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:var(--phbar)}
- html:not(.kb) body.thaleon:not(.open) .jumpdown{bottom:calc(84px + var(--phbar))}
+ /* only while the bar is really there: it also hides while a text box is focused (rule near the end of this file) */
+ html:not(.kb) body.thaleon:not(.open):not(:has(input:focus,textarea:focus,[contenteditable=true]:focus)) #comp{padding-bottom:var(--phbar)}
+ html:not(.kb) body.thaleon:not(.open):not(:has(input:focus,textarea:focus,[contenteditable=true]:focus)) .jumpdown{bottom:calc(84px + var(--phbar))}
  /* New group has no bottom bar (body.subpage), so its list does not need the bar's room under it */
  .side .sbody.pick{padding-bottom:12px}
 }

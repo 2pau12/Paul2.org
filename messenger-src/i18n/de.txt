@@ -1235,3 +1235,5 @@
 1234|Zwei kurze Schritte, dann sag einfach „Hey Thaleon“.
 1235|Das iPhone fragt jedes Mal nach dem Mikrofon, wenn du Paul2 vom Home-Bildschirm öffnest. Das ist Apples Regel für Web-Apps. In Safari kannst du es dauerhaft erlauben: Öffne paul2.org, tippe auf das Seitenmenü neben der Adresse, dann Website-Einstellungen, Mikrofon, Erlauben.
 1236|Damit das iPhone nicht jedes Mal nach dem Mikrofon fragt: Tippe auf das Seitenmenü neben der Adresse, dann Website-Einstellungen, Mikrofon, Erlauben.
+1237|Tippe, um „Hey Thaleon“ zu starten
+1238|Tippe hier, um das Zuhören zu starten.

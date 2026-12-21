@@ -45,7 +45,25 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  // "Don't Allow" it waits until it's switched on again in Settings instead of asking again every few seconds.
  // Paul2 (Dec 21, Windows app): "it worked once and then it stopped". Whatever hangs (a voice that never says it's
  // done, a request that never answers, the sound card going to sleep), it heals itself here every 2 s.
- tick(){this.heal();const want=this.enabled()&&me()?.verified&&!document.querySelector('.thsetup');if(want&&this.st==='off'&&!this.starting&&!this.blocked&&!document.hidden)this.start();else if(!want&&this.st!=='off'&&!document.querySelector('.thsetup'))this.stop()},
+ tick(){this.heal();const want=this.enabled()&&me()?.verified&&!document.querySelector('.thsetup');if(want&&this.st==='off'&&!this.starting&&!this.blocked&&!document.hidden)this.auto();else if(!want)this.hideTap();else if(!want&&this.st!=='off'&&!document.querySelector('.thsetup'))this.stop()},
+ // Paul2 (Dec 21, iPhone): "every time I go onto the website it asks for mic perms". Safari keeps the microphone only
+ // when it's set to Allow in Website Settings; otherwise it asks on every visit (a Home Screen app on every launch).
+ // So it starts listening by itself only when the microphone is allowed for good (or was already allowed in this
+ // visit). Otherwise nothing pops up: the pill offers "Tap to start" and the question comes only after that tap.
+ async micState(){try{return (await navigator.permissions.query({name:'microphone'})).state||''}catch(e){return ''}},
+ async auto(){if(this.asking)return;this.asking=true;
+  try{const s=await this.micState();
+   if(this.st!=='off'||this.starting||this.blocked||document.hidden)return;
+   if(s==='granted'||this.okVisit||!s&&!IOS){this.hideTap();await this.start();return}
+   if(s==='denied'){this.blocked=true;this.err=t('Allow the microphone to use “Hey Thaleon”.');this.status();return}
+   this.waitTap=true;this.status();if(!this.tapShown)this.tapOffer()}
+  finally{this.asking=false}},
+ tapOffer(){this.show('tap',t('Tap to start “Hey Thaleon”'));const p=$('#thpill');if(!p)return;this.tapShown=true;
+  p.onclick=e=>{if(e.target.closest('.thx')){this.hideTap();return}this.tapStart()};
+  clearTimeout(this.tt);this.tt=setTimeout(()=>this.hideTap(),12000)},
+ hideTap(){clearTimeout(this.tt);const p=$('#thpill');if(p&&this.mode==='tap'){p.onclick=null;this.show(null)}},
+ async tapStart(){this.blocked=false;this.hideTap();const ok=await this.start();
+  if(ok&&IOS&&!LS.get('p2m-hey-tip'))setTimeout(()=>{LS.set('p2m-hey-tip',1);toast(navigator.standalone?t('iPhone asks for the microphone each time you open Paul2 from the Home Screen. That’s Apple’s rule for web apps. In Safari it can be allowed for good: open paul2.org, tap the page menu next to the address, then Website Settings, Microphone, Allow.'):t('To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow.'),9000)},600)},
  async start(){if(this.ctx)return true;this.starting=true;this.err='';
   try{
    if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode||!window.Worker||!window.WebAssembly){this.err=t('This browser can’t listen for “Hey Thaleon”. Try Chrome, Edge or Safari.');return false}
@@ -58,7 +76,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    const w=new Worker('/vendor/thaleon/wake-worker.js?v='+TH_WAKE_V);
    w.onmessage=e=>this.fromWorker(e.data);w.onerror=()=>{this.err=t('“Hey Thaleon” couldn’t start on this device.');this.status()};
    w.postMessage({type:'init',v:TH_WAKE_V});
-   Object.assign(this,{ctx:A,stream,node,srcNode:src,mute,worker:w,st:'idle',pre:[],hits:0,lastAudio:Date.now()});
+   Object.assign(this,{ctx:A,stream,node,srcNode:src,mute,worker:w,st:'idle',pre:[],hits:0,lastAudio:Date.now(),okVisit:true,waitTap:false});
    stream.getAudioTracks().forEach(tr=>tr.onended=()=>{this.stop();if(this.enabled())setTimeout(()=>this.tick(),1500)});
    return true}
   finally{this.starting=false;this.status()}},
@@ -255,6 +273,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  show(mode,text,quiet){let p=$('#thpill');
   if(!p){document.body.insertAdjacentHTML('beforeend','<div class="thpill" id="thpill" role="status" aria-live="polite"><span class="thsp">'+SPARK+'</span><span class="tx"></span><span class="thwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="thx" aria-label="'+esc(t('Stop'))+'">'+I('x')+'</button></div>');
    p=$('#thpill');p.querySelector('.thx').onclick=()=>this.end()}
+  if((mode==='tap')!==(this.mode==='tap'))p.querySelector('.thsp').innerHTML=mode==='tap'?I('mic'):SPARK;   // a microphone on "Tap to start"
   this.mode=mode;
   p.className='thpill'+(mode&&!quiet?' on '+mode:'');
   if(text!=null)p.querySelector('.tx').textContent=text;else if(mode==='speak')p.querySelector('.tx').textContent=t('Thaleon is talking…');
@@ -307,9 +326,13 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  sentences(s){const raw=s.split(/(?<=[.!?…])\s+/),out=[];for(const x of raw){if(out.length&&(out[out.length-1].length<40||x.length<12)&&out[out.length-1].length+x.length<260)out[out.length-1]+=' '+x;else out.push(x)}
   return out.flatMap(x=>x.length<=300?[x]:x.match(/.{1,280}(\s|$)/g)).map(x=>x.trim()).filter(Boolean)},
  status(){const el=$('#heyst');if(!el)return;
-  el.textContent=this.err||(this.st==='off'?(this.enabled()?t('Starting…'):t('Off')):!this.ready?t('Getting ready…'):this.paused()?t('Paused during calls and dictation.'):t('Listening for “Hey Thaleon”.'));
+  const tap=this.st==='off'&&this.enabled()&&this.waitTap&&!this.err;el.classList.toggle('tap',tap);
+  el.onclick=tap?e=>{e.preventDefault();e.stopPropagation();this.tapStart()}:null;
+  el.textContent=this.err||(tap?t('Tap here to start listening.'):this.st==='off'?(this.enabled()?t('Starting…'):t('Off')):!this.ready?t('Getting ready…'):this.paused()?t('Paused during calls and dictation.'):t('Listening for “Hey Thaleon”.'));
   el.classList.toggle('red',!!this.err)}};
 setInterval(()=>Hey.tick(),2000);
+// back after a while (an iPhone app opened again from the background): offer the tap again
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Hey.away=Date.now();else if(Hey.away&&Date.now()-Hey.away>300000)Hey.tapShown=false});
 document.addEventListener('keydown',()=>{try{if(ACX&&ACX.state==='suspended')ACX.resume()}catch(e){}},{passive:true});
 
 /* ---------- Settings > Thaleon ---------- */

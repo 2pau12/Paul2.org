@@ -453,6 +453,8 @@ const Cal=(()=>{
  // Nothing changes before Save: every change is listed first, including what Thaleon could not find.
  function offer(changes,q=''){
   const id=meId(),ready=changes.filter(c=>c.type!=='miss');
+  // A "Saved" from the last change must not cover the new preview.
+  $('#toast')?.classList.remove('on');
   const box=sheet(`<h3>${q?'Thaleon':esc(Hub.label('Plan'))}</h3>${q?'<p class="planq">'+esc(q)+'</p>':''}
    <ul class="planops">${changes.map(line).join('')}</ul>${q?'<p class="plannote">'+t('Only this sentence and the date go to Thaleon, not your Plan.')+'</p>':''}
    <div class="btns"><button class="btn ghost" type="button" data-close>${t('Cancel')}</button><button class="btn apply" type="button">${t('Save')+(ready.length>1?' ('+ready.length+')':'')}</button></div>`);

@@ -143,7 +143,8 @@ const AI={wait:false,
   finally{this.reading=false}},
  docs(){return ThFiles.collect(this.log().read(),this.cid())},
  conv(){const ms=this.all(),last=ms[ms.length-1]||null;return{key:AIKEY,kind:'a',id:'ai',last,at:last?last.created:'',unread:0}},
- msg(from,text,x){return Object.assign({id:'ai'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),from,plain:text,re:null,created:pbDate(Date.now()).replace('Z','')+'Z',image:'',video:''},x||{})},
+ // each message at least 1 ms after the last one, so a question and its answer made together keep their order
+ msg(from,text,x){const now=Math.max(Date.now(),(this._t||0)+1);this._t=now;return Object.assign({id:'ai'+now.toString(36)+Math.random().toString(36).slice(2,6),from,plain:text,re:null,created:pbDate(now).replace('Z','')+'Z',image:'',video:''},x||{})},
  me(){if(!USERS.has('ai'))USERS.set('ai',{id:'ai',name:'Thaleon',username:''})},
  list(){this.me();this.log().sync();return{items:this.all().slice().reverse()}},
  sync(){const cv=this.conv();S.convs.set(AIKEY,cv);fillChats();const el=CUR?.kind==='a'&&$('#aiconv span');if(el)el.textContent=this.title()},
@@ -162,6 +163,7 @@ const AI={wait:false,
 
   if(Hub.command(text))return;
   if(Cal.command(text))return;
+  if(typeof ThChess!=='undefined'){const l=text.toLowerCase().replace(/[’`]/g,"'");if(ThChess.PLAY.test(l)||ThChess.HINT.test(l)&&ThChess.inGame()&&/^#\/chess\/thaleon/.test(location.hash)){const r=await ThChess.voice(text);if(r!=null){if(typeof r==='string'&&r&&!ThChess.PLAY.test(l))toast(r);return}}}   // "let's play chess": a game against Thaleon
   const owner=meId(),memory=this.memory(this.all(),text);
   const talk=this.all().filter(m=>!m.err&&!m.doc),hist=talk.slice(pc?-12:-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   const prevAI=talk.filter(m=>m.from==='ai').slice(-1)[0],docs=this.docs();

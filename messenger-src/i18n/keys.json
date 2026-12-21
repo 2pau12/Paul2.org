@@ -1237,5 +1237,21 @@
   "iPhone asks for the microphone each time you open Paul2 from the Home Screen. That’s Apple’s rule for web apps. In Safari it can be allowed for good: open paul2.org, tap the page menu next to the address, then Website Settings, Microphone, Allow.",
   "To stop iPhone asking for the microphone each time: tap the page menu next to the address, then Website Settings, Microphone, Allow.",
   "Tap to start “Hey Thaleon”",
-  "Tap here to start listening."
+  "Tap here to start listening.",
+  "Keep the conversation going",
+  "After answering, Thaleon keeps listening, so you can ask a follow-up or debate without saying “{w}” again. Say “stop” when you’re done.",
+  "Last time: the words couldn’t be checked.",
+  "Last time: no clear words.",
+  "Last time it heard: “{text}”",
+  "Last time it heard: “{text}”. That isn’t the wake word, so it stayed quiet.",
+  "Tap to start “{w}”",
+  "Hi, I’m Thaleon. Say “{w}” whenever you need me.",
+  "Listening for “{w}”.",
+  "Listen for “{w}”",
+  "Say “{w}” while Paul2 is open, then ask anything. The phrase is recognised on this device: nothing is sent until you say it.",
+  "Try: “{w}, good morning”, “{w}, call Anna”, “{w}, play Coldplay” or “{w}, what’s the weather in Brussels?”",
+  "Two quick steps, then just say “{w}”.",
+  "Say “{w}” to start.",
+  "Wake word",
+  "Both"
 ]

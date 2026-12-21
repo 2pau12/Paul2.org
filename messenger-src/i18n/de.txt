@@ -1237,3 +1237,19 @@
 1236|Damit das iPhone nicht jedes Mal nach dem Mikrofon fragt: Tippe auf das Seitenmenü neben der Adresse, dann Website-Einstellungen, Mikrofon, Erlauben.
 1237|Tippe, um „Hey Thaleon“ zu starten
 1238|Tippe hier, um das Zuhören zu starten.
+1239|Das Gespräch weiterführen
+1240|Nach der Antwort hört Thaleon weiter zu, sodass du nachfragen oder diskutieren kannst, ohne wieder „{w}“ zu sagen. Sag „Stopp“, wenn du fertig bist.
+1241|Letztes Mal: Die Worte konnten nicht geprüft werden.
+1242|Letztes Mal: keine klaren Worte.
+1243|Letztes Mal hat es gehört: „{text}“
+1244|Letztes Mal hat es gehört: „{text}“. Das ist nicht das Aktivierungswort, also blieb es still.
+1245|Tippe, um „{w}“ zu starten
+1246|Hallo, ich bin Thaleon. Sag „{w}“, wann immer du mich brauchst.
+1247|Hört auf „{w}“.
+1248|Auf „{w}“ hören
+1249|Sag „{w}“, während Paul2 offen ist, und frag, was du willst. Der Satz wird auf diesem Gerät erkannt: Nichts wird gesendet, bevor du ihn sagst.
+1250|Probier: „{w}, guten Morgen“, „{w}, ruf Anna an“, „{w}, spiel Coldplay“ oder „{w}, wie ist das Wetter in Brüssel?“
+1251|Zwei kurze Schritte, dann sag einfach „{w}“.
+1252|Sag „{w}“, um zu starten.
+1253|Aktivierungswort
+1254|Beide

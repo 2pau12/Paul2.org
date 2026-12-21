@@ -1237,3 +1237,19 @@
 1236|Zo vraagt je iPhone de microfoon niet elke keer: tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
 1237|Tik om “Hey Thaleon” te starten
 1238|Tik hier om te beginnen met luisteren.
+1239|Het gesprek laten doorgaan
+1240|Na een antwoord blijft Thaleon luisteren, zodat je kunt doorvragen of discussiëren zonder opnieuw “{w}” te zeggen. Zeg “stop” als je klaar bent.
+1241|Vorige keer: de woorden konden niet gecontroleerd worden.
+1242|Vorige keer: geen duidelijke woorden.
+1243|Vorige keer hoorde het: “{text}”
+1244|Vorige keer hoorde het: “{text}”. Dat is niet het wekwoord, dus het bleef stil.
+1245|Tik om “{w}” te starten
+1246|Hoi, ik ben Thaleon. Zeg “{w}” wanneer je me nodig hebt.
+1247|Luistert naar “{w}”.
+1248|Luisteren naar “{w}”
+1249|Zeg “{w}” terwijl Paul2 open is en vraag wat je wilt. De zin wordt op dit apparaat herkend: er wordt niets verstuurd tot je hem zegt.
+1250|Probeer: “{w}, goedemorgen”, “{w}, bel Anna”, “{w}, speel Coldplay” of “{w}, wat is het weer in Brussel?”
+1251|Twee snelle stappen, en dan zeg je gewoon “{w}”.
+1252|Zeg “{w}” om te beginnen.
+1253|Wekwoord
+1254|Allebei

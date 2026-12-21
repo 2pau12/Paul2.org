@@ -51,7 +51,7 @@ function chatList(el){
   '<label class="search">'+I('search')+'<input type="search" id="cq" placeholder="'+t('Search chats')+'" autocomplete="off" spellcheck="false"></label>'+
   '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups'],['later','Later']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+(k==='later'?I('clock','s'):'')+t(l)+'</button>').join('')+'</div>'+
   '<div class="sbody chatlist"><div id="strow"></div><div id="banners"></div><div id="clist" role="list"></div></div>';
-  fitHead(el);$('#fbB').onclick=feedbackSheet;$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
+  fitHead(el);$('#fbB').onclick=feedbackSheet;Sup.dot();$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
 function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Thaleon';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
@@ -110,6 +110,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
  if(r.view==='add')return addFriends(el);
  if(r.view==='invite')return invitePage(el);
  if(r.view==='settings'&&r.id)return settingsPage(el,r.id);
+ if(r.view==='support'){const sid=r.id;history.replaceState(null,'','#/chats');ROUTE=parseRoute();document.body.classList.remove('open');emptyMain(el);return Sup.route(sid)}
  if(r.view==='call'){Call.openLink(r.id,r.sub==='a');history.replaceState(null,'','#/chats');ROUTE=parseRoute();document.body.classList.remove('open');return emptyMain(el)}
  emptyMain(el)}
 function emptyMain(el){const r=ROUTE;let h,p;
@@ -122,7 +123,7 @@ function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.vie
  if(r.view==='g')groupInfo(d,r.id);else userInfo(d,r.id)}
 
 /* ---------- loading data ---------- */
-async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Story.load(),Chess.probe()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
+async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Story.load(),Chess.probe(),Sup.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
 async function loadConvs(){
  ReadSync.start();const owner=meId(),fresh=!S.read;
  const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;
@@ -249,7 +250,7 @@ async function onLive(topic,d){
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='inv')Invite.live(d);else if(d.t==='chess')Chess.live(d)}
+ else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='sup')Sup.live(d);else if(d.t==='inv')Invite.live(d);else if(d.t==='chess')Chess.live(d)}
  else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}

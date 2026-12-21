@@ -1111,3 +1111,32 @@
 1110|Annehmen
 1111|Das Licht ist aus.
 1112|Das Licht ist an.
+1113|Beantworte Fragen und prüfe, was gemeldet wird. Markiere es als erledigt, wenn alles passt, oder sperre ein Konto, das gegen die Regeln verstößt.
+1114|Beantwortet
+1115|Stell den Moderatoren eine Frage oder schick eine Idee oder einen Fehler. Sie antworten dir genau hier.
+1116|Stell den Moderatoren eine Frage oder schick Feedback
+1117|Verbindungstest, Regeln, Support
+1118|Als erledigt markiert
+1119|Nachrichten an den Support sind nicht Ende-zu-Ende-verschlüsselt. Das Paul2-Team und die Moderatoren können sie lesen. Schreib keine Passwörter oder privaten Dinge hinein.
+1120|Moderation
+1121|Moderator
+1122|Keine neuen Fragen oder Feedback
+1123|Nicht Ende-zu-Ende-verschlüsselt. Das Paul2-Team und die Moderatoren können dieses Gespräch lesen.
+1124|Paul2-Support
+1125|Frage
+1126|Fragen, Feedback und Meldungen
+1127|Fragen, Feedback, Meldungen, Nachricht an alle
+1128|Führe p2update auf dem Server aus, damit Moderatoren Fragen beantworten können.
+1129|Führe p2update auf dem Server aus, um Antworten im Support einzuschalten.
+1130|Gesendet! Ein Moderator antwortet dir hier bald.
+1131|Support
+1132|Support & Feedback
+1133|Die Moderatoren antworten hier. Du bekommst eine Benachrichtigung, wenn sie es tun.
+1134|Dieses Gespräch wurde gelöscht.
+1135|Warten auf die Antwort eines Moderators.
+1136|Wartet auf Antwort
+1137|Wenn jemand eine Frage stellt oder Feedback schickt, erscheint es hier.
+1138|Schreib eine Nachricht
+1139|Deine Fragen
+1140|{n} Nachrichten
+1141|Du hast heute viele Nachrichten geschickt. Versuch es morgen wieder.

@@ -1111,3 +1111,32 @@
 1110|Opnemen
 1111|Het licht staat uit.
 1112|Het licht staat aan.
+1113|Beantwoord vragen van mensen en bekijk wat er gemeld wordt. Markeer het als afgehandeld als het in orde is, of blokkeer een account dat de regels breekt.
+1114|Beantwoord
+1115|Stel de moderators een vraag, of stuur een idee of een bug. Ze antwoorden je hier.
+1116|Stel de moderators een vraag of stuur feedback
+1117|Verbindingstest, regels, support
+1118|Gemarkeerd als klaar
+1119|Berichten aan support zijn niet end-to-end versleuteld. Het Paul2-team en de moderators kunnen ze lezen. Zet er geen wachtwoorden of privézaken in.
+1120|Moderatie
+1121|Moderator
+1122|Geen nieuwe vragen of feedback
+1123|Niet end-to-end versleuteld. Het Paul2-team en de moderators kunnen dit gesprek lezen.
+1124|Paul2-support
+1125|Vraag
+1126|Vragen, feedback en meldingen
+1127|Vragen, feedback, meldingen, iedereen een bericht sturen
+1128|Voer p2update uit op de server zodat moderators vragen kunnen beantwoorden.
+1129|Voer p2update uit op de server om antwoorden in support aan te zetten.
+1130|Verstuurd! Een moderator antwoordt hier binnenkort.
+1131|Support
+1132|Support & feedback
+1133|De moderators antwoorden hier. Je krijgt een melding als ze dat doen.
+1134|Dit gesprek is verwijderd.
+1135|Wachten op een antwoord van een moderator.
+1136|Wacht op antwoord
+1137|Als iemand een vraag stelt of feedback stuurt, verschijnt het hier.
+1138|Schrijf een bericht
+1139|Jouw vragen
+1140|{n} berichten
+1141|Je hebt vandaag veel berichten gestuurd. Probeer het morgen opnieuw.

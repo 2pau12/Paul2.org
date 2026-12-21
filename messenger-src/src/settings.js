@@ -1,9 +1,9 @@
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['account','user','Account','Profile, password and security'],['notifications','bell','Notifications','Alerts for messages and calls'],
- ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
-const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
-const REVIEW_SEC=['reports','flag','Reports','Check reported accounts'];
+ ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, support']];
+const ADMIN_SEC=['admin','flag','Admin','Questions, feedback, reports, message everyone'];
+const REVIEW_SEC=['reports','flag','Moderation','Questions, feedback and reports'];
 // Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
 function settingsMenu(el){const sel=ROUTE.id==='profile'?'account':ROUTE.id||(isWide()?'account':'');
@@ -163,9 +163,9 @@ function sLang(w){w.innerHTML='<div class="group">'+LANGS.map(([k,n])=>'<button 
 
 async function sHelp(w){const row=(a,b,ok)=>'<div class="item"><span class="t"><b>'+a+'</b><small>'+b+'</small></span>'+(ok===true?'<span class="tag" style="color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)">'+I('check','s')+'OK</span>':ok===false?'<span class="tag" style="color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)">'+t('Problem')+'</span>':'')+'</div>';
  w.innerHTML='<div class="group"><div class="gt">'+t('Connection check')+'</div><div id="hc">'+row(t('Checking…'),'')+'</div><button class="item" type="button" id="hr">'+I('refresh')+'<span class="t"><b>'+t('Run the check again')+'</b></span></button></div>'+
-  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="fb2">'+I('feedback')+'<span class="t"><b>'+t('Send feedback')+'</b></span>'+I('chev','chev')+'</button></div>'+
+  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="fb2">'+I('feedback')+'<span class="t"><b>'+t('Support')+'</b><small>'+t('Ask the moderators a question, or send feedback')+'</small></span><i class="fbdot" hidden></i>'+I('chev','chev')+'</button></div>'+
   '<p class="hint" style="text-align:center">Paul2 · '+t('No ads, ever.')+'</p>';
- $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#fb2').onclick=feedbackSheet;$('#hr').onclick=()=>sHelp(w);
+ $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#fb2').onclick=feedbackSheet;Sup.dot();$('#hr').onclick=()=>sHelp(w);
  const out=[];let srv=false;try{await req('/api/health');srv=true}catch(e){}out.push(row(t('Server'),srv?t('Reachable'):t('Can’t reach the server. Check your internet.'),srv));
  let live=null;if(srv){live=await new Promise(res=>{const tm=setTimeout(()=>{window._ping=null;res(false)},6000);window._ping=()=>{clearTimeout(tm);window._ping=null;res(true)};req('/api/p2/rt/test',{method:'POST'}).catch(e=>{clearTimeout(tm);res(e.status===404?'old':false)})})}
  out.push(row(t('Live updates'),live===true?t('New messages and calls arrive instantly.'):live==='old'?t('The server needs an update for this test.'):t('Not connected. Messages still arrive, but a little later. Reload the page if this stays.'),live==='old'?undefined:live===true));

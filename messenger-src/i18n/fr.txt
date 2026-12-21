@@ -1111,3 +1111,32 @@
 1110|Répondre
 1111|La lumière est éteinte.
 1112|La lumière est allumée.
+1113|Réponds aux questions des gens et vérifie ce qui est signalé. Marque-le comme traité si tout va bien, ou bannis un compte qui enfreint les règles.
+1114|Répondu
+1115|Pose une question aux modérateurs, ou envoie une idée ou un bug. Ils te répondent ici.
+1116|Pose une question aux modérateurs ou envoie un avis
+1117|Test de connexion, règles, support
+1118|Marqué comme fait
+1119|Les messages au support ne sont pas chiffrés de bout en bout. L’équipe Paul2 et les modérateurs peuvent les lire. N’y mets pas de mots de passe ni de choses privées.
+1120|Modération
+1121|Modérateur
+1122|Aucune nouvelle question ni avis
+1123|Pas chiffré de bout en bout. L’équipe Paul2 et les modérateurs peuvent lire cette conversation.
+1124|Support Paul2
+1125|Question
+1126|Questions, avis et signalements
+1127|Questions, avis, signalements, message à tous
+1128|Lance p2update sur le serveur pour que les modérateurs puissent répondre aux questions.
+1129|Lance p2update sur le serveur pour activer les réponses du support.
+1130|Envoyé ! Un modérateur te répondra ici bientôt.
+1131|Support
+1132|Support et avis
+1133|Les modérateurs répondent ici. Tu reçois une alerte quand ils le font.
+1134|Cette conversation a été supprimée.
+1135|En attente de la réponse d’un modérateur.
+1136|En attente de réponse
+1137|Quand quelqu’un pose une question ou envoie un avis, ça apparaît ici.
+1138|Écris un message
+1139|Tes questions
+1140|{n} messages
+1141|Tu as envoyé beaucoup de messages aujourd’hui. Réessaie demain.

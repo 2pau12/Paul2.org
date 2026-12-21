@@ -154,11 +154,11 @@ async function sAdmin(w){if(!me().mod){w.innerHTML='';return go('#/settings')}
   '<div style="padding:4px 16px 16px"><button class="btn wide" type="button" data-go="#/o/paul2">'+I('send','s')+t('Write to everyone')+'</button></div></div><div id="admfb"></div>'+
   '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div><div id="admgif"></div>';
  wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'))}
-// moderators (users.reviewer): reports only, no broadcast, feedback or keys
+// moderators (users.reviewer): support questions + feedback (to answer) and reports; no broadcast or keys
 async function sReports(w){if(!me().reviewer&&!me().mod){w.innerHTML='';return go('#/settings')}
- w.innerHTML='<div class="group"><div class="item"><span class="av sm sico">'+I('shield')+'</span><span class="t"><b style="display:flex;gap:5px;align-items:center">'+t('You’re a moderator')+VBY+'</b><small>'+t('Check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.')+'</small></span></div></div>'+
-  '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div>';
- wireSeg('rst',v=>adminReports(v));adminReports('open')}
+ w.innerHTML='<div class="group"><div class="item"><span class="av sm sico">'+I('shield')+'</span><span class="t"><b style="display:flex;gap:5px;align-items:center">'+t('You’re a moderator')+VBY+'</b><small>'+t('Answer people’s questions, and check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.')+'</small></span></div></div>'+
+  '<div id="admfb"></div><div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div>';
+ wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'))}
 async function adminReports(status){const box=$('#replist');if(!box)return;let rs=[];
  try{rs=await all('reports',{filter:'status='+q(status),sort:'-created',expand:'reporter,target'})}catch(e){box.innerHTML='<div class="item"><span class="t"><small>'+esc(e.message)+'</small></span></div>';return}
  if(!$('#replist'))return;

@@ -1111,3 +1111,32 @@
 1110|Răspunde
 1111|Lumina e oprită.
 1112|Lumina e pornită.
+1113|Răspunde la întrebările oamenilor și verifică ce se raportează. Marchează ca rezolvat dacă e în regulă sau blochează un cont care încalcă regulile.
+1114|Răspuns
+1115|Pune o întrebare moderatorilor sau trimite o idee ori o eroare. Îți răspund chiar aici.
+1116|Pune o întrebare moderatorilor sau trimite feedback
+1117|Verificare conexiune, reguli, suport
+1118|Marcat ca rezolvat
+1119|Mesajele către suport nu sunt criptate end-to-end. Echipa Paul2 și moderatorii le pot citi. Nu pune parole sau lucruri private în ele.
+1120|Moderare
+1121|Moderator
+1122|Nicio întrebare sau feedback nou
+1123|Nu este criptat end-to-end. Echipa Paul2 și moderatorii pot citi această conversație.
+1124|Suport Paul2
+1125|Întrebare
+1126|Întrebări, feedback și raportări
+1127|Întrebări, feedback, raportări, mesaj către toți
+1128|Rulează p2update pe server ca moderatorii să poată răspunde la întrebări.
+1129|Rulează p2update pe server pentru a activa răspunsurile la suport.
+1130|Trimis! Un moderator îți va răspunde aici în curând.
+1131|Suport
+1132|Suport și feedback
+1133|Moderatorii răspund aici. Primești o notificare când o fac.
+1134|Această conversație a fost ștearsă.
+1135|Se așteaptă răspunsul unui moderator.
+1136|Așteaptă răspuns
+1137|Când cineva pune o întrebare sau trimite feedback, apare aici.
+1138|Scrie un mesaj
+1139|Întrebările tale
+1140|{n} mesaje
+1141|Ai trimis multe mesaje azi. Încearcă din nou mâine.

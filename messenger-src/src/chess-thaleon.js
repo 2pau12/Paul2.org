@@ -4,22 +4,22 @@
    (CR.act), Thaleon's moves come from a small engine in a Web Worker (/vendor/chess/engine.js, first written for the
    Athena chess trainer). No clock. Four levels (Easy, Medium, Hard, Expert), a take-back, draws, a new game. */
 const CW={
- en:{hint:'Try {m}: from {f} to {t}.',played:'I played {m} for you.',wait:'It’s my move. One moment.',nogame:'Say “let’s play chess” first.',over:'This game is over. Say “let’s play chess” for a new one.',lvl:'Level',easy:'Easy',medium:'Medium',hard:'Hard',expert:'Expert',yourMove:'Your move.',thinking:'Thaleon is thinking…',nodraw:'Thaleon wants to play on.',
+ en:{moved:'{m}.',notyours:'It’s not your move yet.',illegal:'{m} isn’t possible here.',which:'Which one: from {a} or from {b}?',hint:'Try {m}: from {f} to {t}.',played:'I played {m} for you.',wait:'It’s my move. One moment.',nogame:'Say “let’s play chess” first.',over:'This game is over. Say “let’s play chess” for a new one.',lvl:'Level',easy:'Easy',medium:'Medium',hard:'Hard',expert:'Expert',yourMove:'Your move.',thinking:'Thaleon is thinking…',nodraw:'Thaleon wants to play on.',
   white:'Let’s play! You have white, so it’s your move.',black:'Let’s play! You have black. I’ll start.',back:'Your game is still going. It’s your move.',backT:'Your game is still going.',
   newlvl:'Thaleon now plays at {l}.',fail:'Thaleon’s chess couldn’t start. Try again in a moment.'},
- nl:{hint:'Probeer {m}: van {f} naar {t}.',played:'Ik heb {m} voor je gespeeld.',wait:'Ik ben aan zet. Even geduld.',nogame:'Zeg eerst “laten we schaken”.',over:'Deze partij is voorbij. Zeg “laten we schaken” voor een nieuwe.',lvl:'Niveau',easy:'Makkelijk',medium:'Gemiddeld',hard:'Moeilijk',expert:'Expert',yourMove:'Jij bent aan zet.',thinking:'Thaleon denkt na…',nodraw:'Thaleon speelt liever door.',
+ nl:{moved:'{m}.',notyours:'Je bent nog niet aan zet.',illegal:'{m} kan hier niet.',which:'Welke: van {a} of van {b}?',hint:'Probeer {m}: van {f} naar {t}.',played:'Ik heb {m} voor je gespeeld.',wait:'Ik ben aan zet. Even geduld.',nogame:'Zeg eerst “laten we schaken”.',over:'Deze partij is voorbij. Zeg “laten we schaken” voor een nieuwe.',lvl:'Niveau',easy:'Makkelijk',medium:'Gemiddeld',hard:'Moeilijk',expert:'Expert',yourMove:'Jij bent aan zet.',thinking:'Thaleon denkt na…',nodraw:'Thaleon speelt liever door.',
   white:'Komaan! Jij hebt wit, dus jij begint.',black:'Komaan! Jij hebt zwart. Ik begin.',back:'Je partij loopt nog. Jij bent aan zet.',backT:'Je partij loopt nog.',
   newlvl:'Thaleon speelt nu op {l}.',fail:'Thaleons schaak kon niet starten. Probeer het zo opnieuw.'},
- fr:{hint:'Essaie {m} : de {f} à {t}.',played:'J’ai joué {m} pour toi.',wait:'C’est à moi de jouer. Un instant.',nogame:'Dis d’abord « jouons aux échecs ».',over:'Cette partie est finie. Dis « jouons aux échecs » pour en commencer une autre.',lvl:'Niveau',easy:'Facile',medium:'Moyen',hard:'Difficile',expert:'Expert',yourMove:'À toi de jouer.',thinking:'Thaleon réfléchit…',nodraw:'Thaleon préfère continuer.',
+ fr:{moved:'{m}.',notyours:'Ce n’est pas encore à toi de jouer.',illegal:'{m} n’est pas possible ici.',which:'Laquelle : de {a} ou de {b} ?',hint:'Essaie {m} : de {f} à {t}.',played:'J’ai joué {m} pour toi.',wait:'C’est à moi de jouer. Un instant.',nogame:'Dis d’abord « jouons aux échecs ».',over:'Cette partie est finie. Dis « jouons aux échecs » pour en commencer une autre.',lvl:'Niveau',easy:'Facile',medium:'Moyen',hard:'Difficile',expert:'Expert',yourMove:'À toi de jouer.',thinking:'Thaleon réfléchit…',nodraw:'Thaleon préfère continuer.',
   white:'C’est parti ! Tu as les blancs, à toi de jouer.',black:'C’est parti ! Tu as les noirs. Je commence.',back:'Ta partie continue. À toi de jouer.',backT:'Ta partie continue.',
   newlvl:'Thaleon joue maintenant en {l}.',fail:'Les échecs de Thaleon n’ont pas pu démarrer. Réessaie dans un instant.'},
- de:{hint:'Versuch {m}: von {f} nach {t}.',played:'Ich habe {m} für dich gespielt.',wait:'Ich bin am Zug. Einen Moment.',nogame:'Sag zuerst „lass uns Schach spielen“.',over:'Diese Partie ist vorbei. Sag „lass uns Schach spielen“ für eine neue.',lvl:'Stufe',easy:'Leicht',medium:'Mittel',hard:'Schwer',expert:'Experte',yourMove:'Du bist am Zug.',thinking:'Thaleon denkt nach…',nodraw:'Thaleon spielt lieber weiter.',
+ de:{moved:'{m}.',notyours:'Du bist noch nicht am Zug.',illegal:'{m} geht hier nicht.',which:'Welche: von {a} oder von {b}?',hint:'Versuch {m}: von {f} nach {t}.',played:'Ich habe {m} für dich gespielt.',wait:'Ich bin am Zug. Einen Moment.',nogame:'Sag zuerst „lass uns Schach spielen“.',over:'Diese Partie ist vorbei. Sag „lass uns Schach spielen“ für eine neue.',lvl:'Stufe',easy:'Leicht',medium:'Mittel',hard:'Schwer',expert:'Experte',yourMove:'Du bist am Zug.',thinking:'Thaleon denkt nach…',nodraw:'Thaleon spielt lieber weiter.',
   white:'Los geht’s! Du hast Weiß, also bist du am Zug.',black:'Los geht’s! Du hast Schwarz. Ich fange an.',back:'Deine Partie läuft noch. Du bist am Zug.',backT:'Deine Partie läuft noch.',
   newlvl:'Thaleon spielt jetzt auf {l}.',fail:'Thaleons Schach konnte nicht starten. Versuch es gleich noch einmal.'},
- ro:{hint:'Încearcă {m}: de pe {f} pe {t}.',played:'Am jucat {m} pentru tine.',wait:'E rândul meu. O clipă.',nogame:'Spune mai întâi „hai să jucăm șah”.',over:'Partida s-a terminat. Spune „hai să jucăm șah” pentru una nouă.',lvl:'Nivel',easy:'Ușor',medium:'Mediu',hard:'Greu',expert:'Expert',yourMove:'E rândul tău.',thinking:'Thaleon se gândește…',nodraw:'Thaleon vrea să joace mai departe.',
+ ro:{moved:'{m}.',notyours:'Nu e încă rândul tău.',illegal:'{m} nu se poate aici.',which:'Care: de pe {a} sau de pe {b}?',hint:'Încearcă {m}: de pe {f} pe {t}.',played:'Am jucat {m} pentru tine.',wait:'E rândul meu. O clipă.',nogame:'Spune mai întâi „hai să jucăm șah”.',over:'Partida s-a terminat. Spune „hai să jucăm șah” pentru una nouă.',lvl:'Nivel',easy:'Ușor',medium:'Mediu',hard:'Greu',expert:'Expert',yourMove:'E rândul tău.',thinking:'Thaleon se gândește…',nodraw:'Thaleon vrea să joace mai departe.',
   white:'Hai să jucăm! Ai albele, deci începi tu.',black:'Hai să jucăm! Ai negrele. Încep eu.',back:'Partida ta continuă. E rândul tău.',backT:'Partida ta continuă.',
   newlvl:'Thaleon joacă acum la nivelul {l}.',fail:'Șahul lui Thaleon n-a putut porni. Încearcă din nou imediat.'},
- it:{hint:'Prova {m}: da {f} a {t}.',played:'Ho giocato {m} per te.',wait:'Tocca a me. Un attimo.',nogame:'Prima di’ “giochiamo a scacchi”.',over:'Questa partita è finita. Di’ “giochiamo a scacchi” per una nuova.',lvl:'Livello',easy:'Facile',medium:'Medio',hard:'Difficile',expert:'Esperto',yourMove:'Tocca a te.',thinking:'Thaleon sta pensando…',nodraw:'Thaleon preferisce continuare.',
+ it:{moved:'{m}.',notyours:'Non tocca ancora a te.',illegal:'{m} non è possibile qui.',which:'Quale: da {a} o da {b}?',hint:'Prova {m}: da {f} a {t}.',played:'Ho giocato {m} per te.',wait:'Tocca a me. Un attimo.',nogame:'Prima di’ “giochiamo a scacchi”.',over:'Questa partita è finita. Di’ “giochiamo a scacchi” per una nuova.',lvl:'Livello',easy:'Facile',medium:'Medio',hard:'Difficile',expert:'Esperto',yourMove:'Tocca a te.',thinking:'Thaleon sta pensando…',nodraw:'Thaleon preferisce continuare.',
   white:'Giochiamo! Hai il bianco, quindi tocca a te.',black:'Giochiamo! Hai il nero. Comincio io.',back:'La tua partita è ancora in corso. Tocca a te.',backT:'La tua partita è ancora in corso.',
   newlvl:'Ora Thaleon gioca a livello {l}.',fail:'Gli scacchi di Thaleon non sono partiti. Riprova tra un attimo.'}};
 const cw=(k,o)=>{let s=(CW[LANG]||CW.en)[k]||CW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
@@ -86,7 +86,7 @@ const ThChess={ID:'thaleon',worker:null,n:0,wait:new Map(),busy:null,
   const ts=CR.sideOf(g,'thaleon');el.querySelectorAll('.chp[data-side="'+ts+'"]').forEach(p=>{const a=p.querySelector('.av,.sring');if(a&&!a.classList.contains('ai'))a.outerHTML=aiAv('sm')});
   el.querySelectorAll('.chclk').forEach(x=>x.remove());
   if(c.hint&&c.hint.at!==g.moves)c.hint=null;
-  if(c.hint)for(const q of [c.hint.f,c.hint.t])el.querySelector('#chb .sq[data-s="'+q+'"]')?.classList.add('hint');
+  if(c.hint)for(const q of [c.hint.f,c.hint.t])el.querySelector('#chb .sq[data-s="'+q+'"]')?.classList.add('chhint');
   const st=CR.replay(g.moves),note=el.querySelector('.chnote.soft span');
   if(g.state==='play'&&st){const mine=st.turn===CR.sideOf(g,meId());
    if(note)note.textContent=mine?cw('yourMove'):cw('thinking');
@@ -96,9 +96,66 @@ const ThChess={ID:'thaleon',worker:null,n:0,wait:new Map(),busy:null,
    wireSeg('chlvl',v=>{LS.set('p2m-th-chess-lvl',+v);toast(cw('newlvl',{l:this.levelName(+v)}));const sm=h&&h.querySelector('.who small');if(sm)sm.textContent=t('Chess')+' · '+this.levelName()})}},
  // "let's play chess", "play chess with me on hard", "laten we schaken", "jouons aux échecs", ...
  PLAY:/^(?:(?:hey |ok |okay )?(?:let'?s|lets|shall we|can we|could we|wanna|want to|do you want to|i want to|i'd like to|will you|would you)\s+)?(?:play|have)\s+(?:a\s+)?(?:game of\s+|round of\s+)?chess\b|^(?:start|new)\s+(?:a\s+)?(?:new\s+)?(?:game of\s+)?chess(?: game)?\b|^(?:laten we|zullen we|wil je|kunnen we|ik wil)\s+(?:een\s+)?(?:potje\s+|partijtje\s+)?schaken\b|^(?:speel|spelen)\s+(?:een\s+)?(?:potje\s+|partij\s+)?schaak\b|^schaken\b|^(?:on\s+)?(?:joue|jouons|jouer|fais|faisons)\s+(?:une\s+partie\s+)?(?:aux|d')\s*échecs\b|^(?:lass uns|wollen wir|willst du|ich will|spiel|spielen wir)\s+(?:eine\s+(?:partie\s+|runde\s+)?)?schach\b|^schach spielen\b|^(?:hai să|hai sa|să|sa|vreau să|vreau sa|joacă|joaca|jucăm|jucam)\s+(?:jucăm|jucam|joc|joci)?\s*(?:o\s+partidă\s+de\s+|o\s+partida\s+de\s+)?(?:șah|sah)\b|^(?:giochiamo|gioca|giocare|facciamo una partita)\s+(?:con me\s+)?a\s+scacchi\b/i,
+ // ---------- your own move, said out loud (Paul2, Dec 21: "Hey Thaleon / BingBing, knight to c3") ----------
+ // In any Paul2 game on screen where it's your move (against Thaleon or a friend): it's your move, Thaleon only plays
+ // what you said. "knight to c3", "e4", "e2 to e4", "bishop takes f7", "castle kingside", "Nf3", in 6 languages.
+ PIECE:[['N',/^(?:knight|night|knights|horse|paard|ridder|cavalier|springer|pferd|cal|calul|cavallo)$/],['B',/^(?:bishop|loper|fou|läufer|laufer|nebun|nebunul|alfiere)$/],
+  ['R',/^(?:rook|tower|toren|tour|turm|turn|tură|tura|turnul|torre)$/],['Q',/^(?:queen|dame|koningin|reine|damă|dama|regină|regina|donna)$/],
+  ['K',/^(?:king|koning|roi|könig|konig|rege|regele|re)$/],['P',/^(?:pawn|pion|pionul|bauer|pedone)$/]],
+ NUMW:{one:1,two:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,een:1,'één':1,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,un:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,eins:1,zwei:2,drei:3,'fünf':5,sechs:6,sieben:7,unu:1,doi:2,trei:3,patru:4,cinci:5,'șase':6,sase:6,'șapte':7,sapte:7,opt:8,uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8},
+ FILEW:{a:'a',ay:'a',be:'b',bee:'b',b:'b',c:'c',see:'c',sea:'c',ce:'c',d:'d',dee:'d',de:'d',e:'e',f:'f',ef:'f',eff:'f',g:'g',gee:'g',ge:'g',h:'h',age:'h',aitch:'h',ha:'h',ach:'h'},
+ // the words -> squares like "c3" and pieces like "N"
+ moveWords(text){let l=String(text||'').toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:]/g,' ').replace(/-/g,' - ').replace(/\s+/g,' ').trim();
+  l=l.replace(/^(?:hey |ok )?(?:thaleon|bing ?bing)\s*/,'').replace(/^(?:please |play |move |my move is |i play |i'll play |speel |zet |joue |spiel |zieh |mut |joacă |joaca |muta |gioca |muovi )/,'');
+  const w=l.split(' ').filter(Boolean),out=[];
+  for(let i=0;i<w.length;i++){const x=w[i],nx=w[i+1];
+   if(/^[a-h][1-8]$/.test(x)){out.push(x);continue}
+   const f=this.FILEW[x],n=nx&&(/^[1-8]$/.test(nx)?+nx:this.NUMW[nx]);
+   if(f&&n&&n>=1&&n<=8){out.push(f+n);i++;continue}
+   out.push(x)}
+  return out},
+ sayMove(text){const c=Chess.cur,g=c&&Chess.G.get(c.id);
+  if(!g||g.state!=='play'||!/^#\/chess\//.test(location.hash))return null;
+  const raw=String(text||'').trim(),l=raw.toLowerCase();
+  if(this.HINT.test(l)||this.PLAY.test(l))return null;
+  const st=CR.replay(g.moves);if(!st)return null;
+  const ms=CR.legal(st),words=this.moveWords(raw),sq=words.filter(x=>/^[a-h][1-8]$/.test(x)),j=' '+words.join(' ')+' ';
+  let cands=null,label=sq[0]||'';
+  // the answer to "Which one: from b1 or from f3?"
+  const wq=this.which;this.which=null;
+  if(wq&&wq.moves===g.moves&&Date.now()<wq.until&&sq.length===1){const m=ms.find(x=>x.t===wq.to&&CR.sqName(x.f)===sq[0]&&(!x.p||x.p==='q'));if(m)cands=[m]}
+  if(!cands){
+  // castling
+  const long=/\b(?:long|queen ?side|lange|grand|lung[aă]?|lungo|o o o)\b/.test(j),castle=/\b(?:castle[sd]?|castling|rokade|rocade|roque|rochade|rocad[aă]|rocada|arrocco|o o)\b/.test(j)||/^\s*o\s*-\s*o/.test(l)||/^0-0/.test(l);
+  if(castle&&!sq.length){cands=ms.filter(m=>st.b[m.f].toUpperCase()==='K'&&Math.abs(m.t-m.f)===2&&(long?m.t<m.f:m.t>m.f));label=long?'O-O-O':'O-O'}
+  else{
+   // typed like "Nf3", "exd5", "e8=Q"
+   const san=raw.replace(/[+#!?]/g,'').trim().match(/^([NBRQK])?([a-h])?([1-8])?x?([a-h][1-8])(?:=?([QRBNqrbn]))?$/);
+   let piece=null;for(const x of words)for(const [P,re] of this.PIECE)if(re.test(x)&&!piece)piece=P;
+   if(san){piece=san[1]||'P';sq.splice(0,sq.length,san[4]);if(san[2])sq.unshift(san[2]+(san[3]||''))}
+   if(!sq.length)return null;
+   if(!piece&&sq.length===1&&!/\b(?:to|takes|captures|naar|slaat|pakt|en|à|prend|nach|auf|schlägt|la|pe|ia|in|a|prende|mangia|move|zet|coup|zug|mutare|mossa)\b/.test(j)&&words.length>2)return null;   // "c3" alone is fine; a sentence with a square but no move words isn't a move
+   const to=CR.sqOf(sq[sq.length-1]),from=sq.length>1&&sq[0].length===2?CR.sqOf(sq[0]):null,fromFile=sq.length>1&&sq[0].length===1?sq[0]:null;
+   cands=ms.filter(m=>m.t===to&&(from==null||m.f===from)&&(!fromFile||'abcdefgh'[m.f&7]===fromFile)&&(!piece||st.b[m.f].toUpperCase()===piece));
+   if(!piece&&from==null&&cands.length>1)cands=cands.filter(m=>st.b[m.f].toUpperCase()==='P').length===1?cands.filter(m=>st.b[m.f].toUpperCase()==='P'):cands;
+   // "from b1" / "the g1 knight": a square said before "to"
+   label=(piece&&piece!=='P'?piece:'')+sq[sq.length-1];
+   const promo=/\b(?:knight|paard|cavalier|springer|cal|cavallo)\b/.test(j)&&piece!=='N'?'n':/\b(?:rook|toren|tour|turm|turn|torre)\b/.test(j)&&piece!=='R'?'r':/\b(?:bishop|loper|fou|läufer|nebun|alfiere)\b/.test(j)&&piece!=='B'?'b':'q';
+   if(cands.some(m=>m.p))cands=cands.filter(m=>!m.p||m.p===(san&&san[5]?san[5].toLowerCase():promo))}}
+  const mine=CR.sideOf(g,meId());
+  if(st.turn!==mine)return cw('notyours');
+  if(!cands.length)return cw('illegal',{m:label});
+  const fs=[...new Set(cands.map(m=>m.f))];
+  if(fs.length>1){this.which={to:cands[0].t,moves:g.moves,until:Date.now()+60000};return cw('which',{a:CR.sqName(fs[0]),b:CR.sqName(fs[1])})}
+  const m=cands[0],n=CR.play(st,m.uci);
+  if(c.id==='thaleon')c.hint=null;
+  Chess.move(m.uci);
+  return cw('moved',{m:n&&n.san||m.uci})},
  voice(text){const l=String(text||'').toLowerCase().replace(/[’`]/g,"'").trim();
+  {const r=this.sayMove(text);if(r!=null)return r}
   if(this.HINT.test(l)&&this.inGame()&&(/^#\/chess\/thaleon/.test(location.hash)||/\b(?:chess|schaak|échecs|schach|șah|sah|scacchi|move|zet|coup|zug|mutare|mossa)\b/.test(l)))return this.hint(text);
-  if(!this.PLAY.test(l)||/\bchess\s+(?:by|from|van|de|von|di)\b/.test(l))return null;   // "play Chess by Benny Andersson" is musicif(!me())return null;
+  if(!this.PLAY.test(l)||/\bchess\s+(?:by|from|van|de|von|di)\b/.test(l))return null;   // "play Chess by Benny Andersson" is music
+  if(!me())return null;
   let level=0;if(/\b(?:expert|hardest|very hard|as hard as|heel moeilijk|moeilijkst|très difficile|sehr schwer|foarte greu|difficilissim|esperto)\b/i.test(l))level=6;
   else if(/\b(?:hard|difficult|moeilijk|difficile|schwer|greu)\b/i.test(l))level=5;else if(/\b(?:medium|normal|gemiddeld|moyen|mittel|mediu|medio)\b/i.test(l))level=3;
   else if(/\b(?:easy|beginner|makkelijk|gemakkelijk|facile|débutant|leicht|anfänger|ușor|usor|principiante)\b/i.test(l))level=2;

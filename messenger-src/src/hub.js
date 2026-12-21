@@ -33,11 +33,20 @@ const Hub=(()=>{
   edge.onclick=()=>drawer(true);shade.onclick=()=>drawer(false);
   nav.addEventListener('click',e=>{if(innerWidth<760&&e.target.closest('button'))drawer(false)},true);
   nav.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+  // The left edge is also the phone's own "go back" swipe (iPhone, Android, Home Screen app). When that swipe
+  // goes back a page, it must not open this menu as well: wait a moment, and skip (or undo) the menu if the page changed.
+  let navAt=0,swipeAt=0;
+  const moved=()=>{navAt=Date.now();if(Date.now()-swipeAt<900&&nav.classList.contains('opened'))drawer(false)};
+  addEventListener('hashchange',moved);addEventListener('popstate',moved);
   for(const node of [edge,nav,shade]){
-   let start;
-   node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+   let start,at=0;
+   node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;at=Date.now()},{passive:true});
+   node.addEventListener('touchcancel',()=>{start=null},{passive:true});
    node.addEventListener('touchend',e=>{if(!start||innerWidth>=760)return;const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
-    if(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)){if(e.cancelable)e.preventDefault();drawer(x>0)}
+    if(!(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)))return;if(e.cancelable)e.preventDefault();
+    if(x<0)return drawer(false);
+    if(navAt>=at)return;
+    setTimeout(()=>{if(navAt>=at)return;swipeAt=Date.now();drawer(true)},260)
    },{passive:false});
   }
  }

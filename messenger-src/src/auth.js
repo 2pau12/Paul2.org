@@ -5,7 +5,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
  let h='';
  if(mode==='login')h=head('Paul2',t('Private messaging and calls. No ads, ever.'))+
   '<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Continue with Google')+'</button><div class="or">'+t('or')+'</div>'+
-  '<form id="f" novalidate><label class="field"><span>'+t('Email or username')+'</span><input class="in" name="ident" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>'+
+  '<form id="f" novalidate><label class="field"><span>'+t('Email or username')+'</span><input class="in" name="ident" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="current-password" required></label>'+
   '<div class="err" id="er">'+esc(o.error||'')+'</div><button class="btn wide" type="submit" id="go" style="margin-top:6px">'+t('Log in')+'</button></form>'+
   '<div class="switch"><button type="button" id="fp">'+t('Forgot password?')+'</button></div><div class="switch">'+t('New here?')+' <button type="button" id="su">'+t('Create an account')+'</button></div>';
@@ -36,7 +36,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
  const f=$('#f');
  const done=a=>{setAuth(a);startApp(a.meta&&a.meta.isNew)};
  if(mode==='login'){$('#su').onclick=()=>authScreen('signup');$('#fp').onclick=()=>authScreen('forgot');
-  f.onsubmit=e=>{e.preventDefault();const id=f.ident.value.trim(),pw=f.pw.value;if(!id||!pw)return er(t('Fill in your email and password.'));
+  f.onsubmit=e=>{e.preventDefault();let id=f.ident.value.trim();const pw=f.pw.value;if(!/.@/.test(id))id=id.replace(/^@/,'').toLowerCase();if(!id||!pw)return er(t('Fill in your email and password.'));
    busy($('#go'),async()=>{er('');try{done(await Auth.password(id,pw))}catch(x){if(x.data&&x.data.mfaId){const email=id.includes('@')?id:'';if(email){try{const r=await Auth.otpRequest(email);return authScreen('mfa',{mfaId:x.data.mfaId,email,otpId:r.otpId})}catch(y){return er(y.message)}}return authScreen('mfa',{mfaId:x.data.mfaId})}
     er(x.status===400?t('That email/username and password don’t match.'):x.message)}})}}
  if(mode==='signup')Invite.peek(f.inv);

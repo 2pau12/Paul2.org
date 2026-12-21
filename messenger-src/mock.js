@@ -92,7 +92,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  let m;
  if(p==='/api/health')return{code:200,message:'API is healthy.'};
  if(p==='/api/collections/users/auth-methods')return{password:{enabled:true},oauth2:{enabled:true,providers:[{name:'google',displayName:'Google',state:'s',codeVerifier:'v',authURL:'#'}]},mfa:{enabled:true,duration:600},otp:{enabled:true,duration:300}};
- if(p==='/api/collections/users/auth-with-password'){const u=Object.values(DB.users).find(u=>u.email===B.identity||u.username===B.identity);if(!u||B.password!=='password')err(400,'Failed to authenticate.');if(u.twofa)err(401,'Please complete the second authentication step.',{mfaId:'mfa_'+u.id});return auth(u)}
+ if(p==='/api/collections/users/auth-with-password'){const _i=String(B.identity||'').trim(),_n=_i.replace(/^@/,'').toLowerCase();const u=Object.values(DB.users).find(u=>u.email.toLowerCase()===_i.toLowerCase())||(/^[a-z0-9_]{3,20}$/.test(_n)?Object.values(DB.users).find(u=>u.username===_n):null);if(!u||B.password!=='password')err(400,'Failed to authenticate.');if(u.twofa)err(401,'Please complete the second authentication step.',{mfaId:'mfa_'+u.id});return auth(u)}
  if(p==='/api/collections/users/request-otp')return{otpId:'otp_'+(B.email||'')};
  if(p==='/api/collections/users/auth-with-otp'){if(B.password!=='123456')err(400,'Failed to authenticate.');const u=Object.values(DB.users).find(u=>'otp_'+u.email===B.otpId);if(!u)err(400,'Failed to authenticate.');return auth(u)}
  if(p==='/api/collections/users/auth-refresh'){if(!me)err(401,'');if(!me.verified){me.verified=true;save();invCount(me.invited_by)}return auth(me)}
@@ -144,7 +144,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
  if(p==='/api/p2/push/sub')return{ok:true};
  if(p==='/api/p2/push/test')return{devices:1,sent:1,errors:[]};
  if(p==='/api/p2/rt/test'){emit('p2','',{t:'ping'},[MEID]);return{tabs:1}}
- if(p==='/api/p2/call/ice')return{iceServers:[]};
+ if(p==='/api/p2/call/ice')return window.P2_ICE||{iceServers:[]};
  if(p==='/api/p2/receipts'){DB.receipts=DB.receipts||[];const out=[];for(const it of (B.items||[])){const [k,id]=String(it.chat).split(':');const peer=k==='u'?id:'',group=k==='g'?id:'';
    let r=DB.receipts.find(x=>x.user===MEID&&x.peer===peer&&x.group===group);if(!r){r={id:rid(),user:MEID,peer,group,delivered:'',read:''};DB.receipts.push(r)}
    const d=String(it.d||'').replace('T',' '),rr=String(it.r||'').replace('T',' ');if(rr>r.read)r.read=rr;if(d>r.delivered)r.delivered=d;if(r.read>r.delivered)r.delivered=r.read;out.push(r);

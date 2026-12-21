@@ -20,7 +20,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
   // X's order: Home (News), Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
  [['news','home','Home'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
- '<div class="grow"></div><button class="rbtn" type="button" id="rside">'+I('panel')+'<span class="rl"></span></button><div class="rbtn me accountStamp"></div></nav>'+
+ '<div class="grow"></div><div class="rbtn me accountStamp"></div></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['news','home','Home'],['search','search','Search'],['thaleon','thaleon','Thaleon'],['notifications','bell','Notifications'],['chats','chat','Chats']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'" title="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;if(k==='search')return newsSearch();tabGo(k==='thaleon'?'#/a/ai':k==='bookmarks'?'#/news/saved':k==='settings'&&isWide()?'#/settings/account':'#/'+k);return}
@@ -337,7 +337,7 @@ async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=aw
  S.missed=S.calls.filter(c=>c.from!==meId()&&!c.answered&&c.ended&&(!seen||new Date(String(c.created).replace(' ','T'))>new Date(seen))).length;if(!seen)LS.set('p2m-callseen',new Date().toISOString()),S.missed=0;badges()}catch(e){}}
 
 /* computers: fold the list on the left away (and back) so the chat or chess board gets the whole width */
-function sideFold(flip){const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-sidehide');if(flip){on=!on;LS.set('p2m-sidehide',on?1:null)}
+function sideFold(flip){/* Paul2 Dec 21: no Hide/Show list button any more; a list folded earlier comes back */document.body.classList.remove('sidehide');$('#rside')?.remove();LS.set('p2m-sidehide',null);return;const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-sidehide');if(flip){on=!on;LS.set('p2m-sidehide',on?1:null)}
  document.body.classList.toggle('sidehide',on);const l=on?t('Show list'):t('Hide list');b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',on);b.querySelector('svg').outerHTML=I(on?'panelopen':'panel');b.querySelector('.rl').textContent=on?t('Show'):t('Hide');
  b.onclick=()=>{sideFold(true);if(Chess.cur)Chess.draw()}}
 

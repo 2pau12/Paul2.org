@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="89ecb0b06b">
+<meta name="p2-build" content="0b9ad3b735">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2114,8 +2114,7 @@ input{text-overflow:ellipsis}
 .st .ring.seen{background:var(--line)}
 .st .ring .av{box-shadow:0 0 0 2.5px var(--panel)}
 /* pictures without a photo: grey with dark letters instead of bright colours */
-.av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#cfd9de!important;color:#0f1419}
-:root.dark .av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#333639!important;color:#e7e9ea}
+/* (Dec 21 later: colours came back, softer, so the app feels alive; see the end of this file) */
 /* messages: squarer bubbles; mine are black (white in dark mode) */
 :root{--out:var(--accent);--out-ink:var(--accent-ink)}
 #main .b{border-radius:var(--r-bubble)}
@@ -2193,6 +2192,78 @@ input{text-overflow:ellipsis}
 /* The menu's Settings row is for the phone drawer only. On wider screens Settings is the gear next to the picture and name,
    but the row showed there too (its hide rule lost to "#app>.rail .rbtn:not(.me){display:flex}"). */
 @media(min-width:760px){#app>.rail .rbtn.phoneOnly{display:none!important}}
+
+/* ===== Dec 21 evening (Paul2 from his iPad): top not blurred, menu swipe, livelier, new-account screens ===== */
+/* iPad Home Screen app (iPadOS 26) blurs a band under the clock that is taller than the safe area. That band is now a
+   plain strip and the whole app starts under it, so nothing is drawn where it gets blurred. */
+@media(min-width:760px){
+ html.iosapp{--iptop:calc(env(safe-area-inset-top) + 44px)}
+ html.iosapp::before{height:var(--iptop);background:var(--panel)}
+ html.iosapp #app{top:var(--iptop)}
+ html.iosapp #app .rail{padding-top:14px}
+ html.iosapp #app .shead{padding-top:14px}
+ html.iosapp #app .chead{padding-top:8px}
+ html.iosapp #app .hubHead{padding-top:12px}
+}
+/* Top stories pictures: Safari left them empty (height:100% inside a grid box); pin them to the box instead */
+.topPic{position:relative}
+.topPic>img{position:absolute;inset:0;width:100%;height:100%}
+/* empty screens of a new account: icons in buttons were drawn at the 40 px of the big empty-screen icon */
+.blank{padding:34px 20px}
+.blank>.ic{width:36px;height:36px}
+.blank .btn .ic,.blank button .ic{width:18px;height:18px;margin:0;stroke-width:2;color:inherit}
+.blank b{font-size:17px;line-height:1.25;margin-bottom:6px;overflow-wrap:break-word}
+.blank .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.2;min-height:40px}
+/* The left menu can be pulled up and down a little (it springs back) on touch screens, with no scroll bar */
+@media(pointer:coarse){
+ #app>.rail{overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #app>.rail::-webkit-scrollbar{display:none}
+ @media(min-width:760px){#app>.rail{position:relative}}
+ #app>.rail::after{content:'';position:absolute;top:0;left:0;width:1px;height:calc(100% + 2px);pointer-events:none}
+}
+/* Phones: the slide-out menu lists everything again, every icon with its name */
+@media(max-width:759px){
+ #app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:flex!important}
+}
+/* Tablets: the icons-only menu shows the names under the icons */
+@media(min-width:760px){
+ #app>.rail.compact{width:88px;padding-inline:4px}
+ #app>.rail.compact .rbtn:not(.me):not(.hubFold){flex-direction:column;justify-content:center;gap:3px;height:auto;min-height:58px;padding:7px 2px}
+ #app>.rail.compact .rbtn:not(.me):not(.hubFold) .rl{display:block;font-size:11px;font-weight:600;line-height:1.15;text-align:center;max-width:82px;letter-spacing:-.1px;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:manual}
+ #app>.rail.compact .rbtn:not(.me):not(.hubFold) .rl:empty{display:none}
+ #app>.rail.compact .rbtn .badge{top:4px;right:calc(50% - 22px)}
+}
+/* Livelier, the way X does it: black and white buttons, but blue for what is "on" or a link, pink when you like
+   something, colours in pictures without a photo, and things that react when you tap them. */
+:root{--hl:#1d9bf0;--like:#f91880}
+html.mono .newsTabs [aria-pressed=true]:after{background:var(--hl)}
+html.mono .newsPage :is(.directory,.translation,.newsMeta .sourceLink),html.mono .newsAside .allSources,
+html.mono.dark .newsPage :is(.directory,.translation,.newsMeta .sourceLink),html.mono.dark .newsAside .allSources{color:var(--hl)}
+html.mono .badge,html.mono #app .badge{background:var(--hl);color:#fff}
+.newsPage .newsStory footer [data-vote="1"][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote="1"][aria-pressed=true]{color:var(--like)}
+.newsStory footer [data-save][aria-pressed=true],html.dark .newsPage .newsStory footer [data-save][aria-pressed=true]{color:var(--hl)}
+@media(hover:hover){
+ .newsPage .newsStory footer [data-vote="1"]:hover{color:var(--like)}
+ .newsPage .newsStory footer :is([data-save],[data-share]):hover{color:var(--hl)}
+}
+@keyframes p2pop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+.newsStory footer [aria-pressed=true] svg{animation:p2pop .32s ease}
+#app>.tabs .tab.on>.ic{animation:p2pop .3s ease}
+@media(pointer:coarse){
+ .topCard,.newsStory footer button,.rbtn,.ddbtn,#app>.tabs .tab{transition:transform .12s ease}
+ .topCard:active{transform:scale(.97)}
+ .newsStory footer button:active,.rbtn:active,.ddbtn:active{transform:scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){.newsStory footer [aria-pressed=true] svg,#app>.tabs .tab.on>.ic{animation:none}}
+.av:not(.ai):not(.off):not(:has(img))[style*="--c"]{background:color-mix(in srgb,var(--c) 18%,var(--panel))!important;color:color-mix(in srgb,var(--c) 85%,#000)}
+:root.dark .av:not(.ai):not(.off):not(:has(img))[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,var(--panel))!important;color:color-mix(in srgb,var(--c) 55%,#fff)}
+/* Phones: the button next to a page title is a round icon (X style); its words are in the list just below */
+@media(max-width:759px){
+ .shead .pbtn{width:38px;height:38px;padding:0;justify-content:center;margin-left:auto}
+ .shead .pbtn span{display:none}
+ .shead .pbtn .ic{width:20px;height:20px}
+ .shead h1{min-width:0;overflow-wrap:break-word}
+}
 
 </style>
 </head>
@@ -2616,7 +2687,7 @@ function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&O
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isDark(){return PREFS.theme==='dark'||(PREFS.theme==='system'&&darkMQ.matches)}
 function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.toggle('dark',isDark());r.classList.toggle('compact',PREFS.density==='compact');
- if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
+ r.classList.toggle('mono',PREFS.accent==='mono'||!PREFS.accent);if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
  // bubbles are squarer since Dec 21 (Paul2: "the chat bubbles should be more squared")
  st.setProperty('--r-bubble',{round:'12px',soft:'8px',square:'4px'}[PREFS.bubble]||'12px');
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');
@@ -2716,10 +2787,10 @@ const AVC=['#e5484d','#f07c1e','#d9a400','#1fa855','#0f9d8a','#0ea5e9','#2b5cff'
 const hue=id=>{let h=0;for(const c of String(id||''))h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
 const initials=s=>{s=String(s||'').replace(/^@/,'').trim();if(!s)return'?';const w=s.split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:s.slice(0,2)).toUpperCase()};
 function av(u,cls){cls=cls||'';if(!u)return'<span class="av '+cls+'">'+I('user')+'</span>';
- if(u.avatar&&!u.gone)return'<span class="av '+cls+'" style="background:'+hue(u.id)+'"><img src="'+esc(fileUrl(u,u.avatar,'100x100'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
- return'<span class="av '+cls+'" style="background:'+hue(u.id)+'">'+esc(initials(u.name||u.username))+'</span>'}
-function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g._src)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(g._src)+'" alt="" onerror="this.remove()"></span>';if(g.image&&!g.meta)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(fileUrl(g,g.image,'96x96'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
- return'<span class="av '+cls+'" style="background:'+hue(g.id)+'">'+I('users')+'</span>'}
+ if(u.avatar&&!u.gone)return'<span class="av '+cls+'" style="--c:'+hue(u.id)+';background:'+hue(u.id)+'"><img src="'+esc(fileUrl(u,u.avatar,'100x100'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+ return'<span class="av '+cls+'" style="--c:'+hue(u.id)+';background:'+hue(u.id)+'">'+esc(initials(u.name||u.username))+'</span>'}
+function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g._src)return'<span class="av '+cls+'" style="--c:'+hue(g.id)+';background:'+hue(g.id)+'"><img src="'+esc(g._src)+'" alt="" onerror="this.remove()"></span>';if(g.image&&!g.meta)return'<span class="av '+cls+'" style="--c:'+hue(g.id)+';background:'+hue(g.id)+'"><img src="'+esc(fileUrl(g,g.image,'96x96'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+ return'<span class="av '+cls+'" style="--c:'+hue(g.id)+';background:'+hue(g.id)+'">'+I('users')+'</span>'}
 const nameColor=id=>hue(id);
 
 /* time */
@@ -2847,7 +2918,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
   // X's order: Home (News), Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
  [['news','home','Home'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
- '<div class="grow"></div><button class="rbtn" type="button" id="rside">'+I('panel')+'<span class="rl"></span></button><div class="rbtn me accountStamp"></div></nav>'+
+ '<div class="grow"></div><div class="rbtn me accountStamp"></div></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['news','home','Home'],['search','search','Search'],['thaleon','thaleon','Thaleon'],['notifications','bell','Notifications'],['chats','chat','Chats']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'" title="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;if(k==='search')return newsSearch();tabGo(k==='thaleon'?'#/a/ai':k==='bookmarks'?'#/news/saved':k==='settings'&&isWide()?'#/settings/account':'#/'+k);return}
@@ -3164,7 +3235,7 @@ async function loadMissed(){try{const seen=LS.get('p2m-callseen')||'';const r=aw
  S.missed=S.calls.filter(c=>c.from!==meId()&&!c.answered&&c.ended&&(!seen||new Date(String(c.created).replace(' ','T'))>new Date(seen))).length;if(!seen)LS.set('p2m-callseen',new Date().toISOString()),S.missed=0;badges()}catch(e){}}
 
 /* computers: fold the list on the left away (and back) so the chat or chess board gets the whole width */
-function sideFold(flip){const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-sidehide');if(flip){on=!on;LS.set('p2m-sidehide',on?1:null)}
+function sideFold(flip){/* Paul2 Dec 21: no Hide/Show list button any more; a list folded earlier comes back */document.body.classList.remove('sidehide');$('#rside')?.remove();LS.set('p2m-sidehide',null);return;const b=$('#rside');if(!b)return;let on=!!LS.get('p2m-sidehide');if(flip){on=!on;LS.set('p2m-sidehide',on?1:null)}
  document.body.classList.toggle('sidehide',on);const l=on?t('Show list'):t('Hide list');b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',on);b.querySelector('svg').outerHTML=I(on?'panelopen':'panel');b.querySelector('.rl').textContent=on?t('Show'):t('Hide');
  b.onclick=()=>{sideFold(true);if(Chess.cur)Chess.draw()}}
 
@@ -3882,7 +3953,10 @@ const Hub=(()=>{
    let start,at=0;
    node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;at=Date.now()},{passive:true});
    node.addEventListener('touchcancel',()=>{start=null},{passive:true});
-   node.addEventListener('touchend',e=>{if(!start||innerWidth>=760)return;const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
+   node.addEventListener('touchend',e=>{if(!start)return;
+    // Tablets held upright: a swipe to the right on the icons opens the menu with all the names, to the left closes it
+    if(innerWidth>=760){if(!tight()){start=null;return}const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
+     if(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)){prefs.narrow=x<0;paint()}return}const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
     if(!(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)))return;if(e.cancelable)e.preventDefault();
     if(x<0)return drawer(false);
     if(navAt>=at)return;
@@ -5055,7 +5129,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='89ecb0b06b';let updLast=0,updShown=false;
+const BUILD='0b9ad3b735';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

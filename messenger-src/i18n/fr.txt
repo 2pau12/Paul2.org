@@ -1253,3 +1253,32 @@
 1252|Dis « {w} » pour commencer.
 1253|Mot d’activation
 1254|Les deux
+1255|Réponds aux questions des gens et vérifie ce qui est signalé. Marque-le comme traité si tout va bien, ou bannis un compte qui enfreint les règles.
+1256|Répondu
+1257|Pose une question aux modérateurs, ou envoie une idée ou un bug. Ils te répondent ici.
+1258|Pose une question aux modérateurs ou envoie un avis
+1259|Test de connexion, règles, support
+1260|Marqué comme fait
+1261|Les messages au support ne sont pas chiffrés de bout en bout. L’équipe Paul2 et les modérateurs peuvent les lire. N’y mets pas de mots de passe ni de choses privées.
+1262|Modération
+1263|Modérateur
+1264|Aucune nouvelle question ni avis
+1265|Pas chiffré de bout en bout. L’équipe Paul2 et les modérateurs peuvent lire cette conversation.
+1266|Support Paul2
+1267|Question
+1268|Questions, avis et signalements
+1269|Questions, avis, signalements, message à tous
+1270|Lance p2update sur le serveur pour que les modérateurs puissent répondre aux questions.
+1271|Lance p2update sur le serveur pour activer les réponses du support.
+1272|Envoyé ! Un modérateur te répondra ici bientôt.
+1273|Support
+1274|Support et avis
+1275|Les modérateurs répondent ici. Tu reçois une alerte quand ils le font.
+1276|Cette conversation a été supprimée.
+1277|En attente de la réponse d’un modérateur.
+1278|En attente de réponse
+1279|Quand quelqu’un pose une question ou envoie un avis, ça apparaît ici.
+1280|Écris un message
+1281|Tes questions
+1282|{n} messages
+1283|Tu as envoyé beaucoup de messages aujourd’hui. Réessaie demain.

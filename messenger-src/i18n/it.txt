@@ -1253,3 +1253,32 @@
 1252|Di’ “{w}” per iniziare.
 1253|Parola di attivazione
 1254|Entrambe
+1255|Rispondi alle domande delle persone e controlla cosa viene segnalato. Segnalo come gestito se va bene, oppure banna un account che infrange le regole.
+1256|Risposto
+1257|Fai una domanda ai moderatori, oppure invia un’idea o un bug. Ti rispondono proprio qui.
+1258|Fai una domanda ai moderatori o invia un feedback
+1259|Verifica connessione, regole, supporto
+1260|Segnato come fatto
+1261|I messaggi al supporto non sono crittografati end-to-end. Il team Paul2 e i moderatori possono leggerli. Non scriverci password o cose private.
+1262|Moderazione
+1263|Moderatore
+1264|Nessuna nuova domanda o feedback
+1265|Non crittografato end-to-end. Il team Paul2 e i moderatori possono leggere questa conversazione.
+1266|Supporto Paul2
+1267|Domanda
+1268|Domande, feedback e segnalazioni
+1269|Domande, feedback, segnalazioni, messaggio a tutti
+1270|Esegui p2update sul server così i moderatori possono rispondere alle domande.
+1271|Esegui p2update sul server per attivare le risposte del supporto.
+1272|Inviato! Un moderatore ti risponderà qui a breve.
+1273|Supporto
+1274|Supporto e feedback
+1275|I moderatori rispondono qui. Ricevi un avviso quando lo fanno.
+1276|Questa conversazione è stata eliminata.
+1277|In attesa della risposta di un moderatore.
+1278|In attesa di risposta
+1279|Quando qualcuno fa una domanda o invia un feedback, compare qui.
+1280|Scrivi un messaggio
+1281|Le tue domande
+1282|{n} messaggi
+1283|Hai inviato molti messaggi oggi. Riprova domani.

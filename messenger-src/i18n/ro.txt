@@ -1253,3 +1253,32 @@
 1252|Spune „{w}” ca să începi.
 1253|Cuvânt de activare
 1254|Amândouă
+1255|Răspunde la întrebările oamenilor și verifică ce se raportează. Marchează ca rezolvat dacă e în regulă sau blochează un cont care încalcă regulile.
+1256|Răspuns
+1257|Pune o întrebare moderatorilor sau trimite o idee ori o eroare. Îți răspund chiar aici.
+1258|Pune o întrebare moderatorilor sau trimite feedback
+1259|Verificare conexiune, reguli, suport
+1260|Marcat ca rezolvat
+1261|Mesajele către suport nu sunt criptate end-to-end. Echipa Paul2 și moderatorii le pot citi. Nu pune parole sau lucruri private în ele.
+1262|Moderare
+1263|Moderator
+1264|Nicio întrebare sau feedback nou
+1265|Nu este criptat end-to-end. Echipa Paul2 și moderatorii pot citi această conversație.
+1266|Suport Paul2
+1267|Întrebare
+1268|Întrebări, feedback și raportări
+1269|Întrebări, feedback, raportări, mesaj către toți
+1270|Rulează p2update pe server ca moderatorii să poată răspunde la întrebări.
+1271|Rulează p2update pe server pentru a activa răspunsurile la suport.
+1272|Trimis! Un moderator îți va răspunde aici în curând.
+1273|Suport
+1274|Suport și feedback
+1275|Moderatorii răspund aici. Primești o notificare când o fac.
+1276|Această conversație a fost ștearsă.
+1277|Se așteaptă răspunsul unui moderator.
+1278|Așteaptă răspuns
+1279|Când cineva pune o întrebare sau trimite feedback, apare aici.
+1280|Scrie un mesaj
+1281|Întrebările tale
+1282|{n} mesaje
+1283|Ai trimis multe mesaje azi. Încearcă din nou mâine.

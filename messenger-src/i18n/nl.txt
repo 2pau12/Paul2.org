@@ -1253,3 +1253,32 @@
 1252|Zeg “{w}” om te beginnen.
 1253|Wekwoord
 1254|Allebei
+1255|Beantwoord vragen van mensen en bekijk wat er gemeld wordt. Markeer het als afgehandeld als het in orde is, of blokkeer een account dat de regels breekt.
+1256|Beantwoord
+1257|Stel de moderators een vraag, of stuur een idee of een bug. Ze antwoorden je hier.
+1258|Stel de moderators een vraag of stuur feedback
+1259|Verbindingstest, regels, support
+1260|Gemarkeerd als klaar
+1261|Berichten aan support zijn niet end-to-end versleuteld. Het Paul2-team en de moderators kunnen ze lezen. Zet er geen wachtwoorden of privézaken in.
+1262|Moderatie
+1263|Moderator
+1264|Geen nieuwe vragen of feedback
+1265|Niet end-to-end versleuteld. Het Paul2-team en de moderators kunnen dit gesprek lezen.
+1266|Paul2-support
+1267|Vraag
+1268|Vragen, feedback en meldingen
+1269|Vragen, feedback, meldingen, iedereen een bericht sturen
+1270|Voer p2update uit op de server zodat moderators vragen kunnen beantwoorden.
+1271|Voer p2update uit op de server om antwoorden in support aan te zetten.
+1272|Verstuurd! Een moderator antwoordt hier binnenkort.
+1273|Support
+1274|Support & feedback
+1275|De moderators antwoorden hier. Je krijgt een melding als ze dat doen.
+1276|Dit gesprek is verwijderd.
+1277|Wachten op een antwoord van een moderator.
+1278|Wacht op antwoord
+1279|Als iemand een vraag stelt of feedback stuurt, verschijnt het hier.
+1280|Schrijf een bericht
+1281|Jouw vragen
+1282|{n} berichten
+1283|Je hebt vandaag veel berichten gestuurd. Probeer het morgen opnieuw.

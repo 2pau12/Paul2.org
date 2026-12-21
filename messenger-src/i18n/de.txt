@@ -1253,3 +1253,32 @@
 1252|Sag „{w}“, um zu starten.
 1253|Aktivierungswort
 1254|Beide
+1255|Beantworte Fragen und prüfe, was gemeldet wird. Markiere es als erledigt, wenn alles passt, oder sperre ein Konto, das gegen die Regeln verstößt.
+1256|Beantwortet
+1257|Stell den Moderatoren eine Frage oder schick eine Idee oder einen Fehler. Sie antworten dir genau hier.
+1258|Stell den Moderatoren eine Frage oder schick Feedback
+1259|Verbindungstest, Regeln, Support
+1260|Als erledigt markiert
+1261|Nachrichten an den Support sind nicht Ende-zu-Ende-verschlüsselt. Das Paul2-Team und die Moderatoren können sie lesen. Schreib keine Passwörter oder privaten Dinge hinein.
+1262|Moderation
+1263|Moderator
+1264|Keine neuen Fragen oder Feedback
+1265|Nicht Ende-zu-Ende-verschlüsselt. Das Paul2-Team und die Moderatoren können dieses Gespräch lesen.
+1266|Paul2-Support
+1267|Frage
+1268|Fragen, Feedback und Meldungen
+1269|Fragen, Feedback, Meldungen, Nachricht an alle
+1270|Führe p2update auf dem Server aus, damit Moderatoren Fragen beantworten können.
+1271|Führe p2update auf dem Server aus, um Antworten im Support einzuschalten.
+1272|Gesendet! Ein Moderator antwortet dir hier bald.
+1273|Support
+1274|Support & Feedback
+1275|Die Moderatoren antworten hier. Du bekommst eine Benachrichtigung, wenn sie es tun.
+1276|Dieses Gespräch wurde gelöscht.
+1277|Warten auf die Antwort eines Moderators.
+1278|Wartet auf Antwort
+1279|Wenn jemand eine Frage stellt oder Feedback schickt, erscheint es hier.
+1280|Schreib eine Nachricht
+1281|Deine Fragen
+1282|{n} Nachrichten
+1283|Du hast heute viele Nachrichten geschickt. Versuch es morgen wieder.

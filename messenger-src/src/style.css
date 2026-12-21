@@ -2355,3 +2355,44 @@ html.desk #rinst{display:none!important}   /* already the app */
  .pcr.mr::after{right:0;background:linear-gradient(to right,transparent,var(--panel) 70%)}
  .pcr.ml::before{left:0;background:linear-gradient(to left,transparent,var(--panel) 70%)}
 }
+
+/* support chat with the moderators (Dec 21) */
+.ibtn.fbb{position:relative}
+.fbdot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--panel)}
+.fbdot[hidden]{display:none}
+.item .fbdot{position:static;flex:none;box-shadow:none;margin-left:auto}
+.supl{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.supl .gt{padding:0 2px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.suprow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 8px;border-radius:12px;color:var(--text)}
+.suprow:hover{background:var(--hover)}
+.suprow .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.suprow .t b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suprow.new .t b{font-weight:700}
+.suprow .t small{color:var(--muted);font-size:12.5px}
+.suprow .udot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.suprow .chev{color:var(--faint);flex:none}
+.sheet.supsheet{max-width:560px;display:flex;flex-direction:column;height:min(86vh,720px);overflow:hidden;padding:14px 0 0}
+.supsheet .x{margin:-4px 10px 0 0;position:absolute;right:0}
+.supsheet{position:relative}
+.suphd{padding:0 52px 10px 16px;border-bottom:1px solid var(--line)}
+.suphd .rephd{display:flex;align-items:center;gap:10px}
+.suphd .rephd .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.suphd .rephd .t b{display:flex;gap:5px;align-items:center}
+.suphd .rephd .t small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suphd .repact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.supav{background:var(--accent)!important;color:#fff!important}
+.supmsgs{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;background:var(--bg)}
+.supmsgs .e2e{margin:4px auto 10px}
+.supmsgs .m .who{display:flex;align-items:center;gap:4px}
+.supmsgs .m .who small{font-weight:500;color:var(--muted);font-size:11.5px}
+.supin{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+.supin textarea{flex:1;resize:none;min-height:42px;max-height:140px;font:inherit;line-height:1.4;padding:10px 14px;border-radius:21px}
+.supin .sendb{width:42px;height:42px;background:var(--accent);color:#fff;border-radius:50%;flex:none}
+.supin .sendb:hover{background:var(--accent);filter:brightness(1.08)}
+.fbi.wait{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.fbst{display:block;padding:0 14px 8px;color:var(--muted);font-size:12.5px}
+.fbst b{color:var(--accent);font-weight:600}
+.tag.fk-question{background:var(--accent-soft);color:var(--accent)}
+.fbk{grid-template-columns:repeat(4,minmax(0,1fr))}
+.suphd .rephd{background:none;padding:0;border:0}
+.suphd .supback{width:36px;height:36px;margin-left:-8px;flex:none}

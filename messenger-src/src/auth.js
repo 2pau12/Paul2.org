@@ -3,7 +3,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
  const langSel='<div class="langsel"><select id="al" aria-label="'+t('Language')+'">'+LANGS.map(([k,n])=>'<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
  const head=(h,p)=>'<div class="logo">'+logo()+'</div><h1>'+h+'</h1><p class="lead">'+p+'</p>';
  let h='';
- if(mode==='login')h=head('Paul2',t('Private chats and calls, news, a planner, a map and Thaleon AI. No ads, ever.'))+
+ if(mode==='login')h=head('Paul2',t('Private chats and calls, news and Thaleon AI. No ads, ever.'))+
   '<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Continue with Google')+'</button><div class="or">'+t('or')+'</div>'+
   '<form id="f" novalidate><label class="field"><span>'+t('Email or username')+'</span><input class="in" name="ident" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="current-password" required></label>'+

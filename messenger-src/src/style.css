@@ -2146,6 +2146,12 @@ input{text-overflow:ellipsis}
 /* Phones: the Thaleon chat keeps the bottom bar, so its message box sits above the bar instead of under it
    (the bar covered the box and the Send button). With the keyboard open the bar is hidden and the box drops back. */
 @media(max-width:759px){
- html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
- html.shortvp:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:59px}
+ :root{--phbar:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
+ html.shortvp{--phbar:59px}
+ html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:var(--phbar)}
+ html:not(.kb) body.thaleon:not(.open) .jumpdown{bottom:calc(84px + var(--phbar))}
+ /* New group: the Create group button sat under the bar as well */
+ html:not(.kb) body:not(.open) .side .pickFoot{padding-bottom:calc(var(--phbar) + 10px)}
+ .side .sbody.pick{padding-bottom:12px}
 }
+.pickFoot{padding:10px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}

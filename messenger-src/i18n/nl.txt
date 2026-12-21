@@ -301,7 +301,7 @@
 300|Contact
 301|Vragen? Mail ons via
 302|Taal
-303|Privéchats en bellen, nieuws, een planner, een kaart en Thaleon AI. Geen advertenties, nooit.
+303|Privéchats en bellen, nieuws en Thaleon AI. Geen advertenties, nooit.
 304|Doorgaan met Google
 305|of
 306|E-mail of gebruikersnaam

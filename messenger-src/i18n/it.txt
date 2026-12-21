@@ -301,7 +301,7 @@
 300|Contatto
 301|Domande? Scrivici a
 302|Lingua
-303|Chat e chiamate private, notizie, un’agenda, una mappa e Thaleon AI. Niente pubblicità, mai.
+303|Chat e chiamate private, notizie e Thaleon AI. Niente pubblicità, mai.
 304|Continua con Google
 305|oppure
 306|Email o nome utente

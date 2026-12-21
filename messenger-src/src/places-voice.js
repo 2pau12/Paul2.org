@@ -108,7 +108,7 @@ Places.voice=async function(text){const l=low(text);if(!l)return null;
  if(!Places.st.me)await Places.locate(true,false);
  const r=await Places.ask(text,'',{voice:true});
  if(r.skip)return null;
- if(r.fail)return W('vFail');
+ if(r.fail)return r.old?W('srvOld'):W('vFail');
  if(r.need==='loc')return W('vNeedLoc');
  const L=(r.places||[]).slice(0,10),it=r.intent||{};
  if(!L.length||r.none)return it.named?W('vNotFound',{q:text.replace(/^.*?\b(?:to|naar|à|a|zu|zum|zur|nach|la|al|alla)\s+/i,'').slice(0,60)}):W('vNone');

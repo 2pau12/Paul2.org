@@ -2315,3 +2315,26 @@ h3 .pnote{display:block;font-weight:400;margin:6px 0 0}
 }
 .pmap .lnk,.prsheet .lnk{padding:4px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 @media(hover:hover){.pmap .lnk:hover,.prsheet .lnk:hover{text-decoration:underline}}
+/* Map rows that scroll sideways (Paul2, Dec 21, PC: "there is no way for me to scroll this"): with a mouse they get
+   round arrows at the ends and can be dragged; the chips also follow the mouse wheel. Phones and touchpads swipe. */
+.prow{position:relative;min-width:0}
+.prb{display:none}
+@media (hover:hover) and (pointer:fine){
+ .prb{position:absolute;z-index:2;top:50%;width:32px;height:32px;margin-top:-16px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line2,var(--line));background:var(--panel);color:var(--text);box-shadow:0 1px 6px rgb(0 0 0 / .2);cursor:pointer}
+ .prb .ic{width:18px;height:18px}
+ .prb.l{left:6px}.prb.l .ic{transform:scaleX(-1)}
+ .prb.r{right:6px}
+ .prb:hover{background:var(--raise)}
+ .pcr>.prb{margin-top:-12px}
+ .pcr>.prb.l{left:0}.pcr>.prb.r{right:0}
+ .pgal{cursor:grab}
+ .pdrag,.pdrag *{cursor:grabbing!important;user-select:none}
+ .pdrag{scroll-snap-type:none!important;scroll-behavior:auto!important}
+ .pgal img{-webkit-user-drag:none}
+}
+/* on a PC the chips fade out under the arrow (on the side panel), so it's clear there are more */
+@media (hover:hover) and (pointer:fine) and (min-width:760px){
+ .pcr.mr::after,.pcr.ml::before{content:'';position:absolute;z-index:1;top:0;bottom:0;width:56px;pointer-events:none}
+ .pcr.mr::after{right:0;background:linear-gradient(to right,transparent,var(--panel) 70%)}
+ .pcr.ml::before{left:0;background:linear-gradient(to left,transparent,var(--panel) 70%)}
+}

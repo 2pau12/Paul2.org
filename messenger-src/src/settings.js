@@ -58,7 +58,8 @@ function accountEdit(w,key){
   try{
    let body;
    if(photo){if(pending){body=new FormData();body.append('avatar',await shrink(pending,512,true),'avatar.jpg')}else if(remove)body={avatar:null};else {closeSheet();return}}
-   else{const v=field.value.trim();body={[key]:handle?v.toLowerCase().replace(/^@/,''):v};if(body[key]===value){closeSheet();return}}
+   else{const v=field.value.trim();body={[key]:handle?v.toLowerCase().replace(/^@/,''):v};if(body[key]===value){closeSheet();return}
+    if(handle&&!/^[a-z0-9_]{3,20}$/.test(body[key]))throw new Error(t('Usernames are 3 to 20 letters, numbers or _.'))}
    if(meId()!==owner||!box.isConnected)return;
    const updated=await edit('users',owner,body);if(meId()!==owner)return;
    setMe(updated);railMe();drawSide();if(box.isConnected)closeSheet();if(w.isConnected)sAccount(w);toast(t('Saved'))

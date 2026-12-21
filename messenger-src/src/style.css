@@ -2142,3 +2142,10 @@ input{text-overflow:ellipsis}
 .tierSlider{--accent:var(--text)}
 .chcall .chc-ic{background:var(--text);color:var(--panel)}
 @media(max-width:759px){.hubHead .phMe{margin-right:auto}}
+
+/* Phones: the Thaleon chat keeps the bottom bar, so its message box sits above the bar instead of under it
+   (the bar covered the box and the Send button). With the keyboard open the bar is hidden and the box drops back. */
+@media(max-width:759px){
+ html:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:calc(max(4px,calc(env(safe-area-inset-bottom) - 10px)) + 55px)}
+ html.shortvp:not(.kb) body.thaleon:not(.open) #comp{padding-bottom:59px}
+}

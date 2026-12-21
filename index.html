@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="c9c741ba55">
+<meta name="p2-build" content="37145571ca">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2267,6 +2267,9 @@ html.mono .badge,html.mono #app .badge{background:var(--hl);color:#fff}
    Twitter blue is the default colour now: buttons, links, the selected tab, your own chat bubbles; white text on it in dark mode too. */
 html.dark:not(.mono){--accent-ink:#ffffff}
 html:not(.mono){--hl:var(--accent)}
+/* Dec 21 23:00 (Paul2): no logo at the top of News on phones; and the bottom bar must not ride up on the keyboard */
+.phLogo{display:none!important}
+@media(max-width:759px){body:has(input:focus,textarea:focus,[contenteditable=true]:focus) #app>.tabs{display:none!important}}
 
 </style>
 </head>
@@ -2291,6 +2294,8 @@ const meId=()=>me()?me().id:'';
 async function req(path,o={}){
  if(o.retry){for(let i=0;;i++){try{return await req(path,Object.assign({},o,{retry:0}))}catch(e){if(e.status!==0||i>=o.retry)throw e;await new Promise(r=>setTimeout(r,Math.min(800+i*700,3000)))}}}
  if(window.P2_FAKE)return window.P2_FAKE(path,o,AUTH);
+ // The server said "too many requests": wait a moment and try again (twice) before showing anything
+ if(!o.busy){for(let i=0;;i++){try{return await req(path,Object.assign({},o,{busy:1}))}catch(e){if(e.status!==429||i>=2)throw e;await new Promise(r=>setTimeout(r,i?5000:2000))}}}
  const h={};if(AUTH&&AUTH.token&&!o.noAuth)h.Authorization=AUTH.token;let body=o.body;
  if(body&&!(body instanceof FormData)){h['Content-Type']='application/json';body=JSON.stringify(body)}
  let r;try{r=await fetch(API+path,{method:o.method||(body?'POST':'GET'),headers:h,body})}
@@ -2298,7 +2303,7 @@ async function req(path,o={}){
  const j=r.status===204?{}:await r.json().catch(()=>({}));
  if(!r.ok){let m=j.message||'';const d=j.data&&typeof j.data==='object'?Object.values(j.data).find(x=>x&&x.message):null;
   if(d&&(!m||/^Failed|^Something/.test(m)))m=d.message;
-  if(r.status===429&&!m)m='Slow down a little and try again.';
+  if(r.status===429)m='Slow down a little and try again.';
   const er=new Error(m?t(m):t('Something went wrong.'));er.status=r.status;er.data=j;
   if(r.status===401&&AUTH&&!o.noAuth&&!j.mfaId){setAuth(null)}throw er}
  return j}
@@ -3872,6 +3877,8 @@ const P2Services=(()=>{
  return {open,selfRow,w}
 })();
 
+// News could not load: a calm message with a Try again button instead of the bare server text
+function failBox(el,msg,again){el.innerHTML='<div class="blank">'+I('refresh')+'<b></b><span></span><div style="margin-top:14px"><button class="btn sm" type="button">'+esc(t('Try again'))+'</button></div></div>';$('b',el).textContent=msg;$('span',el).textContent='';$('button',el).onclick=again}
 /* News (Keryx) and the navigation menu. */
 const Hub=(()=>{
  const words={
@@ -4634,7 +4641,7 @@ const Hub=(()=>{
     if(query&&!append&&!single&&!savedPage){const notice=document.createElement('div');notice.className='newsArchive';const status=r.archive&&r.archive!=='ok'?archiveWords[4]:'';if(status)notice.append(document.createTextNode(status+' '));const link=document.createElement('a');link.href='https://news.google.com/search?q='+encodeURIComponent(query);link.target='_blank';link.rel='noopener noreferrer';link.textContent=archiveWords[1];notice.append(link);const chips=$('.newsChips',body);if(chips&&r.items.length)chips.after(notice);else body.append(notice)}
     if(cached)wrap.scrollTop=cached.y||0;
     return true
-   }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{body.textContent=e.message;rows=new Set()}}}finally{if(append)appending=false}
+   }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{failBox(body,e.message,()=>load());rows=new Set()}}}finally{if(append)appending=false}
   }
   function run(q){
    if(mode==='saved'&&!publisher){query=q.trim().slice(0,160);input.value=query;return load()}
@@ -4744,7 +4751,7 @@ const Hub=(()=>{
    return
   }
   try{state=await readPrefs();prefs=state.data}
-  catch(e){body.textContent=e.message;return}
+  catch(e){failBox(body,e.message,()=>{if(ROUTE.view==='news')route()});return}
   if(!alive())return;
   if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }
@@ -5133,7 +5140,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='c9c741ba55';let updLast=0,updShown=false;
+const BUILD='37145571ca';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

@@ -14,6 +14,8 @@ const meId=()=>me()?me().id:'';
 async function req(path,o={}){
  if(o.retry){for(let i=0;;i++){try{return await req(path,Object.assign({},o,{retry:0}))}catch(e){if(e.status!==0||i>=o.retry)throw e;await new Promise(r=>setTimeout(r,Math.min(800+i*700,3000)))}}}
  if(window.P2_FAKE)return window.P2_FAKE(path,o,AUTH);
+ // The server said "too many requests": wait a moment and try again (twice) before showing anything
+ if(!o.busy){for(let i=0;;i++){try{return await req(path,Object.assign({},o,{busy:1}))}catch(e){if(e.status!==429||i>=2)throw e;await new Promise(r=>setTimeout(r,i?5000:2000))}}}
  const h={};if(AUTH&&AUTH.token&&!o.noAuth)h.Authorization=AUTH.token;let body=o.body;
  if(body&&!(body instanceof FormData)){h['Content-Type']='application/json';body=JSON.stringify(body)}
  let r;try{r=await fetch(API+path,{method:o.method||(body?'POST':'GET'),headers:h,body})}
@@ -21,7 +23,7 @@ async function req(path,o={}){
  const j=r.status===204?{}:await r.json().catch(()=>({}));
  if(!r.ok){let m=j.message||'';const d=j.data&&typeof j.data==='object'?Object.values(j.data).find(x=>x&&x.message):null;
   if(d&&(!m||/^Failed|^Something/.test(m)))m=d.message;
-  if(r.status===429&&!m)m='Slow down a little and try again.';
+  if(r.status===429)m='Slow down a little and try again.';
   const er=new Error(m?t(m):t('Something went wrong.'));er.status=r.status;er.data=j;
   if(r.status===401&&AUTH&&!o.noAuth&&!j.mfaId){setAuth(null)}throw er}
  return j}

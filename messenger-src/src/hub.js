@@ -1,3 +1,5 @@
+// News could not load: a calm message with a Try again button instead of the bare server text
+function failBox(el,msg,again){el.innerHTML='<div class="blank">'+I('refresh')+'<b></b><span></span><div style="margin-top:14px"><button class="btn sm" type="button">'+esc(t('Try again'))+'</button></div></div>';$('b',el).textContent=msg;$('span',el).textContent='';$('button',el).onclick=again}
 /* News (Keryx) and the navigation menu. */
 const Hub=(()=>{
  const words={
@@ -760,7 +762,7 @@ const Hub=(()=>{
     if(query&&!append&&!single&&!savedPage){const notice=document.createElement('div');notice.className='newsArchive';const status=r.archive&&r.archive!=='ok'?archiveWords[4]:'';if(status)notice.append(document.createTextNode(status+' '));const link=document.createElement('a');link.href='https://news.google.com/search?q='+encodeURIComponent(query);link.target='_blank';link.rel='noopener noreferrer';link.textContent=archiveWords[1];notice.append(link);const chips=$('.newsChips',body);if(chips&&r.items.length)chips.after(notice);else body.append(notice)}
     if(cached)wrap.scrollTop=cached.y||0;
     return true
-   }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{body.textContent=e.message;rows=new Set()}}}finally{if(append)appending=false}
+   }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{failBox(body,e.message,()=>load());rows=new Set()}}}finally{if(append)appending=false}
   }
   function run(q){
    if(mode==='saved'&&!publisher){query=q.trim().slice(0,160);input.value=query;return load()}
@@ -870,7 +872,7 @@ const Hub=(()=>{
    return
   }
   try{state=await readPrefs();prefs=state.data}
-  catch(e){body.textContent=e.message;return}
+  catch(e){failBox(body,e.message,()=>{if(ROUTE.view==='news')route()});return}
   if(!alive())return;
   if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }

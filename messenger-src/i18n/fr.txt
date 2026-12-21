@@ -1168,3 +1168,6 @@
 1167|Essaie : « Hey Thaleon, bonjour », « Hey Thaleon, appelle Anna », « Hey Thaleon, mets Coldplay » ou « Hey Thaleon, quelle est la météo à Bruxelles ? »
 1168|degrés
 1169|kilomètres par heure
+1170|Rien n’est prévu demain.
+1171|Demain, tu as une chose :
+1172|Demain, tu as {n} choses :

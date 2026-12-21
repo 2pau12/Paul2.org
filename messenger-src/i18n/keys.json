@@ -1168,5 +1168,8 @@
   "At {h}: {temp} degrees.",
   "Try: “Hey Thaleon, good morning”, “Hey Thaleon, call Anna”, “Hey Thaleon, play Coldplay” or “Hey Thaleon, what’s the weather in Brussels?”",
   "degrees",
-  "kilometres per hour"
+  "kilometres per hour",
+  "Nothing is planned tomorrow.",
+  "Tomorrow you have one thing:",
+  "Tomorrow you have {n} things:"
 ]

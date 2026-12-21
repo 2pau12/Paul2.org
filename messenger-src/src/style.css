@@ -2031,3 +2031,4 @@ body.thaleon .thpill{bottom:calc(92px + env(safe-area-inset-bottom))}
 .thvs{display:flex;flex-wrap:wrap;gap:6px}
 .thkey{display:grid;gap:8px;justify-items:start;margin:10px 0 4px}
 .thkey code.k{font-size:15px;letter-spacing:.04em}
+.item .thtry{margin-top:8px}

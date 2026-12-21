@@ -1168,3 +1168,6 @@
 1167|Prova: “Hey Thaleon, buongiorno”, “Hey Thaleon, chiama Anna”, “Hey Thaleon, metti i Coldplay” o “Hey Thaleon, che tempo fa a Bruxelles?”
 1168|gradi
 1169|chilometri orari
+1170|Domani non c’è niente in programma.
+1171|Domani hai una cosa:
+1172|Domani hai {n} cose:

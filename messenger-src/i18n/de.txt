@@ -1168,3 +1168,6 @@
 1167|Probier: „Hey Thaleon, guten Morgen“, „Hey Thaleon, ruf Anna an“, „Hey Thaleon, spiel Coldplay“ oder „Hey Thaleon, wie ist das Wetter in Brüssel?“
 1168|Grad
 1169|Kilometer pro Stunde
+1170|Morgen ist nichts geplant.
+1171|Morgen hast du eine Sache:
+1172|Morgen hast du {n} Sachen:

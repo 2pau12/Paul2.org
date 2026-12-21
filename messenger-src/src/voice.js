@@ -17,7 +17,7 @@ const TH_VOICES={
  de:[['de_DE-thorsten-medium','Thorsten','m'],['de_DE-kerstin-medium','Kerstin','f']],
  ro:[['ro_RO-mihai-medium','Mihai','m']],
  it:[['it_IT-paola-medium','Paola','f'],['it_IT-serena-medium','Serena','f']]};
-const TH_WAKE_V='1';
+const TH_WAKE_V='2';
 // The microphone, 16 kHz for the wake word and for Whisper. Low-pass, then resample, in 80 ms pieces.
 const TH_WORKLET=`class P2ThMic extends AudioWorkletProcessor{
  constructor(){super();this.step=sampleRate/16000;this.t=0;this.prev=0;this.out=new Float32Array(1280);this.n=0;
@@ -65,12 +65,12 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  audio(d){const {pcm,rms}=d;
   if(this.st==='idle'){
    if(rms<this.nf*2.5)this.nf=this.nf*0.97+rms*0.03;
-   this.pre.push(pcm);if(this.pre.length>3)this.pre.shift();
+   this.pre.push(pcm);if(this.pre.length>25)this.pre.shift();   // the last 2 s: the wake phrase itself, checked again by speech to text
    if(!this.paused()&&this.ready)this.worker.postMessage({type:'audio',pcm:pcm.slice()});
    return}
   if(this.st!=='listen')return;
   this.rec.push(pcm);this.mic=rms;
-  const th=Math.max(0.012,this.nf*3.5),n=this.rec.length;
+  const th=Math.max(0.012,this.nf*3.5),n=this.rec.length-this.n0;
   if(rms>th){this.voiced++;this.quiet=0}else this.quiet++;
   if(!this.started&&this.voiced>=2)this.started=true;
   if(this.started&&this.quiet>=12)return this.heard();
@@ -86,13 +86,15 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  // ---------- one conversation turn ----------
  wake(){if(this.st!=='idle'||this.paused())return;if(AI.wait)return;
   this.worker.postMessage({type:'reset'});this.hits=0;this.token++;
-  this.listen(this.pre.slice(-2));this.chime('wake')},
- listen(pre){this.st='listen';this.rec=pre||[];this.voiced=0;this.quiet=0;this.started=false;this.mic=0;this.show('listen',t('Listening…'))},
+  this.listen(this.pre.slice(),true);this.pre=[];this.chime('wake')},
+ listen(pre,verify){this.st='listen';this.rec=pre||[];this.n0=this.rec.length;this.verify=!!verify;this.voiced=0;this.quiet=0;this.started=false;this.mic=0;this.show('listen',t('Listening…'))},
  async heard(){const tok=this.token,pcm=Hey.join(this.rec);this.rec=[];this.st='think';this.show('think',t('Thinking…'));
   let text='';
-  try{const r=await req('/api/p2/stt',{body:{audio:Hey.wav(pcm),lang:LANG}});text=Hey.clean(r.text||'')}
+  let heardHey=true;
+  try{const r=await req('/api/p2/stt',{body:{audio:Hey.wav(pcm),lang:LANG}});if(this.verify){text=Hey.afterWake(r.text);heardHey=text!==null}else text=Hey.clean(r.text||'')}
   catch(e){if(tok===this.token)this.fail(e.message);return}
   if(tok!==this.token)return;
+  if(!heardHey)return this.end();   // the words didn't start with "Hey Thaleon" ("Italian food..."): a false wake, stay quiet
   if(!text||text.length<2){this.chime('none');return this.end()}
   this.show('think',text);
   let reply='';try{reply=await this.handle(text)}catch(e){reply=e.message||t('Something went wrong.')}
@@ -114,7 +116,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(m&&!/\b(game|spel|jeu|spiel|joc|gioco|chess|schaak|échecs|schach|șah|scacchi)\b/i.test(m[1]))return this.music(text,m[1]);
   // "good morning": the date, today's plan and the weather; "what's on my plan today": just the plan
   if(Hey.MORNING.test(text))return this.morning(text,true);
-  if(Hey.TODAY.test(text)&&!Hey.NOTPLAN.test(text)&&Hey.planToday())return this.morning(text,false);
+  if(Hey.TODAY.test(text)&&!Hey.NOTPLAN.test(text)&&Hey.planToday())return this.morning(text,false,Hey.TOMORROW.test(text));
   m=text.match(/\b(?:weather|weer|météo|meteo|temps|wetter|vremea|vreme|tempo)\b.*?\b(?:in|à|a|au|en|în|la|voor|für)\s+(\p{L}[\p{L}' .-]{1,40}?)(?:\s+(?:today|tomorrow|vandaag|morgen|aujourd'hui|demain|heute|azi|mâine|maine|oggi|domani))?[.!?]*$/iu);
   if(m)LS.set('p2m-th-city-'+meId(),m[1].trim());   // the morning summary uses the last place asked about
   await this.toThaleon();
@@ -122,25 +124,26 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   if(am&&am.plain)return Hey.weatherSpeech(am.plain);
   return t('Have a look at the screen.')},
  MORNING:/^(?:good ?morning|morning summary|my morning|goedemorgen|goeiemorgen|bonjour|bon matin|guten morgen|moin|bună dimineața|buna dimineata|bună dimineaţa|buongiorno)(?:\s+thaleon)?[.!]*$/iu,
- TODAY:/^(?:what'?s|what is|what do i have|what have i got|do i have anything|anything|wat (?:staat|heb ik|is er)|heb ik|qu'?est-ce que|qu'?ai-je|ai-je|was (?:steht|habe ich|hab ich|ist)|habe ich|ce (?:am|e|este|program)|am ceva|cosa (?:ho|c'è)|che cosa ho|ho qualcosa)\b.*\b(?:today|vandaag|aujourd'hui|heute|azi|astăzi|astazi|oggi)\b/iu,
+ TODAY:/^(?:what'?s|what is|what do i have|what have i got|do i have anything|anything|wat (?:staat|heb ik|is er)|heb ik|qu'?est-ce que|qu'?ai-je|ai-je|was (?:steht|habe ich|hab ich|ist)|habe ich|ce (?:am|e|este|program)|am ceva|cosa (?:ho|c'è)|che cosa ho|ho qualcosa)\b.*\b(?:today|vandaag|aujourd'hui|heute|azi|astăzi|astazi|oggi|tomorrow|morgen|demain|mâine|maine|domani)\b/iu,
+ TOMORROW:/\b(?:tomorrow|morgen|demain|mâine|maine|domani)\b/iu,
  NOTPLAN:/\b(?:weather|weer|météo|meteo|wetter|vremea|vreme|tempo|temperature|temperatuur|news|nieuws|nouvelles|actualités|nachrichten|știri|stiri|notizie)\b/iu,
  // spoken in the Thaleon chat too, so it can be read back
  async local(said,reply,acts){await this.toThaleon();
   if(CUR?.kind==='a'){const um=AI.msg(meId(),said),am=AI.msg('ai',reply,acts?{acts}:{});AI.push(um);AI.push(am);CUR.msgs.push(um,am);await Conv.paint();Conv.bottom(true);AI.sync()}
   return reply},
  // today's events and to-dos, read-only, from the planner (window.P2_FAKE_TODAY only in the local test rig)
- planToday(){return typeof Cal!=='undefined'&&typeof Cal.today==='function'?()=>Cal.today():window.P2_FAKE&&window.P2_FAKE_TODAY||null},
- async morning(said,greet){const now=new Date(),h=now.getHours(),out=[];
+ planToday(){return typeof Cal!=='undefined'&&typeof Cal.today==='function'?day=>Cal.today(day):window.P2_FAKE&&window.P2_FAKE_TODAY||null},
+ async morning(said,greet,tomorrow){const now=new Date(),h=now.getHours(),out=[],day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tomorrow?1:0)),iso=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
   if(greet)out.push(t(h<12?'Good morning!':h<18?'Good afternoon!':'Good evening!'));
-  out.push(t('It’s {date}.',{date:now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}));
-  const today=Hey.planToday();if(today)try{out.push(this.dayText(await today()))}catch(e){}
+  if(!tomorrow)out.push(t('It’s {date}.',{date:now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}));
+  const plan=Hey.planToday();if(plan)try{out.push(this.dayText(await plan(iso),tomorrow))}catch(e){}
   const city=greet&&LS.get('p2m-th-city-'+meId());
   if(city)try{const r=await req('/api/p2/ai/ask',{body:{q:'weather in '+city+' today',history:[],lang:LANG,voice:true}});if(r&&/°C/.test(r.text||''))out.push(Hey.weatherSpeech(r.text))}catch(e){}
   return this.local(said,out.join(' '))},
- dayText(d){const ev=Array.isArray(d?.events)?d.events.filter(e=>e&&e.title):[],td=Array.isArray(d?.todos)?d.todos.filter(x=>x&&x.title):[],parts=[];
+ dayText(d,tomorrow){const ev=Array.isArray(d?.events)?d.events.filter(e=>e&&e.title):[],td=Array.isArray(d?.todos)?d.todos.filter(x=>x&&x.title):[],parts=[];
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+t('and')+' '+a[a.length-1],at=e=>e.allDay||!e.start?e.title:String(e.start).slice(-5).replace(/^0/,'')+' '+e.title;
-  if(!ev.length)parts.push(t('Nothing is planned today.'));
-  else parts.push((ev.length===1?t('Today you have one thing:'):t('Today you have {n} things:',{n:ev.length}))+' '+list(ev.slice(0,8).map(at))+'.');
+  if(!ev.length)parts.push(tomorrow?t('Nothing is planned tomorrow.'):t('Nothing is planned today.'));
+  else parts.push((ev.length===1?(tomorrow?t('Tomorrow you have one thing:'):t('Today you have one thing:')):tomorrow?t('Tomorrow you have {n} things:',{n:ev.length}):t('Today you have {n} things:',{n:ev.length}))+' '+list(ev.slice(0,8).map(at))+'.');
   if(td.length)parts.push((td.length===1?t('One to-do:'):t('{n} to-dos:',{n:td.length}))+' '+list(td.slice(0,6).map(x=>x.title))+'.');
   return parts.join(' ')},
  // the weather answer is a small table on screen; out loud it becomes sentences
@@ -212,8 +215,16 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);
   const u=new Uint8Array(b);let str='';for(let i=0;i<u.length;i+=0x8000)str+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(str)},
  // drop what is left of "Hey Thaleon" at the start of what was written down
+ // "Hey" must really be there: "Thaleon" alone, or a look-alike like "Italian", doesn't count
+ NAME:/^(?:t?h?a+l+[ae]*[iy]?[oa]n|t?h?al+ion|th?e ?lion|a lion|leon|tally ?on|thalia|italian|d[ae]l[ei]?on|talon)\b/i,
+ afterWake(s){const w=String(s||'').trim().split(/\s+/).filter(Boolean),plain=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+  for(let i=0;i<Math.min(w.length,10);i++){const a=plain(w[i]),next=w.slice(i+1).join(' ').replace(/^[\s,.!?…-]+/,'');
+   const strong=/^(hey|hee|hei|hej|ehi|ehy|hay|heey|heyy|hej)$/.test(a)||(a==='he'&&/[éè]/i.test(w[i])),weak=/^(he|hi|eh|ei|ok|okay|a)$/.test(a);
+   if(strong||(weak&&Hey.NAME.test(next)))return Hey.clean(w.slice(i).join(' '));
+   if(i<1&&/^(?:t?h?a+l+[ae]*[iy]?[oa]n|t?h?al+ion)\b/i.test(w.join(' ')))return Hey.clean(w.join(' '))}   // speech to text sometimes drops a quick "hey"
+  return null},
  clean(s){s=String(s||'').trim().replace(/^[\s,.!?…-]+/,'');
-  s=s.replace(/^((hey|hé|hee|hei|hi|ey|a|ok(ay)?)[\s,.!-]*)?(t?h?al+e?[iy]?[oa]n|leon|lion|t?h?al+ion|the lion|tally on|taleon|thalia|italian)\b[\s,.!?…-]*/i,'');
+  s=s.replace(/^((hey|hé|hee|hei|hej|ehi|ehy|hay|heey|heyy|hi|ey|a|ok(ay)?)[\s,.!-]*)?(t?h?al+e?[iy]?[oa]n|leon|lion|t?h?al+ion|the lion|tally on|taleon|thalia|italian)\b[\s,.!?…-]*/i,'');
   return s.replace(/^[\s,.!?…-]+/,'').trim()},
  speakable(s){return String(s||'').replace(/```[\s\S]*?```/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|~]+/g,'')
   .replace(/^\s*[-•]\s+/gm,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s*°\s*C\b/g,' '+t('degrees')).replace(/(\d)\s*km\/h\b/g,'$1 '+t('kilometres per hour')).replace(/\n{2,}/g,'. ').replace(/\n/g,', ').replace(/\s{2,}/g,' ').replace(/([.!?])\s*\./g,'$1').trim()},
@@ -230,7 +241,7 @@ function sThaleon(w){
  const vrow=([id,name,g,acc])=>'<button class="item thvoice'+(Hey.voice()===id?' on':'')+'" type="button" data-v="'+esc(id)+'">'+I(Hey.voice()===id?'check':'sound')+'<span class="t"><b>'+esc(name)+'</b><small>'+t(g==='f'?'Female voice':'Male voice')+(acc?' · '+t(acc):'')+'</small></span><span class="ibtn thplay" role="button" tabindex="0" data-p="'+esc(id)+'" aria-label="'+esc(t('Listen'))+'">'+I('play')+'</span></button>';
  w.innerHTML='<div class="group"><div class="gt">Hey Thaleon</div>'+
   '<label class="item">'+I('mic')+'<span class="t"><b>'+t('Listen for “Hey Thaleon”')+'</b><small>'+t('Say “Hey Thaleon” while Paul2 is open, then ask anything. The phrase is recognised on this device: nothing is sent until you say it.')+'</small><small id="heyst" class="heyst"></small></span>'+sw('hey',Hey.enabled())+'</label>'+
-  '<div class="item">'+I('info')+'<span class="t"><small>'+(IOS?t('On iPhone and iPad it listens while Paul2 is open on the screen. When the phone is locked, use “Hey Siri, Thaleon” (below).'):t('On a computer it keeps listening while Paul2 is open, also in a tab in the background.'))+'</small><small>'+t('Try: “Hey Thaleon, good morning”, “Hey Thaleon, call Anna”, “Hey Thaleon, play Coldplay” or “Hey Thaleon, what’s the weather in Brussels?”')+'</small></span></div>'+
+  '<div class="item">'+I('info')+'<span class="t"><small>'+(IOS?t('On iPhone and iPad it listens while Paul2 is open on the screen. When the phone is locked, use “Hey Siri, Thaleon” (below).'):t('On a computer it keeps listening while Paul2 is open, also in a tab in the background.'))+'</small><small class="thtry">'+t('Try: “Hey Thaleon, good morning”, “Hey Thaleon, call Anna”, “Hey Thaleon, play Coldplay” or “Hey Thaleon, what’s the weather in Brussels?”')+'</small></span></div>'+
   '<label class="item">'+I('sun')+'<span class="t"><b>'+t('Light around the screen')+'</b><small>'+t('A blue light runs around the edge while you talk to Thaleon and while it answers.')+'</small></span>'+sw('thglowsw',Hey.glowOn())+'</label></div>'+
   '<div class="group"><div class="gt">'+t('Thaleon’s voice')+'</div>'+Hey.voices().map(vrow).join('')+
   '<div class="item">'+I('sound')+'<span class="t"><b>'+t('Speed')+'</b></span>'+seg('thspd',[[0.88,t('Slower')],[1,t('Normal')],[1.12,t('Faster')]],[0.88,1,1.12].reduce((a,b)=>Math.abs(b-Hey.speed())<Math.abs(a-Hey.speed())?b:a))+'</div>'+

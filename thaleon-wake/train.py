@@ -346,8 +346,10 @@ def main():
     Xf = X.reshape(len(X), -1)
     from sklearn.neural_network import MLPClassifier
     # negatives count more: a false wake-up is worse than having to say it twice
+    # (with the streaming negatives from hard_negatives.py there are already many more of them)
     idx = np.where(~test)[0]
-    reps = np.concatenate([idx] + [idx[y[idx] == 0]] * 2)
+    npos, nneg = int((y[idx] == 1).sum()), int((y[idx] == 0).sum())
+    reps = np.concatenate([idx] + ([idx[y[idx] == 0]] * 2 if nneg < 4 * npos else [idx[y[idx] == 1]] * 2))
     mlp = MLPClassifier(hidden_layer_sizes=(128, 128), alpha=1e-3, batch_size=256, learning_rate_init=1e-3,
                         max_iter=60, early_stopping=True, validation_fraction=0.1, random_state=a.seed)
     mlp.fit(Xf[reps], y[reps])

@@ -1168,3 +1168,6 @@
 1167|Probeer: “Hey Thaleon, goedemorgen”, “Hey Thaleon, bel Anna”, “Hey Thaleon, speel Coldplay” of “Hey Thaleon, wat is het weer in Brussel?”
 1168|graden
 1169|kilometer per uur
+1170|Er staat morgen niets gepland.
+1171|Morgen heb je één ding:
+1172|Morgen heb je {n} dingen:

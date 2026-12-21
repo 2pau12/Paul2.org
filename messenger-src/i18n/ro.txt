@@ -1168,3 +1168,6 @@
 1167|Încearcă: „Hey Thaleon, bună dimineața”, „Hey Thaleon, sună-o pe Anna”, „Hey Thaleon, pune Coldplay” sau „Hey Thaleon, cum e vremea în București?”
 1168|grade
 1169|kilometri pe oră
+1170|Mâine nu ai nimic planificat.
+1171|Mâine ai un singur lucru:
+1172|Mâine ai {n} lucruri:

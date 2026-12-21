@@ -53,7 +53,7 @@ const DW={
 const dw=(k,o)=>{let s=(DW[LANG]||DW.en)[k]||DW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
 
 const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWait:null,last:'',lastAt:0,hot:false,typing:false,run:null,
- DOWNLOAD:'https://github.com/2pau12/paul2.org/releases/latest/download/Paul2-Setup.exe',
+ DOWNLOAD:'/download/Paul2-Setup.exe',
  LANGNAME:{en:'English',nl:'Dutch',fr:'French',de:'German',ro:'Romanian',it:'Italian'},
  init(){if(!this.on)return;document.documentElement.classList.add('desk');
   // the window is usually hidden in the tray: the page must still count as "on screen", or Hey Thaleon stops listening
@@ -123,7 +123,7 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
  // ---------- Settings > Thaleon: "Thaleon anywhere on this PC" (in the Windows app), or where to get the Windows app ----------
  settings(w){if(!w)return;
   if(!this.on){if(!/Windows/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches)return;
-   w.insertAdjacentHTML('beforeend','<div class="group"><div class="gt">'+esc(dw('set'))+'</div><a class="item" href="'+esc(this.DOWNLOAD)+'" rel="noopener">'+I('download')+'<span class="t"><b>'+esc(dw('get'))+'</b><small>'+esc(dw('getd'))+'</small></span>'+I('chev','chev')+'</a></div>');return}
+   w.insertAdjacentHTML('beforeend','<div class="group"><div class="gt">'+esc(dw('set'))+'</div><a class="item" href="'+esc(this.DOWNLOAD)+'" download>'+I('download')+'<span class="t"><b>'+esc(dw('get'))+'</b><small>'+esc(dw('getd'))+'</small></span>'+I('chev','chev')+'</a></div>');return}
   const c=this.cfg||{},keys=c.keys||[['Alt+Space','Alt + Space']],on=!!c.bar;
   let h='<div class="group" id="deskset"><div class="gt">'+esc(dw('set'))+'</div>'+
    '<label class="item">'+I('thaleon')+'<span class="t"><b>'+esc(dw('setb'))+'</b><small>'+esc(dw('setd'))+'</small>'+(on&&c.keyOk===false?'<small class="heyst red">'+esc(dw('taken'))+'</small>':'')+'</span>'+sw('deskbar',on)+'</label>';

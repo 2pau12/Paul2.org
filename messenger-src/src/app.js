@@ -10,21 +10,21 @@ const tabGo=h=>{if(location.hash===h)route();else location.replace(h)};
 function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?/,'');
  if(h.startsWith('community')||h==='games'||h==='')h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
- if(['plan','calendar'].includes(p[0]))r.tab='plan';else if(p[0]==='news')r.tab=p[1]==='saved'?'bookmarks':'news';else if(p[0]==='a')r.tab='thaleon';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
+ if(['plan','calendar'].includes(p[0]))r.tab='plan';else if(p[0]==='map')r.tab='map';else if(p[0]==='news')r.tab=p[1]==='saved'?'bookmarks':'news';else if(p[0]==='a')r.tab='thaleon';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
  else if(p[0]==='profile')r.tab='profile';else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join'||p[0]==='chess')r.tab='chats';
  return r}
 
 function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(sideFold,0);setTimeout(Hub.rail,0);document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
- [['chats','chat','Chats'],['news','bulletin','News'],['bookmarks','bookmark','Bookmarks'],['plan','calendar','Plan'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
+ [['chats','chat','Chats'],['news','bulletin','News'],['bookmarks','bookmark','Bookmarks'],['plan','calendar','Plan'],['map','map','Map'],['thaleon','thaleon','Thaleon'],['calls','phone','Calls'],['contacts','users','Contacts']].map(([k,i,l])=>'<button class="rbtn" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
  '<div class="grow"></div><button class="rbtn" type="button" id="rside">'+I('panel')+'<span class="rl"></span></button><button class="rbtn" type="button" data-tab="settings" title="'+t('Settings')+'">'+I('settings')+'<span class="rl">'+t('Settings')+'</span></button><div class="rbtn me accountStamp"></div></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
- '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['news','bulletin','News'],['plan','calendar','Plan'],['thaleon','thaleon','Thaleon'],['more','moreh','More']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
+ '<nav class="tabs" aria-label="'+t('Main')+'">'+[['chats','chat','Chats'],['news','bulletin','News'],['plan','calendar','Plan'],['map','map','Map'],['thaleon','thaleon','Thaleon'],['more','moreh','More']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){const k=b.dataset.tab;if(k==='more')return Hub.more();tabGo(k==='thaleon'?'#/a/ai':k==='bookmarks'?'#/news/saved':k==='settings'&&isWide()?'#/settings/account':'#/'+k);return}
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}})}
 
 // Thaleon is a name, the same in every language; its tooltip says "Ask Thaleon" in the user's language
-const tabL=l=>Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
+const tabL=l=>l==='Map'?Places.word('map'):Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
 function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>@'+esc(me().username||'')+'</small></span>'}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
@@ -34,7 +34,7 @@ async function route(){if(!me())return;if(location.hash==='#/profile'||location.
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
  const plan=['plan','calendar'].includes(r.view);document.body.classList.toggle('cal-open',plan);if(!plan)Cal.reset();
- document.body.classList.toggle('hub-open',['news','plan','calendar','profile'].includes(r.view));const detail=['news','plan','profile','service','calendar','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ document.body.classList.toggle('hub-open',['news','plan','calendar','profile','map'].includes(r.view));document.body.classList.toggle('map-open',r.view==='map');const detail=['news','plan','profile','service','calendar','map','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -98,6 +98,8 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
  el.classList.toggle('vega',r.view==='a');
  if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
  if(r.view!=='chess')Chess.close();
+ if(r.view!=='map')Places.leave();
+  if(r.view==='map')return Places.open(el);
   if(r.view==='chess')return Chess.open(el,r.id);
   if(r.view==='service')return P2Services.open(el);
  if(r.view==='news')return Hub.open(el,r.id);if(r.view==='plan'||r.view==='calendar')return Cal.open(el);
@@ -287,7 +289,7 @@ async function startApp(isNew){if(!me().verified)return authScreen('verify',{isN
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
-window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open');Cal.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
+window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open','map-open');Places.leave();Cal.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
 if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('iosapp');
  const gap=()=>{const full=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=full-innerHeight;de.style.setProperty('--gap',(g>0&&g<120?g:0)+'px');de.classList.toggle('shortvp',g>20&&g<120)};

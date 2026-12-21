@@ -11,9 +11,6 @@ const VOICE_LANG={en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-
 
 const Nav={on:false,
  lib(){if(window.maplibregl)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/maplibre.js?v=1';s.onload=ok;s.onerror=()=>no(new Error(t('Can’t reach the server. Check your connection.')));document.head.appendChild(s)})},
- extUrl(p){const d=p.lat+','+p.lon,m=this.mode;
-  return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name||'')+'&dirflg='+(m==='car'?'d':'w'):
-   'https://www.google.com/maps/dir/?api=1&destination='+d+'&travelmode='+(m==='car'?'driving':m==='bike'?'bicycling':'walking')},
  fmtD(m){if(m<1000)return(m<50?Math.max(5,Math.round(m/5)*5):Math.round(m/10)*10)+' m';const k=m/1000;return(k<10?k.toFixed(1):String(Math.round(k))).replace('.',LANG==='en'?'.':',')+' km'},
  fmtT(s){const m=Math.max(1,Math.round(s/60));return m<60?t('{m} min',{m}):t('{h} h {m} min',{h:Math.floor(m/60),m:m%60})},
  clock(ms){const d=new Date(ms);return d.toLocaleTimeString(LANG==='en'?'en-GB':LANG,{hour:'2-digit',minute:'2-digit'})},
@@ -33,9 +30,12 @@ const Nav={on:false,
   else{if(r)return{txt:t('Continue on {r}',{r}),ic:'straight'};return{txt:ty==='new name'||ty==='continue'?t('Continue'):t('Go straight'),ic:'straight'}}
   return{txt:r?t('{a} onto {r}',{a,r}):a,ic}},
  // ---------- screen
- async open(place,how){if(this.on)this.close();if(!place||typeof place.lat!=='number')return;
+ // o.mode: 'foot', 'bike' or 'car' (from the Map or Hey Thaleon); o.quiet: Thaleon is already talking, so the first instruction isn't spoken
+ async open(place,how,o){o=o||{};if(this.on)this.close();if(!place||typeof place.lat!=='number')return;
+  if(['foot','bike','car'].includes(o.mode))LS.set('p2m-nav-mode',o.mode);this.hush=!!o.quiet;this.leftNow=null;
   this.dest={name:place.name||'',lat:place.lat,lon:place.lon};this.mode=LS.get('p2m-nav-mode')||'foot';this.voice=LS.get('p2m-nav-voice')!==0;
   this.on=true;this.follow=true;this.route=null;this.pos=null;this.off=0;this.spoken={};this.arrived=false;this.idx=0;this.ready=false;this.me=null;
+  this.gen=(this.gen||0)+1;this.busy=false;
   if(how)this.unlock();
   const ov=document.createElement('div');ov.className='navov';ov.id='navov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',t('Directions'));
   ov.innerHTML='<div class="navmapw"><div class="navmap" id="navmap"></div>'+
@@ -46,13 +46,12 @@ const Nav={on:false,
    '<button class="navround" type="button" id="navvoice" aria-label="'+t(this.voice?'Voice on':'Voice off')+'">'+navI(this.voice?'voice':'mute')+'</button>'+
    '<button class="navround end" type="button" id="navend" aria-label="'+t('End')+'">'+navI('close')+'</button></div>'+
    '<div class="navmodes" role="radiogroup">'+[['foot','walk',t('Walk')],['car','car',t('Car')],['bike','bike',t('Bike')]].map(([m,ic,l])=>
-    '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===this.mode)+'"'+(m===this.mode?' class="on"':'')+'>'+navI(ic)+'<span>'+l+'</span></button>').join('')+'</div>'+
-   '<a class="navext" id="navext" target="_blank" rel="noopener noreferrer" href="'+esc(this.extUrl(this.dest))+'">'+t('Open in Maps')+'</a></div>';
+    '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===this.mode)+'"'+(m===this.mode?' class="on"':'')+'>'+navI(ic)+'<span>'+l+'</span></button>').join('')+'</div></div>';
   document.body.appendChild(ov);this.ov=ov;barColor&&barColor();
   $('#navend').onclick=()=>this.close();
   $('#navvoice').onclick=()=>{this.voice=!this.voice;LS.set('p2m-nav-voice',this.voice?1:0);this.unlock();const b=$('#navvoice');b.innerHTML=navI(this.voice?'voice':'mute');b.setAttribute('aria-label',t(this.voice?'Voice on':'Voice off'));if(!this.voice&&window.speechSynthesis)speechSynthesis.cancel()};
   ov.querySelectorAll('.navmodes button').forEach(b=>b.onclick=()=>{this.unlock();if(b.dataset.m===this.mode)return;this.mode=b.dataset.m;LS.set('p2m-nav-mode',this.mode);
-   ov.querySelectorAll('.navmodes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});this.arrived=false;$('#navext').href=this.extUrl(this.dest);this.spoken={};this.follow=true;this.find(true)});
+   ov.querySelectorAll('.navmodes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});this.arrived=false;this.spoken={};this.follow=true;this.gen++;this.busy=false;this.find(true)});
   $('#navctr').onclick=()=>{this.follow=true;$('#navctr').hidden=true;this.cam(true)};
   this.onkey=e=>{if(e.key==='Escape')this.close()};document.addEventListener('keydown',this.onkey);
   this.onvis=()=>{if(!document.hidden&&this.on)this.awake()};document.addEventListener('visibilitychange',this.onvis);
@@ -61,7 +60,7 @@ const Nav={on:false,
   try{await this.lib()}catch(e){toast(e.message);return this.close()}
   if(!this.on)return;
   let map;try{map=this.map=new maplibregl.Map({container:'navmap',style:MAPSTYLE,center:[this.dest.lon,this.dest.lat],zoom:15.5,attributionControl:false,maxPitch:65,fadeDuration:0})}
-  catch(e){this.msg(t('This device can’t show the map. Use Open in Maps.'));return}
+  catch(e){this.msg(W('noMap'));return}
   map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">'+t('Routes by FOSSGIS')+'</a> | <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+t('Report a map error')+'</a>'}),'bottom-left');
   const pin=document.createElement('div');pin.className='navpin';pin.innerHTML='<svg viewBox="0 -960 960 960" aria-hidden="true">'+NAVSVG.pin+'</svg>';
   this.destM=new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat([this.dest.lon,this.dest.lat]).addTo(map);
@@ -80,8 +79,11 @@ const Nav={on:false,
    map.addLayer({id:'rt-dots',type:'line',source:'rt-left',layout:{'line-cap':'round','line-join':'round',visibility:'none'},paint:{'line-color':ac,'line-width':w(5,12),'line-dasharray':[0,1.8]}},before);
    this.ready=true;if(this.route)this.paintRoute();this.draw()});
   if(!navigator.geolocation){this.msg(t('Allow location to get directions.'));return}
-  this.watch=navigator.geolocation.watchPosition(p=>this.moved(p),err=>{if(!this.pos)this.msg(err.code===1?t('Allow location to get directions.'):t('Can’t find your location. Try again outside.'))},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})},
- close(fromPop){if(!this.on)return;this.on=false;if(this.watch!=null)navigator.geolocation.clearWatch(this.watch);this.watch=null;clearTimeout(this.ovt);
+  this.watch=navigator.geolocation.watchPosition(p=>this.moved(p),err=>{if(!this.pos)this.msg(err.code===1?t('Allow location to get directions.'):t('Can’t find your location. Try again outside.'))},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  // where you were a moment ago (the Map or the last directions): start finding the way now, the GPS corrects it
+  const k=[this.lastFix,typeof Places!=='undefined'&&Places.st&&Places.st.me].filter(x=>x&&x.at&&Date.now()-x.at<60000).sort((a,b)=>b.at-a.at)[0];
+  if(k&&!this.pos)this.moved({coords:{latitude:k.lat,longitude:k.lon,accuracy:k.acc||50,heading:null,speed:null}})},
+ close(fromPop){if(!this.on)return;this.on=false;this.done(null);if(this.watch!=null)navigator.geolocation.clearWatch(this.watch);this.watch=null;clearTimeout(this.ovt);
   if(window.speechSynthesis)speechSynthesis.cancel();if(this.lock){this.lock.release().catch(()=>{});this.lock=null}
   document.removeEventListener('keydown',this.onkey);document.removeEventListener('visibilitychange',this.onvis);window.removeEventListener('popstate',this.onpop);
   if(this.map){try{this.map.remove()}catch(e){}this.map=null}this.me=null;if(this.ov)this.ov.remove();this.ov=null;barColor&&barColor();if(!fromPop&&history.state&&history.state.nav)history.back()},
@@ -92,19 +94,26 @@ const Nav={on:false,
  speak(s){if(!this.voice||!window.speechSynthesis||!s)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=VOICE_LANG[LANG]||'en-US';u.rate=1;speechSynthesis.speak(u)}catch(e){}},
  // ---------- position + route
  moved(p){if(!this.on)return;const c=p.coords,prev=this.pos;this.pos={lat:c.latitude,lon:c.longitude,acc:c.accuracy||50,head:typeof c.heading==='number'&&!isNaN(c.heading)&&(c.speed==null||c.speed>.6)?c.heading:null,at:Date.now()};
+  this.lastFix={lat:this.pos.lat,lon:this.pos.lon,acc:this.pos.acc,at:this.pos.at};
   if(this.pos.head==null&&prev&&this.dm(prev,this.pos)>4)this.pos.head=this.bear(prev,this.pos);else if(this.pos.head==null&&prev)this.pos.head=prev.head;
   if(!this.route&&!this.busy)return this.find();this.track()},
  async find(again){if(!this.pos||this.busy)return;this.busy=true;this.lastFind=Date.now();if(!this.route||again)this.msg(t('Finding the way…'));
-  try{const r=await req('/api/p2/route',{body:{from:{lat:this.pos.lat,lon:this.pos.lon},to:{lat:this.dest.lat,lon:this.dest.lon},mode:this.mode}});if(!this.on)return;this.setRoute(r)}
-  catch(e){if(this.on)this.msg(e.status===404?t('Directions in the app need a server update. Use Open in Maps for now.'):t(e.message))}
-  finally{this.busy=false}},
- setRoute(r){const L1=r.line||[];if(L1.length<2){this.msg(t('No way found to get there.'));return}
+  // a route that comes back after these directions were closed (or replaced) is thrown away
+  const g=this.gen;
+  try{const r=await req('/api/p2/route',{body:{from:{lat:this.pos.lat,lon:this.pos.lon},to:{lat:this.dest.lat,lon:this.dest.lon},mode:this.mode}});if(!this.on||g!==this.gen)return;this.setRoute(r)}
+  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?W('navOld'):t(e.message));this.done(null)}}
+  finally{if(g===this.gen)this.busy=false}},
+ // Hey Thaleon waits for the route to say how long it takes (fresh: only a route found from now on)
+ wait(ms,fresh){if(this.route&&!fresh)return Promise.resolve(this.route);return new Promise(res=>{const w={res};w.t=setTimeout(()=>{this.waiters=(this.waiters||[]).filter(x=>x!==w);res(null)},ms||9000);(this.waiters=this.waiters||[]).push(w)})},
+ done(r){const L=this.waiters||[];this.waiters=[];L.forEach(w=>{clearTimeout(w.t);w.res(r)})},
+ setMode(m){const b=this.ov&&this.ov.querySelector('.navmodes button[data-m="'+m+'"]');if(b)b.click()},
+ setRoute(r){const L1=r.line||[];if(L1.length<2){this.msg(t('No way found to get there.'));this.done(null);return}
   const cum=[0];for(let i=1;i<L1.length;i++)cum.push(cum[i-1]+this.dm({lat:L1[i-1][0],lon:L1[i-1][1]},{lat:L1[i][0],lon:L1[i][1]}));
   let j=0;const st=(r.steps||[]).map(s=>{let best=j,bd=1e12;for(let i=j;i<L1.length;i++){const d=this.dm({lat:s.at[0],lon:s.at[1]},{lat:L1[i][0],lon:L1[i][1]});if(d<bd){bd=d;best=i}if(bd<1&&i>best+3)break}j=best;return Object.assign({},s,{along:cum[best]})});
   this.route={line:L1,cum,total:cum[cum.length-1],dur:r.dur||0,steps:st,mode:r.mode};this.idx=0;this.off=0;this.spoken={};this.cut=0;
   if(this.ready)this.paintRoute();
   // first a look at the whole way, then follow you like a sat-nav
-  this.overview();clearTimeout(this.ovt);this.ovt=setTimeout(()=>{if(this.on&&this.follow)this.cam(true)},3500);this.track(true)},
+  this.overview();clearTimeout(this.ovt);this.ovt=setTimeout(()=>{if(this.on&&this.follow)this.cam(true)},3500);this.track(true);this.done(this.route)},
  paintRoute(){const m=this.map;if(!m||!this.route)return;const foot=this.mode==='foot';
   m.setLayoutProperty('rt-dots','visibility',foot?'visible':'none');['rt-case','rt-line'].forEach(id=>m.setLayoutProperty(id,'visibility',foot?'none':'visible'));this.cutRoute(0,0)},
  cutRoute(i,f){const m=this.map,r=this.route;if(!m||!r||!this.ready)return;const L1=r.line,ll=x=>[x[1],x[0]];
@@ -139,11 +148,12 @@ const Nav={on:false,
   let i=r.steps.findIndex(x=>x.along>s+3&&x.type!=='depart');if(i<0)i=r.steps.length-1;const st=r.steps[i],toTurn=Math.max(0,st.along-s);
   const now=this.say(st,i===r.steps.length-1),nx=r.steps[i+1],then=nx&&nx.along-st.along<120&&nx.type!=='arrive'?this.say(nx,false):null;
   this.show(now,this.fmtD(toTurn),then);
-  const secs=r.dur*(left/Math.max(1,r.total));$('#naveta').textContent=this.fmtT(secs);
+  const secs=r.dur*(left/Math.max(1,r.total));this.leftNow={secs,dist:left};$('#naveta').textContent=this.fmtT(secs);
   $('#navsub').textContent=this.fmtD(left)+' · '+t('Arrive {t}',{t:this.clock(Date.now()+secs*1000)});
   // talk: once a bit before the turn, once at the turn
   const far={foot:60,bike:120,car:400}[this.mode],near={foot:15,bike:25,car:60}[this.mode],low=x=>x.charAt(0).toLowerCase()+x.slice(1);
-  if(fresh&&!this.spoken.start){this.spoken.start=1;this.speak(toTurn>near?t('In {d}, {a}',{d:this.fmtD(toTurn),a:low(now.txt)}):now.txt)}
+  if(fresh&&!this.spoken.start&&this.hush){this.spoken.start=1;this.hush=false}
+  else if(fresh&&!this.spoken.start){this.spoken.start=1;this.speak(toTurn>near?t('In {d}, {a}',{d:this.fmtD(toTurn),a:low(now.txt)}):now.txt)}
   else if(toTurn<=near&&!this.spoken['n'+i]){this.spoken['n'+i]=1;this.spoken['f'+i]=1;this.speak(now.txt+(then?'. '+t('Then {a}',{a:low(then.txt)}):''))}
   else if(toTurn<=far&&toTurn>near*2&&!this.spoken['f'+i]){this.spoken['f'+i]=1;this.speak(t('In {d}, {a}',{d:this.fmtD(Math.round(toTurn/10)*10),a:low(now.txt)}))}
   this.draw()},
@@ -160,4 +170,4 @@ const Nav={on:false,
  cam(now){const p=this.pos,m=this.map;if(!p||!m)return;const at=p.snap&&!this.off?p.snap:[p.lat,p.lon],h=m.getContainer().offsetHeight||600;
   m.easeTo({center:[at[1],at[0]],bearing:p.head!=null?p.head:m.getBearing(),pitch:this.mode==='car'?60:50,zoom:this.mode==='car'?17:18,padding:{top:Math.round(h*.42),bottom:30,left:0,right:0},duration:now?800:1000,essential:true})}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;e.preventDefault();const [id,i]=b.dataset.nav.split(':');
- const m=AI.all().find(x=>x.id===id),p=m&&Array.isArray(m.places)&&m.places[+i];if(p)Nav.open(p,1)});
+ const m=AI.all().find(x=>x.id===id),p=m&&Array.isArray(m.places)&&m.places[+i];if(p)Nav.open(p,1,{mode:m.travel})});

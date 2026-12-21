@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="3dceff6584">
+<meta name="p2-build" content="168ce5a61e">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5846,7 +5846,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='3dceff6584';let updLast=0,updShown=false;
+const BUILD='168ce5a61e';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -8361,7 +8361,7 @@ const DW={
 const dw=(k,o)=>{let s=(DW[LANG]||DW.en)[k]||DW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
 
 const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWait:null,last:'',lastAt:0,hot:false,typing:false,run:null,
- DOWNLOAD:'https://github.com/2pau12/paul2.org/releases/latest/download/Paul2-Setup.exe',
+ DOWNLOAD:'/download/Paul2-Setup.exe',
  LANGNAME:{en:'English',nl:'Dutch',fr:'French',de:'German',ro:'Romanian',it:'Italian'},
  init(){if(!this.on)return;document.documentElement.classList.add('desk');
   // the window is usually hidden in the tray: the page must still count as "on screen", or Hey Thaleon stops listening
@@ -8431,7 +8431,7 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
  // ---------- Settings > Thaleon: "Thaleon anywhere on this PC" (in the Windows app), or where to get the Windows app ----------
  settings(w){if(!w)return;
   if(!this.on){if(!/Windows/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches)return;
-   w.insertAdjacentHTML('beforeend','<div class="group"><div class="gt">'+esc(dw('set'))+'</div><a class="item" href="'+esc(this.DOWNLOAD)+'" rel="noopener">'+I('download')+'<span class="t"><b>'+esc(dw('get'))+'</b><small>'+esc(dw('getd'))+'</small></span>'+I('chev','chev')+'</a></div>');return}
+   w.insertAdjacentHTML('beforeend','<div class="group"><div class="gt">'+esc(dw('set'))+'</div><a class="item" href="'+esc(this.DOWNLOAD)+'" download>'+I('download')+'<span class="t"><b>'+esc(dw('get'))+'</b><small>'+esc(dw('getd'))+'</small></span>'+I('chev','chev')+'</a></div>');return}
   const c=this.cfg||{},keys=c.keys||[['Alt+Space','Alt + Space']],on=!!c.bar;
   let h='<div class="group" id="deskset"><div class="gt">'+esc(dw('set'))+'</div>'+
    '<label class="item">'+I('thaleon')+'<span class="t"><b>'+esc(dw('setb'))+'</b><small>'+esc(dw('setd'))+'</small>'+(on&&c.keyOk===false?'<small class="heyst red">'+esc(dw('taken'))+'</small>':'')+'</span>'+sw('deskbar',on)+'</label>';

@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="720ef3404e">
+<meta name="p2-build" content="7cd7343b45">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1837,7 +1837,7 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
  --bg:#ffffff;--panel:#ffffff;--surface:#ffffff;--raise:#f7f9f9;--hover:rgb(15 20 25 / .06);--sel:#f7f9f9;
  --line:#eff3f4;--line2:#cfd9de;--text:#0f1419;--muted:#536471;--faint:#8b98a5;
  --in:#eff3f4;--in-ink:#0f1419;--chatbg:#ffffff;
- --cta:#0f1419;--cta-ink:#ffffff;--cta-hover:#272c30;
+ --cta:#2b5cff;--cta-ink:#ffffff;--cta-hover:#1f4be0;
  --danger:#f4212e;--ok:#00ba7c;
  --shadow:none;--shadow-lg:0 0 15px rgb(101 119 134 / .2),0 0 3px 1px rgb(101 119 134 / .15);
 }
@@ -1845,12 +1845,12 @@ html.kb .sheet{max-height:calc(var(--vh,100dvh) - 12px);padding-bottom:12px}
  --bg:#000000;--panel:#000000;--surface:#000000;--raise:#16181c;--hover:rgb(231 233 234 / .08);--sel:#16181c;
  --line:#2f3336;--line2:#536471;--text:#e7e9ea;--muted:#71767b;--faint:#71767b;
  --in:#2f3336;--in-ink:#e7e9ea;--chatbg:#000000;
- --cta:#eff3f4;--cta-ink:#0f1419;--cta-hover:#d7dbdc;
+ --cta:#2b5cff;--cta-ink:#ffffff;--cta-hover:#4a75ff;
  --shadow:none;--shadow-lg:0 0 15px rgb(255 255 255 / .2),0 0 3px 1px rgb(255 255 255 / .15);
 }
 html,body{background:var(--panel)}
 
-/* Buttons: pills, bold. The main button is black on white (white on black in dark mode), like X's Post button. */
+/* Buttons: pills, bold. The main button is Paul2 blue in light and dark mode (Paul2, Dec 21). */
 .btn{border-radius:9999px;font-weight:700;background:var(--cta);color:var(--cta-ink);transition:background .15s,transform .1s}
 .btn:hover{filter:none;background:var(--cta-hover)}
 .btn.ghost,.btn.line{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
@@ -2076,6 +2076,14 @@ body.thaleon .thpill{bottom:calc(92px + env(safe-area-inset-bottom))}
 .thkey{display:grid;gap:8px;justify-items:start;margin:10px 0 4px}
 .thkey code.k{font-size:15px;letter-spacing:.04em}
 .item .thtry{margin-top:8px}
+
+/* News like and dislike (Paul2, Dec 21): no circle or colour around them. A pressed one is simply filled in black
+   (white in dark mode); the counts stay. */
+.newsPage .newsStory footer [data-vote],.newsPage .newsStory footer [data-vote]:hover,.newsPage .newsStory footer [data-vote]:focus-visible,
+html.dark .newsPage .newsStory footer [data-vote]{background:none;box-shadow:none;border:0}
+.newsPage .newsStory footer [data-vote]:hover{color:var(--text)}
+.newsPage .newsStory footer [data-vote][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote][aria-pressed=true]{color:var(--text)}
+.newsPage .newsStory footer [data-vote][aria-pressed=true] svg{fill:currentColor}
 
 </style>
 </head>
@@ -5534,7 +5542,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='720ef3404e';let updLast=0,updShown=false;
+const BUILD='7cd7343b45';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

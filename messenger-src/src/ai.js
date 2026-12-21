@@ -122,7 +122,7 @@ const AI={wait:false,
  open(c){if(this.wait)return toast(t('One moment, Thaleon is still answering.'));this.setCid(c);if(CUR?.kind==='a'){CUR.msgs=this.all();Conv.head();Conv.paint().then(()=>Conv.bottom(true))}this.sync()},
  fresh(){const cur=this.cid();if(!this.all().length&&cur!==ThFiles.MAIN&&!this.convs().some(x=>x.c===cur&&x.n))return this.open(cur);this.open(ThFiles.newId())},
  pickConv(){
-  const cur=this.cid(),list=this.convs().filter(x=>x.n||x.file||x.c===cur);
+  const cur=this.cid(),list=this.convs().filter(x=>x.n||x.file);
   menu([{icon:'newchat',label:t('New chat'),run:()=>this.fresh()},...list.slice(0,30).map(x=>({icon:x.c===cur?'check':(x.file&&!x.n?'doc':'chat'),label:(x.title||t('New chat')),run:()=>this.open(x.c)}))],t('Thaleon chats'))
  },
  all(){if(!meId())return [];const c=this.cid();return this.log().read().filter(m=>ThFiles.conv(m)===c&&!(m.doc&&m.doc.i)).map(({r,t,at,x,...rest})=>({...rest,plain:rest.doc?'':t,from:r==='a'?'ai':meId(),created:pbDate(at),image:'',video:'',re:null}))},
@@ -163,7 +163,7 @@ const AI={wait:false,
 
   if(Hub.command(text))return;
   if(Cal.command(text))return;
-  if(typeof ThChess!=='undefined'){const l=text.toLowerCase().replace(/[’`]/g,"'");if(ThChess.PLAY.test(l)||ThChess.HINT.test(l)&&ThChess.inGame()&&/^#\/chess\/thaleon/.test(location.hash)){const r=await ThChess.voice(text);if(r!=null){if(typeof r==='string'&&r&&!ThChess.PLAY.test(l))toast(r);return}}}   // "let's play chess": a game against Thaleon
+  if(typeof ThChess!=='undefined'){const l=text.toLowerCase().replace(/[’`]/g,"'");if(ThChess.PLAY.test(l)||ThChess.HINT.test(l)&&ThChess.inGame()&&/^#\/chess\/thaleon/.test(location.hash)){const r=await ThChess.chat(text);if(r!=null){if(typeof r==='string'&&r&&!ThChess.PLAY.test(l))toast(r);return}}}   // "let's play chess": a game against Thaleon
   const owner=meId(),memory=this.memory(this.all(),text);
   const talk=this.all().filter(m=>!m.err&&!m.doc),hist=talk.slice(pc?-12:-6).map(m=>({r:m.from==='ai'?'a':'u',t:m.plain||''}));
   const prevAI=talk.filter(m=>m.from==='ai').slice(-1)[0],docs=this.docs();

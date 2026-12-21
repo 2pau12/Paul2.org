@@ -1,14 +1,14 @@
 /* ================= settings ================= */
 const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['account','user','Account','Profile, password and security'],['notifications','bell','Notifications','Alerts for messages and calls'],
- ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['thaleon','thaleon','Thaleon','Hey Thaleon, voice, light'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, feedback']];
-const ADMIN_SEC=['admin','flag','Admin','Feedback, reports, message everyone'];
-const REVIEW_SEC=['reports','flag','Reports','Check reported accounts'];
+ ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, support']];
+const ADMIN_SEC=['admin','flag','Admin','Questions, feedback, reports, message everyone'];
+const REVIEW_SEC=['reports','flag','Moderation','Questions, feedback and reports'];
 // Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
 function settingsMenu(el){const sel=ROUTE.id==='profile'?'account':ROUTE.id||(isWide()?'account':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
-  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s?'<span class="sub"><span>'+t(s)+'</span></span>':'')+'</span></button>').join('')+
+  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):t(s))+'</span></span>':'')+'</span></button>').join('')+
   '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm sico red">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
   '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
  $('#lo').onclick=logout}
@@ -20,9 +20,9 @@ function wireSeg(id,fn){const s=$('#'+id);if(s)s.querySelectorAll('[data-v]').fo
 
 function settingsPage(el,id){if(id==='profile')return go('#/settings/account');const sec=secs().find(s=>s[0]===id);if(!sec)return go('#/settings');
  el.innerHTML=pageHead(t(sec[2]))+'<div class="pane"><div class="wrap" id="sp"></div></div>';const w=$('#sp');
- ({account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,thaleon:sThaleon,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
+ ({account:sAccount,notifications:sNotif,appearance:sLook,chats:sChats,privacy:sPrivacy,devices:sDevices,language:sLang,help:sHelp,admin:sAdmin,reports:sReports})[id](w)}
 
-function identityName(u){return '<div class="identityName"><h2 class="vbn">'+esc(uname(u))+vb(u)+'</h2><div class="u">'+(u.username?'@'+esc(u.username):'')+'</div></div>'}
+function identityName(u){return '<div class="identityName"><h2 class="vbn">'+esc(uname(u))+vb(u)+'</h2><div class="u">'+esc(uhandle(u))+'</div></div>'}
 function accountProfile(u){
  const row=(key,icon,label,value)=>'<button class="item accountEditRow" type="button" data-account-edit="'+key+'">'+I(icon)+'<span class="t"><b>'+t(label)+'</b>'+(value?'<small>'+esc(value)+'</small>':'')+'</span>'+I('chev','chev')+'</button>';
  return '<section class="accountIdentity group"><div class="accountPerson">'+av(u,'xl')+identityName(u)+'</div><div class="identityStats"></div></section><div class="group accountFields"><div class="gt">'+t('Profile')+'</div>'+row('avatar','camera','Profile picture','')+row('name','user','Name',u.name||'')+row('username','at','Username',u.username?'@'+u.username:'')+row('bio','edit','Description',u.bio||'')+'</div>'
@@ -97,12 +97,21 @@ function sNotif(w){const st=Push.state();
  w.innerHTML='<div class="group"><label class="item">'+I(st==='on'?'bell':'belloff')+'<span class="t"><b>'+t('Notifications on this device')+' · '+status[0]+'</b><small>'+status[1]+'</small></span>'+(st==='on'||st==='off'?sw('pn',st==='on'):'')+'</label>'+
   (st==='on'?'<button class="item" type="button" id="pt">'+I('send')+'<span class="t"><b>'+t('Send a test notification')+'</b><small>'+t('Checks that alerts reach this device.')+'</small></span></button>':'')+'</div>'+help+
   callsClosed(st)+
+  '<div class="group" id="nalg"'+(Hub.alerts.known()?'':' hidden')+'><div class="gt">'+esc(Hub.alerts.title())+'</div><label class="item">'+I('bell')+'<span class="t"><b>'+esc(Hub.alerts.label())+'</b><small>'+esc(Hub.alerts.hint())+'</small></span>'+sw('nal',Hub.alerts.cached())+'</label></div>'+
   '<div class="group"><div class="gt">'+t('In the app')+'</div><label class="item">'+I('sound')+'<span class="t"><b>'+t('Message sounds')+'</b></span>'+sw('snd',PREFS.sounds)+'</label></div>'+
   '<p class="hint" style="padding:0 4px">'+t('Notifications never show what a message says, because only you and the people you chat with can read it.')+'</p>';
  const pn=$('#pn');if(pn)pn.onchange=async e=>{const on=e.target.checked;try{if(on)await Push.enable();else await Push.disable();toast(on?t('Notifications are on'):t('Notifications are off'))}catch(x){toast(x.blocked?t('Your browser is blocking notifications for Paul2.'):x.message)}sNotif(w);fillChats()};
  const pt=$('#pt');if(pt)pt.onclick=()=>busy(pt,async()=>{try{const r=await Push.test();toast(r&&r.sent?t('Sent. It should appear in a few seconds.'):t('No device got it. Turn notifications off and on again.'))}catch(e){toast(e.status===404?t('The server needs an update for this test.'):e.message)}});
  const tc=$('#tcall');if(tc)tc.onclick=()=>busy(tc,async()=>{try{const reg=await navigator.serviceWorker.ready;reg.active.postMessage({type:'testcall',alert:{title:t('Test call'),body:t('Incoming voice call'),answer:t('Answer'),decline:t('Decline')}});toast(t('Your computer should show a test call now.'))}catch(e){toast(e.message)}});
- $('#snd').onchange=e=>savePrefs({sounds:e.target.checked})}
+ $('#snd').onchange=e=>savePrefs({sounds:e.target.checked});
+ // Big-story alerts: the server keeps the choice. The row stays hidden while the server does not know alerts yet.
+ const nal=$('#nal'),nalg=$('#nalg');
+ if(nal){Hub.alerts.set().then(on=>{if(!nal.isConnected)return;nal.checked=on;nalg.hidden=false}).catch(()=>{});
+  nal.onchange=async()=>{const on=nal.checked;nal.disabled=true;let note='';
+   try{if(on&&Push.state()==='off')try{await Push.enable()}catch(x){note=x.blocked?t('Your browser is blocking notifications for Paul2.'):x.message}
+    const now=await Hub.alerts.set(on);if(note)toast(note);if(nal.isConnected){if(Push.state()!==st)return sNotif(w);nal.checked=now}}
+   catch(x){toast(x.message);if(nal.isConnected)nal.checked=!on}
+   finally{if(nal.isConnected)nal.disabled=false}}}}
 // Computers: calls pop up as a small alert in the corner of the screen even when Paul2 is closed,
 // as long as the browser keeps running in the background.
 function callsClosed(st){const ua=navigator.userAgent;
@@ -142,7 +151,7 @@ async function sPrivacy(w){await loadBlocks();await Promise.all([...S.blocks.key
   '<div class="item">'+I('key')+'<span class="t"><b>'+t('Your key lives on this device')+'</b><small>'+t('On a new device, type your backup PIN or link it to one you already use to bring your chats along. If you skip both, older messages can’t be read there.')+'</small></span></div></div>'+
   '<div class="group"><div class="gt">'+t('Read receipts')+'</div><label class="item">'+I('checks')+'<span class="t"><b>'+t('Send read receipts')+'</b><small>'+t('Coloured ticks ✓✓ show when your message was read. If you turn this off, people won’t see when you’ve read their messages, and you won’t see theirs. ✓ sent and ✓✓ delivered still show.')+'</small></span>'+sw('rcp',PREFS.receipts!==false)+'</label>'+
   '<label class="item">'+I('text')+'<span class="t"><b>'+t('Show when I’m typing')+'</b><small>'+t('Others see bouncing dots while you type. If you turn this off, you won’t see theirs either.')+'</small></span>'+sw('typ',PREFS.typing!==false)+'</label></div>'+
-  '<div class="group"><div class="gt">'+t('Blocked')+' · '+S.blocks.size+'</div>'+([...S.blocks.entries()].map(([uid,bid])=>{const u=USERS.get(uid);return'<div class="item">'+av(u,'sm')+'<span class="t"><b>'+esc(uname(u))+'</b><small>'+(u&&u.username?'@'+esc(u.username):'')+'</small></span><button class="btn sm ghost" type="button" data-ub="'+bid+'" data-u="'+uid+'">'+t('Unblock')+'</button></div>'}).join('')||'<div class="item"><span class="t"><small>'+t('You haven’t blocked anyone.')+'</small></span></div>')+'</div>'+
+  '<div class="group"><div class="gt">'+t('Blocked')+' · '+S.blocks.size+'</div>'+([...S.blocks.entries()].map(([uid,bid])=>{const u=USERS.get(uid);return'<div class="item">'+av(u,'sm')+'<span class="t"><b>'+esc(uname(u))+'</b><small>'+esc(uhandle(u))+'</small></span><button class="btn sm ghost" type="button" data-ub="'+bid+'" data-u="'+uid+'">'+t('Unblock')+'</button></div>'}).join('')||'<div class="item"><span class="t"><small>'+t('You haven’t blocked anyone.')+'</small></span></div>')+'</div>'+
   '<div class="group"><button class="item" type="button" id="pp">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="rl">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button></div>';
  w.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>busy(b,async()=>{try{await Friends.unblock(b.dataset.ub);S.blocks.delete(b.dataset.u);sPrivacy(w)}catch(e){toast(e.message)}}));
  $('#rcp').onchange=e=>{savePrefs({receipts:e.target.checked});if(CUR)Conv.ticks()};
@@ -154,9 +163,9 @@ function sLang(w){w.innerHTML='<div class="group">'+LANGS.map(([k,n])=>'<button 
 
 async function sHelp(w){const row=(a,b,ok)=>'<div class="item"><span class="t"><b>'+a+'</b><small>'+b+'</small></span>'+(ok===true?'<span class="tag" style="color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)">'+I('check','s')+'OK</span>':ok===false?'<span class="tag" style="color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)">'+t('Problem')+'</span>':'')+'</div>';
  w.innerHTML='<div class="group"><div class="gt">'+t('Connection check')+'</div><div id="hc">'+row(t('Checking…'),'')+'</div><button class="item" type="button" id="hr">'+I('refresh')+'<span class="t"><b>'+t('Run the check again')+'</b></span></button></div>'+
-  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="fb2">'+I('feedback')+'<span class="t"><b>'+t('Send feedback')+'</b></span>'+I('chev','chev')+'</button></div>'+
+  '<div class="group"><button class="item" type="button" id="rl2">'+I('shield')+'<span class="t"><b>'+t('Rules')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="pp2">'+I('doc')+'<span class="t"><b>'+t('Privacy policy')+'</b></span>'+I('chev','chev')+'</button><button class="item" type="button" id="fb2">'+I('feedback')+'<span class="t"><b>'+t('Support')+'</b><small>'+t('Ask the moderators a question, or send feedback')+'</small></span><i class="fbdot" hidden></i>'+I('chev','chev')+'</button></div>'+
   '<p class="hint" style="text-align:center">Paul2 · '+t('No ads, ever.')+'</p>';
- $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#fb2').onclick=feedbackSheet;$('#hr').onclick=()=>sHelp(w);
+ $('#rl2').onclick=rulesDoc;$('#pp2').onclick=privacyDoc;$('#fb2').onclick=feedbackSheet;Sup.dot();$('#hr').onclick=()=>sHelp(w);
  const out=[];let srv=false;try{await req('/api/health');srv=true}catch(e){}out.push(row(t('Server'),srv?t('Reachable'):t('Can’t reach the server. Check your internet.'),srv));
  let live=null;if(srv){live=await new Promise(res=>{const tm=setTimeout(()=>{window._ping=null;res(false)},6000);window._ping=()=>{clearTimeout(tm);window._ping=null;res(true)};req('/api/p2/rt/test',{method:'POST'}).catch(e=>{clearTimeout(tm);res(e.status===404?'old':false)})})}
  out.push(row(t('Live updates'),live===true?t('New messages and calls arrive instantly.'):live==='old'?t('The server needs an update for this test.'):t('Not connected. Messages still arrive, but a little later. Reload the page if this stays.'),live==='old'?undefined:live===true));

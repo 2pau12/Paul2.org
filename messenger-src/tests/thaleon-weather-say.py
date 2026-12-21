@@ -1,4 +1,4 @@
-"""Hey Thaleon says the weather in plain sentences (Paul2, Dec 21: "make it more understandable"), not the table of hours.
+"""The spoken weather in plain sentences (Paul2, Dec 21: "make it more understandable"), not the table of hours.
 Run from the unpacked server's ai/ folder: PYTHONPATH=. python3 thaleon-weather-say.py"""
 import datetime as D
 import p2ai

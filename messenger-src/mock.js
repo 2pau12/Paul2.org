@@ -59,9 +59,12 @@ async function seed(){const C=crypto.subtle;
  sto('u_sam',25,{text:'New playlist is out 🎧',bg:'#7c3aed'});sto('u_noor',300,{pic:pic(720,1280,'#0ea5e9','#1e3a8a','Beach')});
  db.reports.push({id:rid(),collectionId:'reports',reporter:'u_mila',target:'u_kevin',message:'',post:'',reason:'spam',note:'Keeps sending me crypto links',snapshot:'(chat message, as shown to the reporter)\nInvest 100 euro now and get 10x back!! https://crypto-deals.example',status:'open',created:now(-50*60e3)},
   {id:rid(),collectionId:'reports',reporter:'u_sam',target:'u_kevin',message:'',post:'',reason:'mean',note:'',snapshot:'@kevin · Kevin Deals\nDM me for deals',status:'open',created:now(-20*60e3)});
- db.feedback=[{id:rid(),collectionId:'feedback',user:'u_mila',kind:'idea',text:'Could you add voice messages? Like hold the mic button and it records 🎤',screen:'chat',device:'iPhone · app · nl · 390×844',status:'open',created:now(-35*60e3)},
+ db.feedback=[{id:'fb_q1',collectionId:'feedback',user:'u_mila',kind:'question',text:'Can I stop getting alerts from one group without leaving it?',screen:'chats',device:'iPhone · app · nl · 390×844',status:'open',last:now(-12*60e3),lastby:'staff',replies:1,created:now(-50*60e3)},
+  {id:'fb_q2',collectionId:'feedback',user:'u_sam',kind:'question',text:'Is there a way to move my chats to a new phone? I am getting one for Christmas 🎄',screen:'settings/devices',device:'Android · Chrome · en · 412×915',status:'open',last:now(-6*60e3),lastby:'user',replies:0,created:now(-6*60e3)},
+  {id:rid(),collectionId:'feedback',user:'u_mila',kind:'idea',text:'Could you add voice messages? Like hold the mic button and it records 🎤',screen:'chat',device:'iPhone · app · nl · 390×844',status:'open',last:now(-35*60e3),lastby:'user',replies:0,created:now(-35*60e3)},
   {id:rid(),collectionId:'feedback',user:'u_sam',kind:'bug',text:'When I rotate my phone during a video call the picture goes black for a second.',screen:'chat',device:'Android · Chrome · en · 412×915',status:'open',created:now(-3*3600e3)},
   {id:rid(),collectionId:'feedback',user:'u_noor',kind:'love',text:'Love that there are no ads. Told my whole class about it!',screen:'chats',device:'Windows · Edge · en · 1536×730',status:'open',created:now(-26*3600e3)}];
+ db.support_replies=[{id:'sr_1',collectionId:'support_replies',feedback:'fb_q1',author:'u_cla',staff:true,text:'Hi Mila! Yes: open the group, tap its name at the top and turn on "Mute notifications". You stay in the group and can still read everything.',created:now(-12*60e3)}];
  db.calls.push({id:rid(),collectionId:'calls',from:'u_mila',group:'',members:['u_mila','u_paul2'],joined:[],video:true,answered:true,ended:true,created:now(-day*1-300*60e3)},
   {id:rid(),collectionId:'calls',from:'u_paul2',group:'',members:['u_paul2','u_sam'],joined:[],video:false,answered:true,ended:true,created:now(-2*day*60e3)},
   {id:rid(),collectionId:'calls',from:'u_noor',group:'',members:['u_noor','u_paul2'],joined:[],video:false,answered:false,ended:true,created:now(-95*60e3)},
@@ -122,8 +125,6 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
  if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:(typeof window.P2_FAKE_STT==='function'?window.P2_FAKE_STT(B):window.P2_FAKE_STT)||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/file'){if(window.P2_FAKE_DOC)return window.P2_FAKE_DOC(B);return{error:'read'}}
- if(p==='/api/p2/thaleon/tts'){if(window.P2_FAKE_TTS)return window.P2_FAKE_TTS(B);throw Object.assign(new Error('Not found.'),{status:404})}
- if(p==='/api/p2/thaleon/siri-key')return{key:'th_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)};
  if(p==='/api/p2/ai/ask'){if(window.P2_FAKE_AI)return window.P2_FAKE_AI(B);await new Promise(r=>setTimeout(r,900));return{text:'(test answer) '+B.q,kind:'ai'}}
  if(p==='/api/p2/viewing'){window.__viewing=B.chat;return{ok:true}}
  // chess: the same rules file as the real server (load src/chess-rules.js before this file for chess)
@@ -226,12 +227,19 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    if(!me.mod&&!me.reviewer)err(403,'Only superusers can perform this action.');
    if(method==='PATCH'){const r=DB.reports.find(x=>x.id===id);Object.assign(r,B);save();return res(r)}
    const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.reports.filter(r=>!st||r.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(r=>Object.assign({},r,{expand:{reporter:DB.users[r.reporter],target:DB.users[r.target]}})))}}
-  if(col==='feedback'){DB.feedback=DB.feedback||[];if(window.P2_OLD_SERVER)err(404,'Not found');
-   if(method==='POST'){if(B.user!==MEID)err(400,'Failed to create record.');const f={id:rid(),collectionId:'feedback',collectionName:'feedback',user:MEID,kind:B.kind,text:B.text,screen:B.screen||'',device:B.device||'',status:'open',created:now()};DB.feedback.push(f);save();emit('p2','',{t:'fb',id:f.id},Object.values(DB.users).filter(u=>u.mod).map(u=>u.id));return res(f)}
-   if(!me.mod)err(403,'Only superusers can perform this action.');
-   if(method==='PATCH'){const f=DB.feedback.find(x=>x.id===id);Object.assign(f,B);save();return res(f)}
-   if(method==='DELETE'){DB.feedback=DB.feedback.filter(x=>x.id!==id);save();return{}}
-   const st=(filter.match(/status="([^"]+)"/)||[])[1];return{items:res(DB.feedback.filter(f=>!st||f.status===st).sort((a,b)=>b.created.localeCompare(a.created)).map(f=>Object.assign({},f,{expand:{user:DB.users[f.user]}})))}}
+  if(col==='feedback'){DB.feedback=DB.feedback||[];if(window.P2_OLD_SERVER)err(404,'Not found');const staff=me.mod||me.reviewer;const staffIds=Object.values(DB.users).filter(u=>u.mod||u.reviewer).map(u=>u.id);
+   if(method==='POST'){if(B.user!==MEID)err(400,'Failed to create record.');const f={id:rid(),collectionId:'feedback',collectionName:'feedback',user:MEID,kind:B.kind,text:B.text,screen:B.screen||'',device:B.device||'',status:'open',last:now(),lastby:'user',replies:0,created:now()};DB.feedback.push(f);save();emit('p2','',{t:'fb',id:f.id},staffIds);return res(f)}
+   if(method==='GET'&&id){const f=DB.feedback.find(x=>x.id===id);if(!f||(!staff&&f.user!==MEID))err(404,'Not found');return res(Object.assign({},f,{expand:{user:DB.users[f.user]}}))}
+   if(method==='GET'&&!staff&&!/user="/.test(filter))err(403,'');
+   if(method==='PATCH'){if(!staff)err(403,'');const f=DB.feedback.find(x=>x.id===id);Object.assign(f,{status:B.status});save();return res(f)}
+   if(method==='DELETE'){if(!me.mod)err(403,'');DB.feedback=DB.feedback.filter(x=>x.id!==id);DB.support_replies=(DB.support_replies||[]).filter(x=>x.feedback!==id);save();return{}}
+   const st=(filter.match(/status="([^"]+)"/)||[])[1],uf=(filter.match(/user="([^"]+)"/)||[])[1];if(uf&&uf!==MEID&&!staff)err(403,'');
+   return{items:res(DB.feedback.filter(f=>(!st||f.status===st)&&(!uf||f.user===uf)).sort((a,b)=>(b.last||b.created).localeCompare(a.last||a.created)).map(f=>Object.assign({},f,{expand:{user:DB.users[f.user]}})))}}
+  if(col==='support_replies'){DB.support_replies=DB.support_replies||[];if(window.P2_OLD_SERVER)err(404,'Not found');const staff=me.mod||me.reviewer;const staffIds=Object.values(DB.users).filter(u=>u.mod||u.reviewer).map(u=>u.id);
+   const fid=method==='POST'?B.feedback:(filter.match(/feedback="([^"]+)"/)||[])[1];const f=DB.feedback.find(x=>x.id===fid);if(!f||(!staff&&f.user!==MEID))err(404,'Not found');
+   if(method==='POST'){if(B.author!==MEID||!(B.text||'').trim())err(400,'Failed to create record.');const r={id:rid(),collectionId:'support_replies',collectionName:'support_replies',feedback:f.id,author:MEID,text:B.text.slice(0,2000),staff:!!staff&&f.user!==MEID,created:now()};DB.support_replies.push(r);
+    Object.assign(f,{last:r.created,lastby:r.staff?'staff':'user',replies:DB.support_replies.filter(x=>x.feedback===f.id).length});if(!r.staff)f.status='open';save();emit('p2','',{t:'sup',id:f.id,from:MEID},[...new Set(staffIds.concat([f.user]))]);return res(r)}
+   return{items:res(DB.support_replies.filter(x=>x.feedback===f.id).sort((a,b)=>a.created.localeCompare(b.created)).map(x=>Object.assign({},x,{expand:{author:DB.users[x.author]}})))}}
   if(col==='receipts'){const my=new Set(Object.values(DB.groups).filter(g=>g.members.includes(MEID)).map(g=>g.id));return{items:res((DB.receipts||[]).filter(r=>r.user!==MEID&&(r.peer===MEID||my.has(r.group))))}}
   if(col==='announcements'){DB.announcements=DB.announcements||[];if(method==='DELETE'){if(!me.mod)err(403,'');const a=DB.announcements.find(x=>x.id===id);DB.announcements=DB.announcements.filter(x=>x.id!==id);save();if(a)emit('announcements','delete',a);return{}}
    const bf=(filter.match(/created<"([^"]+)"/)||[])[1];return{items:res(DB.announcements.filter(a=>!bf||a.created<bf).sort((a,b)=>b.created.localeCompare(a.created)).slice(0,+(Q.get('perPage')||50)))}}

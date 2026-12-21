@@ -18,7 +18,7 @@ const Invite={
 
 function inviteRow(cls){const amb=me()&&me().ambassador;
  return cls?'<button class="item" type="button" data-go="#/invite"><span class="av sm" style="background:#7c5cff">'+I('users')+'</span><span class="t"><b>'+t('Invite friends')+'</b><small>'+(amb?t('Share your invite link'):t('Invite 2 friends to get the Ambassador badge'))+'</small></span>'+I('chev','chev')+'</button>'
- :'<button class="row" type="button" data-go="#/invite"><span class="av" style="background:#7c5cff">'+I('users')+'</span><span class="mid"><span class="nm">'+t('Invite friends')+'</span><span class="sub"><span>'+(amb?t('Share your invite link'):t('Invite 2 friends to get the Ambassador badge'))+'</span></span></span></button>'}
+ :'<button class="row" type="button" data-go="#/invite"><span class="av" style="background:#7c5cff">'+I('users')+'</span><span class="mid"><span class="nm">'+t('Invite friends')+'</span><span class="sub wrap"><span>'+(amb?t('Share your invite link'):t('Invite 2 friends to get the Ambassador badge'))+'</span></span></span></button>'}
 
 async function invitePage(el){
  const head='<header class="chead"><button class="ibtn back" type="button" data-go="#/contacts" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Invite friends')+'</b></span></header>';

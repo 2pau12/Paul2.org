@@ -301,7 +301,7 @@
 300|Contatto
 301|Domande? Scrivici a
 302|Lingua
-303|Messaggi e chiamate privati. Niente pubblicità, mai.
+303|Chat e chiamate private, notizie, un’agenda, una mappa e Thaleon AI. Niente pubblicità, mai.
 304|Continua con Google
 305|oppure
 306|Email o nome utente
@@ -915,344 +915,228 @@
 914|Settimana precedente
 915|Tutto il giorno
 916|Nuovo evento
-917|Titolo
-918|Inizio
-919|Luogo
-920|Note
-921|Eliminato
-922|Collega
-923|Scollega
-924|Aggiungi con Thaleon
-925|Nessun impegno per questo giorno.
-926|La fine deve essere successiva all’inizio.
-927|Calendario non disponibile. Riprova più tardi.
-928|Impossibile decifrare alcuni eventi.
-929|Aggiornamento Smartschool non riuscito. Controlla il link.
-930|Incolla il link ICS privato di Planner. Paul2 lo legge quando apri o aggiorni il calendario. Gli eventi scolastici sono di sola lettura.
-931|Verranno inviati solo il testo qui sotto e la data di riferimento. Controlla la bozza prima di salvare.
-932|Calcio domani alle 17 al parco
-933|Impossibile creare la bozza. Inserisci l’evento manualmente.
-934|Giorno
-935|Settimana
-936|Le modifiche valgono solo per il calendario Paul2.
-937|Lezione originale
-938|Ripristina
-939|Ripristinato
-940|Incolla il link ICS privato di Planner. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.
-941|Colore
-942|Predefinito
-943|Indaco
-944|Giallo
-945|Nessun evento trovato.
-946|Verifica le modifiche salvate.
-947|Paul2 trascrive mentre parli e ricontrolla il testo quando ti fermi.
-948|Minuti prima dell’inizio
-949|Paul2 riceve l’ora del promemoria. Salvando attivi le notifiche su questo dispositivo.
-950|Scegli un orario futuro.
-951|Nessun evento corrispondente.
-952|Da fare
-953|Attività
-954|Nuova attività
-955|Scadenza
-956|Verifica
-957|Compiti
-958|Lezioni nascoste
-959|Tutto fatto!
-960|Copia il link ICS completo del Planner.
-961|Link rifiutato. Crea un nuovo profilo ICS.
-962|Smartschool non risponde. Riprova tra un minuto.
-963|Seleziona meno elementi nel profilo ICS.
-964|Calendario illeggibile.
-965|Impossibile salvare il link sul dispositivo.
-966|Planner non disponibile. Controlla l’aggiornamento del server Paul2.
-967|Alcune voci non sono state importate.
-968|Ora di scadenza
-969|Senza scadenza
-970|Cronologia
-971|File
-972|Chat e file restano in questo browser. Cancellando i dati del sito li perderai.
-973|Eliminare la chat?
-974|Messaggi e file salvati saranno eliminati da questo browser.
-975|Scegli un file per questa chat.
-976|Impossibile salvare la chat.
-977|Impossibile salvare il file.
-978|Impossibile aprire il file.
-979|Qwen3 condivide la domanda, i messaggi recenti e i dettagli precedenti pertinenti di questa chat con il PC di Paul2.
-980|Sincronizzazione in pausa. Riproveremo automaticamente.
-981|La conversazione verrà cancellata su tutti i tuoi dispositivi.
-982|Thaleon sincronizza la chat tramite il tuo account Paul2. Il server gestisce la chiave di cifratura di questa chat.
-983|Opzioni calendario
-984|Chiamata di prova
-985|Chiamate quando Paul2 è chiuso
-986|Mostra una chiamata di prova
-987|Guarda come appare una chiamata in arrivo su questo computer.
-988|Il tuo computer dovrebbe mostrare ora una chiamata di prova.
-989|Quando qualcuno chiama, un piccolo avviso con Rispondi e Rifiuta appare nell’angolo dello schermo, anche quando Paul2 è chiuso. Per questo il browser deve restare attivo in background:
-990|Chrome: Impostazioni › Sistema › attiva “Continua a eseguire app in background dopo la chiusura di Google Chrome”.
-991|Edge: Impostazioni › Sistema e prestazioni › attiva “Continua a eseguire estensioni e app in background quando Microsoft Edge è chiuso”.
-992|Lascia il browser attivo in background. Quando è chiuso del tutto, non può mostrare le chiamate.
-993|Windows: Impostazioni › Sistema › Notifiche › lascia attivo il browser e disattiva Non disturbare.
-994|Mac: Impostazioni di Sistema › Notifiche › il tuo browser › scegli Avvisi, così le chiamate restano sullo schermo.
-995|Sfida {n} a scacchi
-996|I colori vengono scelti a caso quando la sfida viene accettata.
-997|Tempo per ogni giocatore
-998|Secondi in più per mossa
-999|Invia la sfida
-1000|Il server deve essere aggiornato prima di poter giocare a scacchi.
-1001|Sfida a scacchi
-1002|per scacco matto
-1003|per abbandono
-1004|per tempo
-1005|per stallo
-1006|pezzi insufficienti per vincere
-1007|stessa posizione tre volte
-1008|50 mosse senza catture
-1009|di comune accordo
-1010|Partita annullata
-1011|Patta
-1012|Hai vinto
-1013|{n} ha vinto
-1014|Scacchi
-1015|{n} mosse
-1016|Vedi la partita
-1017|Rivincita
-1018|{n} ti sfida a una partita a scacchi
-1019|In attesa che {n} accetti…
-1020|Questa sfida è scaduta.
-1021|Sfida annullata
-1022|Hai rifiutato
-1023|{n} ha rifiutato
-1024|Tocca a te
-1025|Tocca a {n}
-1026|Apri la scacchiera
-1027|ciascuno
-1028|{n} ha accettato la tua sfida a scacchi
-1029|Questa partita non esiste più.
-1030|Chat
-1031|{n} propone la patta
-1032|Accetta la patta
-1033|Hai proposto la patta
-1034|Tocca a te. Gli orologi partono dopo che entrambi avete mosso una volta.
-1035|In attesa della prima mossa di {n}…
-1036|Vedi la scacchiera
-1037|Proponi patta
-1038|Annulla la partita
-1039|Abbandona
-1040|Gira la scacchiera
-1041|Nessuna mossa per ora
-1042|Pezzi
-1043|Annullare questa partita?
-1044|Abbandonare questa partita?
-1045|{n} vince la partita.
-1046|Gioca a scacchi
-1047|Questa non è la tua partita.
-1048|Solo la persona sfidata può rispondere.
-1049|Questa sfida ha già ricevuto una risposta.
-1050|Questa partita è finita.
-1051|Il tempo è scaduto.
-1052|C’è ancora tempo sull’orologio.
-1053|Non tocca a te.
-1054|La scacchiera è cambiata. Riprova.
-1055|Questa mossa non è consentita.
-1056|Puoi sfidare solo chi ha accettato la tua richiesta di amicizia.
-1057|Scegli un tempo per ogni giocatore.
-1058|Hai inviato molte sfide in quest’ora. Riprova più tardi.
-1059|{n} vuole ritirare l’ultima mossa
-1060|Consenti
-1061|Hai chiesto di ritirare la tua mossa
-1062|Ritira
-1063|La mossa è stata ritirata
-1064|Non c’è nessuna mossa da ritirare.
-1065|Mostra l’elenco
-1066|Nascondi l’elenco
-1067|Mostra
-1068|Nascondi
-1069|Chat di Thaleon
-1070|Aggiungi un file
-1071|Lettura di {n}…
-1072|Il file è molto lungo. Thaleon ha tenuto i primi 250.000 caratteri.
-1073|Il file è troppo grande (max 10 MB).
-1074|Thaleon può leggere file PDF, Word, PowerPoint e di testo.
-1075|Questo PDF è una scansione senza testo, quindi Thaleon non può leggerlo.
-1076|Il file non contiene testo.
-1077|Thaleon non può leggere file in questo momento. Riprova tra un minuto.
-1078|Impossibile leggere il file.
-1079|{n} pagine
-1080|Thaleon può usare questo file per il resto della chat
-1081|Copia l’Indirizzo segreto in formato iCal dalle impostazioni di Google Calendar.
-1082|Copia il link ICS da Pubblica un calendario nelle impostazioni di Outlook.
-1083|Google ha rifiutato questo link. Copia di nuovo l’indirizzo segreto.
-1084|Outlook ha rifiutato questo link. Pubblica di nuovo il calendario e copia il nuovo link ICS.
-1085|{n} non ha risposto. Riprova tra un minuto.
-1086|Questo calendario è troppo grande da importare.
-1087|Puoi collegare fino a 5 calendari.
-1088|Questo calendario è già collegato.
-1089|Calendari collegati
-1090|Calendario collegato
-1091|Aggiungi un calendario
-1092|Google Calendar su un computer: Impostazioni → scegli il tuo calendario → Integra calendario → copia l’Indirizzo segreto in formato iCal.
-1093|Outlook sul web: Impostazioni → Calendario → Calendari condivisi → Pubblica un calendario → Può visualizzare tutti i dettagli → Pubblica → copia il link ICS.
-1094|Con Google e Outlook possono servire alcune ore prima che le nuove modifiche compaiano qui.
-1095|Incolla il link privato del calendario. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.
-1096|Account
-1097|Profilo, password e sicurezza
-1098|Foto profilo
-1099|Descrizione
-1100|Cambia foto
-1101|Di’ a Thaleon cosa cambiare
-1102|A Thaleon vanno solo questa frase e la data, non il tuo Piano.
-1103|Non trovato nel tuo Piano
-1104|Thaleon non ha trovato niente da cambiare. Prova a dirlo in un altro modo.
-1105|Per aggiungere o cambiare qualcosa, dillo a Thaleon.
-1106|Modifica con Thaleon
-1107|Elementi nascosti
-1108|Originale
-1109|Per esempio: “Dentista venerdì dalle 15 alle 16 e comprare il latte”
-1110|Aggiungi al mio Piano:
-1111|Questo browser non può ascoltare “Hey Thaleon”. Prova Chrome, Edge o Safari.
-1112|Consenti il microfono per usare “Hey Thaleon”.
-1113|“Hey Thaleon” non è riuscito ad avviarsi su questo dispositivo.
-1114|Ci penso…
-1115|Non trovo {name} nei tuoi contatti.
-1116|Chiamo {name}.
-1117|Dai un’occhiata allo schermo.
-1118|Ecco {what} su Spotify. Tocca il pulsante per riprodurlo.
-1119|Apri in Spotify
-1120|Ciao, sono Thaleon. Di’ “Hey Thaleon” quando hai bisogno di me.
-1121|Le voci di Thaleon arrivano con il prossimo aggiornamento del server.
-1122|Ferma
-1123|Thaleon sta parlando…
-1124|Avvio…
-1125|Preparazione…
-1126|In pausa durante chiamate e dettatura.
-1127|In ascolto di “Hey Thaleon”.
-1128|Ascolta
-1129|Ascolta “Hey Thaleon”
-1130|Di’ “Hey Thaleon” mentre Paul2 è aperto, poi chiedi quello che vuoi. La frase viene riconosciuta su questo dispositivo: non viene inviato nulla finché non la dici.
-1131|Su iPhone e iPad ascolta finché Paul2 è aperto sullo schermo. Quando il telefono è bloccato, usa “Ehi Siri, Thaleon” (qui sotto).
-1132|Su un computer continua ad ascoltare finché Paul2 è aperto, anche in una scheda in background.
-1133|Luce intorno allo schermo
-1134|Una luce blu scorre lungo il bordo mentre parli con Thaleon e mentre risponde.
-1135|Voce di Thaleon
-1136|Velocità
-1137|Più lenta
-1138|Più veloce
-1139|Le voci sono create con Piper, un motore vocale aperto, da registrazioni che si possono usare liberamente.
-1140|Ehi Siri, Thaleon
-1141|Chiedi a Thaleon da un iPhone bloccato
-1142|Una comanda rapida ti permette di dire “Ehi Siri, Thaleon” e chiedere, senza aprire Paul2.
-1143|Tre passaggi veloci, poi di’ semplicemente “Hey Thaleon”.
-1144|Microfono
-1145|Paul2 ascolta la frase solo su questo dispositivo.
-1146|Tocca un nome per ascoltarlo.
-1147|Una luce blu mentre parli e mentre Thaleon risponde.
-1148|Consentito
-1149|Di’ “Hey Thaleon” per iniziare.
-1150|Apple non permette alle app di ascoltare quando un iPhone è bloccato, quindi si usa una comanda rapida di Siri che chiede a Thaleon per te.
-1151|Crea la mia chiave Siri
-1152|Apri l’app Comandi Rapidi e tocca +. Chiama la comanda “Thaleon”.
-1153|Aggiungi l’azione “Detta testo”.
-1154|Aggiungi “Ottieni contenuti dell’URL” con questo indirizzo, metodo POST, corpo della richiesta JSON, e due campi testo: key = la tua chiave Siri, q = Testo dettato.
-1155|Aggiungi “Leggi testo” con i Contenuti dell’URL.
-1156|Di’ “Ehi Siri, Thaleon”, poi chiedi.
-1157|Chiunque abbia la chiave può chiedere a Thaleon a nome tuo, quindi tienila privata. Creare una nuova chiave disattiva la vecchia.
-1158|Arriva con il prossimo aggiornamento del server.
-1159|Rispondi
-1160|Voce femminile
-1161|Voce maschile
-1162|Britannica
-1163|Fiamminga
-1164|Hey Thaleon, voce, luce
-1165|Buongiorno!
-1166|Buon pomeriggio!
-1167|Buonasera!
-1168|Oggi è {date}.
-1169|Oggi non c’è niente in programma.
-1170|Oggi hai una cosa:
-1171|Oggi hai {n} cose:
-1172|Una cosa da fare:
-1173|{n} cose da fare:
-1174|e
-1175|Alle {h}: {temp} gradi, {what}.
-1176|Alle {h}: {temp} gradi.
-1177|Prova: “Hey Thaleon, buongiorno”, “Hey Thaleon, chiama Anna”, “Hey Thaleon, metti i Coldplay” o “Hey Thaleon, che tempo fa a Bruxelles?”
-1178|gradi
-1179|chilometri orari
-1180|Domani non c’è niente in programma.
-1181|Domani hai una cosa:
-1182|Domani hai {n} cose:
-1183|Va bene, non lo invio.
-1184|Rifiutata.
-1185|Cosa devo mandare a {name}?
-1186|Mando “{text}” a {name}?
-1187|Non sono riuscito ad aprire la chat.
-1188|Non è stato inviato. Riprova tra un attimo.
-1189|Inviato.
-1190|Nessun nuovo messaggio.
-1191|Hai un nuovo messaggio.
-1192|Hai {n} nuovi messaggi.
-1193|{name} ha mandato {n} messaggi. L’ultimo: {text}
-1194|{name}: {text}
-1195|E altri nelle tue chat.
-1196|un file
-1197|un post di News
-1198|un video
-1199|una foto
-1200|Non riesco a raggiungere le notizie adesso.
-1201|Primo:
-1202|Secondo:
-1203|Terzo:
-1204|Ecco le notizie principali.
-1205|Vuoi sentirne di più su una di queste?
-1206|Quale: la prima, la seconda o la terza?
-1207|Per questa non c’è ancora un riassunto.
-1208|La modalità chiara è attiva.
-1209|La modalità scura è attiva.
-1210|Questa è la mia velocità normale.
-1211|La luce è spenta.
-1212|La luce è accesa.
-1213|Va bene, smetto di ascoltare. Puoi riattivarmi nelle Impostazioni.
-1214|Questa è la mia nuova voce: {name}.
-1215|Più lentamente di così non posso.
-1216|Più velocemente di così non posso.
-1217|Va bene, parlo più lentamente.
-1218|Va bene, parlo più velocemente.
-1219|Non c’è nessun timer attivo.
-1220|Il timer è spento.
-1221|Mancano {time}.
-1222|Per quanto tempo?
-1223|Timer impostato su {time}.
-1224|1 ora
-1225|{n} ore
-1226|1 minuto
-1227|{n} minuti
-1228|1 secondo
-1229|{n} secondi
-1230|Il tuo timer di {time} è finito.
-1231|Funziona in tutta l’app: “apri le notizie”, “scrivi ad Anna: sto arrivando”, “nuovi messaggi?”, “che notizie ci sono?”, “spiega questo” su una notizia, “rispondi” quando squilla, “imposta un timer di 10 minuti”, “modalità scura”, “parla più lentamente”.
-1232|{name} ha mandato {n} messaggi: {text}
-1233|Tocca per vederlo in Thaleon
-1234|Due passi veloci, poi di’ solo “Hey Thaleon”.
-1235|L’iPhone chiede il microfono ogni volta che apri Paul2 dalla schermata Home. È la regola di Apple per le web app. In Safari puoi consentirlo per sempre: apri paul2.org, tocca il menu della pagina accanto all’indirizzo, poi Impostazioni sito web, Microfono, Consenti.
-1236|Per non far chiedere il microfono all’iPhone ogni volta: tocca il menu della pagina accanto all’indirizzo, poi Impostazioni sito web, Microfono, Consenti.
-1237|Tocca per avviare “Hey Thaleon”
-1238|Tocca qui per iniziare ad ascoltare.
-1239|Continua la conversazione
-1240|Dopo la risposta, Thaleon continua ad ascoltare, così puoi fare un’altra domanda o discutere senza ridire “{w}”. Di’ “basta” quando hai finito.
-1241|L’ultima volta: le parole non si sono potute controllare.
-1242|L’ultima volta: nessuna parola chiara.
-1243|L’ultima volta ha sentito: “{text}”
-1244|L’ultima volta ha sentito: “{text}”. Non è la parola di attivazione, quindi è rimasto in silenzio.
-1245|Tocca per avviare “{w}”
-1246|Ciao, sono Thaleon. Di’ “{w}” quando hai bisogno di me.
-1247|In ascolto di “{w}”.
-1248|Ascolta “{w}”
-1249|Di’ “{w}” mentre Paul2 è aperto, poi chiedi quello che vuoi. La frase viene riconosciuta su questo dispositivo: non viene inviato nulla finché non la dici.
-1250|Prova: “{w}, buongiorno”, “{w}, chiama Anna”, “{w}, metti i Coldplay” o “{w}, che tempo fa a Bruxelles?”
-1251|Due passi veloci, poi di’ solo “{w}”.
-1252|Di’ “{w}” per iniziare.
-1253|Parola di attivazione
-1254|Entrambe
-1255|Il tuo microfono è acceso.
-1256|Il tuo microfono è spento.
-1257|In pausa mentre detti.
+917|Luogo
+918|Eliminato
+919|Collega
+920|Scollega
+921|Aggiungi con Thaleon
+922|Nessun impegno per questo giorno.
+923|La fine deve essere successiva all’inizio.
+924|Calendario non disponibile. Riprova più tardi.
+925|Impossibile decifrare alcuni eventi.
+926|Aggiornamento Smartschool non riuscito. Controlla il link.
+927|Incolla il link ICS privato di Planner. Paul2 lo legge quando apri o aggiorni il calendario. Gli eventi scolastici sono di sola lettura.
+928|Verranno inviati solo il testo qui sotto e la data di riferimento. Controlla la bozza prima di salvare.
+929|Calcio domani alle 17 al parco
+930|Impossibile creare la bozza. Inserisci l’evento manualmente.
+931|Giorno
+932|Settimana
+933|Le modifiche valgono solo per il calendario Paul2.
+934|Lezione originale
+935|Ripristina
+936|Ripristinato
+937|Incolla il link ICS privato di Planner. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.
+938|Colore
+939|Indaco
+940|Giallo
+941|Nessun evento trovato.
+942|Verifica le modifiche salvate.
+943|Paul2 trascrive mentre parli e ricontrolla il testo quando ti fermi.
+944|Minuti prima dell’inizio
+945|Paul2 riceve l’ora del promemoria. Salvando attivi le notifiche su questo dispositivo.
+946|Scegli un orario futuro.
+947|Nessun evento corrispondente.
+948|Da fare
+949|Attività
+950|Nuova attività
+951|Scadenza
+952|Verifica
+953|Compiti
+954|Lezioni nascoste
+955|Tutto fatto!
+956|Copia il link ICS completo del Planner.
+957|Link rifiutato. Crea un nuovo profilo ICS.
+958|Smartschool non risponde. Riprova tra un minuto.
+959|Seleziona meno elementi nel profilo ICS.
+960|Calendario illeggibile.
+961|Impossibile salvare il link sul dispositivo.
+962|Planner non disponibile. Controlla l’aggiornamento del server Paul2.
+963|Alcune voci non sono state importate.
+964|Ora di scadenza
+965|Senza scadenza
+966|Cronologia
+967|File
+968|Chat e file restano in questo browser. Cancellando i dati del sito li perderai.
+969|Eliminare la chat?
+970|Messaggi e file salvati saranno eliminati da questo browser.
+971|Scegli un file per questa chat.
+972|Impossibile salvare la chat.
+973|Impossibile salvare il file.
+974|Impossibile aprire il file.
+975|Qwen3 condivide la domanda, i messaggi recenti e i dettagli precedenti pertinenti di questa chat con il PC di Paul2.
+976|Sincronizzazione in pausa. Riproveremo automaticamente.
+977|La conversazione verrà cancellata su tutti i tuoi dispositivi.
+978|Thaleon sincronizza la chat tramite il tuo account Paul2. Il server gestisce la chiave di cifratura di questa chat.
+979|Opzioni calendario
+980|Chiamata di prova
+981|Chiamate quando Paul2 è chiuso
+982|Mostra una chiamata di prova
+983|Guarda come appare una chiamata in arrivo su questo computer.
+984|Il tuo computer dovrebbe mostrare ora una chiamata di prova.
+985|Quando qualcuno chiama, un piccolo avviso con Rispondi e Rifiuta appare nell’angolo dello schermo, anche quando Paul2 è chiuso. Per questo il browser deve restare attivo in background:
+986|Chrome: Impostazioni › Sistema › attiva “Continua a eseguire app in background dopo la chiusura di Google Chrome”.
+987|Edge: Impostazioni › Sistema e prestazioni › attiva “Continua a eseguire estensioni e app in background quando Microsoft Edge è chiuso”.
+988|Lascia il browser attivo in background. Quando è chiuso del tutto, non può mostrare le chiamate.
+989|Windows: Impostazioni › Sistema › Notifiche › lascia attivo il browser e disattiva Non disturbare.
+990|Mac: Impostazioni di Sistema › Notifiche › il tuo browser › scegli Avvisi, così le chiamate restano sullo schermo.
+991|Sfida {n} a scacchi
+992|I colori vengono scelti a caso quando la sfida viene accettata.
+993|Tempo per ogni giocatore
+994|Secondi in più per mossa
+995|Invia la sfida
+996|Il server deve essere aggiornato prima di poter giocare a scacchi.
+997|Sfida a scacchi
+998|per scacco matto
+999|per abbandono
+1000|per tempo
+1001|per stallo
+1002|pezzi insufficienti per vincere
+1003|stessa posizione tre volte
+1004|50 mosse senza catture
+1005|di comune accordo
+1006|Partita annullata
+1007|Patta
+1008|Hai vinto
+1009|{n} ha vinto
+1010|Scacchi
+1011|{n} mosse
+1012|Vedi la partita
+1013|Rivincita
+1014|{n} ti sfida a una partita a scacchi
+1015|In attesa che {n} accetti…
+1016|Questa sfida è scaduta.
+1017|Sfida annullata
+1018|Hai rifiutato
+1019|{n} ha rifiutato
+1020|Tocca a te
+1021|Tocca a {n}
+1022|Apri la scacchiera
+1023|ciascuno
+1024|{n} ha accettato la tua sfida a scacchi
+1025|Questa partita non esiste più.
+1026|Chat
+1027|{n} propone la patta
+1028|Accetta la patta
+1029|Hai proposto la patta
+1030|Tocca a te. Gli orologi partono dopo che entrambi avete mosso una volta.
+1031|In attesa della prima mossa di {n}…
+1032|Vedi la scacchiera
+1033|Proponi patta
+1034|Annulla la partita
+1035|Abbandona
+1036|Gira la scacchiera
+1037|Nessuna mossa per ora
+1038|Pezzi
+1039|Annullare questa partita?
+1040|Abbandonare questa partita?
+1041|{n} vince la partita.
+1042|Gioca a scacchi
+1043|Questa non è la tua partita.
+1044|Solo la persona sfidata può rispondere.
+1045|Questa sfida ha già ricevuto una risposta.
+1046|Questa partita è finita.
+1047|Il tempo è scaduto.
+1048|C’è ancora tempo sull’orologio.
+1049|Non tocca a te.
+1050|La scacchiera è cambiata. Riprova.
+1051|Questa mossa non è consentita.
+1052|Puoi sfidare solo chi ha accettato la tua richiesta di amicizia.
+1053|Scegli un tempo per ogni giocatore.
+1054|Hai inviato molte sfide in quest’ora. Riprova più tardi.
+1055|{n} vuole ritirare l’ultima mossa
+1056|Consenti
+1057|Hai chiesto di ritirare la tua mossa
+1058|Ritira
+1059|La mossa è stata ritirata
+1060|Non c’è nessuna mossa da ritirare.
+1061|Mostra l’elenco
+1062|Nascondi l’elenco
+1063|Mostra
+1064|Nascondi
+1065|Chat di Thaleon
+1066|Aggiungi un file
+1067|Lettura di {n}…
+1068|Il file è molto lungo. Thaleon ha tenuto i primi 250.000 caratteri.
+1069|Il file è troppo grande (max 10 MB).
+1070|Thaleon può leggere file PDF, Word, PowerPoint e di testo.
+1071|Questo PDF è una scansione senza testo, quindi Thaleon non può leggerlo.
+1072|Il file non contiene testo.
+1073|Thaleon non può leggere file in questo momento. Riprova tra un minuto.
+1074|Impossibile leggere il file.
+1075|{n} pagine
+1076|Thaleon può usare questo file per il resto della chat
+1077|Copia l’Indirizzo segreto in formato iCal dalle impostazioni di Google Calendar.
+1078|Copia il link ICS da Pubblica un calendario nelle impostazioni di Outlook.
+1079|Google ha rifiutato questo link. Copia di nuovo l’indirizzo segreto.
+1080|Outlook ha rifiutato questo link. Pubblica di nuovo il calendario e copia il nuovo link ICS.
+1081|{n} non ha risposto. Riprova tra un minuto.
+1082|Questo calendario è troppo grande da importare.
+1083|Puoi collegare fino a 5 calendari.
+1084|Questo calendario è già collegato.
+1085|Calendari collegati
+1086|Calendario collegato
+1087|Aggiungi un calendario
+1088|Google Calendar su un computer: Impostazioni → scegli il tuo calendario → Integra calendario → copia l’Indirizzo segreto in formato iCal.
+1089|Outlook sul web: Impostazioni → Calendario → Calendari condivisi → Pubblica un calendario → Può visualizzare tutti i dettagli → Pubblica → copia il link ICS.
+1090|Con Google e Outlook possono servire alcune ore prima che le nuove modifiche compaiano qui.
+1091|Incolla il link privato del calendario. Paul2 lo legge quando apri o aggiorni il calendario. Le modifiche restano in Paul2.
+1092|Account
+1093|Profilo, password e sicurezza
+1094|Foto profilo
+1095|Descrizione
+1096|Cambia foto
+1097|Di’ a Thaleon cosa cambiare
+1098|A Thaleon vanno solo questa frase e la data, non il tuo Piano.
+1099|Non trovato nel tuo Piano
+1100|Thaleon non ha trovato niente da cambiare. Prova a dirlo in un altro modo.
+1101|Per aggiungere o cambiare qualcosa, dillo a Thaleon.
+1102|Modifica con Thaleon
+1103|Elementi nascosti
+1104|Originale
+1105|Pianifica con una frase. Scrivila o dilla nel campo qui sotto, per esempio: “Dentista venerdì dalle 15 alle 16 e comprare il latte”.
+1106|Aggiungi al mio Piano:
+1107|Luce intorno allo schermo
+1108|Una luce blu scorre lungo il bordo mentre parli con Thaleon e mentre risponde.
+1109|Una luce blu mentre parli e mentre Thaleon risponde.
+1110|Rispondi
+1111|La luce è spenta.
+1112|La luce è accesa.
+1113|Rispondi alle domande delle persone e controlla cosa viene segnalato. Segnalo come gestito se va bene, oppure banna un account che infrange le regole.
+1114|Risposto
+1115|Fai una domanda ai moderatori, oppure invia un’idea o un bug. Ti rispondono proprio qui.
+1116|Fai una domanda ai moderatori o invia un feedback
+1117|Verifica connessione, regole, supporto
+1118|Segnato come fatto
+1119|I messaggi al supporto non sono crittografati end-to-end. Il team Paul2 e i moderatori possono leggerli. Non scriverci password o cose private.
+1120|Moderazione
+1121|Moderatore
+1122|Nessuna nuova domanda o feedback
+1123|Non crittografato end-to-end. Il team Paul2 e i moderatori possono leggere questa conversazione.
+1124|Supporto Paul2
+1125|Domanda
+1126|Domande, feedback e segnalazioni
+1127|Domande, feedback, segnalazioni, messaggio a tutti
+1128|Esegui p2update sul server così i moderatori possono rispondere alle domande.
+1129|Esegui p2update sul server per attivare le risposte del supporto.
+1130|Inviato! Un moderatore ti risponderà qui a breve.
+1131|Supporto
+1132|Supporto e feedback
+1133|I moderatori rispondono qui. Ricevi un avviso quando lo fanno.
+1134|Questa conversazione è stata eliminata.
+1135|In attesa della risposta di un moderatore.
+1136|In attesa di risposta
+1137|Quando qualcuno fa una domanda o invia un feedback, compare qui.
+1138|Scrivi un messaggio
+1139|Le tue domande
+1140|{n} messaggi
+1141|Hai inviato molti messaggi oggi. Riprova domani.

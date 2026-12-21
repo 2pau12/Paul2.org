@@ -1,11 +1,11 @@
 /* ================= contacts, profiles, groups ================= */
 const isFriend=id=>!!(S.friends&&S.friends.some(f=>f.id===id));
 const reqWith=id=>S.reqs.find(r=>r.from===id||r.to===id);
-function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" style="cursor:pointer"':'')+'>'+sav(u)+'<span class="mid"><span class="top"><span class="nm">'+esc(uname(u))+'</span>'+vb(u)+'</span><span class="sub"><span>'+(u.username?'@'+esc(u.username):'')+'</span></span></span><span class="end">'+(end||'')+'</span></div>'}
+function personRow(u,end,go){return'<div class="row" '+(go?'data-go="'+go+'" style="cursor:pointer"':'')+'>'+sav(u)+'<span class="mid"><span class="top"><span class="nm">'+esc(uname(u))+'</span>'+vb(u)+'</span><span class="sub"><span>'+esc(uhandle(u))+'</span></span></span><span class="end">'+(end||'')+'</span></div>'}
 
 function contactList(el){const inc=S.reqs.filter(r=>r.to===meId()),out=S.reqs.filter(r=>r.from===meId());
- el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="pbtn" type="button" data-go="#/add">'+I('userplus')+'<span>'+t('Add friends')+'</span></button></div>'+
-  '<label class="search">'+I('search')+'<input type="search" id="fq" placeholder="'+t('Search contacts')+'" autocomplete="off"></label><div class="sbody" id="flist"></div>';
+ el.innerHTML='<div class="shead"><h1>'+t('Contacts')+'</h1><button class="pbtn" type="button" data-go="#/add" title="'+t('Add friends')+'" aria-label="'+t('Add friends')+'">'+I('userplus')+'<span>'+t('Add friends')+'</span></button></div>'+
+  '<label class="search">'+I('search')+'<input type="search" id="fq" placeholder="'+t('Search contacts')+'" autocomplete="off"></label><div class="sbody" id="flist"></div>';fitHead(el);
  const fill=()=>{const term=($('#fq').value||'').trim().toLowerCase();let h=(!term||P2Services.w(0).toLowerCase().includes(term))?P2Services.selfRow():'';
   if(!term){h+='<button class="row" type="button" data-go="#/add"><span class="av" style="background:var(--accent)">'+I('userplus')+'</span><span class="mid"><span class="nm">'+t('Add friends')+'</span><span class="sub"><span>'+t('Search by @username')+'</span></span></span></button>'+inviteRow();
    h+='<button class="row" type="button" data-go="#/newgroup"><span class="av" style="background:var(--accent)">'+I('users')+'</span><span class="mid"><span class="nm">'+t('New group')+'</span></span></button>';
@@ -70,7 +70,7 @@ async function groupInfo(d,id){let g=S.groups.get(id);if(!g)return;await Promise
   '<div class="actions"><button class="act" type="button" data-gc="0">'+I('phone')+t('Voice')+'</button><button class="act" type="button" data-gc="1">'+I('video')+t('Video')+'</button></div>'+
   '<div class="group">'+muteItem('g:'+id)+remindItem('g:'+id)+'<button class="item" type="button" id="ginv">'+I('link')+'<span class="t"><b>'+t('Invite link')+'</b><small>'+t('Anyone with the link can join this group')+'</small></span>'+I('chev','chev')+'</button></div>'+
   '<div class="group"><div class="gt">'+t('{n} members',{n:ms.length})+'</div>'+(adm&&ms.length<20?'<button class="item" type="button" id="gadd"><span class="av sm" style="background:var(--accent)">'+I('userplus')+'</span><span class="t"><b>'+t('Add members')+'</b></span></button>':'')+
-  ms.map(mid=>{const u=USERS.get(mid),isA=(g.admins||[]).includes(mid);return'<button class="item" type="button" data-m="'+mid+'">'+av(u,'sm')+'<span class="t"><b>'+esc(mid===meId()?t('You'):uname(u))+'</b><small>'+(u.username?'@'+esc(u.username):'')+'</small></span>'+(isA?'<span class="tag">'+t('Admin')+'</span>':'')+'</button>'}).join('')+'</div>'+
+  ms.map(mid=>{const u=USERS.get(mid),isA=(g.admins||[]).includes(mid);return'<button class="item" type="button" data-m="'+mid+'">'+av(u,'sm')+'<span class="t"><b>'+esc(mid===meId()?t('You'):uname(u))+'</b><small>'+esc(uhandle(u))+'</small></span>'+(isA?'<span class="tag">'+t('Admin')+'</span>':'')+'</button>'}).join('')+'</div>'+
   '<div class="group"><button class="item red" type="button" id="gleave">'+I('leave')+'<span class="t"><b>'+t('Leave group')+'</b></span></button></div></div></div>';
  closeDrawerBtn();wireMute('g:'+id);wireRemind('g:'+id);$('#ginv').onclick=()=>inviteSheet(g,adm);
  d.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>Call.start({group:id},b.dataset.gc==='1'));
@@ -113,7 +113,7 @@ function newGroup(el){const sel=new Set();let img=null;
  $('#gmk').onclick=()=>busy($('#gmk'),async()=>{if(!me().verified)return toast(t('Confirm your email first.'));try{const g=await Chat.createGroup($('#gname').value.trim(),[...sel],img);S.groups.set(g.id,g);S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});go('#/g/'+g.id)}catch(e){toast(e.message)}})}
 
 /* ---------- call history ---------- */
-async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'</h1><button class="pbtn" type="button" id="ncall">'+I('plus')+'<span>'+t('New call')+'</span></button></div><div class="sbody" id="calll">'+(S.calls?'':skeleton())+'</div>';
+async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'</h1><button class="pbtn" type="button" id="ncall" title="'+t('New call')+'" aria-label="'+t('New call')+'">'+I('plus')+'<span>'+t('New call')+'</span></button></div><div class="sbody" id="calll">'+(S.calls?'':skeleton())+'</div>';fitHead(el);
  $('#ncall').onclick=()=>{const fs=(S.friends||[]).slice().sort((a,b)=>uname(a).localeCompare(uname(b)));
   const s=sheet('<h3>'+t('New call')+'</h3><div style="max-height:60vh;overflow:auto;margin:0 -20px">'+(fs.map(u=>'<div class="row">'+av(u,'sm')+'<span class="mid"><span class="nm">'+esc(uname(u))+'</span></span><span class="end"><button class="ibtn acc" type="button" data-v="0" data-u="'+u.id+'" aria-label="'+t('Voice call')+'">'+I('phone')+'</button><button class="ibtn acc" type="button" data-v="1" data-u="'+u.id+'" aria-label="'+t('Video call')+'">'+I('video')+'</button></span></div>').join('')||'<div class="blank">'+t('No friends yet.')+'</div>')+'</div>');
   s.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{closeSheet();Call.start({to:b.dataset.u},b.dataset.v==='1')})};

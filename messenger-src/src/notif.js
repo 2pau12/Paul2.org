@@ -11,7 +11,7 @@ const Notif=(()=>{
   it:['Notifiche','ti ha inviato una richiesta di amicizia','Chiamata persa','Videochiamata persa','Promemoria','Messaggio da Paul2','Niente di nuovo','Le richieste di amicizia, le chiamate perse e i promemoria compaiono qui.','Accetta','Apri']};
  const w=i=>(words[LANG]||words.en)[i];
  // the number on the bell: friend requests to me, missed calls not seen yet, messages from Paul2
- const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length;
+ const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length+((S.convs.get(OFFKEY)||{}).unread||0);
  function items(){
   const out=[];
   for(const r of S.reqs.filter(r=>r.to===meId())){const u=USERS.get(r.from);if(u)out.push({at:r.created,html:row(av(u),'<b>'+esc(uname(u))+'</b> '+esc(w(1)),r.created,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+esc(w(8))+'</button>','#/p/'+u.id)})}
@@ -19,6 +19,7 @@ const Notif=(()=>{
    out.push({at:c.created,html:row(g?gav(g):av(u),'<b>'+esc(g?g.name:uname(u))+'</b> · '+esc(w(c.video?3:2)),c.created,'',g?'#/g/'+g.id:u?'#/u/'+u.id:'#/calls')})}
   for(const x of REM.list.filter(x=>!x.done&&Rem.due(x))){const k=String(x.chat||''),cv=S.convs.get(k);
    out.push({at:x.at,html:row('<span class="av nbadge">'+I('clock')+'</span>','<b>'+esc(w(4))+'</b>'+(cv?' · '+esc(convName(cv)):''),x.at,'','#/'+k.replace(':','/'))})}
+  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Paul2</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/paul2')});
   for(const n of S.notices||[])out.push({at:n.created,html:row(officialAv(''),'<b>'+esc(w(5))+'</b><span class="ntext">'+esc(n.text||'')+'</span>',n.created,'','',n.id)});
   return out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
  function row(pic,text,at,end,go,notice){
@@ -31,6 +32,7 @@ const Notif=(()=>{
   S.missed=0;LS.set('p2m-callseen',new Date().toISOString());badges();
   if(ROUTE.tab!=='notifications')return;const box=$('#nlist');if(!box)return;
   const all=items();
+  const oc=S.convs.get(OFFKEY);if(oc&&oc.unread&&oc.last)markRead(OFFKEY,oc.last.created);
   box.innerHTML=all.length?all.map(x=>x.html).join(''):'<div class="blank">'+I('bell')+'<b>'+esc(w(6))+'</b>'+esc(w(7))+'</div>';
   box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=e=>{e.stopPropagation();busy(b,async()=>{try{await Friends.accept(b.dataset.acc);await Promise.all([loadReqs(),loadFriends()]);badges();list(el)}catch(err){toast(err.message)}})});
   box.querySelectorAll('[data-notice]').forEach(b=>b.onclick=async()=>{try{await kill('notices',b.dataset.notice)}catch(e){}S.notices=S.notices.filter(n=>n.id!==b.dataset.notice);badges();list(el)});

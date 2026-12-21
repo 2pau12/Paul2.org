@@ -201,7 +201,7 @@ async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test
  if(p.meta){let o=null;if(G)try{o=await Grp.unlock(Grp.unb64u(G),p.meta)}catch(e){}p.name=o&&o.n?o.n:t('Group')}
  const c=$('#jc');if(!c)return;
  c.innerHTML='<span class="av xl" style="background:'+hue(p.id)+';margin:0 auto 12px">'+I('users')+'</span><h2>'+esc(p.name)+'</h2><p>'+t('Group')+' · '+t('{n} members',{n:p.members})+'</p>'+
-  (p.member?'<button class="btn wide" type="button" data-go="#/g/'+esc(p.id)+'">'+t('Open chat')+'</button>':p.full?'<p class="hint">'+t('This group is full (20 people).')+'</p>':'<button class="btn wide" type="button" id="jgo">'+t('Join group')+'</button><p class="hint" style="margin-top:10px">'+t('Everyone in the group will see your name and username.')+'</p>');
+  (p.member?'<button class="btn wide" type="button" data-go="#/g/'+esc(p.id)+'">'+t('Open chat')+'</button>':p.full?'<p class="hint">'+esc(g4w(1))+'</p>':'<button class="btn wide" type="button" id="jgo">'+t('Join group')+'</button><p class="hint" style="margin-top:10px">'+t('Everyone in the group will see your name and username.')+'</p>');
  const j=$('#jgo');if(j)j.onclick=()=>busy(j,async()=>{try{const r=await req('/api/p2/group/join',{body:{t:tok}});if(G)Grp.linkKey(r.id,G);const g=await Chat.group(r.id);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});stat('group-join','Joined via link',1);toast(t('You joined {n}',{n:g.name}));go('#/g/'+g.id)}catch(e){toast(e.message)}})}
 
 // gifPick() (GIF search + these stickers) lives in gifs.js
@@ -224,7 +224,7 @@ function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,x0=0,d
  document.addEventListener('touchcancel',()=>{if(!run)stop()})}
 
 /* blue story ring around profile pictures */
-function sav(u,cls){const a=av(u,cls);if(!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}
+function sav(u,cls){const a=av(u,cls);if(true||!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.sring[data-st],.quote[data-st]');if(!r||r.closest('.stories'))return;e.preventDefault();e.stopPropagation();const uid=r.dataset.st;
  if(r.classList.contains('quote')&&!ST.list.some(x=>x.id===r.dataset.sid&&Date.now()-dt(x.created)<864e5))return toast(t('This story has expired.'));
  if(!Story.active(uid))return toast(t('This story has expired.'));storyView(uid)},true);

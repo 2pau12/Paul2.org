@@ -2355,3 +2355,13 @@ html.desk #rinst{display:none!important}   /* already the app */
  .pcr.mr::after{right:0;background:linear-gradient(to right,transparent,var(--panel) 70%)}
  .pcr.ml::before{left:0;background:linear-gradient(to left,transparent,var(--panel) 70%)}
 }
+
+/* Settings > Thaleon on this PC: dropdowns and the "More settings" fold */
+.deskeng select{margin-top:6px;max-width:100%}
+.deskmore summary{list-style:none;cursor:pointer}
+.deskmore summary::-webkit-details-marker{display:none}
+.deskmore summary .chev{transition:transform .2s}
+.deskmore[open] summary .chev{transform:rotate(90deg)}
+.deskmore .item{padding-left:34px}
+.deskmore summary.item{padding-left:0}
+.heyst.ok{color:var(--accent)}

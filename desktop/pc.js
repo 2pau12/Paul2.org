@@ -34,9 +34,55 @@ const ENGINES = {
   brave: ['Brave Search', 'https://search.brave.com/search?q='], startpage: ['Startpage', 'https://www.startpage.com/do/search?query=']
 };
 async function openUrl(url, cfg) {
+  if (process.env.P2_SELFTEST) { module.exports.lastOpen = url; return true; }
   const exe = /^https?:/i.test(url) && cfg.browser && cfg.browser !== 'default' ? browserExe(cfg.browser) : null;
   if (exe) { spawn(exe, [url], { detached: true, stdio: 'ignore', windowsHide: false }).unref(); return true; }
   await shell.openExternal(url); return true;
+}
+
+// ---------- games: "open Fortnite" (Paul2, Dec 21: "it goes to the Epic Games launcher, finds Fortnite and clicks play") ----------
+// The launchers say which games are installed: Epic in its manifests, Steam in its library folders. A game starts
+// through its launcher's own link, the same one a desktop shortcut uses.
+const PD = process.env.ProgramData || 'C:\\ProgramData';
+const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } };
+const KNOWN = [['Fortnite', 'com.epicgames.launcher://apps/fn%3A4fe75bbc5a674f4f9b356b5c90567da5%3AFortnite?action=launch&silent=true']];
+function games() {
+  const out = [];
+  if (process.env.P2_SELFTEST) return KNOWN.map(g => ({ name: g[0], url: g[1], from: 'epic' })).concat([{ name: 'Rocket League', url: 'com.epicgames.launcher://apps/x%3Ay%3ASugar?action=launch&silent=true', from: 'epic' }, { name: 'Counter-Strike 2', url: 'steam://rungameid/730', from: 'steam' }]);
+  try {
+    const dir = path.join(PD, 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests');
+    for (const f of fs.readdirSync(dir)) {
+      if (!/\.item$/i.test(f)) continue;
+      let j = null; try { j = JSON.parse(read(path.join(dir, f))); } catch (e) {}
+      if (!j || !j.DisplayName || !j.AppName || j.bIsIncompleteInstall) continue;
+      const id = [j.CatalogNamespace, j.CatalogItemId, j.AppName].filter(Boolean).map(encodeURIComponent).join('%3A');
+      out.push({ name: j.DisplayName, url: 'com.epicgames.launcher://apps/' + id + '?action=launch&silent=true', from: 'epic' });
+    }
+  } catch (e) {}
+  try {
+    const roots = new Set([path.join(PF86, 'Steam'), path.join(PF, 'Steam')]);
+    for (const r of [...roots]) {
+      const v = read(path.join(r, 'steamapps', 'libraryfolders.vdf'));
+      for (const m of v.matchAll(/"path"\s+"([^"]+)"/g)) roots.add(m[1].replace(/\\\\/g, '\\'));
+    }
+    for (const r of roots) {
+      let files = []; try { files = fs.readdirSync(path.join(r, 'steamapps')); } catch (e) { continue; }
+      for (const f of files) {
+        if (!/^appmanifest_\d+\.acf$/.test(f)) continue;
+        const t = read(path.join(r, 'steamapps', f)), id = (t.match(/"appid"\s+"(\d+)"/) || [])[1], name = (t.match(/"name"\s+"([^"]+)"/) || [])[1];
+        if (id && name && !/^(Steamworks Common Redistributables|Steam Linux Runtime.*|Proton.*)$/.test(name)) out.push({ name, url: 'steam://rungameid/' + id, from: 'steam' });
+      }
+    }
+  } catch (e) {}
+  for (const k of KNOWN) if (!out.some(g => g.name.toLowerCase() === k[0].toLowerCase())) out.push({ name: k[0], url: k[1], from: 'epic', guess: true });
+  return out;
+}
+const gnorm = s => String(s || '').toLowerCase().replace(/[®™:]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// "fortnite", "rocket league", "cs2" -> the game, or null
+function findGame(name, list) {
+  const n = gnorm(name); if (n.length < 2) return null;
+  const all = list || games(), alias = { cs2: 'counter strike 2', cs: 'counter strike 2', gta: 'grand theft auto v', 'gta 5': 'grand theft auto v', 'gta v': 'grand theft auto v', lol: 'league of legends', fn: 'fortnite' }[n] || n;
+  return all.find(g => gnorm(g.name) === alias) || all.find(g => gnorm(g.name).startsWith(alias)) || all.find(g => alias.length >= 4 && gnorm(g.name).includes(alias)) || null;
 }
 
 // ---------- away mode ----------
@@ -274,4 +320,4 @@ function stopControl() { if (agent) agent.stop = 'you'; }
 // download the screen model in Ollama (about 6 GB)
 async function pullModel(deps) { const r = await deps.ollama('/api/pull', { model: SEE[0], stream: false }, 60 * 60000); return !!(r && r.status === 'success'); }
 
-module.exports = { browsers, ENGINES, openUrl, away, awayResume, terminal, control, stopControl, pullModel, vks, SEE };
+module.exports = { browsers, ENGINES, openUrl, games, findGame, away, awayResume, terminal, control, stopControl, pullModel, vks, SEE };

@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('bar', {
-  on: (ch, fn) => { if (['state', 'lv', 'show', 'hide'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
+  on: (ch, fn) => { if (['state', 'lv', 'show', 'hide', 'card'].includes(ch)) ipcRenderer.on(ch, (e, d) => fn(d)); },
   typed: t => ipcRenderer.send('bar:typed', String(t)),
   typing: () => ipcRenderer.send('bar:typing'),
   cancel: () => ipcRenderer.send('bar:cancel'),

@@ -1,9 +1,10 @@
-/* Thaleon's YouTube window (Paul2, Dec 21: "open YouTube and show me a video of your choice", "a random video on my
+/* Thaleon's YouTube finder (Paul2, Dec 21: "open YouTube and show me a video of your choice", "a random video on my
    For You", "then show me something different", "search for … and then show me the 2nd video").
-   Thaleon can only see and pick videos in a window it owns, so YouTube opens in its own Paul2 window, with its own
-   sign-in that stays between starts. Signed in, the start page is your For You. Thaleon numbers the videos it sees
-   (blue badges), so "the 2nd one" means what you see. One action for each thing you ask: no ad blocking, no
-   downloads, nothing done on your account (likes, subscriptions, comments). */
+   Videos play in YOUR browser (the one picked in Settings; main.js opens them there). Paul2 (Dec 21): "it opens in the
+   app itself and not on my browser… just make it open YouTube". So this window stays hidden: it only looks up which
+   videos a search (or the start page) has, in the order YouTube shows them, so "the 2nd one" can be opened in the
+   browser. If YouTube asks about cookies, it answers "Reject all" (nothing is stored for ads). Nothing is done on any
+   account (likes, subscriptions, comments), no ad blocking, no downloads. */
 const { BrowserWindow, session, screen, shell } = require('electron');
 const path = require('path');
 
@@ -12,6 +13,7 @@ const MAX = 24;   // videos numbered on a page
 let w = null;
 let src = null;   // the list the numbers belong to: { kind: 'home'|'search'|'page', q, items: [{ id, title }] }
 let at = -1;      // which of them is playing
+let busy = null;  // a search still being looked up ("search cats", then "the 2nd one" a moment later)
 const seen = new Set();
 
 const ytHost = h => /(^|\.)youtube\.com$/.test(h) || (process.env.P2_YT && h === new URL(process.env.P2_YT).hostname);
@@ -40,14 +42,28 @@ function make() {
   return w;
 }
 function front() { if (!w) return; if (w.isMinimized()) w.restore(); w.show(); w.focus(); }
+// YouTube's "Before you continue" page: Reject all (the choice that stores nothing for ads). If that can't be found,
+// the window shows so you can choose yourself.
+const REJECT = `(() => {
+  const words = /^(reject all|alles afwijzen|tout refuser|alle ablehnen|respinge(ți|ti)? (tot|toate)|rifiuta tutto)$/i;
+  for (const f of document.querySelectorAll('form')) { const e = f.querySelector('input[name="set_eom"][value="true"]'); const b = e && f.querySelector('button'); if (b) { b.click(); return 'form'; } }
+  for (const b of document.querySelectorAll('button')) { const t = (b.getAttribute('aria-label') || b.textContent || '').replace(/\\s+/g, ' ').trim(); if (words.test(t)) { b.click(); return 'button'; } }
+  return null;
+})()`;
 async function load(url) {
-  make(); front();
+  make();
   try { await w.loadURL(url); } catch (e) { /* a redirect or a cancelled load: look at where it ended up */ }
+  if (where() !== 'consent') return 'ok';
+  let clicked = null;
+  try { clicked = await w.webContents.executeJavaScript(REJECT, true); } catch (e) {}
+  if (clicked) for (let i = 0; i < 40 && where() === 'consent'; i++) await new Promise(r => setTimeout(r, 200));
+  if (where() === 'consent') { front(); return 'consent'; }
+  if (!ytHost(host(w.webContents.getURL())) || !w.webContents.getURL().startsWith(url.split('?')[0])) { try { await w.loadURL(url); } catch (e) {} }
   return where();
 }
 function where() {
   const u = w ? w.webContents.getURL() : '';
-  if (/^consent\./.test(host(u))) return 'consent';   // "Before you continue to YouTube": that choice is yours
+  if (/^consent\./.test(host(u))) return 'consent';
   return 'ok';
 }
 
@@ -99,7 +115,7 @@ const COLLECT = (max, badge, wait) => `(async () => {
   return { items: list.map(x => ({ id: x.id, title: x.title.slice(0, 160) })), signedIn, url: location.href };
 })()`;
 
-async function collect(kind, q, badge = true) {
+async function collect(kind, q, badge = false) {
   if (!w) return { items: [] };
   let r = { items: [] };
   try { r = await w.webContents.executeJavaScript(COLLECT(MAX, badge, kind === 'home' ? 9000 : 7000)); } catch (e) {}
@@ -115,22 +131,24 @@ async function home() {
 async function search(q) {
   q = String(q || '').trim().slice(0, 200);
   if (!q) return home();
-  if ((await load(YT + '/results?search_query=' + encodeURIComponent(q))) === 'consent') return { consent: true };
-  return collect('search', q);
+  const p = (async () => {
+    if ((await load(YT + '/results?search_query=' + encodeURIComponent(q))) === 'consent') return { consent: true };
+    return collect('search', q);
+  })();
+  busy = p;
+  try { return await p; } finally { if (busy === p) busy = null; }
 }
-async function play(i) {
+// the video to open in the browser: { n, title, url }
+function play(i) {
   const it = src && src.items[i];
   if (!it) return { count: src ? src.items.length : 0, none: true };
   at = i; seen.add(it.id);
-  if ((await load(YT + '/watch?v=' + it.id)) === 'consent') return { consent: true };
-  return { n: i + 1, title: it.title, kind: src.kind, q: src.q };
+  return { n: i + 1, title: it.title, kind: src.kind, q: src.q, url: YT + '/watch?v=' + it.id };
 }
 // "the 2nd one" (n = 2); "the last one" (n = -1)
 async function pick(n) {
-  if (!src || !src.items.length) {
-    if (w && /\/results|\/$|\/feed\//.test(w.webContents.getURL())) await collect(/\/results/.test(w.webContents.getURL()) ? 'search' : 'home');
-    if (!src || !src.items.length) return { nolist: true };
-  }
+  if (busy) { try { await busy; } catch (e) {} }
+  if (!src || !src.items.length) return { nolist: true };
   const i = n < 0 ? src.items.length + n : n - 1;
   return play(i);
 }
@@ -158,33 +176,6 @@ async function other() {
 }
 async function next() { if (!src || !src.items.length) return random(); return play(Math.min(src.items.length - 1, at + 1)); }
 
-// the video that's playing: pause, play, full screen, skip, YouTube's own next video
-const CTL = {
-  pause: 'v && (v.pause(), "paused")',
-  play: 'v && (v.play(), "playing")',
-  toggle: 'v && (v.paused ? (v.play(), "playing") : (v.pause(), "paused"))',
-  seek: 'v && (v.currentTime = Math.max(0, Math.min((v.duration || 1e9) - 1, v.currentTime + N)), "ok")',
-  full: '(document.fullscreenElement ? "already" : ((document.querySelector(".ytp-fullscreen-button") || {}).click ? (document.querySelector(".ytp-fullscreen-button").click(), "ok") : (v && v.requestFullscreen ? (v.requestFullscreen(), "ok") : null)))',
-  exitfull: '(document.fullscreenElement ? (document.exitFullscreen(), "ok") : "already")',
-  ytnext: '((document.querySelector(".ytp-next-button") || {}).click ? (document.querySelector(".ytp-next-button").click(), "ok") : null)',
-  restart: 'v && (v.currentTime = 0, v.play(), "ok")',
-  captions: '((document.querySelector(".ytp-subtitles-button") || {}).click ? (document.querySelector(".ytp-subtitles-button").click(), "ok") : null)'
-};
-async function ctl(k, n) {
-  if (!w || !CTL[k]) return { nowindow: !w };
-  const code = '(() => { const v = document.querySelector("#movie_player video, video"); const N = ' + (Number.isFinite(+n) ? +n : 0) + '; return ' + CTL[k] + '; })()';
-  let r = null;
-  try { r = await w.webContents.executeJavaScript(code, true); } catch (e) {}   // true: counts as your click (full screen needs one)
-  if (k === 'full' && r) front();
-  return { ok: r != null, r };
-}
-async function state() {
-  if (!w) return { open: false };
-  let v = null;
-  try { v = await w.webContents.executeJavaScript('(() => { const v = document.querySelector("#movie_player video, video"); return v ? { playing: !v.paused && !v.ended, t: v.currentTime } : null; })()'); } catch (e) {}
-  return { open: true, visible: w.isVisible() && !w.isMinimized(), video: !!v, playing: !!(v && v.playing), list: src ? src.items.length : 0, kind: src ? src.kind : null };
-}
-
 async function run(op, a) {
   switch (op) {
     case 'home': return home();
@@ -193,11 +184,10 @@ async function run(op, a) {
     case 'random': return random();
     case 'other': return other();
     case 'next': return next();
-    case 'ctl': return ctl(String(a && a.k || a), a && a.n);
-    case 'show': if (!w) return home(); front(); return { ok: true };
+    case 'show': make(); front(); return { ok: true };   // the finder itself (only to answer YouTube's cookie question by hand)
     case 'close': if (w) w.close(); return { ok: true };
-    case 'state': return state();
+    case 'state': return { list: src ? src.items.length : 0, kind: src ? src.kind : null, q: src ? src.q : '', at, titles: src ? src.items.map(x => x.title) : [] };
   }
   return null;
 }
-module.exports = { run, get win() { return w; } };
+module.exports = { run, YT, get win() { return w; } };

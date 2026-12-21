@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="5ffabc646f">
+<meta name="p2-build" content="f5c08f4222">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2378,6 +2378,16 @@ html.desk #rinst{display:none!important}   /* already the app */
  .pcr.mr::after{right:0;background:linear-gradient(to right,transparent,var(--panel) 70%)}
  .pcr.ml::before{left:0;background:linear-gradient(to left,transparent,var(--panel) 70%)}
 }
+
+/* Settings > Thaleon on this PC: dropdowns and the "More settings" fold */
+.deskeng select{margin-top:6px;max-width:100%}
+.deskmore summary{list-style:none;cursor:pointer}
+.deskmore summary::-webkit-details-marker{display:none}
+.deskmore summary .chev{transition:transform .2s}
+.deskmore[open] summary .chev{transform:rotate(90deg)}
+.deskmore .item{padding-left:34px}
+.deskmore summary.item{padding-left:0}
+.heyst.ok{color:var(--accent)}
 
 </style>
 </head>
@@ -5849,7 +5859,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='5ffabc646f';let updLast=0,updShown=false;
+const BUILD='f5c08f4222';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -7896,7 +7906,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   m=text.match(/^(?:please\s+)?(?:play|put on|speel|zet .+ op|joue|mets|spiel|spiele|cântă|canta|pune|suona|metti)\s+(.+?)(?:\s+on spotify|\s+op spotify|\s+sur spotify|\s+auf spotify|\s+pe spotify|\s+su spotify)?[.!?]*$/i);
   if(m&&!/\b(game|spel|jeu|spiel|joc|gioco|chess|schaak|échecs|schach|șah|scacchi)\b/i.test(m[1]))return this.music(text,m[1]);
   // "good morning": the date, today's plan and the weather; "what's on my plan today": just the plan
-  if(Hey.MORNING.test(text))return this.morning(text,true);
+  if(Hey.MORNING.test(text)||typeof Brief!=='undefined'&&Brief.ask(text))return this.morning(text,true);   // more ways to ask: brief.js
   if(Hey.TODAY.test(text)&&!Hey.NOTPLAN.test(text)&&Hey.planToday())return this.morning(text,false,Hey.TOMORROW.test(text));
   m=text.match(/\b(?:weather|weer|météo|meteo|temps|wetter|vremea|vreme|tempo)\b.*?\b(?:in|à|a|au|en|în|la|voor|für)\s+(\p{L}[\p{L}' .-]{1,40}?)(?:\s+(?:today|tomorrow|vandaag|morgen|aujourd'hui|demain|heute|azi|mâine|maine|oggi|domani))?[.!?]*$/iu);
   if(m)LS.set('p2m-th-city-'+meId(),m[1].trim());   // the morning summary uses the last place asked about
@@ -7936,7 +7946,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  async morning(said,greet,tomorrow){const now=new Date(),h=now.getHours(),out=[],day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tomorrow?1:0)),iso=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
   if(greet)out.push(t(h<12?'Good morning!':h<18?'Good afternoon!':'Good evening!'));
   if(!tomorrow)out.push(t('It’s {date}.',{date:now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}));
-  const plan=Hey.planToday();if(plan)try{out.push(this.dayText(await plan(iso),tomorrow))}catch(e){}
+  const plan=Hey.planToday();if(plan)try{const d=await plan(iso);out.push((typeof Brief!=='undefined'&&Brief.day(d,tomorrow))||this.dayText(d,tomorrow))}catch(e){}   // lessons as subjects, to-dos: brief.js
   const city=greet&&LS.get('p2m-th-city-'+meId());
   if(city)try{const r=await req('/api/p2/ai/ask',{body:{q:'weather in '+city+' today',history:[],lang:LANG,voice:true}});if(r&&/°C/.test(r.text||''))out.push(r.say||Hey.weatherSpeech(r.text))}catch(e){}
   if(greet&&typeof Brief!=='undefined')try{out.push(...await Brief.more())}catch(e){}   // new messages and the top news (brief.js)
@@ -8310,31 +8320,81 @@ const HeyApp={
 setInterval(()=>{if(!HeyApp.tt)HeyApp.arm()},20000);setTimeout(()=>HeyApp.arm(),3000);
 
 /* ---------- The morning briefing (Paul2, Dec 21: "morning summary briefing") ----------
-   "Good morning" / "morning briefing" already says the date, today's plan and the weather (Hey.morning in voice.js).
-   This adds who wrote to you, the top news and a goodbye; on the PC it's offered the first time you use it in the
-   morning (desk-pc.js). Own words in 6 languages (BW), so the app's i18n keys stay untouched. */
+   "Good morning" / "morning briefing" says the date, today's plan and the weather (Hey.morning in voice.js).
+   Paul2 (Dec 21): "when one says give me my morning summary it says some weird code stuff. I want what's on your plan,
+   like the lessons one has for school, or if no school what one has planned, easy to understand; the to-dos of that
+   day; the most breaking news; and visuals on the screen, like the drop-down".
+   So: more ways to ask (Brief.ask, so it doesn't go to the chat AI), lessons told as subjects with the school day's
+   start and end (codes like class groups, rooms and teacher initials left out), to-dos, who wrote to you, three top
+   stories, and in Paul2 for Windows a card in the drop-down with all of it. Offered the first time you use the PC in
+   the morning (desk-pc.js). Own words in 6 languages (BW), so the app's i18n keys stay untouched. */
 const BW={
- en:{one:'You have one new message, from {who}.',many:'You have {n} new messages, from {who}.',none:'No new messages.',news:'In the news:',more:'Say “tell me more about the first one” to hear more.',city:'Tell me your city once, like “what’s the weather in Bucharest?”, and the weather will be in your briefing too.',bye:'Have a good day!',and:'and'},
- nl:{one:'Je hebt één nieuw bericht, van {who}.',many:'Je hebt {n} nieuwe berichten, van {who}.',none:'Geen nieuwe berichten.',news:'In het nieuws:',more:'Zeg “vertel meer over de eerste” om meer te horen.',city:'Zeg één keer je stad, zoals “wat is het weer in Boekarest?”, dan zit het weer ook in je briefing.',bye:'Fijne dag!',and:'en'},
- fr:{one:'Tu as un nouveau message, de {who}.',many:'Tu as {n} nouveaux messages, de {who}.',none:'Pas de nouveaux messages.',news:'Dans l’actualité :',more:'Dis « dis-m’en plus sur le premier » pour en savoir plus.',city:'Dis-moi une fois ta ville, comme « quel temps fait-il à Bucarest ? », et la météo sera aussi dans ton briefing.',bye:'Bonne journée !',and:'et'},
- de:{one:'Du hast eine neue Nachricht, von {who}.',many:'Du hast {n} neue Nachrichten, von {who}.',none:'Keine neuen Nachrichten.',news:'In den Nachrichten:',more:'Sag „erzähl mir mehr über die erste“, um mehr zu hören.',city:'Sag mir einmal deine Stadt, etwa „wie ist das Wetter in Bukarest?“, dann ist das Wetter auch in deinem Briefing.',bye:'Einen schönen Tag!',and:'und'},
- ro:{one:'Ai un mesaj nou, de la {who}.',many:'Ai {n} mesaje noi, de la {who}.',none:'Niciun mesaj nou.',news:'În știri:',more:'Spune „spune-mi mai multe despre prima” ca să afli mai mult.',city:'Spune-mi o dată orașul tău, de exemplu „cum e vremea în București?”, și vremea va fi și în rezumatul tău.',bye:'O zi bună!',and:'și'},
- it:{one:'Hai un nuovo messaggio, da {who}.',many:'Hai {n} nuovi messaggi, da {who}.',none:'Nessun nuovo messaggio.',news:'Nelle notizie:',more:'Di’ “dimmi di più sulla prima” per saperne di più.',city:'Dimmi una volta la tua città, come “che tempo fa a Bucarest?”, e il meteo sarà anche nel tuo briefing.',bye:'Buona giornata!',and:'e'}};
+ en:{school:'School today: {n} lessons, from {from} to {to}: {list}.',school1:'School today: one lesson, {what}, from {from} to {to}.',also:'Also: {list}.',plan:'Planned today: {list}.',plan1:'Planned today: {what}.',free:'Nothing planned today.',todo:'To do today: {list}.',late:'Still open: {list}.',hLessons:'Lessons',hPlan:'Today',hTodo:'To do',hNews:'Top news',hMsg:'Messages',hWeather:'Weather',noCity:'Say “weather in” and your city once to add it.',one:'You have one new message, from {who}.',many:'You have {n} new messages, from {who}.',none:'No new messages.',news:'In the news:',more:'Say “tell me more about the first one” to hear more.',city:'Tell me your city once, like “what’s the weather in Bucharest?”, and the weather will be in your briefing too.',bye:'Have a good day!',and:'and'},
+ nl:{school:'School vandaag: {n} lessen, van {from} tot {to}: {list}.',school1:'School vandaag: één les, {what}, van {from} tot {to}.',also:'Verder: {list}.',plan:'Gepland vandaag: {list}.',plan1:'Gepland vandaag: {what}.',free:'Vandaag staat er niets gepland.',todo:'Te doen vandaag: {list}.',late:'Nog open: {list}.',hLessons:'Lessen',hPlan:'Vandaag',hTodo:'Te doen',hNews:'Topnieuws',hMsg:'Berichten',hWeather:'Weer',noCity:'Zeg één keer “weer in” en je stad om het toe te voegen.',one:'Je hebt één nieuw bericht, van {who}.',many:'Je hebt {n} nieuwe berichten, van {who}.',none:'Geen nieuwe berichten.',news:'In het nieuws:',more:'Zeg “vertel meer over de eerste” om meer te horen.',city:'Zeg één keer je stad, zoals “wat is het weer in Boekarest?”, dan zit het weer ook in je briefing.',bye:'Fijne dag!',and:'en'},
+ fr:{school:'École aujourd’hui : {n} cours, de {from} à {to} : {list}.',school1:'École aujourd’hui : un cours, {what}, de {from} à {to}.',also:'Aussi : {list}.',plan:'Prévu aujourd’hui : {list}.',plan1:'Prévu aujourd’hui : {what}.',free:'Rien de prévu aujourd’hui.',todo:'À faire aujourd’hui : {list}.',late:'Encore ouvert : {list}.',hLessons:'Cours',hPlan:'Aujourd’hui',hTodo:'À faire',hNews:'À la une',hMsg:'Messages',hWeather:'Météo',noCity:'Dis une fois « météo à » et ta ville pour l’ajouter.',one:'Tu as un nouveau message, de {who}.',many:'Tu as {n} nouveaux messages, de {who}.',none:'Pas de nouveaux messages.',news:'Dans l’actualité :',more:'Dis « dis-m’en plus sur le premier » pour en savoir plus.',city:'Dis-moi une fois ta ville, comme « quel temps fait-il à Bucarest ? », et la météo sera aussi dans ton briefing.',bye:'Bonne journée !',and:'et'},
+ de:{school:'Schule heute: {n} Stunden, von {from} bis {to}: {list}.',school1:'Schule heute: eine Stunde, {what}, von {from} bis {to}.',also:'Außerdem: {list}.',plan:'Heute geplant: {list}.',plan1:'Heute geplant: {what}.',free:'Heute ist nichts geplant.',todo:'Heute zu tun: {list}.',late:'Noch offen: {list}.',hLessons:'Stunden',hPlan:'Heute',hTodo:'Zu tun',hNews:'Top-Nachrichten',hMsg:'Nachrichten',hWeather:'Wetter',noCity:'Sag einmal „Wetter in“ und deine Stadt, um es hinzuzufügen.',one:'Du hast eine neue Nachricht, von {who}.',many:'Du hast {n} neue Nachrichten, von {who}.',none:'Keine neuen Nachrichten.',news:'In den Nachrichten:',more:'Sag „erzähl mir mehr über die erste“, um mehr zu hören.',city:'Sag mir einmal deine Stadt, etwa „wie ist das Wetter in Bukarest?“, dann ist das Wetter auch in deinem Briefing.',bye:'Einen schönen Tag!',and:'und'},
+ ro:{school:'Școală azi: {n} ore, de la {from} la {to}: {list}.',school1:'Școală azi: o oră, {what}, de la {from} la {to}.',also:'De asemenea: {list}.',plan:'Planificat azi: {list}.',plan1:'Planificat azi: {what}.',free:'Nimic planificat azi.',todo:'De făcut azi: {list}.',late:'Încă deschise: {list}.',hLessons:'Ore',hPlan:'Azi',hTodo:'De făcut',hNews:'Știri de top',hMsg:'Mesaje',hWeather:'Vremea',noCity:'Spune o dată „vremea în” și orașul tău ca să o adaugi.',one:'Ai un mesaj nou, de la {who}.',many:'Ai {n} mesaje noi, de la {who}.',none:'Niciun mesaj nou.',news:'În știri:',more:'Spune „spune-mi mai multe despre prima” ca să afli mai mult.',city:'Spune-mi o dată orașul tău, de exemplu „cum e vremea în București?”, și vremea va fi și în rezumatul tău.',bye:'O zi bună!',and:'și'},
+ it:{school:'Scuola oggi: {n} lezioni, dalle {from} alle {to}: {list}.',school1:'Scuola oggi: una lezione, {what}, dalle {from} alle {to}.',also:'Inoltre: {list}.',plan:'In programma oggi: {list}.',plan1:'In programma oggi: {what}.',free:'Niente in programma oggi.',todo:'Da fare oggi: {list}.',late:'Ancora aperti: {list}.',hLessons:'Lezioni',hPlan:'Oggi',hTodo:'Da fare',hNews:'Notizie principali',hMsg:'Messaggi',hWeather:'Meteo',noCity:'Di’ una volta “meteo a” e la tua città per aggiungerlo.',one:'Hai un nuovo messaggio, da {who}.',many:'Hai {n} nuovi messaggi, da {who}.',none:'Nessun nuovo messaggio.',news:'Nelle notizie:',more:'Di’ “dimmi di più sulla prima” per saperne di più.',city:'Dimmi una volta la tua città, come “che tempo fa a Bucarest?”, e il meteo sarà anche nel tuo briefing.',bye:'Buona giornata!',and:'e'}};
 const bw=(k,o)=>{let s=(BW[LANG]||BW.en)[k]||BW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
 const Brief={
- // what comes after the date, plan and weather
- async more(){const out=[];
-  if(!LS.get('p2m-th-city-'+meId()))out.push(bw('city'));
+ card:null,
+ // "give me my morning summary", "can you give me my daily briefing", "what's my day look like", in 6 languages
+ ASK:/\b(?:morning|daily|day'?s?|today'?s?)\s+(?:summary|briefing|brief|overview|rundown|update|report|recap)\b|\bbrief me\b|\b(?:my|the) (?:summary|briefing) for today\b|\bwhat(?:'s| does| is) my day look(?:ing)? like\b|\bhow does my day look\b|\b(?:ochtend|dag)(?:samenvatting|overzicht|briefing)\b|\bsamenvatting van (?:de|mijn|vandaag)\b|\brésumé (?:du matin|de (?:ma|la) journée|d'aujourd'hui)\b|\bbriefing du matin\b|\b(?:morgen|tages)(?:briefing|zusammenfassung|überblick)\b|\bzusammenfassung (?:des|meines) (?:tages|morgens)\b|\brezumat(?:ul)? (?:de )?(?:dimine[țt]ii|zilei|de azi)\b|\briepilogo (?:del mattino|della giornata|di oggi)\b/i,
+ ask(text){const l=String(text||'').toLowerCase().replace(/[’`]/g,"'");return this.ASK.test(l)&&!/\b(?:write|schrijf|écris|schreib|scrie|scrivi|draft|e-?mail|send|stuur|envoie|schick|trimite|invia)\b/.test(l)},
+ // Smartschool lesson titles carry codes ("5WEWI-A", "L.203", "(JANS)", "WISK"): keep the subject a person would say
+ SUBJ:{wisk:'Wiskunde',wis:'Wiskunde',wi:'Wiskunde',ned:'Nederlands',nl:'Nederlands',fra:'Frans',fr:'Frans',eng:'Engels',en:'Engels',dui:'Duits',du:'Duits',ges:'Geschiedenis',gesch:'Geschiedenis',aar:'Aardrijkskunde',aardr:'Aardrijkskunde',lo:'Lichamelijke opvoeding',god:'Godsdienst',chem:'Chemie',che:'Chemie',fys:'Fysica',bio:'Biologie',eco:'Economie',inf:'Informatica',info:'Informatica',lat:'Latijn',gr:'Grieks',muz:'Muziek',pav:'PAV',zed:'Zedenleer',lvs:'Levensbeschouwing',stem:'STEM',wet:'Wetenschappen',natw:'Natuurwetenschappen',esp:'Spaans',spa:'Spaans'},
+ lesson(t){t=String(t||'').replace(/\s+/g,' ').trim();
+  const parts=t.split(/\s+[-–|·:]\s+|\s*\|\s*|\s*;\s*/).map(x=>x.replace(/\([^)]*\)|\[[^\]]*\]/g,'').trim()).filter(Boolean);
+  const code=x=>/^(?:[A-Z0-9.\-_/]{1,8}|\d\w{0,6}|(?:lok(?:aal)?|room|zaal|r)\.?\s*[\w.\-]{1,6}|[A-Z]{2,5}\d*|\d+[A-Za-z]{1,6}\d*[A-Za-z\-]*)$/i.test(x)&&!/[a-z]{4,}/.test(x);
+  let words=parts.filter(x=>!code(x));
+  const pick=(words.length?words:parts).sort((a,b)=>(b.match(/[a-zà-ž]/g)||[]).length-(a.match(/[a-zà-ž]/g)||[]).length)[0]||t;
+  let out=pick.replace(/\b(?:lok(?:aal)?|room|zaal)\.?\s*[\w.\-]+/gi,'').replace(/\b\d+[A-Z]{1,6}\d*[\w-]*\b/g,'').replace(/\s{2,}/g,' ').trim();
+  const k=out.toLowerCase().replace(/[^a-z]/g,'');if(this.SUBJ[k]&&out.length<=6)out=this.SUBJ[k];
+  return out||t},
+ list(a){a=a.filter(Boolean);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+bw('and')+' '+a[a.length-1]},
+ hm(s){return String(s||'').replace(/^0(\d)/,'$1')},
+ // the plan part, spoken: lessons as subjects with the school day's hours, the rest with times, then the to-dos
+ day(d,tomorrow){
+  const ev=Array.isArray(d&&d.events)?d.events.filter(e=>e&&e.title):[],td=Array.isArray(d&&d.todos)?d.todos.filter(x=>x&&x.title):[];
+  const lessons=ev.filter(e=>e.src==='smartschool'&&!e.allDay&&e.start),rest=ev.filter(e=>!lessons.includes(e));
+  const out=[],card={lessons:lessons.map(e=>({t:this.hm(e.start),x:this.lesson(e.title),s:e.location?this.lesson(e.location)===e.location?e.location:'':''})),plan:rest.map(e=>({t:e.allDay||!e.start?'':this.hm(e.start),x:String(e.title)})),todos:td.map(x=>({t:x.time?this.hm(x.time):'',x:String(x.title),late:!!x.late}))};
+  if(tomorrow)return null;   // tomorrow: voice.js says it its own way
+  if(lessons.length){const subj=[];for(const e of card.lessons)if(subj[subj.length-1]!==e.x)subj.push(e.x);
+   const from=this.hm(lessons[0].start),to=this.hm(lessons[lessons.length-1].end||lessons[lessons.length-1].start);
+   out.push(subj.length===1?bw('school1',{what:subj[0],from,to}):bw('school',{n:lessons.length,from,to,list:this.list(subj.slice(0,9))}))}
+  if(rest.length){const l=rest.slice(0,6).map(e=>e.allDay||!e.start?String(e.title):this.hm(e.start)+' '+e.title);
+   out.push(lessons.length?bw('also',{list:this.list(l)}):l.length===1?bw('plan1',{what:l[0]}):bw('plan',{list:this.list(l)}))}
+  if(!ev.length)out.push(bw('free'));
+  const today_=td.filter(x=>!x.late),late=td.filter(x=>x.late);
+  if(today_.length)out.push(bw('todo',{list:this.list(today_.slice(0,6).map(x=>x.title))}));
+  if(late.length)out.push(bw('late',{list:this.list(late.slice(0,4).map(x=>x.title))}));
+  this.card=Object.assign({at:Date.now(),date:new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})},card);this.show();
+  return out.join(' ')},
+ // what comes after the date, plan and weather: who wrote to you and the top news (no "say this or that" prompts)
+ async more(){const out=[];if(!this.card||Date.now()-this.card.at>60000)this.card={at:Date.now(),date:new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})};const c=this.card;
+  if(!LS.get('p2m-th-city-'+meId()))c.weather=bw('noCity');
   try{const list=[...S.convs.values()].filter(c=>c.unread>0&&c.kind!=='a'&&c.last);
    const n=list.reduce((a,c)=>a+c.unread,0),names=[...new Set(list.map(c=>convName(c)))].slice(0,4);
-   const who=names.length<2?names.join(''):names.slice(0,-1).join(', ')+' '+bw('and')+' '+names[names.length-1];
-   out.push(!n?bw('none'):n===1?bw('one',{who}):bw('many',{n,who}))}catch(e){}
+   const who=this.list(names);
+   out.push(!n?bw('none'):n===1?bw('one',{who}):bw('many',{n,who}));c.msgs=n?(n===1?bw('one',{who}):bw('many',{n,who})):''}catch(e){}
   try{const r=await req('/api/p2/keryx',{body:{query:'',seen:[],mode:'top',offset:0,lang:LANG}});
    const items=(r&&Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.title).slice(0,3);
    if(items.length&&typeof HeyApp!=='undefined'){HeyApp.news={items,until:Date.now()+15*60000};
-    out.push(bw('news')+' '+items.map(x=>HeyApp.title(x)+'.').join(' ')+' '+bw('more'))}}catch(e){}
-  out.push(bw('bye'));
-  return out}};
+    out.push(bw('news')+' '+items.map(x=>HeyApp.title(x)+'.').join(' '));
+    c.news=items.map(x=>({x:HeyApp.title(x),s:String(x.source||''),img:/^https:\/\//.test(x.image||'')?x.image:''}))}}catch(e){}
+  out.push(bw('bye'));this.show();
+  return out},
+ // Paul2 for Windows: the briefing as a card in the drop-down, while Thaleon reads it out
+ show(){const c=this.card;if(!c||typeof Desk==='undefined'||!Desk.active||!window.p2desk||!p2desk.card)return;
+  const sec=[];
+  if(c.lessons&&c.lessons.length)sec.push({h:bw('hLessons'),i:'school',rows:c.lessons.map(r=>({t:r.t,x:r.x,s:r.s}))});
+  if(c.plan&&c.plan.length)sec.push({h:bw('hPlan'),i:'cal',rows:c.plan});
+  if(c.lessons&&!c.lessons.length&&c.plan&&!c.plan.length)sec.push({h:bw('hPlan'),i:'cal',rows:[{t:'',x:bw('free')}]});
+  if(c.todos&&c.todos.length)sec.push({h:bw('hTodo'),i:'check',rows:c.todos.map(r=>({t:r.t,x:r.x,late:r.late}))});
+  if(c.msgs)sec.push({h:bw('hMsg'),i:'msg',rows:[{t:'',x:c.msgs}]});
+  if(c.news&&c.news.length)sec.push({h:bw('hNews'),i:'news',rows:c.news});
+  if(c.weather)sec.push({h:bw('hWeather'),i:'sun',rows:[{t:'',x:c.weather}]});
+  try{p2desk.card({title:c.date,sections:sec})}catch(e){}}};
 
 /* ================= Thaleon anywhere on the PC: Paul2 for Windows (desktop/ in the repo) =================
    Paul2 (Dec 21): "a Jarvis for PC and laptop", "built into the Paul2 app on PC and laptop", "one can turn it on in
@@ -8346,48 +8406,49 @@ const Brief={
    (desktop/preload-app.js gives it to paul2.org alone).
    Paul2's limits (Dec 21): no moves on chess.com and no Kahoot answers: that's cheating there and gets accounts banned. */
 const DW={
- en:{set:'Thaleon anywhere on this PC',setb:'Shortcut and drop-down bar',setd:'Press the shortcut anywhere, even when Paul2 is closed, then talk or type. “Hey Thaleon” opens the same bar.',keyh:'Shortcut',copi:'The Copilot key too',copid:'On laptops that have one.',boot:'Start Paul2 with Windows',bootd:'It waits in the tray, so the shortcut always works.',ollama:'Use the AI model on this PC',ollamad:'Ollama is running here, so writing is faster.',taken:'Another app uses this shortcut. Pick another one.',get:'Get Paul2 for Windows',getd:'Use Thaleon anywhere on your PC with a shortcut, even when Paul2 is closed: it writes in the box you’re in, sends messages, opens apps and plays music.',
+ en:{pcH:'Thaleon on this PC',pcOn:'Thaleon on your PC',main:'Thaleon on this PC',maind:'Press {key} or say “{w}” anywhere on your PC, even with other apps in front. Then talk or type: videos, apps, websites, windows, the volume, writing in any box, your morning briefing.',stOff:'Off.',stOk:'Working. Say “{w}” or press {key}.',stKey:'Working with {key}. Turn on “Listen for {w}” to talk from anywhere.',stTaken:'Another app uses {key}. Pick another shortcut.',stLink:'Connected. Changes reach your PC within a minute.',stAway:'Last seen {when}. Start Paul2 on that PC (it’s in the Start menu) to use it.',wake:'Listen for “{w}”',waked:'Off: only the shortcut opens Thaleon.',keyh:'Shortcut',brh:'Opens websites in',enh:'Searches with',more:'More settings',vol:'Volume is at {n}%.',volMute:'The sound is muted.',listen:'Listen for “{w}”',listend:'Then you can talk to Thaleon from anywhere, even with other apps in front. This app has its own setting, apart from the browser.',set:'Thaleon anywhere on this PC',setb:'Shortcut and drop-down bar',setd:'Press the shortcut anywhere, even when Paul2 is closed, then talk or type. “{w}” opens the same bar.',copi:'The Copilot key too',copid:'On laptops that have one.',boot:'Start Paul2 with Windows',bootd:'It waits in the tray, so the shortcut always works.',ollama:'Use the AI model on this PC',ollamad:'Ollama is running here, so writing is faster.',taken:'Another app uses this shortcut. Pick another one.',get:'Get Paul2 for Windows',getd:'Use Thaleon anywhere on your PC with a shortcut, even when Paul2 is closed: it writes in the box you’re in, sends messages, opens apps and plays music. It’s the same Paul2, so afterwards you can remove this browser version.',
   chess:'I won’t play moves for you on chess.com or other chess sites. Using help during a game is cheating there and gets accounts banned. After the game I can help you understand it.',
   quiz:'I won’t answer Kahoot or other quizzes for you. That’s cheating, and they can ban you for it.',
   writing:'Writing…',wrote:'Done. It’s in the box. Check it, then send it yourself.',copied:'It’s on your clipboard. Press Ctrl+V where you want it.',
   pass:'That’s a password box, so I won’t type there.',nowrite:'I couldn’t write that. Try again in a moment.',
   spotify:'Opening {what} in Spotify. Press play.',open:'Opening {what}.',login:'Log in to Paul2 first.',done:'Done.',
   mic:'Allow the microphone for Thaleon in Windows Settings, Privacy, Microphone.'},
- nl:{set:'Thaleon overal op deze pc',setb:'Sneltoets en uitklapbalk',setd:'Druk overal op de sneltoets, ook als Paul2 gesloten is, en praat of typ. “Hey Thaleon” opent dezelfde balk.',keyh:'Sneltoets',copi:'Ook de Copilot-toets',copid:'Op laptops die er een hebben.',boot:'Paul2 starten met Windows',bootd:'Het wacht in het systeemvak, zodat de sneltoets altijd werkt.',ollama:'Het AI-model op deze pc gebruiken',ollamad:'Ollama draait hier, dus schrijven gaat sneller.',taken:'Een andere app gebruikt deze sneltoets. Kies een andere.',get:'Paul2 voor Windows downloaden',getd:'Gebruik Thaleon overal op je pc met een sneltoets, ook als Paul2 gesloten is: het schrijft in het vak waarin je zit, verstuurt berichten, opent apps en speelt muziek.',
+ nl:{pcH:'Thaleon op deze pc',pcOn:'Thaleon op je pc',main:'Thaleon op deze pc',maind:'Druk op {key} of zeg “{w}”, waar je ook bent op je pc, ook met andere apps voorop. Praat of typ dan: video’s, apps, websites, vensters, het volume, schrijven in elk vak, je ochtendbriefing.',stOff:'Uit.',stOk:'Werkt. Zeg “{w}” of druk op {key}.',stKey:'Werkt met {key}. Zet “Luister naar {w}” aan om overal te kunnen praten.',stTaken:'Een andere app gebruikt {key}. Kies een andere snelkoppeling.',stLink:'Verbonden. Wijzigingen komen binnen een minuut op je pc aan.',stAway:'Laatst gezien {when}. Start Paul2 op die pc (in het Startmenu) om hem te gebruiken.',wake:'Luister naar “{w}”',waked:'Uit: alleen de snelkoppeling opent Thaleon.',keyh:'Snelkoppeling',brh:'Opent websites in',enh:'Zoekt met',more:'Meer instellingen',vol:'Het volume staat op {n}%.',volMute:'Het geluid staat uit.',listen:'Luister naar “{w}”',listend:'Dan kun je overal met Thaleon praten, ook met andere apps voorop. Deze app heeft een eigen instelling, los van de browser.',set:'Thaleon overal op deze pc',setb:'Sneltoets en uitklapbalk',setd:'Druk overal op de sneltoets, ook als Paul2 gesloten is, en praat of typ. “{w}” opent dezelfde balk.',keyh:'Sneltoets',copi:'Ook de Copilot-toets',copid:'Op laptops die er een hebben.',boot:'Paul2 starten met Windows',bootd:'Het wacht in het systeemvak, zodat de sneltoets altijd werkt.',ollama:'Het AI-model op deze pc gebruiken',ollamad:'Ollama draait hier, dus schrijven gaat sneller.',taken:'Een andere app gebruikt deze sneltoets. Kies een andere.',get:'Paul2 voor Windows downloaden',getd:'Gebruik Thaleon overal op je pc met een sneltoets, ook als Paul2 gesloten is: het schrijft in het vak waarin je zit, verstuurt berichten, opent apps en speelt muziek. Het is dezelfde Paul2, dus daarna kun je deze browserversie verwijderen.',
   chess:'Ik speel geen zetten voor je op chess.com of andere schaaksites. Hulp tijdens een partij is daar valsspelen en accounts worden ervoor verbannen. Na de partij help ik je die graag begrijpen.',
   quiz:'Ik beantwoord geen Kahoot of andere quizzen voor je. Dat is valsspelen en je kan er voor verbannen worden.',
   writing:'Aan het schrijven…',wrote:'Klaar. Het staat in het vak. Lees het na en verstuur het zelf.',copied:'Het staat op je klembord. Druk op Ctrl+V waar je het wil.',
   pass:'Dat is een wachtwoordvak, daar typ ik niet in.',nowrite:'Dat kon ik niet schrijven. Probeer het zo meteen opnieuw.',
   spotify:'Ik open {what} in Spotify. Druk op afspelen.',open:'Ik open {what}.',login:'Log eerst in bij Paul2.',done:'Klaar.',
   mic:'Sta de microfoon toe voor Thaleon in Windows-instellingen, Privacy, Microfoon.'},
- fr:{set:'Thaleon partout sur ce PC',setb:'Raccourci et barre déroulante',setd:'Appuie sur le raccourci n’importe où, même quand Paul2 est fermé, puis parle ou écris. « Hey Thaleon » ouvre la même barre.',keyh:'Raccourci',copi:'Aussi la touche Copilot',copid:'Sur les portables qui en ont une.',boot:'Lancer Paul2 avec Windows',bootd:'Il attend dans la barre des tâches, donc le raccourci marche toujours.',ollama:'Utiliser le modèle d’IA de ce PC',ollamad:'Ollama tourne ici, donc l’écriture est plus rapide.',taken:'Une autre application utilise ce raccourci. Choisis-en un autre.',get:'Télécharger Paul2 pour Windows',getd:'Utilise Thaleon partout sur ton PC avec un raccourci, même quand Paul2 est fermé : il écrit dans la case où tu es, envoie des messages, ouvre des applis et lance de la musique.',
+ fr:{pcH:'Thaleon sur ce PC',pcOn:'Thaleon sur ton PC',main:'Thaleon sur ce PC',maind:'Appuie sur {key} ou dis « {w} » n’importe où sur ton PC, même avec d’autres apps devant. Puis parle ou écris : vidéos, apps, sites, fenêtres, le volume, écrire dans n’importe quelle case, ton briefing du matin.',stOff:'Désactivé.',stOk:'Ça marche. Dis « {w} » ou appuie sur {key}.',stKey:'Ça marche avec {key}. Active « Écouter {w} » pour parler de partout.',stTaken:'Une autre app utilise {key}. Choisis un autre raccourci.',stLink:'Connecté. Les changements arrivent sur ton PC en moins d’une minute.',stAway:'Vu pour la dernière fois {when}. Lance Paul2 sur ce PC (dans le menu Démarrer) pour l’utiliser.',wake:'Écouter « {w} »',waked:'Désactivé : seul le raccourci ouvre Thaleon.',keyh:'Raccourci',brh:'Ouvre les sites dans',enh:'Cherche avec',more:'Plus de réglages',vol:'Le volume est à {n} %.',volMute:'Le son est coupé.',listen:'Écouter « {w} »',listend:'Tu peux alors parler à Thaleon de partout, même avec d’autres apps devant. Cette app a son propre réglage, à part du navigateur.',set:'Thaleon partout sur ce PC',setb:'Raccourci et barre déroulante',setd:'Appuie sur le raccourci n’importe où, même quand Paul2 est fermé, puis parle ou écris. « {w} » ouvre la même barre.',copi:'Aussi la touche Copilot',copid:'Sur les portables qui en ont une.',boot:'Lancer Paul2 avec Windows',bootd:'Il attend dans la barre des tâches, donc le raccourci marche toujours.',ollama:'Utiliser le modèle d’IA de ce PC',ollamad:'Ollama tourne ici, donc l’écriture est plus rapide.',taken:'Une autre application utilise ce raccourci. Choisis-en un autre.',get:'Télécharger Paul2 pour Windows',getd:'Utilise Thaleon partout sur ton PC avec un raccourci, même quand Paul2 est fermé : il écrit dans la case où tu es, envoie des messages, ouvre des applis et lance de la musique. C’est le même Paul2 : ensuite tu peux supprimer cette version navigateur.',
   chess:'Je ne joue pas de coups pour toi sur chess.com ou d’autres sites d’échecs. Se faire aider pendant une partie, c’est de la triche là-bas et les comptes sont bannis. Après la partie, je peux t’aider à la comprendre.',
   quiz:'Je ne réponds pas aux Kahoot ou autres quiz à ta place. C’est de la triche et tu peux être banni.',
   writing:'J’écris…',wrote:'C’est fait. C’est dans la case. Relis-le, puis envoie-le toi-même.',copied:'C’est dans ton presse-papiers. Appuie sur Ctrl+V là où tu le veux.',
   pass:'C’est une case de mot de passe, je n’écris pas dedans.',nowrite:'Je n’ai pas pu l’écrire. Réessaie dans un instant.',
   spotify:'J’ouvre {what} dans Spotify. Appuie sur lecture.',open:'J’ouvre {what}.',login:'Connecte-toi d’abord à Paul2.',done:'C’est fait.',
   mic:'Autorise le micro pour Thaleon dans Paramètres Windows, Confidentialité, Microphone.'},
- de:{set:'Thaleon überall auf diesem PC',setb:'Tastenkürzel und Ausklappleiste',setd:'Drück das Tastenkürzel irgendwo, auch wenn Paul2 geschlossen ist, und sprich oder tippe. „Hey Thaleon“ öffnet dieselbe Leiste.',keyh:'Tastenkürzel',copi:'Auch die Copilot-Taste',copid:'Auf Laptops, die eine haben.',boot:'Paul2 mit Windows starten',bootd:'Es wartet im Infobereich, damit das Tastenkürzel immer funktioniert.',ollama:'Das KI-Modell auf diesem PC nutzen',ollamad:'Ollama läuft hier, also geht Schreiben schneller.',taken:'Eine andere App nutzt dieses Tastenkürzel. Wähl ein anderes.',get:'Paul2 für Windows herunterladen',getd:'Nutze Thaleon überall auf deinem PC mit einem Tastenkürzel, auch wenn Paul2 geschlossen ist: Es schreibt in das Feld, in dem du bist, schickt Nachrichten, öffnet Apps und spielt Musik.',
+ de:{pcH:'Thaleon auf diesem PC',pcOn:'Thaleon auf deinem PC',main:'Thaleon auf diesem PC',maind:'Drück {key} oder sag „{w}“, egal wo auf deinem PC, auch wenn andere Apps vorne sind. Dann sprich oder tipp: Videos, Apps, Websites, Fenster, die Lautstärke, Schreiben in jedem Feld, dein Morgen-Briefing.',stOff:'Aus.',stOk:'Läuft. Sag „{w}“ oder drück {key}.',stKey:'Läuft mit {key}. Schalte „Auf {w} hören“ ein, um von überall zu reden.',stTaken:'Eine andere App nutzt {key}. Wähl eine andere Tastenkombination.',stLink:'Verbunden. Änderungen kommen innerhalb einer Minute auf deinem PC an.',stAway:'Zuletzt gesehen {when}. Starte Paul2 auf dem PC (im Startmenü), um es zu nutzen.',wake:'Auf „{w}“ hören',waked:'Aus: nur die Tastenkombination öffnet Thaleon.',keyh:'Tastenkombination',brh:'Öffnet Websites in',enh:'Sucht mit',more:'Mehr Einstellungen',vol:'Die Lautstärke ist bei {n} %.',volMute:'Der Ton ist stumm.',listen:'Auf „{w}“ hören',listend:'Dann kannst du überall mit Thaleon reden, auch wenn andere Apps vorne sind. Diese App hat eine eigene Einstellung, getrennt vom Browser.',set:'Thaleon überall auf diesem PC',setb:'Tastenkürzel und Ausklappleiste',setd:'Drück das Tastenkürzel irgendwo, auch wenn Paul2 geschlossen ist, und sprich oder tippe. „{w}“ öffnet dieselbe Leiste.',keyh:'Tastenkürzel',copi:'Auch die Copilot-Taste',copid:'Auf Laptops, die eine haben.',boot:'Paul2 mit Windows starten',bootd:'Es wartet im Infobereich, damit das Tastenkürzel immer funktioniert.',ollama:'Das KI-Modell auf diesem PC nutzen',ollamad:'Ollama läuft hier, also geht Schreiben schneller.',taken:'Eine andere App nutzt dieses Tastenkürzel. Wähl ein anderes.',get:'Paul2 für Windows herunterladen',getd:'Nutze Thaleon überall auf deinem PC mit einem Tastenkürzel, auch wenn Paul2 geschlossen ist: Es schreibt in das Feld, in dem du bist, schickt Nachrichten, öffnet Apps und spielt Musik. Es ist dasselbe Paul2, danach kannst du diese Browser-Version entfernen.',
   chess:'Ich spiele keine Züge für dich auf chess.com oder anderen Schachseiten. Hilfe während einer Partie ist dort Betrug, und Konten werden dafür gesperrt. Nach der Partie helfe ich dir gern, sie zu verstehen.',
   quiz:'Ich beantworte keine Kahoot- oder anderen Quizfragen für dich. Das ist Betrug, und du kannst dafür gesperrt werden.',
   writing:'Ich schreibe…',wrote:'Fertig. Es steht im Feld. Lies es durch und schick es selbst ab.',copied:'Es ist in deiner Zwischenablage. Drück Strg+V, wo du es haben willst.',
   pass:'Das ist ein Passwortfeld, da tippe ich nichts ein.',nowrite:'Das konnte ich nicht schreiben. Versuch es gleich noch einmal.',
   spotify:'Ich öffne {what} in Spotify. Drück auf Play.',open:'Ich öffne {what}.',login:'Melde dich zuerst bei Paul2 an.',done:'Fertig.',
   mic:'Erlaube das Mikrofon für Thaleon in den Windows-Einstellungen, Datenschutz, Mikrofon.'},
- ro:{set:'Thaleon oriunde pe acest PC',setb:'Scurtătură și bară derulantă',setd:'Apasă scurtătura oriunde, chiar și când Paul2 e închis, apoi vorbește sau scrie. „Hey Thaleon” deschide aceeași bară.',keyh:'Scurtătură',copi:'Și tasta Copilot',copid:'Pe laptopurile care o au.',boot:'Pornește Paul2 odată cu Windows',bootd:'Așteaptă în zona de notificări, ca scurtătura să meargă mereu.',ollama:'Folosește modelul AI de pe acest PC',ollamad:'Ollama rulează aici, deci scrisul merge mai repede.',taken:'Altă aplicație folosește scurtătura asta. Alege alta.',get:'Descarcă Paul2 pentru Windows',getd:'Folosește Thaleon oriunde pe PC cu o scurtătură, chiar și când Paul2 e închis: scrie în căsuța în care ești, trimite mesaje, deschide aplicații și pune muzică.',
+ ro:{pcH:'Thaleon pe acest PC',pcOn:'Thaleon pe PC-ul tău',main:'Thaleon pe acest PC',maind:'Apasă {key} sau spune „{w}” oriunde pe PC, chiar și cu alte aplicații în față. Apoi vorbește sau scrie: videoclipuri, aplicații, site-uri, ferestre, volumul, scris în orice căsuță, rezumatul de dimineață.',stOff:'Oprit.',stOk:'Merge. Spune „{w}” sau apasă {key}.',stKey:'Merge cu {key}. Pornește „Ascultă {w}” ca să vorbești de oriunde.',stTaken:'Altă aplicație folosește {key}. Alege altă scurtătură.',stLink:'Conectat. Schimbările ajung pe PC într-un minut.',stAway:'Văzut ultima dată {when}. Pornește Paul2 pe acel PC (e în meniul Start) ca să-l folosești.',wake:'Ascultă „{w}”',waked:'Oprit: doar scurtătura deschide Thaleon.',keyh:'Scurtătură',brh:'Deschide site-urile în',enh:'Caută cu',more:'Mai multe setări',vol:'Volumul e la {n}%.',volMute:'Sunetul e oprit.',listen:'Ascultă „{w}”',listend:'Așa poți vorbi cu Thaleon de oriunde, chiar și cu alte aplicații în față. Aplicația asta are setarea ei, separat de browser.',set:'Thaleon oriunde pe acest PC',setb:'Scurtătură și bară derulantă',setd:'Apasă scurtătura oriunde, chiar și când Paul2 e închis, apoi vorbește sau scrie. „{w}” deschide aceeași bară.',copi:'Și tasta Copilot',copid:'Pe laptopurile care o au.',boot:'Pornește Paul2 odată cu Windows',bootd:'Așteaptă în zona de notificări, ca scurtătura să meargă mereu.',ollama:'Folosește modelul AI de pe acest PC',ollamad:'Ollama rulează aici, deci scrisul merge mai repede.',taken:'Altă aplicație folosește scurtătura asta. Alege alta.',get:'Descarcă Paul2 pentru Windows',getd:'Folosește Thaleon oriunde pe PC cu o scurtătură, chiar și când Paul2 e închis: scrie în căsuța în care ești, trimite mesaje, deschide aplicații și pune muzică. E același Paul2, deci după aceea poți șterge versiunea din browser.',
   chess:'Nu mut piese pentru tine pe chess.com sau alte site-uri de șah. Ajutorul în timpul unei partide e trișat acolo și conturile sunt blocate. După partidă te ajut cu drag să o înțelegi.',
   quiz:'Nu răspund la Kahoot sau alte quizuri în locul tău. E trișat și poți fi blocat pentru asta.',
   writing:'Scriu…',wrote:'Gata. E în căsuță. Citește-l, apoi trimite-l tu.',copied:'E în clipboard. Apasă Ctrl+V unde vrei.',
   pass:'E o căsuță de parolă, nu scriu acolo.',nowrite:'N-am putut scrie asta. Încearcă din nou imediat.',
   spotify:'Deschid {what} în Spotify. Apasă play.',open:'Deschid {what}.',login:'Mai întâi conectează-te la Paul2.',done:'Gata.',
   mic:'Permite microfonul pentru Thaleon în Setări Windows, Confidențialitate, Microfon.'},
- it:{set:'Thaleon ovunque su questo PC',setb:'Scorciatoia e barra a discesa',setd:'Premi la scorciatoia ovunque, anche quando Paul2 è chiuso, poi parla o scrivi. “Hey Thaleon” apre la stessa barra.',keyh:'Scorciatoia',copi:'Anche il tasto Copilot',copid:'Sui portatili che lo hanno.',boot:'Avvia Paul2 con Windows',bootd:'Aspetta nell’area di notifica, così la scorciatoia funziona sempre.',ollama:'Usa il modello di IA di questo PC',ollamad:'Ollama è attivo qui, quindi la scrittura è più veloce.',taken:'Un’altra app usa questa scorciatoia. Scegline un’altra.',get:'Scarica Paul2 per Windows',getd:'Usa Thaleon ovunque sul PC con una scorciatoia, anche quando Paul2 è chiuso: scrive nella casella in cui sei, manda messaggi, apre app e mette musica.',
+ it:{pcH:'Thaleon su questo PC',pcOn:'Thaleon sul tuo PC',main:'Thaleon su questo PC',maind:'Premi {key} o di’ “{w}” ovunque sul PC, anche con altre app davanti. Poi parla o scrivi: video, app, siti, finestre, il volume, scrivere in qualsiasi casella, il briefing del mattino.',stOff:'Spento.',stOk:'Funziona. Di’ “{w}” o premi {key}.',stKey:'Funziona con {key}. Attiva “Ascolta {w}” per parlare da ovunque.',stTaken:'Un’altra app usa {key}. Scegli un’altra scorciatoia.',stLink:'Connesso. Le modifiche arrivano sul PC entro un minuto.',stAway:'Visto l’ultima volta {when}. Avvia Paul2 su quel PC (è nel menu Start) per usarlo.',wake:'Ascolta “{w}”',waked:'Spento: solo la scorciatoia apre Thaleon.',keyh:'Scorciatoia',brh:'Apre i siti in',enh:'Cerca con',more:'Altre impostazioni',vol:'Il volume è al {n}%.',volMute:'L’audio è disattivato.',listen:'Ascolta “{w}”',listend:'Così puoi parlare con Thaleon da ovunque, anche con altre app davanti. Questa app ha la sua impostazione, separata dal browser.',set:'Thaleon ovunque su questo PC',setb:'Scorciatoia e barra a discesa',setd:'Premi la scorciatoia ovunque, anche quando Paul2 è chiuso, poi parla o scrivi. “{w}” apre la stessa barra.',copi:'Anche il tasto Copilot',copid:'Sui portatili che lo hanno.',boot:'Avvia Paul2 con Windows',bootd:'Aspetta nell’area di notifica, così la scorciatoia funziona sempre.',ollama:'Usa il modello di IA di questo PC',ollamad:'Ollama è attivo qui, quindi la scrittura è più veloce.',taken:'Un’altra app usa questa scorciatoia. Scegline un’altra.',get:'Scarica Paul2 per Windows',getd:'Usa Thaleon ovunque sul PC con una scorciatoia, anche quando Paul2 è chiuso: scrive nella casella in cui sei, manda messaggi, apre app e mette musica. È lo stesso Paul2, quindi dopo puoi rimuovere questa versione del browser.',
   chess:'Non gioco mosse per te su chess.com o altri siti di scacchi. Farsi aiutare durante una partita lì è barare e gli account vengono bannati. Dopo la partita ti aiuto volentieri a capirla.',
   quiz:'Non rispondo a Kahoot o ad altri quiz al posto tuo. È barare e possono bannarti.',
   writing:'Sto scrivendo…',wrote:'Fatto. È nella casella. Rileggilo e poi invialo tu.',copied:'È negli appunti. Premi Ctrl+V dove lo vuoi.',
   pass:'È una casella per la password, lì non scrivo.',nowrite:'Non sono riuscito a scriverlo. Riprova tra un attimo.',
   spotify:'Apro {what} su Spotify. Premi play.',open:'Apro {what}.',login:'Prima accedi a Paul2.',done:'Fatto.',
   mic:'Consenti il microfono per Thaleon in Impostazioni di Windows, Privacy, Microfono.'}};
+const pair=x=>Array.isArray(x)?[String(x[0]),String(x[1]==null?x[0]:x[1])]:[String(x),String(x)];
 const dw=(k,o)=>{let s=(DW[LANG]||DW.en)[k]||DW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
 
 const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWait:null,last:'',lastAt:0,hot:false,typing:false,run:null,
@@ -8400,13 +8461,14 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
    Object.defineProperty(Document.prototype,'hidden',{configurable:true,get(){return Desk.active?false:H.get.call(this)}});
    Object.defineProperty(Document.prototype,'visibilityState',{configurable:true,get(){return Desk.active?'visible':V.get.call(this)}})}catch(e){}
   const apply=c=>{if(!c)return;this.cfg=c;this.active=!!c.bar;document.documentElement.classList.toggle('deskbar',this.active);refreshThaleonPage()};
-  p2desk.get().then(apply).catch(()=>{});p2desk.on('cfg',apply);
+  p2desk.get().then(c=>{apply(c);this.sync(true)}).catch(()=>{});p2desk.on('cfg',apply);
+  setInterval(()=>this.sync(false),45000);
   p2desk.on('go',h=>{if(typeof h==='string'&&h.startsWith('#/'))go(h)});
   Hey.endQuiet=9;   // faster (Paul2, Dec 21): 0.7 s of quiet ends the question instead of 1 s
   const show=Hey.show.bind(Hey),handle=Hey.handle.bind(Hey),offer=Hey.offer.bind(Hey),wake=Hey.wake.bind(Hey),say=Hey.say.bind(Hey),end=Hey.end.bind(Hey);
   Hey.show=(mode,text,quiet)=>{show(mode,text,quiet);if(this.active)this.mirror(mode,text,quiet)};
-  Hey.wake=()=>{if(!this.active)return wake();if(!Hey.enabled())return;const was=Hey.st;wake();if(was==='idle'&&Hey.st==='listen'){this.ctx=null;this.ctxWait=p2desk.context().then(c=>this.ctx=c).catch(()=>null)}};
-  Hey.say=async(text,tok)=>{this.last=Hey.speakable(text);const r=await say(text,tok);this.lastAt=Date.now();return r};
+  Hey.wake=()=>{if(!this.active)return wake();if(!Hey.enabled())return;const was=Hey.st;wake();if(was==='idle'&&Hey.st==='listen'){this.ctx=null;this.ctxWait=p2desk.context().then(c=>{this.ctx=c;this.ctxAt=Date.now();return c}).catch(()=>null)}};
+  Hey.say=async(text,tok)=>{const s=Hey.speakable(text);const r=await say(text,tok);if(tok===Hey.token){this.last=s;this.lastAt=Date.now()}return r};   // cut short by talking over it: no old answer afterwards
   Hey.offer=o=>{if(this.active){this.run=o.run;p2desk.bar({mode:'done',text:o.label,offer:o.label,keep:8000})}offer(o)};
   Hey.end=off=>{end(off);this.after()};
   Hey.handle=async text=>{const before=location.hash;text=this.tidyAsk(text);
@@ -8414,7 +8476,7 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
    if(this.active&&location.hash!==before&&r!==t('Sent.'))p2desk.showApp();   // (a message sent by voice doesn't need the window)   // "open my chats", "show the news": the app window comes up
    return r};
   p2desk.on('hotkey',()=>this.hotkey());
-  p2desk.on('ctx',c=>{this.ctx=c;if(this.ctxRes)this.ctxRes(c)});
+  p2desk.on('ctx',c=>{this.ctx=c;this.ctxAt=Date.now();if(this.ctxRes)this.ctxRes(c)});
   p2desk.on('typing',()=>{this.typing=true;if(Hey.st==='listen'){Hey.token++;Hey.st=Hey.ctx?'idle':'off';Hey.rec=[];this.after()}});
   p2desk.on('typed',text=>this.typed(text));
   p2desk.on('cancel',()=>{this.typing=false;Hey.end()});
@@ -8426,12 +8488,12 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   // the bars in the drop-down move with your voice and with Thaleon's
   let lv=0;setInterval(()=>{const m=Hey.mode;if(!m||!this.active){lv=0;return}let x=0;
    if(m==='listen')x=Math.min(1,Math.sqrt((Hey.mic||0)*14));
-   else if(m==='speak'){if(Hey.an&&Hey.abuf){Hey.an.getFloatTimeDomainData(Hey.abuf);let q=0;for(const v of Hey.abuf)q+=v*v;x=Math.min(1,Math.sqrt(Math.sqrt(q/Hey.abuf.length)*9))}else if(Hey.local)x=0.35+0.25*Math.sin(performance.now()/140)}
+   else if(m==='speak'){if(Hey.an&&Hey.abuf){Hey.an.getFloatTimeDomainData(Hey.abuf);let q=0;for(const v of Hey.abuf)q+=v*v;x=Math.min(1,Math.sqrt(Math.sqrt(q/Hey.abuf.length)*9))}else if(Hey.dev)x=0.35+0.25*Math.sin(performance.now()/140)}
    else if(m==='think')x=0.18+0.12*Math.sin(performance.now()/260);
    lv+=(x-lv)*(x>lv?0.55:0.14);p2desk.lv(+lv.toFixed(3))},40);
   // the tray menu shows whether Hey Thaleon is on; a call while the window is hidden brings it up
-  let sent='',ring=false;setInterval(()=>{const s=JSON.stringify({hey:!!Hey.enabled(),user:!!me()});if(s!==sent){sent=s;p2desk.state(JSON.parse(s))}
-   const inc=typeof CALL!=='undefined'&&!!CALL.inc;if(inc&&!ring)p2desk.showApp();ring=inc},1000)},
+  let sent='',ring=false;setInterval(()=>{const s=JSON.stringify({hey:!!Hey.enabled(),user:!!me(),word:Hey.wordName(),on:Hey.st!=='off'});if(s!==sent){sent=s;p2desk.state(JSON.parse(s))}
+   const inc=typeof CALL!=='undefined'&&!!CALL.inc;if(inc&&!ring)p2desk.showApp('call');ring=inc},1000)},
  // the drop-down shows what the in-app pill would show
  mirror(mode,text,quiet){if(mode==='tap')return;
   if(!mode||quiet){if(this.typing)return;
@@ -8459,25 +8521,65 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
  // the microphone was only switched on for the shortcut: switch it off again when the turn is over
  after(){if(!this.hot||!Hey.ctx)return;setTimeout(()=>{if(this.hot&&Hey.ctx&&!Hey.enabled()&&['idle','off'].includes(Hey.st)&&!this.typing){this.hot=false;Hey.stop()}},500)},
  // ---------- Settings > Thaleon: "Thaleon anywhere on this PC" (in the Windows app), or where to get the Windows app ----------
+ // ---------- Settings > Thaleon: "Thaleon on this PC" ----------
+ // One set of settings, kept in the account (PREFS.pc), so it can be changed from the website or the phone too
+ // (Paul2, Dec 21: "put those settings into the main app… so one can also just edit that through the website").
+ // The PC helper reports what it has (PREFS.pcInfo: browsers, shortcut ok, version) and applies PREFS.pc within a minute.
+ SYNC:['bar','key','copilot','startup','browser','engine','morning','localAI','hey'],
+ pc(){return PREFS.pc&&typeof PREFS.pc==='object'?PREFS.pc:null},
+ info(){const i=PREFS.pcInfo;return i&&typeof i==='object'&&i.seen?i:null},
+ // the helper: what the website asked for -> this PC; what this PC has -> the website
+ async sync(first){if(!this.on||!me())return;
+  try{if(!first){await Auth.refresh();loadServerPrefs()}}catch(e){}
+  const c=this.cfg;if(!c)return;
+  const want=this.pc(),cur=this.snap();
+  if(want){const d={};for(const k of this.SYNC)if(k in want&&want[k]!==cur[k])d[k]=want[k];
+   if('hey' in d){if(!!d.hey!==Hey.enabled())await Hey.setOn(!!d.hey);delete d.hey}
+   if(Object.keys(d).length){try{const n=await p2desk.set(d);if(n){this.cfg=n;this.active=!!n.bar;document.documentElement.classList.toggle('deskbar',this.active)}}catch(e){}}}
+  else savePrefs({pc:cur});
+  const info={v:String(p2desk.version||''),seen:Date.now(),name:String(c.pcName||''),browsers:(c.browsers||[]).map(pair),engines:(c.engines||[]).map(pair),keys:(c.keys||[]).map(pair),keyOk:c.keyOk!==false,ollama:!!c.ollama,see:c.see||''};
+  const old=this.info()||{};if(JSON.stringify(Object.assign({},old,{seen:0}))!==JSON.stringify(Object.assign({},info,{seen:0}))||Date.now()-(old.seen||0)>20*60000)savePrefs({pcInfo:info})},
+ snap(){const c=this.cfg||{},o={};for(const k of this.SYNC)o[k]=k==='hey'?Hey.enabled():c[k];return o},
+ // the settings page works from one model: this PC's own settings, or on the website what the account knows about the PC
+ model(){if(this.on){const c=this.cfg||{};return Object.assign({},c,{hey:Hey.enabled(),here:true})}
+  const i=this.info(),p=this.pc()||{};if(!i)return null;return Object.assign({bar:false,key:'Alt+Space',copilot:true,startup:true,browser:'default',engine:'google',morning:true,localAI:true,hey:false},p,{keys:i.keys,keyOk:i.keyOk,browsers:i.browsers,engines:i.engines,ollama:i.ollama,see:i.see,v:i.v,seen:i.seen,name:i.name,here:false})},
+ keyName(c){const k=(c.keys||[]).find(x=>x[0]===c.key);return k?k[1]:(c.key||'Alt + Space').replace(/\+/g,' + ').replace('Control','Ctrl')},
+ status(c){const w=Hey.wordName(),key=this.keyName(c);
+  if(!c.here&&Date.now()-(c.seen||0)>3*60000)return [dw('stAway',{when:ago(new Date(c.seen).toISOString())}),'red'];
+  if(!c.bar)return [c.here?dw('stOff'):dw('stLink'),''];
+  if(c.keyOk===false)return [dw('stTaken',{key}),'red'];
+  if(!c.hey)return [dw('stKey',{key,w}),''];
+  return [c.here?dw('stOk',{w,key}):dw('stLink'),'ok']},
  settings(w){if(!w)return;
-  if(!this.on){if(!/Windows/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches)return;
-   w.insertAdjacentHTML('beforeend','<div class="group"><div class="gt">'+esc(dw('set'))+'</div><a class="item" href="'+esc(this.DOWNLOAD)+'" download>'+I('download')+'<span class="t"><b>'+esc(dw('get'))+'</b><small>'+esc(dw('getd'))+'</small></span>'+I('chev','chev')+'</a></div>');return}
-  const c=this.cfg||{},keys=c.keys||[['Alt+Space','Alt + Space']],on=!!c.bar;
-  let h='<div class="group" id="deskset"><div class="gt">'+esc(dw('set'))+'</div>'+
-   '<label class="item">'+I('thaleon')+'<span class="t"><b>'+esc(dw('setb'))+'</b><small>'+esc(dw('setd'))+'</small>'+(on&&c.keyOk===false?'<small class="heyst red">'+esc(dw('taken'))+'</small>':'')+'</span>'+sw('deskbar',on)+'</label>';
-  if(on){h+='<div class="gt" style="padding-top:10px">'+esc(dw('keyh'))+'</div>'+keys.map(([k,l])=>'<button class="item deskkey'+(c.key===k?' on':'')+'" type="button" data-k="'+esc(k)+'">'+I(c.key===k?'check':'key')+'<span class="t"><b>'+esc(l)+'</b></span></button>').join('')+
-   '<label class="item">'+I('key')+'<span class="t"><b>'+esc(dw('copi'))+'</b><small>'+esc(dw('copid'))+'</small></span>'+sw('deskcopi',!!c.copilot)+'</label>'+
+  const c=this.model();
+  if(!c){if(!/Windows/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches)return;   // no PC yet: where to get it (Windows browsers only)
+   w.insertAdjacentHTML('beforeend','<div class="group"><div class="gt">'+esc(dw('pcH'))+'</div><a class="item" href="'+esc(this.DOWNLOAD)+'" download>'+I('download')+'<span class="t"><b>'+esc(dw('get'))+'</b><small>'+esc(dw('getd'))+'</small></span>'+I('chev','chev')+'</a></div>');return}
+  const wn=Hey.wordName(),key=this.keyName(c),[st,cls]=this.status(c),on=!!c.bar;
+  const sel=(id,opts,cur,label,icon)=>'<label class="item deskeng">'+I(icon)+'<span class="t"><b>'+esc(label)+'</b><select id="'+id+'" aria-label="'+esc(label)+'">'+opts.map(([v,n])=>'<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span></label>';
+  let h='<div class="group" id="deskset"><div class="gt">'+esc(c.here?dw('pcH'):dw('pcOn')+(c.name?' · '+c.name:''))+'</div>'+
+   '<label class="item">'+I('thaleon')+'<span class="t"><b>'+esc(dw('main'))+'</b><small>'+esc(dw('maind',{key,w:wn}))+'</small><small class="heyst '+cls+'">'+esc(st)+'</small></span>'+sw('deskbar',on)+'</label>';
+  if(on){h+=(c.here?'':'<label class="item">'+I('mic')+'<span class="t"><b>'+esc(dw('wake',{w:wn}))+'</b><small>'+esc(dw('waked'))+'</small></span>'+sw('deskhey',!!c.hey)+'</label>')+
+   sel('deskkey',c.keys&&c.keys.length?c.keys:[[c.key||'Alt+Space',key]],c.key,dw('keyh'),'key')+
+   sel('deskbr',(c.browsers&&c.browsers.length?c.browsers:[['default','']]).map(([id,n])=>[id,id==='default'?(typeof DeskPC!=='undefined'?DeskPC.brDef():'Windows'):n]),c.browser||'default',dw('brh'),'globe')+
+   sel('deskeng',(c.engines||[['google','Google']]).map(e=>[e[0],e[1]]),c.engine||'google',dw('enh'),'search')+
+   '<details class="deskmore"><summary class="item">'+I('settings')+'<span class="t"><b>'+esc(dw('more'))+'</b></span>'+I('chev','chev')+'</summary>'+
    '<label class="item">'+I('monitor')+'<span class="t"><b>'+esc(dw('boot'))+'</b><small>'+esc(dw('bootd'))+'</small></span>'+sw('deskboot',!!c.startup)+'</label>'+
+   '<label class="item">'+I('key')+'<span class="t"><b>'+esc(dw('copi'))+'</b><small>'+esc(dw('copid'))+'</small></span>'+sw('deskcopi',!!c.copilot)+'</label>'+
    (c.ollama?'<label class="item">'+I('settings')+'<span class="t"><b>'+esc(dw('ollama'))+'</b><small>'+esc(dw('ollamad'))+'</small></span>'+sw('deskai',!!c.localAI)+'</label>':'')+
-   (typeof DeskPC!=='undefined'?DeskPC.settings(c):'')}
-  h+='</div>';
+   (typeof DeskPC!=='undefined'?DeskPC.settings(c):'')+'</details>'}
+  h+=(typeof DeskWin!=='undefined'?DeskWin.settings(c):'')+'</div>';
   const old=w.querySelector('#deskset');if(old)old.outerHTML=h;else w.insertAdjacentHTML('afterbegin',h);   // first on the page, so it's easy to find
-  const set=async o=>{try{const n=await p2desk.set(o);if(n){this.cfg=n;this.active=!!n.bar;document.documentElement.classList.toggle('deskbar',this.active)}}catch(e){}this.settings(w)};
+  // a change on this PC goes to the helper, and into the account; on the website it goes into the account (the helper picks it up)
+  const set=async o=>{if(this.on){try{const n=await p2desk.set(o);if(n){this.cfg=n;this.active=!!n.bar;document.documentElement.classList.toggle('deskbar',this.active)}}catch(e){}
+    const pc={};for(const k of this.SYNC)if(k in o)pc[k]=o[k];if(Object.keys(pc).length)savePrefs({pc:Object.assign({},this.pc()||this.snap(),pc)})}
+   else savePrefs({pc:Object.assign({},this.pc()||{},o)});
+   this.settings(w)};
   const q=id=>w.querySelector('#'+id);
   q('deskbar').onchange=e=>set({bar:e.target.checked});
-  if(on){q('deskcopi').onchange=e=>set({copilot:e.target.checked});q('deskboot').onchange=e=>set({startup:e.target.checked});
+  if(on){if(q('deskhey'))q('deskhey').onchange=e=>set({hey:e.target.checked});
+   q('deskkey').onchange=e=>set({key:e.target.value});q('deskbr').onchange=e=>set({browser:e.target.value});q('deskeng').onchange=e=>set({engine:e.target.value});
+   q('deskcopi').onchange=e=>set({copilot:e.target.checked});q('deskboot').onchange=e=>set({startup:e.target.checked});
    if(q('deskai'))q('deskai').onchange=e=>set({localAI:e.target.checked});
-   w.querySelectorAll('.deskkey').forEach(b=>b.onclick=()=>set({key:b.dataset.k}));
    if(typeof DeskPC!=='undefined')DeskPC.bind(w,set,()=>this.settings(w))}},
  // "send to dad on Paul2 that I love him" -> "send to dad that I love him"
  tidyAsk(s){s=String(s||'');
@@ -8485,7 +8587,9 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   const m=s.match(/^((?:please\s+)?(?:send|tell|text|message)\b.*?\bthat\s+)(.+)$/i);
   if(m)s=m[1]+m[2].replace(/\b(?:he|she)'s\b/gi,"you're").replace(/\b(?:he|she) is\b/gi,'you are').replace(/\bhim\b/gi,'you').replace(/\bher([.!?]*)$/i,'you$1').replace(/\bhis\b/gi,'your');
   return s.replace(/\s+(?:on|via|in|through|with|using|op|met|sur|par|avec|auf|über|mit|pe|prin|cu|su|tramite|con)\s+(?:the\s+)?paul\s?2(?:\.org)?(?:\s+app)?\b/ig,'').replace(/\s{2,}/g,' ').trim()},
- async getCtx(){if(this.ctx)return this.ctx;try{const c=await this.ctxWait;if(c)return c}catch(e){}try{this.ctx=await p2desk.context()}catch(e){}return this.ctx||{}},
+ // the window in front: read at the wake word or the shortcut; read again for a later turn (conversation mode, follow-ups)
+ async getCtx(){if(this.ctx&&Date.now()-(this.ctxAt||0)<5000)return this.ctx;if(!this.ctx){try{const c=await this.ctxWait;if(c){this.ctxAt=Date.now();return c}}catch(e){}}
+  try{const c=await p2desk.context();if(c&&c.hwnd!==undefined){this.ctx=c;this.ctxAt=Date.now()}}catch(e){}return this.ctx||{}},
  // ---------- what only the computer can do; null = let the app and Thaleon answer ----------
  CHESSDO:/\b(?:make|do|doe|fais|mach|fă|fai)\b.*\b(?:move|zet|coup|zug|mutare|mossa)\b|\b(?:best|beste[n]?|meilleur|cea mai bună|cea mai buna|migliore)\s+(?:move|zet|coup|zug|mutare|mossa)\b.*\b(?:here|now|for me|hier|nu|voor mij|ici|maintenant|pour moi|jetzt|für mich|aici|acum|pentru mine|qui|ora|per me)\b|\b(?:chess\.com|lichess)\b.*\b(?:move|zet|play|win|coup|zug|mossa|mutare)\b/i,
  CHESSSITE:/chess\.com|lichess|chess24|chesskid|schaak|échecs|schach|scacchi/i,
@@ -8522,8 +8626,11 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   if((this.QUIZ.test(l)||this.QUIZSITE.test(title))&&this.QUIZDO.test(l))return dw('quiz');
   // a "yes" to Thaleon's question, @paul2's own commands, then YouTube (desk-pc.js, desk-yt.js)
   const pc=typeof DeskPC!=='undefined'?DeskPC:null;
+  if(typeof DeskWin!=='undefined'&&DeskWin.pending){const r=await DeskWin.answer(l);if(r!=null)return r}   // "yes" to "Send … on WhatsApp?"
   if(pc){let r=pc.pending?await pc.handle(text,l,ctx,true):null;if(r==null)r=await pc.mine(l);if(r!=null)return r}
   if(typeof DeskYT!=='undefined'){const r=await DeskYT.handle(text,l,ctx);if(r!=null)return r}
+  if(typeof DeskWin!=='undefined'){const r=await DeskWin.handle(text,l,ctx);if(r!=null)return r}   // windows, tabs, games (desk-win.js)
+  const vol=await this.volume(l);if(vol!=null)return vol;
   for(const [k,n,re] of this.MEDIA)if(re.test(l)){await p2desk.media(k,n);return ''}
   let m=text.match(this.ZET)||text.match(this.PLAY);
   if(m&&!/\b(?:game|spel|jeu|spiel|joc|gioco|chess|schaak|échecs|schach|șah|scacchi)\b/i.test(m[1])){const what=m[1].trim();await p2desk.open('spotify:search:'+encodeURIComponent(what));return dw('spotify',{what})}
@@ -8540,6 +8647,23 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   if(this.literal(text))return this.write(text,ctx,true);
   if(this.wantsWrite(text,l,ctx))return this.write(text,ctx,false);
   return null},
+ // "10% louder", "volume to 40", "make it a bit quieter", "what's the volume" (an exact level through the sound card;
+ // without that answer the media keys do it, 2% a press)
+ VOLQ:/^(?:what(?:'s| is) the volume|how loud is it|hoe luid staat het|wat is het volume|c'est à combien le volume|quel est le volume|wie laut ist es|cât e volumul|cat e volumul|quanto è il volume)$/,
+ async volume(l){if(!p2desk.volume)return null;
+  if(this.VOLQ.test(l)){const r=await p2desk.volume('get');if(r.vol<0)return null;return r.mute?dw('volMute'):dw('vol',{n:r.vol})}
+  const V=/\b(?:volume|sound|geluid|son|lautstärke|ton|volum|sunet|audio)\b/,UP=/\b(?:up|louder|higher|increase|raise|harder|luider|hoger|omhoog|plus fort|monte|augmente|lauter|höher|hoch|erhöh\w*|mai tare|mai sus|crește|creste|più forte|più alto|alza|aumenta)\b/,DOWN=/\b(?:down|quieter|softer|lower|decrease|reduce|zachter|stiller|lager|omlaag|moins fort|baisse|diminue|leiser|runter|niedriger|senk\w*|mai încet|mai incet|mai jos|scade|più piano|più basso|abbassa|diminuisci)\b/;
+  const pct=l.match(/(\d{1,3})\s*(?:%|percent|procent|pour ?cent|prozent|la sută|la suta|per ?cento)/),num=l.match(/(?:to|op|naar|à|a|auf|la|al)\s+(\d{1,3})\s*(?:%|percent|procent|pour ?cent|prozent|la sută|per ?cento)?$/);
+  const bit=/\b(?:a bit|a little|slightly|iets|een beetje|un peu|ein bisschen|etwas|puțin|putin|un po')\b/.test(l),lot=/\b(?:a lot|much|way|veel|beaucoup|viel|mult|molto)\b/.test(l);
+  let act=null,v=0;
+  if(/^(?:half|halve|moitié|halb|jumătate|metà)\b/.test(l)&&V.test(l)){act='set';v=50}
+  else if(/^(?:full|max(?:imum)?|vol|plein|maximal|maxim|massimo)\b/.test(l)&&V.test(l)){act='set';v=100}
+  else if(num&&(V.test(l)||/^(?:set|zet|mets|stell|pune|metti)\b/.test(l))){act='set';v=+num[1]}
+  else if(pct&&(UP.test(l)||DOWN.test(l)||V.test(l))){act='delta';v=(DOWN.test(l)?-1:1)*+pct[1]}
+  else if((UP.test(l)||DOWN.test(l))&&(V.test(l)||/\b(?:it|het|le|es|lo|turn|zet|mets|mach|dă|da|fă|fa|fai|metti|a bit|a little|a lot|iets|wat|veel|un peu|beaucoup|etwas|viel|puțin|putin|mult|un po'|molto)\b/.test(l)||/^(?:louder|quieter|softer|harder|luider|zachter|stiller|plus fort|moins fort|lauter|leiser|mai tare|mai încet|mai incet|più forte|più piano)$/.test(l))&&l.split(/\s+/).length<=7&&!/\b(?:brightness|helderheid|luminosité|helligkeit|luminozitate|luminosità|window|venster|fenêtre|fenster|fereastra|finestra|screen)\b/.test(l)){act='delta';v=(DOWN.test(l)?-1:1)*(bit?5:lot?25:10)}
+  if(!act)return null;
+  const r=await p2desk.volume(act,v);if(r.vol<0)return null;   // no sound card answer: the media keys (MEDIA) take it
+  return ''},
  // "type hello, see you at eight": typed exactly as said
  literal(s){return /^(?:type|dictate)\s*[:,]?\s+(?!(?:a|an|the|my|me|een|un|une|ein|eine)\b)\S/i.test(s)},
  WRITE:/\b(?:write|type|draft|compose|reply|respond|fill in|translate|e-?mail|mail|message|letter|excuse|essay|schrijf|typ|antwoord|beantwoord|vertaal|bericht|brief|excuus|verontschuldiging|briefje|mailtje|tekst|écris|ecris|rédige|redige|réponds|traduis|lettre|courriel|schreib\w*|antworte|übersetz\w*|nachricht|entschuldigung|scrie|răspunde|raspunde|tradu\w*|scrisoare|scuză|scuza|scrivi|rispondi|traduci|lettera|scusa|giustificazione)\b/i,
@@ -8587,50 +8711,40 @@ Desk.init();
 /* ---------- Thaleon and YouTube, in Paul2 for Windows (Paul2, Dec 21) ----------
    "open YouTube and show me a video of your choice", "show me a random video on my For You", "show me something
    different", "search for … and then show me the 2nd video", "full screen", "skip 30 seconds", "pause the video".
-   YouTube opens in Paul2's own YouTube window (desktop/yt.js), where Thaleon numbers the videos it sees.
-   Own words in 6 languages (YW), so the app's i18n keys stay untouched. */
+   YouTube plays in your own browser (the one picked in Settings). Paul2 (Dec 21): "it opens in the app itself and not
+   on my browser… it says say a number like the second one. Don't make it say that. Just open YouTube and then you
+   can say stuff". So opening and searching say nothing; "the 2nd one" is looked up by Thaleon's hidden YouTube
+   finder (desktop/yt.js) and opens in the YouTube tab. Own words in 6 languages (YW), so the app's i18n keys stay untouched. */
 const YW={
- en:{home:'Here’s YouTube. Say a number, like “the 2nd one”.',list:'Here are videos for {q}. Say a number, like “the 2nd one”.',
-  n:'Number {n}: {title}.',fy:'From your For You: {title}.',pick:'I picked this one: {title}.',next:'Next: {title}.',
-  empty:'Your For You is empty in this window. Sign in to YouTube there once (top right), then ask again.',
-  none:'There’s no number {n} on this page.',nolist:'Open YouTube or search first, then say a number.',
-  consent:'YouTube asks about cookies first. Choose in the window, then ask me again.',fail:'YouTube didn’t answer. Try again in a moment.',
-  nowin:'YouTube isn’t open.',a:'a video',
+ en:{n:'Number {n}: {title}.',fy:'From your For You: {title}.',pick:'I picked this one: {title}.',next:'Next: {title}.',
+  none:'There’s no number {n} on this page.',nolist:'Search YouTube first, then say which one.',
+  consent:'YouTube asks about cookies first. Choose in the small window, then ask me again.',fail:'YouTube didn’t answer. Try again in a moment.',
+  nowin:'I can’t find YouTube on the screen.',a:'a video',
   topics:['amazing science experiments','funny animals compilation','satisfying videos','incredible football goals','relaxing nature 4k','how it’s made','space explained','street food tour','magic tricks explained','lego builds']},
- nl:{home:'Hier is YouTube. Zeg een nummer, zoals “de 2e”.',list:'Hier zijn video’s over {q}. Zeg een nummer, zoals “de 2e”.',
-  n:'Nummer {n}: {title}.',fy:'Uit je Voor jou: {title}.',pick:'Ik koos deze: {title}.',next:'Volgende: {title}.',
-  empty:'Je Voor jou is leeg in dit venster. Log daar één keer in bij YouTube (rechtsboven) en vraag het dan opnieuw.',
-  none:'Er is geen nummer {n} op deze pagina.',nolist:'Open eerst YouTube of zoek iets, en zeg dan een nummer.',
-  consent:'YouTube vraagt eerst over cookies. Kies in het venster en vraag het me dan opnieuw.',fail:'YouTube antwoordt niet. Probeer het zo meteen opnieuw.',
-  nowin:'YouTube is niet open.',a:'een video',
+ nl:{n:'Nummer {n}: {title}.',fy:'Uit je Voor jou: {title}.',pick:'Ik koos deze: {title}.',next:'Volgende: {title}.',
+  none:'Er is geen nummer {n} op deze pagina.',nolist:'Zoek eerst iets op YouTube en zeg dan welke.',
+  consent:'YouTube vraagt eerst over cookies. Kies in het kleine venster en vraag het me dan opnieuw.',fail:'YouTube antwoordt niet. Probeer het zo meteen opnieuw.',
+  nowin:'Ik vind YouTube niet op het scherm.',a:'een video',
   topics:['verbazingwekkende wetenschapsexperimenten','grappige dieren','satisfying video’s','mooiste voetbalgoals','ontspannende natuur 4k','hoe wordt het gemaakt','de ruimte uitgelegd','street food','goocheltrucs uitgelegd','lego bouwen']},
- fr:{home:'Voici YouTube. Dis un numéro, comme « la 2e ».',list:'Voici des vidéos sur {q}. Dis un numéro, comme « la 2e ».',
-  n:'Numéro {n} : {title}.',fy:'De ta page Pour toi : {title}.',pick:'J’ai choisi celle-ci : {title}.',next:'Suivante : {title}.',
-  empty:'Ta page Pour toi est vide dans cette fenêtre. Connecte-toi une fois à YouTube (en haut à droite), puis redemande.',
-  none:'Il n’y a pas de numéro {n} sur cette page.',nolist:'Ouvre d’abord YouTube ou fais une recherche, puis dis un numéro.',
-  consent:'YouTube demande d’abord pour les cookies. Choisis dans la fenêtre, puis redemande-moi.',fail:'YouTube ne répond pas. Réessaie dans un instant.',
-  nowin:'YouTube n’est pas ouvert.',a:'une vidéo',
+ fr:{n:'Numéro {n} : {title}.',fy:'De ta page Pour toi : {title}.',pick:'J’ai choisi celle-ci : {title}.',next:'Suivante : {title}.',
+  none:'Il n’y a pas de numéro {n} sur cette page.',nolist:'Cherche d’abord sur YouTube, puis dis laquelle.',
+  consent:'YouTube demande d’abord pour les cookies. Choisis dans la petite fenêtre, puis redemande-moi.',fail:'YouTube ne répond pas. Réessaie dans un instant.',
+  nowin:'Je ne trouve pas YouTube à l’écran.',a:'une vidéo',
   topics:['expériences scientifiques incroyables','animaux drôles','vidéos satisfaisantes','plus beaux buts de foot','nature relaxante 4k','comment c’est fabriqué','l’espace expliqué','street food','tours de magie expliqués','constructions lego']},
- de:{home:'Hier ist YouTube. Sag eine Nummer, zum Beispiel „das 2.“.',list:'Hier sind Videos zu {q}. Sag eine Nummer, zum Beispiel „das 2.“.',
-  n:'Nummer {n}: {title}.',fy:'Aus deinen Empfehlungen: {title}.',pick:'Ich habe dieses ausgesucht: {title}.',next:'Als Nächstes: {title}.',
-  empty:'Deine Startseite ist in diesem Fenster leer. Melde dich dort einmal bei YouTube an (oben rechts) und frag dann noch mal.',
-  none:'Auf dieser Seite gibt es keine Nummer {n}.',nolist:'Öffne zuerst YouTube oder such etwas, dann sag eine Nummer.',
-  consent:'YouTube fragt zuerst nach Cookies. Wähl im Fenster und frag mich dann noch mal.',fail:'YouTube antwortet nicht. Versuch es gleich noch mal.',
-  nowin:'YouTube ist nicht offen.',a:'ein Video',
+ de:{n:'Nummer {n}: {title}.',fy:'Aus deinen Empfehlungen: {title}.',pick:'Ich habe dieses ausgesucht: {title}.',next:'Als Nächstes: {title}.',
+  none:'Auf dieser Seite gibt es keine Nummer {n}.',nolist:'Such zuerst auf YouTube, dann sag welches.',
+  consent:'YouTube fragt zuerst nach Cookies. Wähl im kleinen Fenster und frag mich dann noch mal.',fail:'YouTube antwortet nicht. Versuch es gleich noch mal.',
+  nowin:'Ich finde YouTube nicht auf dem Bildschirm.',a:'ein Video',
   topics:['erstaunliche Wissenschaftsexperimente','lustige Tiere','satisfying Videos','unglaubliche Fußballtore','entspannende Natur 4k','wie es gemacht wird','das Weltall erklärt','Street Food','Zaubertricks erklärt','Lego bauen']},
- ro:{home:'Iată YouTube. Spune un număr, de exemplu „al 2-lea”.',list:'Iată videoclipuri despre {q}. Spune un număr, de exemplu „al 2-lea”.',
-  n:'Numărul {n}: {title}.',fy:'Din Pentru tine: {title}.',pick:'L-am ales pe acesta: {title}.',next:'Următorul: {title}.',
-  empty:'Pagina ta Pentru tine e goală în această fereastră. Conectează-te o dată la YouTube acolo (dreapta sus), apoi întreabă din nou.',
-  none:'Nu există numărul {n} pe această pagină.',nolist:'Deschide mai întâi YouTube sau caută ceva, apoi spune un număr.',
-  consent:'YouTube întreabă mai întâi despre cookie-uri. Alege în fereastră, apoi întreabă-mă din nou.',fail:'YouTube nu răspunde. Încearcă din nou imediat.',
-  nowin:'YouTube nu e deschis.',a:'un videoclip',
+ ro:{n:'Numărul {n}: {title}.',fy:'Din Pentru tine: {title}.',pick:'L-am ales pe acesta: {title}.',next:'Următorul: {title}.',
+  none:'Nu există numărul {n} pe această pagină.',nolist:'Caută mai întâi pe YouTube, apoi spune care.',
+  consent:'YouTube întreabă mai întâi despre cookie-uri. Alege în fereastra mică, apoi întreabă-mă din nou.',fail:'YouTube nu răspunde. Încearcă din nou imediat.',
+  nowin:'Nu găsesc YouTube pe ecran.',a:'un videoclip',
   topics:['experimente științifice uimitoare','animale amuzante','videoclipuri satisfăcătoare','cele mai frumoase goluri','natură relaxantă 4k','cum se face','spațiul explicat','street food','trucuri de magie explicate','construcții lego']},
- it:{home:'Ecco YouTube. Di’ un numero, come “il 2°”.',list:'Ecco i video su {q}. Di’ un numero, come “il 2°”.',
-  n:'Numero {n}: {title}.',fy:'Dai tuoi Per te: {title}.',pick:'Ho scelto questo: {title}.',next:'Il prossimo: {title}.',
-  empty:'La tua pagina Per te è vuota in questa finestra. Accedi una volta a YouTube lì (in alto a destra), poi chiedi di nuovo.',
-  none:'Non c’è il numero {n} in questa pagina.',nolist:'Apri prima YouTube o cerca qualcosa, poi di’ un numero.',
-  consent:'YouTube chiede prima dei cookie. Scegli nella finestra, poi chiedimelo di nuovo.',fail:'YouTube non risponde. Riprova tra un attimo.',
-  nowin:'YouTube non è aperto.',a:'un video',
+ it:{n:'Numero {n}: {title}.',fy:'Dai tuoi Per te: {title}.',pick:'Ho scelto questo: {title}.',next:'Il prossimo: {title}.',
+  none:'Non c’è il numero {n} in questa pagina.',nolist:'Cerca prima su YouTube, poi di’ quale.',
+  consent:'YouTube chiede prima dei cookie. Scegli nella finestrella, poi chiedimelo di nuovo.',fail:'YouTube non risponde. Riprova tra un attimo.',
+  nowin:'Non trovo YouTube sullo schermo.',a:'un video',
   topics:['esperimenti scientifici incredibili','animali divertenti','video soddisfacenti','gol incredibili','natura rilassante 4k','come è fatto','lo spazio spiegato','street food','trucchi di magia spiegati','costruzioni lego']}};
 const yw=(k,o)=>{let s=(YW[LANG]||YW.en)[k]||YW.en[k]||k;if(typeof s!=='string')return s;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
 
@@ -8660,82 +8774,214 @@ const DeskYT={at:0,
   return null},
  short(s){s=String(s||'').replace(/\s+/g,' ').trim();if(s.length<=90)return s;const c=s.slice(0,90),i=c.lastIndexOf(' ');return (i>50?c.slice(0,i):c)+'…'},
  async run(op,a){this.at=Date.now();try{return await p2desk.yt(op,a)||{}}catch(e){return {error:1}}},
- // what Thaleon says about what happened in the YouTube window
+ // what Thaleon says about the video it opened (nothing for opening YouTube or a search: you see it)
  say(r,how){if(!r||r.error)return yw('fail');if(r.consent)return yw('consent');if(r.nolist)return yw('nolist');
-  if(r.empty)return yw('empty');if(r.none)return yw('none',{n:this.lastN||''});
-  if(r.title||r.n){const title=this.short(r.title)||yw('a');return yw(how||'n',{n:r.n,title})}
+  if(r.none)return yw('none',{n:this.lastN||''});
+  if(r.title||r.n){const title=this.short(r.title)||yw('a');return yw(how||'n',{n:r.n,title}).replace(/([.!?…])\s*\.$/,'$1')}
   return ''},
  recent(){return Date.now()-this.at<30*60000},
+ // an older Paul2 for Windows (before 1.2.0) has no YouTube in the browser yet: open the page there at least
+ old(){return typeof DeskWin!=='undefined'&&DeskWin.old()},
+ async open(url){await p2desk.open(url);return ''},
+ // "play the Lamborghini one", "open I recreated video games": a title from the list Thaleon looked up
+ byTitle(l,titles){const stop=new Set('the a an one video vid please play open show watch click on me of with that this de het een die das le la les un une il lo i video filmpje'.split(' '));
+  const w=l.replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(x=>x.length>2&&!stop.has(x));if(!w.length)return null;
+  let best=null,bs=0;titles.forEach((t,i)=>{const tt=' '+String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ')+' ';const sc=w.filter(x=>tt.includes(' '+x)).length/w.length;if(sc>bs){bs=sc;best=i}});
+  return bs>=0.6?best+1:null},
  async handle(text,l,ctx){
   if(!window.p2desk||!p2desk.yt)return null;
-  l=l.replace(/\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore)$/,'').trim();
-  const yt=this.YT.test(l),vid=this.VIDEO.test(l);
-  // the video that's playing (only when YouTube was used, or the sentence says "video")
-  const c=await this.control(l,yt||vid);if(c!=null)return c;
+  l=l.replace(/\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore)$/,'').replace(/^(?:can you|could you|kun je|kan je|peux-tu|kannst du|poți|poti|puoi)\s+/,'').trim();
+  const front=/youtube/i.test(ctx&&ctx.title||'');
+  const yt=this.YT.test(l),vid=this.VIDEO.test(l),near=yt||vid||front||this.recent();
+  // the video that's playing (only when YouTube was used, is in front, or the sentence says "video")
+  const c=await this.control(l,yt||vid,front);if(c!=null)return c;
   // "a random video on my For You", "a video of your choice"
-  if((yt||vid||this.recent())&&(this.FY.test(l)&&(yt||vid)||this.CHOICE.test(l)&&(yt||vid)))return this.random(!this.FY.test(l));
+  if((yt||vid||this.recent())&&(this.FY.test(l)&&(yt||vid)||this.CHOICE.test(l)&&(yt||vid))){if(this.old())return DeskWin.old&&ww('old');return this.random(!this.FY.test(l))}
   // "show me something different", "another one", "the next one"
-  if(this.recent()&&this.DIFF.test(l)&&!/\b(?:search|zoek|cherche|such|caută|cauta|cerca)\b/.test(l))return this.say(await this.run('other'),'next');
-  if(this.recent()&&this.NEXT.test(l))return this.say(await this.run('next'),'next');
+  if(near&&this.DIFF.test(l)&&!/\b(?:search|zoek|cherche|such|caută|cauta|cerca)\b/.test(l)){if(this.old())return ww('old');return this.say(await this.run('other'),'next')}
+  if(near&&this.NEXT.test(l)){if(this.old())return ww('old');const st=await this.run('state');if(!st.list){await this.run('keys',{k:'ytnext'});return ''}return this.say(await this.run('next'),'next')}
   // "search for cats and then show me the 2nd video"
   const parts=l.split(this.THEN),first=parts[0],then=parts.length>1?parts.slice(1).join(' '):'';
   let q=null;for(const re of this.SEARCH){const m=first.match(re);if(m){q=m[1];break}}
   if(q!=null){q=q.replace(/^(?:a |an |some |een |un |une |ein |eine )?(?:videos?|vids?|filmpjes?|vidéos?)\s+(?:of|about|on|van|over|de|sur|von|über|despre|di|su)\s+/,'').replace(/\s+(?:videos?|vids?|filmpjes?|vidéos?)$/,'').trim();
-   // "search for X" goes to YouTube only when it's about videos, or YouTube is what was used just now
-   // (YouTube in front counts too; "search Netflix for …" and "… on Amazon" are other sites, see desk-pc.js)
+   // "search for X" goes to YouTube only when it's about videos, or YouTube is in front or was used just now
+   // ("search Netflix for …" and "… on Amazon" are other sites, see desk-pc.js)
    const other=!yt&&typeof DeskPC!=='undefined'&&(()=>{const m=first.match(/\s(?:on|op|sur|auf|pe|su|in)\s+([a-z. ]{1,20})$/)||first.match(/^(?:search|zoek(?: op)?|cherche sur|such\w* (?:auf|in|bei)|caută pe|cauta pe|cerca su)\s+([a-z. ]{1,20}?)\s+(?:for|naar|pour|nach|după|dupa|per)\s/);return !!(m&&DeskPC.site(m[1]))||/^(?:search|zoek|cherche|such|caută|cauta|cerca)\w*\s+(?:the web|the internet|online|op internet|sur internet|im internet|pe internet|su internet)\b/.test(first)})();
-   const forYT=!other&&(yt||vid||(then&&this.ord(then)!=null)||/youtube/i.test(ctx&&ctx.title||''));
+   const forYT=!other&&(yt||vid||front||(then&&this.ord(then)!=null));
    if(forYT&&q&&!/^(?:youtube|you tube|yt)$/.test(q)){
-    if(/^(?:something|anything|iets|quelque chose|etwas|ceva|qualcosa)$/.test(q))return this.random(true);
-    const r=await this.run('search',q);if(r.consent||r.error)return this.say(r);
+    if(/^(?:something|anything|iets|quelque chose|etwas|ceva|qualcosa)$/.test(q)){if(this.old())return ww('old');return this.random(true)}
     let n=then?this.ord(then):null;
     if(n==null&&then&&/\b(?:play|watch|open|speel|joue|spiel|pune|riproduci|it|het|le|es|lo)\b/.test(then))n=1;
     // "show me a video of X": one video, so play the first; "show me videos of X": the list
     if(n==null&&/^(?:please\s+)?(?:show me|play me|play|give me|toon me|montre-moi|zeig mir|arată-mi|arata-mi|mostrami|fammi vedere)\s+(?:a|an|een|un|une|ein|eine|uno)\s+(?:video|vid|filmpje|vidéo|videoclip)\b/.test(first))n=1;
     if(n==null&&/\bon (?:youtube|you tube|yt)$/.test(first)&&/^(?:play|speel|joue|spiel|pune|riproduci|metti)\b/.test(first))n=1;
-    if(n!=null){this.lastN=n;return this.say(await this.run('pick',n))}
-    return r.count?yw('list',{q}):yw('fail')}}
-  // "the 2nd one", "number 3" (after YouTube showed its numbers)
-  if(!then&&l.split(/\s+/).length<=8&&!/\b(?:minutes?|seconds?|minuten|seconden|secondes|sekunden|minuti|secondi|secunde)\b/.test(l)){
+    if(this.old())return this.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q));
+    if(n!=null){const r=await this.run('search',{q,show:false});if(r.consent||r.error)return this.say(r);this.lastN=n;return this.say(await this.run('pick',n))}
+    const r=await this.run('search',{q});if(r.consent||r.error)return this.say(r);return ''}}
+  // "the 2nd one", "number 3", "play the Lamborghini one" (after a search)
+  // ("30 seconds" is skipping, but "the second video" is a number)
+  if(!then&&l.split(/\s+/).length<=10&&!/\b(?:\d+|a|an|one|two|three|half a|een|twee|une?|deux|eine?|zwei|o|un|doi|due|tre)\s+(?:minutes?|seconds?|minuten|minuut|seconden|secondes|sekunden|minuti|secondi|secunde|minute)\b/.test(l)){
    const n=this.ord(l);
-   if(n!=null&&(this.recent()||yt||vid)){const st=await this.run('state');if(st.open&&st.list||yt||vid){this.lastN=n;return this.say(await this.run('pick',n))}}}
-  // "open YouTube", "go to YouTube"
-  if(/^(?:please\s+)?(?:open(?: up)?|start|launch|go to|show(?: me)?|ga naar|open|toon|ouvre|lance|va sur|öffne|starte|geh auf|deschide|pornește|porneste|du-te pe|apri|avvia|vai su)\s+(?:the\s+)?(?:youtube|you tube)(?:\s+(?:app|website|site))?$|^(?:youtube|you tube)(?:\s+(?:open|openen|aan|please))?$/.test(l)){
-   const r=await this.run('home');if(r.consent||r.error)return this.say(r);return yw('home')}
-  if(/^(?:close|stop|hide|sluit|ferme|schließ|schliess|închide|inchide|chiudi)\s+(?:the\s+)?(?:youtube|you tube)$/.test(l)){await this.run('close');return ''}
+   if(n!=null&&near){if(this.old())return ww('old');this.lastN=n;return this.say(await this.run('pick',n))}
+   if(near&&/^(?:play|open|watch|show(?: me)?|click(?: on)?|put on|start|speel|open|bekijk|toon|joue|ouvre|regarde|montre|spiel|öffne|zeig|pune|deschide|arată|arata|riproduci|apri|guarda|mostra)\s+/.test(l)&&!this.old()){
+    const st=await this.run('state');const k=st.titles&&st.titles.length?this.byTitle(l,st.titles):null;
+    if(k){this.lastN=k;return this.say(await this.run('pick',k),'n')}}}
+  // "open YouTube", "go to YouTube": the YouTube window if one's open, otherwise a new tab in your browser
+  if(/^(?:please\s+)?(?:open(?: up)?|start|launch|go to|show(?: me)?|bring up|switch to|ga naar|open|toon|ouvre|lance|va sur|öffne|starte|geh auf|deschide|pornește|porneste|du-te pe|apri|avvia|vai su)\s+(?:the\s+)?(?:youtube|you tube)(?:\s+(?:app|website|site|tab|page))?$|^(?:youtube|you tube)(?:\s+(?:open|openen|aan|please))?$/.test(l)){
+   if(this.old())return this.open('https://www.youtube.com/');
+   const r=await this.run('open');if(r.error)return this.say(r);return ''}
   return null},
  async random(choice){
   let r=await this.run('random');
-  if(r.empty&&choice){   // nothing on the start page yet (not signed in): Thaleon picks a topic
+  if(r.empty||r.nolist){   // nothing on the start page (not signed in there): Thaleon picks a topic
    const topics=yw('topics'),q=topics[Math.floor(Math.random()*topics.length)];
-   const s=await this.run('search',q);if(s.consent||s.error)return this.say(s);
+   const s=await this.run('search',{q,show:false});if(s.consent||s.error)return this.say(s);
    r=await this.run('pick',1+Math.floor(Math.random()*Math.min(5,s.count||1)));return this.say(r,'pick')}
   return this.say(r,choice?'pick':'fy')},
- // pause, play, full screen, skip ahead or back, YouTube's own next video, start over, subtitles
- async control(l,named){
-  const FULL=/\b(?:full ?screen|fullscreen|volledig scherm|beeldvullend|plein écran|plein ecran|vollbild|ecran complet|ecran întreg|schermo intero)\b/;
+ // the video in the YouTube tab: pause, play, skip ahead or back, YouTube's next video, start over, subtitles
+ // (full screen and closing are window things: desk-win.js)
+ async control(l,named,front){
   const SEC=l.match(/\b(\d{1,3}|a|an|one|half a|een|une?|eine?|o|un|mezzo)\s*(seconds?|secs?|minutes?|mins?|seconden|minuten|minuut|secondes|sekunden|minute|secunde|minut|secondi|minuti|minuto)\b/);
   let k=null,n=0;
-  if(FULL.test(l))k=/\b(?:exit|leave|close|stop|off|uit|verlaat|sluit|quitte|sors|ferme|beend\w*|verlass\w*|ieși|iesi|închide|inchide|esci|chiudi)\b/.test(l)?'exitfull':'full';
-  else if(SEC&&/\b(?:skip|forward|fast forward|ahead|jump|go|vooruit|spoel|doorspoelen|verder|avance|saute|vor|spul|spring|înainte|inainte|sari|avanti|salta|back|rewind|backward|terug|recule|retour|zurück|înapoi|inapoi|indietro)\b/.test(l)){
+  if(SEC&&/\b(?:skip|forward|fast forward|ahead|jump|go|vooruit|spoel|doorspoelen|verder|avance|saute|vor|spul|spring|înainte|inainte|sari|avanti|salta|back|rewind|backward|terug|recule|retour|zurück|înapoi|inapoi|indietro)\b/.test(l)){
    const x=SEC[1];n=+x||(/^half/.test(x)?0.5:1);if(/^(?:m)/.test(SEC[2]))n*=60;
    if(/\b(?:back|rewind|backward|terug|recule|retour|zurück|înapoi|inapoi|indietro)\b/.test(l))n=-n;k='seek'}
   else if(/^(?:start (?:it )?over|from the (?:start|beginning)|restart(?: the video)?|opnieuw(?: beginnen)?|vanaf het begin|recommence|depuis le début|von vorne|nochmal von vorne|de la început|de la inceput|da capo|dall'inizio|ricomincia)$/.test(l))k='restart';
   else if(/\b(?:subtitles?|captions?|ondertitel\w*|sous-titres?|untertitel\w*|subtitrar\w*|sottotitoli)\b/.test(l))k='captions';
   else if(/^(?:pause|stop|resume|play|continue|unpause)(?: (?:the |this )?(?:video|youtube|it))?$|^(?:pauze|pauzeer|stop|hervat|speel verder|ga verder)(?: (?:de |het )?(?:video|filmpje|youtube))?$|^(?:pause|reprends|arrête|mets en pause)(?: (?:la )?(?:vidéo|youtube))?$|^(?:pausier\w*|pause|stopp|weiter|fortsetzen)(?: (?:das )?(?:video|youtube))?$|^(?:pauză|pauza|pune pauză|oprește|opreste|continuă|continua)(?: (?:videoclipul|video|youtube))?$|^(?:pausa|metti in pausa|ferma|riprendi|continua)(?: (?:il )?(?:video|youtube))?$/.test(l)){
-   const st=await this.run('state');
-   // plain "pause" goes to YouTube only when YouTube is what's playing (or was used last); otherwise it's the music
-   if(!st.open||!st.video)return named&&/\b(?:video|youtube|filmpje|vidéo)\b/.test(l)?yw('nowin'):null;
-   const stop=/^(?:pause|stop|pauze|pauzeer|arrête|mets en pause|pausier|stopp|pauză|pauza|pune pauză|oprește|opreste|pausa|metti in pausa|ferma)\b/.test(l);
-   if(!st.playing&&stop)return null;
-   if(!named&&!st.playing&&!this.recent())return null;
-   k=stop?'pause':'play'}
-  else if(/^(?:skip (?:this )?(?:video|ad)|next video on youtube)$/.test(l))k=null;
+   // YouTube's own k key, but only with YouTube in front or named; otherwise the media key (music) does it
+   if(!front&&!(named&&/\b(?:video|youtube|filmpje|vidéo)\b/.test(l)))return null;
+   k='toggle'}
+  else if(/^(?:skip (?:this )?video|next video on youtube)$/.test(l))k='ytnext';
   if(!k)return null;
-  if(k!=='seek'&&k!=='pause'&&k!=='play'&&!named&&!this.recent()){const st=await this.run('state');if(!st.open)return null}
-  const r=await this.run('ctl',{k,n});
-  if(r.nowindow)return named||k==='full'?yw('nowin'):null;
+  if(!named&&!front&&!this.recent())return null;
+  if(this.old())return ww('old');
+  const r=await this.run('keys',{k,n});
+  if(r.nowindow)return named||front?yw('nowin'):null;
   return ''}};
+
+/* ---------- Windows, tabs and games by voice, in Paul2 for Windows (Paul2, Dec 21) ----------
+   "make it full screen, or close it, or move it to the left, make it smaller, bottom left… so one can lie in bed and
+   control everything with Thaleon"; "open Fortnite: it goes to the Epic Games launcher and clicks play; close Fortnite
+   closes it; exit Fortnite just switches away".
+   "it" is the window in front. A window can also be named: "move Spotify to the right", "go to Opera".
+   Own words in 6 languages (WW), so the app's i18n keys stay untouched. */
+const WW={
+ en:{waAsk:'Send “{text}” to {name} on WhatsApp?',waNo:'I couldn’t find WhatsApp on this PC. Install it, or open WhatsApp Web once in your browser.',waCall:'The chat with {name} is open on WhatsApp. The call button is at the top right.',waWho:'Who, on WhatsApp?',nowin:'I can’t find {name} on the screen.',nogame:'I can’t find {name} in Epic Games or Steam.',game:'Starting {name}.',old:'Get the new Paul2 for Windows for that: Settings, Thaleon.',newer:'A new Paul2 for Windows is ready',newerd:'Download it and install it over this one. Your settings stay.'},
+ nl:{waAsk:'“{text}” naar {name} sturen op WhatsApp?',waNo:'Ik vind WhatsApp niet op deze pc. Installeer het, of open WhatsApp Web één keer in je browser.',waCall:'Het gesprek met {name} staat open in WhatsApp. De belknop staat rechtsboven.',waWho:'Wie, op WhatsApp?',nowin:'Ik vind {name} niet op het scherm.',nogame:'Ik vind {name} niet in Epic Games of Steam.',game:'{name} start.',old:'Haal daarvoor de nieuwe Paul2 voor Windows: Instellingen, Thaleon.',newer:'Een nieuwe Paul2 voor Windows is klaar',newerd:'Download hem en installeer hem over deze heen. Je instellingen blijven.'},
+ fr:{waAsk:'Envoyer « {text} » à {name} sur WhatsApp ?',waNo:'Je ne trouve pas WhatsApp sur ce PC. Installe-le, ou ouvre WhatsApp Web une fois dans ton navigateur.',waCall:'La discussion avec {name} est ouverte sur WhatsApp. Le bouton d’appel est en haut à droite.',waWho:'Qui, sur WhatsApp ?',nowin:'Je ne trouve pas {name} à l’écran.',nogame:'Je ne trouve pas {name} dans Epic Games ou Steam.',game:'Je lance {name}.',old:'Pour ça, prends le nouveau Paul2 pour Windows : Réglages, Thaleon.',newer:'Un nouveau Paul2 pour Windows est prêt',newerd:'Télécharge-le et installe-le par-dessus celui-ci. Tes réglages restent.'},
+ de:{waAsk:'„{text}“ an {name} auf WhatsApp schicken?',waNo:'Ich finde WhatsApp nicht auf diesem PC. Installier es, oder öffne WhatsApp Web einmal im Browser.',waCall:'Der Chat mit {name} ist in WhatsApp offen. Der Anruf-Knopf ist oben rechts.',waWho:'Wen, auf WhatsApp?',nowin:'Ich finde {name} nicht auf dem Bildschirm.',nogame:'Ich finde {name} nicht in Epic Games oder Steam.',game:'{name} startet.',old:'Dafür brauchst du das neue Paul2 für Windows: Einstellungen, Thaleon.',newer:'Ein neues Paul2 für Windows ist bereit',newerd:'Lade es herunter und installiere es über dieses. Deine Einstellungen bleiben.'},
+ ro:{waAsk:'Trimit „{text}” către {name} pe WhatsApp?',waNo:'Nu găsesc WhatsApp pe acest PC. Instalează-l sau deschide WhatsApp Web o dată în browser.',waCall:'Conversația cu {name} e deschisă în WhatsApp. Butonul de apel e sus în dreapta.',waWho:'Cui, pe WhatsApp?',nowin:'Nu găsesc {name} pe ecran.',nogame:'Nu găsesc {name} în Epic Games sau Steam.',game:'Pornesc {name}.',old:'Pentru asta ia noul Paul2 pentru Windows: Setări, Thaleon.',newer:'Un nou Paul2 pentru Windows e gata',newerd:'Descarcă-l și instalează-l peste acesta. Setările rămân.'},
+ it:{waAsk:'Invio “{text}” a {name} su WhatsApp?',waNo:'Non trovo WhatsApp su questo PC. Installalo, oppure apri WhatsApp Web una volta nel browser.',waCall:'La chat con {name} è aperta su WhatsApp. Il pulsante di chiamata è in alto a destra.',waWho:'Chi, su WhatsApp?',nowin:'Non trovo {name} sullo schermo.',nogame:'Non trovo {name} in Epic Games o Steam.',game:'Avvio {name}.',old:'Per questo serve il nuovo Paul2 per Windows: Impostazioni, Thaleon.',newer:'È pronto un nuovo Paul2 per Windows',newerd:'Scaricalo e installalo sopra questo. Le impostazioni restano.'}};
+const ww=(k,o)=>{let s=(WW[LANG]||WW.en)[k]||WW.en[k]||k;for(const x in o||{})s=s.split('{'+x+'}').join(o[x]);return s};
+
+const DeskWin={
+ LATEST:'1.2.0',
+ // ---------- WhatsApp: "open the chat with Mila on WhatsApp", "call Dad on WhatsApp", "send Mila on WhatsApp that I'm late" ----------
+ WA:/\b(?:whats ?app|wa)\b/,pending:null,
+ NAME:/^(?:the\s+)?(?:chat|conversation|group|gesprek|groep|discussion|groupe|unterhaltung|gruppe|conversația|conversatia|grupul|la chat|il gruppo)\s+(?:with|of|met|van|avec|de|mit|von|cu|con)\s+/,
+ clean(n){return String(n||'').replace(this.NAME,'').replace(/^(?:my|mijn|mon|ma|mein\w*|al meu|a mea|mio|mia)\s+/,'').trim()},
+ async wa(o){try{return await p2desk.wa(o)||{}}catch(e){return {}}},
+ async whatsapp(text,l){if(!this.WA.test(l)||!window.p2desk)return null;if(this.old())return ww('old');
+  const ON='(?:on|in|via|op|in|via|sur|par|auf|über|per|pe|prin|su|con|tramite)';
+  let m;
+  // "send Mila on WhatsApp that I'm late", "whatsapp Mila that …", "send on whatsapp to Mila: …"
+  if((m=text.match(new RegExp('^(?:please\\s+)?(?:send|text|message|whatsapp|stuur|app|envoie|schick|schreib|trimite|invia|manda|scrivi)\\s+(?:a\\s+(?:message|whatsapp|bericht|message|nachricht|mesaj|messaggio)\\s+)?(?:'+ON+'\\s+whats ?app\\s+)?(?:to\\s+|naar\\s+|à\\s+|a\\s+|an\\s+|lui\\s+|către\\s+)?(.+?)\\s+(?:'+ON+'\\s+whats ?app\\s+)?(?:that|saying|dat|que|dass|că|ca|che|:)\\s+(.+)$','i')))&&this.WA.test(l)){
+   const name=this.clean(m[1]).replace(new RegExp('\\s+'+ON+'\\s+whats ?app$','i'),'').trim(),msg=m[2].trim().replace(/^(?:i'?m|ik ben)\b/i,x=>x);
+   if(!name)return ww('waWho');
+   this.pending={op:'send',name,text:msg};return ww('waAsk',{text:msg,name})}
+  // "call Dad on WhatsApp", "video call Mila on WhatsApp"
+  if((m=l.match(new RegExp('^(?:please\\s+)?(?:(?:video ?)?call|ring|phone|bel|videobel|appelle|ruf\\w*|sună|suna|chiama|videochiama)\\s+(.+?)\\s+'+ON+'\\s+whats ?app$|^(?:whats ?app)\\s+(?:call|bel|appelle|ruf|sună|suna|chiama)\\s+(.+)$')))){
+   const name=this.clean(m[1]||m[2]);if(!name)return ww('waWho');
+   const r=await this.wa({op:'open',name});if(r.nowa)return ww('waNo');if(!r.ok)return ww('nowin',{name:'WhatsApp'});
+   // with a model that can see the screen, Thaleon presses the call button itself (desk-pc.js); otherwise it says where it is
+   if(typeof DeskPC!=='undefined'&&Desk.cfg&&Desk.cfg.see){const s=await DeskPC.screen('In WhatsApp, in the open chat with '+name+', click the voice call button (the phone icon at the top right). Confirm the call if WhatsApp asks.',{});if(s)return typeof s==='string'?s:s.text||''}
+   return ww('waCall',{name})}
+  // "open the chat with Mila on WhatsApp", "open WhatsApp with Mila", "go to Mila on WhatsApp"
+  if((m=l.match(new RegExp('^(?:please\\s+)?(?:open|go to|show(?: me)?|switch to|ga naar|open|toon|ouvre|va sur|montre|öffne|geh zu|zeig|deschide|du-te la|arată|arata|apri|vai a|mostra)\\s+(.+?)\\s+'+ON+'\\s+whats ?app$|^(?:open|ouvre|öffne|deschide|apri)\\s+whats ?app\\s+(?:with|for|met|voor|avec|pour|mit|für|cu|pentru|con|per)\\s+(.+)$')))){
+   const name=this.clean(m[1]||m[2]);
+   const r=await this.wa({op:'open',name});if(r.nowa)return ww('waNo');if(!r.ok)return ww('nowin',{name:'WhatsApp'});return ''}
+  if(/^(?:open|start|ga naar|ouvre|öffne|deschide|apri)\s+whats ?app$/.test(l)){const r=await this.wa({op:'open',name:''});return r.nowa?ww('waNo'):''}
+  return null},
+ // the answer to "Send … on WhatsApp?"
+ async answer(l){const p=this.pending;if(!p)return null;this.pending=null;
+  if(typeof DeskPC!=='undefined'&&DeskPC.YES.test(l)){const r=await this.wa(p);if(r.nowa)return ww('waNo');if(!r.ok)return ww('nowin',{name:'WhatsApp'});return ''}
+  if(typeof DeskPC!=='undefined'&&DeskPC.NO.test(l))return typeof xw==='function'?xw('no'):'';
+  return null},
+ // the app on this PC is older than what this page needs (window control, YouTube in the browser)
+ old(){return !(window.p2desk&&p2desk.win)},
+ newer(c){const v=String(c&&c.v||window.p2desk&&p2desk.version||'0').split('.').map(Number),l=this.LATEST.split('.').map(Number);for(let i=0;i<3;i++){if((v[i]||0)!==l[i])return (v[i]||0)<l[i]}return false},
+ IT:'it|this|that|this window|that window|the window|this one|this tab|the tab|l|le|la|les|lo|li|o|het|dit|dat|dit venster|het venster|le|la|ça|cette fenêtre|la fenêtre|es|das|das fenster|dieses fenster|asta|fereastra|asta fereastră|lo|questo|questa finestra|la finestra',
+ // "left", "bottom left", "links onder" -> left, bl …
+ POS:[['tl',/^(?:top|upper) left|left top|top-left|links ?boven|boven ?links|en haut à gauche|haut gauche|oben links|links oben|stânga sus|stanga sus|sus stânga|in alto a sinistra|alto a sinistra/],
+  ['tr',/^(?:top|upper) right|right top|top-right|rechts ?boven|boven ?rechts|en haut à droite|haut droite|oben rechts|rechts oben|dreapta sus|sus dreapta|in alto a destra|alto a destra/],
+  ['bl',/^(?:bottom|lower) left|left bottom|bottom-left|links ?onder|onder ?links|en bas à gauche|bas gauche|unten links|links unten|stânga jos|stanga jos|jos stânga|in basso a sinistra|basso a sinistra/],
+  ['br',/^(?:bottom|lower) right|right bottom|bottom-right|rechts ?onder|onder ?rechts|en bas à droite|bas droite|unten rechts|rechts unten|dreapta jos|jos dreapta|in basso a destra|basso a destra/],
+  ['left',/^left|links|gauche|stânga|stanga|sinistra/],['right',/^right|rechts|droite|dreapta|destra/],
+  ['top',/^top|upper half|boven|haut|oben|sus|alto/],['bottom',/^bottom|lower half|onder|bas|unten|jos|basso/],
+  ['center',/^(?:the )?(?:middle|center|centre)|midden|centre|milieu|mitte|centru|mijloc|centro|mezzo/]],
+ pos(s){s=String(s||'').replace(/^(?:the|de|het|le|la|die|das|den|il)\s+/,'').replace(/\s+(?:side|half|corner|of the screen|kant|helft|hoek|côté|moitié|coin|seite|hälfte|ecke|parte|jumătate|colț|lato|metà|angolo)$/g,'').trim();
+  for(const [k,re] of this.POS)if(re.test(s))return k;return null},
+ target(t){t=String(t||'').trim().replace(/^(?:the|my|de|het|mijn|le|la|mon|ma|die|das|den|mein\w*|il|lo|mio|mia)\s+/,'').replace(/\s+(?:window|app|venster|fenêtre|fenster|fereastra|fereastră|finestra|game|spel|jeu|spiel|joc|gioco)$/,'').trim();
+  return new RegExp('^(?:'+this.IT+')$').test(t)?'':t},
+ async run(act,name){try{return await p2desk.win({act,name:name||''})||{}}catch(e){return {}}},
+ // what to say after: nothing when it worked (you can see it), a short line when it didn't
+ // nothing to say when it worked (you see it). A named window that isn't open: not ours ("close the chat" is the app's).
+ async go(act,name){if(this.old())return ww('old');const r=await this.run(act,name);if(r.none)return name?null:ww('nowin',{name:'it'});return ''},
+ async handle(text,l,ctx){
+  if(!window.p2desk)return null;
+  const wa=await this.whatsapp(text,l);if(wa!=null)return wa;
+  l=l.replace(/^(?:please|can you|could you|kun je|kan je|peux-tu|kannst du|poți|poti|puoi)\s+/,'').replace(/\s+(?:please|alsjeblieft|svp|s'il te plaît|bitte|te rog|per favore)$/,'').trim();
+  // "ferme-le", "închide-l", "chiudilo": the little word for "it" comes off the verb
+  l=l.replace(/-(le|la|les|moi|l|o|mi)\b/g,' $1').replace(/^(chiudi|sposta|rendi|apri|mostra|metti|ingrandisci|rimpicciolisci|minimizza|massimizza|centra|ripristina|fai|fa)(lo|la|li|le)(?=\s|$)/,'$1 $2');
+  let m;
+  // games: "open Fortnite", "start Rocket League", "play Fortnite" (a game, not a song: only when that game is installed)
+  if((m=l.match(/^(?:open|start|launch|run|play|boot up|load|speel|open|start|lance|ouvre|joue à|joue a|starte|öffne|spiel|spiele|deschide|pornește|porneste|joacă|joaca|apri|avvia|gioca a)\s+(.{2,40}?)$/))&&!this.old()&&!/\b(?:youtube|spotify|video|song|music|playlist|chess|schaak|game against|tegen)\b/.test(m[1])){
+   const name=m[1].replace(/^(?:the|de|het|le|la|die|das|il)\s+/,'').replace(/\s+(?:game|spel|jeu|spiel|joc|gioco)$/,'');
+   try{const r=await p2desk.game(name);if(r&&r.ok)return ww('game',{name:r.name||name});if(r&&r.fail)return ww('nogame',{name})}catch(e){}}
+  // "show the desktop", "minimise everything"
+  if(/^(?:show(?: me)? (?:the )?desktop|go to (?:the )?desktop|minimi[sz]e (?:everything|all(?: windows)?)|hide (?:everything|all windows)|toon (?:het )?bureaublad|alles minimaliseren|afficher le bureau|bureau|desktop anzeigen|alles minimieren|arată desktopul|arata desktopul|mostra (?:il )?desktop)$/.test(l))return this.go('desktop');
+  // tabs and pages in the browser in front
+  const TAB=[['newtab',/^(?:open )?(?:a )?new tab|nieuw tabblad|nouvel onglet|neuer tab|neues tab|filă nouă|fila noua|nuova scheda$/],['closetab',/^close (?:this |the )?tab|sluit (?:dit |het )?tabblad|ferme (?:l'|cet )?onglet|tab schließen|schließ den tab|închide fila|inchide fila|chiudi (?:la )?scheda$/],
+   ['reopen',/^(?:reopen|bring back|undo close)(?: the)?(?: closed| last)? tab$/],['nexttab',/^(?:go to (?:the )?)?next tab|volgend tabblad|onglet suivant|nächster tab|fila următoare|scheda successiva$/],['prevtab',/^(?:go to (?:the )?)?(?:previous|last) tab|vorig tabblad|onglet précédent|vorheriger tab|fila anterioară|scheda precedente$/],
+   ['back',/^(?:go )?back(?: a page)?|previous page|ga terug|vorige pagina|retour|page précédente|zurück|înapoi|inapoi|indietro$/],['forward',/^(?:go )?forward(?: a page)?|next page|ga vooruit|volgende pagina|page suivante|vorwärts|înainte|avanti$/],
+   ['reload',/^(?:refresh|reload)(?: (?:the |this )?page)?|vernieuw(?: de pagina)?|actualise(?: la page)?|neu laden|aktualisieren|reîncarcă|reincarca|ricarica(?: la pagina)?$/],
+   ['zoomin',/^zoom in|inzoomen|zoom avant|vergrößern|mărește|mareste|ingrandisci$/],['zoomout',/^zoom out|uitzoomen|zoom arrière|verkleinern|micșorează|micsoreaza|rimpicciolisci$/],['zoomreset',/^(?:reset (?:the )?zoom|normal zoom|zoom (?:to )?100(?: percent|%)?)$/],
+   ['scrolldown',/^scroll(?: a bit)? down|scroll naar beneden|naar beneden scrollen|descends|défile vers le bas|runter ?scrollen|nach unten scrollen|scroll în jos|derulează în jos|scorri giù|scorri in basso$/],['scrollup',/^scroll(?: a bit)? up|scroll naar boven|naar boven scrollen|monte|défile vers le haut|hoch ?scrollen|nach oben scrollen|scroll în sus|derulează în sus|scorri su|scorri in alto$/],
+   ['top',/^(?:scroll |go )?(?:to )?the top(?: of the page)?|helemaal naar boven|tout en haut|ganz nach oben|sus de tot|in cima$/],['bottom',/^(?:scroll |go )?(?:to )?the bottom(?: of the page)?|helemaal naar beneden|tout en bas|ganz nach unten|jos de tot|in fondo$/]];
+  for(const [k,re] of TAB)if(re.test(l))return this.go(k);
+  // full screen for a window (a YouTube video goes full screen in desk-yt.js first)
+  if((m=l.match(/^(?:make |put |set |zet |mets |mach |fă |fa |metti )?(.*?)\s*(?:in |op |en |auf |pe |a |to )?(?:full ?screen|fullscreen|volledig scherm|beeldvullend|plein écran|plein ecran|vollbild|ecran complet|schermo intero)$/))&&!/^(?:exit|leave|close|stop|uit|quitte|beende|ieși|iesi|esci)\b/.test(l))return this.go('full',this.target(m[1]));
+  if(/^(?:exit|leave|close|stop|end|get out of|undo) (?:the )?full ?screen|^(?:no|not) full ?screen|volledig scherm (?:uit|verlaten)|quitte le plein écran|vollbild (?:beenden|verlassen)|ieși din ecran complet|esci da schermo intero$/.test(l))return this.go('unfull');
+  // "move it to the left", "put Spotify bottom right", "snap YouTube to the right half"
+  if((m=l.match(/^(?:move|put|snap|drag|send|place|zet|verplaats|schuif|mets|déplace|deplace|setz|verschieb\w*|schieb|mută|muta|pune|sposta|metti)\s+(.+?)\s+(?:to |naar |in |op |à |a |nach |auf |în |in |pe |la |sulla |nella )?(?:the |de |het |la |le |die |den |il )?((?:top|upper|bottom|lower|left|right|middle|center|centre|links|rechts|boven|onder|midden|gauche|droite|haut|bas|milieu|oben|unten|mitte|stânga|stanga|dreapta|sus|jos|centru|sinistra|destra|alto|basso|centro)[\w\s-]*)$/))){
+   if(/\b(?:screen|monitor|display|scherm|écran|bildschirm|ecran|schermo)\b/.test(m[2])&&/\b(?:other|next|second|2nd|ander\w*|autre|ander\w*|celălalt|altro)\b/.test(m[2]))return this.go('nextscreen',this.target(m[1]));
+   const p=this.pos(m[2]);if(p)return this.go(p,this.target(m[1]))}
+  if((m=l.match(/^(?:move|put|send|zet|verplaats|mets|déplace|verschieb\w*|mută|muta|sposta)\s+(.+?)\s+(?:to|on|naar|op|sur|à|auf|pe|sul|sullo)\s+(?:the |de |het |l'|le |den |il |lo )?(?:other|next|second|2nd|ander\w*|tweede|autre|deuxième|ander\w*|zweit\w*|celălalt|celalalt|al doilea|altro|secondo)\s+(?:screen|monitor|display|scherm|écran|bildschirm|ecran|schermo)$/)))return this.go('nextscreen',this.target(m[1]));
+  // "bottom left", "to the left" on its own: the window in front
+  if(/^(?:to |naar |à |nach |în |a )?(?:the |de |het |la |le |die |den |il )?(?:top|upper|bottom|lower|left|right)(?: (?:left|right|half|side|corner))?$|^(?:links|rechts) ?(?:boven|onder)?$|^(?:boven|onder) ?(?:links|rechts)$|^(?:en )?(?:haut|bas) (?:à )?(?:gauche|droite)$|^(?:oben|unten) (?:links|rechts)$|^(?:stânga|stanga|dreapta) (?:sus|jos)$|^(?:in )?(?:alto|basso) a (?:sinistra|destra)$/.test(l)){const p=this.pos(l.replace(/^(?:to|naar|à|nach|în|a)\s+/,''));if(p)return this.go(p,'')}
+  // "make it smaller", "make YouTube bigger", "maximise it", "minimise Spotify"
+  if((m=l.match(/^(?:make|maak|rends|fais|mach|fă|fa|rendi|fai)\s+(.+?)\s+(?:a bit |a little |much |way |iets |wat |veel |un peu |plus |etwas |viel |puțin |putin |mai |un po' |molto )?(smaller|bigger|larger|small|big|large|kleiner|groter|klein|groot|plus petit|plus grand|petit|grand|größer|kleiner|groß|mai mic|mai mare|mic|mare|più piccolo|più grande|piccolo|grande)$/))){
+   const k=/^(?:smaller|small|kleiner|klein|plus petit|petit|mai mic|mic|più piccolo|piccolo)$/.test(m[2])?'smaller':'bigger';return this.go(k,this.target(m[1]))}
+  if((m=l.match(/^(?:maximi[sz]e|maximaliseer|maximise|maximiere|maximizează|maximizeaza|massimizza|enlarge)\s*(.*)$/)))return this.go('max',this.target(m[1]));
+  if((m=l.match(/^(?:minimi[sz]e|minimaliseer|minimise|minimiere|minimizează|minimizeaza|minimizza|hide)\s*(.*)$/))&&!/^(?:everything|all)/.test(m[1]))return this.go('min',this.target(m[1]));
+  if((m=l.match(/^(?:restore|un-?maximi[sz]e|herstel|restaure|wiederherstellen|restaurează|restaureaza|ripristina)\s*(.*)$/)))return this.go('restore',this.target(m[1]));
+  if((m=l.match(/^(?:center|centre|centreer|centre|zentrier\w*|centrează|centreaza|centra)\s*(.*)$/)))return this.go('center',this.target(m[1]));
+  // "exit Fortnite" (out of the way, still running) and "close Fortnite" / "quit Fortnite" (closed)
+  if((m=l.match(/^(?:exit|leave|get out of|switch away from|tab out of|verlaat|sors de|quitte un instant|verlass\w*|ieși din|iesi din|esci da)\s+(.+)$/))&&!/full ?screen/.test(m[1]))return this.go('exit',this.target(m[1]));
+  if((m=l.match(/^(?:close|quit|kill|sluit|ferme|quitte|schließ\w*|schliess\w*|beende|închide|inchide|chiudi)\s+(.+)$/))&&!/\b(?:tab|tabblad|onglet|fila|scheda)\b/.test(m[1])){
+   const t=this.target(m[1]);if(/^(?:the music|music|spotify music|de muziek)$/.test(t))return null;return this.go('close',t)}
+  if(/^(?:close|sluit|ferme|schließ|schliess|închide|inchide|chiudi)$/.test(l))return this.go('close','');
+  // "go to Spotify", "switch to Opera": the window, when it's open (otherwise "open …" starts it)
+  if((m=l.match(/^(?:switch|go|jump|change|flip|ga|wissel|schakel|va|passe|bascule|geh|wechsle|wechsel|du-te|treci|comută|vai|passa)\s+(?:back\s+|terug\s+|zurück\s+|înapoi\s+)?(?:to|naar|à|a|au|zu|zum|zur|la|pe|in|su)\s+(.+)$/))&&!this.old()){
+   const t=this.target(m[1]);if(!t||/^(?:the )?(?:desktop|top|bottom|next tab|previous tab|sleep)$/.test(t))return null;
+   const r=await this.run('switch',t);if(r.ok)return '';return null}
+  if((m=l.match(/^(?:bring up|bring back|show me|show|toon|montre|zeig|arată|arata|mostra)\s+(?:the |my |de |mijn |le |la |mon |ma |die |das |mein\w* |il |la mia |il mio )?(.+?)\s+(?:window|venster|fenêtre|fenster|fereastra|finestra)$/))&&!this.old()){
+   const r=await this.run('switch',this.target(m[1]));if(r.ok)return '';return ww('nowin',{name:m[1]})}
+  return null},
+ // Settings > Thaleon: an older Paul2 for Windows than this page needs
+ settings(c){if(!this.newer(c))return '';
+  return '<a class="item" href="'+esc(Desk.DOWNLOAD)+'" download>'+I('download')+'<span class="t"><b>'+esc(ww('newer'))+'</b><small>'+esc(ww('newerd'))+'</small></span>'+I('chev','chev')+'</a>'}};
 
 /* ---------- More of Thaleon in Paul2 for Windows (Paul2, Dec 21) ----------
    - websites in the browser you picked, searches with your search engine ("search for …", "google …",
@@ -8999,18 +9245,16 @@ const DeskPC={pending:null,pulling:false,
   let text='';try{text=await Hey.morning(Hey.speakable(xw('morningBtn')),true)}catch(e){}
   if(tok!==Hey.token)return;if(text)await Hey.say(text,tok);if(tok===Hey.token)Hey.end()},
  // ---------- Settings > Thaleon, under "Thaleon anywhere on this PC" ----------
- settings(c){const opt=(id,cls,on,label)=>'<button class="item '+cls+(on?' on':'')+'" type="button" data-v="'+esc(id)+'">'+I(on?'check':'globe')+'<span class="t"><b>'+esc(label)+'</b></span></button>';
-  let h='<div class="gt" style="padding-top:10px">'+esc(xw('brH'))+'</div>'+(c.browsers||[['default','']]).map(([id,n])=>opt(id,'deskbr',(c.browser||'default')===id,id==='default'?xw('brDef'):n)).join('')+
-   '<div class="gt" style="padding-top:10px">'+esc(xw('enH'))+'</div><div class="item deskeng">'+I('search')+'<span class="t"><select id="deskeng" aria-label="'+esc(xw('enH'))+'">'+(c.engines||[]).map(([id,n])=>'<option value="'+esc(id)+'"'+(c.engine===id?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span></div>'+
-   '<label class="item">'+I('sun')+'<span class="t"><b>'+esc(xw('morn'))+'</b><small>'+esc(xw('mornd'))+'</small></span>'+sw('deskmorn',!!c.morning)+'</label>'+
-   '<div class="item">'+I('monitor')+'<span class="t"><b>'+esc(xw('see'))+'</b><small>'+esc(xw('seed'))+'</small>'+(c.see?'<small class="heyst">'+esc(xw('seeOk',{m:c.see}))+'</small>':c.ollama?'<small>'+esc(this.pulling?xw('seeGetting'):xw('seeNo'))+'</small>':'<small>'+esc(xw('seeNoOllama'))+'</small>')+'</span>'+(!c.see&&c.ollama&&!this.pulling?'<button class="btn sm" type="button" id="desksee">'+esc(xw('seeGet'))+'</button>':'')+'</div>';
-  if(this.owner())h+='<div class="gt" style="padding-top:10px">'+esc(xw('own'))+'</div>'+
+ brDef(){return xw('brDef')},
+ // inside "More settings": the morning offer, screen control (on the PC itself), and @paul2's server and away mode
+ settings(c){const here=c.here!==false;
+  let h='<label class="item">'+I('sun')+'<span class="t"><b>'+esc(xw('morn'))+'</b><small>'+esc(xw('mornd'))+'</small></span>'+sw('deskmorn',!!c.morning)+'</label>';
+  if(here)h+='<div class="item">'+I('monitor')+'<span class="t"><b>'+esc(xw('see'))+'</b><small>'+esc(xw('seed'))+'</small>'+(c.see?'<small class="heyst ok">'+esc(xw('seeOk',{m:c.see}))+'</small>':c.ollama?'<small>'+esc(this.pulling?xw('seeGetting'):xw('seeNo'))+'</small>':'<small>'+esc(xw('seeNoOllama'))+'</small>')+'</span>'+(!c.see&&c.ollama&&!this.pulling?'<button class="btn sm" type="button" id="desksee">'+esc(xw('seeGet'))+'</button>':'')+'</div>';
+  if(this.owner()&&here)h+='<div class="gt" style="padding-top:10px">'+esc(xw('own'))+'</div>'+
    '<div class="item">'+I('key')+'<span class="t"><b>'+esc(xw('host'))+'</b><small>'+esc(xw('hostd'))+'</small><input id="deskhost" type="text" spellcheck="false" autocomplete="off" placeholder="root@…" value="'+esc(c.sshHost||'')+'"></span><button class="btn sm" type="button" id="deskhostok">'+esc(xw('save'))+'</button></div>'+
    '<div class="item">'+I('moon')+'<span class="t"><b>'+esc(c.awayUntil?xw('awayOn',{date:new Date(c.awayUntil).toLocaleDateString(LOC(),{day:'numeric',month:'long'})}):xw('awayOff'))+'</b></span>'+(c.awayUntil?'<button class="btn sm" type="button" id="deskawayoff">'+esc(xw('awayStop'))+'</button>':'')+'</div>';
   return h},
  bind(w,set,redraw){const q=id=>w.querySelector('#'+id);
-  w.querySelectorAll('.deskbr').forEach(b=>b.onclick=()=>set({browser:b.dataset.v}));
-  if(q('deskeng'))q('deskeng').onchange=e=>set({engine:e.target.value});
   if(q('deskmorn'))q('deskmorn').onchange=e=>set({morning:e.target.checked});
   if(q('deskhostok'))q('deskhostok').onclick=()=>set({sshHost:q('deskhost').value.trim()});
   if(q('deskawayoff'))q('deskawayoff').onclick=async()=>{await this.awayOff();redraw()};

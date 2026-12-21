@@ -260,18 +260,16 @@ const DeskPC={pending:null,pulling:false,
   let text='';try{text=await Hey.morning(Hey.speakable(xw('morningBtn')),true)}catch(e){}
   if(tok!==Hey.token)return;if(text)await Hey.say(text,tok);if(tok===Hey.token)Hey.end()},
  // ---------- Settings > Thaleon, under "Thaleon anywhere on this PC" ----------
- settings(c){const opt=(id,cls,on,label)=>'<button class="item '+cls+(on?' on':'')+'" type="button" data-v="'+esc(id)+'">'+I(on?'check':'globe')+'<span class="t"><b>'+esc(label)+'</b></span></button>';
-  let h='<div class="gt" style="padding-top:10px">'+esc(xw('brH'))+'</div>'+(c.browsers||[['default','']]).map(([id,n])=>opt(id,'deskbr',(c.browser||'default')===id,id==='default'?xw('brDef'):n)).join('')+
-   '<div class="gt" style="padding-top:10px">'+esc(xw('enH'))+'</div><div class="item deskeng">'+I('search')+'<span class="t"><select id="deskeng" aria-label="'+esc(xw('enH'))+'">'+(c.engines||[]).map(([id,n])=>'<option value="'+esc(id)+'"'+(c.engine===id?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></span></div>'+
-   '<label class="item">'+I('sun')+'<span class="t"><b>'+esc(xw('morn'))+'</b><small>'+esc(xw('mornd'))+'</small></span>'+sw('deskmorn',!!c.morning)+'</label>'+
-   '<div class="item">'+I('monitor')+'<span class="t"><b>'+esc(xw('see'))+'</b><small>'+esc(xw('seed'))+'</small>'+(c.see?'<small class="heyst">'+esc(xw('seeOk',{m:c.see}))+'</small>':c.ollama?'<small>'+esc(this.pulling?xw('seeGetting'):xw('seeNo'))+'</small>':'<small>'+esc(xw('seeNoOllama'))+'</small>')+'</span>'+(!c.see&&c.ollama&&!this.pulling?'<button class="btn sm" type="button" id="desksee">'+esc(xw('seeGet'))+'</button>':'')+'</div>';
-  if(this.owner())h+='<div class="gt" style="padding-top:10px">'+esc(xw('own'))+'</div>'+
+ brDef(){return xw('brDef')},
+ // inside "More settings": the morning offer, screen control (on the PC itself), and @paul2's server and away mode
+ settings(c){const here=c.here!==false;
+  let h='<label class="item">'+I('sun')+'<span class="t"><b>'+esc(xw('morn'))+'</b><small>'+esc(xw('mornd'))+'</small></span>'+sw('deskmorn',!!c.morning)+'</label>';
+  if(here)h+='<div class="item">'+I('monitor')+'<span class="t"><b>'+esc(xw('see'))+'</b><small>'+esc(xw('seed'))+'</small>'+(c.see?'<small class="heyst ok">'+esc(xw('seeOk',{m:c.see}))+'</small>':c.ollama?'<small>'+esc(this.pulling?xw('seeGetting'):xw('seeNo'))+'</small>':'<small>'+esc(xw('seeNoOllama'))+'</small>')+'</span>'+(!c.see&&c.ollama&&!this.pulling?'<button class="btn sm" type="button" id="desksee">'+esc(xw('seeGet'))+'</button>':'')+'</div>';
+  if(this.owner()&&here)h+='<div class="gt" style="padding-top:10px">'+esc(xw('own'))+'</div>'+
    '<div class="item">'+I('key')+'<span class="t"><b>'+esc(xw('host'))+'</b><small>'+esc(xw('hostd'))+'</small><input id="deskhost" type="text" spellcheck="false" autocomplete="off" placeholder="root@…" value="'+esc(c.sshHost||'')+'"></span><button class="btn sm" type="button" id="deskhostok">'+esc(xw('save'))+'</button></div>'+
    '<div class="item">'+I('moon')+'<span class="t"><b>'+esc(c.awayUntil?xw('awayOn',{date:new Date(c.awayUntil).toLocaleDateString(LOC(),{day:'numeric',month:'long'})}):xw('awayOff'))+'</b></span>'+(c.awayUntil?'<button class="btn sm" type="button" id="deskawayoff">'+esc(xw('awayStop'))+'</button>':'')+'</div>';
   return h},
  bind(w,set,redraw){const q=id=>w.querySelector('#'+id);
-  w.querySelectorAll('.deskbr').forEach(b=>b.onclick=()=>set({browser:b.dataset.v}));
-  if(q('deskeng'))q('deskeng').onchange=e=>set({engine:e.target.value});
   if(q('deskmorn'))q('deskmorn').onchange=e=>set({morning:e.target.checked});
   if(q('deskhostok'))q('deskhostok').onclick=()=>set({sshHost:q('deskhost').value.trim()});
   if(q('deskawayoff'))q('deskawayoff').onclick=async()=>{await this.awayOff();redraw()};

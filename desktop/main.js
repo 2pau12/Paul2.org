@@ -1,6 +1,9 @@
 /* Paul2 for Windows, with Thaleon anywhere on the PC (Paul2, Dec 21: "a Jarvis for PC and laptop", "built into the
    Paul2 app on PC and laptop", "one can turn it on in settings").
-   - Runs Paul2 (https://paul2.org) in its own window that hides to the tray, so Thaleon is there even when it's "closed".
+   - A helper in the hidden icons (Paul2, Dec 21: "one of the background apps… so one doesn't have to juggle two apps").
+     It keeps paul2.org open in a hidden window (that's where Thaleon listens and thinks); "Open Paul2" goes to
+     paul2.org in your browser, and the settings live there too (Settings > Thaleon), kept in your account.
+     The window only shows to sign in, and for calls.
    - Settings > Thaleon > "Thaleon anywhere on this PC" (off until switched on): a shortcut (Alt+Space by default; the
      Copilot key too) or "Hey Thaleon" drops a bar down from the top of the screen, over whatever you're doing.
      Talk, or type in it.
@@ -9,6 +12,7 @@
 const { app, BrowserWindow, globalShortcut, Tray, Menu, ipcMain, screen, shell, session, clipboard, nativeImage, desktopCapturer, nativeTheme, powerMonitor, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const http = require('http');
 const win = require('./win');
 const yt = require('./yt');
@@ -74,7 +78,12 @@ function makeApp(show) {
   wc.on('will-navigate', (e, url) => { if (!trusted(url)) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
   wc.on('render-process-gone', () => setTimeout(() => { if (!quitting && appWin) appWin.reload(); }, 1500));
 }
-function showApp() { if (!appWin) return; if (appWin.isMinimized()) appWin.restore(); appWin.show(); appWin.focus(); }
+function showWin() { if (!appWin) return; if (appWin.isMinimized()) appWin.restore(); appWin.show(); appWin.focus(); }
+// "Open Paul2": paul2.org in your browser, once you're signed in here (a call, or signing in, needs the window itself)
+function showApp(hash) {
+  if (hash === 'call' || !state.user) return showWin();
+  pc.openUrl(ORIGIN + '/' + (typeof hash === 'string' && /^#\/[\w\/-]*$/.test(hash) ? hash : ''), cfg);
+}
 
 // ---------- the bar at the top ----------
 const BAR_W = 720;
@@ -130,10 +139,11 @@ function menu() {
   const away = cfg.awayUntil > Date.now() ? ' · away mode until ' + new Date(cfg.awayUntil).toLocaleDateString() : '';
   tray.setToolTip((cfg.bar ? 'Paul2 · Thaleon: ' + label : 'Paul2') + away);
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open Paul2', click: showApp },
+    ...(state.user ? [{ label: 'Open Paul2', click: () => showApp('') }] : [{ label: 'Sign in to Paul2', click: showWin }]),
     ...(cfg.bar ? [{ label: 'Ask Thaleon    ' + label, click: hotkey }] : []),
-    { label: 'YouTube', click: () => yt.run('show') },
-    { label: 'Thaleon settings', click: () => { showApp(); toApp('go', '#/settings/thaleon'); } },
+    ...(state.user ? [{ label: 'Listen for “' + (state.word || 'BingBing') + '”', type: 'checkbox', checked: !!state.hey, click: () => toApp('hey', !state.hey) }] : []),
+    { label: 'YouTube', click: () => ytOpen() },
+    { label: 'Thaleon settings', click: () => { if (state.user) showApp('#/settings/thaleon'); else showWin(); } },
     { type: 'separator' },
     { label: 'Quit Paul2', click: () => { quitting = true; app.quit(); } }
   ]));
@@ -142,7 +152,7 @@ function menu() {
 async function cfgOut() {
   const tags = await local('/api/tags', null, 400);
   const models = (tags && tags.models || []).map(m => m.name);
-  return { bar: !!cfg.bar, key: cfg.key, copilot: !!cfg.copilot, startup: !!cfg.startup, localAI: !!cfg.localAI, keyOk, keys: KEYS, ollama: !!models.length,
+  return { pcName: os.hostname(), bar: !!cfg.bar, key: cfg.key, copilot: !!cfg.copilot, startup: !!cfg.startup, localAI: !!cfg.localAI, keyOk, keys: KEYS, ollama: !!models.length,
     see: pc.SEE.find(n => models.includes(n)) || models.find(n => /qwen.*vl|llava|gemma3|minicpm-v|llama3\.2-vision/i.test(n)) || null,
     browser: cfg.browser, browsers: pc.browsers(), engine: cfg.engine, engines: Object.entries(pc.ENGINES).map(([k, v]) => [k, v[0], v[1]]),
     morning: !!cfg.morning, sshHost: cfg.sshHost || '', awayUntil: cfg.awayUntil > Date.now() ? cfg.awayUntil : 0 };
@@ -176,8 +186,24 @@ ipcMain.on('bar', (e, s) => {
   toBar('state', { mode: s.mode || null, text: typeof s.text === 'string' ? s.text.slice(0, 3000) : undefined, keep: +s.keep || 0, offer: typeof s.offer === 'string' ? s.offer.slice(0, 80) : null, ask: !!s.ask });
 });
 ipcMain.on('lv', (e, v) => { if (fromApp(e) && barShown) toBar('lv', +v || 0); });
-ipcMain.on('showApp', e => { if (fromApp(e)) showApp(); });
-ipcMain.on('state', (e, s) => { if (!fromApp(e) || !s) return; state = { hey: !!s.hey, user: !!s.user }; if (tray) menu(); });
+// the morning briefing as a card in the drop-down (text only; images only from https)
+ipcMain.on('barcard', (e, c) => {
+  if (!fromApp(e) || !cfg.bar) return;
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const card = c && typeof c === 'object' && Array.isArray(c.sections) ? { title: str(c.title, 80), sections: c.sections.slice(0, 8).map(s => ({ h: str(s && s.h, 40), i: str(s && s.i, 12),
+    rows: (s && Array.isArray(s.rows) ? s.rows : []).slice(0, 14).map(r => ({ t: str(r && r.t, 8), x: str(r && r.x, 200), s: str(r && r.s, 60), late: !!(r && r.late), img: /^https:\/\//.test(str(r && r.img, 600)) ? str(r.img, 600) : '' })) })) } : null;
+  if (card) showBar(false);
+  toBar('card', card);
+});
+ipcMain.on('showApp', (e, h) => { if (fromApp(e)) showApp(typeof h === 'string' ? h : ''); });
+ipcMain.on('state', (e, s) => {
+  if (!fromApp(e) || !s) return;
+  state = { hey: !!s.hey, user: !!s.user, word: typeof s.word === 'string' ? s.word.slice(0, 20) : 'BingBing', on: !!s.on };
+  if (tray) menu();
+  // signed in: the window isn't needed any more. Said once, so people know where Paul2 went.
+  if (state.user && appWin && appWin.isVisible() && !cfg.told) { cfg.told = true; save(); appWin.hide();
+    try { tray.displayBalloon({ title: 'Paul2 runs here now', content: 'Say “' + state.word + '” or press ' + (KEYS.find(k => k[0] === cfg.key) || [0, cfg.key])[1] + ' anywhere. Settings: paul2.org, Settings, Thaleon.', iconType: 'info' }); } catch (err) {} }
+});
 ipcMain.handle('context', async e => { if (!fromApp(e)) return {}; lastCtx = await win.context(); return lastCtx; });
 // write into the box that had the cursor: through the clipboard and Ctrl+V (the text stays on the clipboard too)
 ipcMain.handle('type', async (e, text) => {
@@ -212,10 +238,181 @@ ipcMain.handle('app', async (e, name) => {
   return true;
 });
 ipcMain.handle('media', async (e, o) => fromApp(e) && o ? win.key(String(o.k), +o.n || 1) : false);
-// Thaleon's YouTube window (yt.js): For You, search, "the 2nd one", "something different", pause, full screen
+// "10% louder", "volume to 40": exact, through the sound card; the media keys stay the fallback
+ipcMain.handle('volume', async (e, o) => fromApp(e) && o ? win.volume(String(o.act || 'get'), +o.v || 0) : { vol: -1 });
+// ---------- YouTube, windows and tabs, games (Paul2, Dec 21: "open YouTube in my browser, not in the app", "make it full
+// screen, close it, move it to the left, make it smaller, bottom left… so one can lie in bed and control everything with
+// Thaleon", "open Fortnite… close Fortnite closes it, exit Fortnite just switches away") ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const BROWSER_PROC = /^(opera|chrome|msedge|firefox|brave|vivaldi)$/i;
+const isYT = c => !!(c && c.hwnd && /YouTube/i.test(c.title || '') && BROWSER_PROC.test(c.proc || ''));
+const hwndOf = w => { try { const b = w.getNativeWindowHandle(); return String(b.length >= 8 ? b.readBigUInt64LE(0) : b.readUInt32LE(0)); } catch (e) { return ''; } };
+const isBar = c => !!(c && bar && !bar.isDestroyed() && String(c.hwnd) === hwndOf(bar));
+// the window you mean by "it": the one in front (not Thaleon's own bar)
+async function target() { const c = await win.context(); if (c && c.hwnd && !isBar(c)) { lastCtx = c; return c; } return lastCtx && lastCtx.hwnd ? lastCtx : null; }
+async function wins() { return (await win.list()).filter(w => !isBar(w)); }
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const ALIAS = { browser: 'opera|chrome|msedge|firefox|brave|vivaldi', 'opera gx': 'opera', operagx: 'opera', opera: 'opera', chrome: 'chrome', 'google chrome': 'chrome',
+  edge: 'msedge', 'microsoft edge': 'msedge', firefox: 'firefox', brave: 'brave', vivaldi: 'vivaldi', 'file explorer': 'explorer', explorer: 'explorer', files: 'explorer',
+  word: 'winword', excel: 'excel', powerpoint: 'powerpnt', terminal: 'windowsterminal|powershell|cmd', powershell: 'powershell|windowsterminal', notepad: 'notepad',
+  'task manager': 'taskmgr', settings: 'systemsettings', 'windows settings': 'systemsettings', 'epic games': 'epicgameslauncher', epic: 'epicgameslauncher',
+  'epic games launcher': 'epicgameslauncher', steam: 'steamwebhelper|steam', spotify: 'spotify', discord: 'discord', claude: 'claude', calculator: 'calculatorapp|calc' };
+// "it", "YouTube", "Opera", "Spotify", "Fortnite" -> that window ({hwnd,title,proc}) or null
+async function findWin(name) {
+  name = String(name || '').trim().toLowerCase();
+  if (!name || /^(it|this|that|this window|that window|the window|this one)$/.test(name)) return target();
+  if (/^(paul ?2|thaleon)$/.test(name)) return appWin ? { hwnd: hwndOf(appWin), title: 'Paul2', proc: 'Paul2', own: true } : null;
+  const list = await wins();
+  if (/^(youtube|you tube)$/.test(name)) { const c = await win.context(); return isYT(c) ? c : list.find(isYT) || null; }
+  const a = ALIAS[name] || (name === 'the browser' || name === 'my browser' ? ALIAS.browser : null);
+  if (a) { const re = new RegExp('^(' + a + ')$', 'i'); return list.find(w => re.test(w.proc)) || null; }
+  const n = norm(name); if (n.length < 2) return null;
+  return list.find(w => norm(w.proc) === n) || list.find(w => n.length >= 3 && norm(w.title).includes(n)) || list.find(w => n.length >= 4 && norm(w.proc).includes(n)) || null;
+}
+const front = async t => t.own ? (showApp(), true) : (await win.win(t.hwnd, 'front')) === 'ok';
+const K = { ctrl: 0x11, shift: 0x10, alt: 0x12, win: 0x5B, esc: 0x1B, enter: 0x0D, del: 0x2E, tab: 0x09, left: 0x25, right: 0x27, up: 0x26, down: 0x28,
+  pgdn: 0x22, pgup: 0x21, home: 0x24, end: 0x23, f5: 0x74, f11: 0x7A, plus: 0xBB, minus: 0xBD, slash: 0xBF };
+const key = c => /^[a-z0-9]$/.test(c) ? c.toUpperCase().charCodeAt(0) : K[c];
+const press = (...keys) => win.combo(keys.map(key));
+const TABKEYS = { newtab: ['ctrl', 't'], closetab: ['ctrl', 'w'], reopen: ['ctrl', 'shift', 't'], nexttab: ['ctrl', 'tab'], prevtab: ['ctrl', 'shift', 'tab'],
+  back: ['alt', 'left'], forward: ['alt', 'right'], reload: ['f5'], zoomin: ['ctrl', 'plus'], zoomout: ['ctrl', 'minus'], zoomreset: ['ctrl', '0'],
+  scrolldown: ['pgdn'], scrollup: ['pgup'], top: ['home'], bottom: ['end'] };
+const fullBy = new Map();   // how a window was made full screen, so "exit full screen" undoes the same thing
+async function fullScreen(t, off) {
+  if (!(await front(t))) return false;
+  if (off) {
+    const how = fullBy.get(String(t.hwnd)); fullBy.delete(String(t.hwnd));
+    if (how === 'f11') await press('f11'); else if (how === 'max') await win.win(t.hwnd, 'restore'); else await press('esc');
+    return true;
+  }
+  const st = await yt.run('state');
+  const results = st.q && (t.title || '').toLowerCase().startsWith(st.q.toLowerCase() + ' - youtube');
+  if (isYT(t) && !/^\s*YouTube\s*$/.test(t.title) && !results) { await press('f'); fullBy.set(String(t.hwnd), 'yt'); }   // the video itself
+  else if (BROWSER_PROC.test(t.proc || '')) { await press('f11'); fullBy.set(String(t.hwnd), 'f11'); }
+  else { await win.win(t.hwnd, 'max'); fullBy.set(String(t.hwnd), 'max'); }
+  return true;
+}
+ipcMain.handle('win', async (e, o) => {
+  if (!fromApp(e) || !o || typeof o.act !== 'string') return null;
+  const act = o.act;
+  if (act === 'desktop') { await press('win', 'd'); return { ok: true }; }
+  if (act === 'list') return { list: (await wins()).map(w => ({ title: w.title, proc: w.proc })) };
+  const t = await findWin(o.name);
+  if (!t) return { none: true };
+  const info = { title: t.title, proc: t.proc };
+  let ok = true;
+  if (act === 'switch') ok = await front(t);
+  else if (act === 'exit') { if (t.own) appWin.minimize(); else ok = (await win.win(t.hwnd, 'min')) === 'ok'; }   // "exit Fortnite": out of the way, still running
+  else if (act === 'full' || act === 'unfull') ok = await fullScreen(t, act === 'unfull');
+  else if (act === 'nextscreen') { ok = await front(t); if (ok) await press('win', 'shift', 'right'); }   // Windows' own "move to the next screen"
+  else if (TABKEYS[act]) { ok = await front(t); if (ok) await press(...TABKEYS[act]); }
+  else if (act === 'close' && isYT(t) && (!o.name || /you ?tube/i.test(o.name) || /^(it|this|that)/i.test(o.name))) { ok = await front(t); if (ok) await press('ctrl', 'w'); info.tab = true; }   // YouTube is a tab: close the tab
+  else if (t.own) { if (act === 'close' || act === 'min') appWin.hide(); else if (act === 'max') appWin.maximize(); else ok = (await win.win(t.hwnd, act)) === 'ok'; }
+  else ok = (await win.win(t.hwnd, act)) === 'ok';
+  return Object.assign({ ok }, info);
+});
+let gamesAt = 0, gamesList = null;   // what's installed, read again after a minute
+function findGame(n) { if (!gamesList || Date.now() - gamesAt > 60000) { gamesList = pc.games(); gamesAt = Date.now(); } return pc.findGame(n, gamesList); }
+// "open Fortnite": through its launcher (Epic Games, Steam); "open Epic Games" / "open Steam": the launcher
+ipcMain.handle('game', async (e, name) => {
+  if (!fromApp(e) || typeof name !== 'string') return null;
+  const n = name.trim().toLowerCase();
+  const launcher = /^(epic|epic games|epic games launcher|the epic games launcher)$/.test(n) ? 'com.epicgames.launcher://store' : /^(steam|the steam app)$/.test(n) ? 'steam://open/main' : null;
+  const g = launcher ? { name, url: launcher } : findGame(n);
+  if (!g) return { none: true };
+  if (process.env.P2_SELFTEST) { pc.lastOpen = g.url; return { ok: true, name: g.name }; }
+  try { await shell.openExternal(g.url); } catch (err) { return { fail: true, name: g.name }; }
+  return { ok: true, name: g.name };
+});
+
+// WhatsApp (Paul2, Dec 21: "call people on WhatsApp, send messages there, open a certain chat"): the WhatsApp app
+// if it's installed (started through its whatsapp:// link), otherwise WhatsApp Web in the browser. A chat is found
+// with WhatsApp's own search (Ctrl+F in the app, Ctrl+Alt+/ on the web), the name, Enter. Sending = the text + Enter,
+// only after Thaleon asked (desk-win.js).
+async function waWin() { const list = await wins(); return list.find(w => /^whatsapp$/i.test(w.proc)) || list.find(w => /whatsapp/i.test(w.title) && BROWSER_PROC.test(w.proc)) || null; }
+async function waOpen(name) {
+  let t = await waWin();
+  if (!t) { try { await shell.openExternal('whatsapp://'); } catch (e) {} for (let i = 0; i < 24 && !t; i++) { await sleep(500); t = await waWin(); } }
+  if (!t) return { nowa: true };
+  if (!(await front(t))) return { nofocus: true };
+  await sleep(400);
+  const web = BROWSER_PROC.test(t.proc || '');
+  if (name) {
+    if (web) await press('ctrl', 'alt', 'slash'); else await press('ctrl', 'f');
+    await sleep(350); await press('ctrl', 'a'); await win.typeText(name); await sleep(1300); await press('enter'); await sleep(800);
+  }
+  return { ok: true, web };
+}
+ipcMain.handle('wa', async (e, o) => {
+  if (!fromApp(e) || !o || typeof o.op !== 'string') return null;
+  const name = typeof o.name === 'string' ? o.name.slice(0, 80) : '', text = typeof o.text === 'string' ? o.text.slice(0, 2000) : '';
+  if (process.env.P2_SELFTEST) { pc.lastWa = { op: o.op, name, text }; return { ok: true, web: false }; }
+  const r = await waOpen(name);
+  if (!r.ok) return r;
+  if (o.op === 'send' && text) { await win.typeText(text.replace(/\r?\n/g, ' ') + '\n'); r.sent = true; }
+  return r;
+});
+
+// YouTube plays in your browser. "Open YouTube": the YouTube window if there is one, otherwise a new tab.
+// A video Thaleon picks opens in the YouTube tab that's in front (its address bar), so videos don't pile up in tabs.
+const YT = yt.YT;
+async function ytOpen() {
+  const c = await win.context(); if (isYT(c)) return 'already';
+  const t = (await wins()).find(isYT);
+  if (t && (await win.win(t.hwnd, 'front')) === 'ok') return 'tab';
+  await pc.openUrl(YT + '/', cfg); return 'new';
+}
+async function ytGo(url) {
+  const c = await win.context();
+  const t = isYT(c) ? c : (await wins()).find(isYT);
+  if (t && (await win.win(t.hwnd, 'front')) === 'ok') {
+    await press('ctrl', 'l'); await sleep(180);
+    await win.typeText(url); await sleep(80);
+    await press('del'); await press('enter');   // Delete: drop what the address bar guessed after it
+    return 'tab';
+  }
+  await pc.openUrl(url, cfg); return 'new';
+}
+// YouTube's own keys in the YouTube tab: k pause/play, l/j 10 s, arrows 5 s, f full screen, c subtitles, 0 start, Shift+N next
+async function ytKeys(a) {
+  a = a || {};
+  const t = await findWin('youtube');
+  if (!t) return { nowindow: true };
+  if (!(await front(t))) return { nofocus: true };
+  const k = String(a.k || '');
+  if (k === 'pause' || k === 'play' || k === 'toggle') await press('k');
+  else if (k === 'seek') {
+    let n = Math.round(+a.n || 0); const fw = n >= 0; n = Math.abs(n);
+    for (let i = 0; i < Math.min(60, Math.floor(n / 10)); i++) { await press(fw ? 'l' : 'j'); await sleep(30); }
+    if (n % 10 >= 5) await press(fw ? 'right' : 'left');
+  }
+  else if (k === 'full') { await press('f'); fullBy.set(String(t.hwnd), 'yt'); }
+  else if (k === 'exitfull') await press('esc');
+  else if (k === 'ytnext') await press('shift', 'n');
+  else if (k === 'restart') await press('0');
+  else if (k === 'captions') await press('c');
+  else return { ok: false };
+  return { ok: true, title: t.title };
+}
 ipcMain.handle('yt', async (e, op, a) => {
   if (!fromApp(e) || typeof op !== 'string') return null;
-  try { return await yt.run(op, a); } catch (err) { return { error: String(err && err.message || err) }; }
+  try {
+    if (op === 'open') return { how: await ytOpen() };
+    if (op === 'keys') return await ytKeys(a);
+    if (op === 'front') { const c = await win.context(); return { front: isYT(c), title: c.title || '' }; }
+    if (op === 'search' && a && typeof a === 'object') {   // {q, show}: show the results in the browser too
+      const q = String(a.q || '').trim().slice(0, 200);
+      if (a.show === false) return await yt.run('search', q);
+      const how = await ytGo(YT + '/results?search_query=' + encodeURIComponent(q));
+      const p = yt.run('search', q);
+      if (a.wait) return Object.assign(await p, { how });
+      p.catch(() => {});
+      return { how, q };
+    }
+    const r = await yt.run(op, a);
+    if (r && r.url) r.how = await ytGo(r.url);
+    return r;
+  } catch (err) { return { error: String(err && err.message || err) }; }
 });
 // Ollama on this computer (Paul2's PC has it for Thaleon's bigger models): asked directly it's faster than going
 // through the server. Only localhost; nothing leaves the PC.
@@ -263,7 +460,7 @@ ipcMain.on('bar:typed', (e, text) => { if (fromBar(e) && typeof text === 'string
 ipcMain.on('bar:typing', e => { if (fromBar(e)) { typingNow = true; toApp('typing'); } });
 ipcMain.on('bar:cancel', e => { if (fromBar(e)) cancel(); });
 ipcMain.on('bar:offer', e => { if (fromBar(e)) { toApp('offer'); hideBar(); } });
-ipcMain.on('bar:size', (e, h) => { if (fromBar(e) && barShown) { const b = bar.getBounds(); bar.setBounds({ x: b.x, y: b.y, width: BAR_W, height: Math.max(60, Math.min(600, Math.round(+h) || 260)) }); } });
+ipcMain.on('bar:size', (e, h) => { if (fromBar(e) && barShown) { const b = bar.getBounds(); bar.setBounds({ x: b.x, y: b.y, width: BAR_W, height: Math.max(60, Math.min(840, Math.round(+h) || 260)) }); } });
 ipcMain.on('bar:hidden', e => { if (fromBar(e)) { bar.hide(); barShown = false; barMode = null; typingNow = false; } });
 
 // ---------- start ----------
@@ -274,7 +471,7 @@ app.whenReady().then(() => {
   makeApp(!hidden);
   makeBar();
   tray = new Tray(trayIcon());
-  tray.on('click', showApp);
+  tray.on('click', () => showApp(''));
   nativeTheme.on('updated', () => tray && tray.setImage(trayIcon()));
   registerKeys();
   startup();
@@ -286,7 +483,7 @@ app.whenReady().then(() => {
   setTimeout(morning, 25000);
   if (process.env.P2_SELFTEST) require(process.env.P2_SELFTEST)({ app, cfg, hotkey, registerKeys, cfgOut, toApp, get appWin() { return appWin; }, get bar() { return bar; } });   // checks on Linux, see README
 });
-app.on('second-instance', showApp);
+app.on('second-instance', () => showApp(''));
 app.on('window-all-closed', e => { /* stays in the tray */ });
 app.on('before-quit', () => { quitting = true; });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); win.stop(); });

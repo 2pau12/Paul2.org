@@ -191,7 +191,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   m=text.match(/^(?:please\s+)?(?:play|put on|speel|zet .+ op|joue|mets|spiel|spiele|cântă|canta|pune|suona|metti)\s+(.+?)(?:\s+on spotify|\s+op spotify|\s+sur spotify|\s+auf spotify|\s+pe spotify|\s+su spotify)?[.!?]*$/i);
   if(m&&!/\b(game|spel|jeu|spiel|joc|gioco|chess|schaak|échecs|schach|șah|scacchi)\b/i.test(m[1]))return this.music(text,m[1]);
   // "good morning": the date, today's plan and the weather; "what's on my plan today": just the plan
-  if(Hey.MORNING.test(text))return this.morning(text,true);
+  if(Hey.MORNING.test(text)||typeof Brief!=='undefined'&&Brief.ask(text))return this.morning(text,true);   // more ways to ask: brief.js
   if(Hey.TODAY.test(text)&&!Hey.NOTPLAN.test(text)&&Hey.planToday())return this.morning(text,false,Hey.TOMORROW.test(text));
   m=text.match(/\b(?:weather|weer|météo|meteo|temps|wetter|vremea|vreme|tempo)\b.*?\b(?:in|à|a|au|en|în|la|voor|für)\s+(\p{L}[\p{L}' .-]{1,40}?)(?:\s+(?:today|tomorrow|vandaag|morgen|aujourd'hui|demain|heute|azi|mâine|maine|oggi|domani))?[.!?]*$/iu);
   if(m)LS.set('p2m-th-city-'+meId(),m[1].trim());   // the morning summary uses the last place asked about
@@ -231,7 +231,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  async morning(said,greet,tomorrow){const now=new Date(),h=now.getHours(),out=[],day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(tomorrow?1:0)),iso=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
   if(greet)out.push(t(h<12?'Good morning!':h<18?'Good afternoon!':'Good evening!'));
   if(!tomorrow)out.push(t('It’s {date}.',{date:now.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}));
-  const plan=Hey.planToday();if(plan)try{out.push(this.dayText(await plan(iso),tomorrow))}catch(e){}
+  const plan=Hey.planToday();if(plan)try{const d=await plan(iso);out.push((typeof Brief!=='undefined'&&Brief.day(d,tomorrow))||this.dayText(d,tomorrow))}catch(e){}   // lessons as subjects, to-dos: brief.js
   const city=greet&&LS.get('p2m-th-city-'+meId());
   if(city)try{const r=await req('/api/p2/ai/ask',{body:{q:'weather in '+city+' today',history:[],lang:LANG,voice:true}});if(r&&/°C/.test(r.text||''))out.push(r.say||Hey.weatherSpeech(r.text))}catch(e){}
   if(greet&&typeof Brief!=='undefined')try{out.push(...await Brief.more())}catch(e){}   // new messages and the top news (brief.js)

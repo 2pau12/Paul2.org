@@ -40,6 +40,14 @@ class Win {
   async context() { const j = await this.send('ctx', null, 1200); return j && j.hwnd !== undefined ? j : { hwnd: 0, title: '', proc: '', editable: null, password: false, field: '' }; }
   async paste(hwnd) { const j = await this.send('paste', { hwnd }, 2500); return j && j.r || 'fail'; }
   async focus(hwnd) { const j = await this.send('focus', { hwnd }, 1500); return !!(j && j.ok); }
+  // a window: 'left', 'right', 'tl' … 'br', 'smaller', 'bigger', 'center', 'max', 'min', 'restore', 'close', 'front'
+  async win(hwnd, act) { const j = await this.send('win', { hwnd, act }, 2500); return j && j.r || 'fail'; }
+  // the windows that are open: [{hwnd,title,proc,min}]
+  async list() { const j = await this.send('list', null, 2000); return j && Array.isArray(j.list) ? j.list : []; }
+  async combo(vks) { if (!vks || !vks.length) return false; const j = await this.send('combo', { vks }, 2000); return !!(j && j.ok); }
+  async typeText(text) { const j = await this.send('type', { text: String(text || '') }, 15000); return !!(j && j.ok); }
+  // the master volume: {vol:0-100,mute}; vol -1 when the sound card didn't answer
+  async volume(act, v) { const j = await this.send('vol', { act, v: Math.round(+v || 0) }, 2000); return j && typeof j.vol === 'number' ? j : { vol: -1 }; }
   async key(name, n) { if (!VK[name]) return false; await this.send('key', { vk: VK[name], n: n || 1 }); return true; }
   stop() { this.quitting = true; try { this.ps && this.ps.kill(); } catch (e) {} }
 }

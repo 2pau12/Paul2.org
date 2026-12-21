@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:">
 <title>Thaleon</title>
 <style>
 :root{--blue:#2b5cff;--bg:#ffffff;--fg:#0f1419;--mute:#536471;--line:rgba(15,20,25,.08);--field:#f2f4f6;--shadow:0 14px 40px rgba(15,20,25,.22),0 2px 8px rgba(15,20,25,.10);--lv:0}
@@ -46,6 +46,21 @@ html,body{margin:0;background:transparent;font:15px/1.4 "Segoe UI Variable Text"
 .send svg{width:16px;height:16px}
 .keys{font-size:12px;color:var(--mute);margin:8px 0 0 42px}
 .keys b{font-weight:600}
+/* the morning briefing as a card: lessons, plan, to-dos, messages, top news */
+.brief{display:none;margin:12px 0 0 42px;max-height:520px;overflow-y:auto;-webkit-user-select:text;user-select:text;scrollbar-width:thin}
+.brief.on{display:block}
+.brief h3{margin:0 0 6px;font:600 13px "Segoe UI Variable Text","Segoe UI",system-ui;color:var(--mute);text-transform:none}
+.brief .day{font:600 17px "Segoe UI Variable Display","Segoe UI",system-ui;margin:0 0 10px}
+.brief section{border-top:1px solid var(--line);padding:10px 0 8px}
+.brief .r{display:flex;align-items:baseline;gap:12px;padding:3px 0;font-size:15px}
+.brief .r .bt{flex:none;width:44px;color:var(--blue);font-weight:600;font-variant-numeric:tabular-nums}
+.brief .r .bx{flex:1;min-width:0}
+.brief .r .bs{color:var(--mute);font-size:13px;margin-left:6px}
+.brief .r.late .bx{color:#d9480f}
+.brief .r.n{align-items:center;gap:12px;padding:5px 0}
+.brief .r.n img{width:88px;height:50px;object-fit:cover;border-radius:8px;flex:none;background:var(--field)}
+.brief .r.n .bx{font-weight:600;font-size:14px;line-height:1.3}
+.brief .r.n .bs{display:block;margin:2px 0 0;font-weight:400}
 </style>
 </head>
 <body>
@@ -57,11 +72,12 @@ html,body{margin:0;background:transparent;font:15px/1.4 "Segoe UI Variable Text"
   <button class="x" id="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </div>
  <button class="offer" id="offer" type="button"></button>
+ <div class="brief" id="brief" aria-live="polite"></div>
  <div class="inp"><input id="in" type="text" autocomplete="off" spellcheck="true" placeholder="Type or just talk…" aria-label="Ask Thaleon"><button class="send" id="send" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  <div class="keys" id="keys"><b>Enter</b> to send · <b>Esc</b> to close</div>
 </div></div>
 <script>
-const B=window.bar,card=document.getElementById('card'),tx=document.getElementById('tx'),inp=document.getElementById('in'),send=document.getElementById('send'),offerB=document.getElementById('offer'),bars=[...document.querySelectorAll('.wave i')];
+const B=window.bar,briefEl=document.getElementById('brief'),card=document.getElementById('card'),tx=document.getElementById('tx'),inp=document.getElementById('in'),send=document.getElementById('send'),offerB=document.getElementById('offer'),bars=[...document.querySelectorAll('.wave i')];
 // the bar's words follow the language of the computer (the answers come in Thaleon's language)
 const L=(navigator.language||'en').slice(0,2),W={
  en:['Listening…','Thinking…','Type or just talk…','Answer…','to send','to close'],nl:['Ik luister…','Even denken…','Typ of praat gewoon…','Antwoord…','om te versturen','om te sluiten'],
@@ -78,8 +94,21 @@ function show(focus){clearTimeout(hideT);clearTimeout(keepT);
  if(!shown){shown=true;typed=false;inp.value='';send.classList.remove('on');offerB.classList.remove('on');inp.placeholder=w(2);setMode('listen');setText(w(0),true);
   requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add('in')))}
  if(focus)setTimeout(()=>inp.focus(),30)}
-function hide(){clearTimeout(hideT);clearTimeout(keepT);if(!shown)return;shown=false;card.classList.remove('in');setTimeout(()=>{if(!shown)B.hidden()},230)}
-function later(ms){clearTimeout(keepT);keepT=setTimeout(function again(){if(over||document.activeElement===inp&&inp.value.trim()){keepT=setTimeout(again,1500);return}hide()},ms)}
+function hide(){clearTimeout(hideT);clearTimeout(keepT);if(!shown)return;shown=false;card.classList.remove('in');setTimeout(()=>{if(!shown)brief(null)},230);setTimeout(()=>{if(!shown)B.hidden()},230)}
+function later(ms){if(briefEl.classList.contains('on'))ms=Math.max(ms,30000);clearTimeout(keepT);keepT=setTimeout(function again(){if(over||document.activeElement===inp&&inp.value.trim()){keepT=setTimeout(again,1500);return}hide()},ms)}
+// the morning briefing card (built from text only: nothing from the page is run here)
+function brief(c){briefEl.textContent='';briefEl.classList.toggle('on',!!(c&&c.sections&&c.sections.length));if(!briefEl.classList.contains('on'))return;
+ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+ if(c.title)briefEl.append(el('div','day',c.title));
+ for(const s of c.sections){const sec=el('section');sec.append(el('h3',null,s.h||''));
+  for(const r of s.rows||[]){const news=s.i==='news',row=el('div','r'+(news?' n':'')+(r.late?' late':''));
+   if(news){if(r.img){const im=el('img');im.alt='';im.referrerPolicy='no-referrer';im.loading='lazy';im.src=r.img;im.onerror=()=>im.remove();row.append(im)}
+    const x=el('div','bx',r.x||'');if(r.s)x.append(el('span','bs',r.s));row.append(x)}
+   else{row.append(el('span','bt',r.t||''));const x=el('span','bx',r.x||'');if(r.s)x.append(el('span','bs',r.s));row.append(x)}
+   sec.append(row)}
+  briefEl.append(sec)}
+ briefEl.scrollTop=0}
+B.on('card',c=>{if(c&&!shown)show(false);brief(c)});
 B.on('show',o=>show(o&&o.focus));
 B.on('hide',hide);
 B.on('lv',v=>{target=+v||0});

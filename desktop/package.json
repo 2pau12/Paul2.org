@@ -1,7 +1,7 @@
 {
   "name": "paul2-desktop",
   "productName": "Paul2",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Paul2 for Windows, with Thaleon: a shortcut and Hey Thaleon from anywhere on your PC",
   "main": "main.js",
   "author": "Paul2",

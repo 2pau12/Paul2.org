@@ -1253,3 +1253,6 @@
 1252|Sag „{w}“, um zu starten.
 1253|Aktivierungswort
 1254|Beide
+1255|Dein Mikrofon ist an.
+1256|Dein Mikrofon ist aus.
+1257|Pausiert, während du diktierst.

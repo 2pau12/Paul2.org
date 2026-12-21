@@ -1253,3 +1253,6 @@
 1252|Di’ “{w}” per iniziare.
 1253|Parola di attivazione
 1254|Entrambe
+1255|Il tuo microfono è acceso.
+1256|Il tuo microfono è spento.
+1257|In pausa mentre detti.

@@ -88,7 +88,7 @@ const Desk={on:!!(window.p2desk&&p2desk.on),active:false,cfg:null,ctx:null,ctxWa
   // the bars in the drop-down move with your voice and with Thaleon's
   let lv=0;setInterval(()=>{const m=Hey.mode;if(!m||!this.active){lv=0;return}let x=0;
    if(m==='listen')x=Math.min(1,Math.sqrt((Hey.mic||0)*14));
-   else if(m==='speak'){if(Hey.an&&Hey.abuf){Hey.an.getFloatTimeDomainData(Hey.abuf);let q=0;for(const v of Hey.abuf)q+=v*v;x=Math.min(1,Math.sqrt(Math.sqrt(q/Hey.abuf.length)*9))}else if(Hey.local)x=0.35+0.25*Math.sin(performance.now()/140)}
+   else if(m==='speak'){if(Hey.an&&Hey.abuf){Hey.an.getFloatTimeDomainData(Hey.abuf);let q=0;for(const v of Hey.abuf)q+=v*v;x=Math.min(1,Math.sqrt(Math.sqrt(q/Hey.abuf.length)*9))}else if(Hey.dev)x=0.35+0.25*Math.sin(performance.now()/140)}
    else if(m==='think')x=0.18+0.12*Math.sin(performance.now()/260);
    lv+=(x-lv)*(x>lv?0.55:0.14);p2desk.lv(+lv.toFixed(3))},40);
   // the tray menu shows whether Hey Thaleon is on; a call while the window is hidden brings it up

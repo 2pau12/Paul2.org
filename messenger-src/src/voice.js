@@ -94,7 +94,9 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    if(this.waitTap&&this.ctx.state==='running'){this.waitTap=false;this.hideTap();this.status()}
    const tr=this.stream&&this.stream.getAudioTracks()[0];
    if(this.lastAudio&&now-this.lastAudio>12000&&!document.hidden||tr&&tr.readyState==='ended'){this.lastAudio=0;this.stop()}}},   // the microphone went quiet: start it again (tick does)
- paused(){return (typeof inCall==='function'&&inCall())||(typeof Dict!=='undefined'&&Dict.on)},
+ // Paul2 (Dec 21): BingBing also works in a call. Only dictation pauses it, and on iPhone and iPad a call too (there a
+ // second microphone could take the microphone away from the call).
+ paused(){return (typeof Dict!=='undefined'&&Dict.on)||IOS&&typeof inCall==='function'&&inCall()},
  // ---------- audio in ----------
  audio(d){const {pcm,rms}=d;this.lastAudio=Date.now();this.rms=rms;
   if(this.st==='idle'){
@@ -102,16 +104,20 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    this.pre.push(pcm);if(this.pre.length>25)this.pre.shift();   // the last 2 s: the wake phrase itself, checked again by speech to text
    if(!this.paused()&&this.ready)this.worker.postMessage({type:'audio',pcm:pcm.slice()});
    return}
+  if(this.st==='speak')return this.barge(pcm,rms);
   if(this.st!=='listen')return;
   this.rec.push(pcm);this.mic=rms;this.k++;
   const th=Math.max(0.012,this.nf*3.5),n=this.rec.length-this.n0;
   // right after the wake phrase, its last sound isn't the question yet: people say "Hey Thaleon", wait for the
   // chime, then ask (Paul2, Dec 21: "hey thaleon doesnt work on pc"). Before, that pause ended the turn.
   if(rms>th){if(!this.verify||this.k>5)this.voiced++;this.quiet=0}else this.quiet++;
-  if(!this.started&&this.voiced>=2)this.started=true;
+  if(!this.started&&this.voiced>=2){this.started=true;this.s0=this.rec.length}
   if(this.started&&this.quiet>=(this.endQuiet||12))return this.heard();
-  if(!this.started&&n>=(this.talking?250:75))return this.end();   // nothing said within 6 s (20 s in conversation mode)
-  if(n>=150)return this.heard()},                      // 12 s at most
+  if(!this.started){if(!this.verify&&this.rec.length>10)this.rec.shift();   // before you start talking only the last 0.8 s is kept (no wake word to keep)
+   if((this.verify?n:this.k)>=(this.talking?250:75))this.end();   // nothing said within 6 s (20 s in conversation mode)
+   return}
+  if(this.rec.length-this.s0>=150)return this.heard()},   // 12 s at most, from when you started talking (before, 12 s of silence in
+                                                          // conversation mode went to speech to text, which can make up words)
  fromWorker(d){
   if(d.type==='ready'){this.ready=true;this.status();return}
   if(d.type==='error'){this.err=t('“Hey Thaleon” couldn’t start on this device.');this.status();return}
@@ -136,16 +142,20 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
    if(!ok){this.end();return false}
    this.chime('wake');if(this.st==='listen'){this.show('listen',t('Listening…'));if(!this.started)this.n0=this.rec.length}   // the 6 s to start talking count from the chime
    return true})()},
- listen(pre,verify,quiet){this.st='listen';this.since=Date.now();this.rec=pre||[];this.n0=this.rec.length;this.k=0;this.verify=!!verify;this.voiced=0;this.quiet=0;this.started=false;this.mic=0;
+ listen(pre,verify,quiet){this.st='listen';this.since=Date.now();this.rec=pre||[];this.n0=this.rec.length;this.s0=0;this.k=0;this.verify=!!verify;this.voiced=0;this.quiet=0;this.started=false;this.mic=0;
   if(!quiet){this.check=null;this.show('listen',t('Listening…'))}},
- async heard(){const tok=this.token,pcm=Hey.join(this.rec);this.rec=[];this.st='think';this.since=Date.now();
+ async heard(){let tok=this.token;const pcm=Hey.join(this.rec),held=this.held;this.rec=[];this.st='think';this.since=Date.now();
   let sure=false;if(this.check){if(!(await this.check))return;sure=true}this.check=null;if(tok!==this.token)return;
   this.show('think',t('Thinking…'));
   let text='';
   let heardHey=true;
   try{const r=await req('/api/p2/stt',{body:{audio:Hey.wav(pcm),lang:'auto'}});this.spoken=Hey.LANGS6.includes(r.lang)?r.lang:LANG;this.replyLang=null;if(this.verify){text=Hey.afterWake(r.text);heardHey=text!==null;if(!heardHey&&sure){text=Hey.clean(r.text||'');heardHey=true}}else text=Hey.clean(r.text||'')}
-  catch(e){if(tok===this.token)this.fail(e.message);return}
+  catch(e){if(tok!==this.token)return;if(held){this.held=null;return this.goOn()}this.fail(e.message);return}
   if(tok!==this.token)return;
+  // talked over Thaleon: nothing clear, or only Thaleon's own voice coming back, and it goes on where it stopped
+  if(held){this.held=null;
+   if(!text||text.length<2||Hey.echo(text,this.saying)){this.bk=Math.min(3,(this.bk||1)*1.4);return this.goOn()}
+   this.bk=Math.max(1,(this.bk||1)/1.2);tok=++this.token;this.stopVoice();this.extra=null}
   if(!heardHey)return this.end();   // the words didn't start with "Hey Thaleon" ("Italian food..."): a false wake, stay quiet
   if((!text||text.length<2)&&this.verify&&!this.again){this.again=true;return this.listen()}   // only "Hey Thaleon" so far: now listen for the question
   this.again=false;
@@ -172,7 +182,7 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   const go=e=>{if(e.target.closest('.thx'))return;p.onclick=null;this.show(null);run()};p.onclick=go;
   clearTimeout(this.ot);this.ot=setTimeout(()=>{if(tok===this.token&&/ done/.test(p.className)){p.onclick=null;this.show(null)}},8000)},
  fail(msg){this.chime('none');this.show('think',msg||t('Something went wrong.'));clearTimeout(this.ft);this.ft=setTimeout(()=>{if(this.st==='think')this.end()},2600)},
- end(off){const keep=this.keep;this.keep=null;this.talking=false;this.token++;this.check=null;this.again=false;this.replyLang=null;this.spoken=null;clearTimeout(this.ft);clearTimeout(this.ot);const pp=$('#thpill');if(pp)pp.onclick=null;if(typeof HeyApp!=='undefined')HeyApp.pending=null;this.stopVoice();this.rec=[];if(this.st!=='off'&&!off)this.st=this.ctx?'idle':'off';this.show(null);if(keep&&!off)this.offer(keep)},
+ end(off){const keep=this.keep;this.keep=null;this.talking=false;this.held=null;this.bg=null;this.token++;this.check=null;this.again=false;this.replyLang=null;this.spoken=null;clearTimeout(this.ft);clearTimeout(this.ot);const pp=$('#thpill');if(pp)pp.onclick=null;if(typeof HeyApp!=='undefined')HeyApp.pending=null;this.stopVoice();this.rec=[];if(this.st!=='off'&&!off)this.st=this.ctx?'idle':'off';this.show(null);if(keep&&!off)this.offer(keep)},
  // a timer going off: three chimes, then Thaleon says it (also when "Hey Thaleon" is switched off)
  async announce(text){if(this.st!=='idle'&&this.st!=='off')return;const tok=++this.token;
   for(let i=0;i<3;i++){this.chime('wake');await new Promise(r=>setTimeout(r,700))}
@@ -266,28 +276,71 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   location.href='spotify:search:'+encodeURIComponent(what);
   setTimeout(()=>{document.removeEventListener('visibilitychange',away);if(!left&&!document.hidden)window.open(url,'_blank','noopener')},1600)},
  // ---------- Thaleon speaks ----------
- async say(text,tok){text=Hey.speakable(text);if(!text)return;this.st='speak';this.show('speak',null);
+ async say(text,tok){text=Hey.speakable(text);if(!text)return;this.st='speak';this.show('speak',null);this.saying=text;this.bg=null;
   const parts=Hey.sentences(text);let next=this.tts(parts[0]);
   for(let i=0;i<parts.length;i++){const buf=await next;if(tok!==this.token)return;next=i+1<parts.length?this.tts(parts[i+1]):null;
    // the pill shows the sentence being said, so a question like “Send … to Mila?” can be read too
-   this.since=Date.now();if(buf){this.show('speak',parts[i]);await this.play(buf,tok)}else{const rest=parts.slice(i).join(' ');this.show('speak',rest);await this.speakLocal(rest,tok);return}
+   this.since=Date.now();if(buf){this.sayText=parts[i];if(!this.held)this.show('speak',parts[i]);await this.play(buf,tok)}else{const rest=parts.slice(i).join(' ');this.sayText=rest;if(!this.held)this.show('speak',rest);await this.speakLocal(rest,tok);return}
    if(tok!==this.token)return}},
- async tts(text){const lang=this.replyLang||LANG;try{const r=await req('/api/p2/thaleon/tts',{body:{text,lang,voice:this.voice(lang),speed:this.speed()}});
-   if(!r.audio)return null;const b=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0));return await actx().decodeAudioData(b.buffer)}catch(e){return null}},
- play(buf,tok){return new Promise(res=>{const A=actx();try{if(A.state==='suspended')A.resume()}catch(e){}
-  let done=false;const ok=()=>{if(!done){done=true;clearTimeout(w);res()}},w=setTimeout(ok,buf.duration*1000+1500);
-  const s=A.createBufferSource(),an=A.createAnalyser();an.fftSize=512;s.buffer=buf;s.connect(an);an.connect(A.destination);
-  this.src=s;this.an=an;this.abuf=new Float32Array(an.fftSize);s.onended=()=>{if(this.src===s){this.src=null;this.an=null}ok()};s.start()})},
+ // short answers ("Okay.", "Here’s YouTube.") come back often: kept for this visit, so they're said straight away
+ async tts(text){const lang=this.replyLang||LANG,voice=this.voice(lang),speed=this.speed(),key=lang+'|'+voice+'|'+speed+'|'+text,C=this.said||(this.said=new Map());
+  if(C.has(key)){const b=C.get(key);C.delete(key);C.set(key,b);return b}
+  try{const r=await req('/api/p2/thaleon/tts',{body:{text,lang,voice,speed}});
+   if(!r.audio)return null;const b=Uint8Array.from(atob(r.audio),c=>c.charCodeAt(0)),buf=await actx().decodeAudioData(b.buffer);
+   if(text.length<=140){C.set(key,buf);if(C.size>60)C.delete(C.keys().next().value)}
+   return buf}catch(e){return null}},
+ // one sentence in Thaleon's voice. It can be paused (you talked over it) and go on from where it stopped.
+ play(buf,tok){return new Promise(res=>{if(tok!==this.token)return res();const p=this.pl={buf,res,off:0,s:null};if(!this.held)this.run(p)})},
+ run(p){const A=actx();try{if(A.state==='suspended')A.resume()}catch(e){}
+  const s=A.createBufferSource(),an=A.createAnalyser();an.fftSize=1024;s.buffer=p.buf;s.connect(an);an.connect(A.destination);
+  const fin=()=>{if(p.s!==s)return;p.s=null;clearTimeout(p.w);if(this.src===s){this.src=null;this.an=null}if(this.pl===p)this.pl=null;p.res()};
+  p.s=s;p.at=A.currentTime-p.off;p.w=setTimeout(fin,(p.buf.duration-p.off)*1000+1500);
+  this.src=s;this.an=an;this.abuf=new Float32Array(an.fftSize);s.onended=fin;s.start(0,p.off)},
  // before the server has Thaleon's voices (or if it can't be reached): the device's own voice
  speakLocal(text,tok){if(!window.speechSynthesis)return Promise.resolve();const parts=Hey.sentences(text);
   return (async()=>{for(const p of parts){if(tok!==this.token)return;this.since=Date.now();await this.speakOne(p,tok)}})()},
+ // (this.dev: the device's voice is talking. Not this.local, which is the method that saves a spoken answer in the chat.)
  speakOne(text,tok){return new Promise(res=>{if(tok!==this.token)return res();
-  const u=new SpeechSynthesisUtterance(text);u.lang=({en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'})[this.replyLang||LANG]||SRLANG();u.rate=this.speed();
-  let done=false;const ok=()=>{if(done)return;done=true;clearTimeout(w);clearInterval(q);this.local=false;this.utt=null;res()};
-  const w=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}ok()},2500+text.length*110/this.speed());
-  let seen=false;const q=setInterval(()=>{if(speechSynthesis.speaking)seen=true;else if(seen||!speechSynthesis.pending)ok()},400);
-  u.onend=u.onerror=ok;this.utt=u;this.local=true;speechSynthesis.speak(u)})},
- stopVoice(){try{if(this.src){const s=this.src;this.src=null;this.an=null;s.onended&&s.onended();s.stop()}}catch(e){}if(this.local){try{speechSynthesis.cancel()}catch(e){}this.local=false}},
+  let done=false;const lp=this.lp={held:!!this.held},fin=()=>{if(done)return;done=true;if(this.lp===lp)this.lp=null;res()};lp.res=fin;
+  lp.go=()=>{if(tok!==this.token)return fin();
+   const u=new SpeechSynthesisUtterance(text);u.lang=({en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-IT'})[this.replyLang||LANG]||SRLANG();u.rate=this.speed();
+   let over=false;const ok=()=>{if(over)return;over=true;clearTimeout(w);clearInterval(q);this.dev=false;this.utt=null;if(!lp.held)fin()};   // paused: said again when it goes on
+   const w=setTimeout(()=>{try{speechSynthesis.cancel()}catch(e){}ok()},2500+text.length*110/this.speed());
+   let seen=false;const q=setInterval(()=>{if(speechSynthesis.speaking)seen=true;else if(seen||!speechSynthesis.pending)ok()},400);
+   u.onend=u.onerror=ok;this.utt=u;this.dev=true;speechSynthesis.speak(u)};
+  if(!lp.held)lp.go()})},
+ stopVoice(){const p=this.pl;this.pl=null;if(p){const s=p.s;p.s=null;clearTimeout(p.w);if(s)try{s.onended=null;s.stop()}catch(e){}p.res()}this.src=null;this.an=null;
+  const lp=this.lp;this.lp=null;if(this.dev||lp){try{speechSynthesis.cancel()}catch(e){}this.dev=false}if(lp)lp.res()},
+ // ---------- talking over Thaleon ----------
+ // Paul2 (Dec 21): "when it talks and you say something, it stops talking and then listens to what you have to say
+ // and then does what you just said". The microphone keeps going while Thaleon talks. A voice clearly louder than
+ // Thaleon's own voice coming back through the speakers pauses it and is written down: if it was nothing (a cough,
+ // Thaleon's own words), Thaleon goes on from where it stopped. Always on, no setting (Paul2: Settings must stay simple);
+ // after a few false stops it gets less sensitive by itself (this.bk). PREFS.thbarge===false would switch it off.
+ bargeOn(){return PREFS.thbarge!==false},
+ barge(pcm,rms){let b=this.bg;if(!b||b.tok!==this.token)b=this.bg={tok:this.token,pre:[],win:[],n:0};
+  b.pre.push(pcm);if(b.pre.length>8)b.pre.shift();   // the start of what you said
+  if(!this.bargeOn()||this.paused()||this.held)return;
+  // how loud Thaleon's voice comes back into the microphone: learnt in the first half second of it talking
+  if(this.voiceOn()){b.win.push(rms);if(b.win.length>44)b.win.shift()}
+  const w=b.win.slice(0,-4).sort((x,y)=>x-y);if(w.length<6)return;
+  const th=Math.max(this.dev?0.03:0.02,this.nf*5,w[Math.floor(w.length*0.8)]*2.2)*(this.bk||1);
+  b.n=rms>th?b.n+1:Math.max(0,b.n-1);
+  if(b.n>=3)this.interrupt(b)},   // about a quarter of a second of you talking
+ voiceOn(){if(this.dev)return true;if(!this.an||!this.abuf)return false;this.an.getFloatTimeDomainData(this.abuf);let q=0;for(const v of this.abuf)q+=v*v;
+  this.oe=Math.max(Math.sqrt(q/this.abuf.length),(this.oe||0)*0.6);return this.oe>0.004},
+ interrupt(b){this.bg=null;this.hush();this.held={tok:this.token};
+  this.st='listen';this.since=Date.now();this.rec=b.pre.slice(-6);this.n0=0;this.s0=0;this.k=9;this.verify=false;this.voiced=3;this.quiet=0;this.started=true;this.mic=0;this.check=null;
+  this.show('listen',t('Listening…'))},
+ hush(){const p=this.pl;if(p&&p.s){const s=p.s;p.off=Math.min(p.buf.duration,actx().currentTime-p.at);p.s=null;clearTimeout(p.w);this.src=null;this.an=null;try{s.onended=null;s.stop()}catch(e){}}
+  if(this.lp){this.lp.held=true;try{speechSynthesis.cancel()}catch(e){}}},
+ // it was nothing: Thaleon goes on, a little before where it stopped
+ goOn(){if(!['think','listen'].includes(this.st))return;this.st='speak';this.since=Date.now();this.bg=null;this.show('speak',this.sayText||null);
+  const p=this.pl;if(p&&!p.s){p.off=Math.max(0,p.off-0.6);this.run(p)}
+  const lp=this.lp;if(lp&&lp.held){lp.held=false;lp.go()}},
+ // the words written down are mostly the ones Thaleon is saying: its own voice, not you
+ echo(heard,said){if(Hey.STOP.test(heard))return false;const w=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(y=>y.length>1);
+  const h=w(heard),s=new Set(w(said));if(!h.length)return true;return h.filter(x=>s.has(x)).length/h.length>=0.6},
  async sample(id,btn){const v=this.voices().find(x=>x[0]===id);if(!v)return;btn&&btn.classList.add('busy');
   try{const txt=t('Hi, I’m Thaleon. Say “{w}” whenever you need me.',{w:Hey.wordName()});const r=await req('/api/p2/thaleon/tts',{body:{text:txt,lang:LANG,voice:id,speed:this.speed()}}).catch(e=>e);
    if(!r||!r.audio){toast(t('Thaleon’s voices arrive with the next server update.'));return}
@@ -309,14 +362,16 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
  lift(p){let up=0;try{for(const el of document.elementsFromPoint(innerWidth/2,innerHeight-28)){if(el.closest('#thpill'))continue;
    for(let n=el;n&&n!==document.body;n=n.parentElement){const r=n.getBoundingClientRect();if(r.height>240)break;
     if(n.querySelector('textarea,input:not([type=hidden]):not([type=checkbox]):not([type=radio])'))up=Math.max(up,innerHeight-r.top)}   // the whole bar, notes above the box included
-   break}}catch(e){}
+   break}
+  // in a call (BingBing works there now): above the call buttons, never on top of hang up
+  const cb=document.getElementById('cbar');if(cb){const r=cb.getBoundingClientRect();if(r.height&&r.bottom>innerHeight-160)up=Math.max(up,innerHeight-r.top)}}catch(e){}
   p.style.bottom=up?Math.round(up+12)+'px':''},
  esc(e){if(e.key==='Escape'&&Hey.mode){e.preventDefault();Hey.end()}},
  frame(){this.raf=0;const g=$('#thpill');if(!g||!this.mode){this.lv=0;if(g)g.style.setProperty('--lv','0');return}
   let target=0;
   if(this.mode==='listen')target=Math.min(1,Math.sqrt((this.mic||0)*14));
   else if(this.mode==='speak'){if(this.an){this.an.getFloatTimeDomainData(this.abuf);let q=0;for(const v of this.abuf)q+=v*v;target=Math.min(1,Math.sqrt(Math.sqrt(q/this.abuf.length)*9))}
-   else if(this.local)target=0.35+0.25*Math.sin(performance.now()/140)}
+   else if(this.dev)target=0.35+0.25*Math.sin(performance.now()/140)}
   else if(this.mode==='think')target=0.18+0.12*Math.sin(performance.now()/260);
   this.lv+=(target-this.lv)*(target>this.lv?0.55:0.14);
   g.style.setProperty('--lv',this.lv.toFixed(3));this.raf=requestAnimationFrame(()=>this.frame())},
@@ -356,12 +411,12 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   return s.replace(/^[\s,.!?…-]+/,'').trim()},
  speakable(s){return String(s||'').replace(/```[\s\S]*?```/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|~]+/g,'')
   .replace(/^\s*[-•]\s+/gm,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s*°\s*C\b/g,' '+t('degrees')).replace(/(\d)\s*km\/h\b/g,'$1 '+t('kilometres per hour')).replace(/\n{2,}/g,'. ').replace(/\n/g,', ').replace(/\s{2,}/g,' ').replace(/([.!?])\s*\./g,'$1').trim()},
- sentences(s){const raw=s.split(/(?<=[.!?…])\s+/),out=[];for(const x of raw){if(out.length&&(out[out.length-1].length<40||x.length<12)&&out[out.length-1].length+x.length<260)out[out.length-1]+=' '+x;else out.push(x)}
+ sentences(s){const raw=s.split(/(?<=[.!?…])\s+/),out=[];for(const x of raw){const l=out.length&&out[out.length-1];if(l&&(l.length<40||x.length<12)&&l.length+x.length<(out.length===1?90:260))out[out.length-1]+=' '+x;else out.push(x)}   // the first piece short: Thaleon starts talking sooner
   return out.flatMap(x=>x.length<=300?[x]:x.match(/.{1,280}(\s|$)/g)).map(x=>x.trim()).filter(Boolean)},
  status(){const el=$('#heyst');if(!el)return;
   const tap=(this.st==='off'||this.ctx&&this.ctx.state==='suspended')&&this.enabled()&&this.waitTap&&!this.err;el.classList.toggle('tap',tap);
   el.onclick=tap?e=>{e.preventDefault();e.stopPropagation();this.tapStart()}:null;
-  el.textContent=this.err||(tap?t('Tap here to start listening.'):this.st==='off'?(this.enabled()?t('Starting…'):t('Off')):!this.ready?t('Getting ready…'):this.paused()?t('Paused during calls and dictation.'):t('Listening for “{w}”.',{w:Hey.wordName()}));
+  el.textContent=this.err||(tap?t('Tap here to start listening.'):this.st==='off'?(this.enabled()?t('Starting…'):t('Off')):!this.ready?t('Getting ready…'):this.paused()?(typeof Dict!=='undefined'&&Dict.on?t('Paused while you dictate.'):t('Paused during calls and dictation.')):t('Listening for “{w}”.',{w:Hey.wordName()}));
   el.classList.toggle('red',!!this.err);
   // what it heard the last time it woke up (Paul2, Dec 21: "hey thaleon doesnt work on pc"), and a bar that moves with the mic
   const lw=this.lastWake,lt=$('#heylast');

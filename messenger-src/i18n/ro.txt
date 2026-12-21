@@ -1253,3 +1253,6 @@
 1252|Spune „{w}” ca să începi.
 1253|Cuvânt de activare
 1254|Amândouă
+1255|Microfonul tău e pornit.
+1256|Microfonul tău e oprit.
+1257|În pauză cât timp dictezi.

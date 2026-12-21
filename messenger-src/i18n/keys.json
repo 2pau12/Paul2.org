@@ -1253,5 +1253,8 @@
   "Two quick steps, then just say “{w}”.",
   "Say “{w}” to start.",
   "Wake word",
-  "Both"
+  "Both",
+  "Your microphone is on.",
+  "Your microphone is off.",
+  "Paused while you dictate."
 ]

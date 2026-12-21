@@ -184,7 +184,6 @@ const AI={wait:false,
   if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0],0,{mode:am.travel}),450);return am},
  where(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>ok(null),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})})},
  // directions open the phone's own maps app, which starts from where you are
- dirUrl(p){const d=p.lat+','+p.lon;return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name):'https://www.google.com/maps/dir/?api=1&destination='+d},
  extras(m){let h='';const safe=u=>/^https:\/\//.test(u||'');
   if(Array.isArray(m.places)&&m.places.length){h+='<div class="aiplaces">'+m.places.map((p,i)=>{if(typeof p.lat!=='number'||typeof p.lon!=='number')return'';
    const big=m.dir===i;return'<div class="aiplace'+(big?' go':'')+'">'+(m.places.length>1?'<span class="n">'+(i+1)+'</span>':'')+'<div class="pi"><b>'+esc(p.name)+'</b>'+

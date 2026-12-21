@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="055665fd35">
+<meta name="p2-build" content="1d194c3c1d">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -848,14 +848,13 @@ textarea.dict{caret-color:var(--danger)}
 .navthen{pointer-events:auto;display:flex;align-items:center;gap:8px;margin:-10px 0 0 12px;background:#0a5c2e;color:#fff;border-radius:0 0 12px 12px;padding:14px 14px 8px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgb(0 0 0 / .18)}.navthen .mi{width:22px;height:22px}
 .navthen[hidden],.navfab[hidden]{display:none!important}
 .navfab{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:18px;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:#fff;color:#1a56db;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgb(0 0 0 / .22)}.navfab .mi{width:22px;height:22px}
-.navbot{flex:none;background:var(--panel);padding:16px 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-radius:20px 20px 0 0;margin-top:-20px;position:relative;z-index:6;box-shadow:0 -4px 18px rgb(0 0 0 / .12)}
+.navbot{flex:none;background:var(--panel);padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-radius:20px 20px 0 0;margin-top:-20px;position:relative;z-index:6;box-shadow:0 -4px 18px rgb(0 0 0 / .12)}
 .navsum{display:flex;align-items:center;gap:10px}.navtime{flex:1;min-width:0;display:flex;flex-direction:column}
 .navtime b{font-size:24px;line-height:1.15;font-weight:700;color:#0f7b3f}.navtime span{color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .navround{flex:none;width:48px;height:48px;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--text)}.navround.end{background:#d93025;color:#fff}
 .navmodes{display:flex;gap:8px}
 .navmodes button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:21px;font-weight:600;font-size:14px;color:var(--muted);background:var(--raise);border:1px solid transparent}
 .navmodes button.on{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
-.navext{align-self:center;color:var(--accent);font-weight:600;font-size:14px;padding:2px 8px}
 .navpuck{width:46px;height:46px;position:relative}
 .navpuck .halo{position:absolute;inset:0;border-radius:50%;background:rgb(26 115 232 / .18)}
 .navpuck .dot{position:absolute;left:7px;top:7px;width:32px;height:32px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 2px 6px rgb(0 0 0 / .35);display:grid;place-items:center}
@@ -5808,7 +5807,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='055665fd35';let updLast=0,updShown=false;
+const BUILD='1d194c3c1d';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -6189,7 +6188,6 @@ const AI={wait:false,
   if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0],0,{mode:am.travel}),450);return am},
  where(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>ok(null),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})})},
  // directions open the phone's own maps app, which starts from where you are
- dirUrl(p){const d=p.lat+','+p.lon;return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name):'https://www.google.com/maps/dir/?api=1&destination='+d},
  extras(m){let h='';const safe=u=>/^https:\/\//.test(u||'');
   if(Array.isArray(m.places)&&m.places.length){h+='<div class="aiplaces">'+m.places.map((p,i)=>{if(typeof p.lat!=='number'||typeof p.lon!=='number')return'';
    const big=m.dir===i;return'<div class="aiplace'+(big?' go':'')+'">'+(m.places.length>1?'<span class="n">'+(i+1)+'</span>':'')+'<div class="pi"><b>'+esc(p.name)+'</b>'+
@@ -6233,9 +6231,6 @@ const VOICE_LANG={en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-
 
 const Nav={on:false,
  lib(){if(window.maplibregl)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/maplibre.js?v=1';s.onload=ok;s.onerror=()=>no(new Error(t('Can’t reach the server. Check your connection.')));document.head.appendChild(s)})},
- extUrl(p){const d=p.lat+','+p.lon,m=this.mode;
-  return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name||'')+'&dirflg='+(m==='car'?'d':'w'):
-   'https://www.google.com/maps/dir/?api=1&destination='+d+'&travelmode='+(m==='car'?'driving':m==='bike'?'bicycling':'walking')},
  fmtD(m){if(m<1000)return(m<50?Math.max(5,Math.round(m/5)*5):Math.round(m/10)*10)+' m';const k=m/1000;return(k<10?k.toFixed(1):String(Math.round(k))).replace('.',LANG==='en'?'.':',')+' km'},
  fmtT(s){const m=Math.max(1,Math.round(s/60));return m<60?t('{m} min',{m}):t('{h} h {m} min',{h:Math.floor(m/60),m:m%60})},
  clock(ms){const d=new Date(ms);return d.toLocaleTimeString(LANG==='en'?'en-GB':LANG,{hour:'2-digit',minute:'2-digit'})},
@@ -6271,13 +6266,12 @@ const Nav={on:false,
    '<button class="navround" type="button" id="navvoice" aria-label="'+t(this.voice?'Voice on':'Voice off')+'">'+navI(this.voice?'voice':'mute')+'</button>'+
    '<button class="navround end" type="button" id="navend" aria-label="'+t('End')+'">'+navI('close')+'</button></div>'+
    '<div class="navmodes" role="radiogroup">'+[['foot','walk',t('Walk')],['car','car',t('Car')],['bike','bike',t('Bike')]].map(([m,ic,l])=>
-    '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===this.mode)+'"'+(m===this.mode?' class="on"':'')+'>'+navI(ic)+'<span>'+l+'</span></button>').join('')+'</div>'+
-   '<a class="navext" id="navext" target="_blank" rel="noopener noreferrer" href="'+esc(this.extUrl(this.dest))+'">'+t('Open in Maps')+'</a></div>';
+    '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===this.mode)+'"'+(m===this.mode?' class="on"':'')+'>'+navI(ic)+'<span>'+l+'</span></button>').join('')+'</div></div>';
   document.body.appendChild(ov);this.ov=ov;barColor&&barColor();
   $('#navend').onclick=()=>this.close();
   $('#navvoice').onclick=()=>{this.voice=!this.voice;LS.set('p2m-nav-voice',this.voice?1:0);this.unlock();const b=$('#navvoice');b.innerHTML=navI(this.voice?'voice':'mute');b.setAttribute('aria-label',t(this.voice?'Voice on':'Voice off'));if(!this.voice&&window.speechSynthesis)speechSynthesis.cancel()};
   ov.querySelectorAll('.navmodes button').forEach(b=>b.onclick=()=>{this.unlock();if(b.dataset.m===this.mode)return;this.mode=b.dataset.m;LS.set('p2m-nav-mode',this.mode);
-   ov.querySelectorAll('.navmodes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});this.arrived=false;$('#navext').href=this.extUrl(this.dest);this.spoken={};this.follow=true;this.gen++;this.busy=false;this.find(true)});
+   ov.querySelectorAll('.navmodes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});this.arrived=false;this.spoken={};this.follow=true;this.gen++;this.busy=false;this.find(true)});
   $('#navctr').onclick=()=>{this.follow=true;$('#navctr').hidden=true;this.cam(true)};
   this.onkey=e=>{if(e.key==='Escape')this.close()};document.addEventListener('keydown',this.onkey);
   this.onvis=()=>{if(!document.hidden&&this.on)this.awake()};document.addEventListener('visibilitychange',this.onvis);
@@ -6286,7 +6280,7 @@ const Nav={on:false,
   try{await this.lib()}catch(e){toast(e.message);return this.close()}
   if(!this.on)return;
   let map;try{map=this.map=new maplibregl.Map({container:'navmap',style:MAPSTYLE,center:[this.dest.lon,this.dest.lat],zoom:15.5,attributionControl:false,maxPitch:65,fadeDuration:0})}
-  catch(e){this.msg(t('This device can’t show the map. Use Open in Maps.'));return}
+  catch(e){this.msg(W('noMap'));return}
   map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">'+t('Routes by FOSSGIS')+'</a> | <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+t('Report a map error')+'</a>'}),'bottom-left');
   const pin=document.createElement('div');pin.className='navpin';pin.innerHTML='<svg viewBox="0 -960 960 960" aria-hidden="true">'+NAVSVG.pin+'</svg>';
   this.destM=new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat([this.dest.lon,this.dest.lat]).addTo(map);
@@ -6327,7 +6321,7 @@ const Nav={on:false,
   // a route that comes back after these directions were closed (or replaced) is thrown away
   const g=this.gen;
   try{const r=await req('/api/p2/route',{body:{from:{lat:this.pos.lat,lon:this.pos.lon},to:{lat:this.dest.lat,lon:this.dest.lon},mode:this.mode}});if(!this.on||g!==this.gen)return;this.setRoute(r)}
-  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?t('Directions in the app need a server update. Use Open in Maps for now.'):t(e.message));this.done(null)}}
+  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?W('navOld'):t(e.message));this.done(null)}}
   finally{if(g===this.gen)this.busy=false}},
  // Hey Thaleon waits for the route to say how long it takes (fresh: only a route found from now on)
  wait(ms,fresh){if(this.route&&!fresh)return Promise.resolve(this.route);return new Promise(res=>{const w={res};w.t=setTimeout(()=>{this.waiters=(this.waiters||[]).filter(x=>x!==w);res(null)},ms||9000);(this.waiters=this.waiters||[]).push(w)})},
@@ -6649,6 +6643,8 @@ const PW={
  vFound:'I found {name}, {dist} away.|Ik heb {name} gevonden, op {dist}.|J’ai trouvé {name}, à {dist}.|Ich habe {name} gefunden, {dist} entfernt.|Am găsit {name}, la {dist}.|Ho trovato {name}, a {dist}.',
  vFoundAt:'I found {name}.|Ik heb {name} gevonden.|J’ai trouvé {name}.|Ich habe {name} gefunden.|Am găsit {name}.|Ho trovato {name}.',
  vMore:'There are {n} more on the map.|Er staan er nog {n} op de kaart.|Il y en a {n} autres sur la carte.|Auf der Karte sind noch {n} weitere.|Mai sunt {n} pe hartă.|Ce ne sono altri {n} sulla mappa.',
+ noMap:'This device can’t show the map.|Dit apparaat kan de kaart niet tonen.|Cet appareil ne peut pas afficher la carte.|Dieses Gerät kann die Karte nicht anzeigen.|Acest dispozitiv nu poate afișa harta.|Questo dispositivo non può mostrare la mappa.',
+ navOld:'Directions in the app need a server update.|Routes in de app hebben een serverupdate nodig.|L’itinéraire dans l’app demande une mise à jour du serveur.|Routen in der App brauchen ein Server-Update.|Traseele în aplicație au nevoie de o actualizare a serverului.|Le indicazioni nell’app richiedono un aggiornamento del server.',
  noneOpen:'Nothing here is open right now, so here are all of them.|Hier is nu niets open, dus hier zijn ze allemaal.|Rien n’est ouvert pour l’instant, alors voici tout.|Gerade hat hier nichts geöffnet, darum siehst du alle.|Acum nu e nimic deschis aici, așa că iată-le pe toate.|Ora qui non c’è niente di aperto, quindi eccoli tutti.',
  vMore1:'There’s one more on the map.|Er staat er nog één op de kaart.|Il y en a un autre sur la carte.|Auf der Karte ist noch einer.|Mai este unul pe hartă.|Ce n’è un altro sulla mappa.',
  vRated:'People rate it {r} out of 5.|Mensen geven het {r} op 5.|Les gens lui donnent {r} sur 5.|Es wird mit {r} von 5 bewertet.|Oamenii îi dau {r} din 5.|Le persone gli danno {r} su 5.',
@@ -7106,7 +7102,7 @@ async function mapInit(){const tok=++st.btok;
  const box=$('#pmapc');if(tok!==st.btok||!box)return;
  const v=LS.get('p2m-map-view'),dark=isDark();let m;
  try{m=st.map=new maplibregl.Map({container:box,style:dark?MAPDARK:MAPSTYLE,center:v&&v.c||[10.4,50.6],zoom:v&&typeof v.z==='number'?v.z:3.6,attributionControl:false,fadeDuration:0,maxPitch:0,dragRotate:false,pitchWithRotate:false})}
- catch(e){box.innerHTML='<p class="pnone">'+esc(t('This device can’t show the map. Use Open in Maps.'))+'</p>';return}
+ catch(e){box.innerHTML='<p class="pnone">'+esc(W('noMap'))+'</p>';return}
  try{m.touchZoomRotate.disableRotation();m.keyboard.disableRotation()}catch(e){}
  m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+esc(t('Report a map error'))+'</a>'}),isWide()?'bottom-right':'bottom-left');
  m.on('load',()=>{if(tok!==st.btok)return;layers(m,dark);st.ready=true;paint();meDot();if(st.place)mark();if(st.mode==='search'||st.mode==='cat')fit(st.list)});

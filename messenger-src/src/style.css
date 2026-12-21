@@ -825,14 +825,13 @@ textarea.dict{caret-color:var(--danger)}
 .navthen{pointer-events:auto;display:flex;align-items:center;gap:8px;margin:-10px 0 0 12px;background:#0a5c2e;color:#fff;border-radius:0 0 12px 12px;padding:14px 14px 8px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgb(0 0 0 / .18)}.navthen .mi{width:22px;height:22px}
 .navthen[hidden],.navfab[hidden]{display:none!important}
 .navfab{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:18px;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:#fff;color:#1a56db;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgb(0 0 0 / .22)}.navfab .mi{width:22px;height:22px}
-.navbot{flex:none;background:var(--panel);padding:16px 16px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-radius:20px 20px 0 0;margin-top:-20px;position:relative;z-index:6;box-shadow:0 -4px 18px rgb(0 0 0 / .12)}
+.navbot{flex:none;background:var(--panel);padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-radius:20px 20px 0 0;margin-top:-20px;position:relative;z-index:6;box-shadow:0 -4px 18px rgb(0 0 0 / .12)}
 .navsum{display:flex;align-items:center;gap:10px}.navtime{flex:1;min-width:0;display:flex;flex-direction:column}
 .navtime b{font-size:24px;line-height:1.15;font-weight:700;color:#0f7b3f}.navtime span{color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .navround{flex:none;width:48px;height:48px;border-radius:50%;background:var(--raise);display:grid;place-items:center;color:var(--text)}.navround.end{background:#d93025;color:#fff}
 .navmodes{display:flex;gap:8px}
 .navmodes button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:21px;font-weight:600;font-size:14px;color:var(--muted);background:var(--raise);border:1px solid transparent}
 .navmodes button.on{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
-.navext{align-self:center;color:var(--accent);font-weight:600;font-size:14px;padding:2px 8px}
 .navpuck{width:46px;height:46px;position:relative}
 .navpuck .halo{position:absolute;inset:0;border-radius:50%;background:rgb(26 115 232 / .18)}
 .navpuck .dot{position:absolute;left:7px;top:7px;width:32px;height:32px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 2px 6px rgb(0 0 0 / .35);display:grid;place-items:center}

@@ -208,7 +208,7 @@ async function mapInit(){const tok=++st.btok;
  const box=$('#pmapc');if(tok!==st.btok||!box)return;
  const v=LS.get('p2m-map-view'),dark=isDark();let m;
  try{m=st.map=new maplibregl.Map({container:box,style:dark?MAPDARK:MAPSTYLE,center:v&&v.c||[10.4,50.6],zoom:v&&typeof v.z==='number'?v.z:3.6,attributionControl:false,fadeDuration:0,maxPitch:0,dragRotate:false,pitchWithRotate:false})}
- catch(e){box.innerHTML='<p class="pnone">'+esc(t('This device can’t show the map. Use Open in Maps.'))+'</p>';return}
+ catch(e){box.innerHTML='<p class="pnone">'+esc(W('noMap'))+'</p>';return}
  try{m.touchZoomRotate.disableRotation();m.keyboard.disableRotation()}catch(e){}
  m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+esc(t('Report a map error'))+'</a>'}),isWide()?'bottom-right':'bottom-left');
  m.on('load',()=>{if(tok!==st.btok)return;layers(m,dark);st.ready=true;paint();meDot();if(st.place)mark();if(st.mode==='search'||st.mode==='cat')fit(st.list)});

@@ -11,9 +11,6 @@ const VOICE_LANG={en:'en-US',nl:'nl-NL',fr:'fr-FR',de:'de-DE',ro:'ro-RO',it:'it-
 
 const Nav={on:false,
  lib(){if(window.maplibregl)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/maplibre.js?v=1';s.onload=ok;s.onerror=()=>no(new Error(t('Can’t reach the server. Check your connection.')));document.head.appendChild(s)})},
- extUrl(p){const d=p.lat+','+p.lon,m=this.mode;
-  return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name||'')+'&dirflg='+(m==='car'?'d':'w'):
-   'https://www.google.com/maps/dir/?api=1&destination='+d+'&travelmode='+(m==='car'?'driving':m==='bike'?'bicycling':'walking')},
  fmtD(m){if(m<1000)return(m<50?Math.max(5,Math.round(m/5)*5):Math.round(m/10)*10)+' m';const k=m/1000;return(k<10?k.toFixed(1):String(Math.round(k))).replace('.',LANG==='en'?'.':',')+' km'},
  fmtT(s){const m=Math.max(1,Math.round(s/60));return m<60?t('{m} min',{m}):t('{h} h {m} min',{h:Math.floor(m/60),m:m%60})},
  clock(ms){const d=new Date(ms);return d.toLocaleTimeString(LANG==='en'?'en-GB':LANG,{hour:'2-digit',minute:'2-digit'})},
@@ -49,13 +46,12 @@ const Nav={on:false,
    '<button class="navround" type="button" id="navvoice" aria-label="'+t(this.voice?'Voice on':'Voice off')+'">'+navI(this.voice?'voice':'mute')+'</button>'+
    '<button class="navround end" type="button" id="navend" aria-label="'+t('End')+'">'+navI('close')+'</button></div>'+
    '<div class="navmodes" role="radiogroup">'+[['foot','walk',t('Walk')],['car','car',t('Car')],['bike','bike',t('Bike')]].map(([m,ic,l])=>
-    '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===this.mode)+'"'+(m===this.mode?' class="on"':'')+'>'+navI(ic)+'<span>'+l+'</span></button>').join('')+'</div>'+
-   '<a class="navext" id="navext" target="_blank" rel="noopener noreferrer" href="'+esc(this.extUrl(this.dest))+'">'+t('Open in Maps')+'</a></div>';
+    '<button type="button" role="radio" data-m="'+m+'" aria-checked="'+(m===this.mode)+'"'+(m===this.mode?' class="on"':'')+'>'+navI(ic)+'<span>'+l+'</span></button>').join('')+'</div></div>';
   document.body.appendChild(ov);this.ov=ov;barColor&&barColor();
   $('#navend').onclick=()=>this.close();
   $('#navvoice').onclick=()=>{this.voice=!this.voice;LS.set('p2m-nav-voice',this.voice?1:0);this.unlock();const b=$('#navvoice');b.innerHTML=navI(this.voice?'voice':'mute');b.setAttribute('aria-label',t(this.voice?'Voice on':'Voice off'));if(!this.voice&&window.speechSynthesis)speechSynthesis.cancel()};
   ov.querySelectorAll('.navmodes button').forEach(b=>b.onclick=()=>{this.unlock();if(b.dataset.m===this.mode)return;this.mode=b.dataset.m;LS.set('p2m-nav-mode',this.mode);
-   ov.querySelectorAll('.navmodes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});this.arrived=false;$('#navext').href=this.extUrl(this.dest);this.spoken={};this.follow=true;this.gen++;this.busy=false;this.find(true)});
+   ov.querySelectorAll('.navmodes button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});this.arrived=false;this.spoken={};this.follow=true;this.gen++;this.busy=false;this.find(true)});
   $('#navctr').onclick=()=>{this.follow=true;$('#navctr').hidden=true;this.cam(true)};
   this.onkey=e=>{if(e.key==='Escape')this.close()};document.addEventListener('keydown',this.onkey);
   this.onvis=()=>{if(!document.hidden&&this.on)this.awake()};document.addEventListener('visibilitychange',this.onvis);
@@ -64,7 +60,7 @@ const Nav={on:false,
   try{await this.lib()}catch(e){toast(e.message);return this.close()}
   if(!this.on)return;
   let map;try{map=this.map=new maplibregl.Map({container:'navmap',style:MAPSTYLE,center:[this.dest.lon,this.dest.lat],zoom:15.5,attributionControl:false,maxPitch:65,fadeDuration:0})}
-  catch(e){this.msg(t('This device can’t show the map. Use Open in Maps.'));return}
+  catch(e){this.msg(W('noMap'));return}
   map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'<a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">'+t('Routes by FOSSGIS')+'</a> | <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">'+t('Report a map error')+'</a>'}),'bottom-left');
   const pin=document.createElement('div');pin.className='navpin';pin.innerHTML='<svg viewBox="0 -960 960 960" aria-hidden="true">'+NAVSVG.pin+'</svg>';
   this.destM=new maplibregl.Marker({element:pin,anchor:'bottom'}).setLngLat([this.dest.lon,this.dest.lat]).addTo(map);
@@ -105,7 +101,7 @@ const Nav={on:false,
   // a route that comes back after these directions were closed (or replaced) is thrown away
   const g=this.gen;
   try{const r=await req('/api/p2/route',{body:{from:{lat:this.pos.lat,lon:this.pos.lon},to:{lat:this.dest.lat,lon:this.dest.lon},mode:this.mode}});if(!this.on||g!==this.gen)return;this.setRoute(r)}
-  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?t('Directions in the app need a server update. Use Open in Maps for now.'):t(e.message));this.done(null)}}
+  catch(e){if(this.on&&g===this.gen){this.msg(e.status===404?W('navOld'):t(e.message));this.done(null)}}
   finally{if(g===this.gen)this.busy=false}},
  // Hey Thaleon waits for the route to say how long it takes (fresh: only a route found from now on)
  wait(ms,fresh){if(this.route&&!fresh)return Promise.resolve(this.route);return new Promise(res=>{const w={res};w.t=setTimeout(()=>{this.waiters=(this.waiters||[]).filter(x=>x!==w);res(null)},ms||9000);(this.waiters=this.waiters||[]).push(w)})},

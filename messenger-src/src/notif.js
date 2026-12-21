@@ -3,15 +3,16 @@
    Nothing new is stored: it is built from what the app already loads (S.reqs, S.calls, REM.list, S.notices). */
 const Notif=(()=>{
  const words={
-  en:['Notifications','sent you a friend request','Missed call','Missed video call','Reminder','Message from Paul2','Nothing new','Friend requests, missed calls and reminders show up here.','Accept','Open'],
-  nl:['Meldingen','stuurde je een vriendschapsverzoek','Gemiste oproep','Gemiste video-oproep','Herinnering','Bericht van Paul2','Niets nieuws','Vriendschapsverzoeken, gemiste oproepen en herinneringen komen hier.','Accepteren','Openen'],
-  fr:['Notifications','vous a envoyé une demande d’ami','Appel manqué','Appel vidéo manqué','Rappel','Message de Paul2','Rien de nouveau','Les demandes d’ami, appels manqués et rappels apparaissent ici.','Accepter','Ouvrir'],
-  de:['Mitteilungen','hat dir eine Freundschaftsanfrage geschickt','Verpasster Anruf','Verpasster Videoanruf','Erinnerung','Nachricht von Paul2','Nichts Neues','Freundschaftsanfragen, verpasste Anrufe und Erinnerungen erscheinen hier.','Annehmen','Öffnen'],
-  ro:['Notificări','ți-a trimis o cerere de prietenie','Apel ratat','Apel video ratat','Memento','Mesaj de la Paul2','Nimic nou','Cererile de prietenie, apelurile ratate și mementourile apar aici.','Acceptă','Deschide'],
-  it:['Notifiche','ti ha inviato una richiesta di amicizia','Chiamata persa','Videochiamata persa','Promemoria','Messaggio da Paul2','Niente di nuovo','Le richieste di amicizia, le chiamate perse e i promemoria compaiono qui.','Accetta','Apri']};
+  en:['Notifications','sent you a friend request','Missed call','Missed video call','Reminder','Message from Paul2','Nothing new','Friend requests, missed calls and reminders show up here.','Accept','Open','The Paul2 team answered you'],
+  nl:['Meldingen','stuurde je een vriendschapsverzoek','Gemiste oproep','Gemiste video-oproep','Herinnering','Bericht van Paul2','Niets nieuws','Vriendschapsverzoeken, gemiste oproepen en herinneringen komen hier.','Accepteren','Openen','Het Paul2-team heeft je geantwoord'],
+  fr:['Notifications','t’a envoyé une demande d’ami','Appel manqué','Appel vidéo manqué','Rappel','Message de Paul2','Rien de nouveau','Les demandes d’ami, appels manqués et rappels apparaissent ici.','Accepter','Ouvrir','L’équipe Paul2 t’a répondu'],
+  de:['Mitteilungen','hat dir eine Freundschaftsanfrage geschickt','Verpasster Anruf','Verpasster Videoanruf','Erinnerung','Nachricht von Paul2','Nichts Neues','Freundschaftsanfragen, verpasste Anrufe und Erinnerungen erscheinen hier.','Annehmen','Öffnen','Das Paul2-Team hat dir geantwortet'],
+  ro:['Notificări','ți-a trimis o cerere de prietenie','Apel ratat','Apel video ratat','Memento','Mesaj de la Paul2','Nimic nou','Cererile de prietenie, apelurile ratate și mementourile apar aici.','Acceptă','Deschide','Echipa Paul2 ți-a răspuns'],
+  it:['Notifiche','ti ha inviato una richiesta di amicizia','Chiamata persa','Videochiamata persa','Promemoria','Messaggio da Paul2','Niente di nuovo','Le richieste di amicizia, le chiamate perse e i promemoria compaiono qui.','Accetta','Apri','Il team Paul2 ti ha risposto']};
  const w=i=>(words[LANG]||words.en)[i];
- // the number on the bell: friend requests to me, missed calls not seen yet, messages from Paul2
- const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length+((S.convs.get(OFFKEY)||{}).unread||0);
+ // the number on the bell: friend requests to me, missed calls not seen yet, messages from Paul2, support answers not read yet
+ const supNew=()=>{try{return Sup.list.filter(Sup.unread)}catch(e){return[]}};
+ const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length+((S.convs.get(OFFKEY)||{}).unread||0)+supNew().length;
  function items(){
   const out=[];
   for(const r of S.reqs.filter(r=>r.to===meId())){const u=USERS.get(r.from);if(u)out.push({at:r.created,html:row(av(u),'<b>'+esc(uname(u))+'</b> '+esc(w(1)),r.created,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+esc(w(8))+'</button>','#/p/'+u.id)})}
@@ -19,6 +20,8 @@ const Notif=(()=>{
    out.push({at:c.created,html:row(g?gav(g):av(u),'<b>'+esc(g?g.name:uname(u))+'</b> · '+esc(w(c.video?3:2)),c.created,'',g?'#/g/'+g.id:u?'#/u/'+u.id:'#/calls')})}
   for(const x of REM.list.filter(x=>!x.done&&Rem.due(x))){const k=String(x.chat||''),cv=S.convs.get(k);
    out.push({at:x.at,html:row('<span class="av nbadge">'+I('clock')+'</span>','<b>'+esc(w(4))+'</b>'+(cv?' · '+esc(convName(cv)):''),x.at,'','#/'+k.replace(':','/'))})}
+  // an answer from support: the Support button is only in Settings now, so an answer has to show up here
+  for(const f of supNew())out.push({at:f.last||f.created,html:row('<span class="av nbadge">'+I('feedback')+'</span>','<b>'+esc(w(10))+'</b><span class="ntext">'+esc(String(f.text||'').slice(0,120))+'</span>',f.last||f.created,'','#/support/'+f.id)});
   for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Paul2</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/paul2')});
   for(const n of S.notices||[])out.push({at:n.created,html:row(officialAv(''),'<b>'+esc(w(5))+'</b><span class="ntext">'+esc(n.text||'')+'</span>',n.created,'','',n.id)});
   return out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}

@@ -2167,3 +2167,6 @@ input{text-overflow:ellipsis}
 .nrow .ntext{display:block;color:var(--muted);margin-top:2px;white-space:normal}
 /* New chat / New group are steps, not lists: no bottom bar over their buttons */
 @media(max-width:759px){body.subpage #app>.tabs{display:none!important}}
+/* The menu's Settings row is for the phone drawer only. On wider screens Settings is the gear next to the picture and name,
+   but the row showed there too (its hide rule lost to "#app>.rail .rbtn:not(.me){display:flex}"). */
+@media(min-width:760px){#app>.rail .rbtn.phoneOnly{display:none!important}}

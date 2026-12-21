@@ -118,7 +118,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
   const dm=(p,q)=>Math.hypot((q[0]-p[0])*111000,(q[1]-p[1])*111000*Math.cos(p[0]*Math.PI/180)),d1=dm(a,c),d2=dm(c,z),sp={foot:1.3,bike:4.5,car:8}[B.mode]||1.3;
   return{mode:B.mode,dist:Math.round(d1+d2),dur:Math.round((d1+d2)/sp),line,steps:[{type:'depart',mod:'',name:'Rue du Marché aux Herbes',ref:'',dist:Math.round(d1),dur:0,at:a,bear:c[1]>a[1]?90:270},
    {type:'turn',mod:(c[1]>a[1])===(z[0]>c[0])?'left':'right',name:'Rue des Bouchers',ref:'',dist:Math.round(d2),dur:0,at:c,bear:0},{type:'arrive',mod:'',name:'',ref:'',dist:0,dur:0,at:z,bear:0}]}}
- if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:window.P2_FAKE_STT||'um so what is the the weather in Paris tomorrow question mark'}}
+ if(p==='/api/p2/stt'){await new Promise(r=>setTimeout(r,1200));if(!B.audio)throw Object.assign(new Error('Nothing was recorded.'),{status:400});return{text:(typeof window.P2_FAKE_STT==='function'?window.P2_FAKE_STT(B):window.P2_FAKE_STT)||'um so what is the the weather in Paris tomorrow question mark'}}
  if(p==='/api/p2/ai/file'){if(window.P2_FAKE_DOC)return window.P2_FAKE_DOC(B);return{error:'read'}}
  if(p==='/api/p2/thaleon/tts'){if(window.P2_FAKE_TTS)return window.P2_FAKE_TTS(B);throw Object.assign(new Error('Not found.'),{status:404})}
  if(p==='/api/p2/thaleon/siri-key')return{key:'th_'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)};

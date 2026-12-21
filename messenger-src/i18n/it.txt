@@ -1181,3 +1181,57 @@
 1180|Domani non c’è niente in programma.
 1181|Domani hai una cosa:
 1182|Domani hai {n} cose:
+1183|Va bene, non lo invio.
+1184|Rifiutata.
+1185|Cosa devo mandare a {name}?
+1186|Mando “{text}” a {name}?
+1187|Non sono riuscito ad aprire la chat.
+1188|Non è stato inviato. Riprova tra un attimo.
+1189|Inviato.
+1190|Nessun nuovo messaggio.
+1191|Hai un nuovo messaggio.
+1192|Hai {n} nuovi messaggi.
+1193|{name} ha mandato {n} messaggi. L’ultimo: {text}
+1194|{name}: {text}
+1195|E altri nelle tue chat.
+1196|un file
+1197|un post di News
+1198|un video
+1199|una foto
+1200|Non riesco a raggiungere le notizie adesso.
+1201|Primo:
+1202|Secondo:
+1203|Terzo:
+1204|Ecco le notizie principali.
+1205|Vuoi sentirne di più su una di queste?
+1206|Quale: la prima, la seconda o la terza?
+1207|Per questa non c’è ancora un riassunto.
+1208|La modalità chiara è attiva.
+1209|La modalità scura è attiva.
+1210|Questa è la mia velocità normale.
+1211|La luce è spenta.
+1212|La luce è accesa.
+1213|Va bene, smetto di ascoltare. Puoi riattivarmi nelle Impostazioni.
+1214|Questa è la mia nuova voce: {name}.
+1215|Più lentamente di così non posso.
+1216|Più velocemente di così non posso.
+1217|Va bene, parlo più lentamente.
+1218|Va bene, parlo più velocemente.
+1219|Non c’è nessun timer attivo.
+1220|Il timer è spento.
+1221|Mancano {time}.
+1222|Per quanto tempo?
+1223|Timer impostato su {time}.
+1224|1 ora
+1225|{n} ore
+1226|1 minuto
+1227|{n} minuti
+1228|1 secondo
+1229|{n} secondi
+1230|Il tuo timer di {time} è finito.
+1231|Funziona in tutta l’app: “apri le notizie”, “scrivi ad Anna: sto arrivando”, “nuovi messaggi?”, “che notizie ci sono?”, “spiega questo” su una notizia, “rispondi” quando squilla, “imposta un timer di 10 minuti”, “modalità scura”, “parla più lentamente”.
+1232|{name} ha mandato {n} messaggi: {text}
+1233|Tocca per vederlo in Thaleon
+1234|Due passi veloci, poi di’ solo “Hey Thaleon”.
+1235|L’iPhone chiede il microfono ogni volta che apri Paul2 dalla schermata Home. È la regola di Apple per le web app. In Safari puoi consentirlo per sempre: apri paul2.org, tocca il menu della pagina accanto all’indirizzo, poi Impostazioni sito web, Microfono, Consenti.
+1236|Per non far chiedere il microfono all’iPhone ogni volta: tocca il menu della pagina accanto all’indirizzo, poi Impostazioni sito web, Microfono, Consenti.

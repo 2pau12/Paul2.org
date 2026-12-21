@@ -1181,3 +1181,57 @@
 1180|Er staat morgen niets gepland.
 1181|Morgen heb je één ding:
 1182|Morgen heb je {n} dingen:
+1183|Oké, ik verstuur het niet.
+1184|Geweigerd.
+1185|Wat moet ik naar {name} sturen?
+1186|“{text}” naar {name} sturen?
+1187|Ik kon dat gesprek niet openen.
+1188|Dat is niet verstuurd. Probeer het zo opnieuw.
+1189|Verstuurd.
+1190|Geen nieuwe berichten.
+1191|Je hebt één nieuw bericht.
+1192|Je hebt {n} nieuwe berichten.
+1193|{name} stuurde {n} berichten. Het laatste: {text}
+1194|{name}: {text}
+1195|En meer in je gesprekken.
+1196|een bestand
+1197|een nieuwsbericht
+1198|een video
+1199|een foto
+1200|Ik kan het nieuws nu niet bereiken.
+1201|Eén:
+1202|Twee:
+1203|Drie:
+1204|Dit is het belangrijkste nieuws.
+1205|Wil je meer horen over een ervan?
+1206|Welke: de eerste, de tweede of de derde?
+1207|Hier is nog geen samenvatting van.
+1208|De lichte modus staat aan.
+1209|De donkere modus staat aan.
+1210|Dit is mijn normale snelheid.
+1211|Het licht staat uit.
+1212|Het licht staat aan.
+1213|Oké, ik luister niet meer. Je kunt me weer aanzetten in Instellingen.
+1214|Dit is mijn nieuwe stem: {name}.
+1215|Langzamer kan ik niet.
+1216|Sneller kan ik niet.
+1217|Oké, ik praat langzamer.
+1218|Oké, ik praat sneller.
+1219|Er loopt geen timer.
+1220|De timer staat uit.
+1221|Nog {time}.
+1222|Voor hoelang?
+1223|Timer gezet op {time}.
+1224|1 uur
+1225|{n} uur
+1226|1 minuut
+1227|{n} minuten
+1228|1 seconde
+1229|{n} seconden
+1230|Je timer van {time} is afgelopen.
+1231|Het werkt overal in de app: “open Nieuws”, “stuur Anna: ik ben onderweg”, “nieuwe berichten?”, “wat is het nieuws?”, “leg dit uit” bij een nieuwsbericht, “opnemen” als er gebeld wordt, “zet een timer van 10 minuten”, “donkere modus”, “praat langzamer”.
+1232|{name} stuurde {n} berichten: {text}
+1233|Tik om het in Thaleon te zien
+1234|Twee snelle stappen, en dan zeg je gewoon “Hey Thaleon”.
+1235|Een iPhone vraagt de microfoon elke keer dat je Paul2 opent vanaf het beginscherm. Dat is de regel van Apple voor webapps. In Safari kun je hem voorgoed toestaan: open paul2.org, tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.
+1236|Zo vraagt je iPhone de microfoon niet elke keer: tik op het paginamenu naast het adres, dan Website-instellingen, Microfoon, Sta toe.

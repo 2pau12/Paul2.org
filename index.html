@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="df81dbc394">
+<meta name="p2-build" content="277e723d30">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2352,6 +2352,29 @@ html.desk #rinst{display:none!important}   /* already the app */
 /* the game buttons keep their words on one line; when the board is narrow the row wraps instead */
 .chcol .chacts .btn{white-space:nowrap;flex:1 1 auto;min-width:max-content;overflow-wrap:normal}
 .chcol .chacts .btn span{overflow:visible;text-overflow:clip}
+/* Map rows that scroll sideways (Paul2, Dec 21, PC: "there is no way for me to scroll this"): with a mouse they get
+   round arrows at the ends and can be dragged; the chips also follow the mouse wheel. Phones and touchpads swipe. */
+.prow{position:relative;min-width:0}
+.prb{display:none}
+@media (hover:hover) and (pointer:fine){
+ .prb{position:absolute;z-index:2;top:50%;width:32px;height:32px;margin-top:-16px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line2,var(--line));background:var(--panel);color:var(--text);box-shadow:0 1px 6px rgb(0 0 0 / .2);cursor:pointer}
+ .prb .ic{width:18px;height:18px}
+ .prb.l{left:6px}.prb.l .ic{transform:scaleX(-1)}
+ .prb.r{right:6px}
+ .prb:hover{background:var(--raise)}
+ .pcr>.prb{margin-top:-12px}
+ .pcr>.prb.l{left:0}.pcr>.prb.r{right:0}
+ .pgal{cursor:grab}
+ .pdrag,.pdrag *{cursor:grabbing!important;user-select:none}
+ .pdrag{scroll-snap-type:none!important;scroll-behavior:auto!important}
+ .pgal img{-webkit-user-drag:none}
+}
+/* on a PC the chips fade out under the arrow (on the side panel), so it's clear there are more */
+@media (hover:hover) and (pointer:fine) and (min-width:760px){
+ .pcr.mr::after,.pcr.ml::before{content:'';position:absolute;z-index:1;top:0;bottom:0;width:56px;pointer-events:none}
+ .pcr.mr::after{right:0;background:linear-gradient(to right,transparent,var(--panel) 70%)}
+ .pcr.ml::before{left:0;background:linear-gradient(to left,transparent,var(--panel) 70%)}
+}
 
 </style>
 </head>
@@ -5823,7 +5846,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='df81dbc394';let updLast=0,updShown=false;
+const BUILD='277e723d30';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -6661,6 +6684,7 @@ const PW={
  vFound:'I found {name}, {dist} away.|Ik heb {name} gevonden, op {dist}.|J’ai trouvé {name}, à {dist}.|Ich habe {name} gefunden, {dist} entfernt.|Am găsit {name}, la {dist}.|Ho trovato {name}, a {dist}.',
  vFoundAt:'I found {name}.|Ik heb {name} gevonden.|J’ai trouvé {name}.|Ich habe {name} gefunden.|Am găsit {name}.|Ho trovato {name}.',
  vMore:'There are {n} more on the map.|Er staan er nog {n} op de kaart.|Il y en a {n} autres sur la carte.|Auf der Karte sind noch {n} weitere.|Mai sunt {n} pe hartă.|Ce ne sono altri {n} sulla mappa.',
+ srvOld:'The Map needs a server update first.|De Kaart heeft eerst een serverupdate nodig.|La Carte a d’abord besoin d’une mise à jour du serveur.|Die Karte braucht zuerst ein Server-Update.|Harta are nevoie mai întâi de o actualizare a serverului.|La Mappa ha prima bisogno di un aggiornamento del server.',
  noMap:'This device can’t show the map.|Dit apparaat kan de kaart niet tonen.|Cet appareil ne peut pas afficher la carte.|Dieses Gerät kann die Karte nicht anzeigen.|Acest dispozitiv nu poate afișa harta.|Questo dispositivo non può mostrare la mappa.',
  navOld:'Directions in the app need a server update.|Routes in de app hebben een serverupdate nodig.|L’itinéraire dans l’app demande une mise à jour du serveur.|Routen in der App brauchen ein Server-Update.|Traseele în aplicație au nevoie de o actualizare a serverului.|Le indicazioni nell’app richiedono un aggiornamento del server.',
  noneOpen:'Nothing here is open right now, so here are all of them.|Hier is nu niets open, dus hier zijn ze allemaal.|Rien n’est ouvert pour l’instant, alors voici tout.|Gerade hat hier nichts geöffnet, darum siehst du alle.|Acum nu e nimic deschis aici, așa că iată-le pe toate.|Ora qui non c’è niente di aperto, quindi eccoli tutti.',
@@ -6984,7 +7008,7 @@ function build(el){leave();
   '<button class="pfab" type="button" id="ploc" aria-label="'+esc(W('locate'))+'" title="'+esc(W('locate'))+'">'+I('locate')+'</button>'+
   '<button class="parea" type="button" id="parea" hidden>'+I('search')+'<span>'+esc(W('area'))+'</span></button>'+
  '</div>';
- st.root=$('#pmap',el);
+ st.root=$('#pmap',el);hrow($('#pchips'),true);
  const f=$('#psf'),inp=$('#pq'),clr=$('#pclr'),mb=$('#pmic');
  f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;inp.blur();submit(v)};
  inp.oninput=()=>{clr.hidden=!inp.value};
@@ -7008,6 +7032,37 @@ function submit(v){recent(v);const h='#/map/s/'+encodeURIComponent(v);if(locatio
 function recent(v){const k='p2m-map-recent-'+meId();let L=(LS.get(k)||[]).filter(x=>x.toLowerCase()!==v.toLowerCase());L.unshift(v);LS.set(k,L.slice(0,8))}
 
 /* ---------- the panel ---------- */
+// Rows that scroll sideways (category chips, photos, buttons). Paul2 (Dec 21, PC): "there is no way for me to scroll this".
+// A mouse can't swipe, so on a PC they get round arrows at the ends, dragging with the mouse and, for the chips,
+// the mouse wheel. Phones and touchpads keep swiping as before.
+function hrow(el,wheel){if(!el||el._hr)return;el._hr=1;
+ const box=document.createElement('div');box.className='prow'+(wheel?' pcr':'');el.before(box);box.append(el);
+ const arrow=d=>{const b=document.createElement('button');b.type='button';b.className='prb '+d;b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.innerHTML=I('chev');
+  b.onclick=()=>el.scrollBy({left:(d==='l'?-1:1)*Math.max(120,el.clientWidth*.7),behavior:'smooth'});box.append(b);return b};
+ const L=arrow('l'),R=arrow('r');
+ const upd=()=>{const max=el.scrollWidth-el.clientWidth,l=max>2&&el.scrollLeft>2,r=max>2&&el.scrollLeft<max-2;L.hidden=!l;R.hidden=!r;box.classList.toggle('ml',l);box.classList.toggle('mr',r)};
+ el.addEventListener('scroll',upd,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(upd).observe(el);
+ new MutationObserver(()=>{el.scrollLeft=0;upd()}).observe(el,{childList:true});
+ requestAnimationFrame(upd);
+ if(wheel)el.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const max=el.scrollWidth-el.clientWidth;if(max<=2)return;
+  const d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?el.clientWidth:1);if(d<0&&el.scrollLeft<=0||d>0&&el.scrollLeft>=max-1)return;
+  e.preventDefault();el.scrollLeft+=d},{passive:false});
+ let x0=0,s0=0,moved=false,id=null,snap=false;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;x0=e.clientX;s0=el.scrollLeft;moved=false;id=e.pointerId;snap=!/none/.test(getComputedStyle(el).scrollSnapType||'none')});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0;
+  if(!moved&&Math.abs(dx)>6){moved=true;el.classList.add('pdrag');try{el.setPointerCapture(id)}catch(_){}}
+  if(moved)el.scrollLeft=s0-dx});
+ const up=e=>{if(e.pointerId!==id)return;id=null;
+  // photos stop at a photo: a drag goes on to the next (or back to the one before), like a swipe
+  let to=null;if(moved&&snap){const d=el.scrollLeft-s0,r0=el.getBoundingClientRect().left,max=el.scrollWidth-el.clientWidth,
+   at=[...el.children].map(c=>Math.round(el.scrollLeft+c.getBoundingClientRect().left-r0));
+   if(d>30)to=Math.min(max,at.find(x=>x>s0+2)??max);else if(d<-30)to=Math.max(0,[...at].reverse().find(x=>x<s0-2)??0);else to=s0}
+  el.classList.remove('pdrag');if(to!=null)el.scrollTo({left:to,behavior:'smooth'});
+  if(moved)setTimeout(()=>{moved=false},0)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);   // a drag isn't a tap on a chip or photo
+ el.addEventListener('dragstart',e=>e.preventDefault())}
 function body(h,snap,keep){const b=$('#pbody');if(!b)return;const y=keep?b.scrollTop:0;b.innerHTML=h;b.scrollTop=y;
  if(snap&&!keep&&!isWide()){const o={peek:0,half:1,full:2};if(st.mode==='home'||o[snap]>o[st.snap])setSnap(snap)}}
 // the sheet's height once it has settled (it may still be sliding to its new size)
@@ -7067,7 +7122,7 @@ async function ask(text,cat,o={}){const m=st.map,b={q:String(text||'').slice(0,2
   if((o.area||(cat&&z>=12.5&&Math.min(hk,wk)>=1500))&&bb.getNorth()-bb.getSouth()<2.9&&bb.getEast()-bb.getWest()<2.9)b.bbox=[bb.getSouth(),bb.getWest(),bb.getNorth(),bb.getEast()]}
  if(st.me){b.loc={lat:st.me.lat,lon:st.me.lon};if(!b.at)b.at=b.loc}
  if(o.voice)b.voice=true;
- let r;try{r=await req('/api/p2/places/search',{body:b,retry:1})}catch(e){return{fail:1,msg:e.status===404||e.status>=500?W('fail'):e.message,places:[]}}
+ let r;try{r=await req('/api/p2/places/search',{body:b,retry:1})}catch(e){return{fail:1,old:e.status===404?1:0,msg:e.status===404?W('srvOld'):e.status>=500?W('fail'):e.message,places:[]}}
  if(r.need==='loc'&&!st.me&&!o.again){if(await locate(true,false))return ask(text,cat,Object.assign({},o,{again:1}))}
  (r.places||[]).forEach(p=>{if(!st.cache.has(p.id))st.cache.set(p.id,p)});return r}
 async function run(text,cat,o={}){const tok=++st.stok;st.text=text||'';st.cat=cat||'';st.sel=null;st.res=null;
@@ -7272,7 +7327,7 @@ function render(p,d,keep){const [ic,col,kl]=pkind(p),tz=(d&&d.tz)||st.tz||'',R=d
    '<button class="pbtn" type="button" data-a="addphoto">'+I('camera')+'<span>'+esc(W('addPhoto'))+'</span></button></section>'}
  const osm=({n:'node',w:'way',r:'relation'})[p.id[0]];
  h+='<p class="posm">'+esc(W('osm'))+(osm?' · <a href="https://www.openstreetmap.org/'+osm+'/'+p.id.slice(1)+'" target="_blank" rel="noopener">'+esc(W('fix'))+'</a>':'')+'</p></div>';
- body(h,'half',keep);wireDetail(p,d,gal)}
+ body(h,'half',keep);wireDetail(p,d,gal);const pb=$('#pbody');if(pb){hrow(pb.querySelector('.pgal:not(.none)'));hrow(pb.querySelector('.pacts'))}}
 function review(r,own){const u=r.user||{};
  return'<div class="prev"><div class="prevh">'+av(u,'sm')+'<span class="prevn"><span class="prevt"><b>'+esc(uname(u))+'</b>'+vb(u)+'</span><span class="prevm">'+starsHtml(r.stars)+'<span>'+esc(shortWhen(r.created))+(r.updated&&r.created&&r.updated.slice(0,16)!==r.created.slice(0,16)?' · '+esc(W('edited')):'')+'</span></span></span>'+
   '<button class="ibtn" type="button" data-rm="'+esc(r.id)+'"'+(own?' data-own="1"':'')+' aria-label="'+esc(t('More'))+'">'+I('moreh')+'</button></div>'+(r.text?'<p>'+esc(r.text)+'</p>':'')+(r.hidden?'<p class="pnote">'+esc(W('onlyYou'))+'</p>':'')+'</div>'}
@@ -7490,7 +7545,7 @@ Places.voice=async function(text){const l=low(text);if(!l)return null;
  if(!Places.st.me)await Places.locate(true,false);
  const r=await Places.ask(text,'',{voice:true});
  if(r.skip)return null;
- if(r.fail)return W('vFail');
+ if(r.fail)return r.old?W('srvOld'):W('vFail');
  if(r.need==='loc')return W('vNeedLoc');
  const L=(r.places||[]).slice(0,10),it=r.intent||{};
  if(!L.length||r.none)return it.named?W('vNotFound',{q:text.replace(/^.*?\b(?:to|naar|à|a|zu|zum|zur|nach|la|al|alla)\s+/i,'').slice(0,60)}):W('vNone');

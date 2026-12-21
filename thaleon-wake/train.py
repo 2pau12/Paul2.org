@@ -340,6 +340,12 @@ def main():
         np.savez_compressed(a.cache, X=X, y=y, spk=spk)
         print("features", X.shape, "%.0fs" % (time.time() - t0))
 
+    fit(X, y, spk, a.out, a.seed, "Thaleon")
+    print("saved", a.out, "%.0fs" % (time.time() - t0))
+
+
+def fit(X, y, spk, out, seed, name):
+    """Trains the small network on the features and saves it as ONNX (also used by bingbing.py)."""
     # hold out 10% of the voices (speakers) and 10% of the negatives to check the model honestly
     held = set(range(0, 904, 10))
     test = np.array([(s in held) if yy == 1 else (i % 10 == 0) for i, (yy, s) in enumerate(zip(y, spk))])
@@ -351,16 +357,16 @@ def main():
     npos, nneg = int((y[idx] == 1).sum()), int((y[idx] == 0).sum())
     reps = np.concatenate([idx] + ([idx[y[idx] == 0]] * 2 if nneg < 4 * npos else [idx[y[idx] == 1]] * 2))
     mlp = MLPClassifier(hidden_layer_sizes=(128, 128), alpha=1e-3, batch_size=256, learning_rate_init=1e-3,
-                        max_iter=60, early_stopping=True, validation_fraction=0.1, random_state=a.seed)
+                        max_iter=60, early_stopping=True, validation_fraction=0.1, random_state=seed)
     mlp.fit(Xf[reps], y[reps])
     p = mlp.predict_proba(Xf[test])[:, 1]
     yt = y[test]
     for th in (0.3, 0.5, 0.7, 0.9):
         rec = (p[yt == 1] >= th).mean()
         fp = (p[yt == 0] >= th).mean()
-        print("threshold %.1f: hears Thaleon %.1f%% of the time, false wake on %.2f%% of other clips" % (th, rec * 100, fp * 100))
-    save_onnx(mlp, a.out)
-    print("saved", a.out, "%.0fs" % (time.time() - t0))
+        print("threshold %.1f: hears %s %.1f%% of the time, false wake on %.2f%% of other clips" % (th, name, rec * 100, fp * 100))
+    save_onnx(mlp, out)
+    return mlp
 
 
 if __name__ == "__main__":

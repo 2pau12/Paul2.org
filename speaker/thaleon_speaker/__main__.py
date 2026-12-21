@@ -9,8 +9,11 @@
   thaleon-speaker morning       say the morning summary now
   thaleon-speaker set KEY VALUE change a setting, e.g. set city Antwerp, set morning.at 07:00
   thaleon-speaker status        show what is set up
+  thaleon-speaker voices        list the voices Thaleon can use
+  thaleon-speaker voice NAME    switch to another voice
 """
 import getpass
+import subprocess
 import json
 import logging
 import os
@@ -62,7 +65,23 @@ def signin(cfg):
 
 
 def spotify(cfg):
+    from . import soloist
     from .spotify import Spotify, SpotifyError, REDIRECT
+    print("Step 1 of 2: the player\n")
+    if not soloist.has_key() or "--again" in sys.argv:
+        print("1. Open https://developer.spotify.com/dashboard and sign in with your Spotify Premium account.")
+        print("2. Open the Spotify Soloist API key page (https://developer.spotify.com/documentation/soloist)")
+        print("   and create a key.")
+        key = input("Soloist API key: ").strip()
+        if not key:
+            return 1
+        soloist.save_key(key)
+    print("Downloading Spotify Soloist from Spotify...")
+    soloist.install()
+    subprocess.call(["systemctl", "--user", "restart", "thaleon-soloist"])
+    print("Now open Spotify on your phone (same Wi-Fi), tap the speaker icon and pick '%s'." % cfg["spotify"]["device"])
+    input("Press Enter when you've picked it once... ")
+    print("\nStep 2 of 2: finding songs and your playlists\n")
     if not cfg["spotify"]["client_id"]:
         print("1. Open https://developer.spotify.com/dashboard and sign in with your Spotify (Premium) account.")
         print("2. Create app. Name: Thaleon speaker. Redirect URI: " + REDIRECT)
@@ -156,6 +175,29 @@ def main(argv=None):
         return 0
     if cmd == "spotify":
         return spotify(cfg)
+    if cmd == "voices":
+        from .voices import VOICES
+        for name, (lic, what) in VOICES.items():
+            mark = "*" if cfg["voice"]["model"].startswith(name) else " "
+            print("%s %-38s %-26s %s" % (mark, name, what, lic))
+        print("\nChange with: thaleon-speaker voice NAME")
+        return 0
+    if cmd == "voice" and len(argv) == 2:
+        from .voices import install
+        install(argv[1])
+        cfg["voice"]["model"] = argv[1] + ".onnx"
+        cfg["voice"]["speaker"] = None
+        config.save(cfg)
+        _speaker(cfg).say("Hi! I'm Thaleon. This is my new voice.")
+        print("Saved. Restart the speaker to use it: systemctl --user restart thaleon-speaker")
+        return 0
+    if cmd == "soloist":
+        from . import soloist
+        soloist.run(cfg)
+    if cmd == "update-soloist":
+        from . import soloist
+        soloist.install(force="--force" in argv)
+        return 0
     if cmd == "test":
         return test(cfg)
     if cmd == "set" and len(argv) == 3:

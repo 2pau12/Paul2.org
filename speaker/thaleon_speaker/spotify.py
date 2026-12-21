@@ -134,10 +134,11 @@ class Spotify:
 
     # ------------------------------------------------------------------ playing (Spotify Soloist)
     def ctl(self, *args):
-        exe = self.cfg.get("soloist") or "soloist"
+        from . import soloist
+        exe = self.cfg.get("soloist") or soloist.EXE
         if not shutil.which(exe) and not os.path.exists(exe):
             raise SpotifyError("Spotify Soloist isn't installed")
-        r = subprocess.run([exe, "ctl", *args], capture_output=True, text=True, timeout=15)
+        r = subprocess.run([exe, "ctl", "-D", config.data("soloist-data"), *args], capture_output=True, text=True, timeout=15)
         if r.returncode == 2:
             raise SpotifyError("Spotify isn't running on the speaker")
         if r.returncode == 3:

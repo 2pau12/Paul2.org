@@ -75,7 +75,14 @@ def _load(path):
             from piper_tts import PiperVoice
         except ImportError:
             from piper import PiperVoice
-        _voice[path] = PiperVoice.load(path)
+        v = PiperVoice.load(path)
+        # one thread per worker: the workers already use every core
+        import onnxruntime as ort
+        so = ort.SessionOptions()
+        so.intra_op_num_threads = 1
+        so.inter_op_num_threads = 1
+        v.session = ort.InferenceSession(path, sess_options=so, providers=["CPUExecutionProvider"])
+        _voice[path] = v
     return _voice[path]
 
 

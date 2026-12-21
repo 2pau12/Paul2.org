@@ -32,7 +32,7 @@ DEFAULTS = {
         "model": "base",                # tiny / base / small (small is slow on a Pi 4)
     },
     "voice": {
-        "model": "en_US-ryan-high.onnx",  # in the data folder
+        "model": "en_US-joe-medium.onnx",  # in the data folder (see: thaleon-speaker voices)
         "speaker": None,                # for voices with many speakers
         "speed": 1.0,                   # 1.2 = slower, 0.9 = faster
     },
@@ -46,7 +46,7 @@ DEFAULTS = {
     "spotify": {
         "client_id": "",                # from developer.spotify.com (Personal tier app)
         "device": "Thaleon",            # name shown in the Spotify app
-        "soloist": "soloist",           # path to the Spotify Soloist program
+        "soloist": "",                  # path to the Spotify Soloist program ("" = the one the speaker downloads)
     },
     "calls": {
         "on": True,

@@ -289,7 +289,7 @@ async function startApp(isNew){if(!me().verified)return authScreen('verify',{isN
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();Call.poll();
  if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
-window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open','map-open');Places.leave();Cal.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
+window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open','map-open');Places.leave();Cal.reset();Hub.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
 if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('iosapp');
  const gap=()=>{const full=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=full-innerHeight;de.style.setProperty('--gap',(g>0&&g<120?g:0)+'px');de.classList.toggle('shortvp',g>20&&g<120)};

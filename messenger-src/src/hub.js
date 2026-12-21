@@ -11,8 +11,37 @@ const Hub=(()=>{
  const topics=['Space','Science','Environment','Technology','Politics','Economy','World'];
  const topic=k=>k==='World'?({de:'Welt',fr:'Monde',nl:'Wereld',it:'Mondo',ro:'Lume'}[LANG]||'World'):({de:['Weltraum','Wissenschaft','Umwelt','Technologie','Politik','Wirtschaft'],nl:['Ruimte','Wetenschap','Milieu','Technologie','Politiek','Economie'],fr:['Espace','Science','Environnement','Technologie','Politique','Économie'],it:['Spazio','Scienza','Ambiente','Tecnologia','Politica','Economia'],ro:['Spațiu','Știință','Mediu','Tehnologie','Politică','Economie']}[LANG]||topics)[topics.indexOf(k)]||k;
  const tabs=['personal','following','top','latest','today','upcoming','saved'];
+ // ---- News that pulls you back (Paul2, Dec 21: "make the news feed pretty addicting") ----
+ // New stories since you last looked (a pill in the feed, a number on News in the menu), the feed opens where
+ // you left it, the biggest events of the moment on top, every publisher's report of one event, and alerts for
+ // big stories for those who turn them on.
+ const roDe=n=>parseInt(n)>=20?' de':'';
+ const hookWords={
+  en:[n=>n==='1'?'1 new story':n+' new stories','Top stories now',n=>n+' publishers report this',n=>'One story, '+n+' publishers','How different publishers report it. Newest first.','Big-story alerts','Get an alert when many publishers report the same big story. At most 3 a day, and none at night (22:00–07:00 in Belgium).','Turn on alerts','Turn off alerts','Not now','Big-story alerts are on','Big-story alerts are off','Never miss a big story'],
+  de:[n=>n==='1'?'1 neuer Beitrag':n+' neue Beiträge','Jetzt wichtig',n=>n+' Quellen berichten darüber',n=>'Ein Thema, '+n+' Quellen','So berichten verschiedene Quellen darüber. Neueste zuerst.','Eilmeldungen','Du bekommst eine Mitteilung, wenn viele Quellen über dasselbe große Ereignis berichten. Höchstens 3 pro Tag, nachts keine (22:00–07:00 Uhr in Belgien).','Eilmeldungen einschalten','Eilmeldungen ausschalten','Nicht jetzt','Eilmeldungen sind an','Eilmeldungen sind aus','Verpasse keine große Nachricht'],
+  nl:[n=>n==='1'?'1 nieuw bericht':n+' nieuwe berichten','Nu belangrijk',n=>n+' bronnen berichten hierover',n=>'Eén verhaal, '+n+' bronnen','Zo berichten verschillende bronnen erover. Nieuwste eerst.','Meldingen bij groot nieuws','Je krijgt een melding wanneer veel bronnen over hetzelfde grote nieuws berichten. Hoogstens 3 per dag, en ’s nachts geen (22:00–07:00 in België).','Meldingen aanzetten','Meldingen uitzetten','Niet nu','Meldingen bij groot nieuws staan aan','Meldingen bij groot nieuws staan uit','Mis geen groot nieuws'],
+  fr:[n=>n==='1'?'1 nouvel article':n+' nouveaux articles','À la une en ce moment',n=>n+' sources en parlent',n=>'Un sujet, '+n+' sources','Comment différentes sources en parlent. Les plus récents d’abord.','Alertes grandes actualités','Recevez une alerte quand de nombreuses sources parlent du même grand événement. Au maximum 3 par jour, aucune la nuit (22 h – 7 h en Belgique).','Activer les alertes','Désactiver les alertes','Plus tard','Les alertes sont activées','Les alertes sont désactivées','Ne manquez aucune grande actualité'],
+  it:[n=>n==='1'?'1 nuova notizia':n+' nuove notizie','In primo piano ora',n=>n+' fonti ne parlano',n=>'Una notizia, '+n+' fonti','Come ne parlano le diverse fonti. Prima le più recenti.','Avvisi per le grandi notizie','Ricevi un avviso quando molte fonti parlano della stessa grande notizia. Al massimo 3 al giorno, mai di notte (22:00–07:00 in Belgio).','Attiva gli avvisi','Disattiva gli avvisi','Non ora','Gli avvisi sono attivi','Gli avvisi sono disattivati','Non perderti le grandi notizie'],
+  ro:[n=>n==='1'?'1 știre nouă':n+roDe(n)+' știri noi','Cele mai importante acum',n=>n+roDe(n)+' surse relatează',n=>'O știre, '+n+roDe(n)+' surse','Cum relatează diferite surse. Cele mai noi primele.','Alerte pentru știri importante','Primești o alertă când multe surse relatează aceeași știre importantă. Cel mult 3 pe zi, niciuna noaptea (22:00–07:00 în Belgia).','Activează alertele','Dezactivează alertele','Nu acum','Alertele sunt active','Alertele sunt oprite','Nu rata nicio știre importantă']};
+ const hw=(i,n)=>{const v=(hookWords[LANG]||hookWords.en)[i];return typeof v==='function'?v(String(n)):v};
+ // The feed as it was when News was last open (this session only), so it opens at once, where you left it.
+ let feedCache=null,badgeOn=false,badgeAt=0;
+ const translationCache=new Map();
+ // The number on News in the menu: stories that arrived since this person last looked at News.
+ function badge(n){$$('[data-tab="news"] .badge').forEach(b=>{b.textContent=n>=30?'30+':n;b.classList.toggle('hidden',!n)})}
+ async function badgeTick(){
+  if(!me()||!me().verified||document.hidden||ROUTE.view==='news'||Date.now()-badgeAt<60000)return;
+  const uid=meId(),seen=LS.get('newsseen-'+uid);if(!seen||!(seen.at>0))return;
+  badgeAt=Date.now();
+  try{const r=await req('/api/p2/keryx',{body:{mode:'personal',lang:LANG,topics:Array.isArray(seen.topics)?seen.topics:[],fresh:seen.at,count:true}});if(uid===meId()&&ROUTE.view!=='news')badge(Number(r.count)||0)}catch{}
+ }
+ function badgeStart(){
+  setTimeout(badgeTick,6000);if(badgeOn)return;badgeOn=true;
+  setInterval(badgeTick,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)badgeTick()})
+ }
  function rail(){
   const nav=$('.rail');if(!nav||nav.querySelector('.hubFold'))return;
+  badgeStart();
   const key='rail-'+meId(),saved=LS.get(key),prefs={hide:Array.isArray(saved?.hide)?saved.hide:[],small:saved?.small===true};
   const paint=()=>{nav.classList.toggle('compact',prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=prefs.hide.includes(b.dataset.tab);LS.set(key,prefs)};
   const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">Paul2</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
@@ -177,7 +206,8 @@ const Hub=(()=>{
   // On phones the title row scrolls away and only search + tabs stay pinned (the notch strip stays covered).
   const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
   if(window.ResizeObserver)new ResizeObserver(fitBar).observe(head);else fitBar();
-  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve();
+  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',eventSize=1,since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
+  badge(0);
   const words2=({en:'Filters|All sources|From|Through|Photos or videos only|Apply|Clear',de:'Filter|Alle Quellen|Von|Bis|Nur Fotos oder Videos|Anwenden|Zurücksetzen',nl:'Filters|Alle bronnen|Van|Tot en met|Alleen foto’s of video’s|Toepassen|Wissen',fr:'Filtres|Toutes les sources|Du|Au|Photos ou vidéos uniquement|Appliquer|Effacer',it:'Filtri|Tutte le fonti|Da|A|Solo foto o video|Applica|Cancella',ro:'Filtre|Toate sursele|De la|Până la|Doar imagini sau videoclipuri|Aplică|Șterge'}[LANG]).split('|');
   const filter=document.createElement('button');filter.type='button';filter.className='newsFilter';filter.textContent=words2[0];
   $('.newsFind',wrap).append(filter);
@@ -196,10 +226,10 @@ const Hub=(()=>{
   const date=x=>new Date(x*1000).toLocaleString(LANG,{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const api=async b=>req('/api/p2/keryx',{body:b});
   function save(){
-   const data=JSON.stringify(prefs);
+   const data=JSON.stringify(prefs);edits++;
    chain=chain.then(()=>writePrefs(state,data)).catch(async e=>{
     toast(e.message);
-    if(alive())try{state=await readPrefs();prefs=state.data;load()}catch{}
+    if(alive())try{state=await readPrefs();prefs=state.data;if(feedCache?.uid===uid)feedCache.state=state;load()}catch{}
    });return chain
   }
   function choices(){
@@ -243,9 +273,41 @@ const Hub=(()=>{
    ro:{from:l=>'Tradus din '+l+' cu Thaleon',original:'Arată originalul',back:l=>'Tradu în '+l,loading:'Thaleon traduce…',pending:'Traducere indisponibilă',retry:'Încearcă din nou',changed:'Articol actualizat · Reîncarcă'}
   }[locale]||{from:l=>'Translated from '+l+' with Thaleon',original:'Show original',back:l=>'Translate to '+l,loading:'Translating with Thaleon…',pending:'Translation unavailable',retry:'Retry translation',changed:'Article updated · Refresh'};
   const languageName=code=>{try{const name=languages.of(code)||code;return ['it','fr','ro'].includes(locale)?name.toLocaleLowerCase(locale):name}catch{return code}};
-  const translationCache=new Map(),translationStarts=new WeakMap();
+  const translationStarts=new WeakMap();
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
   const directory=document.createElement('button');directory.className='directory';directory.textContent=copy[4];$('[data-prefs]',wrap).before(directory);
+  // Alerts for big stories: off until this person turns them on. The bell stays hidden while the server
+  // does not know them yet (before its update).
+  const alertKey='newsalerts-'+uid,bell=document.createElement('button');
+  let alertsOn=LS.get(alertKey)===true,alertsKnown=typeof LS.get(alertKey)==='boolean';
+  bell.type='button';bell.className='ibtn newsBell';bell.innerHTML=I('bell');bell.title=hw(5);bell.setAttribute('aria-label',hw(5));bell.setAttribute('aria-haspopup','dialog');directory.before(bell);
+  const paintBell=()=>{bell.hidden=!alertsKnown;bell.classList.toggle('on',alertsOn);bell.setAttribute('aria-pressed',String(alertsOn))};
+  paintBell();
+  const pushWhy=()=>({ios:t('On iPhone and iPad, notifications only work when Paul2 is added to your Home Screen.'),blocked:t('Your browser is blocking notifications for Paul2.'),unsupported:t('This browser can’t show notifications.')}[Push.state()]||'');
+  async function setAlerts(on){
+   let note='';
+   if(on&&Push.state()==='off')try{await Push.enable()}catch(e){note=e.blocked?t('Your browser is blocking notifications for Paul2.'):e.message}
+   const r=await req('/api/p2/keryx/alerts',{body:{on}});
+   if(!alive())return;
+   alertsOn=!!r.on;alertsKnown=true;LS.set(alertKey,alertsOn);paintBell();$('.newsAsk',body)?.remove();toast(note||hw(alertsOn?10:11))
+  }
+  bell.onclick=()=>{
+   const why=alertsOn?'':pushWhy();
+   const box=sheet('<h3>'+hw(5)+'</h3><p class="hint">'+hw(6)+'</p>'+(why?'<p class="hint">'+why+'</p>':'')+'<div class="btns"><button type="button" class="btn'+(alertsOn?' ghost':'')+'" data-set>'+hw(alertsOn?8:7)+'</button></div>');
+   const b=$('[data-set]',box);b.onclick=()=>busy(b,async()=>{if(b.disabled)return;b.disabled=true;try{await setAlerts(!alertsOn);closeSheet()}catch(e){b.disabled=false;toast(e.message)}})
+  };
+  // Offered once, a few posts down the feed, to people whose device can show alerts.
+  function maybeAsk(){
+   if(!alertsKnown||alertsOn||LS.get('newsalertask-'+uid)||!['on','off'].includes(Push.state())||mode!=='personal'||!plain()||$('.newsAsk',body))return;
+   const stories=$$('.newsStory',body);if(stories.length<5)return;
+   const card=document.createElement('section');card.className='newsAsk';
+   card.innerHTML=I('bell')+'<div><b></b><p></p><div class="btns"><button type="button" class="btn sm" data-on></button><button type="button" class="btn ghost sm" data-no></button></div></div>';
+   $('b',card).textContent=hw(12);$('p',card).textContent=hw(6);const yes=$('[data-on]',card),no=$('[data-no]',card);yes.textContent=hw(7);no.textContent=hw(9);
+   const done=()=>{LS.set('newsalertask-'+uid,1);if(card.isConnected)stableChange(()=>card.remove())};
+   no.onclick=done;
+   yes.onclick=()=>busy(yes,async()=>{if(yes.disabled)return;yes.disabled=no.disabled=true;try{await setAlerts(true)}catch(e){toast(e.message)}done()});
+   stableChange(()=>stories[3].after(card))
+  }
   directory.onclick=()=>{
    const box=sheet('<h3>'+copy[4]+'</h3><div class="pubDirectory"></div>'),list=$('.pubDirectory',box);
    let last='';
@@ -267,14 +329,29 @@ const Hub=(()=>{
   }
   function visit(name){
    if(!Object.hasOwn(providers,name))return;
-   if(!publisher)prior={mode,query,single,filters,top:wrap.scrollTop};publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
+   if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
+  }
+  // Every publisher's report of one event (the "N publishers report this" line and the cards on top).
+  function cover(x){
+   if(!publisher&&!eventId)prior={mode,query,single,filters,top:wrap.scrollTop};publisher='';eventId=x.id;eventSize=x.coverage||1;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
+  }
+  // Back from a publisher's page or an event: the feed as it was, at the same place.
+  function leave(){
+   const p=prior||{mode:'personal',query:'',single:'',filters:{},top:0};prior=null;publisher='';eventId='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();
+   const c=feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&feedCache.mode===mode&&plain()?feedCache:null;
+   if(c)load(false,false,c);else load().then(()=>wrap.scrollTop=p.top)
+  }
+  function eventHead(n){
+   const card=document.createElement('section');card.className='pubPage eventPage';
+   card.innerHTML='<header><button class="ibtn" data-return aria-label="'+t('Back')+'">'+I('back')+'</button><h2></h2></header><p class="hint"></p>';
+   $('h2',card).textContent=hw(3,n);$('p',card).textContent=hw(4);$('[data-return]',card).onclick=leave;body.append(card)
   }
   function profile(){
    const name=publisher,info=providers[name],history=[];
    const card=document.createElement('section');card.className='pubPage';
-   card.innerHTML='<header><button class="ibtn" data-return>'+I('back')+'</button><h2>'+esc(name)+'</h2><button class="btn sm" data-follow></button></header><div class="pubLine"><a target="_blank" rel="noopener noreferrer" href="https://'+info[0]+'">'+info[0].split('/')[0]+' ↗</a><button class="btn ghost sm" data-about>'+I('thaleon','s')+w(27)+'</button></div><div hidden class="newsQA"><b>Thaleon</b><p>'+esc(info[li+1])+'</p><div class="pubLog" aria-live="polite"></div><form class="newsFind"><input maxlength="900" required><button aria-label="'+w(27)+'">'+I('send','s')+'</button></form></div>';
+   card.innerHTML='<header><button class="ibtn" data-return aria-label="'+t('Back')+'">'+I('back')+'</button><h2>'+esc(name)+'</h2><button class="btn sm" data-follow></button></header><div class="pubLine"><a target="_blank" rel="noopener noreferrer" href="https://'+info[0]+'">'+info[0].split('/')[0]+' ↗</a><button class="btn ghost sm" data-about>'+I('thaleon','s')+w(27)+'</button></div><div hidden class="newsQA"><b>Thaleon</b><p>'+esc(info[li+1])+'</p><div class="pubLog" aria-live="polite"></div><form class="newsFind"><input maxlength="900" required><button aria-label="'+w(27)+'">'+I('send','s')+'</button></form></div>';
    $('h2',card).before(logo(name));
-   $('[data-return]',card).onclick=()=>{const p=prior;publisher='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();load().then(()=>wrap.scrollTop=p.top)};
+   $('[data-return]',card).onclick=leave;
    const follow=$('[data-follow]',card),qa=$('.newsQA',card),field=$('input',qa),log=$('.pubLog',qa);
    const paint=()=>{const on=prefs.publishers.includes(name);follow.textContent=w(on?14:13);follow.classList.toggle('ghost',on);follow.setAttribute('aria-pressed',String(on))};
    paint();follow.onclick=()=>{toggle('publishers',name);paint();refreshAside()};
@@ -292,7 +369,9 @@ const Hub=(()=>{
    };body.append(card)
   }
   function reflect(){const n=Object.values(filters).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n)}
-  function switchTo(m,q=''){publisher='';single='';query=q;input.value=q;mode=m;load()}
+  function switchTo(m,q=''){publisher='';eventId='';single='';query=q;input.value=q;mode=m;load()}
+  // A plain tab: no search, no single post, no publisher page, no event, no filters.
+  const plain=()=>!query&&!single&&!publisher&&!eventId&&!Object.values(filters).some(Boolean);
   function toggle(key,a){const l=prefs[key];prefs[key]=l.includes(a)?l.filter(x=>x!==a):[a,...l].slice(0,key==='watch'?25:350);return save()}
   // Preserve the story being read when an asynchronous translation changes
   // the height of content higher up the feed (including Safari).
@@ -342,9 +421,11 @@ const Hub=(()=>{
    (embed?embedPlayer:vid?'<video playsinline controls preload="none" width="16" height="9" '+(img?'poster="'+esc(x.image)+'"':'')+' src="'+esc(x.video)+'"></video>':img?'<img class="newsPhoto" loading="lazy" decoding="async" width="16" height="9" referrerpolicy="no-referrer" alt="" src="'+esc(x.image)+'">':'')+
    (!embed&&(img||vid)?'<small class="newsMediaCredit">'+esc(x.mediaCredit||x.source)+'</small>':'')+
    (x.previous?'<details><summary>'+w(30)+' · '+date(x.updated)+'</summary>'+esc(x.previous)+'</details>':'')+
+   (x.coverage>=2&&!eventId?'<button type="button" class="newsCover" title="'+esc(hw(4))+'">'+I('bubbles','s')+'<span>'+esc(hw(2,x.coverage))+'</span>'+I('chev','s')+'</button>':'')+
    '<footer><button data-ask>'+I('thaleon','s')+w(27)+'</button>'+voteButtons+'<button data-save aria-label="'+w(15)+'" title="'+w(15)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3H18V21L12 17L6 21Z"/></svg></button><button data-share title="'+w(16)+'" aria-label="'+w(16)+'">'+I('send','s')+'</button>'+(x.scheduled?'<button data-add title="'+w(26)+'" aria-label="'+w(26)+'">'+I('calendar','s')+'</button>':'')+'</footer><div class="newsQA" hidden></div>';
    const find=s=>$(s,el),bookmark=find('[data-save]'),qa=find('.newsQA');
    find('.newsAvatar').append(logo(x.source));find('.newsAvatar').onclick=find('.publisherName').onclick=()=>visit(x.source);
+   {const more=find('.newsCover');if(more)more.onclick=()=>cover(x)}
    if(img&&!vid&&!embed){const photo=find(':scope > img');photo.onerror=()=>stableChange(()=>{photo.remove();find('.newsMediaCredit')?.remove()});photo.alt=x.title;photo.tabIndex=0;photo.setAttribute('role','button');
     photo.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='newsZoom';dialog.setAttribute('aria-label',find('h2').textContent);const close=document.createElement('button');close.textContent='×';close.ariaLabel=t('Close');dialog.append(close,photo.cloneNode(false));document.body.append(dialog);dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()};
     photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click()}}
@@ -510,6 +591,57 @@ const Hub=(()=>{
   indicator.innerHTML='<div class="pullCapsule" aria-hidden="true"><div class="pullBrand">'+p2Brand()+'</div><div class="pullDots"><i></i><i></i><i></i></div><div class="pullDone">'+I('check','s')+'</div></div><span class="pullStatus" role="status" aria-live="polite"></span>';
   $('.newsBar',wrap).after(indicator);
   const status=$('.pullStatus',indicator),dots=$$('.pullDots i',indicator);
+  // "N new stories": the feed is asked once a minute how many stories arrived since it was loaded. A tap puts
+  // them on top; nothing moves under the reader before that.
+  const pill=document.createElement('button');pill.type='button';pill.className='newsFresh';pill.hidden=true;$('.newsBar',wrap).append(pill);
+  const pollable=()=>plain()&&['personal','following','latest'].includes(mode);
+  function showPill(n){freshCount=n;pill.hidden=!n;if(n)pill.innerHTML='<svg class="ic s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>'+esc(hw(0,n>=30?'30+':n))+'</span>'}
+  async function checkFresh(){
+   if(!alive()||document.hidden||!since||!pollable()||freshBusy||refreshing||appending)return;
+   const n=seq;
+   try{const r=await api({...request(false),seen:[],fresh:since,count:true});if(alive()&&n===seq&&pollable()&&!freshBusy)showPill(Number(r.count)||0)}catch{}
+  }
+  async function showFresh(){
+   if(freshBusy||!freshCount)return;
+   freshBusy=true;pill.disabled=true;
+   try{
+    // More than a page of new stories: start the feed again from the top.
+    if(freshCount>=20||!$('.newsStory',body)){await load();return}
+    const n=seq,params={...request(false),seen:[],fresh:since},r=await api(params);
+    if(!alive()||n!==seq)return;
+    if(params.mode==='following')r.items=r.items.filter(x=>prefs.publishers.includes(x.source));
+    const fresh=r.items.filter(x=>!rows.has(x.id)),first=$('.newsStory',body),part=document.createDocumentFragment();
+    for(const x of fresh){rows.add(x.id);part.append(story(x))}
+    first.before(part);
+    if(r.now){since=r.now;LS.set('newsseen-'+uid,{at:since,topics:prefs.topics})}
+    if(cacheLive&&feedCache){feedCache.items.unshift(...fresh);feedCache.since=since}
+    showPill(0);wrap.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});refreshAside()
+   }catch(e){toast(e.message)}finally{freshBusy=false;pill.disabled=false}
+  }
+  pill.onclick=showFresh;
+  const freshTimer=setInterval(()=>{if(!wrap.isConnected)return clearInterval(freshTimer);checkFresh()},60000);
+  const freshWake=()=>{if(!wrap.isConnected)return document.removeEventListener('visibilitychange',freshWake);if(!document.hidden)checkFresh()};
+  document.addEventListener('visibilitychange',freshWake);
+  wrap.addEventListener('scroll',()=>{if(cacheLive&&feedCache)feedCache.y=wrap.scrollTop},{passive:true});
+  // What the feed is asked for, for the view that is open now.
+  function request(append){
+   if(eventId)return {event:eventId,mode:'search',query:'',seen:[],offset:append?offset:0,lang:locale};
+   const d=new Date();d.setHours(0,0,0,0);const start=d/1000;d.setDate(d.getDate()+1);
+   const params={query,seen:recent,mode:mode==='saved'?'saved':query?'search':mode,offset:append?offset:0,lang:locale};
+   if(single)params.ids=[single];else if(mode==='saved'){params.ids=prefs.saved}else if(!query){
+    if(mode==='today')Object.assign(params,{start,end:d/1000});
+    if(['personal','top','today','latest','upcoming'].includes(mode))params.topics=prefs.topics;
+    if(mode==='saved')params.ids=prefs.saved;
+    if(mode==='following')params.publishers=prefs.publishers
+   }
+   if(!single){
+    if(mode==='personal'&&!query)params.watch=prefs.watch;
+    params.source=publisher||filters.source;params.visual=filters.visual;
+    if(filters.since)params.start=Math.max(params.start||0,+new Date(filters.since+'T00:00:00')/1000);
+    if(filters.until){const end=new Date(filters.until+'T00:00:00');end.setDate(end.getDate()+1);params.end=Math.min(params.end||Infinity,end/1000)}
+   }
+   return params
+  }
   let pulling=null,refreshing=false,recent=[];
   function pullProgress(distance){
    const ratio=Math.max(0,Math.min(1,distance/78)),height=Math.max(0,Math.min(56,distance*.68));
@@ -556,7 +688,7 @@ const Hub=(()=>{
   },{passive:false});
   wrap.addEventListener('touchend',()=>{if(pulling)pulling.ready?refreshFeed():resetPull()});
   wrap.addEventListener('touchcancel',()=>{if(pulling)resetPull()});
-  async function load(append=false,rotate=false){
+  async function load(append=false,rotate=false,cached=null){
    if(append&&appending)return;
    if(append)appending=true;
    const savedPage=mode==='saved'&&!single&&!publisher;
@@ -571,29 +703,22 @@ const Hub=(()=>{
    positionSearch();}
    if(!append)recent=rotate&&!query&&!single&&['personal','following'].includes(mode)?[...rows].slice(0,Math.min(10,Math.ceil(rows.size/2))):[];
 
-   observer?.disconnect();const n=++seq,oldRows=rows,keep=rotate&&rows.size>0;if(!append){$('.briefList',aside).hidden=true;if(!keep){rows=new Set();body.innerHTML='<div class="newsLoad">…</div>'}else {const next=$('.newsNext',body);if(next)next.disabled=true}wrap.scrollTop=0}
+   observer?.disconnect();const n=++seq,oldRows=rows,keep=rotate&&rows.size>0;if(!append){showPill(0);$('.briefList',aside).hidden=true;if(!keep){cacheLive=false;rows=new Set();body.innerHTML='<div class="newsLoad">…</div>'}else {const next=$('.newsNext',body);if(next)next.disabled=true}wrap.scrollTop=0}
    if(!append){const tabPosition=nav.scrollLeft;nav.innerHTML=tabs.map((m,i)=>'<button aria-pressed="'+(!query&&!single&&mode===m)+'">'+w([3,9,4,5,6,7,8][i])+'</button>').join('');
    nav.scrollLeft=tabPosition;$$('button',nav).forEach((b,i)=>b.onclick=()=>b.getAttribute('aria-pressed')==='true'?refreshFeed():switchTo(tabs[i]));}
-   const d=new Date();d.setHours(0,0,0,0);const start=d/1000;d.setDate(d.getDate()+1);
-   const params={query,seen:recent,mode:mode==='saved'?'saved':query?'search':mode,offset:append?offset:0,lang:locale};
-   if(single)params.ids=[single];else if(mode==='saved'){params.ids=prefs.saved}else if(!query){
-    if(mode==='today')Object.assign(params,{start,end:d/1000});
-    if(['personal','top','today','latest','upcoming'].includes(mode))params.topics=prefs.topics;
-    if(mode==='saved')params.ids=prefs.saved;
-    if(mode==='following')params.publishers=prefs.publishers
-   }
+   const params=request(append);
    try{
-    if(!single){
-     if(mode==='personal'&&!query)params.watch=prefs.watch;
-     params.source=publisher||filters.source;params.visual=filters.visual;
-     if(filters.since)params.start=Math.max(params.start||0,+new Date(filters.since+'T00:00:00')/1000);
-     if(filters.until){const end=new Date(filters.until+'T00:00:00');end.setDate(end.getDate()+1);params.end=Math.min(params.end||Infinity,end/1000)}
-    }
-    const r=await api(params);if(!alive()||n!==seq)return;
+    const r=cached||await api(params);if(!alive()||n!==seq)return;
+    if(r.now)modern=true;
     if(params.mode==='following')r.items=r.items.filter(x=>prefs.publishers.includes(x.source));
 
     if(!append){rows=new Set();body.replaceChildren();
      if(publisher)profile();
+     if(eventId){
+      // The post that was tapped comes first, then the others, newest first.
+      const i=r.items.findIndex(x=>x.id===eventId);if(i>0)r.items.unshift(...r.items.splice(i,1));
+      eventHead(r.more?Math.max(eventSize,1):Math.max(1,new Set(r.items.map(x=>x.source)).size))
+     }
      if((query||single)&&!savedPage){
      const bar=document.createElement('div');bar.className='newsChips';
      for(const term of (query?[query]:[])){
@@ -604,11 +729,24 @@ const Hub=(()=>{
     }
     stableChange(()=>{$('.newsNext',body)?.remove();offset=params.offset+r.items.length;const known=rows;
     for(const x of r.items)if(!known.has(x.id)){known.add(x.id);body.append(story(x))}});
-    if(!append)refreshAside();
+    if(cached)offset=cached.offset;
+    if(!append){
+     refreshAside();
+     const tabFeed=plain()&&mode!=='saved';
+     if(cached)since=cached.since;
+     else{
+      if(r.now){since=r.now;LS.set('newsseen-'+uid,{at:since,topics:prefs.topics})}
+      if(tabFeed)feedCache={uid,lang:locale,mode,state,items:r.items.slice(),offset,more:!!r.more,last:r.last,now:r.now,at:Date.now(),since,top:null,y:0}
+     }
+     cacheLive=tabFeed;
+     if(tabFeed&&mode==='personal'){if(cached?.top){placeTop();fillTop(cached.top)}else loadTop()}else placeTop();
+     maybeAsk()
+    }else if(cacheLive&&feedCache&&!cached){feedCache.items.push(...r.items);feedCache.offset=offset;feedCache.more=!!r.more;feedCache.last=r.last}
     if(r.more){const next=document.createElement('button');next.className='btn ghost newsNext';next.textContent=w(28);next.onclick=()=>{next.disabled=true;load(true)};body.append(next);
      if('IntersectionObserver' in window){const obs=observer=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){obs.disconnect();if(n===seq&&alive())next.click()}},{root:wrap,rootMargin:'240px'});obs.observe(next)}}
     else if(r.last)body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+w(30)+' · '+date(r.last)+'</div>');
     if(query&&!append&&!single&&!savedPage){const notice=document.createElement('div');notice.className='newsArchive';const status=r.archive&&r.archive!=='ok'?archiveWords[4]:'';if(status)notice.append(document.createTextNode(status+' '));const link=document.createElement('a');link.href='https://news.google.com/search?q='+encodeURIComponent(query);link.target='_blank';link.rel='noopener noreferrer';link.textContent=archiveWords[1];notice.append(link);const chips=$('.newsChips',body);if(chips&&r.items.length)chips.after(notice);else body.append(notice)}
+    if(cached)wrap.scrollTop=cached.y||0;
     return true
    }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{body.textContent=e.message;rows=new Set()}}}finally{if(append)appending=false}
   }
@@ -635,7 +773,46 @@ const Hub=(()=>{
    clearTimeout(briefTimer);if(!wrap.classList.contains('hasAside'))return;
    briefTimer=setTimeout(()=>{if(alive()&&wrap.classList.contains('hasAside'))for(const story of $$('.newsStory',body).slice(1,4))translationStarts.get(story)?.()},160)
   }
-  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(searchForm.parentElement!==target)target.prepend(searchForm);startBriefTranslations()};
+  // "Top stories now": the biggest events of the moment, one card per event. On phones a row to swipe through on
+  // top of For you, on wide screens a list in the side panel. Its place is kept free while it loads, so nothing jumps.
+  const topNow=document.createElement('section');topNow.className='topNow';topNow.hidden=true;topNow.innerHTML='<h3></h3><div class="topStrip"></div>';$('h3',topNow).textContent=hw(1);
+  // With a mouse the row gets round arrows and can be dragged, like the rows on the Map.
+  try{Places.hrow($('.topStrip',topNow))}catch{}
+  const safeUrl=u=>{try{const m=new URL(u);return m.protocol==='https:'&&!m.username&&!m.password&&(!m.port||m.port==='443')}catch{return false}};
+  const picOf=x=>safeUrl(x.image)?x.image:typeof x.embedVideoId==='string'&&/^[A-Za-z0-9_-]{11}$/.test(x.embedVideoId)?'https://i.ytimg.com/vi/'+x.embedVideoId+'/hqdefault.jpg':'';
+  let topSeq=0;
+  function placeTop(){
+   if(!(mode==='personal'&&plain())){topNow.hidden=true;topNow.remove();return}
+   if(wrap.classList.contains('hasAside')){if(topNow.parentElement!==aside)aside.prepend(topNow)}
+   else if(topNow.parentElement!==body||body.firstElementChild!==topNow)body.prepend(topNow)
+  }
+  function topCard(x){
+   const b=document.createElement('button');b.type='button';b.className='topCard';
+   const tr=x.translated,title=tr&&tr.lang===locale&&tr.translated&&typeof tr.translated.title==='string'&&tr.translated.title.trim()||x.title,pic=picOf(x);
+   b.innerHTML='<span class="topPic"></span><span class="topText"><small></small><strong></strong>'+(x.coverage>=2?'<em></em>':'')+'</span>';
+   const box=$('.topPic',b);
+   if(pic){const img=new Image();img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();box.append(logo(x.source))};img.src=pic;box.append(img)}else box.append(logo(x.source));
+   $('small',b).textContent=x.source+' · '+relative(x.stamp);$('strong',b).textContent=title;
+   if(x.coverage>=2)$('em',b).textContent=hw(2,x.coverage);
+   b.onclick=()=>modern?cover(x):switchTo('top');
+   return b
+  }
+  function fillTop(items){
+   const strip=$('.topStrip',topNow);strip.replaceChildren(...items.slice(0,8).map(topCard));strip.scrollLeft=0;
+   topNow.classList.remove('loading');topNow.hidden=!items.length
+  }
+  async function loadTop(){
+   const n=++topSeq,strip=$('.topStrip',topNow);
+   if(!$('.topCard',strip)){strip.innerHTML='<i></i><i></i><i></i><i></i>';topNow.classList.add('loading')}
+   topNow.hidden=false;placeTop();
+   try{
+    const r=await api({mode:'top',query:'',seen:[],offset:0,lang:locale,topics:prefs.topics});
+    if(!alive()||n!==topSeq)return;
+    const items=(r.items||[]).filter(x=>!x.scheduled).slice(0,8);
+    stableChange(()=>fillTop(items));if(cacheLive&&feedCache)feedCache.top=items
+   }catch{if(alive()&&n===topSeq&&topNow.classList.contains('loading'))stableChange(()=>{topNow.hidden=true})}
+  }
+  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(searchForm.parentElement!==target)target.prepend(searchForm);if(topNow.isConnected)placeTop();startBriefTranslations()};
   positionSearch();
   if(window.ResizeObserver)new ResizeObserver(positionSearch).observe(wrap);
   let briefObservers=[];
@@ -668,6 +845,18 @@ const Hub=(()=>{
   }
   searchForm.onsubmit=e=>{e.preventDefault();if(innerWidth<760)input.blur();run(input.value)};
   input.onsearch=()=>{if(!input.value)switchTo(mode==='saved'?'saved':'personal')};
+  // Whether this person asked for big-story alerts (also tells whether the server knows alerts yet).
+  req('/api/p2/keryx/alerts',{body:{}}).then(r=>{if(!alive())return;alertsOn=!!r.on;alertsKnown=true;LS.set(alertKey,alertsOn);paintBell();maybeAsk()}).catch(()=>{});
+  // Back in News within half an hour: the feed is there at once, at the post you were at. New stories are
+  // offered on top ("N new stories") instead of the feed changing under you.
+  const kept=!id&&pending?.uid!==uid&&feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&Date.now()-feedCache.at<30*60000?feedCache:null;
+  if(kept){
+   state=kept.state;prefs=state.data;mode=kept.mode;load(false,false,kept);checkFresh();
+   // The follows and bookmarks may have changed on another device meanwhile.
+   const before=edits;
+   chain=chain.then(async()=>{const s=await readPrefs();if(alive()&&before===edits){state=s;prefs=s.data;kept.state=s}}).catch(()=>{});
+   return
+  }
   try{state=await readPrefs();prefs=state.data}
   catch(e){body.textContent=e.message;return}
   if(!alive())return;
@@ -720,5 +909,7 @@ const Hub=(()=>{
    if(fail){toast(fail);go.disabled=false}
   })
  }
- return {following,strings,open,rail,more,command,label,card,sharePost,draft:null}
+ // Signing out: forget the feed that was kept for a quick return.
+ function reset(){feedCache=null;translationCache.clear();badge(0)}
+ return {following,strings,open,rail,more,command,label,card,sharePost,badge,reset,draft:null}
 })();

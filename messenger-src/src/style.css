@@ -2355,3 +2355,66 @@ html.desk #rinst{display:none!important}   /* already the app */
  .pcr.mr::after{right:0;background:linear-gradient(to right,transparent,var(--panel) 70%)}
  .pcr.ml::before{left:0;background:linear-gradient(to left,transparent,var(--panel) 70%)}
 }
+
+/* ---------- News that pulls you back (Paul2, Dec 21): new-stories pill, top stories now, one event from every
+   publisher, big-story alerts ---------- */
+.newsFresh{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 24px);padding:9px 16px 9px 12px;border-radius:999px;background:var(--cta);color:var(--cta-ink);font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 4px 14px rgb(0 0 0/.24);animation:newsFreshIn .22s ease}
+.newsFresh[hidden]{display:none}
+.newsFresh:hover{background:var(--cta-hover)}
+.newsFresh:disabled{opacity:.7}
+.newsFresh .ic{flex:none}
+.newsFresh span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@keyframes newsFreshIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.newsFresh{animation:none}}
+.newsBell[hidden]{display:none}
+.newsBell{color:var(--muted)}
+.newsBell.on{color:var(--accent)}
+.newsBell.on svg{fill:currentColor}
+.bookmarksView .newsBell{display:none}
+.newsCover{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin:12px 0 0;padding:7px 10px 7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:13px;font-weight:600;line-height:1.25;text-align:left}
+.newsCover:hover{background:var(--hover)}
+.newsCover .ic{flex:none;color:var(--muted)}
+.newsCover .ic:first-child{color:var(--accent)}
+.newsCover span{min-width:0;overflow-wrap:anywhere}
+.topNow{padding:14px 0 14px;border-bottom:1px solid var(--line)}
+.topNow[hidden]{display:none}
+.topNow h3{margin:0 16px 10px;font-size:17px;font-weight:700;letter-spacing:-.3px}
+.topStrip{display:flex;gap:10px;overflow-x:auto;padding:0 16px 2px;scroll-padding-inline:16px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.topStrip::-webkit-scrollbar{display:none}
+.topCard,.topStrip>i{flex:0 0 min(220px,64vw);height:240px;border-radius:16px;scroll-snap-align:start}
+.topStrip>i{background:var(--raise)}
+.topCard{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:left;padding:0;white-space:normal}
+.topCard:hover{background:var(--hover)}
+.topPic{flex:none;display:grid;place-items:center;width:100%;aspect-ratio:16/9;background:var(--raise);overflow:hidden}
+.topPic>img{width:100%;height:100%;object-fit:cover;display:block}
+.topPic .brandMark{width:44px;height:44px}
+.topText{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;min-height:0;width:100%;padding:9px 12px 11px}
+.topText small{color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topText strong{font-size:14.5px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.topText em{margin-top:auto;font-style:normal;color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dark .topText em{color:color-mix(in srgb,var(--accent) 53%,white)}
+.newsAside .topNow{padding:7px 0;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.newsAside .topNow h3{margin:10px 18px 5px;font-size:20px;letter-spacing:-.5px}
+.newsAside .topNow .prow{position:static}
+.topNow .prb[hidden],.newsAside .topNow .prb{display:none}
+.topNow .prow{font-size:inherit;line-height:inherit;color:inherit;overflow:visible;white-space:normal}
+.eventPage .hint{padding-left:2px}
+.newsAside .topStrip{display:block;padding:0;overflow:visible}
+.newsAside .topCard{flex-direction:row-reverse;align-items:flex-start;gap:12px;width:100%;height:auto;border:0;border-radius:0;padding:11px 18px;background:none}
+.newsAside .topCard:hover{background:var(--hover)}
+.newsAside .topCard:nth-child(n+6){display:none}
+.newsAside .topStrip>i{display:block;height:74px;margin:8px 18px;border-radius:12px}
+.newsAside .topPic{width:68px;height:68px;aspect-ratio:auto;border-radius:12px}
+.newsAside .topText{padding:0;gap:3px}
+.newsAside .topText strong{font-size:15px}
+.newsAside .topText em{margin-top:2px}
+.newsAside .topNow:not([hidden])~.briefList{display:none}
+.newsAsk{display:flex;gap:12px;align-items:flex-start;margin:14px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--raise)}
+.newsAsk>.ic{flex:none;color:var(--accent);margin-top:1px}
+.newsAsk>div{flex:1;min-width:0}
+.newsAsk b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.newsAsk p{margin:4px 0 11px;color:var(--muted);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.newsAsk .btns{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.newsAsk .btn{max-width:100%;white-space:normal}
+.newsAsk+.newsStory{border-top:1px solid var(--line)}
+.eventPage .hint{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4}

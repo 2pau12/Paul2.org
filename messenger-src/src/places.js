@@ -485,7 +485,7 @@ const SV={k:()=>'p2m-map-saved-'+meId(),id:'',
   this.id=rec.id;const txt=await E2E.open(rec.payload);if(!txt)return;const j=JSON.parse(txt),mine=LS.get(this.k()+'-t')||0;
   if(j&&Array.isArray(j.list)&&(j.t||0)>mine){this.set(j.list,j.t);if(st.mode==='home'&&st.root)home()}else if(mine>(j.t||0)&&!quiet)this.push()}catch(e){}}};
 
-return{open,leave,word:W,ask,show,goTo,locate,findP,title,stateOf,hoursLine,SV,st,
+return{open,leave,word:W,ask,show,goTo,locate,findP,title,stateOf,hoursLine,SV,st,hrow,
  // moderators: a reported review or photo from the Map, with a button to take it off
  repHtml(s){const m=String(s||'').match(/\[(review|photo):([a-z0-9]{15})(?:\/([^\]\s]{1,120}))?\]/);if(!m)return'';
   return(m[1]==='photo'&&m[3]?'<img class="repmedia" src="'+esc(fileUrl({collectionName:'place_photos',id:m[2]},m[3],'480x0'))+'" alt="" loading="lazy">':'')+

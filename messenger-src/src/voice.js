@@ -194,8 +194,15 @@ const Hey={st:'off',err:'',worker:null,ctx:null,stream:null,node:null,pre:[],rec
   g.className='thglow'+(mode&&this.glowOn()?' on '+mode:'');
   p.className='thpill'+(mode&&!quiet?' on '+mode:'');
   if(text!=null)p.querySelector('.tx').textContent=text;else if(mode==='speak')p.querySelector('.tx').textContent=t('Thaleon is talking…');
+  if(mode)this.lift(p);
   if(mode&&!this.raf)this.raf=requestAnimationFrame(()=>this.frame());
   if(!mode)document.removeEventListener('keydown',Hey.esc,true);else document.addEventListener('keydown',Hey.esc,true)},
+ // the pill sits just above a typing box at the bottom (Thaleon chat, Plan), never on top of it
+ lift(p){let up=0;try{for(const el of document.elementsFromPoint(innerWidth/2,innerHeight-28)){if(el.closest('#thpill,#p2thlight'))continue;
+   for(let n=el;n&&n!==document.body;n=n.parentElement){const r=n.getBoundingClientRect();if(r.height>240)break;
+    if(n.querySelector('textarea,input:not([type=hidden]):not([type=checkbox]):not([type=radio])'))up=Math.max(up,innerHeight-r.top)}   // the whole bar, notes above the box included
+   break}}catch(e){}
+  p.style.bottom=up?Math.round(up+12)+'px':''},
  esc(e){if(e.key==='Escape'&&Hey.mode){e.preventDefault();Hey.end()}},
  frame(){this.raf=0;const g=$('#p2thlight');if(!g||!this.mode){this.lv=0;if(g)g.style.setProperty('--lv','0');return}
   let target=0;

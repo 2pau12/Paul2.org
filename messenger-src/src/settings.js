@@ -8,7 +8,7 @@ const REVIEW_SEC=['reports','flag','Moderation','Questions, feedback and reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};
 function settingsMenu(el){const sel=ROUTE.id==='profile'?'account':ROUTE.id||(isWide()?'account':'');
  el.innerHTML='<div class="shead"><h1>'+t('Settings')+'</h1></div><div class="sbody">'+
-  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):t(s))+'</span></span>':'')+'</span></button>').join('')+
+  secs().map(([k,i,l,s])=>'<button class="row'+(sel===k?' on':'')+'" type="button" data-go="#/settings/'+k+'" style="min-height:60px"><span class="av sm sico">'+I(i)+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t(l)+'</span>'+(s||k==='language'?'<span class="sub"><span>'+(k==='language'?esc((LANGS.find(x=>x[0]===LANG)||[])[1]||''):k==='appearance'?t('Light')+', '+t('Dark').toLowerCase():t(s))+'</span></span>':'')+'</span></button>').join('')+
   '<button class="row" type="button" id="lo" style="min-height:60px;color:var(--danger)"><span class="av sm sico red">'+I('logout')+'</span><span class="mid"><span class="nm" style="font-weight:500">'+t('Log out')+'</span></span></button>'+
   '<p class="hint" style="text-align:center;padding:16px">Paul2 · '+t('No ads, ever.')+'</p></div>';
  $('#lo').onclick=logout}
@@ -122,21 +122,11 @@ function callsClosed(st){const ua=navigator.userAgent;
  return '<div class="group"><div class="gt">'+t('Calls when Paul2 is closed')+'</div><button class="item" type="button" id="tcall">'+I('phone')+'<span class="t"><b>'+t('Show a test call')+'</b><small>'+t('See how an incoming call pops up on this computer.')+'</small></span></button>'+
   '<div style="padding:4px 16px 14px;color:var(--muted);font-size:14px">'+t('When someone calls, a small alert with Answer and Decline pops up in the corner of your screen, even when Paul2 is closed. Your browser has to keep running in the background for that:')+'<ol style="margin:8px 0 0;padding-left:20px">'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div></div>'}
 
+// Appearance (Paul2, Dec 21 23:03): "remove the customizability, only keep dark and light mode as an option, plain background and the presets"
 function sLook(w){
  w.innerHTML='<div class="group"><div class="gt">'+t('Preview')+'</div><div class="preview"><div class="m first"><div class="b">'+t('Hey! Did you see the new design?')+'<span class="meta">10:41</span></div></div><div class="m me first"><div class="b">'+t('Yes, it looks great')+' 🎉<span class="meta">10:42'+I('check')+'</span></div></div></div></div>'+
-  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['system',t('System')],['light',t('Light')],['dark',t('Dark')]],PREFS.theme)+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Colour')+'</div><div class="swatches">'+ACCENTS.map(([c,n])=>'<button class="swatch'+(PREFS.accent===c?' on':'')+'" type="button" data-c="'+c+'" style="background:'+(c==='mono'?'linear-gradient(135deg,#0f1419 50%,#ffffff 50%);box-shadow:inset 0 0 0 1px #cfd9de':c)+'" title="'+t(n)+'" aria-label="'+t(n)+'"></button>').join('')+
-   '<label class="swatch" title="'+t('Custom')+'" style="background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);cursor:pointer"><input type="color" id="cc" value="'+(PREFS.accent==='mono'?'#0f1419':PREFS.accent)+'" style="opacity:0;width:100%;height:100%;cursor:pointer"></label></div></div>'+
-  '<div class="group"><div class="gt">'+t('Chat wallpaper')+'</div><div class="walls">'+Object.entries(WALLS).map(([k,v])=>'<button class="wall'+(PREFS.wall===k?' on':'')+'" type="button" data-w="'+k+'" style="background-color:var(--chatbg);background-image:'+(v[1]||'none')+';background-size:'+(v[2]||'auto')+'"><span>'+t(v[0])+'</span></button>').join('')+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Text size')+'</div><div style="padding:6px 16px 16px">'+seg('fs',[[14,t('Small')],[15,t('Normal')],[16,t('Large')],[18,t('Huge')]],PREFS.fs)+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Message bubbles')+'</div><div style="padding:6px 16px 16px">'+seg('bb',[['round',t('Round')],['soft',t('Soft')],['square',t('Square')]],PREFS.bubble)+'</div></div>'+
-  '<div class="group"><div class="gt">'+t('Chat list')+'</div><div style="padding:6px 16px 16px">'+seg('dn',[['normal',t('Comfortable')],['compact',t('Compact')]],PREFS.density)+'</div></div>'+
-  '<button class="btn ghost wide" type="button" id="rs">'+t('Reset to default')+'</button>';
- wireSeg('th',v=>savePrefs({theme:v}));wireSeg('fs',v=>savePrefs({fs:+v}));wireSeg('bb',v=>savePrefs({bubble:v}));wireSeg('dn',v=>savePrefs({density:v}));
- w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{savePrefs({accent:b.dataset.c,accentSet:true});sLook(w)});
- $('#cc').onchange=e=>{savePrefs({accent:e.target.value,accentSet:true});sLook(w)};
- w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{savePrefs({wall:b.dataset.w});w.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#rs').onclick=()=>{const {muted}=PREFS;savePrefs(Object.assign({},PDEF,{muted}));sLook(w)}}
+  '<div class="group"><div class="gt">'+t('Theme')+'</div><div style="padding:6px 16px 16px">'+seg('th',[['light',t('Light')],['dark',t('Dark')]],isDark()?'dark':'light')+'</div></div>';
+ wireSeg('th',v=>savePrefs({theme:v}));}
 
 function sChats(w){
  w.innerHTML='<div class="group"><label class="item">'+I('send')+'<span class="t"><b>'+t('Enter sends the message')+'</b><small>'+t('Shift + Enter makes a new line.')+'</small></span>'+sw('en',PREFS.enter)+'</label>'+

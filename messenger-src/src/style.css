@@ -2006,3 +2006,50 @@ html,body{background:var(--panel)}
 .planops small{color:var(--muted);font-size:13px;line-height:1.35}
 .plannote{font-size:13px;color:var(--muted);line-height:1.4;margin:10px 0 0}
 .lesson .plannote{margin-top:16px}
+
+/* ---------- Hey Thaleon: the blue light around the screen and the small status pill (src/voice.js) ---------- */
+@property --tha{syntax:'<angle>';inherits:false;initial-value:0deg}
+.thglow{position:fixed;inset:0;z-index:2147483600;pointer-events:none;opacity:0;transition:opacity .55s ease;--lv:0;border-radius:var(--th-r,0px)}
+.thglow.on{opacity:1}
+.thglow i{position:absolute;inset:0;border-radius:inherit;padding:calc(2px + var(--lv) * 4px);
+ background:conic-gradient(from var(--tha),#2b5cff,#4f7dff 8%,#c7d6ff 14%,#6a90ff 20%,#2b5cff 30%,#1230b8 44%,#2b5cff 54%,#7fa2ff 64%,#e0e9ff 69%,#5b84ff 75%,#1c3fd6 88%,#2b5cff);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:thspin 5s linear infinite}
+.thglow b{position:absolute;inset:0;border-radius:inherit;filter:blur(calc(9px + var(--lv) * 12px));opacity:calc(.7 + var(--lv) * .3)}
+.thglow b i{padding:calc(7px + var(--lv) * 22px)}
+.thglow.think i{animation-duration:1.7s}
+.thglow.speak i{animation-duration:3.4s}
+@keyframes thspin{to{--tha:360deg}}
+@media (max-width:700px){.thglow b{filter:blur(calc(7px + var(--lv) * 8px))}.thglow b i{padding:calc(5px + var(--lv) * 12px)}.thglow i{padding:calc(2px + var(--lv) * 3px)}}
+@media (prefers-reduced-motion:reduce){.thglow i{animation:none}}
+.thpill{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:2147483601;display:flex;align-items:center;gap:10px;
+ width:max-content;max-width:min(560px,calc(100vw - 40px));padding:7px 7px 7px 12px;border-radius:999px;background:var(--panel);color:var(--text);
+ box-shadow:var(--shadow-lg),0 0 0 1px color-mix(in srgb,#2b5cff 35%,transparent);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.thpill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.thaleon .thpill{bottom:calc(92px + env(safe-area-inset-bottom))}
+.thpill .thsp{width:26px;height:26px;color:#2b5cff;display:grid;place-items:center;flex:none}
+.thpill .thsp svg{width:22px;height:22px}
+.thpill.think .thsp svg{animation:throt 1.1s linear infinite}
+.thpill.listen .thsp svg{animation:thpulse 1.2s ease-in-out infinite}
+.thpill .tx{font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.thpill .thx{flex:none;width:32px;height:32px;border-radius:50%;background:var(--raise);color:var(--text);display:grid;place-items:center}
+.thpill .thx svg{width:16px;height:16px}
+@keyframes throt{to{transform:rotate(360deg)}}
+@keyframes thpulse{50%{transform:scale(1.15)}}
+.item .heyst{display:block;margin-top:4px;color:var(--accent);font-weight:600}
+.item .heyst.red{color:var(--danger)}
+.item.thvoice.on b{color:var(--accent)}
+.item.thvoice .thplay{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--raise);flex:none}
+.item.thvoice .thplay.busy{opacity:.5}
+.thsteps{margin:14px 0 18px;padding:0;list-style:none;counter-reset:th;display:grid;gap:14px}
+.thsteps>li{counter-increment:th;position:relative;padding-left:38px;display:grid;gap:6px;justify-items:start}
+.thsteps>li::before{content:counter(th);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;display:grid;place-items:center}
+.thsteps>li>span{color:var(--muted);font-size:14px}
+.thsteps .btn.ok{background:var(--ok);color:#fff}
+.thsteps.siri>li{display:block;font-size:14px}
+.thsteps code,.thkey code{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--raise);font-size:12.5px;word-break:break-all;user-select:all}
+.thvs{display:flex;flex-wrap:wrap;gap:6px}
+.thkey{display:grid;gap:8px;justify-items:start;margin:10px 0 4px}
+.thkey code.k{font-size:15px;letter-spacing:.04em}
+.item .thtry{margin-top:8px}

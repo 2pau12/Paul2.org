@@ -152,7 +152,7 @@ const AI={wait:false,
   this.ideas().map(x=>'<button class="aiidea" type="button">'+esc(x)+'</button>').join('')+'</div></div>'},
  wireHero(root){root.querySelectorAll('.aiidea').forEach(b=>b.onclick=()=>this.send(b.textContent))},
  typing(on){const l=$('#mlist');if(!l)return;const x=$('#aityp');if(x)x.remove();if(on&&CUR&&CUR.kind==='a'){l.insertAdjacentHTML('beforeend','<div class="m first" id="aityp" aria-label="'+t('Thaleon is thinking…')+'"><span class="vav">'+aiAv('xs spin')+'</span><div class="b aityping"><span></span><span></span><span></span></div></div>')}},
- async send(text){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
+ async send(text,opt={}){const c=CUR;if(!c||c.kind!=='a')return;text=(text||'').trim();if(!text)return;
   if(!me().verified){toast(t('Confirm your email to send messages.'));return}
   if(this.wait){toast(t('One moment, Thaleon is still answering.'));return}
   const tier=this.tier(),pc=tier!=='easy';
@@ -169,7 +169,7 @@ const AI={wait:false,
   Nav.unlock();const um=this.msg(meId(),text);this.push(um);c.msgs.push(um);this.wait=true;if(owner!==meId()||CUR!==c){this.wait=false;return}await Conv.paint();this.typing(true);Conv.bottom(true);this.sync();stat('ai-question','Asked Thaleon',1);
   const lastAI=this.all().filter(m=>m.from==='ai'&&!m.err).slice(-1)[0];
   const ctx=lastAI&&lastAI.places?{places:lastAI.places,pick:lastAI.pick,asked:!!lastAI.asked}:null;
-  let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,tier,pcOptIn:pc,hasSource:!!lastAI?.src?.url};
+  let am;try{let body={q:text,memory,history:hist,lang:LANG,ctx,tier,pcOptIn:pc,hasSource:!!lastAI?.src?.url};if(opt.voice)body.voice=true;
    if(shared&&shared.files.length){body.files=shared.files;body.fileNames=shared.fileNames}
    let r=await req('/api/p2/ai/ask',{body});
    if(r.need==='loc'){const loc=await this.where();if(loc)r=await req('/api/p2/ai/ask',{body:Object.assign(body,{loc})});else r={text:t('I need your location for that. Allow it, or tell me the city.')}}
@@ -181,7 +181,7 @@ const AI={wait:false,
    if(CUR===c&&view){if(follow)Conv.bottom(true);else{view.scrollTop=y;$('#jump')?.classList.remove('hidden')}}
   }this.sync();blip('in');
   // "take me there": open the directions straight away
-  if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0]),450)},
+  if(am.nav&&Array.isArray(am.places)&&am.places[am.dir||0]&&CUR===c)setTimeout(()=>Nav.open(am.places[am.dir||0]),450);return am},
  where(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)}),()=>ok(null),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})})},
  // directions open the phone's own maps app, which starts from where you are
  dirUrl(p){const d=p.lat+','+p.lon;return IOS?'https://maps.apple.com/?daddr='+d+'&q='+encodeURIComponent(p.name):'https://www.google.com/maps/dir/?api=1&destination='+d},

@@ -1099,3 +1099,13 @@
 1098|Profilbild
 1099|Beschreibung
 1100|Bild ändern
+1101|Sag Thaleon, was sich ändert
+1102|Nur dieser Satz und das Datum gehen an Thaleon, nicht dein Plan.
+1103|Nicht in deinem Plan gefunden
+1104|Thaleon hat nichts zum Ändern gefunden. Sag es einmal anders.
+1105|Etwas hinzufügen oder ändern? Sag es Thaleon.
+1106|Mit Thaleon ändern
+1107|Ausgeblendet
+1108|Original
+1109|Zum Beispiel: „Zahnarzt am Freitag von 15 bis 16 Uhr und Milch kaufen“
+1110|In meinen Plan:

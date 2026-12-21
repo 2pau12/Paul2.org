@@ -1099,3 +1099,13 @@
 1098|Profielfoto
 1099|Beschrijving
 1100|Foto wijzigen
+1101|Zeg Thaleon wat er verandert
+1102|Alleen deze zin en de datum gaan naar Thaleon, niet je Plan.
+1103|Niet gevonden in je Plan
+1104|Thaleon vond niets om te veranderen. Zeg het eens anders.
+1105|Iets toevoegen of veranderen? Zeg het tegen Thaleon.
+1106|Wijzig met Thaleon
+1107|Verborgen items
+1108|Origineel
+1109|Bijvoorbeeld: “Tandarts vrijdag van 3 tot 4 en melk kopen”
+1110|Zet in mijn Plan:

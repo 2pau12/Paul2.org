@@ -116,6 +116,47 @@ END:VCALENDAR""")
             self.assertEqual(result['mode'],'pc')
             self.assertNotIn('other',json.loads(result['text']))
 
+    def test_plan_commands(self):
+        # Paul2 (Dec 21): Plan is changed only by telling Thaleon, several things in one sentence.
+        raw = json.dumps({"ops":[
+            {"op":"add","kind":"event","title":"Dentist","start":"2026-12-18T15:00","end":"2026-12-18T16:00","allDay":False,"location":""},
+            {"op":"add","kind":"todo","title":"Buy milk","due":""},
+            {"op":"change","find":{"title":"gym","date":""},"start":"2026-12-19T18:00"},
+            {"op":"delete","find":{"title":"football","date":"2026-12-17"}},
+            {"op":"done","find":{"title":"call mum"}},
+            {"op":"change","find":{"title":"gym"}},
+            {"op":"add","kind":"event","title":"","start":"2026-12-18T09:00"},
+            {"op":"add","kind":"event","title":"Trip","start":"2026-12-20","end":"2026-12-22T10:00"},
+            {"op":"add","kind":"event","title":"Match","start":"2026-12-19T14:00","remind":60},
+            {"op":"change","find":{"title":"match"},"remind":"off"},
+            {"op":"change","find":{"title":"match"},"remind":True},
+            {"op":"add","kind":"event","title":"Exam","start":"2026-12-19T09:00","remind":99999},
+            {"op":"study","title":"Make me a study plan"},
+            "nonsense"],"reply":"I'll add the dentist and milk, move gym, delete football and tick off call mum."})
+        with patch.object(p2ai,'try_pc',return_value=raw) as pc:
+            result = p2ai.plan_ops(dict(anchor='2026-12-13T08:00',lang='en',pcOptIn=True,plan=True,
+                q='add dentist Friday from 3 to 4 and buy milk, move gym to 6 on Saturday, delete football on Thursday, call mum is done',
+                history=['private']))
+            prompt=pc.call_args[0][0][0]['content']
+            self.assertIn('Sunday 2026-12-13',prompt)
+            self.assertIn('Do not plan studies',prompt)
+            self.assertNotIn('private',str(pc.call_args[0][0]))
+        self.assertEqual(result['kind'],'plan')
+        out=json.loads(result['text'])
+        self.assertEqual([o['op'] for o in out['ops']],['add','add','change','delete','done','add','add','change','add'])
+        self.assertEqual(out['ops'][0],{"op":"add","kind":"event","title":"Dentist","start":"2026-12-18T15:00","end":"2026-12-18T16:00","allDay":False,"location":""})
+        self.assertEqual(out['ops'][1],{"op":"add","kind":"todo","title":"Buy milk","due":""})
+        self.assertEqual(out['ops'][2],{"op":"change","find":{"title":"gym","date":""},"start":"2026-12-19T18:00"})
+        # A whole-day trip keeps whole days: a timed end on a day event is dropped.
+        self.assertEqual(out['ops'][5],{"op":"add","kind":"event","title":"Trip","start":"2026-12-20","end":"","allDay":True,"location":""})
+        # Reminders: minutes before the start, "off" removes one, nonsense is dropped.
+        self.assertEqual(out['ops'][6]['remind'],60)
+        self.assertEqual(out['ops'][7],{"op":"change","find":{"title":"match","date":""},"remind":"off"})
+        self.assertNotIn('remind',out['ops'][8])
+        self.assertTrue(out['reply'])
+        # The server sends plan requests here only when the app asks for them.
+        self.assertIn('plan_ops(body) if body.get("plan") is True',open(p2ai.__file__).read())
+
     def test_google_outlook_links(self):
         google='https://calendar.google.com/calendar/ical/paul%40gmail.com/private-0123456789abcdef0123456789abcdef/basic.ics'
         live='webcal://outlook.live.com/owa/calendar/00000000-0000-0000-0000-000000000000/1a2b3c4d-1111-2222-3333-444455556666/cid-ABCDEF0123456789/calendar.ics'

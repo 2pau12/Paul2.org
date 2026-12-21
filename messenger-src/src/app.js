@@ -33,8 +33,8 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
 async function route(){if(!me())return;if(location.hash==='#/profile'||location.hash==='#/settings/profile')history.replaceState(null,'','#/settings/account');const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
- document.body.classList.toggle('cal-open',r.view==='calendar');if(r.view!=='calendar')Cal.reset();
- document.body.classList.toggle('hub-open',['news','plan','profile'].includes(r.view));const detail=['news','plan','profile','service','calendar','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ const plan=['plan','calendar'].includes(r.view);document.body.classList.toggle('cal-open',plan);if(!plan)Cal.reset();
+ document.body.classList.toggle('hub-open',['news','plan','calendar','profile'].includes(r.view));const detail=['news','plan','profile','service','calendar','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -100,7 +100,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
  if(r.view!=='chess')Chess.close();
   if(r.view==='chess')return Chess.open(el,r.id);
   if(r.view==='service')return P2Services.open(el);
- if(r.view==='news')return Hub.open(el,r.id);if(r.view==='plan')return Hub.plan(el);if(r.view==='calendar')return Cal.open(el);
+ if(r.view==='news')return Hub.open(el,r.id);if(r.view==='plan'||r.view==='calendar')return Cal.open(el);
  if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
  if(r.view==='profile')return go('#/settings/account');
  if(r.view==='p')return profilePage(el,r.id);
@@ -296,7 +296,7 @@ if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('io
 /* iOS also slides the page up to show the text box, sometimes after the keyboard is already open, and scrolling back fights its animation.
    So the app follows the visible part instead: same height, moved down by however far iOS slid. The newest messages stay in view. */
 (function(){const vv=window.visualViewport;if(!vv)return;const de=document.documentElement;let raf=0,settle=0,base=innerHeight,lastWidth=innerWidth;
- const editing=()=>!!($('#planView')&&window.__p2PlanEditing)||document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),[contenteditable=true],#planView');
+ const editing=()=>document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),[contenteditable=true]');
  const f=()=>{raf=0;if(Math.abs(innerWidth-lastWidth)>60){base=innerHeight;lastWidth=innerWidth}
   if(!editing()&&!de.classList.contains('kb')&&vv.height>=innerHeight-30)base=innerHeight;
   const kb=vv.scale<1.05&&(vv.height<Math.max(innerHeight,base)-105)&&(editing()||de.classList.contains('kb'));
@@ -309,7 +309,7 @@ if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('io
  };
  const q=()=>{if(!raf)raf=requestAnimationFrame(f)};
  vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
- for(const type of ['focusin','focusout','orientationchange','resize','pageshow','p2-plan-focus'])window.addEventListener(type,()=>{q();clearTimeout(settle);settle=setTimeout(q,350)});
+ for(const type of ['focusin','focusout','orientationchange','resize','pageshow'])window.addEventListener(type,()=>{q();clearTimeout(settle);settle=setTimeout(q,350)});
  f()})();
 /* tapping a notification opens the right chat or call */
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open'&&d.url){try{const h=new URL(d.url).hash;if(h)location.hash=h}catch(x){}}});

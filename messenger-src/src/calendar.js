@@ -1,11 +1,15 @@
-/* Paul2 calendar: timed instants, or local dates with an exclusive end. */
+/* Paul2 Plan: the calendar and to-do list, changed by telling Thaleon (Paul2, Dec 21).
+   Timed events are instants; whole-day events are local dates with an exclusive end.
+   Thaleon only reads the sentence and the time. The app finds the items itself, so the Plan stays end-to-end encrypted. */
 const Cal=(()=>{
  const pad=n=>String(n).padStart(2,'0'), date=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),
   time=d=>pad(d.getHours())+':'+pad(d.getMinutes()),local=d=>date(d)+'T'+time(d),
   read=v=>new Date(v.length===10?v+'T00:00':v), add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),
   fmt=(d,o)=>d.toLocaleDateString(LOC(),o), col='calendar_events', link=()=>'p2m-planner-'+meId(), feedsKey=()=>'p2m-feeds-'+meId();
  let weekly=false,day,root,uid,events=[],school=[],feeds=[],seq=0,err='',loading=false;
- let clockTimer,planner=null,snapshot='',checking=false;
+ let clockTimer,planner=null,snapshot='',checking=false,telling=false,pending=null;
+ // Study sessions the old study planner added ('Plan · ' or 'Athena' in their notes) stay stored, but Plan no longer shows them.
+ const STUDY=/^(Athena|Plan · )/;
  const fingerprint=rows=>JSON.stringify(rows.map(r=>[r.id,r.payload,r.notifyAt]));
  async function checkCalendar(){
   const n=seq;
@@ -31,18 +35,26 @@ const Cal=(()=>{
   if(!current(n))throw Error();
   planner=result
  }
- function reset(){feeds=[];planner=null;snapshot="";clearTimeout(clockTimer);seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false}
+ function reset(){
+  if(Dict.on&&root?.querySelector('.planbar .rec'))Dict.stop(true);
+  feeds=[];planner=null;snapshot="";clearTimeout(clockTimer);seq++;root=null;events=[];school=[];day=null;uid=null;err='';loading=false;telling=false
+ }
  function current(n){return n===seq&&uid===meId()&&root?.isConnected}
+ const here=id=>id===meId()&&root?.isConnected;
  async function open(el){
   reset();uid=meId();weekly=LS.get('p2m-week-'+uid)===true;day=add(new Date(),0);
-  el.innerHTML='<section class="cal"></section>';root=el.firstChild;
+  el.innerHTML='<section class="cal plan"><div class="calview"></div></section>';root=el.firstChild;
+  // The Thaleon box stays put while the calendar above it redraws, so nothing typed is lost.
+  root.append(bar());pull(root);
+  const view=root;
   await reload();
-  if(root===el.firstChild&&Hub.draft){const d=Hub.draft;Hub.draft=null;if(d.owner===uid)editor(d.event)}
-  if(root===el.firstChild&&ROUTE.id==='tasks')return showTasks();
-  if(root===el.firstChild&&ROUTE.id==='links')return connect();
-  if(root===el.firstChild&&ROUTE.id){
-   const e=combined().find(e=>e.id===ROUTE.id);
-   if(e){jump(e.start);e.school?details(e):editor(e)}
+  if(root!==view||!view.isConnected)return;
+  if(Hub.draft){const d=Hub.draft;Hub.draft=null;if(d.owner===uid&&d.event?.title&&ok(d.event.start))return offer([{type:'add',data:made(d.event)}])}
+  if(ROUTE.id==='tasks')return showTasks();
+  if(ROUTE.id==='links')return connect();
+  if(ROUTE.id){
+   const e=combined().find(e=>e.id===ROUTE.id)||tasks().find(e=>e.id===ROUTE.id);
+   if(e){if(e.start)jump(e.start);details(e)}
   }
  }
  const kinds={smartschool:'Smartschool',google:'Google Calendar (Gmail)',outlook:'Outlook'};
@@ -105,9 +117,10 @@ const Cal=(()=>{
   LS.set(link(),first);LS.set(feedsKey(),all);
   if(LS.get(feedsKey())!==all)throw {planner:'storage'}
  }
- async function reload(refreshSchool=true,found){
+ // quiet: keep showing the current Plan until the new one is ready (pull to refresh).
+ async function reload(refreshSchool=true,found,quiet=false){
   const scroll=found&&$(".calbody",root)?.scrollTop;
-  const n=++seq;loading=true;err='';draw();
+  const n=++seq;loading=true;err='';if(!quiet)draw();
   try{
    if(!await Media.caps('calendar'))throw Error();
    const rows=found||await all(col,{sort:'id'});if(!current(n))return;
@@ -138,7 +151,7 @@ const Cal=(()=>{
    events=list;
    snapshot=fingerprint(rows);
    if(feeds.length&&refreshSchool){
-    draw();
+    if(!quiet)draw();
     try{
      if(!planner)await storePlanner(feeds);
      if(!current(n))return;
@@ -147,7 +160,7 @@ const Cal=(()=>{
     }catch(_){if(current(n))err=plannerError(_.planner)}
    }else if(!feeds.length)school=[]
   }catch(_){if(current(n))err=t('Calendar unavailable. Try again later.')}
-  if(current(n)){loading=false;draw();if(scroll!=null)$('.calbody',root).scrollTop=scroll;if(pending){const spec=pending;pending=null;dispatch(spec)}}
+  if(current(n)){loading=false;draw();if(scroll!=null)$('.calbody',root).scrollTop=scroll;if(pending){const spec=pending;pending=null;if(Date.now()-spec.at<120000)dispatch(spec)}}
  }
  // Allocate lanes per connected cluster, reusing each lane as soon as it frees up.
  function lanes(items){
@@ -172,7 +185,6 @@ const Cal=(()=>{
  ];
  const lesson=e=>e.school&&e.kind==='smartschool';
  const validColor=c=>/^#[0-9a-f]{6}$/i.test(c||''),key=e=>e.sourceId||e.id;
- let pending=null,last=null;
  const alarm=e=>e?.lead==null?0:+read(e.start)-e.lead*60000;
  async function reconcile(next){
   const n=seq,byID=new Map(next.map(e=>[e.sourceId,e]));
@@ -186,230 +198,344 @@ const Cal=(()=>{
  }
  function dispatch(spec){
   if(spec.uid!==meId())return;
-  if(spec.op)return act(spec);
+  if(spec.tell!=null)return tell(spec.tell,spec.anchor);
+  if(spec.look!=null){day=add(new Date(),spec.look);return draw()}
   if(!spec.up)return showColors(spec);
   const items=combined().filter(e=>+read(e.start)>Date.now()).sort((a,b)=>read(a.start)-read(b.start));
   const named=items.filter(e=>e.title&&spec.q.includes(e.title.toLowerCase()));
-  let list=named.length?named:spec.lessons&&items.some(lesson)?items.filter(lesson):items;
+  const list=named.length?named:spec.lessons&&items.some(lesson)?items.filter(lesson):items;
   if(!list.length)return toast(t('No matching events.'));
-  if(last?.uid===uid&&/\b(this|that|it|after that)\b/.test(spec.q)){
-   const i=list.findIndex(e=>key(e)===last.key);
-   if(i>=0)list=list.slice(i+Number(spec.q.includes('after that')))
-  }
-  if(!list.length)return toast(t('No matching events.'));
-  const pick=e=>{
-   last={uid,key:key(e)};
-   if(spec.rem)editor({...e,lead:spec.lead??e.lead??30});
-   else if(e.school)details(e);else editor(e)
-  };
-  if(list.length===1||/\b(next|volgende|nächste\w*|prochain\w*|prossim\w*|următor\w*|that|this|it)\b/.test(spec.q))return pick(list[0]);
-  const box=sheet(`<h3>${t('Calendar')}</h3>${list.map(e=>`<button class="btn ghost" style="width:100%;margin:4px 0">${esc(e.title)} · ${shortDate(read(e.start))} ${time(read(e.start))}</button>`).join('')}`);
-  $$('button.ghost',box).forEach((b,i)=>b.onclick=()=>pick(list[i]))
+  jump(list[0].start);details(list[0])
  }
- function combined(){
-  const overrides=new Map(events.filter(e=>e.sourceId).map(e=>[e.sourceId,e]));
-  const lessons=school.filter(e=>e.start&&!overrides.get(e.sourceId)?.changes?.hidden).map(original=>{
+ function combined(ev=events,sc=school){
+  const overrides=new Map(ev.filter(e=>e.sourceId).map(e=>[e.sourceId,e]));
+  const lessons=sc.filter(e=>e.start&&!overrides.get(e.sourceId)?.changes?.hidden).map(original=>{
    const custom=overrides.get(original.sourceId);
    return {...original,...custom?.changes,original,id:custom?.id,school:true}
   });
   const colors=new Map();
-  for(const row of events)if(row.colors)for(const [id,value] of Object.entries(row.colors))colors.set(id,value);
-  return [...events.filter(e=>!e.todo&&!e.sourceId&&!e.colors),...lessons].map(e=>{
+  for(const row of ev)if(row.colors)for(const [id,value] of Object.entries(row.colors))colors.set(id,value);
+  return [...ev.filter(e=>!e.todo&&!e.sourceId&&!e.colors&&!STUDY.test(e.notes||'')),...lessons].map(e=>{
    const value=colors.get(key(e));
    return value&&value[1]>(e.colorAt||0)?{...e,color:value[0],colorAt:value[1]}:e
   })
  }
- function picker(e){
-  const value=validColor(e.color)?e.color:'';
-  return `<div class="calcolors"><b>${t('Color')}</b><div>
-   <button type="button" class="natural" data-color="" aria-label="${t('Default')}">${I('x')}</button>
-   ${palette.map(([label,hex])=>`<button type="button" data-color="${hex}" style="--sw:${hex}" title="${t(label)}" aria-label="${t(label)}"></button>`).join('')}
-   <input type="color" aria-label="${t('Color')}" value="${value||palette[4][1]}"></div></div>`
- }
- function tasks(){
-  const local=events.filter(e=>e.todo),done=new Set(local.filter(e=>e.done).map(e=>e.ref));
-  const synced=school.filter(e=>e.task&&!done.has(e.sourceId)).map(e=>({...e,due:e.start,ref:e.sourceId}));
+ function tasks(ev=events,sc=school){
+  const local=ev.filter(e=>e.todo),done=new Set(local.filter(e=>e.done).map(e=>e.ref));
+  const hidden=new Set(ev.filter(e=>e.changes?.hidden).map(e=>e.sourceId));
+  const synced=sc.filter(e=>e.task&&!done.has(e.sourceId)&&!hidden.has(e.sourceId)).map(e=>({...e,due:e.start,ref:e.sourceId}));
   return [...local.filter(e=>!e.done),...synced].sort((a,b)=>(a.due?+read(a.due):Infinity)-(b.due?+read(b.due):Infinity))
  }
- async function writeTask(record,previous,box){
-  const n=seq,id=uid;
-  if(!current(n)||!box.isConnected)return;
+ /* Read only, for "Hey Thaleon, what's on my plan today?": what Plan shows for one day (today unless a YYYY-MM-DD is given),
+    with no prompts and no UI. Own items, moved or hidden linked items and the linked calendars, like Plan itself.
+    events: {title,start,end,allDay,location,src}, start/end 'HH:MM' on that day ('' when it began earlier, ends later or is all day).
+    todos: open to-dos due that day or earlier, {title,due:'YYYY-MM-DD',time:'HH:MM' or '',late,src}. src: plan, smartschool, google or outlook. */
+ async function today(v){
+  const id=meId(),none={events:[],todos:[]};
+  v=v==null?date(new Date()):String(v);
+  if(!id||!/^\d{4}-\d\d-\d\d$/.test(v)||!ok(v)||!await Media.caps('calendar'))return none;
+  let ev=events,sc=school;
+  // Plan already open with everything loaded: use it. Otherwise read the encrypted rows and the linked calendars once.
+  if(!(uid===id&&root?.isConnected&&!loading&&day)){
+   const rows=await all(col,{sort:'id'});
+   ev=[];let linked=null;
+   for(const row of rows){
+    let data;try{data=JSON.parse(await E2E.open(row.payload))}catch{continue}
+    if(row.planner){linked=feedList(data);continue}
+    if(data?.todo||data?.colors||(data?.start&&data.end)||(data?.sourceId&&data.changes))ev.push({...data,id:row.id,school:false})
+   }
+   if(!linked)try{const cached=LS.get(feedsKey());linked=cached?feedList({feeds:JSON.parse(await E2E.open(cached))}):[]}catch{linked=[]}
+   sc=[];
+   for(const f of linked)try{sc.push(...(await feed(f)).events)}catch{}
+   if(id!==meId())return none
+  }
+  const d=read(v),next=add(d,1),src=e=>e.school?e.kind||'smartschool':'plan';
+  const events_=combined(ev,sc).filter(e=>!e.task&&read(e.start)<next&&read(e.end)>d)
+   .sort((a,b)=>!!b.allDay-!!a.allDay||read(a.start)-read(b.start))
+   .map(e=>{const a=read(e.start),b=read(e.end),timed=!e.allDay;
+    return {title:String(e.title||''),start:timed&&a>=d?time(a):'',end:timed&&b<next?time(b):'',allDay:!!e.allDay,location:String(e.location||''),src:src(e)}});
+  const todos=tasks(ev,sc).filter(e=>e.due&&read(e.due)<next).map(e=>{const at=read(e.due);
+   return {title:String(e.title||''),due:date(at),time:e.due.length>10?time(at):'',late:+at<+d,src:src(e)}});
+  return {events:events_,todos}
+ }
+ // Ticking off stays a tap. A ticked to-do keeps its title, so it can still be read back later.
+ async function tickOff(e,check,box){
+  const id=meId();
+  check.disabled=true;
   try{
-   const payload=await E2E.seal(JSON.stringify({todo:true,...record}),(await E2E.key()).pub);
-   if(!current(n)||!box.isConnected)return;
-   if(previous?.id)await edit(col,previous.id,{payload});
-   else await make(col,{user:id,payload});
-   if(!current(n))return;
+   const payload=await E2E.seal(JSON.stringify(e.todo?{todo:true,done:true,ref:'',title:e.title,due:e.due||''}:{todo:true,done:true,ref:e.ref||e.sourceId||''}),(await E2E.key()).pub);
+   if(id!==meId())return;
+   if(e.todo&&e.id)await edit(col,e.id,{payload});else await make(col,{user:id,payload});
+   if(!here(id))return;
    await reload(false);
-   if(box.isConnected&&uid===id)showTasks()
-  }catch(_){toast(t('Calendar unavailable. Try again later.'))}
+   if(box?.isConnected&&here(id))showTasks()
+  }catch(_){if(check.isConnected){check.checked=false;check.disabled=false}toast(t('Calendar unavailable. Try again later.'))}
+ }
+ function todoHTML(items){
+  let previous;
+  return items.map(e=>{
+   const d=e.due?read(e.due):null,group=d?date(d):'';
+   const heading=group===previous?'':`<h4 class="taskday">${d?fmt(d,{weekday:'long',day:'numeric',month:'long'}):t('No due date')}</h4>`;
+   previous=group;
+   return `${heading}<div class="taskrow"><input type="checkbox" aria-label="${esc(e.title)}"><button type="button">
+    ${e.school?'<small>'+esc(e.source)+' · '+(e.task==='test'?t('Test'):e.task==='homework'?t('Homework'):t('Task'))+'</small>':''}
+    <b>${esc(e.title)}</b>${d?'<time>'+(e.due.length>10?time(d):t('All day'))+'</time>':''}
+    <span>${esc([e.location,e.notes,e.extra].filter(Boolean).join('\n'))}</span></button></div>`
+  }).join('')||'<p>'+t('All caught up!')+'</p>'
+ }
+ function wireTodos(list,items,box){
+  if(!list)return;
+  $$('.taskrow',list).forEach((row,i)=>{
+   const e=items[i],check=$('input',row);
+   $('button',row).onclick=()=>details(e);
+   check.onchange=()=>tickOff(e,check,box)
+  })
  }
  function showTasks(){
-  const items=tasks(),hidden=events.filter(e=>e.changes?.hidden);
-  let previous;
-  const box=sheet(`<h3>${t('To-do list')}</h3>
-   <div class="taskactions"><button class="btn ghost sm" id="taskask">${I('thaleon')} ${t('Ask Thaleon')}</button><button class="btn sm" id="newtask">${I('plus')} ${t('New task')}</button></div>
-   <div class="tasklist">${items.map(e=>{
-    const d=e.due?read(e.due):null;
-    const group=d?date(d):'';
-    const heading=group===previous?'':`<h4 class="taskday">${d?fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):t('No due date')}</h4>`;
-    previous=group;
-    return `${heading}<div class="taskrow"><input type="checkbox" aria-label="${esc(e.title)}"><button>
-     <small>${e.school?esc(e.source)+' · ':''}${e.task==='test'?t('Test'):e.task==='homework'?t('Homework'):t('Task')}</small>
-     <b>${esc(e.title)}</b>${d?'<time>'+(e.due.length>10?time(d):t('All day'))+'</time>':''}
-     <span>${esc([e.location,e.notes,e.extra].filter(Boolean).join('\n'))}</span></button></div>`
-   }).join('')||'<p>'+t('All caught up!')+'</p>'}</div>
-   ${hidden.length?`<details><summary>${t('Hidden lessons')}</summary>${hidden.map(e=>`<button class="btn ghost sm restoretask">${t('Restore')} · ${esc(school.find(x=>x.sourceId===e.sourceId)?.title||t('Linked calendar'))}</button>`).join('')}</details>`:''}`);
-  $('#newtask',box).onclick=()=>taskForm({});
-  $('#taskask',box).onclick=()=>ask('',new Date(),true);
-  $$('.taskrow',box).forEach((row,i)=>{
-   const e=items[i],check=$('input',row);
-   $('button',row).onclick=()=>e.school?details(e):taskForm(e);
-   check.onchange=async()=>{
-    for(const input of $$('input',box))input.disabled=true;
-    await writeTask({done:true,ref:e.ref||''},e,box);
-    if(box.isConnected){check.checked=false;for(const input of $$('input',box))input.disabled=false}
+  const items=tasks();
+  const box=sheet(`<h3>${t('To-do list')}</h3><div class="tasklist">${todoHTML(items)}</div><p class="plannote">${t('To add or change something, tell Thaleon.')}</p>`);
+  wireTodos($('.tasklist',box),items,box)
+ }
+ function showHidden(){
+  const hidden=events.filter(e=>e.changes?.hidden);
+  const box=sheet(`<h3>${t('Hidden items')}</h3>${hidden.map(e=>`<button class="btn ghost sm restoretask">${t('Restore')} · ${esc(school.find(x=>x.sourceId===e.sourceId)?.title||t('Linked calendar'))}</button>`).join('')||'<p>'+t('All caught up!')+'</p>'}`);
+  $$('.restoretask',box).forEach((b,i)=>b.onclick=()=>busy(b,()=>persist({...hidden[i],school:true},null,box).catch(()=>toast(t('Something went wrong.')))))
+ }
+
+ /* ---- Telling Thaleon: "add dentist Friday from 3 to 4 and buy milk", "move gym to 6", "football is cancelled" ---- */
+ const ok=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(v)&&Number.isFinite(+read(v));
+ const due=v=>ok(v)?(v.length>10?read(v).toISOString():v):'';
+ // Words without accents or case, so "Réunion" matches "reunion" and "dentist" matches "dentists".
+ const words=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').match(/[\p{L}\p{N}]+/gu)||[];
+ const alike=(a,b)=>a===b||a.length>3&&b.length>3&&(a.startsWith(b)||b.startsWith(a));
+ function onDay(x,v){
+  const d=read(v);
+  if(x.todo)return !!x.due&&date(read(x.due))===v;
+  return read(x.start)<add(d,1)&&read(x.end)>d
+ }
+ function ends(x){
+  if(x.end)return +read(x.end);
+  if(x.due)return x.due.length===10?+add(read(x.due),1):+read(x.due);
+  return Infinity
+ }
+ // Best title match first; among equals, the next one that has not ended yet, then the latest one before now.
+ function locate(f,pool){
+  const want=words(f.title),now=Date.now();
+  let list=pool.filter(x=>x.title&&(!f.date||onDay(x,f.date)));
+  if(want.length){
+   const fit=x=>{const have=words(x.title),hit=want.filter(w=>have.some(h=>alike(h,w))).length;return hit/want.length+hit/Math.max(1,have.length)/10};
+   const scored=list.map(x=>[x,fit(x)]).filter(([,s])=>s>=.5),best=Math.max(0,...scored.map(([,s])=>s));
+   list=scored.filter(([,s])=>s>best-1e-9).map(([x])=>x)
+  }
+  const at=x=>x.start?+read(x.start):x.due?+read(x.due):Infinity,live=x=>ends(x)>=now;
+  return list.sort((a,b)=>live(b)-live(a)||(live(a)?at(a)-at(b):at(b)-at(a)))
+ }
+ // Thaleon's local times become what is stored: instants for timed events, whole days with an exclusive end.
+ function made(o){
+  const a=read(o.start),allDay=o.allDay===true||o.start.length===10;
+  let start,end;
+  if(allDay){const last=ok(o.end)?read(o.end.slice(0,10)):a;start=date(a);end=date(add(last>a?last:a,1))}
+  else{const b=ok(o.end)&&o.end.length>10?read(o.end):null;start=a.toISOString();end=(b>a?b:new Date(+a+3600000)).toISOString()}
+  return {title:String(o.title).slice(0,160),location:String(o.location||'').slice(0,160),notes:String(o.notes||'').slice(0,3000),
+   allDay,start,end,lead:Number.isInteger(o.remind)&&o.remind>=0?o.remind:null,color:'',colorAt:0}
+ }
+ function moved(e,o){
+  const a=read(e.start),b=read(e.end),data={...e};
+  if(o.title)data.title=String(o.title).slice(0,160);
+  if(o.location)data.location=String(o.location).slice(0,160);
+  if(o.remind==='off')data.lead=null;else if(Number.isInteger(o.remind)&&o.remind>=0)data.lead=o.remind;
+  if(ok(o.start)||ok(o.end)){
+   let s=new Date(a),allDay=!!e.allDay;
+   if(ok(o.start)){
+    s=read(o.start);
+    // A new day without a time keeps the time it had; a time makes a whole-day event a timed one.
+    if(o.start.length===10){if(!allDay)s.setHours(a.getHours(),a.getMinutes(),0,0)}else allDay=false
    }
-  });
-  $$('.restoretask',box).forEach((b,i)=>b.onclick=()=>persist(hidden[i],null,box).catch(()=>toast(t('Something went wrong.'))))
- }
- function taskForm(e){
-  const box=sheet(`<h3>${e.id?t('Edit'):t('New task')}</h3><form class="calform">
-   <label>${t('Title')}<input class="in" name="titleText" maxlength="160" required value="${esc(e.title)}"></label>
-   <label>${t('Due date')}<input class="in" type="date" name="due" value="${e.due?date(read(e.due)):''}"></label>
-   <label>${t('Due time')}<input class="in" type="time" name="dueTime" value="${e.due?.length>10?time(read(e.due)):''}"></label>
-   <label>${t('Notes')}<textarea class="in caltext" name="notes" maxlength="3000">${esc(e.notes)}</textarea></label>
-   <div class="btns"><button type="button" class="btn ghost">${t('Cancel')}</button><button class="btn" type="submit">${t('Save')}</button></div></form>`);
-  const fields=$('form',box).elements;
-  fields.dueTime.oninput=()=>fields.due.required=!!fields.dueTime.value;
-  fields.dueTime.oninput();
-  $('.ghost',box).onclick=showTasks;
-  $('form',box).onsubmit=async ev=>{
-   ev.preventDefault();const f=ev.target.elements,b=$('[type=submit]',box);
-   if(!f.titleText.value.trim()||b.disabled)return;
-   b.disabled=true;
-   await writeTask({title:f.titleText.value.trim(),due:f.dueTime.value?read(f.due.value+'T'+f.dueTime.value).toISOString():f.due.value,notes:f.notes.value.trim()},e,box);
-   b.disabled=false
+   let f=null;
+   if(ok(o.end))f=allDay?add(read(o.end.slice(0,10)),1):o.end.length>10?read(o.end):null;
+   if(!f||f<=s)f=allDay?add(s,Math.max(1,Math.round((b-a)/86400000))):new Date(+s+(e.allDay?3600000:b-a));
+   Object.assign(data,allDay?{allDay:true,start:date(s),end:date(f)}:{allDay:false,start:s.toISOString(),end:f.toISOString()})
   }
+  return data
  }
- function targetDate(q,base){
-  const exact=q.match(/\b(\d{4}-\d\d-\d\d)\b/);
-  if(exact)return date(read(exact[1]))===exact[1]?read(exact[1]):null;
-  if(/\b(tomorrow|morgen|demain|domani|mâine)\b/.test(q))return add(base,1);
-  if(/\b(today|vandaag|heute|aujourd'hui|oggi|azi)\b/.test(q))return add(base,0);
-  const days=['sunday zondag sonntag dimanche domenica duminică','monday maandag montag lundi lunedì luni','tuesday dinsdag dienstag mardi martedì marți','wednesday woensdag mittwoch mercredi mercoledì miercuri','thursday donderdag donnerstag jeudi giovedì joi','friday vrijdag freitag vendredi venerdì vineri','saturday zaterdag samstag samedi sabato sâmbătă'];
-  const words=q.match(/\p{L}+/gu)||[];
-  for(const word of words.reverse()){
-   const i=days.findIndex(d=>d.split(' ').includes(word));
-   if(i>=0)return add(base,(7+i-base.getDay())%7||7)
-  }
-  return null
- }
- function actionSpec(text,q){
-  const todo=/\b(to[ -]?dos?|task(?:s)?|takenlijst|aufgabenliste|tâches?|compiti|sarcini)\b/.test(q);
-  if(todo&&/\b(add|put|create|new|voeg|zet|maak|ajoute|füge|erstelle|aggiungi|adaugă)\b/.test(q)){
-   const clock=q.match(/\s+(?:at|by|om|um|à|alle|la)\s+([01]?\d|2[0-3])(?::([0-5]\d))?\s*(am|pm)?\b/);
-   const d=targetDate(q,new Date())||(clock?new Date():null);
-   if(clock)d.setHours(clock[3]?+clock[1]%12+(clock[3]==='pm'?12:0):+clock[1],+(clock[2]||0),0,0);
-   const title=(clock?text.slice(0,clock.index)+text.slice(clock.index+clock[0].length):text).replace(/^.*?\b(?:add|put|create|new|voeg|zet|maak|ajoute|füge|erstelle|aggiungi|adaugă)\s+/i,'')
-    .replace(/^(?:a |an |new |my )*(?:to[ -]?do(?: list)?|task|taak|tâche|aufgabe|compito|sarcină)\b\s*[:,-]?\s*/i,'')
-    .replace(/\s+(?:to|on|aan|op) (?:my |the |mijn )?(?:to[ -]?do(?: list)?|tasks|takenlijst).*$/i,'').trim();
-   return {op:'addTask',title:d?title.replace(/\s+(?:(?:by|for|on|due) )?(?:tomorrow|today|morgen|vandaag|demain|domani|mâine|\d{4}-\d\d-\d\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day)[.!?]?$/i,''):title,due:clock?local(d):d?date(d):''}
-  }
-  if(todo&&/show|list|what|toon|liste|zeige|montre|mostra|arată/.test(q))return {op:'tasks'};
-  const verb=q.match(/^(?:(?:please|can you|could you|thaleon|kun je|bitte|peux-tu|puoi)[, ]+)*(delete|remove|cancel|verwijder|wis|lösche|supprime|elimina|șterge|move|reschedule|postpone|shift|edit|rename|change|update|verplaats|wijzig|verschiebe|ändere|déplace|modifie|sposta|modifica|mută|schimbă)\s+(.+)/u);
-  if(!verb)return;
-  return {op:/^(delete|remove|cancel|verwijder|wis|lösche|supprime|elimina|șterge)$/.test(verb[1])?'delete':'edit',verb:verb[1],target:verb[2],text}
- }
- function act(spec){
-  if(spec.op==='tasks')return showTasks();
-  if(spec.op==='addTask')return taskForm(spec);
-  const all=combined().sort((a,b)=>read(a.start)-read(b.start));
-  const wanted=spec.target.split(/\s+(?:to|naar|op|auf|um|à|vers|al|la|by|at)\s+/)[0];
-  const next=/\b(next|volgende|nächste\w*|prochain\w*|prossim\w*)\b/.test(wanted);
-  const words=wanted.match(/\p{L}+/gu)||[];
-  const score=e=>{
-   const title=e.title.toLowerCase().trim();
-   if(title&&wanted.includes(title))return 100+title.length;
-   return (title.match(/\p{L}+/gu)||[]).filter(w=>w.length>2&&words.includes(w)).length
-  };
-  let choices=all;
-  if(next)choices=choices.filter(e=>read(e.start)>new Date());
-  if(/\b(lesson|class|les|cours|stunde|lezione)\b/.test(wanted))choices=choices.filter(lesson);
-  const best=Math.max(0,...choices.map(score));
-  if(best)choices=choices.filter(e=>score(e)===best);
-  if(next&&choices.length)choices=choices.slice(0,1);
-  if(last?.uid===uid&&/^(it|that|this|dit|dat|es|ça)\b/.test(wanted))choices=choices.filter(e=>key(e)===last.key);
-  if(!choices.length)return toast(t('No matching events.'));
-  const pick=async e=>{
-   last={uid,key:key(e)};
-   const when=fmt(read(e.start),{dateStyle:'medium'})+(e.allDay?'':' · '+time(read(e.start)));
-   if(spec.op==='delete'){
-    const n=seq;
-    if(await confirmBox(t('Delete'),e.title+' · '+when+(e.school?'\n'+t('Changes apply only to your Paul2 calendar.') :''),t('Delete'),{danger:true})&&current(n)){
-     try{await persist(e,e.school?{...e,hidden:true,lead:null}:null)}
-     catch(_){toast(t('Something went wrong.'))}
-    }
-    return
+ function resolve(ops){
+  const out=[],seen=new Set();
+  const named=f=>(f.title?'“'+f.title+'”':'')+(f.date?(f.title?' · ':'')+shortDate(read(f.date)):'');
+  for(const o of ops.slice(0,12)){
+   if(!o||typeof o!=='object')continue;
+   if(o.op==='add'&&o.kind==='todo'&&o.title){out.push({type:'todo',data:{title:String(o.title).slice(0,160),due:due(o.due)}});continue}
+   if(o.op==='add'&&o.title&&ok(o.start)){out.push({type:'add',data:made(o)});continue}
+   if(!['change','delete','done'].includes(o.op))continue;
+   const f=o.find&&typeof o.find==='object'?o.find:{},find={title:String(f.title||'').slice(0,120),date:ok(f.date)?f.date.slice(0,10):''};
+   if(!find.title&&!find.date)continue;
+   const pool=o.op==='done'?tasks():[...combined(),...tasks().filter(x=>x.todo)];
+   let found=locate(find,pool);
+   // "Clear Thursday": every item that day. Without a name, change and done need exactly one.
+   if(!find.title&&o.op!=='delete'&&found.length!==1)found=[];
+   for(const item of find.title?found.slice(0,1):found.slice(0,20)){
+    const k=o.op+':'+(item.todo?'t'+item.id:key(item));
+    if(seen.has(k))continue;seen.add(k);
+    out.push(o.op==='change'?{type:'change',item,data:item.todo?{title:o.title?String(o.title).slice(0,160):item.title,due:ok(o.start)?due(o.start):item.due||''}:moved(item,o)}:{type:o.op,item})
    }
-   const draft={...e},a=read(e.start),b=read(e.end);
-   const name=spec.text.match(/\b(?:rename|change the name of)\s+.+?\s+to\s+(.+)/i);
-   const place=spec.text.match(/\b(?:location|room|place)\s+(?:of .+? )?to\s+(.+)/i);
-   const delta=spec.q.match(/\b(?:by|back|forward|later|earlier|in)\s+(\d+)\s*(minutes?|min|hours?|days?)\b/);
-   if(name)draft.title=name[1].slice(0,160);
-   else if(place)draft.location=place[1].slice(0,160);
+   if(!found.length)out.push({type:'miss',find:named(find)})
+  }
+  return out
+ }
+ const shortDate=d=>fmt(d,{weekday:'short',day:'numeric',month:'short'});
+ function duration(a,b){
+  const n=Math.round((b-a)/60000);
+  return n>=60?Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':''):n+' min'
+ }
+ // Short "when" for one line: Fri 18 Dec 15:00–16:00, Fri 18 Dec, or the to-do's due day.
+ function when(x){
+  if(x.todo&&!x.start)return x.due?shortDate(read(x.due))+(x.due.length>10?' '+time(read(x.due)):''):t('No due date');
+  const a=read(x.start),b=read(x.end);
+  return shortDate(a)+(x.allDay?(add(a,1)<b?' – '+shortDate(add(b,-1)):''):' '+time(a)+'–'+(date(a)===date(b)?'':shortDate(b)+' ')+time(b))
+ }
+ const bell=lead=>t('Reminder')+' · '+(lead==null?t('Off'):lead?duration(new Date(0),new Date(lead*60000)):'0 min');
+ function line(c){
+  const x=c.item,d=c.data,changes=[];
+  if(c.type==='change'){
+   if(x.todo){if((d.due||'')!==(x.due||''))changes.push(when(x)+' → '+when({todo:true,due:d.due}))}
    else{
-    const target=spec.target.split(/\s+(?:to|naar|auf|vers|al|la)\s+/).pop();
-    const d=/next week|volgende week|nächste woche/.test(target)?add(a,7):targetDate(target,new Date())||new Date(a);
-    d.setHours(a.getHours(),a.getMinutes(),0,0);
-    const m=target.match(/(?:^|\s)(?:at |om |um |à |alle )?(\d{1,2})(?::(\d\d))?\s*(am|pm)?(?:[.!?]?$|\s+(?:on |tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday))/);
-    if(delta){
-     const n=Number(delta[1])*(/earlier/.test(spec.q)?-1:1);
-     if(delta[2].startsWith('day'))d.setDate(d.getDate()+n);
-     else if(!e.allDay)d.setMinutes(d.getMinutes()+n*(delta[2].startsWith('hour')?60:1))
-    }else if(m&&+m[1]<24&&+(m[2]||0)<60&&!e.allDay)
-     d.setHours(m[3]?+m[1]%12+(m[3]==='pm'?12:0):+m[1],+(m[2]||0));
-    const length=target.match(/\b(?:for|duration to|last)\s+(\d+)\s*(minutes?|min|hours?)\b/);
-    const durationMs=length&&+length[1]>0&&+length[1]<1441?+length[1]*(length[2].startsWith('hour')?3600000:60000):b-a;
-    draft.start=e.allDay?date(d):d.toISOString();
-    draft.end=e.allDay?date(add(d,Math.round((b-a)/86400000))):new Date(+d+durationMs).toISOString()
+    if(d.start!==x.start||d.end!==x.end||d.allDay!==x.allDay)changes.push(when(x)+' → '+when(d));
+    if((d.location||'')!==(x.location||''))changes.push(d.location);
+    if((d.lead??null)!==(x.lead??null))changes.push(bell(d.lead??null))
    }
-   editor(draft,'Thaleon')
-  };
-  if(choices.length===1&&(best||next||/^(it|this|that)\b/.test(wanted)))return pick(choices[0]);
-  const box=sheet(`<h3>${t('Calendar')}</h3><p>${esc(spec.text)}</p><div class="tasklist">${choices.map(e=>`<button class="choice"><b>${esc(e.title)}</b><small>${fmt(read(e.start),{dateStyle:'medium'})} · ${time(read(e.start))}</small></button>`).join('')}</div>`);
-  $$('.choice',box).forEach((b,i)=>b.onclick=()=>pick(choices[i]))
+  }
+  const [mark,title,note]=
+   c.type==='add'?['+',d.title,[t('New event'),when(d),d.location,d.lead!=null&&bell(d.lead)]]:
+   c.type==='todo'?['+',d.title,[t('To-do list'),d.due&&when({todo:true,due:d.due})]]:
+   c.type==='change'?['→',x.title!==d.title?x.title+' → '+d.title:x.title,[t('Edit'),...(changes.length?changes:[when(x)]),x.school&&x.source]]:
+   c.type==='delete'?['−',x.title,[t('Delete'),when(x),x.school&&x.source]]:
+   c.type==='done'?['✓',x.title,[t('Done'),x.school&&x.source]]:
+   ['?',c.find,[t('Not found in your Plan')]];
+  return `<li class="${c.type}"><i aria-hidden="true">${mark}</i><span><b>${esc(title)}</b><small>${esc(note.filter(Boolean).join(' · '))}</small></span></li>`
+ }
+ function say(text){const p=$('.planbar .note',root);if(p){p.textContent=text;p.hidden=!text}}
+ function bar(){
+  const form=document.createElement('form'),hint=t('Tell Thaleon what to change');
+  form.className='comp planbar';
+  form.innerHTML='<p class="note info" role="status" hidden></p><div class="inner"><div class="box"><textarea rows="1" maxlength="800" enterkeyhint="'+(PREFS.enter?'send':'enter')+'" placeholder="'+esc(hint)+'" aria-label="'+esc(hint)+'"></textarea>'+
+   (Dict.ok()?'<button class="mic" type="button" title="'+t('Dictate')+'" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':'')+'</div>'+
+   '<button class="send" type="submit" aria-label="'+t('Send')+'">'+I('send')+'</button></div>';
+  const ta=$('textarea',form),mic=$('.mic',form),send=$('.send',form);
+  const fit=()=>{ta.style.height='0px';ta.style.height=Math.max(42,Math.min(ta.scrollHeight+1,140))+'px'};
+  ta.oninput=()=>{fit();say('')};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&PREFS.enter){e.preventDefault();if(!e.repeat)form.requestSubmit()}};
+  if(mic)mic.onclick=()=>Dict.start(ta,mic);
+  // Keep the keyboard open when the send button is pressed, like in chats.
+  send.addEventListener('pointerdown',e=>{if(document.activeElement===ta)e.preventDefault()});
+  form.onsubmit=e=>{e.preventDefault();if(Dict.on)Dict.stop(true);const q=ta.value.trim();if(q)tell(q)};
+  return form
+ }
+ async function tell(q,anchor){
+  const id=meId(),form=$('.planbar',root);
+  if(!form||telling)return;
+  const ta=$('textarea',form),send=$('.send',form);
+  if(ta.value!==q){ta.value=q;ta.dispatchEvent(new Event('input'))}
+  // Colours stay a quick command on this device: "make football red".
+  const colors=colorSpec(q.toLowerCase().normalize('NFC'));
+  if(colors)return showColors({...colors,uid:id});
+  telling=true;say('');form.classList.add('busy');send.disabled=true;
+  try{
+   if(!await Media.caps('calendar'))throw Error();
+   const tier=AI.tier(true);
+   const r=await req('/api/p2/ai/ask',{body:{calendar:true,plan:true,q:q.slice(0,800),lang:LANG,tier,pcOptIn:tier!=='easy',anchor:local(anchor||new Date())}});
+   if(!here(id))return;
+   if(r.kind!=='plan')throw Error();
+   const {ops,reply}=JSON.parse(r.text),changes=resolve(Array.isArray(ops)?ops:[]);
+   if(!changes.some(c=>c.type!=='miss'))return say(changes.length?t('Not found in your Plan')+': '+changes.map(c=>c.find).join(', '):String(reply||'')||t('Thaleon found nothing to change. Try saying it differently.'));
+   offer(changes,q)
+  }catch(_){if(here(id))say(t('Thaleon is taking a break. Try again in a minute.'))}
+  finally{telling=false;if(form.isConnected){form.classList.remove('busy');send.disabled=false}}
+ }
+ // Nothing changes before Save: every change is listed first, including what Thaleon could not find.
+ function offer(changes,q=''){
+  const id=meId(),ready=changes.filter(c=>c.type!=='miss');
+  const box=sheet(`<h3>${q?'Thaleon':esc(Hub.label('Plan'))}</h3>${q?'<p class="planq">'+esc(q)+'</p>':''}
+   <ul class="planops">${changes.map(line).join('')}</ul>${q?'<p class="plannote">'+t('Only this sentence and the date go to Thaleon, not your Plan.')+'</p>':''}
+   <div class="btns"><button class="btn ghost" type="button" data-close>${t('Cancel')}</button><button class="btn apply" type="button">${t('Save')+(ready.length>1?' ('+ready.length+')':'')}</button></div>`);
+  const btn=$('.apply',box);
+  btn.onclick=()=>busy(btn,async()=>{
+   if(btn.disabled||!here(id))return;
+   btn.disabled=true;
+   const warn=await apply(ready);
+   if(!here(id))return;
+   if(box.isConnected)closeSheet();
+   const ta=$('.planbar textarea',root);
+   if(q&&ta&&ta.value.trim()===q.trim()){ta.value='';ta.dispatchEvent(new Event('input'))}
+   toast(warn||t('Saved'));
+   // Show where the first change landed, scrolled to its time.
+   const first=ready.find(c=>c.data?.start||c.item?.start),at=first&&(first.data?.start||first.item.start);
+   if(at)day=add(read(at),0);
+   await reload(false);
+   if(at&&at.length>10&&here(id)){const sc=$('.calbody',root),d=read(at);if(sc)sc.scrollTop=Math.max(0,(d.getHours()+d.getMinutes()/60)*(weekly?64:90)-90)}
+  })
+ }
+ async function apply(list){
+  const id=meId();let failed=0,warn='';
+  if(list.some(c=>c.data?.lead!=null&&alarm(c.data)>Date.now())){
+   if(Push.state()==='off')try{await Push.enable()}catch(_){}
+   if(Push.state()!=='on')warn=Push.state()==='ios'?t('Add Paul2 to your Home Screen first.'):t('Turn on notifications')
+  }
+  const pub=(await E2E.key()).pub,seal=x=>E2E.seal(JSON.stringify(x),pub);
+  for(const c of list){
+   if(id!==meId())return '';
+   const e=c.item,d=c.data;
+   try{
+    if(c.type==='add')await make(col,{user:id,payload:await seal({title:d.title,location:d.location,notes:d.notes,allDay:d.allDay,start:d.start,end:d.end,lead:d.lead,color:'',colorAt:0}),notifyAt:alarm(d)>Date.now()?alarm(d):0});
+    else if(c.type==='todo')await make(col,{user:id,payload:await seal({todo:true,title:d.title,due:d.due,notes:''})});
+    else if(c.type==='change'&&e.todo)await edit(col,e.id,{payload:await seal({todo:true,title:d.title,due:d.due,notes:e.notes||''})});
+    else if(c.type==='change')await save(e,d);
+    else if(c.type==='delete'&&e.school)await save(e,{...e,hidden:true,lead:null});
+    else if(c.type==='delete')await kill(col,e.id);
+    else if(c.type==='done'&&e.todo)await edit(col,e.id,{payload:await seal({todo:true,done:true,ref:'',title:e.title,due:e.due||''})});
+    else if(c.type==='done')await make(col,{user:id,payload:await seal({todo:true,done:true,ref:e.ref||e.sourceId||''})})
+   }catch(_){failed++}
+  }
+  return failed?t('Check which changes were saved.'):warn
+ }
+ // From anywhere in the app (the Thaleon chat, "Add with Thaleon" on a message, voice): Plan opens and shows the changes.
+ function later(spec){
+  spec.uid=meId();spec.at=Date.now();
+  if(!root?.isConnected||loading){pending=spec;if(!root?.isConnected)go('#/plan')}else dispatch(spec)
+ }
+ function ask(text='',created){
+  const anchor=created instanceof Date?created:created?dt(created):new Date();
+  later({tell:(t('Add to my Plan:')+' '+String(text).trim()).slice(0,800),anchor:Number.isFinite(+anchor)?anchor:new Date()})
  }
 
-
- function command(text,inCalendar=false){
-  const q=text.toLowerCase().normalize('NFC'),tokens=q.match(/#[a-f0-9]{6}|\p{L}+/gu)||[];
+ /* ---- Sentences in the Thaleon chat that belong to Plan ---- */
+ // Whole words in any language (JavaScript's \b only knows a-z, so "adaugă" or "lunedì" would never end a word).
+ const word=list=>new RegExp('(?:^|[^\\p{L}\\p{N}])(?:'+list+')(?=$|[^\\p{L}\\p{N}])','u');
+ const PLACE=word('calendar|events?|meetings?|agenda|afspraak|afspraken|kalender|termine?|calendrier|événements?|evenimente?|eventi|evento|plan|planner|planning|planul|piano|to[ -]?dos?|tasks?|takenlijst|taken|aufgaben?|aufgabenliste|tâches?|compiti|attività|sarcini|sarcina');
+ const WHEN=word("appointment|dentist|doctor|dinner|lunch|practice|training|party|meeting|birthday|tomorrow|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morgen|vandaag|vanavond|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|heute|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|demain|aujourd'hui|ce soir|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|domani|oggi|stasera|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|mâine|azi|diseară|luni|marți|miercuri|joi|vineri|sâmbătă|duminică|\\d{1,2}(?::\\d\\d)?\\s?(?:am|pm|h|uur|uhr)|\\d{1,2}:\\d\\d");
+ const CHANGE=new RegExp('^(?:(?:hey|ok|okay|please|can you|could you|would you|thaleon|kun je|kan je|wil je|bitte|kannst du|peux-tu|tu peux|puoi|poți)[, ]+)*(?:add|put|set|schedule|book|move|reschedule|postpone|shift|rename|cancel|delete|remove|remind me|tick off|cross off|voeg|zet|plan|verplaats|verzet|verwijder|wis|schrap|herinner me|füge|trag|plane|verschiebe|verlege|lösche|entferne|streiche|erinnere mich|ajoute|mets|planifie|déplace|décale|supprime|annule|rappelle-moi|aggiungi|metti|pianifica|sposta|elimina|cancella|ricordami|adaugă|pune|programează|mută|șterge|anulează|amintește-mi)(?=$|[^\\p{L}\\p{N}])','u');
+ const DONE=word('(?:is|are|ist|est|è|e) (?:done|finished|cancelled|canceled|klaar|gedaan|erledigt|fait|fini|fatto|gata)');
+ const LOOK=/^(?:what(?:'s| is| do i have)|wat (?:staat|heb|is)|was (?:steht|habe|ist)|qu'(?:est-ce|ai-je|y a-t-il)|que (?:dois|ai)|cosa (?:ho|c'è)|ce (?:am|e|scrie))(?=$|[^\p{L}\p{N}])/u;
+ function colorSpec(q){
+  const tokens=q.match(/#[a-f0-9]{6}|\p{L}+/gu)||[];
   const rainbow=/rainbow|regenboog|regenbogen|arc.en.ciel|curcubeu|arcobaleno/.test(q);
   const colors=rainbow?palette.slice(0,7).map(p=>p[1]):[...new Set(tokens.map(w=>validColor(w)?w:palette.find(p=>p[2].split(' ').includes(w))?.[1]).filter(Boolean))];
   const lessons=/\b(?:lessons?|classes|lessen|cours|unterricht|stunden|schulstunden|lezioni|lezione|lecții|lectii|orele|smartschool)\b/i.test(q);
   const calendar=lessons||/calendar|events?|meetings?|agenda|afspraak|afspraken|kalender|termine?|calendrier|événements?|eveniment|eventi|evento/.test(q);
-  const action=actionSpec(text,q);
-  if(action&&(!colors.length||action.op!=='edit')&&(inCalendar||calendar||action.op==='tasks'||action.op==='addTask'||/^(it|that|this)\b/.test(action.target||'')&&last?.uid===meId()||/^(rename|reschedule|postpone)$/.test(action.verb)||/reschedule|verplaats|verschiebe|déplace|sposta|appointment|dinner|lunch|practice|school|training|party|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d:\d\d/.test(q))){
-   const spec={...action,q,uid:meId()};
-   if(!root?.isConnected||loading){pending=spec;if(!root?.isConnected)go('#/calendar')}else dispatch(spec);
-   return true
+  const change=word('change|make|set|turn|paint|colou?r|recolou?r|alternate|switch|maak|kleur|verander|färbe|mach|ändere|mets|colore|changez|cambia|rendi|colora|schimbă|fă').test(q);
+  if(!colors.length||(!calendar&&!change)||/^(?:schedule|add|plan|create|book)\b/.test(q))return null;
+  if(!change&&!rainbow&&!/\b(?:vary|alternate|between|each|every|all)\b/.test(q))return null;
+  if(!calendar&&!/^(?:(?:can you|please|could you|thaleon)[ ,]+)*(?:change|make|set|turn|paint|colou?r|recolou?r)\b/.test(q))return null;
+  return {q,colors,lessons}
+ }
+ function command(text){
+  const q=text.toLowerCase().normalize('NFC').replace(/[’‘]/g,"'").trim();
+  const colors=colorSpec(q);
+  if(colors){later(colors);return true}
+  if(CHANGE.test(q)&&(PLACE.test(q)||WHEN.test(q))||DONE.test(q)&&PLACE.test(q)){later({tell:text.trim().slice(0,800)});return true}
+  if(LOOK.test(q)&&PLACE.test(q)){later({look:/tomorrow|morgen|demain|domani|mâine/.test(q)?1:0});return true}
+  if(/next(?! to)|volgende|nächste|prochain|prossim|următor/.test(q)&&(PLACE.test(q)||/what.s next|what is next/.test(q))){
+   later({q,up:true,lessons:/\b(?:lessons?|classes|lessen|cours|unterricht|stunden|lezioni|lecții|lectii|orele|smartschool)\b/i.test(q)});return true
   }
-  const rem=/remind|notify|notification|herinner|erinner|rappelle|préviens|ricorda|amintește/.test(q);
-  if(rem||(!colors.length&&/next(?! to)|volgende|nächste|prochain|prossim|următor/.test(q)&&(calendar||/what.s next|what is next/.test(q)))){
-   const m=q.match(/\b(\d+|a|an|one|een|ein\w*|un\w*|o)\s*(min\w*|hour\w*|hr\w*|uur|stund\w*|heure\w*|or[aeă]|day\w*|dag\w*|tag\w*|jour\w*|giorn\w*|zi\w*)\b/);
-   const lead=m?(Number(m[1])||(/^\d+$/.test(m[1])?0:1))*(/^min/.test(m[2])?1:/^(hour|hr|uur|stund|heure|or)/.test(m[2])?60:1440):undefined;
-   const spec={q,up:true,rem,lead,lessons,uid:meId()};
-   if(!root?.isConnected||loading){pending=spec;if(!root?.isConnected)go('#/calendar')}else dispatch(spec);
-   return true
-  }
-  const change=/\b(?:change|make|set|turn|paint|colou?r|recolou?r|alternate|switch|maak|kleur|verander|färbe|mach|ändere|mets|colore|changez|cambia|rendi|colora|schimbă|fă)\b/u.test(q);
-  if(!colors.length||(!calendar&&!change)||/^(?:schedule|add|plan|create|book)\b/.test(q))return false;
-  if(!change&&!rainbow&&!/\b(?:vary|alternate|between|each|every|all)\b/.test(q))return false;
-  if(!calendar&&!/^(?:(?:can you|please|could you|thaleon)[ ,]+)*(?:change|make|set|turn|paint|colou?r|recolou?r)\b/.test(q))return false;
-  const spec={q,colors,lessons,uid:meId()};
-  if(!root||!root.isConnected||loading){pending=spec;if(!root||!root.isConnected)go('#/calendar')}
-  else showColors(spec);
-  return true
+  return false
  }
  function showColors({q,colors,lessons,uid:owner}){
   if(owner!==meId()||!root)return;
@@ -454,13 +580,16 @@ const Cal=(()=>{
      if(owner!==meId()||!box.isConnected)throw Error();
      if(id)await edit(col,id,{payload});else await make(col,{user:owner,payload})
     }
-    toast(t('Saved'))
+    toast(t('Saved'));
+    const ta=$('.planbar textarea',root);
+    if(ta&&ta.value.trim().toLowerCase().normalize('NFC')===q){ta.value='';ta.dispatchEvent(new Event('input'))}
    }catch(_){toast(t('Check which changes were saved.'))}
    finally{if(box.isConnected)closeSheet();if(owner===meId()&&root)await reload(false)}
   })
  }
  function draw(){
   if(!root||uid!==meId())return;
+  const view=$('.calview',root);if(!view)return;
   const week=add(day,-((day.getDay()+6)%7)),today=date(new Date());
   const full=combined().map((e,id)=>({e,id,a:read(e.start),b:read(e.end)}));
   const hour=weekly?64:90,mins=d=>d.getHours()*60+d.getMinutes();
@@ -476,45 +605,47 @@ const Cal=(()=>{
    }
    return {d,v,items,timed,daily,count:lanes(timed)}
   });
-  const dated=tasks().filter(e=>e.due&&!e.school);
+  const todo=tasks(),dated=todo.filter(e=>e.due&&!e.school);
   const due=x=>dated.filter(e=>date(read(e.due))===x.v).map(e=>`<button class="daytask" data-task="${dated.indexOf(e)}">✓ ${e.due.length>10?time(read(e.due)):t('All day')} · ${esc(e.title)}</button>`).join('');
   const selected=days.find(x=>x.v===date(day)),visible=weekly?days:[selected];
+  const empty=!loading&&!full.length&&!todo.length;
   function card(x){
    const e=x.e,style=e.allDay?'':`top:${x.top}px;height:${x.bottom-x.top-3}px;left:${100*x.lane/x.width}%;width:calc(${100/x.width}% - 4px)`;
    const details=(e.allDay?t('All day'):x.range)+(e.location?' · '+e.location:'');
    return `<button class="calitem${e.school?' school '+e.kind:''}" data-event="${x.id}" data-slice="${x.v}" style="${style};${validColor(e.color)?'--tone:'+e.color:''}" title="${esc(e.title+' · '+details)}">
     <b>${esc(e.title)}</b><span>${esc(details)}</span>
-    ${e.school?'<small>'+esc(e.source)+'</small>':''}
-    <i class="calgrip" aria-hidden="true">⠿</i>${e.allDay?'':'<i class="calstretch" aria-hidden="true"></i>'}</button>`
+    ${e.school?'<small>'+esc(e.source)+'</small>':''}</button>`
   }
   function dateButton({v,d,items}){
    return `<button data-day="${v}" aria-pressed="${v===date(day)}" class="${v===today?'today':''}">${fmt(d,{weekday:'short'})}<b>${d.getDate()}</b><span>${items.some(x=>!x.e.school)?'<i></i>':''}${items.some(x=>x.e.school)?'<i class="mint"></i>':''}</span></button>`
   }
   const short=d=>fmt(d,{day:'numeric',month:'short'});
   const label=weekly?short(week)+' – '+short(days[6].d):fmt(day,{weekday:'long',day:'numeric',month:'short'});
+  const count=todo.length>99?'99+':todo.length;
   root.classList.toggle('weekly',weekly);
-  root.innerHTML=`<header><button class="ibtn" data-go="#/plan" aria-label="Plan">${I('back')}</button>
-   <h1>${t('Calendar')}</h1>
+  view.innerHTML=`<header><h1>${esc(Hub.label('Plan'))}</h1>
    <div class="calmode"><div><button data-mode="day" aria-pressed="${!weekly}">${t('Day')}</button><button data-mode="week" aria-pressed="${weekly}">${t('Week')}</button></div></div>
-   <button id="calnew" class="ibtn" aria-label="${t('New event')}" title="${t('New event')}">${I('plus')}</button>
+   <button id="caltodo" class="ibtn" aria-label="${t('To-do list')} · ${todo.length}" title="${t('To-do list')}">${I('check')}${todo.length?'<span class="badge">'+count+'</span>':''}</button>
    <button id="caloptions" class="ibtn" aria-label="${t('Calendar options')}" title="${t('Calendar options')}">${I('more')}</button></header>
-   <div class="calwrap"><div class="calbar"><label>${fmt(day,{month:'long',year:'numeric'})}${I('down')}<input type="date" value="${date(day)}" aria-label="${t('Calendar')}"></label>
+   <div class="planmain"><div class="calwrap"><div class="calbar"><label>${fmt(day,{month:'long',year:'numeric'})}${I('down')}<input type="date" value="${date(day)}" aria-label="${t('Calendar')}"></label>
    <button class="btn ghost sm" data-day="${today}">${t('Today')}</button><button class="ibtn prev" data-day="${date(add(day,-7))}" aria-label="${t('Previous week')}">${I('chev')}</button>
    <button class="ibtn" data-day="${date(add(day,7))}" aria-label="${t('Next week')}">${I('chev')}</button></div>
    <div class="calweek" aria-label="${label}">${days.map(dateButton).join('')}</div>
    ${err?'<p role="alert">'+esc(err)+'</p>':''}
    ${!weekly&&!selected.items.length&&!due(selected)?'<p>'+(loading?'…':t('Nothing planned for this day.'))+'</p>':''}
+   ${empty?'<p class="planhint">'+t('For example: “Dentist on Friday from 3 to 4 and buy milk”')+'</p>':''}
    ${visible.some(x=>due(x))?'<div class="daytasks">'+visible.map(x=>'<div>'+due(x)+'</div>').join('')+'</div>':''}
    ${visible.some(x=>x.daily.length)?'<div class="caldays">'+visible.map(x=>weekly?'<div>'+x.daily.map(card).join('')+'</div>':x.daily.map(card).join('')).join('')+'</div>':''}
    <div class="calbody"><div class="calgrid" style="min-width:${weekly?0:selected.count*133+55}px">
-   ${Array.from({length:24},(_,i)=>`<button data-hour="${i}">${pad(i)}:00</button>`).join('')}
+   ${Array.from({length:24},(_,i)=>`<span class="calhour">${pad(i)}:00</span>`).join('')}
    <div class="callanes">${visible.map(x=>`<div data-column="${x.v}">${x.timed.map(card).join('')}</div>`).join('')}</div></div></div>
-   ${weekly?`<div class="calagenda">${days.map(x=>`<div class="calrow">${dateButton(x)}<div>${due(x)}${x.items.length?[...x.daily,...x.timed].map(card).join(''):due(x)?'':'—'}</div></div>`).join('')}</div>`:''}</div>`;
-  $$('[data-task]',root).forEach(b=>b.onclick=()=>taskForm(dated[b.dataset.task]));
+   ${weekly?`<div class="calagenda">${days.map(x=>`<div class="calrow">${dateButton(x)}<div>${due(x)}${x.items.length?[...x.daily,...x.timed].map(card).join(''):due(x)?'':'—'}</div></div>`).join('')}</div>`:''}</div>
+   <aside class="plantodo" aria-label="${t('To-do list')}"><h2>${t('To-do list')}</h2><div class="tasklist">${todoHTML(todo)}</div></aside></div>`;
+  $$('[data-task]',view).forEach(b=>b.onclick=()=>details(dated[b.dataset.task]));
   clearTimeout(clockTimer);
-  const view=root;
-  function tick(){
-   if(view!==root||!view.isConnected)return;
+  const shown=root;
+  function clock(){
+   if(shown!==root||!view.isConnected)return;
    const now=new Date(),v=date(now);
    if(v!==today){if(date(day)===today)day=add(now,0);draw();return}
    $$('.calnow',view).forEach(el=>el.remove());
@@ -530,35 +661,57 @@ const Cal=(()=>{
      row.insertBefore(bar,after||null)
     }
    }
-   clockTimer=setTimeout(tick,60000-now.getSeconds()*1000-now.getMilliseconds()+20)
+   clockTimer=setTimeout(clock,60000-now.getSeconds()*1000-now.getMilliseconds()+20)
   }
-  tick();
+  clock();
   const first=Math.min(...visible.map(x=>x.timed[0]?.top??Infinity));
-  const sc=$('.calbody',root);
+  const sc=$('.calbody',view);
   sc.scrollTop=Math.max(0,visible.some(x=>x.v===today)?mins(new Date())*hour/60-sc.clientHeight*.38:(Number.isFinite(first)?first:8*hour)-20);
-  $$('[data-mode]',root).forEach(b=>b.onclick=()=>{
+  $$('[data-mode]',view).forEach(b=>b.onclick=()=>{
    weekly=b.dataset.mode==='week';LS.set('p2m-week-'+uid,weekly);draw()
   });
-  $$('[data-day]',root).forEach(b=>b.onclick=()=>jump(b.dataset.day));
-  $$('[data-event]',root).forEach(b=>drag(b,full[b.dataset.event],hour,days));
-  $$('[data-hour]',root).forEach(b=>b.onclick=ev=>{
-   if(weekly){
-    const rect=$('.callanes',root).getBoundingClientRect();
-    if(ev.clientX>=rect.left)return create(+b.dataset.hour,days[Math.min(6,Math.floor(7*(ev.clientX-rect.left)/rect.width))].d)
-   }
-   create(+b.dataset.hour,day)
-  });
-  $('.calbar input',root).onchange=e=>{if(e.target.value)jump(e.target.value)};
-  $('#calnew').onclick=()=>create(9);
-  $('#caloptions').onclick=()=>menu([
-   {icon:'check',label:t('To-do list')+' · '+tasks().length,run:showTasks},
-   {icon:'thaleon',label:t('Ask Thaleon'),run:()=>ask('',day)},
+  $$('[data-day]',view).forEach(b=>b.onclick=()=>jump(b.dataset.day));
+  $$('[data-event]',view).forEach(b=>b.onclick=()=>details(full[b.dataset.event].e));
+  wireTodos($('.plantodo .tasklist',view),todo);
+  $('.calbar input',view).onchange=e=>{if(e.target.value)jump(e.target.value)};
+  $('#caltodo',view).onclick=showTasks;
+  const hidden=events.filter(e=>e.changes?.hidden).length;
+  $('#caloptions',view).onclick=()=>menu([
    {icon:feeds.length?'check':'link',label:t('Linked calendars')+(feeds.length?' · '+feeds.length:''),run:()=>connect()},
+   hidden&&{icon:'eye',label:t('Hidden items')+' · '+hidden,run:showHidden},
    {icon:'refresh',label:t('Refresh'),run:()=>reload()}
-  ],t('Calendar'))
+  ],esc(Hub.label('Plan')))
  }
  function jump(v){day=add(read(v),0);draw()}
- function create(hour,d=day){editor({start:date(d)+'T'+pad(hour)+':00'})}
+ // Pull down on a phone to refresh, with the same animation as News.
+ function pull(host){
+  let sc=null,kind='',y0=0,x0=0,d=0,on=false,run=false,bar=null;
+  host.addEventListener('touchstart',e=>{
+   if(run||e.touches.length>1)return;
+   const s=e.target.closest('.calbody,.calagenda');
+   if(!s||s.scrollTop>0||$('#scrim'))return;
+   sc=s;kind=s.classList.contains('calagenda')?'.calagenda':'.calbody';y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0;on=false
+  },{passive:true});
+  host.addEventListener('touchmove',e=>{
+   if(!sc||run)return;
+   const p=e.touches[0],dy=p.clientY-y0,dx=Math.abs(p.clientX-x0);
+   if(!on){if(dy<0||dx>Math.max(8,dy)||sc.scrollTop>0){sc=null;return}if(dy<6)return;on=true;bar=pullBar();sc.before(bar.el)}
+   if(e.cancelable)e.preventDefault();d=dy;bar.progress(dy)
+  },{passive:false});
+  host.addEventListener('touchend',async()=>{
+   if(!sc||run)return;
+   const b=bar;sc=null;
+   if(!on||d<78){on=false;b?.el.remove();return}
+   run=true;b.loading();
+   try{
+    await Promise.all([reload(true,null,true),new Promise(r=>setTimeout(r,790))]);
+    const top=root&&$(kind,root);if(top&&!b.el.isConnected)top.before(b.el);
+    b.done();await new Promise(r=>setTimeout(r,210))
+   }catch{}
+   finally{b.el.remove();run=false;on=false;d=0}
+  });
+  host.addEventListener('touchcancel',()=>{if(!run){bar?.el.remove();sc=null;on=false}})
+ }
  const help={
   smartschool:()=>'<p>Planner → ⚙ Beheer → Planner delen (ICS-export) → Profiel toevoegen</p>',
   google:()=>'<p>'+t('Google Calendar on a computer: Settings → pick your calendar → Integrate calendar → copy the Secret address in iCal format.')+'</p><p>'+t('Google and Outlook can take a few hours to show new changes here.')+'</p>',
@@ -607,224 +760,67 @@ const Cal=(()=>{
    finally{btn.disabled=false}
   })
  }
- function ask(text='',created,taskMode=false){
-  const id=meId(),anchor=created instanceof Date?created:created?dt(created):new Date();
-  const box=sheet(`<h3>${taskMode?t('To-do list'):t('Ask Thaleon')}</h3><p>${t('Only the text below and its reference date are sent for review. Check the draft before saving.')}</p>
-  <p>${AI.picker('caltier')} · ${fmt(anchor,{dateStyle:'medium'})}</p>
-  <div class="box calvoice"><textarea class="in caltext" maxlength="500" placeholder="${t('Football tomorrow at 5 pm at the park')}">${esc(text.slice(0,500))}</textarea>${Dict.ok()?'<button class="ibtn" aria-label="'+t('Dictate')+'">'+I('mic')+'</button>':''}</div>
-  <div class="btns"><button class="btn ghost">${taskMode?t('New task'):t('New event')}</button><button class="btn draft">${t('Preview')}</button></div>`);
-  const tierSelect=$('#caltier',box);tierSelect.onchange=()=>{AI.setModel(tierSelect.value,true);tierControls.sync(tierSelect)};tierControls.mount(tierSelect);
-  const mic=$('.calvoice button',box);
-  if(mic)mic.onclick=()=>{
-   Dict.start($('textarea',box),mic);
-   const observer=new MutationObserver(()=>{if(!box.isConnected){observer.disconnect();if(Dict.on)Dict.stop(true)}});
-   observer.observe(document.body,{childList:true,subtree:true})
-  };
-  $('.ghost',box).onclick=()=>taskMode?taskForm({}):editor({});
-  const btn=$('.draft',box);
-  btn.onclick=()=>busy(btn,async()=>{
-   const q=$('textarea',box).value.trim();if(!q||id!==meId())return;
-   if(command(q,true))return;
-   if(taskMode)return taskForm({title:q.slice(0,160)});
-   try{
-    if(!await Media.caps('calendar')||!box.isConnected||id!==meId())throw Error();
-    const r=await req('/api/p2/ai/ask',{body:{calendar:true,q,lang:LANG,tier:tierSelect.value,pcOptIn:tierSelect.value!=='easy',anchor:local(anchor)}});
-    if(!box.isConnected||id!==meId())return;
-    if(r.kind!=='calendar')throw Error();
-    const {start,end,title,location,allDay}=JSON.parse(r.text);
-    editor({start,end,title,location,allDay},AI.modelName(r.mode))
-   }catch(_){if(box.isConnected&&id===meId()){toast(t('Could not create a draft. Enter the event manually.'));editor({title:q.slice(0,160)})}}
-  })
- }
- // A drag previews the exact interval, including across day and DST boundaries.
- function drag(b,x,hour,days){
-  let suppress=false;
-  b.onclick=()=>{if(!suppress)details(x.e)};
-  b.onpointerdown=down=>{
-   if(!down.isPrimary||down.button!==0||loading)return;
-   const resize=!!down.target.closest('.calstretch'),agenda=b.closest('.calrow'),allDay=x.e.allDay;
-   if(down.pointerType==='touch'&&!down.target.closest('.calgrip,.calstretch'))return;
-   const box=b.getBoundingClientRect(),body=$('.calbody',root),scroll=body.scrollTop;
-   const pointer=down.pointerId,owner=uid,version=seq;
-   let ghost,info,start,end;
-   b.setPointerCapture(pointer);
-   function move(ev){
-    if(ev.pointerId!==pointer)return;
-    const dx=ev.clientX-down.clientX,dy=ev.clientY-down.clientY;
-    if(!ghost&&Math.hypot(dx,dy)<6)return;
-    if(!ghost){
-     suppress=true;ghost=b.cloneNode(true);ghost.removeAttribute('data-event');ghost.classList.add('calghost');
-     info=document.createElement('div');info.className='calhint';document.body.append(ghost,info);b.classList.add('dragging')
-    }
-    const hit=document.elementFromPoint(ev.clientX,ev.clientY);
-    const target=hit?.closest('.calrow')?.querySelector('[data-day]')||hit?.closest('.calweek [data-day]');
-    const column=weekly&&!agenda?$$('.calweek [data-day]',root).find(c=>{
-     const r=c.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right
-    }):null;
-    const v=(target||column)?.dataset.day;
-    const from=b.closest('[data-column]')?.dataset.column||agenda?.querySelector('[data-day]').dataset.day||b.dataset.slice;
-    const shift=v?days.findIndex(d=>d.v===v)-days.findIndex(d=>d.v===from):0;
-    const step=agenda||allDay?64:hour;
-    const delta=Math.round((dy+(agenda?0:body.scrollTop-scroll))*4/step)*15;
-    start=new Date(x.a);end=new Date(x.b);
-    if(resize){
-     end=new Date(Math.max(+x.a+900000,+x.b+delta*60000))
-    }else{
-     start.setDate(start.getDate()+shift);
-     if(!target&&!agenda&&!allDay)start.setMinutes(start.getMinutes()+delta);
-     if(allDay)end.setDate(end.getDate()+shift);
-     else end=new Date(+start+(x.b-x.a))
-    }
-    Object.assign(ghost.style,{left:(box.left+(resize?0:dx))+'px',top:(box.top+(resize?0:dy))+'px',
-      width:box.width+'px',height:(resize?Math.max(28,box.height+(end-x.b)*step/3600000):box.height)+'px'});
-    const caption=shortDate(start)+(allDay?' · '+t('All day'):' · '+time(start)+' – '+(date(start)===date(end)?'':shortDate(end)+' ')+time(end)+' · '+duration(start,end));
-    info.textContent=caption;info.style.top=Math.max(8,Math.min(innerHeight-62,ev.clientY-72))+'px';
-    if(!allDay)$('span',ghost).textContent=time(start)+' – '+time(end)
-   }
-   function done(ev){
-    if(ev.pointerId!==pointer)return;
-    b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onpointermove=null;
-    if(!ghost)return;
-    ghost.remove();info.remove();b.classList.remove('dragging');setTimeout(()=>suppress=false,300);
-    if(ev.type!=='pointerup'||!current(version)||owner!==meId()||!b.isConnected||(+start===+x.a&&+end===+x.b))return;
-    const data={...x.e,start:allDay?date(start):start.toISOString(),end:allDay?date(end):end.toISOString()};
-    if(data.school&&!data.id)return editor(data);
-    persist(data,data).catch(()=>toast(t('Calendar unavailable. Try again later.')))
-   }
-   b.onpointermove=move;b.onpointerup=b.onpointercancel=b.onlostpointercapture=done
+ async function save(e,data){
+  const id=meId();
+  if(!await Media.caps('calendar')||id!==meId())throw Error();
+  if(!data)return kill(col,e.id);
+  const {title,location,notes,allDay,start,end}=data;
+  let record={title,location,notes,allDay,start,end,lead:data.lead??null};
+  if(!e.school||data.color!==e.color){
+   record.color=data.color||'';record.colorAt=data.color!==e.color?Date.now():e.colorAt||0
   }
- }
- const shortDate=d=>fmt(d,{weekday:'short',day:'numeric',month:'short'});
- function duration(a,b){
-  const n=Math.round((b-a)/60000);
-  return n>=60?Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':''):n+' min'
+  if(e.school){
+   if(!e.sourceId)throw Error();
+   // Only store changed fields. Newly published details of linked items still flow through.
+   const changes={};if(data.hidden)changes.hidden=true;
+   if(e.id&&e.colorAt&&data.color===e.color){changes.color=e.color;changes.colorAt=e.colorAt}
+   for(const k of Object.keys(record))if(record[k]!==e.original[k]){
+    if((k==='start'||k==='end')&&!allDay&&+read(record[k])===+read(e.original[k]))continue;
+    changes[k]=record[k]
+   }
+   record={sourceId:e.sourceId,changes}
+  }
+  const payload=await E2E.seal(JSON.stringify(record),(await E2E.key()).pub);
+  if(id!==meId())throw Error();
+  const notifyAt=alarm(data)>Date.now()?alarm(data):0;
+  if(e.id)await edit(col,e.id,{payload,notifyAt});else await make(col,{user:id,payload,notifyAt})
  }
  async function persist(e,data,box){
   const id=meId(),view=root;
-  if(!await Media.caps('calendar')||id!==meId())throw Error();
-  if(data){
-   const {title,location,notes,allDay,start,end}=data;
-   let record={title,location,notes,allDay,start,end,lead:data.lead??null};
-   if(!e.school||data.color!==e.color){
-    record.color=data.color||'';record.colorAt=data.color!==e.color?Date.now():e.colorAt||0
-   }
-   if(e.school){
-    if(!e.sourceId)throw Error();
-    // Only store changed fields. Newly published lesson details still flow through.
-    const changes={};if(data.hidden)changes.hidden=true;
-    if(e.school&&e.id&&e.colorAt&&data.color===e.color){changes.color=e.color;changes.colorAt=e.colorAt}
-    for(const k of Object.keys(record))if(record[k]!==e.original[k]){
-     if((k==='start'||k==='end')&&!allDay&&+read(record[k])===+read(e.original[k]))continue;
-     changes[k]=record[k]
-    }
-    record={sourceId:e.sourceId,changes}
-   }
-   const payload=await E2E.seal(JSON.stringify(record),(await E2E.key()).pub);
-   if(id!==meId()||(box&&!box.isConnected))return;
-   const notifyAt=alarm(data)>Date.now()?alarm(data):0;
-   if(e.id)await edit(col,e.id,{payload,notifyAt});else await make(col,{user:id,payload,notifyAt})
-  }else await kill(col,e.id);
+  await save(e,data);
   if(id!==meId())return;
   if(box?.isConnected)closeSheet();
   toast(data?t('Saved'):e.school?t('Restored'):t('Deleted'));
-  if(root&&root===view){
-   day=add(read(data?.start||e.original?.start||date(day)),0);
-   await reload(loading);
-   if(data&&!data.allDay&&root===view){
-    const sc=$('.calbody',root),d=read(data.start);
-    sc.scrollTop=Math.max(0,(d.getHours()+d.getMinutes()/60)*(weekly?64:90)-90)
-   }
-  }
+  if(root&&root===view)await reload(loading)
  }
+ // Read only. Changes go through Thaleon; "Change with Thaleon" puts the item into the box below.
  function details(e){
-  if(!e.school)return editor(e);
-  if(!e.start)return sheet(`<h3>${esc(e.title)}</h3><div class="lessontext">${esc(e.notes)}</div>`);
-  const a=read(e.start),b=read(e.end);
-  const when=shortDate(a)+(e.allDay?' · '+t('All day')+(add(a,1)<b?' – '+shortDate(add(b,-1)):''):
-   ' · '+time(a)+' – '+(date(a)===date(b)?'':shortDate(b)+' ')+time(b)+' · '+duration(a,b));
-  const box=sheet(`<div class="lesson"><small>${esc(e.source)}</small><h3>${esc(e.title)}</h3>
-   <p>${esc(when)}</p><b>${esc(e.location)}</b><div class="lessontext"></div>
-   ${e.id?`<details><summary>${t('Original lesson')}</summary><div>${esc([e.original.title,e.original.start,e.original.end,e.original.location,e.original.notes].filter(Boolean).join('\n'))}</div></details>`:''}
-   <div class="btns">${e.id?`<button class="btn ghost">${t('Restore')}</button>`:''}${e.sourceId?`<button class="btn change">${t('Edit')}</button>`:''}</div></div>`);
+  const todo=e.todo&&!e.start;
+  let at;
+  if(todo)at=e.due?shortDate(read(e.due))+' · '+(e.due.length>10?time(read(e.due)):t('All day')):t('No due date');
+  else{
+   const a=read(e.start),b=read(e.end);
+   at=shortDate(a)+(e.allDay?' · '+t('All day')+(add(a,1)<b?' – '+shortDate(add(b,-1)):''):
+    ' · '+time(a)+' – '+(date(a)===date(b)?'':shortDate(b)+' ')+time(b)+' · '+duration(a,b))
+  }
+  const box=sheet(`<div class="lesson"><small>${esc(e.school?e.source:todo?t('To-do list'):Hub.label('Plan'))}</small><h3>${esc(e.title)}</h3>
+   <p>${esc(at)}</p>${e.location?'<b>'+esc(e.location)+'</b>':''}<div class="lessontext"></div>
+   ${!todo&&e.lead!=null?'<p>'+esc(bell(e.lead))+'</p>':''}
+   ${e.school&&e.id?`<details><summary>${t('Original')}</summary><div>${esc([e.original.title,e.original.start,e.original.end,e.original.location,e.original.notes].filter(Boolean).join('\n'))}</div></details>`:''}
+   <p class="plannote">${t('To add or change something, tell Thaleon.')}</p>
+   <div class="btns">${e.school&&e.id?`<button class="btn ghost restore" type="button">${t('Restore')}</button>`:''}<button class="btn change" type="button">${t('Change with Thaleon')}</button></div></div>`);
   const notes=$('.lessontext',box);
   for(const part of [e.notes,e.extra,e.url].filter(Boolean).join('\n').split(/(https?:\/\/[^\s<>"']+)/gi)){
    if(/^https?:\/\//i.test(part)){
     const a=document.createElement('a');a.textContent=part;a.href=part;a.target='_blank';a.rel='noopener noreferrer';notes.append(a)
    }else notes.append(part)
   }
-  if(e.sourceId)$('.change',box).onclick=()=>editor(e);
-  if(e.id)$('.ghost',box).onclick=()=>busy($('.ghost',box),()=>persist(e,null,box).catch(()=>toast(t('Something went wrong.'))))
+  $('.change',box).onclick=()=>{
+   closeSheet();
+   const ta=$('.planbar textarea',root);if(!ta)return;
+   ta.value=e.title+' ('+when(e)+') ';ta.dispatchEvent(new Event('input'));ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)
+  };
+  if(e.school&&e.id)$('.restore',box).onclick=()=>busy($('.restore',box),()=>persist(e,null,box).catch(()=>toast(t('Something went wrong.'))))
  }
- function editor(e,model){
-  const id=meId(),valid=v=>v&&Number.isFinite(+read(v)),a=valid(e.start)?read(e.start):null,
-   b=valid(e.end)&&read(e.end)>a?read(e.end):a?new Date(+a+3600000):null;
-  function field(k,label,v,type='text'){
-   return `<label>${label}<input class="in" name="${k}" type="${type}" value="${esc(v)}" maxlength="160" ${k!=='place'?'required':''}></label>`
-  }
-  const box=sheet(`<h3>${e.school?esc(e.source):model?t('Preview')+' · '+model:e.id?t('Calendar'):t('New event')}</h3>
-   <form class="calform">${e.school?'<p>'+t('Changes apply only to your Paul2 calendar.')+'</p>':''}<fieldset>
-    ${field('subject',t('Title'),e.title)}${picker(e)}
-    <label class="calcheck"><input type="checkbox" name="whole" ${e.allDay?'checked':''}>${t('All day')}</label>
-    ${field('from',t('Start'),'','date')}${field('until',t('End'),'','date')}
-    <label>${t('Minutes before start')}<input class="in" name="lead" type="number" min="0" max="525600" step="1" placeholder="${t('Off')}" value="${e.lead??''}"></label>
-    <div class="calleads">${[null,0,10,30,60,1440].map(v=>`<button type="button" class="btn ghost sm" data-lead="${v??''}">${v===null?t('Off'):v===1440?duration(new Date(0),new Date(86400000)):v+' min'}</button>`).join('')}</div>
-    <small>${t('Reminder time is shared with Paul2. Saving enables notifications on this device.')}</small>
-    ${field('place',t('Location'),e.location)}
-    <label>${t('Notes')}<textarea class="in caltext" maxlength="3000" name="notes">${esc(e.notes)}</textarea></label>
-   </fieldset><div class="btns">${e.id&&!e.school?'<button class="btn dangerghost" type="button">'+t('Delete')+'</button>':''}<button class="btn" type="submit">${t('Save')}</button></div></form>`);
-  const form=$('form',box),f=form.elements;
-  for(const b of $$('[data-lead]',box))b.onclick=()=>f.lead.value=b.dataset.lead;
-  const custom=$('[type=color]',form);let color=e.color||'';
-  function choose(v){
-   color=v;
-   if(v)custom.value=v;
-   for(const b of $$('[data-color]',form)){
-    b.setAttribute('aria-pressed',String(b.dataset.color===v));b.onclick=()=>choose(b.dataset.color)
-   }
-  }
-  custom.oninput=()=>choose(custom.value);choose(color);
-  function dates(start,end){
-   const whole=f.whole.checked;
-   for(const input of [f.from,f.until])input.type=whole?'date':'datetime-local';
-   f.from.value=start?(whole?date(start):local(start)):'';
-   f.until.value=end?(whole?date(end):local(end)):''
-  }
-  dates(a,e.allDay?(e.end&&b>a?add(b,-1):a):b);
-  f.whole.onchange=()=>{
-   const s=f.from.value?read(f.from.value):null,d=f.until.value?read(f.until.value):s&&new Date(s);
-   if(!f.whole.checked&&s){s.setHours(9);if(d)d.setHours(10)}
-   dates(s,d)
-  };
-  f.from.onchange=()=>{
-   if(f.from.value&&(!f.until.value||f.until.value<=f.from.value))
-    f.until.value=f.whole.checked?f.from.value:local(new Date(+read(f.from.value)+3600000))
-  };
-  const length=document.createElement('p');f.until.parentNode.after(length);
-  function showLength(){
-   const a=read(f.from.value),b=read(f.until.value);
-   length.textContent=!f.whole.checked&&b>a?duration(a,b):''
-  }
-  form.onchange=showLength;showLength();
-  const write=data=>persist(e,data,box).catch(()=>toast(t('Calendar unavailable. Try again later.')));
-  form.onsubmit=ev=>{
-   ev.preventDefault();
-   const title=f.subject.value.trim(),allDay=f.whole.checked,start=read(f.from.value),end=read(f.until.value);
-   if(!title){f.subject.focus();return}
-   if((allDay?add(end,1):end)<=start)return toast(t('End must be after start.'));
-   const btn=$('[type=submit]',form);if(btn.disabled)return;btn.disabled=true;
-   const lead=f.lead.value===''?null:Number(f.lead.value);
-   busy(btn,async()=>{
-    if(lead!==null){
-     if(+start-lead*60000<=Date.now())return toast(t('Choose a future reminder time.'));
-     if(Push.state()==='off')try{await Push.enable()}catch(_){}
-     if(Push.state()!=='on')return toast(Push.state()==='ios'?t('Add Paul2 to your Home Screen first.'):t('Turn on notifications'))
-    }
-    if(id===meId()&&box.isConnected)await write({title,color,lead,allDay,location:f.place.value.trim(),notes:f.notes.value,
-    start:allDay?date(start):start.toISOString(),end:allDay?date(add(end,1)):end.toISOString()})}).finally(()=>btn.disabled=false)
-  };
-  if(e.id&&!e.school)$('.dangerghost',box).onclick=async()=>{
-   if(await confirmBox(t('Delete'),e.title,t('Delete'),{danger:true}))await write(null)
-  }
- }
- return {open,reset,ask,command,forgetSelection(){last=null;pending=null}}
+ return {open,reset,ask,command,today,tell:text=>later({tell:String(text||'').trim().slice(0,800)})}
 })();

@@ -1099,3 +1099,13 @@
 1098|Photo de profil
 1099|Description
 1100|Modifier la photo
+1101|Dis à Thaleon quoi changer
+1102|Seuls cette phrase et la date vont à Thaleon, pas ton Plan.
+1103|Introuvable dans ton Plan
+1104|Thaleon n’a rien trouvé à changer. Essaie de le dire autrement.
+1105|Pour ajouter ou changer quelque chose, dis-le à Thaleon.
+1106|Modifier avec Thaleon
+1107|Éléments masqués
+1108|Original
+1109|Par exemple : « Dentiste vendredi de 15 h à 16 h et acheter du lait »
+1110|Ajoute à mon Plan :

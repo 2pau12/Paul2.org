@@ -6,7 +6,7 @@
 <title>Paul2</title>
 <meta name="description" content="Paul2 is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="7cc5f68d6f">
+<meta name="p2-build" content="d7851153aa">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2337,6 +2337,36 @@ html:not(.mono){--hl:var(--accent)}
 .item>.btn>span,.sheet .btns .btn>span,.chacts .btn>span,.invacts .btn>span{overflow-wrap:normal}
 /* 320 px phones: one long word as a sheet title ("Datenschutzerklärung") fits on its line. */
 @media(max-width:350px){.sheet h3{font-size:17.5px;hyphens:auto;-webkit-hyphens:auto}}
+/* Thaleon's start screen: smaller picture and fewer example questions on short screens, so the note at the top,
+   the examples and the message box all fit; the "New chat" chip gets the room it needs in French and Romanian */
+@media(max-width:759px){
+ .main.vega .aihero{margin-top:10px}
+ .aihero .av.xl{width:64px;height:64px}
+ .aihero h2,.main.vega .aihero h2{font-size:24px;margin:8px 0 2px}
+ .aihero p{margin-bottom:12px}
+}
+@media(max-width:759px) and (max-height:849px){.aiidea:nth-child(n+5){display:none}}
+@media(max-width:759px) and (max-height:819px){.aiidea:nth-child(n+4){display:none}}
+@media(max-width:759px) and (max-height:709px){.aiidea:nth-child(n+3){display:none}}
+@media(max-width:759px) and (max-height:655px){.aiidea:nth-child(n+2){display:none}}
+@media(max-width:759px) and (max-height:599px){.aihero p{display:none}}
+@media(min-width:760px) and (max-height:819px){.aiidea:nth-child(n+5){display:none}}
+@media(min-width:760px) and (max-height:719px){.aiidea:nth-child(n+4){display:none}}
+@media(min-width:760px) and (max-height:665px){.aiidea:nth-child(n+3){display:none}}
+@media(min-width:760px) and (max-height:611px){.aiidea:nth-child(n+2){display:none}}
+@media(min-width:760px) and (max-height:559px){
+ .main.vega .aihero{margin-top:6px}
+ .aihero .av.xl{width:40px;height:40px}
+ .aihero h2,.main.vega .aihero h2{font-size:22px;margin:4px 0 0}
+ .aihero p{display:none}
+}
+@media(max-width:620px){
+ #chead:has(.aiconv){padding-left:10px}
+ #chead:has(.aiconv) .who{gap:0;min-width:0;width:36px}
+ #chead:has(.aiconv) .aiconv{padding:0 8px 0 10px}
+ #chead:has(.aiconv) #ainew{width:36px}
+ #chead:has(.aiconv) .tierTrigger{padding-left:9px;padding-right:9px;gap:6px}
+}
 
 </style>
 </head>
@@ -3670,7 +3700,9 @@ const Conv={
  ticks(){if(!CUR)return;$$('#mlist .m.me[data-id]').forEach(el=>{const m=CUR.msgs.find(x=>x.id===el.dataset.id);const tk=el.querySelector('.meta .tk');if(!m||!tk)return;const st=Rcpt.state(m,CUR.key);if(!tk.classList.contains(st))tk.outerHTML=Rcpt.icon(st)})},
  remove(id){if(!CUR)return;const i=CUR.msgs.findIndex(m=>m.id===id);if(i<0)return;CUR.msgs.splice(i,1);this.paint()},
  near(){const b=$('#msgs');return!b||b.scrollHeight-b.scrollTop-b.clientHeight<200},
- bottom(smooth){const b=$('#msgs');if(!b)return;const go=()=>b.scrollTo({top:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
+ bottom(smooth){const b=$('#msgs');if(!b)return;
+  // Thaleon's start screen opens at its top: on a short screen the note there was scrolled away under the header
+  const go=()=>b.scrollTo({top:b.querySelector('.aihero')?0:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
  actions(id){const m=CUR&&CUR.msgs.find(x=>x.id===id);if(!m||m._tmp)return;const mine=m.from===meId();
   if(CUR.kind==='a')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},{icon:'trash',label:t('Delete'),red:1,run:()=>AI.del(m.id)}]);
   if(CUR.kind==='o')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},
@@ -5330,7 +5362,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='7cc5f68d6f';let updLast=0,updShown=false;
+const BUILD='d7851153aa';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

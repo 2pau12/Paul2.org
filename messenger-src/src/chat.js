@@ -142,7 +142,9 @@ const Conv={
  ticks(){if(!CUR)return;$$('#mlist .m.me[data-id]').forEach(el=>{const m=CUR.msgs.find(x=>x.id===el.dataset.id);const tk=el.querySelector('.meta .tk');if(!m||!tk)return;const st=Rcpt.state(m,CUR.key);if(!tk.classList.contains(st))tk.outerHTML=Rcpt.icon(st)})},
  remove(id){if(!CUR)return;const i=CUR.msgs.findIndex(m=>m.id===id);if(i<0)return;CUR.msgs.splice(i,1);this.paint()},
  near(){const b=$('#msgs');return!b||b.scrollHeight-b.scrollTop-b.clientHeight<200},
- bottom(smooth){const b=$('#msgs');if(!b)return;const go=()=>b.scrollTo({top:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
+ bottom(smooth){const b=$('#msgs');if(!b)return;
+  // Thaleon's start screen opens at its top: on a short screen the note there was scrolled away under the header
+  const go=()=>b.scrollTo({top:b.querySelector('.aihero')?0:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
  actions(id){const m=CUR&&CUR.msgs.find(x=>x.id===id);if(!m||m._tmp)return;const mine=m.from===meId();
   if(CUR.kind==='a')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},{icon:'trash',label:t('Delete'),red:1,run:()=>AI.del(m.id)}]);
   if(CUR.kind==='o')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},

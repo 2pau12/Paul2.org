@@ -2314,3 +2314,33 @@ html:not(.mono){--hl:var(--accent)}
 .item>.btn>span,.sheet .btns .btn>span,.chacts .btn>span,.invacts .btn>span{overflow-wrap:normal}
 /* 320 px phones: one long word as a sheet title ("Datenschutzerklärung") fits on its line. */
 @media(max-width:350px){.sheet h3{font-size:17.5px;hyphens:auto;-webkit-hyphens:auto}}
+/* Thaleon's start screen: smaller picture and fewer example questions on short screens, so the note at the top,
+   the examples and the message box all fit; the "New chat" chip gets the room it needs in French and Romanian */
+@media(max-width:759px){
+ .main.vega .aihero{margin-top:10px}
+ .aihero .av.xl{width:64px;height:64px}
+ .aihero h2,.main.vega .aihero h2{font-size:24px;margin:8px 0 2px}
+ .aihero p{margin-bottom:12px}
+}
+@media(max-width:759px) and (max-height:849px){.aiidea:nth-child(n+5){display:none}}
+@media(max-width:759px) and (max-height:819px){.aiidea:nth-child(n+4){display:none}}
+@media(max-width:759px) and (max-height:709px){.aiidea:nth-child(n+3){display:none}}
+@media(max-width:759px) and (max-height:655px){.aiidea:nth-child(n+2){display:none}}
+@media(max-width:759px) and (max-height:599px){.aihero p{display:none}}
+@media(min-width:760px) and (max-height:819px){.aiidea:nth-child(n+5){display:none}}
+@media(min-width:760px) and (max-height:719px){.aiidea:nth-child(n+4){display:none}}
+@media(min-width:760px) and (max-height:665px){.aiidea:nth-child(n+3){display:none}}
+@media(min-width:760px) and (max-height:611px){.aiidea:nth-child(n+2){display:none}}
+@media(min-width:760px) and (max-height:559px){
+ .main.vega .aihero{margin-top:6px}
+ .aihero .av.xl{width:40px;height:40px}
+ .aihero h2,.main.vega .aihero h2{font-size:22px;margin:4px 0 0}
+ .aihero p{display:none}
+}
+@media(max-width:620px){
+ #chead:has(.aiconv){padding-left:10px}
+ #chead:has(.aiconv) .who{gap:0;min-width:0;width:36px}
+ #chead:has(.aiconv) .aiconv{padding:0 8px 0 10px}
+ #chead:has(.aiconv) #ainew{width:36px}
+ #chead:has(.aiconv) .tierTrigger{padding-left:9px;padding-right:9px;gap:6px}
+}

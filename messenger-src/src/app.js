@@ -25,7 +25,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(
 
 // Thaleon is a name, the same in every language; its tooltip says "Ask Thaleon" in the user's language
 const tabL=l=>l==='Map'?Places.word('map'):Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
-function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>@'+esc(me().username||'')+'</small></span>'}
+function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span>'}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
  set('chats',n);set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
@@ -47,11 +47,11 @@ function drawSide(){const el=$('#side'),r=ROUTE;
  if(r.tab==='chats')return chatList(el);if(r.tab==='calls')return callList(el);if(r.tab==='contacts')return contactList(el);if(r.tab==='settings')return settingsMenu(el)}
 
 function chatList(el){
- if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1>'+fbBtn()+'<button class="pbtn" type="button" data-go="#/new">'+I('plus')+'<span>'+t('New chat')+'</span></button></div>'+
+ if(!el.querySelector('.chatlist')){el.innerHTML='<div class="shead"><h1>'+t('Chats')+'</h1>'+fbBtn()+'<button class="pbtn" type="button" data-go="#/new" title="'+t('New chat')+'" aria-label="'+t('New chat')+'">'+I('plus')+'<span>'+t('New chat')+'</span></button></div>'+
   '<label class="search">'+I('search')+'<input type="search" id="cq" placeholder="'+t('Search chats')+'" autocomplete="off" spellcheck="false"></label>'+
   '<div class="chips">'+[['all','All'],['unread','Unread'],['groups','Groups'],['later','Later']].map(([k,l])=>'<button class="chip" type="button" data-f="'+k+'">'+(k==='later'?I('clock','s'):'')+t(l)+'</button>').join('')+'</div>'+
   '<div class="sbody chatlist"><div id="strow"></div><div id="banners"></div><div id="clist" role="list"></div></div>';
-  $('#fbB').onclick=feedbackSheet;$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
+  fitHead(el);$('#fbB').onclick=feedbackSheet;$('#cq').value=S.term;$('#cq').oninput=e=>{S.term=e.target.value;fillChats()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;fillChats()})}
  fillChats()}
 function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Thaleon';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}

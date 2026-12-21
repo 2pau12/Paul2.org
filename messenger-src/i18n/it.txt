@@ -301,7 +301,7 @@
 300|Contatto
 301|Domande? Scrivici a
 302|Lingua
-303|Messaggi e chiamate privati. Niente pubblicità, mai.
+303|Chat e chiamate private, notizie, un’agenda, una mappa e Thaleon AI. Niente pubblicità, mai.
 304|Continua con Google
 305|oppure
 306|Email o nome utente
@@ -1107,7 +1107,7 @@
 1106|Modifica con Thaleon
 1107|Elementi nascosti
 1108|Originale
-1109|Per esempio: “Dentista venerdì dalle 15 alle 16 e comprare il latte”
+1109|Pianifica con una frase. Scrivila o dilla nel campo qui sotto, per esempio: “Dentista venerdì dalle 15 alle 16 e comprare il latte”.
 1110|Aggiungi al mio Piano:
 1111|Questo browser non può ascoltare “Hey Thaleon”. Prova Chrome, Edge o Safari.
 1112|Consenti il microfono per usare “Hey Thaleon”.

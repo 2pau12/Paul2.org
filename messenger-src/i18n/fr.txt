@@ -16,7 +16,7 @@
 15|Discussions
 16|Nouveau groupe
 17|Nouvelle discussion
-18|Rechercher des discussions
+18|Rechercher
 19|Groupe
 20|Groupe créé
 21|Message chiffré
@@ -301,7 +301,7 @@
 300|Contact
 301|Des questions ? Écris-nous à
 302|Langue
-303|Messages et appels privés. Sans publicité, jamais.
+303|Discussions et appels privés, actualités, agenda, carte et Thaleon AI. Sans publicité, jamais.
 304|Continuer avec Google
 305|ou
 306|E-mail ou nom d’utilisateur
@@ -1107,7 +1107,7 @@
 1106|Modifier avec Thaleon
 1107|Éléments masqués
 1108|Original
-1109|Par exemple : « Dentiste vendredi de 15 h à 16 h et acheter du lait »
+1109|Planifie en une phrase. Écris-la ou dis-la dans la zone ci-dessous, par exemple : « Dentiste vendredi de 15 h à 16 h et acheter du lait ».
 1110|Ajoute à mon Plan :
 1111|Ce navigateur ne peut pas écouter « Hey Thaleon ». Essaie Chrome, Edge ou Safari.
 1112|Autorise le micro pour utiliser « Hey Thaleon ».

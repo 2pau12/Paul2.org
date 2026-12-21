@@ -301,7 +301,7 @@
 300|Kontakt
 301|Fragen? Schreib uns an
 302|Sprache
-303|Private Nachrichten und Anrufe. Keine Werbung, niemals.
+303|Private Chats und Anrufe, Nachrichten, ein Planer, eine Karte und Thaleon AI. Keine Werbung, niemals.
 304|Weiter mit Google
 305|oder
 306|E-Mail oder Benutzername
@@ -409,7 +409,7 @@
 408|Wellen
 409|Himmel
 410|Minze
-411|Sonnenuntergang
+411|Abendrot
 412|Nacht
 413|Mach mal langsam und versuch es gleich noch einmal.
 414|Diese Person kann keine Nachrichten bekommen.
@@ -1107,7 +1107,7 @@
 1106|Mit Thaleon ändern
 1107|Ausgeblendet
 1108|Original
-1109|Zum Beispiel: „Zahnarzt am Freitag von 15 bis 16 Uhr und Milch kaufen“
+1109|Plane mit einem Satz. Schreib oder sag ihn unten ins Feld, zum Beispiel: „Zahnarzt am Freitag von 15 bis 16 Uhr und Milch kaufen“.
 1110|In meinen Plan:
 1111|Dieser Browser kann nicht auf „Hey Thaleon“ hören. Versuch es mit Chrome, Edge oder Safari.
 1112|Erlaube das Mikrofon, um „Hey Thaleon“ zu nutzen.

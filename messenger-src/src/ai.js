@@ -122,7 +122,7 @@ const AI={wait:false,
  open(c){if(this.wait)return toast(t('One moment, Thaleon is still answering.'));this.setCid(c);if(CUR?.kind==='a'){CUR.msgs=this.all();Conv.head();Conv.paint().then(()=>Conv.bottom(true))}this.sync()},
  fresh(){const cur=this.cid();if(!this.all().length&&cur!==ThFiles.MAIN&&!this.convs().some(x=>x.c===cur&&x.n))return this.open(cur);this.open(ThFiles.newId())},
  pickConv(){
-  const cur=this.cid(),list=this.convs().filter(x=>x.n||x.file||x.c===cur);
+  const cur=this.cid(),list=this.convs().filter(x=>x.n||x.file);
   menu([{icon:'newchat',label:t('New chat'),run:()=>this.fresh()},...list.slice(0,30).map(x=>({icon:x.c===cur?'check':(x.file&&!x.n?'doc':'chat'),label:(x.title||t('New chat')),run:()=>this.open(x.c)}))],t('Thaleon chats'))
  },
  all(){if(!meId())return [];const c=this.cid();return this.log().read().filter(m=>ThFiles.conv(m)===c&&!(m.doc&&m.doc.i)).map(({r,t,at,x,...rest})=>({...rest,plain:rest.doc?'':t,from:r==='a'?'ai':meId(),created:pbDate(at),image:'',video:'',re:null}))},

@@ -51,6 +51,8 @@ function fileUrl(rec,name,thumb,tok){if(!rec||!name)return'';if(window.P2_FAKE_F
 const USERS=new Map();
 async function user(id){if(!id)return null;if(USERS.has(id))return USERS.get(id);try{const u=await one('users',id);USERS.set(id,u);Keys.check(u);return u}catch(e){const u={id,username:'',name:t('Deleted account'),gone:1};USERS.set(id,u);return u}}
 const uname=u=>u?(u.name||(u.username?'@'+u.username:t('Unknown'))):t('Unknown');
+// The @handle for the second line: empty while the handle already stands in for the name.
+const uhandle=u=>u&&u.name&&u.username?'@'+u.username:'';
 
 /* ---------- auth ---------- */
 const Auth={

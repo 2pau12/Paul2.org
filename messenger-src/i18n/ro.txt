@@ -301,7 +301,7 @@
 300|Contact
 301|Întrebări? Scrie-ne la
 302|Limbă
-303|Mesaje și apeluri private. Fără reclame, niciodată.
+303|Conversații și apeluri private, știri, un planificator, o hartă și Thaleon AI. Fără reclame, niciodată.
 304|Continuă cu Google
 305|sau
 306|E-mail sau nume de utilizator
@@ -1107,7 +1107,7 @@
 1106|Schimbă cu Thaleon
 1107|Elemente ascunse
 1108|Original
-1109|De exemplu: „Dentist vineri de la 3 la 4 și cumpără lapte”
+1109|Planifică într-o propoziție. Scrie-o sau spune-o în caseta de mai jos, de exemplu: „Dentist vineri de la 15 la 16 și cumpără lapte”.
 1110|Adaugă în Planul meu:
 1111|Acest browser nu poate asculta „Hey Thaleon”. Încearcă Chrome, Edge sau Safari.
 1112|Permite accesul la microfon ca să folosești „Hey Thaleon”.

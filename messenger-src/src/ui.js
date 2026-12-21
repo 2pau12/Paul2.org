@@ -109,6 +109,12 @@ const onlyEmoji=s=>s&&s.length<=12&&/^(\p{Extended_Pictographic}|\p{Emoji_Compon
 
 /* toast, sheets, menus, confirm */
 let toastT=0;
+// A list header whose title and labelled button do not fit side by side (long words in some languages):
+// the title stays whole and the button keeps only its icon.
+function fitHead(root){const h=root&&root.querySelector('.shead'),p=h&&h.querySelector('.pbtn'),h1=h&&h.querySelector('h1');if(!p||!h1)return;
+ const lab=p.querySelector('span'),cut=x=>x&&x.scrollWidth>x.clientWidth+1;
+ const fit=()=>{p.classList.remove('tight');if(cut(h1)||cut(lab))p.classList.add('tight')};
+ fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(h)}
 function toast(msg,ms){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||2800)}
 function sheet(html,o={}){closeSheet();const s=document.createElement('div');s.className='scrim';s.id='scrim';

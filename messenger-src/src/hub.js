@@ -17,12 +17,12 @@ const Hub=(()=>{
  // big stories for those who turn them on.
  const roDe=n=>parseInt(n)>=20?' de':'';
  const hookWords={
-  en:[n=>n==='1'?'1 new story':n+' new stories','Top stories now',n=>n+' publishers report this',n=>'One story, '+n+' publishers','How different publishers report it. Newest first.','Big-story alerts','Get an alert when many publishers report the same big story. At most 3 a day, and none at night (22:00–07:00 in Belgium).','Turn on alerts','Turn off alerts','Not now','Big-story alerts are on','Big-story alerts are off','Never miss a big story'],
-  de:[n=>n==='1'?'1 neuer Beitrag':n+' neue Beiträge','Jetzt wichtig',n=>n+' Quellen berichten darüber',n=>'Ein Thema, '+n+' Quellen','So berichten verschiedene Quellen darüber. Neueste zuerst.','Eilmeldungen','Du bekommst eine Mitteilung, wenn viele Quellen über dasselbe große Ereignis berichten. Höchstens 3 pro Tag, nachts keine (22:00–07:00 Uhr in Belgien).','Eilmeldungen einschalten','Eilmeldungen ausschalten','Nicht jetzt','Eilmeldungen sind an','Eilmeldungen sind aus','Verpasse keine große Nachricht'],
-  nl:[n=>n==='1'?'1 nieuw bericht':n+' nieuwe berichten','Nu belangrijk',n=>n+' bronnen berichten hierover',n=>'Eén verhaal, '+n+' bronnen','Zo berichten verschillende bronnen erover. Nieuwste eerst.','Meldingen bij groot nieuws','Je krijgt een melding wanneer veel bronnen over hetzelfde grote nieuws berichten. Hoogstens 3 per dag, en ’s nachts geen (22:00–07:00 in België).','Meldingen aanzetten','Meldingen uitzetten','Niet nu','Meldingen bij groot nieuws staan aan','Meldingen bij groot nieuws staan uit','Mis geen groot nieuws'],
-  fr:[n=>n==='1'?'1 nouvel article':n+' nouveaux articles','À la une en ce moment',n=>n+' sources en parlent',n=>'Un sujet, '+n+' sources','Comment différentes sources en parlent. Les plus récents d’abord.','Alertes grandes actualités','Recevez une alerte quand de nombreuses sources parlent du même grand événement. Au maximum 3 par jour, aucune la nuit (22 h – 7 h en Belgique).','Activer les alertes','Désactiver les alertes','Plus tard','Les alertes sont activées','Les alertes sont désactivées','Ne manquez aucune grande actualité'],
-  it:[n=>n==='1'?'1 nuova notizia':n+' nuove notizie','In primo piano ora',n=>n+' fonti ne parlano',n=>'Una notizia, '+n+' fonti','Come ne parlano le diverse fonti. Prima le più recenti.','Avvisi per le grandi notizie','Ricevi un avviso quando molte fonti parlano della stessa grande notizia. Al massimo 3 al giorno, mai di notte (22:00–07:00 in Belgio).','Attiva gli avvisi','Disattiva gli avvisi','Non ora','Gli avvisi sono attivi','Gli avvisi sono disattivati','Non perderti le grandi notizie'],
-  ro:[n=>n==='1'?'1 știre nouă':n+roDe(n)+' știri noi','Cele mai importante acum',n=>n+roDe(n)+' surse relatează',n=>'O știre, '+n+roDe(n)+' surse','Cum relatează diferite surse. Cele mai noi primele.','Alerte pentru știri importante','Primești o alertă când multe surse relatează aceeași știre importantă. Cel mult 3 pe zi, niciuna noaptea (22:00–07:00 în Belgia).','Activează alertele','Dezactivează alertele','Nu acum','Alertele sunt active','Alertele sunt oprite','Nu rata nicio știre importantă']};
+  en:[n=>n==='1'?'1 new story':n+' new stories','Top stories now',n=>n+' publishers report this',n=>'One story, '+n+' publishers','How different publishers report it. Newest first.','Big-story alerts','Get an alert when many publishers report the same big story. At most 3 a day, and none at night (22:00–07:00 in Belgium).','Turn on alerts','Turn off alerts','Not now','Big-story alerts are on','Big-story alerts are off','Never miss a big story','Type a subject, a person, a team or a place. For you then shows more stories about it.','e.g. Formula 1','Ask anything about this story. For example: “Explain it more simply” or “What does … mean?”','Your question…',n=>'Swipe in from the left edge, or tap this bar, to open the menu: '+n+'.','Got it'],
+  de:[n=>n==='1'?'1 neuer Beitrag':n+' neue Beiträge','Jetzt wichtig',n=>n+' Quellen berichten darüber',n=>'Ein Thema, '+n+' Quellen','So berichten verschiedene Quellen darüber. Neueste zuerst.','Eilmeldungen','Du bekommst eine Mitteilung, wenn viele Quellen über dasselbe große Ereignis berichten. Höchstens 3 pro Tag, nachts keine (22:00–07:00 Uhr in Belgien).','Eilmeldungen einschalten','Eilmeldungen ausschalten','Nicht jetzt','Eilmeldungen sind an','Eilmeldungen sind aus','Verpasse keine große Nachricht','Gib ein Thema, eine Person, ein Team oder einen Ort ein. „Für dich“ zeigt dann mehr Beiträge dazu.','z. B. Formel 1','Frag alles zu diesem Beitrag. Zum Beispiel: „Erklär es einfacher“ oder „Was bedeutet …?“','Deine Frage…',n=>'Wische vom linken Rand herein oder tippe auf diesen Balken, um das Menü zu öffnen: '+n+'.','Verstanden'],
+  nl:[n=>n==='1'?'1 nieuw bericht':n+' nieuwe berichten','Nu belangrijk',n=>n+' bronnen berichten hierover',n=>'Eén verhaal, '+n+' bronnen','Zo berichten verschillende bronnen erover. Nieuwste eerst.','Meldingen bij groot nieuws','Je krijgt een melding wanneer veel bronnen over hetzelfde grote nieuws berichten. Hoogstens 3 per dag, en ’s nachts geen (22:00–07:00 in België).','Meldingen aanzetten','Meldingen uitzetten','Niet nu','Meldingen bij groot nieuws staan aan','Meldingen bij groot nieuws staan uit','Mis geen groot nieuws','Typ een onderwerp, een persoon, een team of een plaats. ‘Voor jou’ toont dan meer berichten daarover.','bv. Formule 1','Vraag alles over dit bericht. Bijvoorbeeld: “Leg het simpeler uit” of “Wat betekent …?”','Je vraag…',n=>'Veeg vanaf de linkerrand of tik op dit streepje om het menu te openen: '+n+'.','Begrepen'],
+  fr:[n=>n==='1'?'1 nouvel article':n+' nouveaux articles','À la une en ce moment',n=>n+' sources en parlent',n=>'Un sujet, '+n+' sources','Comment différentes sources en parlent. Les plus récents d’abord.','Alertes grandes actualités','Recevez une alerte quand de nombreuses sources parlent du même grand événement. Au maximum 3 par jour, aucune la nuit (22 h – 7 h en Belgique).','Activer les alertes','Désactiver les alertes','Plus tard','Les alertes sont activées','Les alertes sont désactivées','Ne manquez aucune grande actualité','Saisissez un sujet, une personne, une équipe ou un lieu. « Pour vous » affichera alors plus d’articles à ce sujet.','ex. Formule 1','Posez n’importe quelle question sur cet article. Par exemple : « Expliquez plus simplement » ou « Que veut dire … ? »','Votre question…',n=>'Balayez depuis le bord gauche ou touchez cette barre pour ouvrir le menu : '+n+'.','Compris'],
+  it:[n=>n==='1'?'1 nuova notizia':n+' nuove notizie','In primo piano ora',n=>n+' fonti ne parlano',n=>'Una notizia, '+n+' fonti','Come ne parlano le diverse fonti. Prima le più recenti.','Avvisi per le grandi notizie','Ricevi un avviso quando molte fonti parlano della stessa grande notizia. Al massimo 3 al giorno, mai di notte (22:00–07:00 in Belgio).','Attiva gli avvisi','Disattiva gli avvisi','Non ora','Gli avvisi sono attivi','Gli avvisi sono disattivati','Non perderti le grandi notizie','Scrivi un argomento, una persona, una squadra o un luogo. «Per te» mostrerà più notizie al riguardo.','es. Formula 1','Chiedi qualsiasi cosa su questa notizia. Per esempio: «Spiegalo in modo più semplice» o «Che cosa significa …?»','La tua domanda…',n=>'Scorri dal bordo sinistro o tocca questa barra per aprire il menu: '+n+'.','Ho capito'],
+  ro:[n=>n==='1'?'1 știre nouă':n+roDe(n)+' știri noi','Cele mai importante acum',n=>n+roDe(n)+' surse relatează',n=>'O știre, '+n+roDe(n)+' surse','Cum relatează diferite surse. Cele mai noi primele.','Alerte pentru știri importante','Primești o alertă când multe surse relatează aceeași știre importantă. Cel mult 3 pe zi, niciuna noaptea (22:00–07:00 în Belgia).','Activează alertele','Dezactivează alertele','Nu acum','Alertele sunt active','Alertele sunt oprite','Nu rata nicio știre importantă','Scrie un subiect, o persoană, o echipă sau un loc. „Pentru tine” va arăta mai multe știri despre el.','ex. Formula 1','Întreabă orice despre această știre. De exemplu: „Explică mai simplu” sau „Ce înseamnă …?”','Întrebarea ta…',n=>'Glisează de la marginea din stânga sau atinge această bară ca să deschizi meniul: '+n+'.','Am înțeles']};
  const hw=(i,n)=>{const v=(hookWords[LANG]||hookWords.en)[i];return typeof v==='function'?v(String(n)):v};
  // The feed as it was when News was last open (this session only), so it opens at once, where you left it.
  let feedCache=null,badgeOn=false,badgeAt=0;
@@ -43,8 +43,13 @@ const Hub=(()=>{
   const nav=$('.rail');if(!nav||nav.querySelector('.hubFold'))return;
   badgeStart();
   const key='rail-'+meId(),saved=LS.get(key),prefs={hide:Array.isArray(saved?.hide)?saved.hide:[],small:saved?.small===true};
-  const paint=()=>{nav.classList.toggle('compact',prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=prefs.hide.includes(b.dataset.tab);LS.set(key,prefs)};
-  const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">Paul2</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
+  if(typeof saved?.narrow==='boolean')prefs.narrow=saved.narrow;
+  // Between phone and laptop width (a tablet held upright) the menu shows icons only unless the person opened it,
+  // so the chat keeps its room. The logo opens and closes the names at every width.
+  const tight=()=>innerWidth>=760&&innerWidth<900;
+  const paint=()=>{nav.classList.toggle('compact',tight()?prefs.narrow!==false:prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=prefs.hide.includes(b.dataset.tab);LS.set(key,prefs)};
+  let sized;addEventListener('resize',()=>{clearTimeout(sized);sized=setTimeout(()=>{if(nav.isConnected&&meId())paint()},160)});
+  const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">Paul2</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);if(tight())prefs.narrow=!nav.classList.contains('compact');else prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
   const edit=document.createElement('button');edit.className='rbtn';edit.dataset.more='';edit.type='button';edit.title=w(36);edit.setAttribute('aria-label',w(36));edit.setAttribute('aria-haspopup','dialog');edit.innerHTML=I('moreh')+'<span class="rl">'+w(2)+'</span>';nav.querySelector('.grow').before(edit);
   edit.onclick=()=>{const bs=$$('[data-tab]:not([data-tab="settings"]):not([data-tab="chats"])',nav);
    const hints={en:['Tap a section to open it. Use the switches to show or hide shortcuts in your navigation.','Show'],de:['Tippe auf einen Bereich, um ihn zu öffnen. Mit den Schaltern blendest du Verknüpfungen ein oder aus.','Anzeigen'],nl:['Tik op een onderdeel om het te openen. Gebruik de schakelaars om snelkoppelingen in je navigatie te tonen of te verbergen.','Tonen'],fr:['Touchez une section pour l’ouvrir. Utilisez les interrupteurs pour afficher ou masquer les raccourcis.','Afficher'],it:['Tocca una sezione per aprirla. Usa gli interruttori per mostrare o nascondere le scorciatoie nella navigazione.','Mostra'],ro:['Atinge o secțiune pentru a o deschide. Folosește comutatoarele pentru a afișa sau ascunde scurtăturile.','Arată']}[LANG];
@@ -55,7 +60,20 @@ const Hub=(()=>{
   const edge=document.createElement('button'),shade=document.createElement('button');
   edge.className='railEdge';edge.ariaLabel=t('Main');shade.className='railShade';shade.ariaLabel=t('Close');
   nav.after(edge,shade);
+  // Phones: nothing on screen says there is a menu, so the first time a note points at the bar on the edge.
+  const tipKey='railtip-'+meId();let tipEl=null;
+  const tipOff=()=>{LS.set(tipKey,1);edge.classList.remove('hint');if(tipEl){tipEl.remove();tipEl=null}};
+  const tip=(n=0)=>{
+   if(LS.get(tipKey)||tipEl||!nav.isConnected||n>120)return;
+   if(innerWidth>=760||$('#scrim')||$('#auth')||ROUTE.view!=='chats'||document.body.classList.contains('open')||nav.classList.contains('opened'))return setTimeout(tip,1500,n+1);
+   const names=['news','plan','map','thaleon'].map(k=>$('[data-tab="'+k+'"]:not([hidden]) .rl',nav)?.textContent).filter(Boolean).join(', ');
+   tipEl=document.createElement('div');tipEl.className='railTip';tipEl.setAttribute('role','status');
+   tipEl.innerHTML='<p>'+esc(hw(17,names))+'</p><button type="button" class="btn sm">'+esc(hw(18))+'</button>';
+   edge.after(tipEl);edge.classList.add('hint');tipEl.onclick=tipOff
+  };
+  setTimeout(tip,1800);
   const drawer=on=>{
+   if(on)tipOff();
    nav.classList.toggle('opened',on);edge.setAttribute('aria-expanded',String(on));
    if(on)b.focus({preventScroll:true});else if(nav.contains(document.activeElement))edge.focus({preventScroll:true})
   };
@@ -106,7 +124,7 @@ const Hub=(()=>{
   state.previous=r.payload
  }
  function topicForm(el,submit){
-  el.innerHTML='<form class="topicCreate"><input class="in" required maxlength="120" placeholder="'+w(32)+'" aria-label="'+w(32)+'"><button class="btn" type="submit">'+w(13)+'</button></form>';
+  el.innerHTML='<form class="topicCreate"><input class="in" required maxlength="120" placeholder="'+esc(hw(14))+'" aria-label="'+w(32)+'"><button class="btn" type="submit">'+w(13)+'</button></form>';
   const input=$('input',el);
   $('form',el).onsubmit=async e=>{e.preventDefault();const v=cleanTopic(input.value);if(!v){input.focus();return}await submit(v)}
  }
@@ -233,7 +251,7 @@ const Hub=(()=>{
    });return chain
   }
   function choices(){
-   const box=sheet('<h3>'+w(32)+'</h3><div class="newTopic"></div>');
+   const box=sheet('<h3>'+w(32)+'</h3><p class="hint">'+esc(hw(13))+'</p><div class="newTopic"></div>');
    topicForm($('.newTopic',box),term=>{
     if(!watched(term)&&prefs.watch.length>=25)return toast(strings()[0]+' · 25 / 25');
     if(!watched(term))toggle('watch',term);
@@ -355,7 +373,7 @@ const Hub=(()=>{
    const follow=$('[data-follow]',card),qa=$('.newsQA',card),field=$('input',qa),log=$('.pubLog',qa);
    const paint=()=>{const on=prefs.publishers.includes(name);follow.textContent=w(on?14:13);follow.classList.toggle('ghost',on);follow.setAttribute('aria-pressed',String(on))};
    paint();follow.onclick=()=>{toggle('publishers',name);paint();refreshAside()};
-   field.placeholder=copy[5]+' '+name+'…';
+   field.placeholder=hw(16);field.setAttribute('aria-label',copy[5]+' '+name);
    $('[data-about]',card).onclick=()=>{qa.hidden=!qa.hidden;if(!qa.hidden)field.focus({preventScroll:true})};
    $('form',qa).onsubmit=async e=>{
     e.preventDefault();const q=field.value.trim();if(!q||field.disabled)return;
@@ -502,13 +520,13 @@ const Hub=(()=>{
    const add=()=>{Hub.draft={owner:uid,event:{title:x.title.slice(0,160),start:x.date,end:'',allDay:true,notes:x.detail.slice(0,700)+'\n'+x.url}};go('#/plan')};
    if(x.scheduled)find('[data-add]').onclick=add;
    const hist=[];
-   qa.innerHTML='<div></div><form class="newsFind"><input required maxlength="850" placeholder="'+w(27)+'…"><button>'+I('send','s')+'</button></form>';
+   qa.innerHTML='<div></div><p class="qaHint">'+esc(hw(15))+'</p><form class="newsFind"><input required maxlength="850" placeholder="'+esc(hw(16))+'" aria-label="'+w(27)+'"><button aria-label="'+w(27)+'">'+I('send','s')+'</button></form>';
    find('[data-ask]').onclick=()=>{qa.hidden=!qa.hidden;if(!qa.hidden)$('input',qa).focus()};
    $('form',qa).onsubmit=async e=>{
     e.preventDefault();const field=$('input',qa),q=field.value.trim();if(!q||field.disabled)return;
     const action=/^(?:please |can you )?(save|follow|unfollow|share|add to (?:my )?calendar)(?: this(?: story)?)?[.!?]*$/i.exec(q)?.[1].toLowerCase();
     if(action){field.value='';if(action==='share')return share();if(action.startsWith('add')&&x.scheduled)return add();if(action.endsWith('follow'))return visit(x.source);if(action==='save'){const k='saved';if(prefs[k].includes(x.id)!==(action!=='unfollow'))toggle(k,x.id);mark();return}}
-    field.disabled=true;field.value='';const a=document.createElement('p'),u=document.createElement('b');u.textContent=q;a.textContent='Thaleon …';qa.firstChild.append(u,a);
+    field.disabled=true;field.value='';qa.classList.add('asked');const a=document.createElement('p'),u=document.createElement('b');u.textContent=q;a.textContent='Thaleon …';qa.firstChild.append(u,a);
     try{const tier=AI.tier(),r=await req('/api/p2/ai/ask',{body:{q,story:x.id,history:hist.slice(-4),lang:LANG,tier,pcOptIn:tier!=='easy'}});a.textContent=r.text||w(35);hist.push({r:'u',t:q},{r:'a',t:a.textContent});a.insertAdjacentHTML('beforeend','<br>'+source)}
     catch(err){a.textContent=err.message}finally{field.disabled=false}
    };
@@ -867,7 +885,7 @@ const Hub=(()=>{
  const shareWords={
   en:['Send post','Add a message (optional)','Send','Sent','Paul2 News','Search chats','Pick up to 10 chats.'],
   nl:['Bericht versturen','Voeg een bericht toe (optioneel)','Versturen','Verstuurd','Paul2 Nieuws','Chats zoeken','Kies maximaal 10 chats.'],
-  fr:['Envoyer l’article','Ajouter un message (facultatif)','Envoyer','Envoyé','Paul2 Actualités','Rechercher des discussions','Choisissez au maximum 10 discussions.'],
+  fr:['Envoyer l’article','Ajouter un message (facultatif)','Envoyer','Envoyé','Paul2 Actualités','Rechercher','Choisissez au maximum 10 discussions.'],
   de:['Beitrag senden','Nachricht hinzufügen (optional)','Senden','Gesendet','Paul2 Nachrichten','Chats suchen','Wähle bis zu 10 Chats.'],
   it:['Invia articolo','Aggiungi un messaggio (facoltativo)','Invia','Inviato','Paul2 Notizie','Cerca chat','Scegli fino a 10 chat.'],
   ro:['Trimite articolul','Adaugă un mesaj (opțional)','Trimite','Trimis','Paul2 Știri','Caută conversații','Alege cel mult 10 conversații.']};
@@ -909,7 +927,10 @@ const Hub=(()=>{
    if(fail){toast(fail);go.disabled=false}
   })
  }
+ // Big-story alerts for Settings > Notifications. Same switch as the bell in News.
+ const alerts={title:()=>w(0),label:()=>hw(5),hint:()=>hw(6),known:()=>typeof LS.get('newsalerts-'+meId())==='boolean',cached:()=>LS.get('newsalerts-'+meId())===true,
+  async set(on){const uid=meId(),r=await req('/api/p2/keryx/alerts',{body:on===undefined?{}:{on:!!on}});if(uid===meId())LS.set('newsalerts-'+uid,!!r.on);return !!r.on}};
  // Signing out: forget the feed that was kept for a quick return.
  function reset(){feedCache=null;translationCache.clear();badge(0)}
- return {following,strings,open,rail,more,command,label,card,sharePost,badge,reset,draft:null}
+ return {following,strings,open,rail,more,command,label,card,sharePost,badge,reset,alerts,draft:null}
 })();

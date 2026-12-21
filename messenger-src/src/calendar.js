@@ -635,7 +635,7 @@ const Cal=(()=>{
    <div class="calweek" aria-label="${label}">${days.map(dateButton).join('')}</div>
    ${err?'<p role="alert">'+esc(err)+'</p>':''}
    ${!weekly&&!selected.items.length&&!due(selected)?'<p>'+(loading?'…':t('Nothing planned for this day.'))+'</p>':''}
-   ${empty?'<p class="planhint">'+t('For example: “Dentist on Friday from 3 to 4 and buy milk”')+'</p>':''}
+   ${empty?'<p class="planhint">'+t('Plan with one sentence. Type or say it in the box below, for example: “Dentist on Friday from 3 to 4 and buy milk”.')+'</p>':''}
    ${visible.some(x=>due(x))?'<div class="daytasks">'+visible.map(x=>'<div>'+due(x)+'</div>').join('')+'</div>':''}
    ${visible.some(x=>x.daily.length)?'<div class="caldays">'+visible.map(x=>weekly?'<div>'+x.daily.map(card).join('')+'</div>':x.daily.map(card).join('')).join('')+'</div>':''}
    <div class="calbody"><div class="calgrid" style="min-width:${weekly?0:selected.count*133+55}px">

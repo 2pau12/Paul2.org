@@ -3,7 +3,7 @@
 const PLANG=['en','nl','fr','de','ro','it'];
 const PW={
  map:'Map|Kaart|Carte|Karte|Hartă|Mappa',
- search:'Search places or addresses|Zoek plaatsen of adressen|Cherche des lieux ou des adresses|Orte oder Adressen suchen|Caută locuri sau adrese|Cerca luoghi o indirizzi',
+ search:'Search places or addresses|Zoek plaatsen of adressen|Lieu ou adresse|Orte oder Adressen suchen|Caută locuri sau adrese|Cerca luoghi o indirizzi',
  area:'Search this area|Zoek in dit gebied|Chercher dans cette zone|In diesem Gebiet suchen|Caută în această zonă|Cerca in questa zona',
  locate:'Show my location|Toon mijn locatie|Afficher ma position|Meinen Standort zeigen|Arată locația mea|Mostra la mia posizione',
  filters:'Filters|Filters|Filtres|Filter|Filtre|Filtri',

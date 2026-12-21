@@ -301,7 +301,7 @@
 300|Contact
 301|Vragen? Mail ons via
 302|Taal
-303|Privé berichten en bellen. Geen advertenties, nooit.
+303|Privéchats en bellen, nieuws, een planner, een kaart en Thaleon AI. Geen advertenties, nooit.
 304|Doorgaan met Google
 305|of
 306|E-mail of gebruikersnaam
@@ -409,7 +409,7 @@
 408|Golven
 409|Lucht
 410|Munt
-411|Zonsondergang
+411|Avondrood
 412|Nacht
 413|Even rustig aan, probeer het zo opnieuw.
 414|Deze persoon kan geen berichten krijgen.
@@ -1107,7 +1107,7 @@
 1106|Wijzig met Thaleon
 1107|Verborgen items
 1108|Origineel
-1109|Bijvoorbeeld: “Tandarts vrijdag van 3 tot 4 en melk kopen”
+1109|Plan met één zin. Typ of zeg hem in het vak hieronder, bijvoorbeeld: “Tandarts vrijdag van 3 tot 4 en melk kopen”.
 1110|Zet in mijn Plan:
 1111|Deze browser kan niet luisteren naar “Hey Thaleon”. Probeer Chrome, Edge of Safari.
 1112|Geef toegang tot de microfoon om “Hey Thaleon” te gebruiken.

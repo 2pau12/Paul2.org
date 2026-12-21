@@ -2091,8 +2091,7 @@ input{text-overflow:ellipsis}
 .st .ring.seen{background:var(--line)}
 .st .ring .av{box-shadow:0 0 0 2.5px var(--panel)}
 /* pictures without a photo: grey with dark letters instead of bright colours */
-.av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#cfd9de!important;color:#0f1419}
-:root.dark .av:not(.ai):not(.off):not(:has(img))[style*="background"]{background:#333639!important;color:#e7e9ea}
+/* (Dec 21 later: colours came back, softer, so the app feels alive; see the end of this file) */
 /* messages: squarer bubbles; mine are black (white in dark mode) */
 :root{--out:var(--accent);--out-ink:var(--accent-ink)}
 #main .b{border-radius:var(--r-bubble)}
@@ -2170,3 +2169,75 @@ input{text-overflow:ellipsis}
 /* The menu's Settings row is for the phone drawer only. On wider screens Settings is the gear next to the picture and name,
    but the row showed there too (its hide rule lost to "#app>.rail .rbtn:not(.me){display:flex}"). */
 @media(min-width:760px){#app>.rail .rbtn.phoneOnly{display:none!important}}
+
+/* ===== Dec 21 evening (Paul2 from his iPad): top not blurred, menu swipe, livelier, new-account screens ===== */
+/* iPad Home Screen app (iPadOS 26) blurs a band under the clock that is taller than the safe area. That band is now a
+   plain strip and the whole app starts under it, so nothing is drawn where it gets blurred. */
+@media(min-width:760px){
+ html.iosapp{--iptop:calc(env(safe-area-inset-top) + 44px)}
+ html.iosapp::before{height:var(--iptop);background:var(--panel)}
+ html.iosapp #app{top:var(--iptop)}
+ html.iosapp #app .rail{padding-top:14px}
+ html.iosapp #app .shead{padding-top:14px}
+ html.iosapp #app .chead{padding-top:8px}
+ html.iosapp #app .hubHead{padding-top:12px}
+}
+/* Top stories pictures: Safari left them empty (height:100% inside a grid box); pin them to the box instead */
+.topPic{position:relative}
+.topPic>img{position:absolute;inset:0;width:100%;height:100%}
+/* empty screens of a new account: icons in buttons were drawn at the 40 px of the big empty-screen icon */
+.blank{padding:34px 20px}
+.blank>.ic{width:36px;height:36px}
+.blank .btn .ic,.blank button .ic{width:18px;height:18px;margin:0;stroke-width:2;color:inherit}
+.blank b{font-size:17px;line-height:1.25;margin-bottom:6px;overflow-wrap:break-word}
+.blank .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.2;min-height:40px}
+/* The left menu can be pulled up and down a little (it springs back) on touch screens, with no scroll bar */
+@media(pointer:coarse){
+ #app>.rail{overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #app>.rail::-webkit-scrollbar{display:none}
+ @media(min-width:760px){#app>.rail{position:relative}}
+ #app>.rail::after{content:'';position:absolute;top:0;left:0;width:1px;height:calc(100% + 2px);pointer-events:none}
+}
+/* Phones: the slide-out menu lists everything again, every icon with its name */
+@media(max-width:759px){
+ #app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:flex!important}
+}
+/* Tablets: the icons-only menu shows the names under the icons */
+@media(min-width:760px){
+ #app>.rail.compact{width:88px;padding-inline:4px}
+ #app>.rail.compact .rbtn:not(.me):not(.hubFold){flex-direction:column;justify-content:center;gap:3px;height:auto;min-height:58px;padding:7px 2px}
+ #app>.rail.compact .rbtn:not(.me):not(.hubFold) .rl{display:block;font-size:11px;font-weight:600;line-height:1.15;text-align:center;max-width:82px;letter-spacing:-.1px;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:manual}
+ #app>.rail.compact .rbtn:not(.me):not(.hubFold) .rl:empty{display:none}
+ #app>.rail.compact .rbtn .badge{top:4px;right:calc(50% - 22px)}
+}
+/* Livelier, the way X does it: black and white buttons, but blue for what is "on" or a link, pink when you like
+   something, colours in pictures without a photo, and things that react when you tap them. */
+:root{--hl:#1d9bf0;--like:#f91880}
+html.mono .newsTabs [aria-pressed=true]:after{background:var(--hl)}
+html.mono .newsPage :is(.directory,.translation,.newsMeta .sourceLink),html.mono .newsAside .allSources,
+html.mono.dark .newsPage :is(.directory,.translation,.newsMeta .sourceLink),html.mono.dark .newsAside .allSources{color:var(--hl)}
+html.mono .badge,html.mono #app .badge{background:var(--hl);color:#fff}
+.newsPage .newsStory footer [data-vote="1"][aria-pressed=true],html.dark .newsPage .newsStory footer [data-vote="1"][aria-pressed=true]{color:var(--like)}
+.newsStory footer [data-save][aria-pressed=true],html.dark .newsPage .newsStory footer [data-save][aria-pressed=true]{color:var(--hl)}
+@media(hover:hover){
+ .newsPage .newsStory footer [data-vote="1"]:hover{color:var(--like)}
+ .newsPage .newsStory footer :is([data-save],[data-share]):hover{color:var(--hl)}
+}
+@keyframes p2pop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+.newsStory footer [aria-pressed=true] svg{animation:p2pop .32s ease}
+#app>.tabs .tab.on>.ic{animation:p2pop .3s ease}
+@media(pointer:coarse){
+ .topCard,.newsStory footer button,.rbtn,.ddbtn,#app>.tabs .tab{transition:transform .12s ease}
+ .topCard:active{transform:scale(.97)}
+ .newsStory footer button:active,.rbtn:active,.ddbtn:active{transform:scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){.newsStory footer [aria-pressed=true] svg,#app>.tabs .tab.on>.ic{animation:none}}
+.av:not(.ai):not(.off):not(:has(img))[style*="--c"]{background:color-mix(in srgb,var(--c) 18%,var(--panel))!important;color:color-mix(in srgb,var(--c) 85%,#000)}
+:root.dark .av:not(.ai):not(.off):not(:has(img))[style*="--c"]{background:color-mix(in srgb,var(--c) 30%,var(--panel))!important;color:color-mix(in srgb,var(--c) 55%,#fff)}
+/* Phones: the button next to a page title is a round icon (X style); its words are in the list just below */
+@media(max-width:759px){
+ .shead .pbtn{width:38px;height:38px;padding:0;justify-content:center;margin-left:auto}
+ .shead .pbtn span{display:none}
+ .shead .pbtn .ic{width:20px;height:20px}
+ .shead h1{min-width:0;overflow-wrap:break-word}
+}

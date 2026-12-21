@@ -83,7 +83,10 @@ const Hub=(()=>{
    let start,at=0;
    node.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;at=Date.now()},{passive:true});
    node.addEventListener('touchcancel',()=>{start=null},{passive:true});
-   node.addEventListener('touchend',e=>{if(!start||innerWidth>=760)return;const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
+   node.addEventListener('touchend',e=>{if(!start)return;
+    // Tablets held upright: a swipe to the right on the icons opens the menu with all the names, to the left closes it
+    if(innerWidth>=760){if(!tight()){start=null;return}const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
+     if(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)){prefs.narrow=x<0;paint()}return}const end=e.changedTouches[0],x=end.clientX-start.clientX,y=end.clientY-start.clientY;start=null;
     if(!(Math.abs(x)>36&&Math.abs(x)>1.4*Math.abs(y)))return;if(e.cancelable)e.preventDefault();
     if(x<0)return drawer(false);
     if(navAt>=at)return;

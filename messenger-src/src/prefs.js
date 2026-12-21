@@ -27,7 +27,7 @@ function loadServerPrefs(){const p=me()&&me().prefs;if(p&&typeof p==='object'&&O
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isDark(){return PREFS.theme==='dark'||(PREFS.theme==='system'&&darkMQ.matches)}
 function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.toggle('dark',isDark());r.classList.toggle('compact',PREFS.density==='compact');
- if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
+ r.classList.toggle('mono',PREFS.accent==='mono'||!PREFS.accent);if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
  // bubbles are squarer since Dec 21 (Paul2: "the chat bubbles should be more squared")
  st.setProperty('--r-bubble',{round:'12px',soft:'8px',square:'4px'}[PREFS.bubble]||'12px');
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');

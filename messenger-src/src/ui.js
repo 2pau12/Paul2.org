@@ -88,10 +88,10 @@ const AVC=['#e5484d','#f07c1e','#d9a400','#1fa855','#0f9d8a','#0ea5e9','#2b5cff'
 const hue=id=>{let h=0;for(const c of String(id||''))h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
 const initials=s=>{s=String(s||'').replace(/^@/,'').trim();if(!s)return'?';const w=s.split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:s.slice(0,2)).toUpperCase()};
 function av(u,cls){cls=cls||'';if(!u)return'<span class="av '+cls+'">'+I('user')+'</span>';
- if(u.avatar&&!u.gone)return'<span class="av '+cls+'" style="background:'+hue(u.id)+'"><img src="'+esc(fileUrl(u,u.avatar,'100x100'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
- return'<span class="av '+cls+'" style="background:'+hue(u.id)+'">'+esc(initials(u.name||u.username))+'</span>'}
-function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g._src)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(g._src)+'" alt="" onerror="this.remove()"></span>';if(g.image&&!g.meta)return'<span class="av '+cls+'" style="background:'+hue(g.id)+'"><img src="'+esc(fileUrl(g,g.image,'96x96'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
- return'<span class="av '+cls+'" style="background:'+hue(g.id)+'">'+I('users')+'</span>'}
+ if(u.avatar&&!u.gone)return'<span class="av '+cls+'" style="--c:'+hue(u.id)+';background:'+hue(u.id)+'"><img src="'+esc(fileUrl(u,u.avatar,'100x100'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+ return'<span class="av '+cls+'" style="--c:'+hue(u.id)+';background:'+hue(u.id)+'">'+esc(initials(u.name||u.username))+'</span>'}
+function gav(g,cls){cls=cls||'';if(!g)return av(null,cls);if(g._src)return'<span class="av '+cls+'" style="--c:'+hue(g.id)+';background:'+hue(g.id)+'"><img src="'+esc(g._src)+'" alt="" onerror="this.remove()"></span>';if(g.image&&!g.meta)return'<span class="av '+cls+'" style="--c:'+hue(g.id)+';background:'+hue(g.id)+'"><img src="'+esc(fileUrl(g,g.image,'96x96'))+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+ return'<span class="av '+cls+'" style="--c:'+hue(g.id)+';background:'+hue(g.id)+'">'+I('users')+'</span>'}
 const nameColor=id=>hue(id);
 
 /* time */

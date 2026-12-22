@@ -58,8 +58,12 @@ final class NotificationService: UNNotificationServiceExtension {
         }
         async let face = Pictures.load(from.picture(small: true), timeout: 6)
 
+        let ticks = Ticks()
         if kind == "msg" {
-            Task { await arrived(chat, info["at"] as? String ?? "") }
+            Task {
+                await arrived(chat, info["at"] as? String ?? "")
+                ticks.sent = true
+            }
             var unread = Store.unread
             unread.insert(chat)
             Store.unread = unread
@@ -79,8 +83,14 @@ final class NotificationService: UNNotificationServiceExtension {
         } else {
             return c
         }
-        return await dress(c, kind: kind, from: from, face: await face, chat: chat, group: name)
+        let done = await dress(c, kind: kind, from: from, face: await face, chat: chat, group: name)
+        // this helper stops as soon as the notification is there, so the ticks get a moment to go out first
+        for _ in 0..<12 where kind == "msg" && !ticks.sent { try? await Task.sleep(nanoseconds: 100_000_000) }
+        return done
     }
+
+    @MainActor
+    private final class Ticks { var sent = false }
 
     /// The message as readable text: it came along when it was short, otherwise it is fetched.
     @MainActor

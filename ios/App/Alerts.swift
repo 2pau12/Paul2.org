@@ -38,11 +38,13 @@ final class Alerts: NSObject {
         }
     }
 
-    /// Asks once, right after logging in.
+    /// Asks once, right after logging in. Whoever says yes is asked for the microphone too: iOS can't do that on a locked
+    /// phone, so the first call there would be silent.
     func ask() async -> String {
         if await center.notificationSettings().authorizationStatus == .notDetermined {
-            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+            let yes = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
             Devices.shared.sync()
+            if yes { _ = await CallMedia.microphoneAllowed() }
         }
         return await state()
     }

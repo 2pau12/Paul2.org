@@ -31,6 +31,13 @@ enum Store {
         return nil
     }
 
+    /// After a restart nothing here can be read until somebody types the code of the phone. A call can come in before that.
+    static var closed: Bool {
+        var q = query("push", shared: true)
+        q[kSecReturnData] = true
+        return SecItemCopyMatching(q as CFDictionary, nil) == errSecInteractionNotAllowed
+    }
+
     static func setSecret(_ name: String, _ value: Data?) {
         for shared in [true, false] {
             let q = query(name, shared: shared)

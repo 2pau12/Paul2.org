@@ -53,6 +53,7 @@ enum Demo {
         Task {
             while true {
                 var now = await CallCenter.shared.current?.counts() ?? ["phase": "none"]
+                now["call"] = now["phase"] as? String == "none" ? "none" : RootController.shared.covered ? "full" : "small"
                 now["page"] = (try? await web?.evaluateJavaScript("document.querySelector('#app,#auth')?location.hash||'#':''")) as? String ?? ""
                 try? JSONSerialization.data(withJSONObject: now).write(to: file, options: .atomic)
                 try? await Task.sleep(nanoseconds: 300_000_000)
@@ -79,13 +80,12 @@ enum Demo {
         case "js": web?.evaluateJavaScript(rest, completionHandler: nil)
         case "answer": calls.current.map(calls.answer)
         case "hangup": calls.current.map(calls.hangUp)
-        case "camera": if let c = calls.current { Task { await c.turnCamera(!c.cameraOn) } }
+        case "camera": calls.current.map { calls.camera($0, !$0.cameraOn) }
         case "alert": await alert(rest)
         case "alerts": await sendAlerts()
         case "reply":       // as if typed under a notification: "reply u:<person> <text>"
             let chat = String(rest.prefix { $0 != " " })
             do { try await Outbox.send(String(rest.dropFirst(chat.count + 1)), to: chat) } catch { NSLog("Nefima demo: reply not sent: %@", "\(error)") }
-        case "up", "side": root.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: what == "up" ? .portrait : .landscapeRight))
         default: NSLog("Nefima demo: I don't know %@", line)
         }
     }

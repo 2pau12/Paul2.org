@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Takes the pictures that need a finger: the keyboard, and notifications while Nefima is closed. The others come from
@@ -56,15 +57,33 @@ final class PicturesTests: XCTestCase {
 
     private func lock() { XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")) }
 
+    /// A locked iPad goes dark after a while. A picture of a dark screen is a very small file; the lock button turns it on.
+    private func wake() {
+        for _ in 0..<3 where XCUIScreen.main.screenshot().pngRepresentation.count < 300_000 {
+            lock()
+            pause(2)
+        }
+    }
+
+    /// Opens the chat with Mila and waits for her last message.
+    private func chat(_ more: [String: String] = [:]) -> (app: XCUIApplication, newest: XCUIElement) {
+        let app = start(["NEFIMA_PAGE": folder + "/page.html", "NEFIMA_GO": "#/u/u_mila"].merging(more) { $1 }, wait: 5)
+        let newest = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "video call tonight")).firstMatch
+        XCTAssertTrue(newest.waitForExistence(timeout: 60), "the chat didn't open")
+        return (app, newest)
+    }
+
     // MARK: -
 
     func test1Typing() {
-        let app = start(["NEFIMA_PAGE": folder + "/page.html", "NEFIMA_GO": "#/u/u_mila"], wait: 5)
-        app.webViews.textViews.firstMatch.tap()
+        let (app, newest) = chat()
+        let field = app.webViews.textViews.firstMatch
+        field.tap()
         let tip = app.buttons["Continue"]       // Apple's "Speed up your typing", once on every new iPhone
         if tip.waitForExistence(timeout: 3) { tip.tap() }
         pause(2)
         take("typing")
+        XCTAssertLessThanOrEqual(newest.frame.maxY, field.frame.minY, "the newest message is behind the keyboard")
     }
 
     func test2Notifications() {
@@ -80,11 +99,13 @@ final class PicturesTests: XCTestCase {
         lock()
         XCTAssertTrue(alert("BBC News").waitForExistence(timeout: 90), "nothing on the lock screen")
         pause(2)
-        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.33)).tap()        // wakes the screen
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.33)).tap()        // keeps the screen on
         pause(1.5)
+        wake()
         take("alert-lockscreen")
         // A finger that stays on a notification opens it. They lie on top of each other, so the first time only spreads them out.
         for (who, name) in [("BBC News", "alert-list"), ("BBC News", "alert-news"), ("Noor", "alert-open")] where alert(who).exists {
+            wake()
             alert(who).press(forDuration: 1.2)
             pause(2)
             take(name)
@@ -112,5 +133,32 @@ final class PicturesTests: XCTestCase {
         take("alert-tapped")
         let state = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: folder + "/state.json"))) as? [String: Any]
         XCTAssertEqual(state?["page"] as? String, "#/u/u_mila")
+    }
+
+    /// Most iPads lie on their side. An iPhone always stays upright in Nefima.
+    func test4Sideways() throws {
+        try XCTSkipUnless(device.contains("iPad"))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        _ = chat()
+        pause(2)
+        take("chat-side")
+        tell("go #/news")
+        pause(3)
+        take("news-side")
+        let look = ["NEFIMA_FACES": "\(folder)/face0.jpg,\(folder)/face1.jpg", "NEFIMA_CAMERAS": "\(folder)/camera0.jpg,\(folder)/camera1.jpg"]
+        let small = chat(look.merging(["NEFIMA_DEMO": "video+small"]) { $1 }).app
+        let video = small.buttons["small video"].firstMatch
+        XCTAssertTrue(video.waitForExistence(timeout: 60), "no small video")
+        pause(2)
+        take("call-video-small-side")
+        for way in [UIDeviceOrientation.portrait, .landscapeLeft] {         // the small video stays on the screen
+            XCUIDevice.shared.orientation = way
+            pause(3)
+            XCTAssertTrue(small.windows.firstMatch.frame.contains(video.frame), "the small video is gone: \(video.frame)")
+        }
+        video.tap()
+        pause(3)
+        take("call-video-side")
+        XCUIDevice.shared.orientation = .portrait
     }
 }

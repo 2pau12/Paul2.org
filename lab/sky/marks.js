@@ -47,7 +47,7 @@ export function makeMarks(h) {
   /* ----- a new marker: the map moves, the marker stands still in the middle ----- */
   const big = pin(); big.el.classList.add('big'); $('#pin').append(big.el);
   function begin(at) {
-    say(''); if (account.me && M.list.length >= M.most) { select(null); $('#marks').scrollIntoView({ block: 'center' }); return say(`You already have ${M.most} markers. Remove one first.`); }
+    say(''); if (account.me && M.list.length >= M.most) { select(null); h.tab('places'); return say(`You already have ${M.most} markers. Remove one first.`); }
     $('#put-n').value = ''; select({ kind: 'put' }); const m = h.earth().map, z = m.getZoom();
     if (at) m.flyTo({ center: [at.lon, at.lat], zoom: Math.max(z, 13), pitch: 0, duration: 1600 }); else if (z < 9) m.flyTo({ center: [S.spot.lon, S.spot.lat], zoom: S.how === 'gps' ? 14 : 10, pitch: 0, bearing: 0, duration: 2000 });
   }
@@ -57,7 +57,7 @@ export function makeMarks(h) {
   }
   async function put() {
     const c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng), d = { name: $('#put-n').value.trim() || (n ? n.name : 'My marker'), lat: +c.lat.toFixed(5), lon: +(((c.lng + 540) % 360) - 180).toFixed(5) };
-    $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); select(null); paintList(); h.tags(); return account.join(d.name); }
+    $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); select(null); h.tab('places'); paintList(); h.tags(); return account.join(d.name); }
     const b = $('#put-go'); b.disabled = true; await plant(d); b.disabled = false;
   }
   async function plant(d) { const r = await ask('', { body: d }); if (!r) return; M.draft = null; keep.set('draft', null); const m = r.marks[r.marks.length - 1]; select({ kind: 'mark', id: m.id }, true); paintList(); }
@@ -76,7 +76,7 @@ export function makeMarks(h) {
   // What happened while you were away, on top of everything else.
   function paintNews() {
     const l = M.list.filter((m) => Date.now() - Math.max(m.seen, m.made) > 20 * 60000 && words(m.new)), n = l.reduce((a, m) => ({ planes: a.planes + m.new.planes, stations: a.stations + m.new.stations, sats: a.sats + m.new.sats }), { planes: 0, stations: 0, sats: 0 }), box = $('#news'), was = box.hidden;
-    box.hidden = !l.length; document.documentElement.classList.toggle('news', !!l.length); if (l.length) { set($('#news-t'), `While you were away, ${l.length === 1 ? l[0].name : `${l.length} of your places`} had ${words(n)} above ${l.length === 1 ? 'it' : 'them'}.`); $('#news-b').onclick = () => (l.length === 1 ? select({ kind: 'mark', id: l[0].id }, true) : $('#marks').scrollIntoView({ behavior: 'smooth', block: 'start' })); }
+    box.hidden = !l.length; document.documentElement.classList.toggle('news', !!l.length); if (l.length) { set($('#news-t'), `While you were away, ${l.length === 1 ? l[0].name : `${l.length} of your places`} had ${words(n)} above ${l.length === 1 ? 'it' : 'them'}.`); $('#news-b').onclick = () => (l.length === 1 ? select({ kind: 'mark', id: l[0].id }, true) : h.tab('places')); }
     if (was !== box.hidden && h.earth()) h.pad();
   }
 
@@ -122,6 +122,7 @@ export function makeMarks(h) {
   function tags() {
     return all().map((m) => ({ id: 'm' + m.id, cls: 'mark' + (S.sel && S.sel.kind === 'mark' && S.sel.id === m.id ? ' pick' : ''), a: m.name, b: m.new && m.new.planes ? `${W.nf(m.new.planes)} new` : '', v: () => onGlobe(m.lat, m.lon), top: 4, pic: pin }));
   }
+  const where = () => all().map((m) => ({ lat: m.lat, lon: m.lon, n: m.name, pin: true }));
   function under(pt) { for (const m of all()) { const p = h.earth().at(onGlobe(m.lat, m.lon)); if (p && !p.hidden && Math.abs(p.x - pt.x) < 17 && pt.y > p.y - 36 && pt.y < p.y + 8) return m.id ? { kind: 'mark', id: m.id } : { kind: 'draft' }; } return null; }
   // Everything for the marker that was picked, and the one that is being put. shown: the picked thing changed.
   function paint(o, shown) {
@@ -134,7 +135,7 @@ export function makeMarks(h) {
   $('#mark-go').onclick = () => { const m = find(M.one.id); h.stand(m.lat, m.lon, m.name); };
   for (const b of document.querySelectorAll('.acc')) b.onclick = () => (account.me ? account.mine() : account.login());
   return {
-    M, load, begin, tags, under, paint, owns: (o) => !!o && (o.kind === 'mark' || o.kind === 'put'), at: (o) => (o.kind === 'mark' ? find(o.id) || (M.one && M.one.m) : null), lift: (up) => $('#pin').classList.toggle('up', up),
+    M, load, begin, tags, where, under, paint, owns: (o) => !!o && (o.kind === 'mark' || o.kind === 'put'), at: (o) => (o.kind === 'mark' ? find(o.id) || (M.one && M.one.m) : null), lift: (up) => $('#pin').classList.toggle('up', up),
     async changed(inside) { M.one = null; say(''); if (S.sel && S.sel.kind === 'mark') select(null); await load(); if (inside && M.draft) await plant(M.draft); },
     async all(t) { const r = await call('/now/marks' + tz(), { token: t }); if (!r.ok) return null; for (const m of r.data.marks) { m.log = []; for (let before = 0, more = true; more;) { const q = await call(`/now/marks/${m.id}${tz()}${before ? '&before=' + before : ''}`, { token: t }); if (!q.ok) return null; m.log.push(...q.data.log); more = q.data.more; before = q.data.log.length ? q.data.log[q.data.log.length - 1].t : 0; } } return r.data.marks; },
   };

@@ -6,16 +6,33 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#000000">
-<title>What's flying over you</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0c0e">
+<title>Oradaro: what's flying over you</title>
 <meta name="description" content="Every satellite, space station, plane and rocket above your exact spot, live.">
+<script src="theme.js"></script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="app.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Overyo">
+<meta name="apple-mobile-web-app-title" content="Oradaro">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="engine.js">
+<link rel="modulepreload" href="words.js">
+<link rel="modulepreload" href="truth.js">
+<link rel="modulepreload" href="earth.js">
+<link rel="modulepreload" href="shapes.js">
+<link rel="modulepreload" href="pack.js">
+<link rel="modulepreload" href="look.js">
+<link rel="modulepreload" href="brand.js">
+<link rel="modulepreload" href="account.js">
+<link rel="modulepreload" href="marks.js">
+<link rel="modulepreload" href="layers.js">
+<link rel="modulepreload" href="vendor/satellite.js">
+<link rel="modulepreload" href="vendor/astronomy.js">
+<link rel="modulepreload" href="vendor/compass.js">
+<link rel="modulepreload" href="vendor/map/maplibre-gl.mjs">
 </head>
 <body>
 <div id="map"></div>
@@ -24,54 +41,86 @@
 
 <header id="top">
   <h2 id="brand"></h2>
-  <button class="acc text" type="button">Log in</button>
-  <div id="tools">
-    <button id="find" type="button"><span>Search</span></button>
-    <button id="t-mark" type="button" aria-label="Put a marker"></button>
-    <button id="t-me" type="button" aria-label="Go to my spot"></button>
-    <button id="t-far" type="button" aria-label="See the whole Earth"></button>
-    <button id="t-in" type="button" class="pc" aria-label="Closer"></button>
-    <button id="t-out" type="button" class="pc" aria-label="Farther"></button>
-  </div>
+  <button id="look-2" class="bare pc theme" type="button" aria-label="Light or dark"></button>
+  <button class="acc bare pc" type="button">Log in</button>
 </header>
+<button id="find" type="button"><span>Search a plane, satellite, rocket or place</span></button>
+<div id="tools">
+  <button id="t-in" type="button" class="pc" aria-label="Closer"></button>
+  <button id="t-out" type="button" class="pc" aria-label="Farther"></button>
+  <button id="t-me" type="button" aria-label="Go to my spot"></button>
+  <button id="t-far" type="button" aria-label="See the whole Earth"></button>
+  <button id="t-mark" type="button" aria-label="Put a marker"></button>
+</div>
+<div id="time"><button id="live" type="button"><i></i><b id="clock">Live</b></button><button id="fast" type="button">60× faster</button>
+  <div id="credit"><button id="credit-b" type="button" class="phone" aria-label="Where the map and the data come from" aria-expanded="true">©</button><p id="credit-t"><span><a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>.</span> <span>Earth: NASA<span id="credit-p"></span></span></p></div></div>
 
-<div id="time"><button id="live" type="button"><i></i><b id="clock">Live</b></button><button id="fast" type="button">60× faster</button></div>
-<p id="credit"><a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. Earth: NASA<span id="credit-p"></span></p>
+<nav id="tabs" aria-label="Pages">
+  <button type="button" data-tab="now" aria-current="page">Now</button>
+  <button type="button" data-tab="next">Next</button>
+  <button type="button" id="look-1" class="go phone">Look up</button>
+  <button type="button" data-tab="places">Places</button>
+  <button type="button" data-tab="more" class="phone">More</button>
+</nav>
 
 <div id="scroll">
 <div id="space"></div>
 <main id="sheet">
   <section id="home">
     <p id="news" hidden><span id="news-t"></span> <button id="news-b" class="text" type="button">Show me</button></p>
-    <h1><span id="n">0</span> <span id="n-w">things are above you right now</span></h1>
-    <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
-    <p id="spot-msg" class="warn" hidden></p>
-    <div class="row-btn"><button id="look" class="main" type="button">Look up</button><button id="to-next" class="soft" type="button">What's coming</button></div>
-    <p id="see"></p>
 
-    <h2 id="now-h">Straight above you</h2>
-    <ol id="now" class="list"></ol>
-    <button id="more" class="text" type="button">Show more</button>
-    <p id="planes-note" class="dim"></p>
+    <div id="tab-now">
+      <h1 id="head"><span id="head-t">Finding out what is over your head</span></h1>
+      <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
+      <p id="spot-msg" class="warn" hidden></p>
+      <button id="look" class="main pc" type="button">Look up</button>
+      <p id="see"></p>
 
-    <section id="marks">
-      <h2 id="marks-h">Mark a place</h2>
-      <p id="marks-p"></p>
-      <ol id="marks-l" class="list"></ol>
-      <p id="marks-msg" class="warn" hidden></p>
-      <div class="acts"><button id="marks-new" class="soft" type="button">Put a marker</button><button id="marks-in" class="text" type="button">I have an account</button></div>
-    </section>
+      <div id="now-box"><h2 id="now-h">Look now</h2><ol id="now" class="list"></ol></div>
 
-    <h2>All of them</h2>
-    <ul id="mix"></ul>
+      <div id="planes-box"><h2>Planes near you</h2><ol id="planes" class="list"></ol>
+      <button id="more" class="text" type="button">Show more</button>
+      <p id="planes-note" class="dim"></p></div>
 
-    <h2 id="next-h">What you can see next</h2>
-    <ol id="next" class="times"></ol>
+      <h2>Over your head, layer by layer</h2>
+      <div id="layers"></div>
+      <p id="layers-p" class="dim"></p>
 
-    <h2>Next rockets</h2>
-    <ol id="rockets" class="times"></ol>
+      <h2>In your whole sky</h2>
+      <p id="mix-p" class="dim"></p>
+      <ul id="mix"></ul>
+      <p id="mix-w" class="dim" hidden></p>
+    </div>
 
-    <footer><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><button class="acc text" type="button">Log in</button></footer>
+    <div id="tab-next" hidden>
+      <h1>What you can see next</h1>
+      <ol id="next" class="times"></ol>
+      <h2>Next rockets</h2>
+      <ol id="rockets" class="times"></ol>
+    </div>
+
+    <div id="tab-places" hidden>
+      <section id="marks">
+        <h1 id="marks-h">Mark a place</h1>
+        <p id="marks-p"></p>
+        <ol id="marks-l" class="list"></ol>
+        <p id="marks-msg" class="warn" hidden></p>
+        <div class="acts"><button id="marks-new" class="main" type="button">Put a marker</button><button id="marks-in" class="text" type="button">I have an account</button></div>
+      </section>
+    </div>
+
+    <div id="tab-more" hidden>
+      <h1>More</h1>
+      <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
+      <ul class="menu">
+        <li><button class="acc" type="button">Log in</button></li>
+        <li><a href="privacy.html">Your data</a></li>
+        <li><a href="rules.html">Rules</a></li>
+        <li><a href="credits.html">Sources and licences</a></li>
+      </ul>
+    </div>
+
+    <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a></footer>
   </section>
   <section id="put" hidden>
     <button id="put-x" class="text back" type="button">Back</button>
@@ -94,6 +143,7 @@
   </section>
   <section id="card" hidden>
     <button id="card-x" class="text back" type="button">Back</button>
+    <div id="card-pic"></div>
     <h1 id="card-t"></h1>
     <p id="card-w"></p>
     <p id="card-s"></p>

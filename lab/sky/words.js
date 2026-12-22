@@ -49,7 +49,7 @@ export function satWords(name, kind, year) {
   if (/^\d{4}-\d{3}[A-Z]*$/.test(n)) return { title: 'Satellite without a name', what: `It has been up there since ${n.slice(0, 4)}, and nobody has published what it is.` };
   const dtc = /\[DTC\]/.test(n), ob = n.match(/^(.*?) OBJECT ([A-Z]+)$/); if (ob) return { title: `New satellite ${ob[2]}`, what: `It came up with ${cap(ob[1].toLowerCase())} and has no public name yet.` };
   const nice = n.replace(/\s*\[(DTC|\+|-|P|S|B|D)\]/g, '').replace(/^STARLINK-/, 'Starlink ').replace(/^HULIANWANG DIGUI-/, 'Guowang ').replace(/^HULIANWANG JISHU SHIYAN /, 'Guowang test ').replace(/^ONEWEB-/, 'OneWeb ').replace(/^KUIPER-/, 'Kuiper ').replace(/^NAVSTAR (\d+).*/, 'GPS satellite $1').replace(/^COSMOS/, 'Kosmos').replace(/^SPACEMOBILE-/, 'BlueBird ');
-  return { title: /[a-z]/.test(nice) ? nice : cap(nice.toLowerCase()).replace(/\b([a-z])/g, (m, a, i) => (i ? a.toUpperCase() : a)).replace(/\(([A-Z]{4,})(?=[ )])/g, (m, a) => '(' + cap(a.toLowerCase())), what: dtc ? "One of SpaceX's satellites that reach ordinary phones, where there is no mast." : f ? f[1] : KIND_WORDS[kind] || KIND_WORDS.other };
+  return { title: (/[a-z]/.test(nice) ? nice : cap(nice.toLowerCase()).replace(/\b([a-z])/g, (m, a, i) => (i ? a.toUpperCase() : a))).replace(/\(([A-Z]{4,})(?=[ )-])/g, (m, a) => '(' + cap(a.toLowerCase())), what: dtc ? "One of SpaceX's satellites that reach ordinary phones, where there is no mast." : f ? f[1] : KIND_WORDS[kind] || KIND_WORDS.other };
 }
 export const FLEETS = [[/^STARLINK/, 'Starlink'], [/^ONEWEB/, 'OneWeb'], [/^(KUIPER|LEO-|AMAZON)/, 'Amazon'], [/^QIANFAN/, 'Qianfan'], [/^HULIANWANG/, 'Guowang'], [/^(NAVSTAR|GPS|GSAT0|BEIDOU|IRNSS|NVS|QZS)|GLONASS|GALILEO|COSMOS \d+ \(7/, 'navigation'], [/ R\/B/, 'old rocket stages']];
 // Rough brightness 1000 km away and half lit; smaller is brighter. Used only to say bright, average or faint.
@@ -57,7 +57,7 @@ export function satStd(name) {
   const T = [[/^ISS/, -1.8], [/^CSS/, -0.3], [/^SPACEMOBILE|^BLUEBIRD/, 1.2], [/^HST/, 2.2], [/^ACS3/, 2.4], [/^SL-16/, 2.9], [/^H-2A/, 3.3], [/^ARIANE 5/, 3.2], [/^(ENVISAT|TERRA|AQUA|MIDORI|OKEAN)/, 3.8], [/^CZ-/, 3.7], [/^(SL-14|SL-3|SL-4|ATLAS|TITAN|DELTA)/, 4.1], [/^SL-8/, 4.6]];
   const f = T.find((q) => q[0].test(name)); return f ? f[1] : 4.3;
 }
-export const howBright = (m) => (m < -1.5 ? 'brighter than any star' : m < 0.8 ? 'as bright as the brightest stars' : m < 2.3 ? 'as bright as the stars of the Big Dipper' : m < 3.6 ? 'like an ordinary star' : 'faint');
+export const howBright = (m) => (m < -1.5 ? 'very bright, hard to miss' : m < 0.8 ? 'bright' : m < 2.3 ? 'easy to see' : m < 3.6 ? 'a small point of light' : 'faint');
 
 /* ---------- planes ---------- */
 const TYPE = [[/^A19N|^A319/, 'Airbus A319'], [/^A20N/, 'Airbus A320neo'], [/^A320/, 'Airbus A320'], [/^A21N/, 'Airbus A321neo'], [/^A321/, 'Airbus A321'], [/^A318/, 'Airbus A318'], [/^BCS/, 'Airbus A220'], [/^A33/, 'Airbus A330'], [/^A34/, 'Airbus A340'], [/^A35/, 'Airbus A350'], [/^A38/, 'Airbus A380'], [/^A30|^A31/, 'Airbus A300'],

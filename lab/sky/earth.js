@@ -215,13 +215,15 @@ function mapStyle(font, lang) {
       src('water', 'water', { type: 'fill', minzoom: 3, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#0a0d12' } }),
       src('river', 'waterway', { type: 'line', minzoom: 7, paint: { 'line-color': '#0a0d12', 'line-width': ramp(7, .6, 14, 3) } }),
       src('runway', 'aeroway', { type: 'line', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['runway', 'taxiway']]], paint: { 'line-color': '#3a4149', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, ['match', ['get', 'class'], 'runway', 1.2, .3], 15, ['match', ['get', 'class'], 'runway', 26, 6]] } }),
-      src('street', 'transportation', { type: 'line', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'track', 'path', 'tertiary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#262b31', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, .5, 17, 9] } }),
-      src('road', 'transportation', { type: 'line', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['secondary', 'primary', 'trunk']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2d333a', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 17, 14] } }),
-      src('motorway', 'transportation', { type: 'line', minzoom: 5, filter: ['==', ['get', 'class'], 'motorway'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3b424a', 'line-opacity': ramp(5, 0, 6.5, 1), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 5, .5, 17, 18] } }),
-      src('house', 'building', { type: 'fill', minzoom: 14, paint: { 'fill-color': '#20252b', 'fill-opacity': ramp(14, 0, 15, 1) } }),
+      src('street', 'transportation', { type: 'line', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'track', 'path', 'tertiary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(12, '#2b3138', 15, '#444c56'), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, .5, 17, 9] } }),
+      src('road', 'transportation', { type: 'line', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['secondary', 'primary', 'trunk']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(8, '#2f353d', 12, '#48515c', 15, '#566170'), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 17, 14] } }),
+      src('motorway', 'transportation', { type: 'line', minzoom: 5, filter: ['==', ['get', 'class'], 'motorway'], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(6, '#3b424a', 12, '#5c6774', 15, '#6a7685'), 'line-opacity': ramp(5, 0, 6.5, 1), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 5, .5, 17, 18] } }),
+      src('house', 'building', { type: 'fill', minzoom: 14, paint: { 'fill-color': '#272d34', 'fill-opacity': ramp(14, 0, 15, 1) } }),
       { id: 'face', type: 'custom' },
       src('border', 'boundary', { type: 'line', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': ramp(1, .16, 3, .24, 6, .34), 'line-width': ramp(1, .5, 6, 1.1) } }),
       src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': .1, 'line-width': .6 } }),
+      src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: ink('#b4bcc5') }),
+      src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: ink('#8b949e') }),
       src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: ink('#8f99a3') }),
       src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: ink('#98a2ac') }),
       src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink('#dfe4e8'), { 'text-opacity': ramp(3.6, 0, 4.1, 1) }) }),
@@ -246,7 +248,12 @@ export class Earth {
     const m = this.map;
     m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); this.emit('ready'); });
     m.on('move', () => { this.moved = performance.now(); });
-    m.on('click', (e) => this.emit('tap', e.point));
+    // A tap, or a long press (on a computer: the right button).
+    let timer = 0, held = -1e4, from = null; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); this.emit('hold', pt); } };
+    m.on('touchstart', (e) => { clearTimeout(timer); if (e.points.length > 1) return; from = e.point; timer = setTimeout(() => press(from), 520); });
+    m.on('touchmove', (e) => { if (!from || Math.hypot(e.point.x - from.x, e.point.y - from.y) > 9) clearTimeout(timer); });
+    m.on('touchend', () => clearTimeout(timer)); m.on('touchcancel', () => clearTimeout(timer)); m.on('contextmenu', (e) => press(e.point));
+    m.on('click', (e) => { if (performance.now() - held > 900) this.emit('tap', e.point); });
     m.on('error', (e) => { this.emit('trouble', e.error); });
   }
   on(k, f) { (this.subs[k] ||= []).push(f); return this; }
@@ -266,6 +273,9 @@ export class Earth {
     const x = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], y = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], w = m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15];
     if (w <= 0) return null;
     return { x: (x / w * .5 + .5) * this.w, y: (.5 - y / w * .5) * this.h, hidden: this.behind(v) };
+  }
+  ground(pt) { // the place on the Earth under a point of the screen, null beside the Earth
+    const g = this.map.unproject(pt), p = this.at(onGlobe(g.lat, g.lng)); return p && !p.hidden && Math.hypot(p.x - pt.x, p.y - pt.y) < 4 ? { lat: g.lat, lon: ((g.lng + 540) % 360) - 180 } : null;
   }
   behind(v) {
     const c = this.cam, d = [v[0] - c[0], v[1] - c[1], v[2] - c[2]], L = Math.hypot(...d), b = -(c[0] * d[0] + c[1] * d[1] + c[2] * d[2]) / L;
@@ -331,7 +341,7 @@ export class Earth {
         const z = E.map.getZoom();
         gl.useProgram(P.p); gl.bindVertexArray(vao);
         gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
-        gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, .34);
+        gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, .34 * (1 - clamp((z - 6) / 3, 0, 1))); // close to the ground the streets must be readable at night too
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
         gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);

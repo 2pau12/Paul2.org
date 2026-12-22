@@ -20,11 +20,14 @@
 <body>
 <div id="map"></div>
 <div id="tags" aria-hidden="true"></div>
+<div id="pin" aria-hidden="true"></div>
 
 <header id="top">
   <h2 id="brand"></h2>
+  <button class="acc text" type="button">Log in</button>
   <div id="tools">
     <button id="find" type="button"><span>Search</span></button>
+    <button id="t-mark" type="button" aria-label="Put a marker"></button>
     <button id="t-me" type="button" aria-label="Go to my spot"></button>
     <button id="t-far" type="button" aria-label="See the whole Earth"></button>
     <button id="t-in" type="button" class="pc" aria-label="Closer"></button>
@@ -39,6 +42,7 @@
 <div id="space"></div>
 <main id="sheet">
   <section id="home">
+    <p id="news" hidden><span id="news-t"></span> <button id="news-b" class="text" type="button">Show me</button></p>
     <h1><span id="n">0</span> <span id="n-w">things are above you right now</span></h1>
     <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
     <p id="spot-msg" class="warn" hidden></p>
@@ -50,6 +54,14 @@
     <button id="more" class="text" type="button">Show more</button>
     <p id="planes-note" class="dim"></p>
 
+    <section id="marks">
+      <h2 id="marks-h">Mark a place</h2>
+      <p id="marks-p"></p>
+      <ol id="marks-l" class="list"></ol>
+      <p id="marks-msg" class="warn" hidden></p>
+      <div class="acts"><button id="marks-new" class="soft" type="button">Put a marker</button><button id="marks-in" class="text" type="button">I have an account</button></div>
+    </section>
+
     <h2>All of them</h2>
     <ul id="mix"></ul>
 
@@ -59,7 +71,26 @@
     <h2>Next rockets</h2>
     <ol id="rockets" class="times"></ol>
 
-    <footer><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a></footer>
+    <footer><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><button class="acc text" type="button">Log in</button></footer>
+  </section>
+  <section id="put" hidden>
+    <button id="put-x" class="text back" type="button">Back</button>
+    <h2>Move the map under the marker</h2>
+    <p id="put-w"></p>
+    <p id="put-msg" class="warn" role="alert" hidden></p>
+    <label class="field"><span>What do you call it?</span><input id="put-n" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+    <div class="row-btn"><button id="put-go" class="main" type="button">Put it here</button><button id="put-me" class="soft" type="button">My exact spot</button></div>
+    <button id="put-find" class="text" type="button">Search a place</button>
+  </section>
+  <section id="mark" hidden>
+    <button id="mark-x" class="text back" type="button">Back</button>
+    <h1 id="mark-t"></h1><input id="mark-i" class="big" type="text" maxlength="40" autocomplete="off" aria-label="Name of the marker" enterkeyhint="done" hidden>
+    <p id="mark-w"></p>
+    <p id="mark-s"></p>
+    <div class="row-btn"><button id="mark-go" class="main" type="button">See what's above it</button><button id="mark-name" class="soft" type="button">Rename</button></div>
+    <div id="mark-log"></div>
+    <button id="mark-more" class="text" type="button" hidden>Older ones</button>
+    <button id="mark-del" class="text" type="button">Remove this marker</button>
   </section>
   <section id="card" hidden>
     <button id="card-x" class="text back" type="button">Back</button>
@@ -67,7 +98,7 @@
     <p id="card-w"></p>
     <p id="card-s"></p>
     <div class="row-btn"><button id="card-go" class="main" type="button">Point me to it</button><button id="card-follow" class="soft" type="button">Follow it</button></div>
-    <dl id="card-f"></dl>
+    <dl id="card-f" class="facts"></dl>
     <ol id="card-next" class="times"></ol>
     <p id="card-src" class="dim"></p>
   </section>

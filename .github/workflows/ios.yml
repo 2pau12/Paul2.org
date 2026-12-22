@@ -7,13 +7,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]     # both kinds of Mac; there is often a queue for one of them
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
         with:

@@ -6,7 +6,7 @@ D=${RUNNER_TEMP:-/tmp}/nefima
 mkdir -p "$D"
 xcodebuild -project Nefima.xcodeproj -scheme Nefima -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "$D/build" -clonedSourcePackagesDirPath "$D/packages" \
-  ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build > "$D/build.log" 2>&1
+  ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build > "$D/build.log" 2>&1
 code=$?
 # only what matters: every error and warning in our own files once, or the end of the log when something else is wrong
 grep -E '(error|warning): ' "$D/build.log" | sed "s@$PWD/@@g" | sort -u | head -150

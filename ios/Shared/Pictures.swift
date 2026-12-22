@@ -55,9 +55,7 @@ enum Pictures {
         let r = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
         return r.image { c in
             let tint = UIColor(rgb: p.tint)
-            UIColor.white.setFill()
-            c.fill(CGRect(x: 0, y: 0, width: size, height: size))
-            tint.withAlphaComponent(0.18).setFill()
+            tint.mixed(with: .white, 0.82).setFill()        // not see-through: it also lies on a dark lock screen
             c.fill(CGRect(x: 0, y: 0, width: size, height: size))
             let text = NSAttributedString(string: p.initials, attributes: [
                 .font: UIFont.systemFont(ofSize: size * 0.38, weight: .bold), .foregroundColor: tint.mixed(with: .black, 0.15)])

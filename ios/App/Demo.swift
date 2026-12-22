@@ -81,6 +81,7 @@ enum Demo {
         case "hangup": calls.current.map(calls.hangUp)
         case "camera": if let c = calls.current { Task { await c.turnCamera(!c.cameraOn) } }
         case "alert": await alert(rest)
+        case "alerts": await sendAlerts()
         case "reply":       // as if typed under a notification: "reply u:<person> <text>"
             let chat = String(rest.prefix { $0 != " " })
             do { try await Outbox.send(String(rest.dropFirst(chat.count + 1)), to: chat) } catch { NSLog("Nefima demo: reply not sent: %@", "\(error)") }
@@ -89,8 +90,10 @@ enum Demo {
         }
     }
 
+    private static var alerts: [(content: UNNotificationContent, seconds: Double)] = []
+
     /// "alert <file> <seconds>": a notification (CI/pushes.py), filled in by the helper in Notify/. iOS doesn't start that
-    /// helper on a simulator, so its work is done here, and iOS shows the result after so many seconds.
+    /// helper on a simulator, so its work is done here. After "alerts" iOS shows them, each after its own number of seconds.
     private static func alert(_ line: String) async {
         let p = line.split(separator: " ").map(String.init)
         guard p.count == 2, let seconds = Double(p[1]), let d = FileManager.default.contents(atPath: p[0]),
@@ -101,9 +104,15 @@ enum Demo {
         c.body = text["body"] ?? ""
         c.sound = .default
         c.userInfo = push
-        let filled = await NotificationService.fill(c)
-        let later = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: filled, trigger: later))
+        alerts.append((await NotificationService.fill(c), seconds))
+    }
+
+    private static func sendAlerts() async {
+        for a in alerts {
+            let later = UNTimeIntervalNotificationTrigger(timeInterval: a.seconds, repeats: false)
+            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: a.content, trigger: later))
+        }
+        alerts = []
     }
 }
 #endif

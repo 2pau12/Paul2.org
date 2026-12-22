@@ -37,10 +37,17 @@ final class PicturesTests: XCTestCase {
         pause(1)
     }
 
-    /// A notification from CI/pushes.py that comes in after so many seconds, see alert() in ios/App/Demo.swift
-    private func push(_ name: String, in seconds: Int) {
-        try? "alert \(folder)/push-\(name).json \(seconds)".write(toFile: folder + "/todo", atomically: true, encoding: .utf8)
-        for _ in 0..<100 where FileManager.default.fileExists(atPath: folder + "/todo") { pause(0.2) }
+    /// Something for the app to do, see act() in ios/App/Demo.swift. A busy Mac can take a while.
+    private func tell(_ line: String) {
+        try? line.write(toFile: folder + "/todo", atomically: true, encoding: .utf8)
+        for _ in 0..<600 where FileManager.default.fileExists(atPath: folder + "/todo") { pause(0.2) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder + "/todo"), "the app didn't do: " + line)
+    }
+
+    /// Notifications from CI/pushes.py, each after so many seconds
+    private func push(_ list: [(name: String, seconds: Int)]) {
+        for p in list { tell("alert \(folder)/push-\(p.name).json \(p.seconds)") }
+        tell("alerts")
     }
 
     private func alert(_ words: String) -> XCUIElement {
@@ -63,26 +70,30 @@ final class PicturesTests: XCTestCase {
     func test2Notifications() {
         let app = start(["NEFIMA_LOGIN": folder + "/messages.json", "NEFIMA_PAGE": folder + "/empty.html", "NEFIMA_PEOPLE": "Mila Jansen", "NEFIMA_FACES": folder + "/face0.jpg"])
         allow()
-        for n in ["group", "message2", "missed", "news"] { push(n, in: 45) }
-        push("message", in: 8)
+        push([("message", 10), ("group", 50), ("message2", 51), ("missed", 52), ("news", 53)])
         XCUIDevice.shared.press(.home)
         app.terminate()                         // Nefima is closed from here on
-        XCTAssertTrue(alert("Mila Jansen").waitForExistence(timeout: 20), "no banner")
-        pause(0.7)
+        XCTAssertTrue(alert("Mila Jansen").waitForExistence(timeout: 30), "no banner")
+        pause(1.5)
         take("alert-banner")
         pause(6)
         lock()
-        XCTAssertTrue(alert("BBC News").waitForExistence(timeout: 60), "nothing on the lock screen")
-        pause(1)
+        XCTAssertTrue(alert("BBC News").waitForExistence(timeout: 90), "nothing on the lock screen")
+        pause(2)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.33)).tap()        // wakes the screen
         pause(1.5)
         take("alert-lockscreen")
-        for (who, name) in [("BBC News", "alert-news"), ("Mila", "alert-open")] where alert(who).exists {
+        // A finger that stays on a notification opens it. They lie on top of each other, so the first time only spreads them out.
+        for (who, name) in [("BBC News", "alert-list"), ("BBC News", "alert-news"), ("Noor", "alert-open")] where alert(who).exists {
             alert(who).press(forDuration: 1.2)
-            pause(1.5)
+            pause(2)
             take(name)
+            if name == "alert-list" {
+                for other in ["Noor", "Missed"] { XCTAssertTrue(alert(other).exists, "not on the lock screen: " + other) }
+                continue
+            }
             home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap()        // closes it again
-            pause(1)
+            pause(1.5)
         }
     }
 
@@ -93,9 +104,9 @@ final class PicturesTests: XCTestCase {
             pause(1)
         }
         _ = start(["NEFIMA_PAGE": folder + "/page.html", "NEFIMA_GO": "#/news"], wait: 5)
-        push("message", in: 6)
+        push([("message", 10)])
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(alert("Mila Jansen").waitForExistence(timeout: 20), "no banner")
+        XCTAssertTrue(alert("Mila Jansen").waitForExistence(timeout: 30), "no banner")
         alert("Mila Jansen").tap()
         pause(3)
         take("alert-tapped")

@@ -87,7 +87,7 @@ export function makeMarks(h) {
   }
   async function fetchLog(id, before) {
     const r = await call(`/now/marks/${id}${tz()}${before ? '&before=' + before : ''}`, { token: token() }), o = M.one; if (!o || o.id !== id) return; if (r.status === 401) { account.out(); return select(null); } if (!r.ok) { o.bad = trouble(r, ''); return paintMark(true); }
-    const old = before ? o.log : []; o.log = [...old, ...r.data.log]; o.more = r.data.more; if (!o.got || !before) { const first = !o.got; o.got = true; if (first) o.new = r.data.mark.new; o.by = r.data.mark.by; } o.bad = ''; o.at = Date.now(); paintMark(true);
+    const old = before ? o.log : []; o.log = [...old, ...r.data.log]; o.more = r.data.more; if (!o.got || !before) { const first = !o.got; o.got = true; if (first) { o.new = r.data.mark.new; o.from = Math.max(r.data.mark.seen, r.data.mark.made); } o.by = r.data.mark.by; } o.bad = ''; o.at = Date.now(); paintMark(true);
   }
   function day(box, q, m, from) { // a day in numbers, and how much of it the planes could really be followed
     const all = (Math.min(Date.now(), from + 864e5) - Math.max(from, m.made)) / 1000, l = [q.planes && many(q.planes, 'plane', 'planes'), q.stations && many(q.stations, 'station pass', 'station passes'), q.sats && many(q.sats, 'satellite', 'satellites') + ' high above it'].filter(Boolean);

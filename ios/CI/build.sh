@@ -1,13 +1,15 @@
 #!/bin/bash
-# Builds the app for the simulator. Needs the project (CI/web.sh, then xcodegen).
+# Builds the app and everything that tests it, for the simulator. Needs the project (CI/web.sh, then xcodegen).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 D=${RUNNER_TEMP:-/tmp}/nefima
 mkdir -p "$D"
-xcodebuild -project Nefima.xcodeproj -scheme Nefima -configuration Debug -sdk iphonesimulator \
-  -destination 'generic/platform=iOS Simulator' -derivedDataPath "$D/build" -clonedSourcePackagesDirPath "$D/packages" \
-  ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build > "$D/build.log" 2>&1
-code=$?
+code=0; : > "$D/build.log"
+for scheme in Nefima CallTest Pictures; do
+  xcodebuild -project Nefima.xcodeproj -scheme $scheme -configuration Debug -sdk iphonesimulator \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$D/build" -clonedSourcePackagesDirPath "$D/packages" \
+    ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build-for-testing >> "$D/build.log" 2>&1 || { code=$?; break; }
+done
 # only what matters: every error and warning in our own files once, or the end of the log when something else is wrong
 grep -E '(error|warning): ' "$D/build.log" | sed "s@$PWD/@@g" | sort -u | head -150
 [ $code = 0 ] || tail -25 "$D/build.log"

@@ -17,7 +17,8 @@ final class CallTests: XCTestCase {
     private func pause(_ s: TimeInterval) { RunLoop.current.run(until: Date().addingTimeInterval(s)) }
 
     private func take(_ name: String) {
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: pictures + "/real-" + name + ".png"))
+        let device = (ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? "device").replacingOccurrences(of: " ", with: "")
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: pictures + "/" + device + "-real-" + name + ".png"))
     }
 
     private func expect(_ what: String, within seconds: TimeInterval = 25, _ happened: () -> Bool) {

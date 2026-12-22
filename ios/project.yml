@@ -132,6 +132,7 @@ targets:
   NefimaPictures:
     type: bundle.ui-testing
     platform: iOS
+    deploymentTarget: "18.0"      # only runs on the newest simulators
     sources:
       - path: Pictures
         excludes: ["*.jpg"]
@@ -147,6 +148,7 @@ targets:
   NefimaCallTest:
     type: bundle.ui-testing
     platform: iOS
+    deploymentTarget: "18.0"      # only runs on the newest simulators
     sources:
       - CallTest
     dependencies:

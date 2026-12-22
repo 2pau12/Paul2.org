@@ -18,7 +18,7 @@ done
 ( while sleep 0.2; do for f in "$P"/*.want; do [ -e "$f" ] || continue; read -r id name < "$f"; rm "$f"; xcrun simctl push "$id" com.nefima.app "$P/push-$name.json"; done; done ) > "$D/push.log" 2>&1 &
 helper=$!
 TEST_RUNNER_PICTURES="$P" xcodebuild -project Nefima.xcodeproj -scheme Pictures "${to[@]}" -derivedDataPath "$D/build" -clonedSourcePackagesDirPath "$D/packages" \
-  CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= test > "$D/pictures.log" 2>&1
+  test-without-building > "$D/pictures.log" 2>&1
 code=$?
 kill $helper
 grep -E "error: |Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)" "$D/pictures.log" | sed "s@$PWD/@@g"

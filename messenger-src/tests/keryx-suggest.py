@@ -43,4 +43,15 @@ with tempfile.TemporaryDirectory() as d:
  # Half a word and a word in the reader's own language are found by the full search as well.
  k.archive_search=lambda q,s=None:([],'ok')
  for q in ('krie','gevang','governo'):assert k.feed({'mode':'search','query':q,'lang':'en','viewer':'v'})['items'],q
+ # Right after a start nobody waits for the whole list: an answer within two seconds, also when making it is slow.
+ whole=k.suggest_build
+ def slow(now,most=6000):
+  time.sleep(.3 if most<1000 else 3);return whole(now,most)
+ k.suggest_build=slow;k.SUGGEST.update(key=None,at=0,rows=[],names={},words={},first={})
+ t=time.time();r=ask('trum');assert time.time()-t<2 and r['items'],r
+ while k.SUGGEST_LOCK.locked():time.sleep(.05)
+ k.suggest_build=lambda *a:(time.sleep(3),whole(*a))[1];k.SUGGEST.update(key=None,at=0,rows=[],names={},words={},first={})
+ t=time.time();r=ask('trum');assert time.time()-t<2 and r.get('warming'),r
+ while k.SUGGEST_LOCK.locked():time.sleep(.05)
+ assert ask('trum')['items']
 print('Suggestions for every letter, typing mistakes, accents, other languages and odd input passed')

@@ -220,3 +220,21 @@ extension PeerLink: RTCDataChannelDelegate {
         DispatchQueue.main.async { self.said(data) }
     }
 }
+
+#if DEBUG
+extension PeerLink {
+    func counts() async -> [String: Int] {
+        var all: [String: Int] = [:]
+        for s in await pc.statistics().statistics.values {
+            func add(_ name: String, _ value: String) { all[name, default: 0] += (s.values[value] as? NSNumber)?.intValue ?? 0 }
+            let kind = s.values["kind"] as? String ?? ""
+            if s.type == "inbound-rtp" {
+                add(kind + " in", "bytesReceived")
+                if kind == "video" { add("frames", "framesDecoded") }
+            }
+            if s.type == "outbound-rtp" { add(kind + " out", "bytesSent") }
+        }
+        return all
+    }
+}
+#endif

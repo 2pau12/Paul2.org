@@ -25,6 +25,8 @@ jobs:
         run: bash ios/CI/build.sh
       - name: Test
         run: bash ios/CI/test.sh
+      - name: Real calls with the website
+        run: bash ios/CI/calltest.sh
       - name: The version for real devices
         if: matrix.mac == 'macos-26'
         run: bash ios/CI/release.sh

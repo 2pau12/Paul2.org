@@ -480,6 +480,13 @@ extension CallSession {
         if video { Task { await s.turnCamera(true) } }
         return s
     }
+
+    /// What came in and went out so far, for the call test
+    func counts() async -> [String: Any] {
+        var all: [String: Any] = ["phase": "\(phase)"]
+        for l in links.values { for (k, n) in await l.counts() { all[k] = (all[k] as? Int ?? 0) + n } }
+        return all
+    }
 }
 #endif
 

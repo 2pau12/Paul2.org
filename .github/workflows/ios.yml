@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - { what: calls, device: iPhone 17 Pro, mac: xcode-27 }
-          - { what: calls, device: iPad Pro 11-inch (M5), mac: macos-15 }
+          - { what: calls, device: iPad Pro 11-inch (M5), mac: xcode-27 }
           - { what: pictures, device: iPhone 17 Pro, mac: macos-15 }
           - { what: pictures, device: iPad Pro 11-inch (M5), mac: xcode-27 }
           - { what: pictures, device: iPhone Duo, mac: xcode-27 }     # only the newest Xcode knows this one

@@ -1,6 +1,6 @@
 """A simulator on this Mac, driven from outside: start Nefima in it, tell it what to do (ios/App/Demo.swift), take pictures.
 simulator.py "iPhone 17 Pro" only prints its id. That one, or else the newest of its kind."""
-import json, os, pathlib, subprocess, sys, time
+import json, os, pathlib, re, subprocess, sys, time
 
 APP = "com.nefima.app"
 WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "nefima"
@@ -13,7 +13,8 @@ def say(*what):
 
 def find(name):
     systems = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-    newest = sorted((s for s in systems if ".iOS-" in s), key=lambda s: [int(n) for n in s.split(".iOS-")[1].split("-")], reverse=True)
+    # "…SimRuntime.iOS-27-3", and some devices have a system of their own, like "…SimRuntime.iOS-iPhone19-…": those come last
+    newest = sorted((s for s in systems if ".iOS-" in s), key=lambda s: (s.split(".iOS-")[1][0].isdigit(), [int(n) for n in re.findall(r"\d+", s.split(".iOS-")[1])]), reverse=True)
     devices = [d for s in newest for d in systems[s]]
     return ([d for d in devices if d["name"] == name] or [d for d in devices if d["name"].startswith(name.split()[0])])[0]["udid"]
 

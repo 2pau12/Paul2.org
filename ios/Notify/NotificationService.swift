@@ -1,3 +1,4 @@
+import ImageIO
 import Intents
 import UIKit
 import UserNotifications
@@ -51,7 +52,10 @@ final class NotificationService: UNNotificationServiceExtension {
             if kind == "rem", !name.isEmpty { c.body = name }
             if name.isEmpty { name = Words.group }
         }
-        guard let from = Person(info["from"] as? [String: Any] ?? [:]) else { return c }
+        guard let from = Person(info["from"] as? [String: Any] ?? [:]) else {
+            if let picture = await story(info["img"] as? String) { c.attachments = [picture] }
+            return c
+        }
         async let face = Pictures.load(from.picture(small: true), timeout: 6)
 
         if kind == "msg" {
@@ -88,6 +92,21 @@ final class NotificationService: UNNotificationServiceExtension {
         }
         guard let sealed, let plain = Crypt.open(message: sealed, as: me, pairs: Store.pairs(me)) else { return nil }
         return MessageContent(plain).line
+    }
+
+    /// A big story comes with its picture, straight from the publisher like everywhere in News.
+    @MainActor
+    private static func story(_ address: String?) async -> UNNotificationAttachment? {
+        guard let url = address.flatMap(URL.init(string:)), url.scheme == "https",
+              let (file, r) = try? await URLSession.shared.download(for: URLRequest(url: url, timeoutInterval: 10)) else { return nil }
+        defer { try? FileManager.default.removeItem(at: file) }
+        // made small while it is read: iOS gives a helper like this one very little memory
+        let small: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1000]
+        guard (r as? HTTPURLResponse)?.statusCode == 200, let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, small as CFDictionary), let jpeg = UIImage(cgImage: image).jpegData(compressionQuality: 0.85) else { return nil }
+        let out = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+        guard (try? jpeg.write(to: out)) != nil else { return nil }
+        return try? UNNotificationAttachment(identifier: "", url: out)
     }
 
     /// The two grey ticks for the sender: the message is on this phone.

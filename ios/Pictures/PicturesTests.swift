@@ -102,16 +102,20 @@ final class PicturesTests: XCTestCase {
         pause(6)
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
         pause(2)
-        for n in ["group", "message2", "missed"] {
+        for n in ["group", "message2", "missed", "news"] {
             push(n)
             pause(2.5)
         }
+        pause(2)                                // the story's picture still has to come in
         take("alert-lockscreen")
-        let one = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Mila'")).firstMatch
-        if one.exists {
+        for (who, name) in [("BBC News", "alert-news"), ("Mila", "alert-open")] {
+            let one = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", who)).firstMatch
+            guard one.exists else { continue }
             one.press(forDuration: 1.2)
             pause(1.5)
-            take("alert-open")
+            take(name)
+            home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap()        // closes it again
+            pause(1)
         }
     }
 }

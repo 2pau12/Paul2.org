@@ -20,6 +20,8 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
   // X's order: Home (News), Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
  [['news','home','Home'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
+ // Support (Paul2, Dec 22: "there is no visible feedback button with the support stuff"): always in the menu
+ '<button class="rbtn" type="button" id="rsup" title="'+t('Support')+'">'+I('feedback')+'<span class="rl">'+t('Support')+'</span><i class="fbdot" hidden></i></button>'+
  '<div class="grow"></div><div class="rbtn me accountStamp"></div></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['news','home','Home'],['search','search','Search'],['thaleon','thaleon','Thaleon'],['notifications','bell','Notifications'],['chats','chat','Chats']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'" title="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
@@ -133,7 +135,7 @@ function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.vie
 async function loadAll(){const tasks=[loadConvs(),loadFriends(),loadReqs(),loadBlocks(),loadNotices(),loadMissed(),Rem.load(),Rcpt.load(),Chess.probe(),Sup.load()];await Promise.allSettled(tasks);S.loaded=true;if(ROUTE.tab==='chats')fillChats();badges()}
 async function loadConvs(){
  ReadSync.start();const owner=meId(),fresh=!S.read;
- const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;S.ann=an;
+ const [r,gs,an]=await Promise.all([Chat.recent(),Chat.groups().catch(()=>[]),Official.list().then(x=>x.items||[]).catch(()=>[]),ReadSync.load()]);if(owner!==meId())return;S.ann=annMine(an);
  S.groups=new Map(gs.map(g=>[g.id,g]));const ms=r.items||[];await E2E.openAll(ms);
  if(owner!==meId())return;const first=fresh&&!S.read;S.read=S.read||{};const map=new Map();
  for(const g of gs)map.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created||g.updated,last:null,unread:0});
@@ -349,3 +351,8 @@ function phoneMe(){if(!me())return;for(const h of $$('#app .shead,#app .hubHead'
  b.onclick=e=>{e.stopPropagation();$('.railEdge')?.click()};h.prepend(b);
  if(h.classList.contains('hubHead')&&!h.querySelector('.phLogo'))h.insertAdjacentHTML('beforeend','<span class="phLogo" aria-hidden="true">'+logo()+'</span>')}}
 new MutationObserver(()=>{if($('#app'))phoneMe()}).observe(document.documentElement,{childList:true,subtree:true});
+
+// Paul2's messages to everyone: a new account only sees the ones sent after it was made (Paul2, Dec 22)
+function annMine(list){const since=String((me()&&me().created)||'');return since?list.filter(a=>String(a.created||'')>=since):list}
+// the Support row in the menu opens the support window
+document.addEventListener('click',e=>{if(e.target.closest('#rsup'))feedbackSheet()});

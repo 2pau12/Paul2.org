@@ -150,8 +150,7 @@ function ago(s){const m=Math.round((Date.now()-dt(s))/60000);if(m<1)return t('Ju
 
 /* ---------- admin (moderators) ---------- */
 async function sAdmin(w){if(!me().mod){w.innerHTML='';return go('#/settings')}
- w.innerHTML='<div class="group"><div class="gt">'+t('Message everyone')+'</div><div class="item">'+officialAv('sm')+'<span class="t"><b style="display:flex;gap:5px;align-items:center">Paul2'+VB+'</b><small>'+t('Send an announcement to every Paul2 user. It shows up in their chats from the official Paul2 account, with the blue check.')+'</small></span></div>'+
-  '<div style="padding:4px 16px 16px"><button class="btn wide" type="button" data-go="#/o/paul2">'+I('send','s')+t('Write to everyone')+'</button></div></div><div id="admfb"></div>'+
+ w.innerHTML='<div id="admfb"></div>'+
   '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div><div id="admgif"></div>';
  wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'))}
 // moderators (users.reviewer): support questions + feedback (to answer) and reports; no broadcast or keys

@@ -9,7 +9,7 @@ if(/iPad|iPhone|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoi
 <title>Nefima</title>
 <meta name="description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="0a59e79529">
+<meta name="p2-build" content="1b43805662">
 <meta name="p2-native" content="1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3168,7 +3168,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(
 const NAVW={Home:{en:'Home',nl:'Home',fr:'Accueil',de:'Startseite',it:'Home',ro:'Acasă'},Search:{en:'Search',nl:'Zoeken',fr:'Rechercher',de:'Suchen',it:'Cerca',ro:'Caută'}};
 const tabL=l=>NAVW[l]?NAVW[l][LANG]||NAVW[l].en:l==='Notifications'?Notif.w(0):Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
 // the gear next to the picture and name opens Settings; the picture and name themselves are not clickable
-function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
+function railMe(){if(me())$$('.phMe').forEach(x=>{x.innerHTML=av(me(),'sm')});const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&c.kind!=='o'&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
  set('chats',n);set('notifications',Notif.count());set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Nefima'}
@@ -5597,7 +5597,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='0a59e79529';let updLast=0,updShown=false;
+const BUILD='1b43805662';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   newVersion()}catch(e){}}

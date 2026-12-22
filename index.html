@@ -6,7 +6,7 @@
 <title>Nefima</title>
 <meta name="description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="b62ea7743b">
+<meta name="p2-build" content="73dcdb5660">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2379,6 +2379,8 @@ html:not(.mono){--hl:var(--accent)}
 .hubFold .rl .wm{height:24px}
 /* very small phones: the language picker must not touch the logo */
 @media(max-width:360px){.auth .logo{margin-top:26px}}
+/* PC/iPad menu with names: the count sits on the icon's corner (like X) instead of on top of the last letters (Dec 22) */
+@media(min-width:760px){#app>.rail:not(.compact) .rbtn:not(.me) .badge{right:auto;left:24px;top:2px;min-width:18px;height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px var(--panel)}}
 
 </style>
 </head>
@@ -5377,7 +5379,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='b62ea7743b';let updLast=0,updShown=false;
+const BUILD='73dcdb5660';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);

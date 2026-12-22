@@ -13,11 +13,11 @@ export const trouble = (r, other) => (r.status === 0 ? "The server can't be reac
 const isMail = (s) => /^\S+@\S+\.\S+$/.test(s);
 
 // keep: storage on this device. changed(): somebody logged in or out. more(): what else belongs into a download.
-export function makeAccount({ keep, changed, save, more }) {
+export function makeAccount({ keep, changed, save, more, leaving }) { // leaving(token): the last chance to use this login
   let me = keep.get('login', null), box = null, typed = '';
   const store = (a) => { me = a ? { token: a.token, id: a.record.id, email: a.record.email, name: a.record.username, verified: !!a.record.verified, at: Date.now() } : null; keep.set('login', me); };
   const welcome = (a) => { store(a); box.close(); changed(true); };
-  const out = () => { store(null); changed(false); };
+  const out = () => { const t = me && me.token; store(null); if (t && leaving) leaving(t); changed(false); };
 
   /* ----- the window ----- */
   function show({ title, text, warn, fields = [], tick, go, run, links = [], soft = [] }) {

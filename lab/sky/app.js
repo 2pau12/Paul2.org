@@ -11,6 +11,7 @@ import { declination } from './vendor/compass.js';
 import { logo, NAME } from './brand.js';
 import { makeAccount } from './account.js';
 import { makeMarks } from './marks.js';
+import { makeBell } from './bell.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -458,7 +459,7 @@ function loop(ts) {
   earth.map.triggerRepaint(); if (page === 'now' && !S.sel) layers.tick(t, ts);
 }
 setInterval(() => {
-  if (document.hidden || !S.spot) return; paintTime(); if (!S.on) return; refreshTags(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat' && Date.now() - trackAt > 30000) askTrack(); } else paintNow();
+  if (document.hidden || !S.spot) return; paintTime(); if (!S.on) return; openWanted(); refreshTags(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat' && Date.now() - trackAt > 30000) askTrack(); } else paintNow();
   if (Date.now() - lastSlow > 20000) { lastSlow = Date.now(); if (!S.sel) { paintMix(); paintNext(); paintRockets(); } }
 }, 1000);
 function paintAll() { if (!S.spot) return; paintTime(); if (S.on) { refreshTags(); if (!S.sel) { paintNow(); paintMix(); } } paintNext(); paintRockets(); }
@@ -489,11 +490,15 @@ function find() {
 }
 
 /* ---------- the pages of the card ---------- */
-let page = 'now';
+let page = 'now', settle = 0;
 function tab(k) {
   const same = k === page && !S.sel, sc = $('#scroll'); page = k; if (S.sel) select(null);
   for (const n of ['now', 'next', 'places', 'more']) $('#tab-' + n).hidden = n !== k; for (const b of document.querySelectorAll('#tabs [data-tab]')) if (b.dataset.tab === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  if (wide()) sc.scrollTop = 0; else sc.scrollTo({ top: k === 'now' || (same && sc.scrollTop > 40) ? 0 : Math.round(innerHeight * .4), behavior: 'smooth' }); // on a phone the page comes up over the map; a second tap puts it down again
+  if (wide()) sc.scrollTop = 0; else { // on a phone the page comes up over the map; a second tap puts it down again
+    const top = k === 'now' || (same && sc.scrollTop > 40) ? 0 : Math.round(innerHeight * .4), go = () => sc.scrollTo({ top, behavior: 'smooth' });
+    clearTimeout(settle); sc.style.overflowAnchor = 'none'; go(); // two quick taps: the browser can still be on the way to the first page and then forget the second
+    settle = setTimeout(() => { sc.style.overflowAnchor = ''; if (!top && sc.scrollTop > 40) go(); }, 500);
+  }
   paintAll();
 }
 function paintTheme() { for (const b of document.querySelectorAll('#themes button')) b.setAttribute('aria-checked', b.dataset.theme === theme.choice); }
@@ -508,7 +513,7 @@ const openSearch = () => { $('#search').showModal(); $('#q').focus(); $('#q').se
 function controls() {
   for (const [id, k, f] of [['find', 'find', openSearch], ['t-me', 'me', toMe], ['t-far', 'far', toFar], ['t-in', 'in', () => earth.map.zoomIn()], ['t-out', 'out', () => earth.map.zoomOut()], ['look-2', 'theme', () => theme.set(theme.now === 'light' ? 'dark' : 'light')]]) { const b = $('#' + id); b.prepend(draw(ICON[k], '0 0 20 20').s); b.onclick = f; }
   for (const b of [$('#look'), $('#look-1')]) { const a = draw(ARROW).s; a.setAttribute('width', 19); a.setAttribute('height', 19); b.prepend(a); b.onclick = () => lookUp(null); }
-  for (const b of document.querySelectorAll('#tabs [data-tab]')) b.onclick = () => tab(b.dataset.tab); for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) b.onclick = () => tab(b.dataset.tab); $('#scroll').addEventListener('touchstart', () => { clearTimeout(settle); $('#scroll').style.overflowAnchor = ''; }, { passive: true }); for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
   if (matchMedia('(hover: hover)').matches) set($('#themes [data-theme=auto]'), 'Like my computer'); paintTheme(); addEventListener('theme', (e) => { if (earth) earth.setTheme(e.detail); paintTheme(); });
   $('#exact').onclick = () => exact(); $('#more').onclick = () => { S.most = S.most > 3 ? 3 : 15; $('#more').textContent = S.most > 3 ? 'Show fewer' : 'Show more'; paintNow(); };
   $('#card-x').onclick = () => select(null); $('#card-follow').onclick = () => { if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, $('#card-t').textContent); S.follow = !S.follow; paintFollow(); };
@@ -527,14 +532,26 @@ function lookUp(target) { if (S.how === 'guess' || S.how === 'last') exact(true)
 
 const layers = makeLayers({ box: $('#layers'), S, satHere, select });
 set($('#layers-p'), 'Each dot is one of them, where it is right now. The line is straight up from you. Tap a dot to see what it is.');
-const account = makeAccount({ keep, save, changed: (inside) => marks.changed(inside), more: (t) => marks.all(t) });
-const marks = makeMarks({ S, keep, account, select, near, free, pad, earth: () => earth, tags: refreshTags, exact: (tell) => exact(false, tell), openSearch, stand, tab, wind: E.wind });
+const account = makeAccount({ keep, save, changed: (inside) => { marks.changed(inside); paintBell(); }, more: (t) => marks.all(t), leaving: (t) => bell.hush(t) });
+const bell = makeBell({ account, keep, changed: () => paintBell() });
+function paintBell() { // the message in the evening: only for people who have a marker
+  const w = bell.words, b = $('#bell-b'); $('#bell').hidden = !account.me || !marks || !marks.M.list.length || w === null; set($('#bell-w'), w || ''); b.hidden = !bell.can; b.setAttribute('aria-checked', String(bell.on)); b.disabled = bell.busy;
+}
+const marks = makeMarks({ S, keep, account, select, near, free, pad, earth: () => earth, tags: () => { refreshTags(); paintBell(); }, exact: (tell) => exact(false, tell), openSearch, stand, tab, wind: E.wind });
 const brand = logo(); $('#brand').append(brand.el); document.title = `${NAME}: what's flying over you`;
 controls();
 await firstSpot();
 openEarth();
 getSats(); getLaunches(); clockCheck(); requestAnimationFrame(loop);
-if (location.hash === '#login') { history.replaceState(null, '', location.pathname); if (!account.me) account.login(); }
+// A link or a message can ask for a page: #login, #places or one marker. It opens as soon as it is there.
+let wanted = 0;
+const openWanted = () => { if (wanted && S.on && earth && !earth.back && marks.M.list.some((m) => m.id === wanted)) { const id = wanted; wanted = 0; S.touched = true; select({ kind: 'mark', id }, true); } };
+function follow(h) {
+  const m = /^#mark-(\d{1,12})$/.exec(h || ''); if (m) { wanted = +m[1]; select(null); tab('places'); openWanted(); } else if (h === '#places') { select(null); tab('places'); } else if (h === '#login') { if (!account.me) account.login(); } else return;
+  if (location.hash) history.replaceState(null, '', location.pathname);
+}
+follow(location.hash); addEventListener('hashchange', () => follow(location.hash)); if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => follow(e.data && e.data.to));
+$('#bell-b').onclick = () => (bell.on ? bell.hush() : bell.ring()); bell.check();
 marks.load(); account.fresh(); setInterval(() => { if (!document.hidden && account.me) { account.fresh(); if (Date.now() - marks.M.at > 240000) marks.load(); } }, 60000);
 setInterval(getClouds, 30 * 60000); setInterval(() => { if (!document.hidden) { getLaunches(); askPasses(); } }, 30 * 60000);
 document.body.classList.add('ready'); window.over = { S, earth: () => earth, select, goTo, goLive, look, marks, account, tab, layers };

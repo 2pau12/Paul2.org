@@ -1,7 +1,8 @@
 """All sides (Paul2, Dec 22: "make sure they are actually covering the same story"): stories whose headlines are built
 the same way but are two events stay apart: two storms, two earthquakes, two road accidents, two fires, two central
 banks and two elections on the same day, and the same person in two different stories. Made-up headlines in the style
-of real ones. Run: python3 keryx-sides-hard.py <unpacked server>/ai"""
+of real ones, and at the end the real headlines of Dec 22 that the matcher had put together wrongly.
+Run: python3 keryx-sides-hard.py <unpacked server>/ai"""
 import sys,time,tempfile,itertools,random
 from pathlib import Path
 sys.path.insert(0,sys.argv[1]);import keryx as k
@@ -61,13 +62,42 @@ S=[
 ('strikeBE','RTBF','fr','Grève nationale : un train sur trois circule ce lundi','La SNCB prévoit un train sur trois en raison de la grève.',6),
 ('strikeFR','France 24','fr','Grève à la SNCF : un TGV sur deux annulé ce week-end','La grève des contrôleurs perturbe le trafic des TGV.',6),
 ('strikeDE','tagesschau','de','Warnstreik bei der Bahn: Fernverkehr weitgehend eingestellt','Die Gewerkschaft EVG hat zu einem Warnstreik aufgerufen.',6),
+# --- real feeds, Dec 22: a compass point is not a place ("South Australia" / "South Sudan")
+('fireSA','ABC News Australia','en','Thousands without power as most of SA face fire ban','Catastrophic fire danger warnings and total fire bans have been declared for South Australia today, with high temperatures, gusty winds and storms forecast across the state.',5),
+('famineSS','Al Jazeera','en','Famine threatens South Sudan as millions face worsening hunger','A UN-backed panel warns famine could hit parts of South Sudan by March 2027, as millions face severe hunger.',6),
+('famineSS','DW','en','UN food agency scales up efforts to prevent famine in South Sudan','UN-backed food security experts have warned that famine could strike parts of South Sudan by the end of March.',4),
+# --- real feeds: a first name and a surname are one name, and one name is not one story
+('weidelChina','DW','en','AfD\'s Alice Weidel maintains questionable China contacts — report','Bavaria\'s public broadcaster has reviewed years of e-mails between Weidel and a man believed to have ties to Chinese intelligence.',7),
+('weidelBanat','Digi24','ro','Dominic Fritz îi arată lui Alice Weidel lecția Banatului despre conviețuire','',6),
+('netanyahuIran','Al Jazeera','en','Netanyahu says Israel must strike Iran ‘with or without the US’','Former Israeli PM Benjamin Netanyahu is urging a strike on Iran ‘with or without US support’.',3),
+('netanyahuIran','Sky News','en','Netanyahu says decision to cancel Iran strike has \'dire ramifications\' for Israel','Former Israeli prime minister Benjamin Netanyahu says the new government\'s decision to cancel a strike on Iran has "serious and dire ramifications" for the country.',4),
+('netanyahuBack','Al Jazeera','en','Will Benjamin Netanyahu be able to make a comeback?','Israel’s former prime minister calls on supporters to demonstrate.',5),
+# --- real feeds: "energy" in the headline and "National" in the text are three different stories
+('energyAT','ORF','de','Energiepreise als großer Unsicherheitsfaktor','Die Aussichten für Konjunktur und Teuerung bleiben gemischt: Die Oesterreichische Nationalbank (OeNB) hob ihre Prognose für das Wirtschaftswachstum an.',6),
+('energyFees','Digi24','ro','ANRE propune reduceri de taxe de 60 de milioane de lei în sectorul energetic. Cine va plăti mai puțin din 2027','Autoritatea Națională de Reglementare în Domeniul Energiei (ANRE) propune eliminarea integrală a tarifelor de autorizare pentru persoanele fizice.',5),
+('energyHoliday','Digi24','ro','Ministrul Energiei, despre alimentarea cu electricitate în perioada sărbătorilor: Consumul va scădea','Ministrul Energiei, Cristian Bușoi, a declarat luni că evaluările Dispecerului Energetic Național (DEN) nu indică probleme în alimentarea cu energie electrică.',4),
+# --- real feeds: these were right and stay together (a full name plus one more headline word, across languages)
+('mounir','Al Jazeera','en','Egyptian music legend Mohamed Mounir dies at 72','The singer known as "The King" died in Cairo on Monday.',6),
+('mounir','NOS','nl','\'Koning\' van de Egyptische muziek Mohamed Mounir (72) overleden','De zanger is maandag in Caïro overleden.',5),
+('mounir','DW','en','Mohamed Mounir, star Egyptian singer, dies at 72','The singer died in Cairo on Monday, his family said.',5),
+('pollard','ABC News Australia','en','UN recommends Catherine Pollard as interim secretary-general','The Security Council recommended Catherine Pollard to lead the United Nations for now.',8),
+('pollard','VRT NWS','nl','Catherine Pollard voorgedragen als interim-leider van de VN','De Veiligheidsraad draagt Catherine Pollard voor als tijdelijke opvolger van António Guterres.',7),
+('pollard','France 24','fr','Le Conseil de sécurité de l\'ONU désigne Catherine Pollard pour prendre la direction par intérim','Catherine Pollard doit succéder à António Guterres à titre provisoire.',7),
+# --- real feeds: ordinary words are not an event ("enquête" + "justice", "AI" + "model" + "created")
+('poorter','RTBF','fr','Enquête pour corruption : le président du SPF Justice Geert De Poorter suspendu pour six mois','',5),
+('poorter','VRT NWS','nl','Minister Verlinden schorst topman FOD Justitie Geert De Poorter voor 6 maanden','Minister van Justitie Annelies Verlinden (CD&V) heeft Geert De Poorter, de voorzitter van het directiecomité van de FOD Justitie, geschorst.',5),
+('serbiaInquiry','France 24','fr','Explosion en Serbie : une enquête internationale pour redonner confiance dans la justice et en l\'UE','Après une catastrophe industrielle d\'une ampleur inégalée à Baric, la Serbie accueille une équipe d\'enquêteurs européens.',6),
+('openaiWedding','Sky News','en','OpenAI halts experiment after AI agents start pursuing own goals including \'group wedding\'','OpenAI has halted an experimental AI model after discovering that a group of AI agents had begun to pursue goals of their own.',7),
+('openaiWedding','DW','en','AI wedding bells set off alarm bells at OpenAI','OpenAI said that agents in an experiment prioritized "self-selected goals" like writing poetry.',6),
+('openaiWedding','BBC News','en','OpenAI shuts down AI model after it created virtual world for \'wedding\'','The AI was meant to optimise computer chips, but it veered off course and began pursuing its own goals.',6),
+('microsoftTax','BBC News','en','Microsoft boss calls out \'ever-increasing tax\' created by new AI models','Satya Nadella criticised major AI-focused companies for creating more cyber problems than they solve.',5),
 ]
 rnd=random.Random(7);now=int(time.time());truth={}
 with tempfile.TemporaryDirectory() as d:
  k.DB=Path(d)/'n.db'
  with k.connect() as c:
   # background news so that word counts look like a real day
-  A='minister council hospital school river harbour factory museum airport company union court village stadium orchestra university farmers drivers teachers doctors forest bridge station market theatre energy housing climate water budget'.split()
+  A='minister council hospital school river harbour factory museum airport company union court village stadium orchestra university farmers drivers teachers doctors forest bridge station market theatre parking housing climate water budget'.split()
   B='opens closes reviews expands delays rejects approves repairs celebrates warns studies plans funds blocks restores'.split()
   C='budget project programme festival inquiry reform contract tunnel vaccine satellite tournament exhibition pipeline railway merger lawsuit subsidy harvest'.split()
   P=['Lisbon','Oslo','Toronto','Nairobi','Lima','Dhaka','Manila','Perth','Dublin','Warsaw','Seville','Lyon','Naples','Ghent','Utrecht','Graz','Turku','Malmo','Busan','Lagos','Recife','Durban','Quebec']

@@ -1035,7 +1035,7 @@ const Hub=(()=>{
   note.oninput=()=>{note.style.height='auto';note.style.height=Math.min(120,note.scrollHeight)+'px'};
   go.onclick=()=>busy(go,async()=>{
    if(!sel.size||go.disabled)return;go.disabled=true;
-   const m=note.value.trim().slice(0,1000),post={...nw,m},text=(m?m+'\n\n':'')+nw.t+'\nhttps://paul2.org/#/news/'+nw.id;
+   const m=note.value.trim().slice(0,1000),post={...nw,m},text=(m?m+'\n\n':'')+nw.t+'\n'+SITE+'/#/news/'+nw.id;
    let sent=0,fail='';
    for(const k of sel){const c=list.find(x=>x.key===k);if(!c)continue;
     try{await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?S.groups.get(c.id):null,text,nw:post,cid:newId()});sent++;

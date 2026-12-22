@@ -28,7 +28,7 @@ async function seed(){const C=crypto.subtle;
  for(const [un,name,pic1] of P){const kp=await C.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const pub=b64(await C.exportKey('raw',kp.publicKey));const id='u_'+un;
   db.users[id]={id,collectionId:'_pb_users_auth_',collectionName:'users',username:un,name,email:un+'@example.com',verified:true,avatar:'',bio:'',pubkey:pub,twofa:false,prefs:{},created:now(-90*864e5)};
   db.keys[id]={priv:await C.exportKey('jwk',kp.privateKey),pub};raw.set.call(localStorage,'paul2-e2e-'+id,JSON.stringify(db.keys[id]))}
- db.users.u_paul2.bio='Making paul2.org';db.users.u_paul2.mod=true;db.users.u_cla.reviewer=true;db.users.u_mila.ambassador=true;db.users.u_sam.invited_by='u_paul2';db.users.u_jules.invited_by='u_paul2';db.users.u_jules.verified=false;db.users.u_noor.ambassador=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
+ db.users.u_paul2.bio='Making Nefima';db.users.u_paul2.mod=true;db.users.u_cla.reviewer=true;db.users.u_mila.ambassador=true;db.users.u_sam.invited_by='u_paul2';db.users.u_jules.invited_by='u_paul2';db.users.u_jules.verified=false;db.users.u_noor.ambassador=true;db.users.u_mila.bio='Coffee, books and long walks ☕';
  db.files['u_noor/av.jpg']=pic(256,256,'#f07c1e','#e5407a');db.users.u_noor.avatar='av.jpg';
  db.files['u_paul2/av.jpg']=pic(256,256,'#2b5cff','#7c3aed');db.users.u_paul2.avatar='av.jpg';
  db.files['u_lucas/av.jpg']=pic(256,256,'#0f9d8a','#1fa855');db.users.u_lucas.avatar='av.jpg';

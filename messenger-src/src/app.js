@@ -110,7 +110,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
   if(r.view==='chess')return Chess.open(el,r.id);
   if(r.view==='service')return P2Services.open(el);
  if(r.view==='news')return Hub.open(el,r.id);
- if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
+ if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'nefima':r.view==='a'?'ai':r.id);
  if(r.view==='profile')return go('#/settings/account');
  if(r.view==='p')return profilePage(el,r.id);
  if(r.view==='join')return joinPage(el,r.id);
@@ -142,7 +142,7 @@ async function loadConvs(){
   if(!c.last||c.last.created<m.created){c.last=m;c.at=m.created}
   if(first){if(!S.read[k]||S.read[k]<m.created)S.read[k]=m.created}
   else if(m.from!==meId())ReadSync.add(c,m)}
- if(an.length){const om=an.map(Official.msg);const c={key:OFFKEY,kind:'o',id:'paul2',last:om[0],at:om[0].created,unread:0};
+ if(an.length){const om=an.map(Official.msg);const c={key:OFFKEY,kind:'o',id:'nefima',last:om[0],at:om[0].created,unread:0};
   for(const m of om){if(first){if(!S.read[OFFKEY]||S.read[OFFKEY]<m.created)S.read[OFFKEY]=m.created}else ReadSync.add(c,m)}map.set(OFFKEY,c)}
  // tell senders their messages reached this device (✓✓)
  const lastIn={};for(const m of ms)if(m.from!==meId()){const k=convKey(m);if(!lastIn[k]||lastIn[k]<m.created)lastIn[k]=m.created}
@@ -275,7 +275,7 @@ async function onLive(topic,d){
   else{await Grp.open(g);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
   fillChats()}
  else if(topic==='announcements'){const a=d.record;if(!a)return;
-  if(d.action==='create'){(S.ann=S.ann||[]).unshift(a);const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
+  if(d.action==='create'){(S.ann=S.ann||[]).unshift(a);const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'nefima',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
    const open=CUR&&CUR.key===OFFKEY&&!document.hidden;if(open){Conv.add(m);markRead(OFFKEY,m.created)}else if(ReadSync.add(c,m)){blip('in');if(!document.hidden)inAppNote(c,m)}fillChats();badges()}
   else if(d.action==='delete'){Conv.remove(a.id);loadConvs().then(()=>{fillChats();badges()})}}
  else if(topic==='notices'){if(d.action==='create'){S.notices.unshift(d.record);fillChats()}}
@@ -290,7 +290,7 @@ setInterval(()=>{if(!me()||document.hidden)return;if(RT.state!=='open'||Date.now
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){catchUp();Call.poll();if(CUR)Push.clear('chat-'+CUR.id)}});
 
 /* ---------- start ---------- */
-async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
+async function boot(){if(await Move.take())return location.reload();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  if(AUTH)await Auth.refresh();

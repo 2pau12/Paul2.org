@@ -21,10 +21,17 @@ with tempfile.TemporaryDirectory() as tmp:
  key=x['id']
  def model(body,lang,src,route):
   assert body['_pc_only'] and route=='medium' and lang=='en'
-  assert '80–150 words' in body['messages'][0]['content'] and body['max_tokens']>=560
+  # A text of 40 words is asked for a short summary (Dec 22: asked for 80 words, the model made up the rest).
+  assert 'at most 35 words' in body['messages'][0]['content'] and '80–150' not in body['messages'][0]['content'] and body['max_tokens']>=560
   assert json.loads(body['messages'][1]['content'])['detail']==evidence
   return {'text':report}
  assert k.ask({'report':key},model,threading.Semaphore(1),'mock','medium')['text']==report
+ with k.connect() as c:k.save(c,dict(long_x,url=x['url']+'/long'),now);long_key=c.execute('SELECT id FROM stories WHERE id!=?',(key,)).fetchone()[0]
+ def long_model(body,lang,src,route):
+  assert '80–150 words' in body['messages'][0]['content'] and 'at most' not in body['messages'][0]['content']
+  return {'text':report}
+ assert k.ask({'report':long_key},long_model,threading.Semaphore(1),'mock','medium')['text']==report
+ with k.connect() as c:c.execute('DELETE FROM stories WHERE id=?',(long_key,));c.commit()
  class Response:
   def __enter__(self):return self
   def __exit__(self,*args):pass

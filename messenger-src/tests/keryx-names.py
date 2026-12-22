@@ -4,6 +4,7 @@ Faithful summaries in six languages pass. Made-up articles. Run: python3 keryx-n
 import sys
 sys.path.insert(0,sys.argv[1] if len(sys.argv)>1 else 'server/ai')
 import keryx as k
+k.ai_allowed=lambda source:True   # publishers that say no to AI: keryx-no-ai.py
 def story(lang,title,text):return dict(source='BBC News',title=title,url='https://example.org/a',topic='World',language=lang,stamp=1,detail=text[:120],_evidence=text)
 EN=story('en','Storm leaves thousands without power in northern Scotland',
  'A strong storm swept through northern Scotland overnight and knocked down power lines in three districts. About 12,000 homes around Inverness were without electricity on Tuesday morning, the network operator SSEN said. Engineers have been working since dawn, but the company warned that some villages may not be reconnected before Thursday. Schools in the Highlands stayed closed and the ferry to Orkney was cancelled. The Met Office kept a yellow wind warning in place until midnight. No injuries have been reported, police said.')

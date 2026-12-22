@@ -5,6 +5,7 @@ import sys,json,time,tempfile,threading
 from pathlib import Path
 sys.path.insert(0,sys.argv[1] if len(sys.argv)>1 else 'server/ai')
 import keryx as k
+k.ai_allowed=lambda source:True   # publishers that say no to AI: keryx-no-ai.py
 # Correct translations that the old checker rejected, and real mistakes it must still catch.
 cases=[
  ('en','de','Inflation rose to 3.5% in November.','Die Inflation stieg im November auf 3,5 %.',True),

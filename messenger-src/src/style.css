@@ -1523,7 +1523,8 @@ html.dark .emailItem .emailStatus.verified,html.dark .emailItem .emailStatus.ver
 /* One small, accessible action for switching between original and translated news. */
 .newsStory .translation{width:auto;max-width:100%;min-height:28px;padding:4px 0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:left;font-size:12px;font-weight:600}
 .newsStory .translation:not(:disabled):hover{text-decoration:underline;text-underline-offset:2px}
-.newsStory .translation[data-state=loading],.newsStory .translation[data-state=error]{color:var(--muted)}
+.newsStory .translation:is([data-state=loading],[data-state=error],[data-state=noai]){color:var(--muted)}
+.newsStory .translation[data-state=noai]{cursor:default;font-weight:500}.newsStory footer button[hidden]{display:none}
 .newsStory .translation[data-state=loading]{cursor:default}
 .newsStory .translation[data-state=error]:hover{color:var(--accent)}
 .newsAiBrief[hidden]{display:none}

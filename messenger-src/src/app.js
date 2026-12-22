@@ -40,7 +40,7 @@ async function route(){if(!me())return;if(location.hash==='#/profile'||location.
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
  document.body.classList.toggle('hub-open',['news','search','profile'].includes(r.view));const detail=['news','search','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
- drawSide();await drawMain();drawDrawer()}
+ drawSide();await drawMain();if(me())drawDrawer()}   // an old login can end while the page is drawn
 // #/privacy, #/rules and #/support work without an account too: the App Store links to them
 function publicDoc(){const doc={'#/privacy':privacyDoc,'#/rules':rulesDoc,'#/support':me()?null:supportDoc}[location.hash];if(!doc)return;
  if(me())history.replaceState(null,'','#/chats');setTimeout(doc,me()?600:0)}
@@ -299,7 +299,11 @@ function dropOld(){try{for(const k of Object.keys(localStorage))if(/^(p2m-(sseen
 async function boot(){if(window.P2_AWAY)return;if(NAT.on)await NAT.start();if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
- if(AUTH)await Auth.refresh();
+ // Someone who is signed in sees the app at once, and the sign-in is renewed meanwhile. Waiting for that first cost
+ // every opening one more trip to the server before anything showed (Paul2, Dec 22: "one sees 3 dots, and then one has
+ // to wait like 10 seconds"). The app still waits where the answer decides which screen comes: an address that is not
+ // confirmed yet, and the way back from Google.
+ if(AUTH){const fresh=Auth.refresh().then(()=>{if(me()&&$('#app'))railMe()});if(!me().verified||back)await fresh}
  {const L=$('#loading');L.classList.add('out');setTimeout(()=>L.remove(),260)}
  if(back&&back.mfaId)return authScreen('mfa',{mfaId:back.mfaId});
  if(back&&back.error)return authScreen('login',{error:back.error});

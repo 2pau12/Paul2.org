@@ -3,6 +3,7 @@ import json,sys,tempfile,time,threading
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'server/ai'))
 import keryx as k
+k.ai_allowed=lambda source:True   # publishers that say no to AI: keryx-no-ai.py
 now=int(time.time())
 evidence='The city council approved a programme to plant trees along streets and around public buildings. The decision follows a consultation with residents. Maintenance staff will care for the newly planted trees. The city plans to publish details of the locations later.'
 report='After consulting local people, council members agreed to increase the number of trees in public spaces and on roads. Municipal workers will look after them, while the locations are due to be announced later.'

@@ -317,7 +317,7 @@ private struct Buttons: View {
             }
             .background(RoutePicker(view: routes).frame(width: 1, height: 1).opacity(0.02))
             CallButton(icon: call.cameraOn ? "video.fill" : "video.slash.fill", label: Words.camera, on: call.cameraOn, words: !video) {
-                Task { await call.turnCamera(!call.cameraOn) }
+                CallCenter.shared.camera(call, !call.cameraOn)
             }
             CallButton(icon: call.muted ? "mic.slash.fill" : "mic.fill", label: call.muted ? Words.unmute : Words.mute, on: call.muted, words: !video) {
                 CallCenter.shared.mute(call, !call.muted)

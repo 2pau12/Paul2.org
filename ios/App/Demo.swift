@@ -80,7 +80,7 @@ enum Demo {
         case "js": web?.evaluateJavaScript(rest, completionHandler: nil)
         case "answer": calls.current.map(calls.answer)
         case "hangup": calls.current.map(calls.hangUp)
-        case "camera": if let c = calls.current { Task { await c.turnCamera(!c.cameraOn) } }
+        case "camera": calls.current.map { calls.camera($0, !$0.cameraOn) }
         case "alert": await alert(rest)
         case "alerts": await sendAlerts()
         case "reply":       // as if typed under a notification: "reply u:<person> <text>"

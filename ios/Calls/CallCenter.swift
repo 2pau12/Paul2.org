@@ -122,6 +122,8 @@ final class CallCenter: NSObject, ObservableObject {
             MainActor.assumeIsolated {
                 // already on the screen: fine. Anything else (a Focus, a blocked number): stay quiet here.
                 if let code = (problem as? CXErrorCodeIncomingCallError)?.code, code != .callUUIDAlreadyExists { self?.drop(uuid) }
+                // the push came when the call was over already: without this the phone would ring on with nobody there
+                if problem == nil, self?.sessions[uuid]?.isOver ?? true { self?.provider?.reportCall(with: uuid, endedAt: nil, reason: .remoteEnded) }
                 done()
             }
         }
@@ -188,6 +190,12 @@ final class CallCenter: NSObject, ObservableObject {
         s.speaker = on
     }
 
+    func camera(_ s: CallSession, _ on: Bool) {
+        // whoever shows themselves holds the phone in front of them, not at the ear
+        if on, soundOn, !CallMedia.hasOtherOutputs { speaker(s, true) }
+        Task { await s.turnCamera(on) }
+    }
+
     private func request(_ a: CXAction, otherwise: (@MainActor () -> Void)? = nil) {
         controller.request(CXTransaction(action: a)) { problem in
             if problem != nil { DispatchQueue.main.async { otherwise?() } }
@@ -204,13 +212,18 @@ final class CallCenter: NSObject, ObservableObject {
         if current == nil || current!.isOver { current = s }
         s.onFinish = { [weak self, weak s] how in if let s { self?.finished(s, how) } }
         s.onConnected = { [weak self, weak s] in if let s { self?.connected(s) } }
-        s.onChange = { [weak self, weak s] in if let s, s === self?.current { self?.onState?(s) } }
+        s.onChange = { [weak self, weak s] in
+            guard let self, let s, s === self.current else { return }
+            self.watchScreen()
+            self.onState?(s)
+        }
         s.onName = { [weak self, weak s] in
             guard let self, let s else { return }
             let u = CXCallUpdate()
             u.localizedCallerName = s.title
             self.provider?.reportCall(with: s.id, updated: u)
         }
+        watchScreen()
         onState?(current)
     }
 
@@ -222,7 +235,6 @@ final class CallCenter: NSObject, ObservableObject {
 
     private func finished(_ s: CallSession, _ how: CallSession.Finish) {
         ringback.stop()
-        UIDevice.current.isProximityMonitoringEnabled = false
         if Self.usesCallKit {
             // when I hang up, iOS already knows
             switch how {
@@ -246,6 +258,7 @@ final class CallCenter: NSObject, ObservableObject {
         if !s.isOver { s.finish(.elsewhere) }
         shownConnected.remove(id)
         if current === s { current = sessions.values.first { !$0.isOver } }
+        watchScreen()
         onState?(current)
     }
 
@@ -262,19 +275,20 @@ final class CallCenter: NSObject, ObservableObject {
         guard let s = current, !s.isOver else { return }
         if s.outgoing, s.since == nil { ringback.start() }
         s.speaker = CallMedia.onSpeaker
-        watchEar()
+        watchScreen()
     }
 
     private func routeChanged() {
         guard let s = current, !s.isOver, soundOn else { return }
         s.speaker = CallMedia.onSpeaker
-        watchEar()
+        watchScreen()
     }
 
-    /// Turns the screen off at the ear during a voice call.
-    private func watchEar() {
-        guard let s = current else { return }
-        UIDevice.current.isProximityMonitoringEnabled = !s.isOver && s.phase != .incoming && !s.showsVideo && !s.speaker && !CallMedia.hasOtherOutputs
+    /// The screen stays on while it rings and while you see each other. In a voice call it goes dark at the ear.
+    private func watchScreen() {
+        let s = current.flatMap { $0.isOver ? nil : $0 }, rings = s?.phase == .incoming, sees = s?.showsVideo ?? false
+        UIApplication.shared.isIdleTimerDisabled = rings || sees
+        UIDevice.current.isProximityMonitoringEnabled = s != nil && soundOn && !rings && !sees && !s!.speaker && !CallMedia.hasOtherOutputs
     }
 
     // MARK: a short explanation, with a way to Settings
@@ -343,12 +357,13 @@ extension CallCenter: @preconcurrency CXProviderDelegate {
         ringback.stop()
         soundOn = false
         CallMedia.deactivated(audioSession)
+        watchScreen()
     }
 }
 
 extension CallCenter: @preconcurrency PKPushRegistryDelegate {
     func pushRegistry(_ registry: PKPushRegistry, didUpdate credentials: PKPushCredentials, for type: PKPushType) {
-        Devices.shared.callToken = credentials.token.hex
+        if !Store.closed { Devices.shared.callToken = credentials.token.hex }
     }
 
     func pushRegistry(_ registry: PKPushRegistry, didInvalidatePushTokenFor type: PKPushType) {

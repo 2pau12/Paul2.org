@@ -4,10 +4,12 @@ import UIKit
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        // The Keychain outlives a deleted app. A fresh install starts empty.
-        if !Store.defaults.bool(forKey: "installed") {
-            Store.wipeSecrets()
-            Store.defaults.set(true, forKey: "installed")
+        // The Keychain outlives a deleted app, and a fresh install starts empty. The mark for it is a file that can always
+        // be read. The settings can't be, right after the phone restarted: a call would make Nefima forget its keys then.
+        let mark = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("installed")
+        if !FileManager.default.fileExists(atPath: mark.path) {
+            try? FileManager.default.createDirectory(at: mark.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if FileManager.default.createFile(atPath: mark.path, contents: nil, attributes: [.protectionKey: FileProtectionType.none]) { Store.wipeSecrets() }
         }
         // Calls come first: iOS may have started the app only because somebody is calling, and wants to see the call at once.
         CallCenter.shared.start()
@@ -16,7 +18,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
-        Devices.shared.alertToken = token.hex
+        if !Store.closed { Devices.shared.alertToken = token.hex }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {

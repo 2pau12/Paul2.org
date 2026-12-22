@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Takes the pictures that need a finger: the keyboard, and notifications while Nefima is closed. The others come from
@@ -136,7 +137,7 @@ final class PicturesTests: XCTestCase {
 
     /// Most iPads lie on their side. An iPhone always stays upright in Nefima.
     func test4Sideways() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        try XCTSkipUnless(device.contains("iPad"))
         XCUIDevice.shared.orientation = .landscapeLeft
         _ = chat()
         pause(2)

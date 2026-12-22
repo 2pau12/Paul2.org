@@ -60,6 +60,7 @@ final class CallSession: ObservableObject, Identifiable {
         return CallMedia.factory.audioTrack(with: source, trackId: "microphone")
     }()
     private var feed: LiveFeed?
+    private var awake: Awake?
     private var beat: Task<Void, Never>?
     private var limit: Task<Void, Never>?
     private var seen: Set<String> = []
@@ -103,6 +104,12 @@ final class CallSession: ObservableObject, Identifiable {
     /// Watches the call while it rings here: the caller may give up, or I answer on another device.
     func ring() {
         listen()
+        // iOS lets a closed app run for about half a minute. After that it sleeps and doesn't hear any more that the caller
+        // gave up, so the phone would ring on and on. Better to stop then; the alert about a missed call still comes.
+        awake = Awake { [weak self] in
+            if let self, self.phase == .incoming { self.finish(.noAnswer) }
+        }
+        Task { await ask(record: true) }        // maybe they hung up while the push was on its way
         limit = after(80) { [weak self] in
             guard let self, self.phase == .incoming else { return }
             self.finish(.noAnswer)
@@ -285,6 +292,7 @@ final class CallSession: ObservableObject, Identifiable {
             if phase == .connecting || phase == .outgoing {
                 wasConnected = true
                 phase = .talking
+                awake?.end()        // from here on the sound keeps the app awake
                 onConnected?()
             }
         } else if phase == .talking {
@@ -445,6 +453,7 @@ final class CallSession: ObservableObject, Identifiable {
         cameraOn = false
         onChange?()
         onFinish?(how)
+        awake?.end()
     }
 
     private func after(_ seconds: Double, _ work: @escaping @MainActor () -> Void) -> Task<Void, Never> {
@@ -489,6 +498,25 @@ extension CallSession {
     }
 }
 #endif
+
+/// Keeps the app awake in the background, for as long as iOS allows. over: that time is up.
+@MainActor
+final class Awake {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init(_ over: @escaping @MainActor @Sendable () -> Void) {
+        id = UIApplication.shared.beginBackgroundTask(withName: "call") { [weak self] in
+            over()
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
 
 /// Lets something short finish when the app is about to be paused.
 @MainActor

@@ -95,13 +95,13 @@ const Rec={active:false,busy:false,mr:null,stream:null,timer:0,skip:false,ph:'',
    audio=>req('/api/p2/stt',{body:{audio,lang:LANG,preview:true}}),
    text=>{preview.textContent=cleanSpeech(text);preview.scrollTop=preview.scrollHeight});
   btn.classList.add('rec');btn.setAttribute('aria-label',t('Stop dictation'));ta.placeholder=t('Listening…');
-  toast(t('Paul2 transcribes audio as you speak and checks it again when you stop.'))
+  toast(t('Nefima transcribes audio as you speak and checks it again when you stop.'))
   this.timer=setTimeout(()=>this.stop(),60000)},
  release(){clearTimeout(this.idle);if(this.active)return;if(this.keep)this.keep.getTracks().forEach(x=>x.stop());this.keep=null},
  stop(skip){if(!this.active)return;this.endPreview?.();this.active=false;this.skip=!!skip;clearTimeout(this.timer);try{this.mr.stop()}catch(e){this.done(new Blob([]),this.ta,this.btn)}},
  async done(blob,ta,btn){this.endPreview?.();this.preview?.remove();Dict.on=false;Wave.stop();if(this.stream){this.stream.getAudioTracks().forEach(x=>x.enabled=false);this.stream=null}clearTimeout(this.idle);this.idle=setTimeout(()=>this.release(),IOS?300000:15000);btn.classList.remove('rec');btn.setAttribute('aria-label',t('Dictate'));
   if(this.skip){ta.placeholder=this.ph;return}
-  if(blob.size<800){ta.placeholder=this.ph;toast(t('Nothing was recorded. Check that Paul2 may use the microphone, then try again.'));return}
+  if(blob.size<800){ta.placeholder=this.ph;toast(t('Nothing was recorded. Check that Nefima may use the microphone, then try again.'));return}
   this.busy=true;btn.classList.add('busy');ta.placeholder=t('Writing it down…');
   try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
    const r=await req('/api/p2/stt',{body:{audio:b64,lang:LANG}});const mid=cleanSpeech(r.text||'');

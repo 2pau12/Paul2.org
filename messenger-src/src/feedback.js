@@ -29,7 +29,7 @@ function feedbackSheet(){let kind='question';const where=(ROUTE.view==='u'||ROUT
  const s=sheet('<h3>'+t('Support')+'</h3><p class="hint" style="margin:-4px 0 12px">'+t('Ask the moderators a question, or send an idea or a bug. They answer you right here.')+'</p>'+
   '<div class="fbk" role="radiogroup">'+FB_KINDS().filter(x=>x[0]!=='love').map(([k,e,l])=>'<button type="button" role="radio" data-k="'+k+'" class="'+(k===kind?'on':'')+'" aria-checked="'+(k===kind)+'">'+esc(l)+'</button>').join('')+'</div>'+
   '<textarea class="in fbt" id="fbt" rows="4" maxlength="2000" placeholder="'+t('What’s on your mind?')+'" autofocus></textarea>'+
-  '<p class="hint fbn">'+I('info','s')+t('Messages to support aren’t end-to-end encrypted. The Paul2 team and the moderators can read them. Don’t put passwords or private things in them.')+'</p>'+
+  '<p class="hint fbn">'+I('info','s')+t('Messages to support aren’t end-to-end encrypted. The Nefima team and the moderators can read them. Don’t put passwords or private things in them.')+'</p>'+
   '<div class="btns"><button class="btn ghost" type="button" data-close>'+t('Cancel')+'</button><button class="btn" type="button" id="fbgo">'+I('send','s')+t('Send')+'</button></div>'+
   '<div id="supmine"></div>');
  s.classList.add('fbsheet');
@@ -45,7 +45,7 @@ function feedbackSheet(){let kind='question';const where=(ROUTE.view==='u'||ROUT
   box.querySelectorAll('[data-sup]').forEach(b=>b.onclick=()=>supportChat(b.dataset.sup))};
  mine();Sup.load().then(mine)}
 
-/* one conversation. Moderators see the person and can mark it done; the person sees "Paul2 team". */
+/* one conversation. Moderators see the person and can mark it done; the person sees "Nefima team". */
 async function supportChat(id,o={}){let f=Sup.list.find(x=>x.id===id),R=[];
  const s=sheet('<div class="suphd"></div><div class="supmsgs noswipe" id="supm"><div class="sys">'+t('Loading…')+'</div></div>'+
   '<div class="supin"><textarea class="in" id="supt" rows="1" maxlength="2000" placeholder="'+t('Write a message')+'"></textarea><button class="ibtn sendb" type="button" id="supgo" aria-label="'+t('Send')+'">'+I('send')+'</button></div>');
@@ -59,16 +59,16 @@ async function supportChat(id,o={}){let f=Sup.list.find(x=>x.id===id),R=[];
     (f.status==='open'?'<button class="btn sm ghost" type="button" id="supdone">'+I('check','s')+t('Mark done')+'</button>':'<button class="btn sm ghost" type="button" id="supdone">'+t('Move back to new')+'</button>')+'</div>';
    const d=$('#supdone');if(d)d.onclick=()=>busy(d,async()=>{try{const v=f.status==='open'?'done':'open';await edit('feedback',f.id,{status:v});f.status=v;head();fbLive();if(v==='done')toast(t('Marked done'))}catch(e){toast(e.message)}});
    h.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>closeSheet()))}
-  else{h.innerHTML='<div class="rephd"><button class="ibtn supback" type="button" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="av sm sico supav">'+I('feedback')+'</span><span class="t"><b>'+t('Paul2 support')+'</b><small>'+t('The moderators answer here. You get an alert when they do.')+'</small></span></div>';h.querySelector('.supback').onclick=feedbackSheet}};
+  else{h.innerHTML='<div class="rephd"><button class="ibtn supback" type="button" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="av sm sico supav">'+I('feedback')+'</span><span class="t"><b>'+t('Nefima support')+'</b><small>'+t('The moderators answer here. You get an alert when they do.')+'</small></span></div>';h.querySelector('.supback').onclick=feedbackSheet}};
  const bubble=(text,when,mine,who)=>'<div class="m first'+(mine?' me':'')+'">'+(who?'<span class="who">'+who+'</span>':'')+'<div class="b"><span class="txt">'+esc(text)+'</span><span class="meta">'+esc(hhmm(when))+'</span></div></div>';
  const draw=()=>{const box=$('#supm');if(!box||!f)return;const staff=staffView();let lastDay='';
   const day=w=>{const d=shortWhen(w);const k=String(w).slice(0,10);if(k===lastDay)return'';lastDay=k;return'<div class="day">'+esc(/:/.test(d)?t('Today'):d)+'</div>'};
   const fu=(f.expand||{}).user||USERS.get(f.user);
-  let h='<div class="e2e">'+I('info')+'<span>'+t('Not end-to-end encrypted. The Paul2 team and the moderators can read this conversation.')+'</span></div>';
+  let h='<div class="e2e">'+I('info')+'<span>'+t('Not end-to-end encrypted. The Nefima team and the moderators can read this conversation.')+'</span></div>';
   h+=day(f.created)+bubble(f.text,f.created,!staff,staff?esc(uname(fu)):'');
   for(const r of R){const a=(r.expand||{}).author||USERS.get(r.author);const fromStaff=r.staff;
    const mine=staff?fromStaff:!fromStaff;
-   h+=day(r.created)+bubble(r.text,r.created,mine,fromStaff?(esc(a?uname(a):'Paul2')+vb(a)+' <small>'+t('Moderator')+'</small>'):(staff?esc(uname(fu)):''))}
+   h+=day(r.created)+bubble(r.text,r.created,mine,fromStaff?(esc(a?uname(a):'Nefima')+vb(a)+' <small>'+t('Moderator')+'</small>'):(staff?esc(uname(fu)):''))}
   if(!staff&&!R.some(r=>r.staff))h+='<div class="sys">'+(o.sent?t('Sent! A moderator will answer here soon.'):t('Waiting for a moderator to answer.'))+'</div>';
   box.innerHTML=h;box.scrollTop=box.scrollHeight};
  const load=async()=>{try{const [ff,rr]=await Promise.all([one('feedback',id,{expand:'user'}),all('support_replies',{filter:'feedback='+q(id),sort:'created',expand:'author'})]);f=ff;R=rr;

@@ -1,4 +1,4 @@
-// Paul2 service worker: shows alerts for messages and calls. It does not cache the site.
+// Nefima service worker: shows alerts for messages and calls. It does not cache the site.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
@@ -36,7 +36,7 @@ const API = 'https://api.paul2.org';
 
 self.addEventListener('push', (e) => {
   let d = {};
-  try { d = e.data.json(); } catch (_) { d = { title: 'Paul2', body: e.data ? e.data.text() : '' }; }
+  try { d = e.data.json(); } catch (_) { d = { title: 'Nefima', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(show(d));
 });
 
@@ -65,8 +65,8 @@ async function show(d) {
     // Windows call-style alert with ringtone, where the browser supports it (ignored elsewhere)
     opts.scenario = 'incoming-call';
   }
-  try { return await self.registration.showNotification(d.title || 'Paul2', opts); }
-  catch (err) { if (!opts.scenario) throw err; delete opts.scenario; return self.registration.showNotification(d.title || 'Paul2', opts); }
+  try { return await self.registration.showNotification(d.title || 'Nefima', opts); }
+  catch (err) { if (!opts.scenario) throw err; delete opts.scenario; return self.registration.showNotification(d.title || 'Nefima', opts); }
 }
 
 // "Show a test call" in Settings > Notifications
@@ -79,7 +79,7 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const nd = e.notification.data || {};
   if (e.action === 'decline') {
-    // decline without opening Paul2
+    // decline without opening Nefima
     if (nd.test || !nd.dk) return;
     e.waitUntil(fetch(API + '/api/p2/call/decline', {
       method: 'POST', headers: { 'content-type': 'application/json' },

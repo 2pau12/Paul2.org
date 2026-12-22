@@ -5,7 +5,7 @@
 4|Die Anmeldung mit Google ist gerade nicht verfügbar.
 5|Google meldet: 
 6|Die Google-Anmeldung wurde unterbrochen. Versuch es im selben Browser noch einmal.
-7|Diese Person muss Paul2 einmal öffnen, bevor du ihr schreiben kannst.
+7|Diese Person muss Nefima einmal öffnen, bevor du ihr schreiben kannst.
 8|Gestern
 9|Heute
 10|Schließen
@@ -30,7 +30,7 @@
 29|Bis dahin kannst du keine Nachrichten senden oder anrufen. Tippe, um die E-Mail erneut zu senden.
 30|Benachrichtigungen einschalten
 31|Erhalte Hinweise bei neuen Nachrichten und Anrufen.
-32|Nachricht von Paul2
+32|Nachricht von Nefima
 33|E-Mail gesendet. Sieh in deinem Posteingang (und Spam) nach.
 34|Anrufe
 35|Ruf deine Freunde und Gruppen an. Anrufe sind Ende-zu-Ende-verschlüsselt.
@@ -39,7 +39,7 @@
 38|Wähle links einen Chat oder starte einen neuen.
 39|Deine Nachrichten sind Ende-zu-Ende-verschlüsselt
 40|{n} hat dir eine Freundschaftsanfrage geschickt
-41|Willkommen bei Paul2! Wähle einen Namen und ein Bild.
+41|Willkommen bei Nefima! Wähle einen Namen und ein Bild.
 42|Gruppe nicht gefunden
 43|Vielleicht hast du diese Gruppe verlassen.
 44|Nach unten
@@ -194,19 +194,19 @@
 193|An
 194|Du bekommst auf diesem Gerät Hinweise zu neuen Nachrichten und Anrufen.
 195|Aus
-196|Schalte sie ein, um Hinweise zu Nachrichten und Anrufen zu bekommen, auch wenn Paul2 geschlossen ist.
-197|Dein Browser blockiert Benachrichtigungen von Paul2.
+196|Schalte sie ein, um Hinweise zu Nachrichten und Anrufen zu bekommen, auch wenn Nefima geschlossen ist.
+197|Dein Browser blockiert Benachrichtigungen von Nefima.
 198|Home-Bildschirm nötig
-199|Auf iPhone und iPad funktionieren Benachrichtigungen nur, wenn Paul2 auf dem Home-Bildschirm ist.
+199|Auf iPhone und iPad funktionieren Benachrichtigungen nur, wenn Nefima auf dem Home-Bildschirm ist.
 200|Nicht verfügbar
 201|Dieser Browser kann keine Benachrichtigungen anzeigen.
-202|Füge Paul2 zum Home-Bildschirm hinzu
+202|Füge Nefima zum Home-Bildschirm hinzu
 203|Tippe in Safari auf Teilen (das Quadrat mit dem Pfeil).
 204|Wähle Zum Home-Bildschirm.
-205|Öffne Paul2 über das neue Symbol und schalte hier die Benachrichtigungen ein.
+205|Öffne Nefima über das neue Symbol und schalte hier die Benachrichtigungen ein.
 206|So erlaubst du Benachrichtigungen
 207|Öffne die App Einstellungen und dann Mitteilungen.
-208|Suche Paul2 und schalte Mitteilungen erlauben ein.
+208|Suche Nefima und schalte Mitteilungen erlauben ein.
 209|Tippe auf das Symbol links neben der Adressleiste und dann auf Berechtigungen.
 210|Stelle Benachrichtigungen auf Zulassen und lade neu.
 211|Klicke auf das Symbol links neben der Adressleiste.
@@ -252,7 +252,7 @@
 251|Hintergrund und Farben
 252|Verschlüsselung
 253|Ende-zu-Ende-verschlüsselt
-254|Deine Nachrichten werden auf deinem Gerät mit einem Schlüssel verschlossen, den nur du und deine Gesprächspartner haben. Nicht einmal Paul2 kann sie lesen. Anrufe laufen direkt zwischen den Geräten und sind ebenfalls verschlüsselt.
+254|Deine Nachrichten werden auf deinem Gerät mit einem Schlüssel verschlossen, den nur du und deine Gesprächspartner haben. Nicht einmal Nefima kann sie lesen. Anrufe laufen direkt zwischen den Geräten und sind ebenfalls verschlüsselt.
 255|Fotos und Videos
 256|Fotos und Videos werden vor dem Teilen automatisch auf Nacktheit geprüft und sind deshalb nicht Ende-zu-Ende-verschlüsselt.
 257|Dein Schlüssel liegt auf diesem Gerät
@@ -277,8 +277,8 @@
 276|Dein Browser unterstützt Anrufe.
 277|Dieser Browser kann nicht telefonieren. Probier Chrome, Safari oder Firefox.
 278|Benachrichtigungen
-279|Füge Paul2 zuerst zum Home-Bildschirm hinzu.
-280|Paul2 ist für alle ab 13 Jahren. Bleib freundlich:
+279|Füge Nefima zuerst zum Home-Bildschirm hinzu.
+280|Nefima ist für alle ab 13 Jahren. Bleib freundlich:
 281|Kein Mobbing, kein Hass, keine Drohungen oder Diskriminierung.
 282|Keine Nacktheit, kein Sex, keine Gewalt oder ekligen Bilder.
 283|Kein Spam, keine Werbung oder Betrug.
@@ -363,7 +363,7 @@
 362|Ruf noch einmal an.
 363|Klicke auf das Schloss oder Einstellungssymbol links neben der Adressleiste.
 364|Mikrofon blockiert
-365|Zum Telefonieren braucht Paul2 dein Mikrofon (und für Video deine Kamera). Dein Browser blockiert es gerade.
+365|Zum Telefonieren braucht Nefima dein Mikrofon (und für Video deine Kamera). Dein Browser blockiert es gerade.
 366|Klingelt…
 367|Verbinden…
 368|Neu verbinden…
@@ -394,7 +394,7 @@
 393|Enter zum Senden, Töne, Emoji
 394|Blockierte Personen, Verschlüsselung
 395|Verbindungstest, Regeln, Feedback
-396|Paul2
+396|Nefima
 397|Blau
 398|Petrol
 399|Grün
@@ -498,19 +498,19 @@
 497|Offizielle Mitteilungen
 498|Mehr anzeigen
 499|Sie wird für alle entfernt.
-500|Nur Paul2 kann hier Nachrichten senden.
-501|Alles, was du hier sendest, geht an alle Paul2-Nutzer.
+500|Nur Nefima kann hier Nachrichten senden.
+501|Alles, was du hier sendest, geht an alle Nefima-Nutzer.
 502|An alle senden?
-503|Alle Paul2-Nutzer bekommen diese Nachricht vom offiziellen Paul2-Konto, mit einer Mitteilung.
+503|Alle Nefima-Nutzer bekommen diese Nachricht vom offiziellen Nefima-Konto, mit einer Mitteilung.
 504|An alle senden
 505|An alle gesendet
 506|{n} Geräte benachrichtigt
-507|Offizielle Nachrichten vom Paul2-Team. Nur Paul2 kann hier etwas posten.
+507|Offizielle Nachrichten vom Nefima-Team. Nur Nefima kann hier etwas posten.
 508|Wird gesendet…
 509|Gesendet
 510|Zugestellt
 511|Gelesen
-512|Das ist das offizielle Paul2-Konto. Nur das Paul2-Team kann hier posten, und diese Nachrichten gehen an alle. Der blaue Haken zeigt, dass wir es wirklich sind.
+512|Das ist das offizielle Nefima-Konto. Nur das Nefima-Team kann hier posten, und diese Nachrichten gehen an alle. Der blaue Haken zeigt, dass wir es wirklich sind.
 513|Mitteilungen sind nicht Ende-zu-Ende-verschlüsselt, weil sie für alle gedacht sind.
 514|Vorschau entfernen
 515|Storys
@@ -540,7 +540,7 @@
 539|vor {n} Min.
 540|vor {n} Std.
 541|Allen schreiben
-542|Sende eine Mitteilung an alle Paul2-Nutzer. Sie erscheint in ihren Chats vom offiziellen Paul2-Konto, mit dem blauen Haken.
+542|Sende eine Mitteilung an alle Nefima-Nutzer. Sie erscheint in ihren Chats vom offiziellen Nefima-Konto, mit dem blauen Haken.
 543|An alle schreiben
 544|Gemeldete Konten
 545|Offen
@@ -582,7 +582,7 @@
 581|Neuen Link erstellen
 582|Der alte Link funktioniert dann nicht mehr. Wer schon in der Gruppe ist, bleibt drin.
 583|Neuen Link erstellen?
-584|Tritt {n} auf Paul2 bei
+584|Tritt {n} auf Nefima bei
 585|Gruppe beitreten
 586|Link funktioniert nicht
 587|Zu den Chats
@@ -596,14 +596,14 @@
 595|Gefällt mir
 596|Diese Story ist abgelaufen.
 597|App holen
-598|Paul2 für deinen Computer
-599|Paul2 öffnet sich in einem eigenen Fenster wie eine normale App und bekommt ein eigenes Symbol.
-600|In Edge: Klicke oben rechts auf ⋯, dann Apps, dann Paul2 installieren.
+598|Nefima für deinen Computer
+599|Nefima öffnet sich in einem eigenen Fenster wie eine normale App und bekommt ein eigenes Symbol.
+600|In Edge: Klicke oben rechts auf ⋯, dann Apps, dann Nefima installieren.
 601|In Chrome: Klicke auf das Installieren-Symbol rechts in der Adressleiste, oder ⋮, dann Streamen, speichern und teilen, dann Seite als App installieren.
 602|In Safari: Wähle Ablage, dann Zum Dock hinzufügen.
 603|Dieser Browser kann keine Apps installieren. Öffne paul2.org in Microsoft Edge oder Google Chrome.
-604|Paul2 ist auf diesem Computer installiert.
-605|Eine neue Version von Paul2 ist bereit.
+604|Nefima ist auf diesem Computer installiert.
+605|Eine neue Version von Nefima ist bereit.
 606|Aktualisieren
 607|Schnelle Antworten
 608|Wie ist das Wetter heute in Brüssel?
@@ -656,7 +656,7 @@
 655|Dafür brauche ich deinen Standort. Erlaube ihn oder nenn mir die Stadt.
 656|Dieses Gerät verknüpfen
 657|Deine Chats sind Ende-zu-Ende-verschlüsselt, und der Schlüssel ist auf deinem anderen Handy oder Computer. Verknüpfe dieses Gerät, um deine Nachrichten hier zu lesen.
-658|Öffne Paul2 auf einem Gerät, das du schon benutzt.
+658|Öffne Nefima auf einem Gerät, das du schon benutzt.
 659|Geh zu Einstellungen, dann Verknüpfte Geräte, dann Gerät verknüpfen.
 660|Scanne diesen Code oder tippe den Code darunter ein.
 661|Warte auf dein anderes Gerät…
@@ -675,10 +675,10 @@
 674|Der Code passt nicht. Prüf ihn und versuch es noch mal.
 675|Wird verknüpft…
 676|Keine Kamera? Tipp stattdessen den Code ein.
-677|Nutze Paul2 gleichzeitig auf Handy und Computer. Deine Nachrichten, gesendet und empfangen, erscheinen auf jedem verknüpften Gerät, weiterhin Ende-zu-Ende-verschlüsselt.
-678|Melde dich auf dem neuen Gerät bei Paul2 an. Es zeigt einen QR-Code: Scanne ihn hier.
+677|Nutze Nefima gleichzeitig auf Handy und Computer. Deine Nachrichten, gesendet und empfangen, erscheinen auf jedem verknüpften Gerät, weiterhin Ende-zu-Ende-verschlüsselt.
+678|Melde dich auf dem neuen Gerät bei Nefima an. Es zeigt einen QR-Code: Scanne ihn hier.
 679|Verknüpfte Geräte
-680|Nutze Paul2 auf mehr Handys und Computern
+680|Nutze Nefima auf mehr Handys und Computern
 681|Dieser Code ist abgelaufen. Erstell einen neuen.
 682|Dieses Gerät ist schon verknüpft.
 683|Erlaube den Standort, um die Route zu bekommen.
@@ -704,7 +704,7 @@
 703|Kreisverkehr verlassen
 704|Wenden
 705|Kein Weg dorthin gefunden.
-706|Es wurde nichts aufgenommen. Prüfe, ob Paul2 das Mikrofon nutzen darf, und versuch es noch mal.
+706|Es wurde nichts aufgenommen. Prüfe, ob Nefima das Mikrofon nutzen darf, und versuch es noch mal.
 707|Von der Route abgekommen. Neue Route wird gesucht…
 708|In Karten öffnen
 709|Zentrieren
@@ -757,7 +757,7 @@
 756|Du teilst deinen Bildschirm
 757|Teilen beenden
 758|Ausklappen
-759|Zurück zu Paul2
+759|Zurück zu Nefima
 760|Handys können ihren Bildschirm nicht aus einem Browser teilen. Nutze einen Computer.
 761|In diesem Browser klappt das nur mit Video. Auf einem Computer können Chrome und Edge auch Sprachanrufe ausklappen.
 762|schreibt…
@@ -767,13 +767,13 @@
 766|Zeigen, wenn ich schreibe
 767|Andere sehen hüpfende Punkte, während du schreibst. Wenn du das ausschaltest, siehst du ihre auch nicht.
 768|Feedback senden
-769|Ideen, Fehler, alles. Paul2 liest jede Nachricht.
+769|Ideen, Fehler, alles. Nefima liest jede Nachricht.
 770|Idee
 771|Fehler
 772|Super
 773|Sonstiges
 774|Was möchtest du uns sagen?
-775|Feedback geht an das Paul2-Team und ist nicht Ende-zu-Ende-verschlüsselt. Schreib keine Passwörter oder privaten Dinge hinein.
+775|Feedback geht an das Nefima-Team und ist nicht Ende-zu-Ende-verschlüsselt. Schreib keine Passwörter oder privaten Dinge hinein.
 776|Schreib zuerst ein paar Wörter.
 777|Danke! Dein Feedback wurde gesendet.
 778|Feedback ist auf dem Server noch nicht bereit. Versuch es später noch einmal.
@@ -813,8 +813,8 @@
 812|Lieber mit einem anderen Gerät verknüpfen
 813|Dieses Gerät verknüpfen?
 814|Dein Backup ist entsperrt, aber du hast auf einem anderen Gerät einen neueren Schlüssel. Verknüpfe dich damit, um auch deine neuesten Nachrichten zu lesen.
-815|Du hast Paul2 auf einem anderen Gerät eingerichtet, ohne es zu verknüpfen. Verknüpfe dieses Gerät damit, um deine Chats hier weiter zu lesen.
-816|Um deine früheren Nachrichten hier zu sehen, verknüpfe es mit einem Handy oder Computer, auf dem du Paul2 schon nutzt. Das ist freiwillig.
+815|Du hast Nefima auf einem anderen Gerät eingerichtet, ohne es zu verknüpfen. Verknüpfe dieses Gerät damit, um deine Chats hier weiter zu lesen.
+816|Um deine früheren Nachrichten hier zu sehen, verknüpfe es mit einem Handy oder Computer, auf dem du Nefima schon nutzt. Das ist freiwillig.
 817|Ohne Verknüpfen weiter
 818|Du kannst sofort chatten. Nachrichten aus deinem Backup bleiben lesbar, neuere können auf diesem Gerät nicht gelesen werden.
 819|Du kannst sofort chatten, aber frühere Nachrichten können auf diesem Gerät nicht gelesen werden.
@@ -840,7 +840,7 @@
 839|Zu viele Versuche. Warte eine Stunde und versuch es dann noch mal.
 840|Noch einmal eingeben
 841|Die beiden PINs sind nicht gleich.
-842|Wähle 4 Ziffern. Deine Chat-Schlüssel werden gesichert, gesperrt mit dieser PIN. Melde dich auf einem neuen Handy oder Computer an und gib sie ein, um alle deine Nachrichten zu sehen. Paul2 kann deine PIN weder sehen noch zurücksetzen, also wähle eine, die du dir merkst.
+842|Wähle 4 Ziffern. Deine Chat-Schlüssel werden gesichert, gesperrt mit dieser PIN. Melde dich auf einem neuen Handy oder Computer an und gib sie ein, um alle deine Nachrichten zu sehen. Nefima kann deine PIN weder sehen noch zurücksetzen, also wähle eine, die du dir merkst.
 843|Backup einschalten
 844|Chat-Backup ist an
 845|Entsperre dein Chat-Backup auf diesem Gerät. Nachrichten aus dem Backup werden hier lesbar, und das Backup bleibt aktuell.
@@ -874,14 +874,14 @@
 873|Das Video ist zu groß (max. 100 MB).
 874|Dieses Video kann nicht gelesen werden. Versuch ein anderes.
 875|Wird an alle gesendet…
-876|Dieses Foto geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
-877|Dieses Video geht an alle Paul2-Nutzer, mit einer Benachrichtigung.
+876|Dieses Foto geht an alle Nefima-Nutzer, mit einer Benachrichtigung.
+877|Dieses Video geht an alle Nefima-Nutzer, mit einer Benachrichtigung.
 878|Sende ein Foto oder ein Video auf einmal.
 879|Der Server braucht erst ein Update, bevor du Fotos oder Videos an alle senden kannst.
 880|Botschafter
-881|Hat Freunde zu Paul2 gebracht
+881|Hat Freunde zu Nefima gebracht
 882|Eingeladen von (optional)
-883|Der @Benutzername der Person, die dir von Paul2 erzählt hat.
+883|Der @Benutzername der Person, die dir von Nefima erzählt hat.
 884|Du kannst dich nicht selbst einladen.
 885|Niemand hat diesen Benutzernamen. Prüfe ihn oder lass das Feld leer.
 886|Dieser Einladungslink funktioniert nicht mehr.
@@ -891,8 +891,8 @@
 890|Lade 2 Freunde ein und erhalte das Botschafter-Abzeichen
 891|Du bist Botschafter
 892|Hol dir das Botschafter-Abzeichen
-893|Alle sehen das Abzeichen neben deinem Namen. Danke, dass du Freunde zu Paul2 gebracht hast.
-894|Wenn 2 Freunde über deine Einladung zu Paul2 kommen, bekommst du dieses Abzeichen neben deinem Namen.
+893|Alle sehen das Abzeichen neben deinem Namen. Danke, dass du Freunde zu Nefima gebracht hast.
+894|Wenn 2 Freunde über deine Einladung zu Nefima kommen, bekommst du dieses Abzeichen neben deinem Namen.
 895|{n} beigetreten
 896|Dein Einladungslink
 897|Freunde können bei der Anmeldung auch @{u} eingeben.
@@ -900,16 +900,16 @@
 899|Freunde, die du eingeladen hast
 900|Wartet auf die Bestätigung der E-Mail
 901|Ein Freund zählt, sobald er seine E-Mail bestätigt hat. Du kannst weder dich selbst noch ein bestehendes Konto einladen.
-902|Komm zu Paul2, darüber chatte und telefoniere ich. Melde dich mit meiner Einladung an:
+902|Komm zu Nefima, darüber chatte und telefoniere ich. Melde dich mit meiner Einladung an:
 903|Basis
 904|Integrierte Funktion
 905|Qwen3 8B bevorzugen
 906|Qwen3 8B verwenden, wenn verfügbar
-907|Wenn aktiviert, können deine Frage und bis zu sechs letzte Thaleon-Nachrichten auf dem PC von Paul2 verarbeitet werden. Ist der PC nicht verfügbar, übernimmt Basis. Diese Wahl gilt für dieses Gerät.
+907|Wenn aktiviert, können deine Frage und bis zu sechs letzte Thaleon-Nachrichten auf dem PC von Nefima verarbeitet werden. Ist der PC nicht verfügbar, übernimmt Basis. Diese Wahl gilt für dieses Gerät.
 908|Thaleon kann Fehler machen. Tippe auf den Namen, um ein Modell auszuwählen. Suchbegriffe können an externe Quellen gesendet werden. Teile keine sensiblen Daten.
-909|Qwen3 8B · Läuft auf dem PC von Paul2
+909|Qwen3 8B · Läuft auf dem PC von Nefima
 910|KI-Modell
-911|Qwen3 läuft auf dem PC von Paul2. Deine Frage und bis zu sechs letzte Thaleon-Nachrichten werden dorthin gesendet. Mit Basis bleiben sie von diesem PC fern.
+911|Qwen3 läuft auf dem PC von Nefima. Deine Frage und bis zu sechs letzte Thaleon-Nachrichten werden dorthin gesendet. Mit Basis bleiben sie von diesem PC fern.
 912|Kalender
 913|Aktualisieren
 914|Vorige Woche
@@ -925,25 +925,25 @@
 924|Kalender nicht verfügbar. Versuche es später erneut.
 925|Einige Termine konnten nicht entschlüsselt werden.
 926|Smartschool konnte nicht aktualisiert werden. Prüfe den Link.
-927|Füge deinen privaten ICS-Link aus Planner ein. Paul2 liest ihn beim Öffnen oder Aktualisieren des Kalenders. Schultermine sind schreibgeschützt.
+927|Füge deinen privaten ICS-Link aus Planner ein. Nefima liest ihn beim Öffnen oder Aktualisieren des Kalenders. Schultermine sind schreibgeschützt.
 928|Nur der Text unten und sein Bezugsdatum werden gesendet. Prüfe den Entwurf vor dem Speichern.
 929|Morgen um 17 Uhr Fußball im Park
 930|Kein Entwurf möglich. Trage den Termin manuell ein.
 931|Tag
 932|Woche
-933|Änderungen gelten nur in deinem Paul2-Kalender.
+933|Änderungen gelten nur in deinem Nefima-Kalender.
 934|Ursprüngliche Stunde
 935|Wiederherstellen
 936|Wiederhergestellt
-937|Füge deinen privaten ICS-Link aus Planner ein. Paul2 liest ihn beim Öffnen oder Aktualisieren. Änderungen bleiben in Paul2.
+937|Füge deinen privaten ICS-Link aus Planner ein. Nefima liest ihn beim Öffnen oder Aktualisieren. Änderungen bleiben in Nefima.
 938|Farbe
 939|Indigo
 940|Gelb
 941|Keine Termine gefunden.
 942|Prüfe, welche Änderungen gespeichert wurden.
-943|Paul2 transkribiert beim Sprechen und prüft den Text beim Stoppen erneut.
+943|Nefima transkribiert beim Sprechen und prüft den Text beim Stoppen erneut.
 944|Minuten vor Beginn
-945|Paul2 erhält die Erinnerungszeit. Speichern aktiviert Benachrichtigungen auf diesem Gerät.
+945|Nefima erhält die Erinnerungszeit. Speichern aktiviert Benachrichtigungen auf diesem Gerät.
 946|Wähle eine zukünftige Erinnerungszeit.
 947|Keine passenden Termine.
 948|Aufgaben
@@ -960,7 +960,7 @@
 959|Wähle weniger Einträge im ICS-Profil.
 960|Kalender nicht lesbar.
 961|Link kann hier nicht gespeichert werden.
-962|Planner nicht verfügbar. Paul2-Serverupdate prüfen.
+962|Planner nicht verfügbar. Nefima-Serverupdate prüfen.
 963|Einige Einträge konnten nicht importiert werden.
 964|Uhrzeit
 965|Ohne Fälligkeitsdatum
@@ -973,17 +973,17 @@
 972|Chat konnte nicht gespeichert werden.
 973|Datei konnte nicht gespeichert werden.
 974|Datei konnte nicht geöffnet werden.
-975|Qwen3 teilt deine Frage, letzte Nachrichten und relevante frühere Angaben dieses Chats mit Paul2s PC.
+975|Qwen3 teilt deine Frage, letzte Nachrichten und relevante frühere Angaben dieses Chats mit Nefimas PC.
 976|Synchronisierung pausiert. Wir versuchen es automatisch erneut.
 977|Das Gespräch wird auf allen deinen Geräten gelöscht.
-978|Thaleon synchronisiert deinen Chat über dein Paul2-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
+978|Thaleon synchronisiert deinen Chat über dein Nefima-Konto. Der Server verwaltet den Schlüssel für diesen Chat.
 979|Kalenderoptionen
 980|Testanruf
-981|Anrufe, wenn Paul2 geschlossen ist
+981|Anrufe, wenn Nefima geschlossen ist
 982|Testanruf zeigen
 983|Sieh, wie ein eingehender Anruf auf diesem Computer erscheint.
 984|Dein Computer sollte jetzt einen Testanruf zeigen.
-985|Wenn jemand anruft, erscheint eine kleine Meldung mit Annehmen und Ablehnen in der Ecke deines Bildschirms, auch wenn Paul2 geschlossen ist. Dein Browser muss dafür im Hintergrund weiterlaufen:
+985|Wenn jemand anruft, erscheint eine kleine Meldung mit Annehmen und Ablehnen in der Ecke deines Bildschirms, auch wenn Nefima geschlossen ist. Dein Browser muss dafür im Hintergrund weiterlaufen:
 986|Chrome: Einstellungen › System › „Apps im Hintergrund weiter ausführen, wenn Google Chrome geschlossen ist“ einschalten.
 987|Edge: Einstellungen › System und Leistung › „Erweiterungen und Apps im Hintergrund weiter ausführen, wenn Microsoft Edge geschlossen ist“ einschalten.
 988|Lass deinen Browser im Hintergrund laufen. Wenn er ganz geschlossen ist, kann er keine Anrufe zeigen.
@@ -1089,7 +1089,7 @@
 1088|Google Kalender am Computer: Einstellungen → deinen Kalender wählen → Kalender integrieren → Privatadresse im iCal-Format kopieren.
 1089|Outlook im Web: Einstellungen → Kalender → Freigegebene Kalender → Kalender veröffentlichen → Kann alle Details anzeigen → Veröffentlichen → ICS-Link kopieren.
 1090|Bei Google und Outlook kann es ein paar Stunden dauern, bis neue Änderungen hier erscheinen.
-1091|Füge deinen privaten Kalenderlink ein. Paul2 liest ihn, wenn du den Kalender öffnest oder aktualisierst. Änderungen bleiben in Paul2.
+1091|Füge deinen privaten Kalenderlink ein. Nefima liest ihn, wenn du den Kalender öffnest oder aktualisierst. Änderungen bleiben in Nefima.
 1092|Konto
 1093|Profil, Passwort und Sicherheit
 1094|Profilbild
@@ -1117,12 +1117,12 @@
 1116|Stell den Moderatoren eine Frage oder schick Feedback
 1117|Verbindungstest, Regeln, Support
 1118|Als erledigt markiert
-1119|Nachrichten an den Support sind nicht Ende-zu-Ende-verschlüsselt. Das Paul2-Team und die Moderatoren können sie lesen. Schreib keine Passwörter oder privaten Dinge hinein.
+1119|Nachrichten an den Support sind nicht Ende-zu-Ende-verschlüsselt. Das Nefima-Team und die Moderatoren können sie lesen. Schreib keine Passwörter oder privaten Dinge hinein.
 1120|Moderation
 1121|Moderator
 1122|Keine neuen Fragen oder Feedback
-1123|Nicht Ende-zu-Ende-verschlüsselt. Das Paul2-Team und die Moderatoren können dieses Gespräch lesen.
-1124|Paul2-Support
+1123|Nicht Ende-zu-Ende-verschlüsselt. Das Nefima-Team und die Moderatoren können dieses Gespräch lesen.
+1124|Nefima-Support
 1125|Frage
 1126|Fragen, Feedback und Meldungen
 1127|Fragen, Feedback, Meldungen, Nachricht an alle

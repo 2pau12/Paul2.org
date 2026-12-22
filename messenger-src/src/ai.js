@@ -85,7 +85,7 @@ const AI={wait:false,
   LS.set('p2m-tier-'+(cal?'calendar-':'chat-')+meId(),v);
   if(!cal&&CUR?.kind==='a'){const picker=$('#aimodel');if(picker){picker.value=v;tierControls.sync(picker)}this.notice()}
  },
- processingNote(){return ({en:'Paul2’s AI infrastructure processes your question and relevant messages from this chat.',de:'Paul2s KI-Infrastruktur verarbeitet deine Frage und relevante Nachrichten aus diesem Chat.',fr:'L’infrastructure IA de Paul2 traite votre question et les messages pertinents de cette conversation.',it:'L’infrastruttura IA di Paul2 elabora la domanda e i messaggi pertinenti della chat.',nl:'De AI-infrastructuur van Paul2 verwerkt je vraag en relevante berichten uit deze chat.',ro:'Infrastructura AI Paul2 procesează întrebarea și mesajele relevante din conversație.'})[LANG]||'Paul2 AI'},
+ processingNote(){return ({en:'Nefima’s AI infrastructure processes your question and relevant messages from this chat.',de:'Nefimas KI-Infrastruktur verarbeitet deine Frage und relevante Nachrichten aus diesem Chat.',fr:'L’infrastructure IA de Nefima traite votre question et les messages pertinents de cette conversation.',it:'L’infrastruttura IA di Nefima elabora la domanda e i messaggi pertinenti della chat.',nl:'De AI-infrastructuur van Nefima verwerkt je vraag en relevante berichten uit deze chat.',ro:'Infrastructura AI Nefima procesează întrebarea și mesajele relevante din conversație.'})[LANG]||'Nefima AI'},
  notice(){
   const el=$('#pcnotice');if(!el)return;
   el.hidden=!this.pc()||LS.get('p2m-pc-context-notice-'+meId())===true;
@@ -198,7 +198,7 @@ const AI={wait:false,
  info(){const s=sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+aiAv('xl')+'<h3 style="margin:12px 0 4px">Thaleon</h3><p class="hint" style="margin:0 0 14px">'+t('Quick answers')+'</p></div>'+
   '<div class="group"><div class="item"><span class="t"><b>'+t('AI model')+'</b><small>'+this.processingNote()+'</small></span>'+this.picker('aipc')+'</div></div>'+
   '<div class="group">'+[['sun',t('Weather anywhere, today and tomorrow')],['calc',t('Sums and percentages')],['clock',t('The time in any city')],['globe',t('Quick facts: countries, history, science, words')]].map(([i,l])=>'<div class="item">'+I(i)+'<span class="t"><b style="font-weight:500">'+l+'</b></span></div>').join('')+'</div>'+
-  '<p>'+t('Thaleon syncs your chat across devices using your Paul2 account. The server manages the encryption key for this chat.')+'</p>'+
+  '<p>'+t('Thaleon syncs your chat across devices using your Nefima account. The server manages the encryption key for this chat.')+'</p>'+
   '<p>'+t('Thaleon can make mistakes. Tap its name to choose a model. Lookups may send search terms to external sources. Avoid sharing sensitive details.')+'</p>'+
   '<p class="hint">'+t('It can make mistakes, so check important things. Weather by MET Norway + GeoNames (CC BY 4.0). Facts from Wikipedia, Wikidata, the World Bank and Wiktionary. Maps, restaurants and routes from OpenStreetMap.')+'</p>'+
   '<div class="btns"><button class="btn dangerghost" type="button" id="aiclr">'+I('trash','s')+t('Clear this chat')+'</button></div>');

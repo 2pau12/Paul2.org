@@ -3,7 +3,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
  const langSel='<div class="langsel"><select id="al" aria-label="'+t('Language')+'">'+LANGS.map(([k,n])=>'<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
  const head=(h,p)=>'<div class="logo">'+logo()+'</div><h1>'+h+'</h1><p class="lead">'+p+'</p>';
  let h='';
- if(mode==='login')h=head('Paul2',t('Private chats and calls, news and Thaleon AI. No ads, ever.'))+
+ if(mode==='login')h=head(wordmark(),t('Private chats and calls, news and Thaleon AI. No ads, ever.'))+
   '<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Continue with Google')+'</button><div class="or">'+t('or')+'</div>'+
   '<form id="f" novalidate><label class="field"><span>'+t('Email or username')+'</span><input class="in" name="ident" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="current-password" required></label>'+
@@ -15,7 +15,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
   '<form id="f" novalidate><label class="field"><span>'+t('Email')+'</span><input class="in" name="em" type="email" autocomplete="email" required></label>'+
   '<label class="field"><span>'+t('Username')+'</span><input class="in" name="un" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="'+t('e.g. sam_23')+'" required><span class="hint">'+t('Letters, numbers and _ only. Friends find you with it.')+'</span></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="new-password" minlength="8" required><span class="hint">'+t('At least 8 characters.')+'</span></label>'+
-  '<label class="field"><span>'+t('Invited by (optional)')+'</span><input class="in" name="inv" maxlength="21" autocapitalize="off" spellcheck="false" placeholder="@username" value="'+esc(Invite.pending().u?'@'+Invite.pending().u:'')+'"><span class="hint">'+t('The @username of the friend who told you about Paul2.')+'</span></label>'+
+  '<label class="field"><span>'+t('Invited by (optional)')+'</span><input class="in" name="inv" maxlength="21" autocapitalize="off" spellcheck="false" placeholder="@username" value="'+esc(Invite.pending().u?'@'+Invite.pending().u:'')+'"><span class="hint">'+t('The @username of the friend who told you about Nefima.')+'</span></label>'+
   '<div class="err" id="er"></div><button class="btn wide" type="submit" id="go">'+t('Create account')+'</button></form>';
  else if(mode==='forgot')h='<button class="ibtn back" type="button" id="bk" aria-label="'+t('Back')+'">'+I('back')+'</button>'+head(t('Reset your password'),t('We’ll email you a link to set a new password.'))+
   '<form id="f" novalidate><label class="field"><span>'+t('Email')+'</span><input class="in" name="em" type="email" autocomplete="email" required></label><div class="err" id="er"></div><button class="btn wide" type="submit" id="go">'+t('Send link')+'</button></form>';

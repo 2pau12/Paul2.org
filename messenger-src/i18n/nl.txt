@@ -5,7 +5,7 @@
 4|Inloggen met Google kan nu even niet.
 5|Google zei: 
 6|Het inloggen met Google werd onderbroken. Probeer het opnieuw in dezelfde browser.
-7|Deze persoon moet Paul2 eerst één keer openen voordat je een bericht kunt sturen.
+7|Deze persoon moet Nefima eerst één keer openen voordat je een bericht kunt sturen.
 8|Gisteren
 9|Vandaag
 10|Sluiten
@@ -30,7 +30,7 @@
 29|Tot die tijd kun je geen berichten sturen of bellen. Tik om de e-mail opnieuw te sturen.
 30|Meldingen aanzetten
 31|Krijg een melding bij nieuwe berichten en oproepen.
-32|Bericht van Paul2
+32|Bericht van Nefima
 33|E-mail verstuurd. Kijk in je inbox (en spam).
 34|Oproepen
 35|Bel je vrienden en groepen. Gesprekken zijn end-to-end versleuteld.
@@ -39,7 +39,7 @@
 38|Kies links een chat of begin een nieuwe.
 39|Je berichten zijn end-to-end versleuteld
 40|{n} heeft je een vriendschapsverzoek gestuurd
-41|Welkom bij Paul2! Kies een naam en een foto.
+41|Welkom bij Nefima! Kies een naam en een foto.
 42|Groep niet gevonden
 43|Misschien heb je deze groep verlaten.
 44|Naar beneden
@@ -194,19 +194,19 @@
 193|Aan
 194|Je krijgt meldingen voor nieuwe berichten en oproepen op dit apparaat.
 195|Uit
-196|Zet aan om meldingen te krijgen voor berichten en oproepen, ook als Paul2 dicht is.
-197|Je browser blokkeert meldingen van Paul2.
+196|Zet aan om meldingen te krijgen voor berichten en oproepen, ook als Nefima dicht is.
+197|Je browser blokkeert meldingen van Nefima.
 198|Beginscherm nodig
-199|Op iPhone en iPad werken meldingen alleen als Paul2 op je beginscherm staat.
+199|Op iPhone en iPad werken meldingen alleen als Nefima op je beginscherm staat.
 200|Niet beschikbaar
 201|Deze browser kan geen meldingen tonen.
-202|Zet Paul2 op je beginscherm
+202|Zet Nefima op je beginscherm
 203|Tik in Safari op Deel (het vierkantje met de pijl).
 204|Kies Zet op beginscherm.
-205|Open Paul2 via het nieuwe icoon en zet hier de meldingen aan.
+205|Open Nefima via het nieuwe icoon en zet hier de meldingen aan.
 206|Zo sta je meldingen toe
 207|Open de app Instellingen en dan Berichtgeving.
-208|Zoek Paul2 en zet Sta berichtgeving toe aan.
+208|Zoek Nefima en zet Sta berichtgeving toe aan.
 209|Tik op het icoon links van de adresbalk en dan op Rechten.
 210|Zet Meldingen op Toestaan en laad de pagina opnieuw.
 211|Klik op het icoon links van de adresbalk.
@@ -252,7 +252,7 @@
 251|Achtergrond en kleuren
 252|Versleuteling
 253|End-to-end versleuteld
-254|Je berichten worden op je apparaat op slot gezet met een sleutel die alleen jij en je gesprekspartners hebben. Zelfs Paul2 kan ze niet lezen. Gesprekken gaan rechtstreeks tussen apparaten en zijn ook versleuteld.
+254|Je berichten worden op je apparaat op slot gezet met een sleutel die alleen jij en je gesprekspartners hebben. Zelfs Nefima kan ze niet lezen. Gesprekken gaan rechtstreeks tussen apparaten en zijn ook versleuteld.
 255|Foto’s en video’s
 256|Foto’s en video’s worden automatisch op bloot gecontroleerd voordat ze gedeeld worden, dus ze zijn niet end-to-end versleuteld.
 257|Je sleutel staat op dit apparaat
@@ -277,8 +277,8 @@
 276|Je browser kan bellen.
 277|Deze browser kan niet bellen. Probeer Chrome, Safari of Firefox.
 278|Meldingen
-279|Zet Paul2 eerst op je beginscherm.
-280|Paul2 is voor iedereen vanaf 13 jaar. Hou het aardig:
+279|Zet Nefima eerst op je beginscherm.
+280|Nefima is voor iedereen vanaf 13 jaar. Hou het aardig:
 281|Geen pesten, haat, bedreigingen of discriminatie.
 282|Geen bloot, seks, geweld of walgelijke beelden.
 283|Geen spam, reclame of oplichting.
@@ -363,7 +363,7 @@
 362|Bel opnieuw.
 363|Klik op het slotje of het instellingenicoon links van de adresbalk.
 364|Microfoon geblokkeerd
-365|Om te bellen heeft Paul2 je microfoon nodig (en je camera voor video). Je browser blokkeert die nu.
+365|Om te bellen heeft Nefima je microfoon nodig (en je camera voor video). Je browser blokkeert die nu.
 366|Gaat over…
 367|Verbinden…
 368|Opnieuw verbinden…
@@ -394,7 +394,7 @@
 393|Enter om te versturen, geluiden, emoji
 394|Geblokkeerde mensen, versleuteling
 395|Verbindingscheck, regels, feedback
-396|Paul2
+396|Nefima
 397|Blauw
 398|Blauwgroen
 399|Groen
@@ -498,19 +498,19 @@
 497|Officiële berichten
 498|Meer tonen
 499|Het wordt voor iedereen verwijderd.
-500|Alleen Paul2 kan hier berichten sturen.
-501|Alles wat je hier stuurt, gaat naar elke Paul2-gebruiker.
+500|Alleen Nefima kan hier berichten sturen.
+501|Alles wat je hier stuurt, gaat naar elke Nefima-gebruiker.
 502|Naar iedereen sturen?
-503|Elke Paul2-gebruiker krijgt dit bericht van het officiële Paul2-account, met een melding.
+503|Elke Nefima-gebruiker krijgt dit bericht van het officiële Nefima-account, met een melding.
 504|Naar iedereen sturen
 505|Naar iedereen gestuurd
 506|{n} apparaten gemeld
-507|Officiële berichten van het Paul2-team. Alleen Paul2 kan hier iets plaatsen.
+507|Officiële berichten van het Nefima-team. Alleen Nefima kan hier iets plaatsen.
 508|Versturen…
 509|Verstuurd
 510|Afgeleverd
 511|Gelezen
-512|Dit is het officiële Paul2-account. Alleen het Paul2-team kan hier iets plaatsen, en deze berichten gaan naar iedereen. Het blauwe vinkje betekent dat wij het echt zijn.
+512|Dit is het officiële Nefima-account. Alleen het Nefima-team kan hier iets plaatsen, en deze berichten gaan naar iedereen. Het blauwe vinkje betekent dat wij het echt zijn.
 513|Aankondigingen zijn niet end-to-end versleuteld, omdat ze voor iedereen bedoeld zijn.
 514|Voorbeeld weghalen
 515|Verhalen
@@ -540,7 +540,7 @@
 539|{n} min geleden
 540|{n} u geleden
 541|Iedereen een bericht sturen
-542|Stuur een aankondiging naar elke Paul2-gebruiker. Die verschijnt in hun chats van het officiële Paul2-account, met het blauwe vinkje.
+542|Stuur een aankondiging naar elke Nefima-gebruiker. Die verschijnt in hun chats van het officiële Nefima-account, met het blauwe vinkje.
 543|Schrijf naar iedereen
 544|Gemelde accounts
 545|Open
@@ -582,7 +582,7 @@
 581|Nieuwe link maken
 582|De oude link werkt dan niet meer. Wie al in de groep zit, blijft erin.
 583|Nieuwe link maken?
-584|Word lid van {n} op Paul2
+584|Word lid van {n} op Nefima
 585|Lid worden
 586|Link werkt niet
 587|Naar chats
@@ -596,14 +596,14 @@
 595|Vind ik leuk
 596|Deze story is verlopen.
 597|App downloaden
-598|Paul2 op je computer
-599|Paul2 opent in een eigen venster, zoals een gewone app, en krijgt een eigen icoon.
-600|In Edge: klik rechtsboven op ⋯, dan Apps, dan Paul2 installeren.
+598|Nefima op je computer
+599|Nefima opent in een eigen venster, zoals een gewone app, en krijgt een eigen icoon.
+600|In Edge: klik rechtsboven op ⋯, dan Apps, dan Nefima installeren.
 601|In Chrome: klik op het installatie-icoon rechts in de adresbalk, of ⋮ dan Casten, opslaan en delen, dan Pagina installeren als app.
 602|In Safari: kies Archief, dan Voeg toe aan Dock.
 603|Deze browser kan geen apps installeren. Open paul2.org in Microsoft Edge of Google Chrome.
-604|Paul2 is geïnstalleerd op deze computer.
-605|Er is een nieuwe versie van Paul2.
+604|Nefima is geïnstalleerd op deze computer.
+605|Er is een nieuwe versie van Nefima.
 606|Bijwerken
 607|Snelle antwoorden
 608|Wat voor weer is het vandaag in Brussel?
@@ -656,7 +656,7 @@
 655|Daarvoor heb ik je locatie nodig. Sta die toe, of zeg in welke stad.
 656|Koppel dit apparaat
 657|Je chats zijn end-to-end versleuteld en de sleutel staat op je andere telefoon of computer. Koppel dit apparaat om je berichten hier te lezen.
-658|Open Paul2 op een apparaat dat je al gebruikt.
+658|Open Nefima op een apparaat dat je al gebruikt.
 659|Ga naar Instellingen, dan Gekoppelde apparaten, dan Apparaat koppelen.
 660|Scan deze code, of typ de code eronder.
 661|Wachten op je andere apparaat…
@@ -675,10 +675,10 @@
 674|Die code klopt niet. Controleer hem en probeer opnieuw.
 675|Koppelen…
 676|Geen camera? Typ dan de code.
-677|Gebruik Paul2 tegelijk op je telefoon en je computer. Je berichten, verstuurd en ontvangen, verschijnen op elk gekoppeld apparaat, nog steeds end-to-end versleuteld.
-678|Log op het nieuwe apparaat in bij Paul2. Het toont een QR-code: scan die hier.
+677|Gebruik Nefima tegelijk op je telefoon en je computer. Je berichten, verstuurd en ontvangen, verschijnen op elk gekoppeld apparaat, nog steeds end-to-end versleuteld.
+678|Log op het nieuwe apparaat in bij Nefima. Het toont een QR-code: scan die hier.
 679|Gekoppelde apparaten
-680|Gebruik Paul2 op meer telefoons en computers
+680|Gebruik Nefima op meer telefoons en computers
 681|Deze code is verlopen. Maak een nieuwe.
 682|Dit apparaat is al gekoppeld.
 683|Sta je locatie toe om de route te krijgen.
@@ -704,7 +704,7 @@
 703|Verlaat de rotonde
 704|Keer om
 705|Geen route gevonden om daar te komen.
-706|Er is niets opgenomen. Controleer of Paul2 de microfoon mag gebruiken en probeer het opnieuw.
+706|Er is niets opgenomen. Controleer of Nefima de microfoon mag gebruiken en probeer het opnieuw.
 707|Van de route af. Nieuwe route zoeken…
 708|Openen in Kaarten
 709|Centreren
@@ -757,7 +757,7 @@
 756|Je deelt je scherm
 757|Stoppen met delen
 758|Los venster
-759|Terug naar Paul2
+759|Terug naar Nefima
 760|Telefoons kunnen hun scherm niet delen vanuit een browser. Gebruik een computer.
 761|In deze browser werkt een los venster alleen met video. Op een computer kunnen Chrome en Edge ook spraakoproepen los zetten.
 762|typt…
@@ -767,13 +767,13 @@
 766|Tonen wanneer ik typ
 767|Anderen zien springende bolletjes terwijl je typt. Zet je dit uit, dan zie jij die van hen ook niet.
 768|Feedback sturen
-769|Ideeën, bugs, alles. Paul2 leest ze allemaal.
+769|Ideeën, bugs, alles. Nefima leest ze allemaal.
 770|Idee
 771|Bug
 772|Top!
 773|Iets anders
 774|Wat wil je kwijt?
-775|Feedback gaat naar het Paul2-team en is niet end-to-end versleuteld. Zet er geen wachtwoorden of privézaken in.
+775|Feedback gaat naar het Nefima-team en is niet end-to-end versleuteld. Zet er geen wachtwoorden of privézaken in.
 776|Schrijf eerst een paar woorden.
 777|Bedankt! Je feedback is verstuurd.
 778|Feedback werkt nog niet op de server. Probeer het later opnieuw.
@@ -813,8 +813,8 @@
 812|Koppel liever met een ander apparaat
 813|Dit apparaat koppelen?
 814|Je back-up is ontgrendeld, maar je hebt een nieuwere sleutel op een ander apparaat. Koppel met dat apparaat om ook je nieuwste berichten te lezen.
-815|Je hebt Paul2 op een ander apparaat ingesteld zonder het te koppelen. Koppel dit apparaat ermee om je chats hier te blijven lezen.
-816|Koppel dit apparaat met een telefoon of computer waarop je Paul2 al gebruikt om je eerdere berichten hier te zien. Dit is niet verplicht.
+815|Je hebt Nefima op een ander apparaat ingesteld zonder het te koppelen. Koppel dit apparaat ermee om je chats hier te blijven lezen.
+816|Koppel dit apparaat met een telefoon of computer waarop je Nefima al gebruikt om je eerdere berichten hier te zien. Dit is niet verplicht.
 817|Doorgaan zonder koppelen
 818|Je kunt meteen chatten. Berichten uit je back-up blijven leesbaar, nieuwere kunnen op dit apparaat niet gelezen worden.
 819|Je kunt meteen chatten, maar eerdere berichten kunnen op dit apparaat niet gelezen worden.
@@ -840,7 +840,7 @@
 839|Te veel pogingen. Wacht een uur en probeer het opnieuw.
 840|Typ hem nog een keer
 841|De twee pincodes zijn niet hetzelfde.
-842|Kies 4 cijfers. Je chatsleutels worden geback-upt, op slot met deze pincode. Log op een nieuwe telefoon of computer in en typ hem om al je berichten te zien. Paul2 kan je pincode niet zien of herstellen, dus kies er een die je onthoudt.
+842|Kies 4 cijfers. Je chatsleutels worden geback-upt, op slot met deze pincode. Log op een nieuwe telefoon of computer in en typ hem om al je berichten te zien. Nefima kan je pincode niet zien of herstellen, dus kies er een die je onthoudt.
 843|Back-up aanzetten
 844|Chatback-up staat aan
 845|Ontgrendel je chatback-up op dit apparaat. Berichten uit de back-up worden hier leesbaar, en de back-up blijft bijgewerkt.
@@ -874,14 +874,14 @@
 873|Die video is te groot (max. 100 MB).
 874|Deze video kan niet gelezen worden. Probeer een andere.
 875|Naar iedereen versturen…
-876|Deze foto gaat naar elke Paul2-gebruiker, met een melding.
-877|Deze video gaat naar elke Paul2-gebruiker, met een melding.
+876|Deze foto gaat naar elke Nefima-gebruiker, met een melding.
+877|Deze video gaat naar elke Nefima-gebruiker, met een melding.
 878|Stuur één foto of één video tegelijk.
 879|De server heeft eerst een update nodig voordat je foto’s of video’s naar iedereen kunt sturen.
 880|Ambassadeur
-881|Bracht vrienden naar Paul2
+881|Bracht vrienden naar Nefima
 882|Uitgenodigd door (optioneel)
-883|De @gebruikersnaam van de vriend die je over Paul2 vertelde.
+883|De @gebruikersnaam van de vriend die je over Nefima vertelde.
 884|Je kunt jezelf niet uitnodigen.
 885|Niemand heeft die gebruikersnaam. Controleer hem, of laat het veld leeg.
 886|Deze uitnodigingslink werkt niet meer.
@@ -891,8 +891,8 @@
 890|Nodig 2 vrienden uit voor de Ambassadeur-badge
 891|Je bent Ambassadeur
 892|Verdien de Ambassadeur-badge
-893|Iedereen ziet de badge naast je naam. Bedankt dat je vrienden naar Paul2 bracht.
-894|Als 2 vrienden via jouw uitnodiging lid worden van Paul2, krijg je deze badge naast je naam.
+893|Iedereen ziet de badge naast je naam. Bedankt dat je vrienden naar Nefima bracht.
+894|Als 2 vrienden via jouw uitnodiging lid worden van Nefima, krijg je deze badge naast je naam.
 895|{n} aangemeld
 896|Je uitnodigingslink
 897|Vrienden kunnen ook @{u} invullen als ze zich aanmelden.
@@ -900,16 +900,16 @@
 899|Vrienden die je uitnodigde
 900|Wacht tot die zijn e-mail bevestigt
 901|Een vriend telt mee zodra die zijn e-mail heeft bevestigd. Je kunt jezelf of een bestaand account niet uitnodigen.
-902|Kom ook op Paul2, daar chat en bel ik. Meld je aan met mijn uitnodiging:
+902|Kom ook op Nefima, daar chat en bel ik. Meld je aan met mijn uitnodiging:
 903|Basis
 904|Ingebouwd hulpmiddel
 905|Bij voorkeur Qwen3 8B
 906|Qwen3 8B gebruiken indien beschikbaar
-907|Als je dit aanzet, kunnen je vraag en maximaal zes recente Thaleon-berichten op de pc van Paul2 worden verwerkt. Als de pc niet beschikbaar is, neemt Basis het over. Je keuze geldt op dit apparaat.
+907|Als je dit aanzet, kunnen je vraag en maximaal zes recente Thaleon-berichten op de pc van Nefima worden verwerkt. Als de pc niet beschikbaar is, neemt Basis het over. Je keuze geldt op dit apparaat.
 908|Thaleon kan fouten maken. Tik op de naam om een model te kiezen. Zoektermen kunnen naar externe bronnen gaan. Deel geen gevoelige gegevens.
-909|Qwen3 8B · Draait op de pc van Paul2
+909|Qwen3 8B · Draait op de pc van Nefima
 910|AI-model
-911|Qwen3 draait op de pc van Paul2. Je stuurt je vraag en maximaal zes recente Thaleon-berichten mee. Kies Basis om die niet naar die pc te sturen.
+911|Qwen3 draait op de pc van Nefima. Je stuurt je vraag en maximaal zes recente Thaleon-berichten mee. Kies Basis om die niet naar die pc te sturen.
 912|Agenda
 913|Vernieuwen
 914|Vorige week
@@ -925,25 +925,25 @@
 924|Agenda niet beschikbaar. Probeer het later opnieuw.
 925|Sommige afspraken konden niet worden ontsleuteld.
 926|Vernieuwen mislukt. Controleer je Smartschool-link.
-927|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Schoolafspraken zijn alleen-lezen.
+927|Plak je privé-ICS-link uit Planner. Nefima leest die bij het openen of vernieuwen van je agenda. Schoolafspraken zijn alleen-lezen.
 928|Alleen onderstaande tekst en de referentiedatum worden gedeeld. Controleer het voorstel voor je opslaat.
 929|Morgen om 17 uur voetballen in het park
 930|Geen voorstel beschikbaar. Voeg de afspraak handmatig toe.
 931|Dag
 932|Week
-933|Wijzigingen gelden alleen in je Paul2-agenda.
+933|Wijzigingen gelden alleen in je Nefima-agenda.
 934|Originele les
 935|Herstellen
 936|Hersteld
-937|Plak je privé-ICS-link uit Planner. Paul2 leest die bij het openen of vernieuwen van je agenda. Wijzigingen blijven in Paul2.
+937|Plak je privé-ICS-link uit Planner. Nefima leest die bij het openen of vernieuwen van je agenda. Wijzigingen blijven in Nefima.
 938|Kleur
 939|Indigo
 940|Geel
 941|Geen afspraken gevonden.
 942|Controleer welke wijzigingen zijn opgeslagen.
-943|Paul2 zet je stem tijdens het spreken om in tekst en controleert die als je stopt.
+943|Nefima zet je stem tijdens het spreken om in tekst en controleert die als je stopt.
 944|Minuten voor aanvang
-945|Paul2 ontvangt het herinneringstijdstip. Opslaan activeert meldingen op dit apparaat.
+945|Nefima ontvangt het herinneringstijdstip. Opslaan activeert meldingen op dit apparaat.
 946|Kies een tijdstip in de toekomst.
 947|Geen overeenkomende afspraken.
 948|Takenlijst
@@ -960,7 +960,7 @@
 959|Selecteer minder items in het ICS-profiel.
 960|Deze link gaf geen leesbare agenda.
 961|Kan de link niet opslaan op dit apparaat.
-962|Planner niet beschikbaar. Controleer de Paul2-serverupdate.
+962|Planner niet beschikbaar. Controleer de Nefima-serverupdate.
 963|Sommige afspraken konden niet worden ingevoerd.
 964|Tijdstip
 965|Geen deadline
@@ -973,17 +973,17 @@
 972|Kan deze chat niet opslaan.
 973|Kan dit bestand niet opslaan.
 974|Kan dit bestand niet openen.
-975|Qwen3 deelt je vraag, recente berichten en relevante eerdere informatie uit deze chat met de pc van Paul2.
+975|Qwen3 deelt je vraag, recente berichten en relevante eerdere informatie uit deze chat met de pc van Nefima.
 976|Synchronisatie gepauzeerd. We proberen het automatisch opnieuw.
 977|Dit wist het gesprek op al je apparaten.
-978|Thaleon synchroniseert je chat via je Paul2-account. De server beheert de encryptiesleutel voor deze chat.
+978|Thaleon synchroniseert je chat via je Nefima-account. De server beheert de encryptiesleutel voor deze chat.
 979|Agendaopties
 980|Testoproep
-981|Oproepen als Paul2 dicht is
+981|Oproepen als Nefima dicht is
 982|Toon een testoproep
 983|Zie hoe een inkomende oproep op deze computer verschijnt.
 984|Je computer toont nu een testoproep.
-985|Als iemand belt, verschijnt er een kleine melding met Opnemen en Weigeren in de hoek van je scherm, ook als Paul2 dicht is. Je browser moet daarvoor op de achtergrond blijven draaien:
+985|Als iemand belt, verschijnt er een kleine melding met Opnemen en Weigeren in de hoek van je scherm, ook als Nefima dicht is. Je browser moet daarvoor op de achtergrond blijven draaien:
 986|Chrome: Instellingen › Systeem › zet “Achtergrond-apps blijven uitvoeren als Google Chrome is gesloten” aan.
 987|Edge: Instellingen › Systeem en prestaties › zet “Doorgaan met het uitvoeren van extensies en apps op de achtergrond wanneer Microsoft Edge is gesloten” aan.
 988|Laat je browser op de achtergrond draaien. Als de browser helemaal dicht is, kan hij geen oproepen tonen.
@@ -1089,7 +1089,7 @@
 1088|Google Agenda op een computer: Instellingen → kies je agenda → Agenda integreren → kopieer het Geheim adres in iCal-indeling.
 1089|Outlook op het web: Instellingen → Agenda → Gedeelde agenda’s → Een agenda publiceren → Kan alle details bekijken → Publiceren → kopieer de ICS-koppeling.
 1090|Bij Google en Outlook kan het een paar uur duren voor nieuwe wijzigingen hier verschijnen.
-1091|Plak je privé agendalink. Paul2 leest hem als je de agenda opent of vernieuwt. Wijzigingen blijven in Paul2.
+1091|Plak je privé agendalink. Nefima leest hem als je de agenda opent of vernieuwt. Wijzigingen blijven in Nefima.
 1092|Account
 1093|Profiel, wachtwoord en beveiliging
 1094|Profielfoto
@@ -1117,12 +1117,12 @@
 1116|Stel de moderators een vraag of stuur feedback
 1117|Verbindingstest, regels, support
 1118|Gemarkeerd als klaar
-1119|Berichten aan support zijn niet end-to-end versleuteld. Het Paul2-team en de moderators kunnen ze lezen. Zet er geen wachtwoorden of privézaken in.
+1119|Berichten aan support zijn niet end-to-end versleuteld. Het Nefima-team en de moderators kunnen ze lezen. Zet er geen wachtwoorden of privézaken in.
 1120|Moderatie
 1121|Moderator
 1122|Geen nieuwe vragen of feedback
-1123|Niet end-to-end versleuteld. Het Paul2-team en de moderators kunnen dit gesprek lezen.
-1124|Paul2-support
+1123|Niet end-to-end versleuteld. Het Nefima-team en de moderators kunnen dit gesprek lezen.
+1124|Nefima-support
 1125|Vraag
 1126|Vragen, feedback en meldingen
 1127|Vragen, feedback, meldingen, iedereen een bericht sturen

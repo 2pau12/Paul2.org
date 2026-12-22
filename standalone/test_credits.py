@@ -5,7 +5,7 @@ import p2ai as ai
 ai.p2more.H = ai.p2facts.H = ai
 question = 'Who is the developer of Paul2'
 examples = {
-    'en': [question, 'Who founded Paul2.org?', 'Who made Paul 2?', 'Was Paul2 founded by Paul van der Linden?'],
+    'en': [question, 'Who founded Paul2.org?', 'Who made Paul 2?', 'Was Paul2 founded by Paul van der Linden?', 'Who is the developer of Nefima?', 'Who made Nefima?'],
     'nl': ['Wie heeft Paul2 opgericht?', 'Wie is de ontwikkelaar van Paul2?'],
     'de': ['Wer hat Paul2 gegründet?', 'Wer ist der Entwickler von Paul2?'],
     'fr': ['Qui a créé Paul2 ?', 'Qui est le fondateur de Paul2 ?'],

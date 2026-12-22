@@ -5,7 +5,7 @@
 4|Conectarea cu Google nu e disponibilă acum.
 5|Google a spus: 
 6|Conectarea cu Google s-a întrerupt. Încearcă din nou în același browser.
-7|Persoana aceasta trebuie să deschidă Paul2 o dată înainte să-i poți scrie.
+7|Persoana aceasta trebuie să deschidă Nefima o dată înainte să-i poți scrie.
 8|Ieri
 9|Azi
 10|Închide
@@ -30,7 +30,7 @@
 29|Până atunci nu poți trimite mesaje și nu poți suna. Atinge ca să retrimitem e-mailul.
 30|Activează notificările
 31|Primește alerte pentru mesaje și apeluri noi.
-32|Mesaj de la Paul2
+32|Mesaj de la Nefima
 33|E-mail trimis. Verifică-ți inboxul (și spamul).
 34|Apeluri
 35|Sună-ți prietenii și grupurile. Apelurile sunt criptate integral.
@@ -39,7 +39,7 @@
 38|Alege o conversație din stânga sau începe una nouă.
 39|Mesajele tale sunt criptate integral
 40|{n} ți-a trimis o cerere de prietenie
-41|Bine ai venit pe Paul2! Alege un nume și o poză.
+41|Bine ai venit pe Nefima! Alege un nume și o poză.
 42|Grupul nu a fost găsit
 43|Poate ai părăsit acest grup.
 44|Derulează în jos
@@ -194,19 +194,19 @@
 193|Activate
 194|Vei primi alerte pentru mesaje și apeluri noi pe acest dispozitiv.
 195|Dezactivate
-196|Activează-le ca să primești alerte pentru mesaje și apeluri, chiar și când Paul2 e închis.
-197|Browserul tău blochează notificările de la Paul2.
+196|Activează-le ca să primești alerte pentru mesaje și apeluri, chiar și când Nefima e închis.
+197|Browserul tău blochează notificările de la Nefima.
 198|Necesită ecranul principal
-199|Pe iPhone și iPad, notificările funcționează doar dacă Paul2 e adăugat pe ecranul principal.
+199|Pe iPhone și iPad, notificările funcționează doar dacă Nefima e adăugat pe ecranul principal.
 200|Indisponibil
 201|Acest browser nu poate afișa notificări.
-202|Adaugă Paul2 pe ecranul principal
+202|Adaugă Nefima pe ecranul principal
 203|În Safari, atinge Partajează (pătratul cu săgeata).
 204|Alege Adaugă pe ecranul principal.
-205|Deschide Paul2 din noua pictogramă și activează notificările aici.
+205|Deschide Nefima din noua pictogramă și activează notificările aici.
 206|Cum permiți notificările
 207|Deschide aplicația Configurări, apoi Notificări.
-208|Găsește Paul2 și activează Permite notificările.
+208|Găsește Nefima și activează Permite notificările.
 209|Atinge pictograma din stânga barei de adrese, apoi Permisiuni.
 210|Setează Notificări pe Permite, apoi reîncarcă.
 211|Dă clic pe pictograma din stânga barei de adrese.
@@ -252,7 +252,7 @@
 251|Fundal și culori
 252|Criptare
 253|Criptat integral
-254|Mesajele tale sunt încuiate pe dispozitivul tău cu o cheie pe care o aveți doar tu și persoanele cu care vorbești. Nici măcar Paul2 nu le poate citi. Apelurile merg direct între dispozitive și sunt și ele criptate.
+254|Mesajele tale sunt încuiate pe dispozitivul tău cu o cheie pe care o aveți doar tu și persoanele cu care vorbești. Nici măcar Nefima nu le poate citi. Apelurile merg direct între dispozitive și sunt și ele criptate.
 255|Fotografii și videoclipuri
 256|Fotografiile și videoclipurile sunt verificate automat pentru nuditate înainte de a fi distribuite, așa că nu sunt criptate integral.
 257|Cheia ta e pe acest dispozitiv
@@ -277,8 +277,8 @@
 276|Browserul tău poate face apeluri.
 277|Acest browser nu poate face apeluri. Încearcă Chrome, Safari sau Firefox.
 278|Notificări
-279|Adaugă mai întâi Paul2 pe ecranul principal.
-280|Paul2 e pentru toată lumea de la 13 ani în sus. Fii drăguț:
+279|Adaugă mai întâi Nefima pe ecranul principal.
+280|Nefima e pentru toată lumea de la 13 ani în sus. Fii drăguț:
 281|Fără hărțuire, ură, amenințări sau discriminare.
 282|Fără nuditate, sex, violență sau imagini dezgustătoare.
 283|Fără spam, reclame sau înșelătorii.
@@ -363,7 +363,7 @@
 362|Sună din nou.
 363|Dă clic pe lacăt sau pe pictograma de setări din stânga barei de adrese.
 364|Microfon blocat
-365|Ca să suni, Paul2 are nevoie de microfon (și de cameră pentru video). Browserul tău îl blochează acum.
+365|Ca să suni, Nefima are nevoie de microfon (și de cameră pentru video). Browserul tău îl blochează acum.
 366|Sună…
 367|Se conectează…
 368|Se reconectează…
@@ -394,7 +394,7 @@
 393|Enter pentru trimitere, sunete, emoji
 394|Persoane blocate, criptare
 395|Verificarea conexiunii, reguli, feedback
-396|Paul2
+396|Nefima
 397|Albastru
 398|Turcoaz
 399|Verde
@@ -498,19 +498,19 @@
 497|Anunțuri oficiale
 498|Arată mai mult
 499|Va fi șters pentru toată lumea.
-500|Doar Paul2 poate trimite mesaje aici.
-501|Tot ce trimiți aici ajunge la fiecare utilizator Paul2.
+500|Doar Nefima poate trimite mesaje aici.
+501|Tot ce trimiți aici ajunge la fiecare utilizator Nefima.
 502|Trimiți tuturor?
-503|Fiecare utilizator Paul2 primește acest mesaj de la contul oficial Paul2, cu o notificare.
+503|Fiecare utilizator Nefima primește acest mesaj de la contul oficial Nefima, cu o notificare.
 504|Trimite tuturor
 505|Trimis tuturor
 506|{n} dispozitive notificate
-507|Mesaje oficiale de la echipa Paul2. Doar Paul2 poate posta aici.
+507|Mesaje oficiale de la echipa Nefima. Doar Nefima poate posta aici.
 508|Se trimite…
 509|Trimis
 510|Livrat
 511|Citit
-512|Acesta este contul oficial Paul2. Doar echipa Paul2 poate posta aici, iar aceste mesaje ajung la toată lumea. Bifa albastră arată că suntem chiar noi.
+512|Acesta este contul oficial Nefima. Doar echipa Nefima poate posta aici, iar aceste mesaje ajung la toată lumea. Bifa albastră arată că suntem chiar noi.
 513|Anunțurile nu sunt criptate end-to-end, pentru că sunt pentru toată lumea.
 514|Elimină previzualizarea
 515|Povești
@@ -540,7 +540,7 @@
 539|acum {n} min
 540|acum {n} h
 541|Scrie tuturor
-542|Trimite un anunț fiecărui utilizator Paul2. Apare în conversațiile lor, de la contul oficial Paul2, cu bifa albastră.
+542|Trimite un anunț fiecărui utilizator Nefima. Apare în conversațiile lor, de la contul oficial Nefima, cu bifa albastră.
 543|Scrie tuturor
 544|Conturi raportate
 545|Deschise
@@ -582,7 +582,7 @@
 581|Fă un link nou
 582|Linkul vechi nu va mai funcționa. Cei care sunt deja în grup rămân.
 583|Faci un link nou?
-584|Intră în {n} pe Paul2
+584|Intră în {n} pe Nefima
 585|Intră în grup
 586|Linkul nu funcționează
 587|Mergi la conversații
@@ -596,14 +596,14 @@
 595|Îmi place
 596|Această poveste a expirat.
 597|Descarcă
-598|Paul2 pe calculatorul tău
-599|Paul2 se deschide într-o fereastră proprie, ca o aplicație obișnuită, și primește propria pictogramă.
-600|În Edge: apasă ⋯ sus în dreapta, apoi Aplicații, apoi Instalează Paul2.
+598|Nefima pe calculatorul tău
+599|Nefima se deschide într-o fereastră proprie, ca o aplicație obișnuită, și primește propria pictogramă.
+600|În Edge: apasă ⋯ sus în dreapta, apoi Aplicații, apoi Instalează Nefima.
 601|În Chrome: apasă pictograma de instalare din dreapta barei de adrese, sau ⋮, apoi Proiectează, salvează și trimite, apoi Instalează pagina ca aplicație.
 602|În Safari: alege Fișier, apoi Adaugă în Dock.
 603|Acest browser nu poate instala aplicații. Deschide paul2.org în Microsoft Edge sau Google Chrome.
-604|Paul2 este instalat pe acest calculator.
-605|O versiune nouă de Paul2 este gata.
+604|Nefima este instalat pe acest calculator.
+605|O versiune nouă de Nefima este gata.
 606|Actualizează
 607|Răspunsuri rapide
 608|Cum e vremea azi în Bruxelles?
@@ -656,7 +656,7 @@
 655|Pentru asta am nevoie de locația ta. Permite-o sau spune-mi orașul.
 656|Conectează acest dispozitiv
 657|Conversațiile tale sunt criptate end-to-end, iar cheia este pe celălalt telefon sau calculator. Conectează acest dispozitiv ca să-ți citești mesajele aici.
-658|Deschide Paul2 pe un dispozitiv pe care îl folosești deja.
+658|Deschide Nefima pe un dispozitiv pe care îl folosești deja.
 659|Mergi la Setări, apoi Dispozitive conectate, apoi Conectează un dispozitiv.
 660|Scanează acest cod sau tastează codul de sub el.
 661|Se așteaptă celălalt dispozitiv…
@@ -675,10 +675,10 @@
 674|Codul nu se potrivește. Verifică-l și încearcă din nou.
 675|Se conectează…
 676|Nu ai cameră? Tastează codul.
-677|Folosește Paul2 pe telefon și pe calculator în același timp. Mesajele tale, trimise și primite, apar pe fiecare dispozitiv conectat, în continuare criptate end-to-end.
-678|Pe dispozitivul nou, conectează-te la Paul2. Va afișa un cod QR: scanează-l aici.
+677|Folosește Nefima pe telefon și pe calculator în același timp. Mesajele tale, trimise și primite, apar pe fiecare dispozitiv conectat, în continuare criptate end-to-end.
+678|Pe dispozitivul nou, conectează-te la Nefima. Va afișa un cod QR: scanează-l aici.
 679|Dispozitive conectate
-680|Folosește Paul2 pe mai multe telefoane și calculatoare
+680|Folosește Nefima pe mai multe telefoane și calculatoare
 681|Acest cod a expirat. Fă unul nou.
 682|Acest dispozitiv este deja conectat.
 683|Permite accesul la locație ca să primești traseul.
@@ -704,7 +704,7 @@
 703|Ieși din sensul giratoriu
 704|Întoarce-te
 705|Nu am găsit niciun drum până acolo.
-706|Nu s-a înregistrat nimic. Verifică dacă Paul2 poate folosi microfonul, apoi încearcă din nou.
+706|Nu s-a înregistrat nimic. Verifică dacă Nefima poate folosi microfonul, apoi încearcă din nou.
 707|Ai ieșit de pe traseu. Caut un drum nou…
 708|Deschide în Hărți
 709|Centrează
@@ -757,7 +757,7 @@
 756|Îți partajezi ecranul
 757|Oprește partajarea
 758|Fereastră separată
-759|Înapoi la Paul2
+759|Înapoi la Nefima
 760|Telefoanele nu își pot partaja ecranul dintr-un browser. Folosește un computer.
 761|În acest browser fereastra separată merge doar cu video. Pe computer, Chrome sau Edge pot separa și apelurile vocale.
 762|scrie…
@@ -767,13 +767,13 @@
 766|Arată când scriu
 767|Ceilalți văd puncte care sar în timp ce scrii. Dacă dezactivezi asta, nici tu nu le vei vedea pe ale lor.
 768|Trimite feedback
-769|Idei, buguri, orice. Paul2 le citește pe toate.
+769|Idei, buguri, orice. Nefima le citește pe toate.
 770|Idee
 771|Bug
 772|Îmi place
 773|Altceva
 774|Ce vrei să ne spui?
-775|Feedbackul ajunge la echipa Paul2 și nu este criptat end-to-end. Nu pune parole sau lucruri private în el.
+775|Feedbackul ajunge la echipa Nefima și nu este criptat end-to-end. Nu pune parole sau lucruri private în el.
 776|Scrie mai întâi câteva cuvinte.
 777|Mulțumim! Feedbackul tău a fost trimis.
 778|Feedbackul nu este încă pregătit pe server. Încearcă mai târziu.
@@ -813,8 +813,8 @@
 812|Conectează mai bine alt dispozitiv
 813|Conectezi acest dispozitiv?
 814|Backupul tău a fost deblocat, dar ai o cheie mai nouă pe alt dispozitiv. Conectează-te la el ca să citești și cele mai noi mesaje.
-815|Ai configurat Paul2 pe alt dispozitiv fără să-l conectezi. Conectează acest dispozitiv la el ca să citești în continuare conversațiile aici.
-816|Ca să vezi mesajele mai vechi aici, conectează-l la un telefon sau calculator unde folosești deja Paul2. Este opțional.
+815|Ai configurat Nefima pe alt dispozitiv fără să-l conectezi. Conectează acest dispozitiv la el ca să citești în continuare conversațiile aici.
+816|Ca să vezi mesajele mai vechi aici, conectează-l la un telefon sau calculator unde folosești deja Nefima. Este opțional.
 817|Continuă fără conectare
 818|Poți discuta imediat. Mesajele din backup rămân lizibile, cele mai noi nu pot fi citite pe acest dispozitiv.
 819|Poți discuta imediat, dar mesajele mai vechi nu pot fi citite pe acest dispozitiv.
@@ -840,7 +840,7 @@
 839|Prea multe încercări. Așteaptă o oră și încearcă din nou.
 840|Scrie-l din nou
 841|Cele două PIN-uri nu sunt la fel.
-842|Alege 4 cifre. Cheile conversațiilor tale sunt salvate, blocate cu acest PIN. Pe un telefon sau calculator nou, conectează-te și scrie-l ca să vezi toate mesajele. Paul2 nu îți poate vedea sau reseta PIN-ul, așa că alege unul pe care să-l ții minte.
+842|Alege 4 cifre. Cheile conversațiilor tale sunt salvate, blocate cu acest PIN. Pe un telefon sau calculator nou, conectează-te și scrie-l ca să vezi toate mesajele. Nefima nu îți poate vedea sau reseta PIN-ul, așa că alege unul pe care să-l ții minte.
 843|Pornește backupul
 844|Backupul conversațiilor este pornit
 845|Deblochează backupul pe acest dispozitiv. Mesajele din backup devin lizibile aici, iar backupul rămâne la zi.
@@ -874,14 +874,14 @@
 873|Videoclipul este prea mare (max. 100 MB).
 874|Acest videoclip nu poate fi citit. Încearcă altul.
 875|Se trimite tuturor…
-876|Această fotografie ajunge la toți utilizatorii Paul2, cu o notificare.
-877|Acest videoclip ajunge la toți utilizatorii Paul2, cu o notificare.
+876|Această fotografie ajunge la toți utilizatorii Nefima, cu o notificare.
+877|Acest videoclip ajunge la toți utilizatorii Nefima, cu o notificare.
 878|Trimite câte o fotografie sau un videoclip pe rând.
 879|Serverul are nevoie de o actualizare înainte să poți trimite fotografii sau videoclipuri tuturor.
 880|Ambasador
-881|A adus prieteni pe Paul2
+881|A adus prieteni pe Nefima
 882|Invitat de (opțional)
-883|@numele de utilizator al prietenului care ți-a spus de Paul2.
+883|@numele de utilizator al prietenului care ți-a spus de Nefima.
 884|Nu te poți invita pe tine.
 885|Nimeni nu are acest nume de utilizator. Verifică-l sau lasă câmpul gol.
 886|Acest link de invitație nu mai funcționează.
@@ -891,8 +891,8 @@
 890|Invită 2 prieteni ca să primești insigna de Ambasador
 891|Ești Ambasador
 892|Primește insigna de Ambasador
-893|Toată lumea vede insigna lângă numele tău. Mulțumim că ți-ai adus prietenii pe Paul2.
-894|Când 2 prieteni intră pe Paul2 prin invitația ta, primești această insignă lângă nume.
+893|Toată lumea vede insigna lângă numele tău. Mulțumim că ți-ai adus prietenii pe Nefima.
+894|Când 2 prieteni intră pe Nefima prin invitația ta, primești această insignă lângă nume.
 895|{n} înscriși
 896|Linkul tău de invitație
 897|Prietenii pot scrie și @{u} când se înscriu.
@@ -900,16 +900,16 @@
 899|Prieteni invitați de tine
 900|Așteptăm să-și confirme e-mailul
 901|Un prieten contează după ce își confirmă e-mailul. Nu te poți invita pe tine și nici un cont care există deja.
-902|Vino pe Paul2, acolo scriu și sun. Înscrie-te cu invitația mea:
+902|Vino pe Nefima, acolo scriu și sun. Înscrie-te cu invitația mea:
 903|De bază
 904|Instrument integrat
 905|Preferă Qwen3 8B
 906|Folosește Qwen3 8B când este disponibil
-907|Dacă activezi opțiunea, întrebarea și până la șase mesaje recente din Thaleon pot fi procesate pe PC-ul lui Paul2. Dacă nu este disponibil, răspunde modelul de bază. Alegerea se aplică acestui dispozitiv.
+907|Dacă activezi opțiunea, întrebarea și până la șase mesaje recente din Thaleon pot fi procesate pe PC-ul Nefima. Dacă nu este disponibil, răspunde modelul de bază. Alegerea se aplică acestui dispozitiv.
 908|Thaleon poate greși. Apasă pe nume pentru a alege un model. Termenii de căutare pot fi trimiși către surse externe. Evită datele sensibile.
-909|Qwen3 8B · Rulează pe PC-ul lui Paul2
+909|Qwen3 8B · Rulează pe PC-ul Nefima
 910|Model AI
-911|Qwen3 rulează pe PC-ul lui Paul2. Întrebarea și până la șase mesaje recente din Thaleon ajung pe acel PC. Alege De bază pentru a evita acest lucru.
+911|Qwen3 rulează pe PC-ul Nefima. Întrebarea și până la șase mesaje recente din Thaleon ajung pe acel PC. Alege De bază pentru a evita acest lucru.
 912|Calendar
 913|Reîmprospătează
 914|Săptămâna trecută
@@ -925,25 +925,25 @@
 924|Calendar indisponibil. Încearcă mai târziu.
 925|Unele evenimente nu au putut fi decriptate.
 926|Actualizarea Smartschool a eșuat. Verifică linkul.
-927|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Evenimentele școlare nu pot fi editate.
+927|Lipește linkul ICS privat din Planner. Nefima îl citește când deschizi sau actualizezi calendarul. Evenimentele școlare nu pot fi editate.
 928|Se trimit doar textul de mai jos și data de referință. Verifică schița înainte de salvare.
 929|Fotbal mâine la ora 17 în parc
 930|Nu s-a putut crea schița. Adaugă manual evenimentul.
 931|Zi
 932|Săptămână
-933|Modificările se aplică doar în calendarul Paul2.
+933|Modificările se aplică doar în calendarul Nefima.
 934|Lecția originală
 935|Restabilește
 936|Restabilit
-937|Lipește linkul ICS privat din Planner. Paul2 îl citește când deschizi sau actualizezi calendarul. Modificările rămân în Paul2.
+937|Lipește linkul ICS privat din Planner. Nefima îl citește când deschizi sau actualizezi calendarul. Modificările rămân în Nefima.
 938|Culoare
 939|Indigo
 940|Galben
 941|Nu s-au găsit evenimente.
 942|Verifică ce modificări au fost salvate.
-943|Paul2 transcrie în timp ce vorbești și verifică textul când te oprești.
+943|Nefima transcrie în timp ce vorbești și verifică textul când te oprești.
 944|Minute înainte de început
-945|Paul2 primește ora notificării. Salvarea activează notificările pe acest dispozitiv.
+945|Nefima primește ora notificării. Salvarea activează notificările pe acest dispozitiv.
 946|Alege o oră viitoare.
 947|Niciun eveniment găsit.
 948|De făcut
@@ -960,7 +960,7 @@
 959|Selectează mai puține elemente în profilul ICS.
 960|Calendar ilizibil.
 961|Linkul nu poate fi salvat pe acest dispozitiv.
-962|Planner indisponibil. Verifică actualizarea serverului Paul2.
+962|Planner indisponibil. Verifică actualizarea serverului Nefima.
 963|Unele evenimente nu au fost importate.
 964|Ora limită
 965|Fără termen
@@ -973,17 +973,17 @@
 972|Conversația nu a putut fi salvată.
 973|Fișierul nu a putut fi salvat.
 974|Fișierul nu a putut fi deschis.
-975|Qwen3 trimite întrebarea, mesajele recente și detaliile anterioare relevante din acest chat către PC-ul Paul2.
+975|Qwen3 trimite întrebarea, mesajele recente și detaliile anterioare relevante din acest chat către PC-ul Nefima.
 976|Sincronizare întreruptă. Vom reîncerca automat.
 977|Conversația se va șterge de pe toate dispozitivele tale.
-978|Thaleon sincronizează conversația prin contul Paul2. Serverul gestionează cheia de criptare pentru această conversație.
+978|Thaleon sincronizează conversația prin contul Nefima. Serverul gestionează cheia de criptare pentru această conversație.
 979|Opțiuni calendar
 980|Apel de test
-981|Apeluri când Paul2 e închis
+981|Apeluri când Nefima e închis
 982|Arată un apel de test
 983|Vezi cum apare un apel primit pe acest computer.
 984|Computerul tău ar trebui să arate acum un apel de test.
-985|Când te sună cineva, apare o mică alertă cu Răspunde și Respinge în colțul ecranului, chiar și când Paul2 e închis. Pentru asta, browserul trebuie să ruleze în fundal:
+985|Când te sună cineva, apare o mică alertă cu Răspunde și Respinge în colțul ecranului, chiar și când Nefima e închis. Pentru asta, browserul trebuie să ruleze în fundal:
 986|Chrome: Setări › Sistem › activează „Continuă să rulezi aplicațiile de fundal când Google Chrome este închis”.
 987|Edge: Setări › Sistem și performanță › activează „Continuă rularea extensiilor și aplicațiilor de fundal când Microsoft Edge este închis”.
 988|Lasă browserul să ruleze în fundal. Când e închis complet, nu poate arăta apeluri.
@@ -1089,7 +1089,7 @@
 1088|Google Calendar pe calculator: Setări → alege calendarul → Integrează calendarul → copiază Adresa secretă în format iCal.
 1089|Outlook pe web: Setări → Calendar → Calendare partajate → Publicați un calendar → Poate vizualiza toate detaliile → Publicare → copiază linkul ICS.
 1090|La Google și Outlook pot trece câteva ore până când modificările noi apar aici.
-1091|Lipește linkul privat al calendarului. Paul2 îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Paul2.
+1091|Lipește linkul privat al calendarului. Nefima îl citește când deschizi sau reîmprospătezi calendarul. Modificările rămân în Nefima.
 1092|Cont
 1093|Profil, parolă și securitate
 1094|Poză de profil
@@ -1117,12 +1117,12 @@
 1116|Pune o întrebare moderatorilor sau trimite feedback
 1117|Verificare conexiune, reguli, suport
 1118|Marcat ca rezolvat
-1119|Mesajele către suport nu sunt criptate end-to-end. Echipa Paul2 și moderatorii le pot citi. Nu pune parole sau lucruri private în ele.
+1119|Mesajele către suport nu sunt criptate end-to-end. Echipa Nefima și moderatorii le pot citi. Nu pune parole sau lucruri private în ele.
 1120|Moderare
 1121|Moderator
 1122|Nicio întrebare sau feedback nou
-1123|Nu este criptat end-to-end. Echipa Paul2 și moderatorii pot citi această conversație.
-1124|Suport Paul2
+1123|Nu este criptat end-to-end. Echipa Nefima și moderatorii pot citi această conversație.
+1124|Suport Nefima
 1125|Întrebare
 1126|Întrebări, feedback și raportări
 1127|Întrebări, feedback, raportări, mesaj către toți

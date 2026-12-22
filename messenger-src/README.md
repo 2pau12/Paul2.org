@@ -5,6 +5,8 @@
 - `src/` the app: `data.js` (server, live updates, encryption), `app.js` (layout, chat list),
   `chat.js` (a conversation), `people.js` (contacts, profiles, groups, call history),
   `settings.js`, `auth.js` (log in, sign up, two-step code), `call.js` (calls), `style.css`.
+- `src/legal.js`: the privacy policy and the rules in all six languages. Change it (and its date) whenever the
+  app or server starts to store, send or show something new.
 - `i18n/` translations: `keys.json` holds the English texts, `nl.txt`, `fr.txt`, `de.txt`, `ro.txt`
   hold one `number|translation` per line. Run `python3 i18n.py` after changing them.
 - Build: `python3 build.py` (writes `../index.html`).

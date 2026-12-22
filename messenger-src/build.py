@@ -12,7 +12,7 @@ word = (ROOT / 'wordmark.svg').read_text().strip().replace('<svg ', '<svg role="
 old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
 m = re.search(r"window\.P2_CONTACT\|\|'([^']+)'", old) or re.search(r'mailto:([^"]+)"', old)
 contact = m.group(1) if m else ''
-order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'notif.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js']
+order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'notif.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'legal.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js']
 js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
 js = js.replace('/*LOGO*/', logo).replace('/*WORD*/', word).replace('/*CONTACT*/', contact)
 js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"

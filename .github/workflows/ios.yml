@@ -20,17 +20,14 @@ jobs:
         with:
           ref: ${{ github.ref_name }}     # a Mac can take ten minutes to come free: build what is newest by then
       - name: Make the Xcode project
-        run: |
-          # not from Homebrew: that has it ready-made for Apple chips only
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
-          shasum -a 256 "$RUNNER_TEMP/xcodegen.zip"
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          bash ios/CI/web.sh
-          cd ios && "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+        run: bash ios/CI/project.sh
       - name: Build
         run: bash ios/CI/build.sh
       - name: Test
         run: bash ios/CI/test.sh
+      - name: The version for real devices
+        if: matrix.mac == 'macos-26'
+        run: bash ios/CI/release.sh
       - name: Pictures
         run: bash ios/CI/pictures.sh "iPhone 17 Pro" "iPad Pro 11-inch (M5)"
       - name: Show the pictures

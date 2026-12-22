@@ -34,7 +34,7 @@ async function groupName(gid, gm) {
 
 // alerts always open the address this worker belongs to
 const SITE = self.location.origin;
-const API = 'https://api.nefima.com';
+const API = 'https://api.paul2.org';
 const here = (u) => { try { const x = new URL(u); return /^(www\.)?(paul2\.org|nefima\.com)$/.test(x.hostname) ? SITE + '/' + x.search + x.hash : u; } catch (_) { return SITE + '/'; } };
 
 self.addEventListener('push', (e) => {

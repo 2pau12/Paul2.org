@@ -183,7 +183,7 @@ async function instGo(){
  }finally{clearTimeout(timer);INST.checking=false}
  if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){LS.set('p2m-installed',1);instBtn()}}catch(x){}return}
  const ua=navigator.userAgent,edge=/Edg\//.test(ua),chrome=!edge&&/Chrome\//.test(ua)&&!/OPR\//.test(ua),safari=!/Chrome|Chromium|Edg/.test(ua)&&/Safari\//.test(ua);
- const step=edge?t('In Edge: click ⋯ at the top right, then Apps, then Install Nefima.'):chrome?t('In Chrome: click the install icon at the right of the address bar, or ⋮ then Cast, save and share, then Install page as app.'):safari?t('In Safari: choose File, then Add to Dock.'):t('This browser can’t install apps. Open nefima.com in Microsoft Edge or Google Chrome.');
+ const step=edge?t('In Edge: click ⋯ at the top right, then Apps, then Install Nefima.'):chrome?t('In Chrome: click the install icon at the right of the address bar, or ⋮ then Cast, save and share, then Install page as app.'):safari?t('In Safari: choose File, then Add to Dock.'):t('This browser can’t install apps. Open paul2.org in Microsoft Edge or Google Chrome.');
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */

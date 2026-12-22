@@ -32,7 +32,7 @@ html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if(location.protocol==='http:'&&/^(www\\.)?nefima\\.com$/.test(location.hostname))location.replace('https://nefima.com'+location.pathname+location.search+location.hash)</script>
+<script>if(location.protocol==='http:'&&/^(www\\.)?paul2\\.org$/.test(location.hostname))location.replace('https://paul2.org'+location.pathname+location.search+location.hash)</script>
 <script>(function(d,n){{if(window.NEFIMA_APP)d.classList.add('native');else if(/[?&]state=app\\./.test(location.search)){{window.P2_AWAY=1;location.replace('nefima://auth'+location.search)}}
 if(/iPad|iPhone|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1))d.classList.add('ios')}})(document.documentElement,navigator)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -49,11 +49,11 @@ if(/iPad|iPhone|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoi
 <meta property="og:title" content="Nefima">
 <meta property="og:description" content="{description}">
 <meta property="og:site_name" content="Nefima">
-<meta property="og:image" content="https://nefima.com/share.png">
+<meta property="og:image" content="https://paul2.org/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://api.nefima.com" crossorigin>
+<link rel="preconnect" href="https://api.paul2.org" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">

@@ -1,6 +1,6 @@
 /* ================= data layer: server, realtime, encryption ================= */
-const SITE='https://nefima.com';
-const API=(window.P2_API||'https://api.nefima.com').replace(/\/$/,'');
+const SITE='https://paul2.org';
+const API=(window.P2_API||'https://api.paul2.org').replace(/\/$/,'');
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const q=v=>'"'+String(v).replace(/["\\]/g,'')+'"';

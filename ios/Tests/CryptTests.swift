@@ -51,7 +51,7 @@ final class CryptTests: XCTestCase {
 
     func testLinesInNotifications() {
         Store.defaults.set("en", forKey: "lang")
-        for l in box.lines { XCTAssertEqual(Content(l[0]).line, l[1]) }
+        for l in box.lines { XCTAssertEqual(MessageContent(l[0]).line, l[1]) }
     }
 }
 

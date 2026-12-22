@@ -21,7 +21,8 @@ jobs:
           ref: ${{ github.ref_name }}     # a Mac can take ten minutes to come free: build what is newest by then
       - name: Make the Xcode project
         run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          # not from Homebrew: that has it ready-made for Apple chips only
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           shasum -a 256 "$RUNNER_TEMP/xcodegen.zip"
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           bash ios/CI/web.sh

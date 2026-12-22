@@ -77,7 +77,7 @@ final class NotificationService: UNNotificationServiceExtension {
             sealed = (try? await API.send("/api/collections/messages/records/" + id, retry: 3))?["text"] as? String
         }
         guard let sealed, let plain = Crypt.open(message: sealed, as: me, pairs: Store.pairs(me)) else { return nil }
-        return Content(plain).line
+        return MessageContent(plain).line
     }
 
     /// The two grey ticks for the sender: the message is on this phone.

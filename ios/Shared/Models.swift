@@ -79,7 +79,7 @@ struct CallRecord: Equatable {
 
 /// What is inside a message once it is unlocked: plain text, or {"v":2, …} when there is more than text
 /// (openMsg in messenger-src/src/data.js).
-struct Content {
+struct MessageContent {
     struct File {
         let kind: String, key: String, iv: String, mime: String
         let preview: Data?

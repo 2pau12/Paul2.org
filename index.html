@@ -6,7 +6,7 @@
 <title>Nefima</title>
 <meta name="description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="73dcdb5660">
+<meta name="p2-build" content="560d881c6d">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <meta property="og:title" content="Nefima">
 <meta property="og:description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta property="og:site_name" content="Nefima">
-<meta property="og:image" content="https://paul2.org/share.png">
+<meta property="og:image" content="https://nefima.com/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -2390,13 +2390,35 @@ html:not(.mono){--hl:var(--accent)}
 <script>
 (()=>{'use strict';
 /* ================= data layer: server, realtime, encryption ================= */
-const API=(window.P2_API||'https://api.paul2.org').replace(/\/$/,'');
+// The app lives at nefima.com since Dec 2026. The old address shows it too until its visitors are sent on.
+const OLDSITE=/(^|\.)paul2\.org$/.test(location.hostname),SITE=OLDSITE?'https://paul2.org':'https://nefima.com';
+const API=(window.P2_API||(OLDSITE?'https://api.paul2.org':'https://api.nefima.com')).replace(/\/$/,'');
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const q=v=>'"'+String(v).replace(/["\\]/g,'')+'"';
 const qs=o=>Object.entries(o).filter(([,v])=>v!==undefined&&v!==''&&v!==null).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 const pbDate=ms=>new Date(ms).toISOString().replace('T',' ');
 const dt=s=>new Date(String(s||'').replace(' ','T'));
+/* Coming from the old address: its page brings the login, chat keys and settings of this browser along in a locked
+   box (picked up once from the server; the key is in the link, after the #). Nothing already here is overwritten. */
+const Move={
+ async take(){const m=/^#\/move\/([A-Za-z0-9]{32})\.([A-Za-z0-9_-]{43})(\/.*)?$/.exec(location.hash);if(!m)return false;
+  history.replaceState(null,'',location.pathname+location.search+(m[3]?'#'+m[3]:''));
+  // only the old address may hand over a login, never a link someone sends you
+  if(!/^https:\/\/paul2\.org(\/|$)/.test(document.referrer))return false;
+  try{const r=await fetch(API+'/api/p2/move/take',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m[1]})});if(!r.ok)return false;
+   const [iv,ct]=String((await r.json()).ct).split('.'),K=await crypto.subtle.importKey('raw',unb64(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt']);
+   return this.put(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},K,unb64(ct)))))}catch(e){return false}},
+ put(box){const had=!!LS.get('paul2-auth');let n=0;
+  for(const [k,v] of Object.entries(box)){if(typeof v!=='string'||!/^(paul2-|p2m-|news)/.test(k))continue;
+   const cur=localStorage.getItem(k);if(cur===v)continue;
+   try{
+    if(k.startsWith('paul2-e2e-')){const a=LS.get(k),b=JSON.parse(v);
+     // a key made here in the meantime stays; the ones from the old address are kept to read older messages
+     if(a&&a.priv){const seen=new Set([a.pub,...(a.old||[]).map(o=>o.pub)]),add=[b,...(b.old||[])].filter(o=>o&&o.priv&&o.pub&&!seen.has(o.pub)).map(o=>({priv:o.priv,pub:o.pub}));if(!add.length)continue;a.old=[...(a.old||[]),...add].slice(0,16);localStorage.setItem(k,JSON.stringify(a));n++;continue}}
+    else if(cur!==null&&had)continue;
+    localStorage.setItem(k,v);n++}catch(e){}}
+  return n>0}};
 let AUTH=LS.get('paul2-auth');
 const me=()=>AUTH&&AUTH.record;
 const meId=()=>me()?me().id:'';
@@ -2609,7 +2631,7 @@ const Push={
   const reg=await Push.reg();await navigator.serviceWorker.ready;const {key}=await req('/api/p2/push/key');
   const k=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=sub.toJSON();
-  await req('/api/p2/push/sub',{body:{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG}});LS.set('paul2-push',meId());return true},
+  await req('/api/p2/push/sub',{body:{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG,old:LS.get('p2m-oldpush')||undefined}});LS.set('p2m-oldpush',null);LS.set('paul2-push',meId());return true},
  async disable(){try{const reg=await navigator.serviceWorker.getRegistration('/');const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}LS.set('paul2-push',null)},
  test:()=>req('/api/p2/push/test',{method:'POST'}),
  async clear(tag){try{const reg=await navigator.serviceWorker.getRegistration('/');if(!reg)return;for(const n of await reg.getNotifications(tag?{tag}:{}))n.close()}catch(e){}}};
@@ -2621,10 +2643,10 @@ async function shrink(f,max,square){const url=URL.createObjectURL(f);try{const i
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
  return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}
 
-/* ---------- visitor stats (GoatCounter): only on paul2.org. Screens and a few actions are counted,
+/* ---------- visitor stats (GoatCounter): only on the real site. Screens and a few actions are counted,
    never who you are, who you talk to, or what you write. No cookies. ---------- */
-const STATS={on:/(^|\.)paul2\.org$/.test(location.hostname),q:[],last:''};
-if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://paul2.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
+const STATS={on:OLDSITE||/(^|\.)nefima\.com$/.test(location.hostname),q:[],last:''};
+if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://'+(OLDSITE?'paul2':'nefima')+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
  s.onload=()=>{const q=STATS.q.splice(0);q.forEach(f=>f())};document.head.appendChild(s)}
 function stat(path,title,event){if(!STATS.on)return;if(path==='signup'){try{if(sessionStorage.p2su)return;sessionStorage.p2su=1}catch(e){}}if(!event){if(path===STATS.last)return;STATS.last=path}
  const go=()=>{try{window.goatcounter.count({path,title:title||path,event:!!event})}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else STATS.q.push(go)}
@@ -3130,7 +3152,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
   if(r.view==='chess')return Chess.open(el,r.id);
   if(r.view==='service')return P2Services.open(el);
  if(r.view==='news')return Hub.open(el,r.id);
- if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'paul2':r.view==='a'?'ai':r.id);
+ if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'nefima':r.view==='a'?'ai':r.id);
  if(r.view==='profile')return go('#/settings/account');
  if(r.view==='p')return profilePage(el,r.id);
  if(r.view==='join')return joinPage(el,r.id);
@@ -3162,7 +3184,7 @@ async function loadConvs(){
   if(!c.last||c.last.created<m.created){c.last=m;c.at=m.created}
   if(first){if(!S.read[k]||S.read[k]<m.created)S.read[k]=m.created}
   else if(m.from!==meId())ReadSync.add(c,m)}
- if(an.length){const om=an.map(Official.msg);const c={key:OFFKEY,kind:'o',id:'paul2',last:om[0],at:om[0].created,unread:0};
+ if(an.length){const om=an.map(Official.msg);const c={key:OFFKEY,kind:'o',id:'nefima',last:om[0],at:om[0].created,unread:0};
   for(const m of om){if(first){if(!S.read[OFFKEY]||S.read[OFFKEY]<m.created)S.read[OFFKEY]=m.created}else ReadSync.add(c,m)}map.set(OFFKEY,c)}
  // tell senders their messages reached this device (✓✓)
  const lastIn={};for(const m of ms)if(m.from!==meId()){const k=convKey(m);if(!lastIn[k]||lastIn[k]<m.created)lastIn[k]=m.created}
@@ -3295,7 +3317,7 @@ async function onLive(topic,d){
   else{await Grp.open(g);S.groups.set(g.id,g);if(!S.convs.has('g:'+g.id))S.convs.set('g:'+g.id,{key:'g:'+g.id,kind:'g',id:g.id,at:g.created,unread:0});await Promise.all((g.members||[]).map(user));if(CUR&&CUR.key==='g:'+g.id){CUR.group=g;Conv.head()}if($('#drawer.on'))drawDrawer()}
   fillChats()}
  else if(topic==='announcements'){const a=d.record;if(!a)return;
-  if(d.action==='create'){(S.ann=S.ann||[]).unshift(a);const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'paul2',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
+  if(d.action==='create'){(S.ann=S.ann||[]).unshift(a);const m=Official.msg(a);let c=S.convs.get(OFFKEY);if(!c){c={key:OFFKEY,kind:'o',id:'nefima',unread:0};S.convs.set(OFFKEY,c)}c.last=m;c.at=m.created;
    const open=CUR&&CUR.key===OFFKEY&&!document.hidden;if(open){Conv.add(m);markRead(OFFKEY,m.created)}else if(ReadSync.add(c,m)){blip('in');if(!document.hidden)inAppNote(c,m)}fillChats();badges()}
   else if(d.action==='delete'){Conv.remove(a.id);loadConvs().then(()=>{fillChats();badges()})}}
  else if(topic==='notices'){if(d.action==='create'){S.notices.unshift(d.record);fillChats()}}
@@ -3310,7 +3332,7 @@ setInterval(()=>{if(!me()||document.hidden)return;if(RT.state!=='open'||Date.now
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){catchUp();Call.poll();if(CUR)Push.clear('chat-'+CUR.id)}});
 
 /* ---------- start ---------- */
-async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
+async function boot(){if(await Move.take())return location.reload();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  if(AUTH)await Auth.refresh();
@@ -3449,7 +3471,7 @@ function assistantLog(user,post,legacy,changed,failed){
  return {read,remove,append,sync,close(){closed=true}}
 }
 
-// Thaleon conversations and files. Shared by Messenger and thaleon.paul2.org.
+// Thaleon conversations and files. 
 // A file is sent once: its text is stored (encrypted, synced) as hidden parts of the conversation.
 // Each question then gets the parts of every file in that conversation that match it, so nothing
 // stays pinned in the composer and Thaleon can still read a file shared hundreds of messages ago.
@@ -3626,7 +3648,7 @@ const P2Faces=(()=>{
 })();
 const EMOJI='😀 😂 🥲 😊 😍 😘 😎 🤔 🙄 😴 😭 😡 🥳 🤯 😅 🙏 👍 👎 👏 🙌 💪 👀 🔥 ✨ 🎉 ❤️ 💙 💜 💯 ✅ ❌ ⭐ ☕ 🍕 🎮 ⚽ 📚 🎵 🌙'.split(' ');
 
-async function openChat(kind,id){const el=$('#main'),key=kind+':'+id;
+async function openChat(kind,id){const el=$('#main'),key=kind==='o'?OFFKEY:kind+':'+id;
  if(CUR&&CUR.key===key&&el.querySelector('.msgs')){Conv.head();markRead(key,CUR.msgs.length?CUR.msgs[CUR.msgs.length-1].created:'');return}
  CUR={key,kind,id,msgs:[],more:true,re:null,loading:true,draft:(LS.get('p2m-drafts')||{})[key]||''};
  if(kind==='o'||kind==='a'){if(kind==='a'){AI.me();CUR.draft=LS.get(AI.k()+'-draft')||''}}else if(kind==='g'){CUR.group=S.groups.get(id);if(!CUR.group){try{CUR.group=await Chat.group(id);S.groups.set(id,CUR.group)}catch(e){el.innerHTML='<div class="empty"><div class="card"><h2>'+t('Group not found')+'</h2><p>'+t('You may have left this group.')+'</p></div></div>';return}}
@@ -3987,7 +4009,7 @@ const P2Services=(()=>{
  it:['Messaggio a te stesso','Approva in Nefima','Invia questo messaggio crittografato il','Condividere il tuo calendario con Plan?','Plan vede i tuoi eventi, le attività e i calendari collegati (Smartschool, Google, Outlook: titoli, orari, luoghi e brevi note) per pianificare intorno ad essi.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Nefima e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?','Rimuovere le sessioni di studio di Plan dal calendario?']};
  const w=i=>(words[LANG]||words.en)[i];
  const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
- const origin=()=>ROUTE.id==='athena'?'https://api.paul2.org':'';
+ const origin=()=>ROUTE.id==='athena'?API:'';
  function open(el){
   el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';
   if(origin()&&window.opener)window.opener.postMessage({type:'p2-service-ready'},origin())
@@ -5032,7 +5054,7 @@ const Hub=(()=>{
   note.oninput=()=>{note.style.height='auto';note.style.height=Math.min(120,note.scrollHeight)+'px'};
   go.onclick=()=>busy(go,async()=>{
    if(!sel.size||go.disabled)return;go.disabled=true;
-   const m=note.value.trim().slice(0,1000),post={...nw,m},text=(m?m+'\n\n':'')+nw.t+'\nhttps://paul2.org/#/news/'+nw.id;
+   const m=note.value.trim().slice(0,1000),post={...nw,m},text=(m?m+'\n\n':'')+nw.t+'\n'+SITE+'/#/news/'+nw.id;
    let sent=0,fail='';
    for(const k of sel){const c=list.find(x=>x.key===k);if(!c)continue;
     try{await Chat.send({to:c.kind==='u'?c.id:null,group:c.kind==='g'?S.groups.get(c.id):null,text,nw:post,cid:newId()});sent++;
@@ -5143,7 +5165,7 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
  live(x){this.put(x);const k=this.key(x);if(CUR&&CUR.key===k)Conv.ticks();const c=S.convs.get(k);if(c&&c.last&&c.last.from===meId())fillChats()}};
 
 /* ---------- the official Nefima chat (announcements to everyone) ---------- */
-const OFFKEY='o:paul2';
+const OFFKEY='o:paul2'; // stays: reading positions on the server use it
 const Official={
  list:(before)=>list('announcements',{sort:'-created',perPage:60,filter:before?'created<'+q(before):''}),
  msg:a=>({id:a.id,collectionId:a.collectionId||'announcements',collectionName:'announcements',from:'paul2',to:'',group:'',plain:a.text||'',re:null,created:a.created,image:a.image||'',video:a.video||'',poster:a.poster||'',_o:1}),
@@ -5379,7 +5401,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='73dcdb5660';let updLast=0,updShown=false;
+const BUILD='560d881c6d';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -5412,7 +5434,7 @@ const Notif=(()=>{
    out.push({at:x.at,html:row('<span class="av nbadge">'+I('clock')+'</span>','<b>'+esc(w(4))+'</b>'+(cv?' · '+esc(convName(cv)):''),x.at,'','#/'+k.replace(':','/'))})}
   // an answer from support: the Support button is only in Settings now, so an answer has to show up here
   for(const f of supNew())out.push({at:f.last||f.created,html:row('<span class="av nbadge">'+I('feedback')+'</span>','<b>'+esc(w(10))+'</b><span class="ntext">'+esc(String(f.text||'').slice(0,120))+'</span>',f.last||f.created,'','#/support/'+f.id)});
-  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Nefima</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/paul2')});
+  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Nefima</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/nefima')});
   for(const n of S.notices||[])out.push({at:n.created,html:row(officialAv(''),'<b>'+esc(w(5))+'</b><span class="ntext">'+esc(n.text||'')+'</span>',n.created,'','',n.id)});
   return out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
  function row(pic,text,at,end,go,notice){
@@ -5433,12 +5455,12 @@ const Notif=(()=>{
  return{list,count,w}})();
 
 /* ================= invite friends -> Ambassador badge ================= */
-// Each person has a link paul2.org/#/invite/<their id>. Someone who signs up with it, or types the
+// Each person has a link nefima.com/#/invite/<their id>. Someone who signs up with it, or types the
 // inviter's @username at sign-up, counts once their email is confirmed. 2 of them = the badge.
 // The server decides everything (p2_invites.pb.js); this only shows it.
 const AMB=()=>'<span class="vb amb" title="'+t('Ambassador')+'" aria-label="'+t('Ambassador')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="currentColor"/><g fill="#fff"><circle cx="9.5" cy="9.3" r="2.65"/><path d="M4.8 16.7c.5-2.6 2.4-4.2 4.7-4.2s4.2 1.6 4.7 4.2z"/><circle cx="15.5" cy="9.9" r="2.15" opacity=".8"/><path d="M15.4 16.7c-.2-1.4-.8-2.6-1.6-3.4.5-.3 1-.4 1.7-.4 1.9 0 3.5 1.4 3.8 3.8z" opacity=".8"/></g></svg></span>';
 const Invite={
- url:code=>'https://paul2.org/#/invite/'+code,
+ url:code=>SITE+'/#/invite/'+code,
  clean:v=>String(v||'').trim().toLowerCase().replace(/^.*#\/invite\//,'').replace(/^@/,''),
  pending:()=>LS.get('p2m-inv')||{},
  keep(v){const c=Invite.clean(v),p=Invite.pending();if(!c)return LS.set('p2m-inv',null);LS.set('p2m-inv',p.u===c?p:{u:c})},
@@ -6283,7 +6305,7 @@ function sAccount(w){const u=me();
  const a=$('#av');if(a)a.onclick=()=>busy(a,async()=>{try{await Auth.verify(u.email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}});
  $('#tf').onchange=async e=>{const on=e.target.checked;e.target.checked=!on;if(on)twofaOn(()=>sAccount(w));else{if(!await confirmBox(t('Turn off two-step login?'),t('You’ll only need your password or Google to log in.'),t('Turn off'),{danger:1}))return;try{setMe(await edit('users',meId(),{twofa:false}));sAccount(w);toast(t('Two-step login is off'))}catch(x){toast(x.message)}}};
  $('#pw').onclick=async()=>{if(!u.email)return;if(!await confirmBox(t('Change password'),t('We’ll email a link to {e}.',{e:u.email}),t('Send link')))return;try{await Auth.reset(u.email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}};
- $('#ex').onclick=()=>busy($('#ex'),async()=>{try{const d=await req('/api/p2/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='paul2-my-data.json';a.click()}catch(e){toast(e.message)}});
+ $('#ex').onclick=()=>busy($('#ex'),async()=>{try{const d=await req('/api/p2/export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='nefima-my-data.json';a.click()}catch(e){toast(e.message)}});
  $('#lo2').onclick=logout;
  $('#del').onclick=()=>{const s=sheet('<h3>'+t('Delete account')+'</h3><p>'+t('This removes your account, your messages and your pictures. It can’t be undone. Type DELETE to confirm.')+'</p><input class="in" id="dc" autocapitalize="characters" autofocus><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Cancel')+'</button><button class="btn danger" type="button" id="dg" disabled>'+t('Delete for good')+'</button></div>');
   $('#dc').oninput=e=>{$('#dg').disabled=e.target.value.trim().toUpperCase()!=='DELETE'};

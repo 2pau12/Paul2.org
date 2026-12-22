@@ -32,7 +32,10 @@ async function groupName(gid, gm) {
   } catch (_) { return ''; }
 }
 
-const API = 'https://api.paul2.org';
+// alerts always open the address this worker belongs to
+const SITE = self.location.origin;
+const API = /(^|\.)paul2\.org$/.test(self.location.hostname) ? 'https://api.paul2.org' : 'https://api.nefima.com';
+const here = (u) => { try { const x = new URL(u); return /^(www\.)?(paul2\.org|nefima\.com)$/.test(x.hostname) ? SITE + '/' + x.search + x.hash : u; } catch (_) { return SITE + '/'; } };
 
 self.addEventListener('push', (e) => {
   let d = {};
@@ -46,7 +49,7 @@ async function show(d) {
     if (n) { if (d.type === 'rem') d.body = n; else d.title = n; }
   }
   const call = d.type === 'call';
-  const tag = d.tag || (d.call ? 'call-' + d.call : 'paul2');
+  const tag = d.tag || (d.call ? 'call-' + d.call : 'nefima');
   const opts = {
     body: d.body || '',
     tag,
@@ -54,7 +57,7 @@ async function show(d) {
     requireInteraction: call,
     icon: d.type === 'calendar' ? '/calendar-192.png' : '/icon-192.png',
     badge: d.type === 'calendar' ? '/calendar-badge.png' : '/icon-192.png',
-    data: { url: d.url || 'https://paul2.org/', call: call, id: d.call || '', u: d.u || '', dk: d.dk || '', test: !!d.test },
+    data: { url: here(d.url), call: call, id: d.call || '', u: d.u || '', dk: d.dk || '', test: !!d.test },
   };
   if (call) {
     // A small alert in the corner of the screen that stays until it's answered, declined or the
@@ -72,7 +75,7 @@ async function show(d) {
 // "Show a test call" in Settings > Notifications
 self.addEventListener('message', (e) => {
   const d = e.data || {};
-  if (d.type === 'testcall') e.waitUntil(show(Object.assign({}, d.alert, { type: 'call', call: 'test', test: true, url: 'https://paul2.org/#/settings/notifications' })));
+  if (d.type === 'testcall') e.waitUntil(show(Object.assign({}, d.alert, { type: 'call', call: 'test', test: true, url: SITE + '/#/settings/notifications' })));
 });
 
 self.addEventListener('notificationclick', (e) => {
@@ -87,7 +90,7 @@ self.addEventListener('notificationclick', (e) => {
     }).catch(() => {}));
     return;
   }
-  let url = (e.notification.data && e.notification.data.url) || 'https://paul2.org/';
+  let url = (e.notification.data && e.notification.data.url) || SITE + '/';
   // tapping an incoming-call alert (or its Answer button) answers the call
   if (nd.call && !nd.test && /#\/call\/[a-z0-9]+$/i.test(url)) url += '/a';
   e.waitUntil((async () => {

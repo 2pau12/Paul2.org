@@ -1,15 +1,19 @@
 #!/bin/bash
-# Nefima server update. Run on the server as root:  p2update   (first time: wget paul2.org/u && bash u)
+# Nefima server update. Run on the server as root:  p2update   (first time: wget nefima.com/u && bash u)
 set -euo pipefail
 D=/root/paul2-server
 rm -rf "$D.new" && mkdir -p "$D.new"
 # ?t=... skips the GitHub Pages cache (up to 10 min old), so a fresh merge is picked up right away
-wget -q -O /tmp/p2server.tgz "https://paul2.org/p2server.tgz?t=$(date +%s)"
+got=""
+for B in https://nefima.com https://paul2.org; do
+  if wget -q -O /tmp/p2server.tgz "$B/p2server.tgz?t=$(date +%s)" && tar -tzf /tmp/p2server.tgz setup.sh >/dev/null 2>&1; then got=1; break; fi
+done
+[ -n "$got" ] || { echo "NEFIMA UPDATE FAILED - could not download the server files"; exit 1; }
 tar -xzf /tmp/p2server.tgz -C "$D.new"
 rm -rf "$D" && mv "$D.new" "$D"
 echo "Updating, this takes a few minutes..."
 if bash "$D/setup.sh" > /var/log/paul2-update.log 2>&1 && curl -fsS -m 10 http://127.0.0.1:8090/api/health >/dev/null; then
   echo "NEFIMA UPDATE OK"
 else
-  echo "NEFIMA UPDATE FAILED - open https://api.paul2.org/p2diag/log.txt"; tail -n 15 /var/log/paul2-update.log
+  echo "NEFIMA UPDATE FAILED - open https://$([ -e /opt/paul2/sites/api-new ] && echo api.nefima.com || echo api.paul2.org)/p2diag/log.txt"; tail -n 15 /var/log/paul2-update.log
 fi

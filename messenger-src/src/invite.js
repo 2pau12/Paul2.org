@@ -1,10 +1,10 @@
 /* ================= invite friends -> Ambassador badge ================= */
-// Each person has a link paul2.org/#/invite/<their id>. Someone who signs up with it, or types the
+// Each person has a link nefima.com/#/invite/<their id>. Someone who signs up with it, or types the
 // inviter's @username at sign-up, counts once their email is confirmed. 2 of them = the badge.
 // The server decides everything (p2_invites.pb.js); this only shows it.
 const AMB=()=>'<span class="vb amb" title="'+t('Ambassador')+'" aria-label="'+t('Ambassador')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="currentColor"/><g fill="#fff"><circle cx="9.5" cy="9.3" r="2.65"/><path d="M4.8 16.7c.5-2.6 2.4-4.2 4.7-4.2s4.2 1.6 4.7 4.2z"/><circle cx="15.5" cy="9.9" r="2.15" opacity=".8"/><path d="M15.4 16.7c-.2-1.4-.8-2.6-1.6-3.4.5-.3 1-.4 1.7-.4 1.9 0 3.5 1.4 3.8 3.8z" opacity=".8"/></g></svg></span>';
 const Invite={
- url:code=>'https://paul2.org/#/invite/'+code,
+ url:code=>SITE+'/#/invite/'+code,
  clean:v=>String(v||'').trim().toLowerCase().replace(/^.*#\/invite\//,'').replace(/^@/,''),
  pending:()=>LS.get('p2m-inv')||{},
  keep(v){const c=Invite.clean(v),p=Invite.pending();if(!c)return LS.set('p2m-inv',null);LS.set('p2m-inv',p.u===c?p:{u:c})},

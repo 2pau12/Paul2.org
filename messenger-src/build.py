@@ -39,7 +39,7 @@ html = f'''<!DOCTYPE html>
 <meta property="og:title" content="Nefima">
 <meta property="og:description" content="{description}">
 <meta property="og:site_name" content="Nefima">
-<meta property="og:image" content="https://paul2.org/share.png">
+<meta property="og:image" content="https://nefima.com/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">

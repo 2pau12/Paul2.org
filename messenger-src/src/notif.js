@@ -22,7 +22,7 @@ const Notif=(()=>{
    out.push({at:x.at,html:row('<span class="av nbadge">'+I('clock')+'</span>','<b>'+esc(w(4))+'</b>'+(cv?' · '+esc(convName(cv)):''),x.at,'','#/'+k.replace(':','/'))})}
   // an answer from support: the Support button is only in Settings now, so an answer has to show up here
   for(const f of supNew())out.push({at:f.last||f.created,html:row('<span class="av nbadge">'+I('feedback')+'</span>','<b>'+esc(w(10))+'</b><span class="ntext">'+esc(String(f.text||'').slice(0,120))+'</span>',f.last||f.created,'','#/support/'+f.id)});
-  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Nefima</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/paul2')});
+  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Nefima</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/nefima')});
   for(const n of S.notices||[])out.push({at:n.created,html:row(officialAv(''),'<b>'+esc(w(5))+'</b><span class="ntext">'+esc(n.text||'')+'</span>',n.created,'','',n.id)});
   return out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
  function row(pic,text,at,end,go,notice){

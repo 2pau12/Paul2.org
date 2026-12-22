@@ -1,4 +1,4 @@
-// Thaleon conversations and files. Shared by Messenger and thaleon.paul2.org.
+// Thaleon conversations and files. 
 // A file is sent once: its text is stored (encrypted, synced) as hidden parts of the conversation.
 // Each question then gets the parts of every file in that conversation that match it, so nothing
 // stays pinned in the composer and Thaleon can still read a file shared hundreds of messages ago.

@@ -9,7 +9,7 @@ const P2Services=(()=>{
  it:['Messaggio a te stesso','Approva in Nefima','Invia questo messaggio crittografato il','Condividere il tuo calendario con Plan?','Plan vede i tuoi eventi, le attività e i calendari collegati (Smartschool, Google, Outlook: titoli, orari, luoghi e brevi note) per pianificare intorno ad essi.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Nefima e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?','Rimuovere le sessioni di studio di Plan dal calendario?']};
  const w=i=>(words[LANG]||words.en)[i];
  const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
- const origin=()=>ROUTE.id==='athena'?'https://api.paul2.org':'';
+ const origin=()=>ROUTE.id==='athena'?API:'';
  function open(el){
   el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';
   if(origin()&&window.opener)window.opener.postMessage({type:'p2-service-ready'},origin())

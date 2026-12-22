@@ -27,7 +27,7 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
  live(x){this.put(x);const k=this.key(x);if(CUR&&CUR.key===k)Conv.ticks();const c=S.convs.get(k);if(c&&c.last&&c.last.from===meId())fillChats()}};
 
 /* ---------- the official Nefima chat (announcements to everyone) ---------- */
-const OFFKEY='o:paul2';
+const OFFKEY='o:paul2'; // stays: reading positions on the server use it
 const Official={
  list:(before)=>list('announcements',{sort:'-created',perPage:60,filter:before?'created<'+q(before):''}),
  msg:a=>({id:a.id,collectionId:a.collectionId||'announcements',collectionName:'announcements',from:'paul2',to:'',group:'',plain:a.text||'',re:null,created:a.created,image:a.image||'',video:a.video||'',poster:a.poster||'',_o:1}),

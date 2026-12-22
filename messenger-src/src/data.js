@@ -1,11 +1,33 @@
 /* ================= data layer: server, realtime, encryption ================= */
-const API=(window.P2_API||'https://api.paul2.org').replace(/\/$/,'');
+// The app lives at nefima.com since Dec 2026. The old address shows it too until its visitors are sent on.
+const OLDSITE=/(^|\.)paul2\.org$/.test(location.hostname),SITE=OLDSITE?'https://paul2.org':'https://nefima.com';
+const API=(window.P2_API||(OLDSITE?'https://api.paul2.org':'https://api.nefima.com')).replace(/\/$/,'');
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const q=v=>'"'+String(v).replace(/["\\]/g,'')+'"';
 const qs=o=>Object.entries(o).filter(([,v])=>v!==undefined&&v!==''&&v!==null).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 const pbDate=ms=>new Date(ms).toISOString().replace('T',' ');
 const dt=s=>new Date(String(s||'').replace(' ','T'));
+/* Coming from the old address: its page brings the login, chat keys and settings of this browser along in a locked
+   box (picked up once from the server; the key is in the link, after the #). Nothing already here is overwritten. */
+const Move={
+ async take(){const m=/^#\/move\/([A-Za-z0-9]{32})\.([A-Za-z0-9_-]{43})(\/.*)?$/.exec(location.hash);if(!m)return false;
+  history.replaceState(null,'',location.pathname+location.search+(m[3]?'#'+m[3]:''));
+  // only the old address may hand over a login, never a link someone sends you
+  if(!/^https:\/\/paul2\.org(\/|$)/.test(document.referrer))return false;
+  try{const r=await fetch(API+'/api/p2/move/take',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:m[1]})});if(!r.ok)return false;
+   const [iv,ct]=String((await r.json()).ct).split('.'),K=await crypto.subtle.importKey('raw',unb64(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt']);
+   return this.put(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(iv)},K,unb64(ct)))))}catch(e){return false}},
+ put(box){const had=!!LS.get('paul2-auth');let n=0;
+  for(const [k,v] of Object.entries(box)){if(typeof v!=='string'||!/^(paul2-|p2m-|news)/.test(k))continue;
+   const cur=localStorage.getItem(k);if(cur===v)continue;
+   try{
+    if(k.startsWith('paul2-e2e-')){const a=LS.get(k),b=JSON.parse(v);
+     // a key made here in the meantime stays; the ones from the old address are kept to read older messages
+     if(a&&a.priv){const seen=new Set([a.pub,...(a.old||[]).map(o=>o.pub)]),add=[b,...(b.old||[])].filter(o=>o&&o.priv&&o.pub&&!seen.has(o.pub)).map(o=>({priv:o.priv,pub:o.pub}));if(!add.length)continue;a.old=[...(a.old||[]),...add].slice(0,16);localStorage.setItem(k,JSON.stringify(a));n++;continue}}
+    else if(cur!==null&&had)continue;
+    localStorage.setItem(k,v);n++}catch(e){}}
+  return n>0}};
 let AUTH=LS.get('paul2-auth');
 const me=()=>AUTH&&AUTH.record;
 const meId=()=>me()?me().id:'';
@@ -218,7 +240,7 @@ const Push={
   const reg=await Push.reg();await navigator.serviceWorker.ready;const {key}=await req('/api/p2/push/key');
   const k=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});const j=sub.toJSON();
-  await req('/api/p2/push/sub',{body:{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG}});LS.set('paul2-push',meId());return true},
+  await req('/api/p2/push/sub',{body:{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG,old:LS.get('p2m-oldpush')||undefined}});LS.set('p2m-oldpush',null);LS.set('paul2-push',meId());return true},
  async disable(){try{const reg=await navigator.serviceWorker.getRegistration('/');const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}LS.set('paul2-push',null)},
  test:()=>req('/api/p2/push/test',{method:'POST'}),
  async clear(tag){try{const reg=await navigator.serviceWorker.getRegistration('/');if(!reg)return;for(const n of await reg.getNotifications(tag?{tag}:{}))n.close()}catch(e){}}};
@@ -230,10 +252,10 @@ async function shrink(f,max,square){const url=URL.createObjectURL(f);try{const i
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
  return await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}finally{URL.revokeObjectURL(url)}}
 
-/* ---------- visitor stats (GoatCounter): only on paul2.org. Screens and a few actions are counted,
+/* ---------- visitor stats (GoatCounter): only on the real site. Screens and a few actions are counted,
    never who you are, who you talk to, or what you write. No cookies. ---------- */
-const STATS={on:/(^|\.)paul2\.org$/.test(location.hostname),q:[],last:''};
-if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://paul2.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
+const STATS={on:OLDSITE||/(^|\.)nefima\.com$/.test(location.hostname),q:[],last:''};
+if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://'+(OLDSITE?'paul2':'nefima')+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
  s.onload=()=>{const q=STATS.q.splice(0);q.forEach(f=>f())};document.head.appendChild(s)}
 function stat(path,title,event){if(!STATS.on)return;if(path==='signup'){try{if(sessionStorage.p2su)return;sessionStorage.p2su=1}catch(e){}}if(!event){if(path===STATS.last)return;STATS.last=path}
  const go=()=>{try{window.goatcounter.count({path,title:title||path,event:!!event})}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else STATS.q.push(go)}

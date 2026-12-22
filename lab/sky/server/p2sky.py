@@ -19,10 +19,12 @@ PocketBase tells it who a login belongs to.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
-  P2SKY_FI_KEY   key of FlyItalyADSB (free, commercial use allowed). Without it: adsb.lol, 500 requests a day
+  P2SKY_FI_KEY   key of FlyItalyADSB (free, commercial use allowed). Without it: adsb.lol, 500 requests a day.
+                 A key can also come locked with the page: data/locked.json, see tools/lock.py
   P2SKY_SITE     0 = leave the page and this program as they are
   P2SKY_BRANCH   the branch the page comes from (default main)
 """
+import base64
 import csv
 import gzip
 import hashlib
@@ -32,8 +34,10 @@ import math
 import os
 import re
 import shutil
+import signal
 import sqlite3
 import struct
+import subprocess
 import sys
 import tarfile
 import threading
@@ -105,12 +109,38 @@ def km(a, b, c, d):
 
 
 # ---------------------------------------------------------------- planes
+ASKED, kept = os.path.join(DIR, "asked.json"), {"text": ""}
+
+
+def keep_asked():
+    """Writes down how often each source was asked (nothing else), so that a restart can't make us ask more than is allowed."""
+    out = {}
+    for s in list(SOURCES):
+        b = out[s.name] = {}
+        with s.lock:
+            for t, mark in s.asked:
+                b.setdefault(str(int(t // 20)), [0, 0])[bool(mark)] += 1
+    text = json.dumps(out, separators=(",", ":"))
+    if text != kept["text"]:
+        put(ASKED, text.encode())
+        kept["text"] = text
+
+
+def asked_before(name):
+    try:
+        with open(ASKED) as f:
+            b, now = json.load(f).get(name, {}), time.time()
+        return [(min(now, int(k) * 20 + 19), m) for k, n in sorted(b.items()) for m in (False, True) for _ in range(n[m]) if now - 86400 < int(k) * 20 + 19 < now + 40]
+    except (OSError, ValueError, AttributeError, TypeError, IndexError):
+        return []
+
+
 class Source:
     """One provider of live planes, and how often it may be asked."""
 
     def __init__(self, name, gap, minute, day, url, headers=None):
         self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
-        self.asked, self.rest, self.share = [], 0, 0  # asked: (when, for a marker?); share: how many of a day's requests belong to the markers
+        self.asked, self.rest, self.share = asked_before(name), 0, 0  # asked: (when, for a marker?); share: how many of a day's requests belong to the markers
         self.lock = threading.Lock()
 
     def may(self, mark=False):
@@ -141,10 +171,18 @@ class Source:
         return json.loads(b)
 
 
-SOURCES = []
-if FI_KEY:
-    SOURCES.append(Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": FI_KEY}))
-SOURCES.append(Source("adsb.lol", 20, 6, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250"))
+SOURCES = [Source("adsb.lol", 20, 6, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250")]
+
+
+def use_key(key):
+    """With a key FlyItalyADSB comes first: 300,000 requests a month instead of 500 a day."""
+    if key and not any(s.headers.get("X-Api-Key") == key for s in SOURCES):
+        fi = Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": key})
+        SOURCES[:] = [fi] + [s for s in SOURCES if s.name != fi.name]
+        say("a key for FlyItalyADSB is in use")
+
+
+use_key(FI_KEY)
 
 HEX = re.compile(r"^~?[0-9a-f]{6}$")
 WORD = re.compile(r"[^A-Za-z0-9 \-]")
@@ -697,6 +735,42 @@ def tidy():
     return len(gone)
 
 
+# ---------------------------------------------------------------- keys that come with the page
+# The code is public, so a key in it has to be locked. This server makes its own lock (lock.pem, never leaves it) and
+# shows the public half in /now/status. What tools/lock.py locks with that half, only this server can open.
+LOCK, lock = os.path.join(DIR, "lock.pem"), {"public": ""}
+OAEP = ("-pkeyopt", "rsa_padding_mode:oaep", "-pkeyopt", "rsa_oaep_md:sha256")
+
+
+def openssl(*a, data=None):
+    r = subprocess.run(["openssl", *a], input=data, capture_output=True, timeout=60)
+    if r.returncode:
+        raise RuntimeError("openssl " + a[0] + ": " + r.stderr.decode("utf-8", "replace").strip()[-100:])
+    return r.stdout
+
+
+def make_lock():
+    if not os.path.exists(LOCK):
+        with os.fdopen(os.open(LOCK + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+            f.write(openssl("genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"))
+        os.replace(LOCK + ".new", LOCK)
+    lock["public"] = base64.b64encode(openssl("pkey", "-in", LOCK, "-pubout", "-outform", "DER")).decode()
+
+
+def read_keys():
+    try:
+        with open(os.path.join(DIR, "site", "data", "locked.json")) as f:
+            got = json.load(f)
+        key = openssl("pkeyutl", "-decrypt", "-inkey", LOCK, *OAEP, data=base64.b64decode(got["planes"])).decode("ascii").strip()
+        if not re.fullmatch(r"[\w.\-]{12,200}", key):
+            raise ValueError("this is not a key")
+        use_key(key)
+    except FileNotFoundError:
+        pass
+    except Exception as e:  # noqa: BLE001 - then it goes on with what it has
+        wrong("keys", e)
+
+
 # ---------------------------------------------------------------- the page itself, and this program
 SKIP = ("tools/", "server/", "data/live/", ".")
 site = {"etag": "", "sha": ""}
@@ -778,10 +852,11 @@ def get_site():
         say("page online:", sha[:12])
     site.update(etag=h.get("ETag") or "", sha=sha[:12])
     read_hidden()
+    read_keys()
     if os.path.exists(mine):
         with open(mine, "rb") as f:
             if renew(f.read()):
-                os._exit(0)
+                stop()
     return was != new
 
 
@@ -854,6 +929,16 @@ def sats_job():
         get_sats()
 
 
+def stop(*_):
+    """The last things to write down before this program ends."""
+    for what in (keep_asked, write_watched):
+        try:
+            what()
+        except Exception as e:  # noqa: BLE001
+            say(what.__name__, e)
+    os._exit(0)
+
+
 def memory():
     try:
         with open("/proc/self/status") as f:
@@ -866,7 +951,7 @@ def status():
     """What works at the moment. Open to everybody, so no places and no names in it."""
     t = time.time()
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in regions.values()), "markers": len(marks.list), "trouble": trouble[-8:]}
+            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in regions.values()), "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"]}
 
 
 def launches_job():
@@ -997,11 +1082,18 @@ def main():
         load_old_sats()
     except Exception as e:  # noqa: BLE001 - then the next download brings them
         say("old satellites:", e)
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        make_lock()
+    except Exception as e:  # noqa: BLE001 - it works without
+        wrong("lock", e)
     every(600, sats_job, 1)
     every(300, launches_job, 3)
     every(30, mark_regions, 20)
+    every(60, keep_asked, 60)
     every(86400, tidy, 300)
     read_hidden()
+    read_keys()
     if os.environ.get("P2SKY_SITE", "1") == "1":
         every(180, get_site, 0, 300)
     threading.Thread(target=sky_loop, daemon=True).start()

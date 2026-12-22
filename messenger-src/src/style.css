@@ -2352,3 +2352,5 @@ html:not(.mono){--hl:var(--accent)}
 .hubFold .rl .wm{height:24px}
 /* very small phones: the language picker must not touch the logo */
 @media(max-width:360px){.auth .logo{margin-top:26px}}
+/* PC/iPad menu with names: the count sits on the icon's corner (like X) instead of on top of the last letters (Dec 22) */
+@media(min-width:760px){#app>.rail:not(.compact) .rbtn:not(.me) .badge{right:auto;left:24px;top:2px;min-width:18px;height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px var(--panel)}}

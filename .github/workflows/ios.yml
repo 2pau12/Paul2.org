@@ -31,3 +31,15 @@ jobs:
         run: bash ios/CI/build.sh
       - name: Test
         run: bash ios/CI/test.sh
+      - name: Pictures
+        run: bash ios/CI/pictures.sh "iPhone 17 Pro" "iPad Pro 11-inch (M5)"
+      - name: Show the pictures
+        if: always()
+        run: bash ios/CI/show.sh
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.mac }}
+          path: ${{ runner.temp }}/nefima/pictures/*.png
+          retention-days: 7

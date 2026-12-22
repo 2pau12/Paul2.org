@@ -179,8 +179,9 @@ async function instGo(){
 const BUILD='/*BUILD*/';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
-  const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
+  newVersion()}catch(e){}}
+function newVersion(){const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
   if(document.hidden&&!busyNow){location.reload();return}
-  updShown=true;const el=document.createElement('div');el.className='updbar';el.setAttribute('role','status');el.innerHTML='<span>'+t('A new version of Nefima is ready.')+'</span><button class="btn" type="button">'+I('refresh','s')+t('Update')+'</button><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x','s')+'</button>';
-  el.querySelector('.btn').onclick=()=>location.reload();el.querySelector('.ibtn').onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
+  if(updShown)return;updShown=true;const el=document.createElement('div');el.className='updbar';el.setAttribute('role','status');el.innerHTML='<span>'+t('A new version of Nefima is ready.')+'</span><button class="btn" type="button">'+I('refresh','s')+t('Update')+'</button><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x','s')+'</button>';
+  el.querySelector('.btn').onclick=()=>location.reload();el.querySelector('.ibtn').onclick=()=>el.remove();document.body.appendChild(el)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(()=>checkUpdate(true),20*60e3);setTimeout(()=>checkUpdate(true),15e3);

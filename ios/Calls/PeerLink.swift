@@ -1,5 +1,5 @@
 import Foundation
-import WebRTC
+@preconcurrency import WebRTC
 
 /// The connection to one other person in a call. Behaves exactly like peer() in messenger-src/src/call.js, so iPhones,
 /// iPads and computers can be in the same call.
@@ -200,12 +200,12 @@ extension PeerLink: RTCPeerConnectionDelegate {
     }
 
     nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didAdd rtpReceiver: RTCRtpReceiver, streams mediaStreams: [RTCMediaStream]) {
-        let track = rtpReceiver.track
+        nonisolated(unsafe) let track = rtpReceiver.track
         DispatchQueue.main.async { self.got(track) }
     }
 
     nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didStartReceivingOn transceiver: RTCRtpTransceiver) {
-        let track = transceiver.receiver.track
+        nonisolated(unsafe) let track = transceiver.receiver.track
         DispatchQueue.main.async { self.got(track) }
     }
 }

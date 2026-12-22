@@ -1,6 +1,7 @@
 import AuthenticationServices
 import SafariServices
 import UIKit
+@preconcurrency import UserNotifications
 import WebKit
 
 /// Shows Nefima's page over the whole screen, and does for it what a page can't do itself. The other half of the
@@ -76,16 +77,16 @@ final class PageController: UIViewController {
         CallCenter.shared.onState = { [weak self] c in self?.tell(["t": "call", "c": Self.describe(c) ?? NSNull()]) }
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        corner()
-    }
-
     private func woke() {
         Task {
             tell(["t": "alerts", "v": await Alerts.shared.state()])
-            await PageStore.refresh()
+            await look()
         }
+    }
+
+    /// A newer page on nefima.com? The page shows its "new version" bar then, or starts over when nobody is looking.
+    private func look() async {
+        if await PageStore.refresh() { tell(["t": "newer"]) }
     }
 
     // MARK: loading
@@ -93,7 +94,7 @@ final class PageController: UIViewController {
     private func load(_ url: URL, newest: Bool = false) {
         watch?.cancel()
         watch = Task {
-            if newest { await PageStore.refresh(soon: false) }
+            if newest { await PageStore.refresh(after: 60) }
             let p = PageStore.best()
             guard !Task.isCancelled else { return }
             page = p
@@ -143,9 +144,9 @@ final class PageController: UIViewController {
             began = true
             crashes = 0
             uncover()
-            Task { await PageStore.refresh() }
+            Task { await look() }
             defer { route = "" }
-            return ["alerts": await Alerts.shared.state(), "go": route, "call": Self.describe(CallCenter.shared.current) ?? NSNull(), "ctl": lastCorner]
+            return ["alerts": await Alerts.shared.state(), "go": route, "call": Self.describe(CallCenter.shared.current) ?? NSNull()]
         case "login":
             let was = Store.myID
             Store.login = m["v"] as? [String: Any]
@@ -156,7 +157,7 @@ final class PageController: UIViewController {
             if let id = m["id"] as? String, let k = m["k"] as? String { Store.setGroupKey(id, k) }
         case "restore":
             guard let l = Store.login, let id = Store.myID else { return nil }
-            return ["login": l, "keys": Store.secret("keys-" + id).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? NSNull()]
+            return ["login": l, "keys": Store.secret("keys-" + id).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? NSNull() as Any]
         case "prefs":
             if let r = m["receipts"] as? Bool { Store.receipts = r }
             if let l = m["lang"] as? String, l != Store.language {
@@ -190,6 +191,9 @@ final class PageController: UIViewController {
             guard let u = (m["url"] as? String).flatMap(URL.init(string:)), u.scheme == "https" else { return nil }
             return await signIn(u)
         case "haptic": Haptics.play(m["k"] as? String ?? "")
+        case "blocked": CallCenter.shared.explain(m["k"] as? String == "camera" ? Words.needCamera : Words.needMic)
+        case "settings":
+            if let u = URL(string: UIApplication.openNotificationSettingsURLString) { await UIApplication.shared.open(u) }
         default: return nil
         }
         return true
@@ -233,20 +237,6 @@ final class PageController: UIViewController {
                 done.resume(returning: ["error": ""])
             }
         }
-    }
-
-    // MARK: iPadOS windows
-
-    /// How far the round window buttons of iPadOS reach into the top left corner. The page keeps that part free.
-    private var lastCorner: Double = 0
-
-    private func corner() {
-        guard #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad else { return }
-        let free = view.edgeInsets(for: .safeArea(cornerAdaptation: .horizontal)).left - view.safeAreaInsets.left
-        let next = Double(max(0, free).rounded())
-        guard next != lastCorner else { return }
-        lastCorner = next
-        tell(["t": "ctl", "v": next])
     }
 }
 

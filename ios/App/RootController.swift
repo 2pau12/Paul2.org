@@ -45,6 +45,14 @@ final class RootController: UIViewController {
         place()
     }
 
+    /// On an iPad with windows, the round window buttons lie in the top left corner: the page starts below them.
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad else { return }
+        let buttons = max(0, view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top - view.safeAreaInsets.top)
+        if page.additionalSafeAreaInsets.top != buttons { page.additionalSafeAreaInsets.top = buttons }
+    }
+
     // MARK: calls
 
     private func show(_ call: CallSession?) {

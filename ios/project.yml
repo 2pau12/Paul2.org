@@ -127,7 +127,30 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.nefima.app.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # pictures of the app on a simulator, see CI/pictures.sh
+  NefimaPictures:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Pictures
+        excludes: ["*.jpg"]
+    dependencies:
+      - target: Nefima
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nefima.app.pictures
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Nefima
+
 schemes:
+  Pictures:
+    build:
+      targets:
+        Nefima: all
+        NefimaPictures: [test]
+    test:
+      config: Debug
+      targets: [NefimaPictures]
   Nefima:
     build:
       targets:

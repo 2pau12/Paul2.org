@@ -12,7 +12,7 @@ word = (ROOT / 'wordmark.svg').read_text().strip().replace('<svg ', '<svg role="
 old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
 m = re.search(r"window\.P2_CONTACT\|\|'([^']+)'", old) or re.search(r'mailto:([^"]+)"', old)
 contact = m.group(1) if m else ''
-order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'notif.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'legal.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js']
+order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'notif.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'legal.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js', 'native.js']
 js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
 js = js.replace('/*LOGO*/', logo).replace('/*WORD*/', word).replace('/*CONTACT*/', contact)
 js = "(()=>{'use strict';\n" + js + "\nboot();\n})();"
@@ -27,11 +27,14 @@ html = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <script>if(location.protocol==='http:'&&/^(www\\.)?nefima\\.com$/.test(location.hostname))location.replace('https://nefima.com'+location.pathname+location.search+location.hash)</script>
+<script>(function(d,n){{if(window.NEFIMA_APP)d.classList.add('native');else if(/[?&]state=app\\./.test(location.search)){{window.P2_AWAY=1;location.replace('nefima://auth'+location.search)}}
+if(/iPad|iPhone|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1))d.classList.add('ios')}})(document.documentElement,navigator)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Nefima</title>
 <meta name="description" content="{description}">
 <meta name="theme-color" content="#ffffff">
 <meta name="p2-build" content="{build_id}">
+<meta name="p2-native" content="1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

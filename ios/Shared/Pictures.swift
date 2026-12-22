@@ -38,7 +38,9 @@ enum Pictures {
 
     #if DEBUG
     static func put(_ i: UIImage?, for url: URL?) {
-        if let i, let url { memory.setObject(i, forKey: url.absoluteString as NSString) }
+        guard let i, let url else { return }
+        memory.setObject(i, forKey: url.absoluteString as NSString)
+        try? i.jpegData(compressionQuality: 0.9)?.write(to: file(url))
     }
     #endif
 

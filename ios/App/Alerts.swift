@@ -1,5 +1,5 @@
 import UIKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// Notifications: may the app show them, what their buttons do, and which ones are old news.
 /// What they say is filled in by the helper in Notify/, which can open the encrypted message.

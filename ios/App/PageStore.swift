@@ -42,20 +42,26 @@ enum PageStore {
         return Page(html: s, build: check(s) ?? "", packed: true)
     }
 
-    /// Looks for a newer page. soon: not more than every half hour.
-    static func refresh(soon: Bool = true) async {
-        guard !soon || Date().timeIntervalSince(lastLook) > 1800 else { return }
+    /// Looks for a newer page, unless that was done less than so many seconds ago. true = there is one now.
+    @discardableResult
+    static func refresh(after seconds: TimeInterval = 1800) async -> Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["NEFIMA_PAGE"] != nil { return false }
+        #endif
+        guard Date().timeIntervalSince(lastLook) > seconds else { return false }
         lastLook = Date()
-        var r = URLRequest(url: site, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: soon ? 20 : 8)
+        var r = URLRequest(url: site, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: seconds < 100 ? 8 : 20)
         r.setValue("text/html", forHTTPHeaderField: "Accept")
         guard let (data, response) = try? await URLSession.shared.data(for: r), let h = response as? HTTPURLResponse, h.statusCode == 200, h.url?.host == site.host,
               let made = h.value(forHTTPHeaderField: "Last-Modified").flatMap(clock.date(from:))?.timeIntervalSince1970, made > packedAt,
-              let html = String(data: data, encoding: .utf8), let build = check(html), build != best().build else { return }
+              let html = String(data: data, encoding: .utf8), let build = check(html), build != best().build else { return false }
         do {
             try data.write(to: file, options: .atomic)
             UserDefaults.standard.set(made, forKey: "page.made")
+            return true
         } catch {
             NSLog("Nefima: the new page couldn't be kept: %@", "\(error)")
+            return false
         }
     }
 

@@ -291,7 +291,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){cat
 /* ---------- start ---------- */
 // what parts that left the app (stories, Map, voice, study planner) once kept on this device
 function dropOld(){try{for(const k of Object.keys(localStorage))if(/^(p2m-(sseen$|map-|nav-(mode|voice)$|hey-|th-city-|week-|tier-calendar-)|p2-brief-day-)/.test(k))localStorage.removeItem(k)}catch(e){}}
-async function boot(){if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
+async function boot(){if(window.P2_AWAY)return;if(NAT.on)await NAT.start();if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  if(AUTH)await Auth.refresh();
@@ -303,10 +303,10 @@ async function boot(){if(await Move.take())return location.reload();dropOld();ap
  if(!me()&&location.hash==='#/signup'){history.replaceState(null,'','#/chats');return authScreen('signup')}
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
-async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
+async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(NAT.on?'app-open-ios':standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
  if(window.crypto&&crypto.subtle){if(Link.needed())Link.screen();else E2E.key().then(()=>{Backup.sync();Backup.nudge()}).catch(()=>{})}
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
- route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();afterFirstLoad();Call.poll();
+ route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();afterFirstLoad();Call.poll();if(NAT.on)NAT.ready();
  if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Nefima! Pick a name and a picture.'))},300)}
 window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open');Hub.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */

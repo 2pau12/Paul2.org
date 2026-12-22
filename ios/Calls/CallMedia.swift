@@ -161,7 +161,7 @@ private final class TestPicture: RTCVideoCapturer {
 
     @MainActor func start() {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 15, repeats: true) { [weak self] _ in self?.frame() }
+        timer = Timer.scheduledTimer(timeInterval: 1.0 / 15, target: self, selector: #selector(frame), userInfo: nil, repeats: true)
     }
 
     @MainActor func stop() {
@@ -169,7 +169,7 @@ private final class TestPicture: RTCVideoCapturer {
         timer = nil
     }
 
-    private func frame() {
+    @objc private func frame() {
         n += 1
         let w = 720, h = 1280
         var buffer: CVPixelBuffer?

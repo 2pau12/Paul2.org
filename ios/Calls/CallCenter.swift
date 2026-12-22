@@ -90,8 +90,10 @@ final class CallCenter: NSObject, ObservableObject {
             let shown = update(title: title, group: group, from: from.id, video: false)
             let uuid = UUID()
             provider?.reportNewIncomingCall(with: uuid, update: shown) { [weak self] _ in
-                self?.provider?.reportCall(with: uuid, endedAt: nil, reason: .unanswered)
-                done()
+                MainActor.assumeIsolated {
+                    self?.provider?.reportCall(with: uuid, endedAt: nil, reason: .unanswered)
+                    done()
+                }
             }
             return
         }

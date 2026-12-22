@@ -488,7 +488,7 @@ extension CallSession {
 enum Background {
     static func run(_ work: @escaping @MainActor () async -> Void) {
         var id = UIBackgroundTaskIdentifier.invalid
-        let done = {
+        let done: @MainActor @Sendable () -> Void = {
             guard id != .invalid else { return }
             UIApplication.shared.endBackgroundTask(id)
             id = .invalid

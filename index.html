@@ -6,7 +6,7 @@
 <title>Nefima</title>
 <meta name="description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="acb965fc7a">
+<meta name="p2-build" content="68cef80e91">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2159,7 +2159,7 @@ input{text-overflow:ellipsis}
  .phLogo svg{width:100%;height:100%;display:block}
  /* the slide-out menu, like X's: you on top, then Bookmarks, Calls, Contacts, Settings */
  #app>.rail{gap:2px}
- #app>.rail .hubFold,#app>.rail #rinst,#app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:none!important}
+ #app>.rail .hubFold,#app>.rail #rinst,#app>.rail [data-tab=news],#app>.rail [data-tab=search],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:none!important}
  #app>.rail .phoneOnly{display:flex}
  #app>.rail .grow{display:none}
  #app>.rail .me{order:-1;position:static!important;margin:4px 0 18px!important;padding:6px 4px!important;flex-direction:column;align-items:flex-start!important;gap:10px;background:none!important;box-shadow:none!important}
@@ -2251,7 +2251,7 @@ input{text-overflow:ellipsis}
 }
 /* Phones: the slide-out menu lists everything again, every icon with its name */
 @media(max-width:759px){
- #app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:flex!important}
+ #app>.rail [data-tab=news],#app>.rail [data-tab=search],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:flex!important}
 }
 /* Tablets: the icons-only menu shows the names under the icons */
 @media(min-width:760px){
@@ -2386,6 +2386,49 @@ html:not(.mono){--hl:var(--accent)}
 @media(max-width:360px){.auth .logo{margin-top:26px}}
 /* PC/iPad menu with names: the count sits on the icon's corner (like X) instead of on top of the last letters (Dec 22) */
 @media(min-width:760px){#app>.rail:not(.compact) .rbtn:not(.me) .badge{right:auto;left:24px;top:2px;min-width:18px;height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px var(--panel)}}
+
+/* Search has its own page: the search bar in place of the title, suggestions while typing, news under it (Dec 22) */
+.newsFind[hidden]{display:none}
+.finderView .newsTools,.finderView .hubHead :is(h1,.directory,.newsBell,[data-prefs]),.finderView .briefList{display:none!important}
+.finderView .newsBar{border-bottom:1px solid var(--line)}
+.finderView .hubHead{flex-wrap:nowrap;gap:12px}
+.finderView .hubHead .phMe{margin-right:0}
+.finderView .hubHead .newsFind{flex:1;min-width:0;padding:5px 6px 5px 12px;gap:4px}
+.finderView .hubHead .newsFind button{max-width:none;border-radius:9999px}
+.finderView .hubHead .newsFind>button:not([class]){order:-1;width:26px;height:36px;color:var(--muted);margin-right:4px}
+.finderView .hubHead .newsFind .newsFilter{max-width:44%;padding:0 12px;border-radius:0}
+.finderView .findClear{flex:none;color:var(--muted)}
+.finderView .findClear[hidden]{display:none}
+.finderView .newsFind input::-webkit-search-cancel-button{display:none}
+.finding .newsContent,.finding .newsPull,.newsSuggest[hidden]{display:none}
+.newsSuggest{padding:6px 0 40px}
+.newsSuggest h3,.findUnder,.findRecent h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.4px}
+.newsSuggest h3{padding:16px 20px 6px;border-top:1px solid var(--line);margin-top:6px}
+.findUnder{padding:18px 20px 10px}
+.findRecent{padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.findRecent header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
+.findRecent h3{font-size:17px}
+.findRecent header button{flex:none;color:var(--accent);font-size:14px;font-weight:600;padding:8px 0}
+.newsContent .findRecent .newsChips{margin:6px 0 10px}
+.findRecent .newsChips button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggestTerm,.suggestStory{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:9px 20px;text-align:left;color:var(--text)}
+.suggestTerm>.ic{flex:none;width:20px;height:20px;color:var(--muted)}
+.suggestTerm>span:last-child{min-width:0;font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.suggestTerm b{font-weight:700}
+.suggestPub{gap:10px;padding-left:16px}.suggestPub .brandMark{width:30px;height:30px}
+.suggestPub>span:last-child{font-weight:700}
+.suggestPub small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.suggestStory{align-items:flex-start;padding-block:12px}
+.suggestText{flex:1;min-width:0}
+.suggestText small{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.suggestText strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.suggestPic{flex:none;display:grid;place-items:center;width:72px;height:72px;border-radius:14px;overflow:hidden;background:var(--raise)}
+.suggestPic img{width:100%;height:100%;object-fit:cover;display:block}
+.suggestPic .brandMark{width:40px;height:40px}.suggestPic .brandMark img{object-fit:contain}
+.suggestTerm:focus-visible,.suggestStory:focus-visible{outline:none;background:var(--hover)}
+@media(hover:hover){.suggestTerm:hover,.suggestStory:hover{background:var(--hover)}}
+.newsSuggest .sideFull{margin:8px 12px}
+@media(max-width:759px){.suggestTerm,.suggestStory{padding-inline:16px}.suggestPub{padding-left:11px}.newsSuggest h3,.findUnder,.findRecent header{padding-inline:16px}.newsContent .findRecent .newsChips{padding:0 16px}}
 
 </style>
 </head>
@@ -3052,14 +3095,14 @@ function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?
  if(h==='')h='news';
  if(h.startsWith('community')||h==='games'||/^(plan|calendar|map)(\/|$)/.test(h))h='chats';
  const p=h.split('/');const r={tab:'chats',view:p[0],id:p[1]||'',sub:p[2]||''};
- if(p[0]==='news')r.tab=p[1]==='saved'?'bookmarks':'news';else if(p[0]==='a')r.tab='thaleon';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
+ if(p[0]==='search'){r.tab='search';r.id=p.slice(1).join('/');r.sub=''}else if(p[0]==='news')r.tab=p[1]==='saved'?'bookmarks':'news';else if(p[0]==='a')r.tab='thaleon';else if(p[0]==='u'||p[0]==='g'||p[0]==='o')r.tab='chats';else if(p[0]==='calls')r.tab='calls';else if(p[0]==='contacts'||p[0]==='p'||p[0]==='add'||p[0]==='invite')r.tab='contacts';
  else if(p[0]==='notifications')r.tab='notifications';else if(p[0]==='profile')r.tab='profile';else if(p[0]==='settings')r.tab='settings';else if(p[0]==='new'||p[0]==='newgroup'||p[0]==='join'||p[0]==='chess')r.tab='chats';
  return r}
 
 function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(sideFold,0);setTimeout(Hub.rail,0);document.body.insertAdjacentHTML('beforeend',
  '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Nefima for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
-  // X's order: Home (News), Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
- [['news','home','Home'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
+  // X's order: Home (News), Search, Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
+ [['news','home','Home'],['search','search','Search'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
  '<div class="grow"></div><div class="rbtn me accountStamp"></div></nav>'+
  '<section class="side" id="side"></section><main class="main" id="main"></main><aside class="drawer" id="drawer"></aside>'+
  '<nav class="tabs" aria-label="'+t('Main')+'">'+[['news','home','Home'],['search','search','Search'],['thaleon','thaleon','Thaleon'],['notifications','bell','Notifications'],['chats','chat','Chats']].map(([k,i,l])=>'<button class="tab" type="button" data-tab="'+k+'" aria-label="'+tabT(l)+'" title="'+tabT(l)+'">'+I(i)+'<span>'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+'</nav></div>');
@@ -3078,7 +3121,7 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
 async function route(){if(!me())return;if(location.hash==='#/profile'||location.hash==='#/settings/profile')history.replaceState(null,'','#/settings/account');const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
- document.body.classList.toggle('hub-open',['news','profile'].includes(r.view));const detail=['news','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ document.body.classList.toggle('hub-open',['news','search','profile'].includes(r.view));const detail=['news','search','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -3148,7 +3191,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
  if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
  if(r.view!=='chess')Chess.close();
   if(r.view==='chess')return Chess.open(el,r.id);
- if(r.view==='news')return Hub.open(el,r.id);
+ if(r.view==='news'||r.view==='search')return Hub.open(el,r.id);
  if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'nefima':r.view==='a'?'ai':r.id);
  if(r.view==='profile')return go('#/settings/account');
  if(r.view==='p')return profilePage(el,r.id);
@@ -3382,8 +3425,8 @@ function sideFold(flip){/* Paul2 Dec 21: no Hide/Show list button any more; a li
  document.body.classList.toggle('sidehide',on);const l=on?t('Show list'):t('Hide list');b.title=l;b.setAttribute('aria-label',l);b.classList.toggle('on',on);b.querySelector('svg').outerHTML=I(on?'panelopen':'panel');b.querySelector('.rl').textContent=on?t('Show'):t('Hide');
  b.onclick=()=>{sideFold(true);if(Chess.cur)Chess.draw()}}
 
-// The phone's Search button (like X's): News with the search box ready to type in
-function newsSearch(){const f=()=>{const i=$('.newsFind input');if(i){i.focus();i.scrollIntoView({block:'nearest'})}};if(ROUTE.view==='news'&&!ROUTE.id)return f();tabGo('#/news');setTimeout(f,350)}
+// The magnifying glass opens the Search page (Paul2, Dec 22). Tapped again there, it puts the cursor in the search bar.
+function newsSearch(){const i=$('.finderView .newsFind input');if(i&&ROUTE.view==='search'&&!ROUTE.id&&!$('.finderView .pubPage')){i.closest('.newsScroll').scrollTop=0;return i.focus()}tabGo('#/search')}
 // Phones, like X: your picture at the top left of each list opens the menu (a swipe from the left edge does too)
 function phoneMe(){if(!me())return;for(const h of $$('#app .shead,#app .hubHead')){if(h.querySelector('.phMe')||h.querySelector('[aria-label="'+t('Back')+'"]'))continue;
  const b=document.createElement('button');b.type='button';b.className='phMe';b.setAttribute('aria-label',t('Main'));b.innerHTML=av(me(),'sm');
@@ -4209,6 +4252,17 @@ const Hub=(()=>{
   }
  }
  let pending=null;
+ // Search has its own page (Paul2, Dec 22), behind the magnifying glass: the search bar with news under it, and
+ // suggestions of what could be meant that change with every letter.
+ const findWords=()=>({en:['Recent searches','Clear','Did you mean'],de:['Letzte Suchen','Löschen','Meintest du'],nl:['Recent gezocht','Wissen','Bedoelde je'],fr:['Recherches récentes','Effacer','Vouliez-vous dire'],it:['Ricerche recenti','Cancella','Forse cercavi'],ro:['Căutări recente','Șterge','Ai vrut să scrii']}[LANG]||['Recent searches','Clear','Did you mean']);
+ const HUBHASH=/^#\/(?:news(?:\/saved)?|search(?:\/.*)?)$/;
+ const findHash=q=>'#/search'+(q?'/'+encodeURIComponent(q):'');
+ // Letters without accents, words apart: "Romania" finds "România".
+ const plainText=v=>String(v||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const startsIn=(v,q)=>(' '+plainText(v)).includes(' '+q);
+ // Stories this session has already loaded: they answer a letter at once, before the server does.
+ let findPool=new Map(),suggestOff=0;
+ const findKeep=list=>{for(const x of list||[])if(x&&x.id&&!x.scheduled){findPool.delete(x.id);findPool.set(x.id,x)}while(findPool.size>300)findPool.delete(findPool.keys().next().value)};
  function command(text){
   if(!/\b(news|keryx|nachrichten|nieuws|actualités|notizie|știri)\b/i.test(text))return false;
   if(!/^(?:please |can you |could you |bitte |thaleon,? )?(?:show|find|search|open|follow|hide|save|zeige?|suche?|öffne|toon|zoek|montre|cherche|mostra|cerca|arată|news|keryx)\b/i.test(text))return false;
@@ -4239,14 +4293,15 @@ const Hub=(()=>{
   const at=sentenceEnds(text).filter(i=>i<=max).at(-1);return at?text.slice(0,at):''}
  // News text end
  async function open(el,id){
+  const finder=ROUTE.view==='search',asked=finder?cleanTopic(id||''):'';if(finder)id='';
   const uid=meId(),locale=LANG,alive=()=>me()&&uid===meId()&&locale===LANG&&wrap.isConnected;
-  el.innerHTML='<div class="newsScroll"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+w(0)+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind"><input type="search" maxlength="160" placeholder="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
+  el.innerHTML='<div class="newsScroll'+(finder?' finderView':'')+'"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+(finder?tabL('Search'):w(0))+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind" role="search"><input type="search" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="'+w(10)+'" aria-label="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
   const wrap=$('.newsScroll',el),body=$('.newsContent',wrap),input=$('input',wrap),nav=$('.newsTabs',wrap);
   // On phones the title row scrolls away and only search + tabs stay pinned (the notch strip stays covered).
-  const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
+  const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',finder?'0px':Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
   if(window.ResizeObserver)new ResizeObserver(fitBar).observe(head);else fitBar();
-  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
-  badge(0);
+  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=finder?'top':id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
+  if(!finder)badge(0);
   const words2=({en:'Filters|All sources|From|Through|Photos or videos only|Apply|Clear',de:'Filter|Alle Quellen|Von|Bis|Nur Fotos oder Videos|Anwenden|Zurücksetzen',nl:'Filters|Alle bronnen|Van|Tot en met|Alleen foto’s of video’s|Toepassen|Wissen',fr:'Filtres|Toutes les sources|Du|Au|Photos ou vidéos uniquement|Appliquer|Effacer',it:'Filtri|Tutte le fonti|Da|A|Solo foto o video|Applica|Cancella',ro:'Filtre|Toate sursele|De la|Până la|Doar imagini sau videoclipuri|Aplică|Șterge'}[LANG]).split('|');
   const filter=document.createElement('button');filter.type='button';filter.className='newsFilter';filter.textContent=words2[0];
   $('.newsFind',wrap).append(filter);
@@ -4257,7 +4312,7 @@ const Hub=(()=>{
    const f=$('.filterStories',box),e=f.elements;
    e.origin.disabled=!!publisher;e.origin.value=publisher||filters.source||'';e.since.value=filters.since||'';e.until.value=filters.until||'';e.visual.checked=!!filters.visual;
    (e.since.onchange=()=>e.until.min=e.since.value)();
-   const commit=v=>{filters=v;const n=Object.values(v).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n);closeSheet();single='';load()};
+   const commit=v=>{filters=v;const n=Object.values(v).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n);closeSheet();single='';if(typing())find(input.value);else load()};
    $('.ghost',f).onclick=()=>commit({});
    f.onsubmit=ev=>{ev.preventDefault();commit({source:publisher?'':e.origin.value,visual:e.visual.checked,since:e.since.value,until:e.until.value})}
   };
@@ -4369,22 +4424,22 @@ const Hub=(()=>{
   }
   function visit(name){
    if(!Object.hasOwn(providers,name))return;
-   if(!publisher&&!eventId)stepIn();else if(eventId&&eventStory)viaEvent=eventStory;eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
+   if(!publisher&&!eventId)stepIn();else if(eventId&&eventStory)viaEvent=eventStory;stopTyping();eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
   }
   // Every publisher's report of one event (the "All sides" button on a post and the cards on top).
   function cover(x){
-   if(!publisher&&!eventId)stepIn();viaEvent=null;eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
+   if(!publisher&&!eventId)stepIn();stopTyping();viaEvent=null;eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
   }
   // Opening a publisher's page or "All sides" is one step in the browser's history, so the phone's back swipe and
   // the Back button of the browser close it like its own Back button does, instead of leaving News.
-  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop};try{history.pushState({p2news:1},'',location.hash)}catch{}}
+  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop,typed:typing()?input.value:''};try{history.pushState({p2news:1},'',location.hash)}catch{}}
   const stepOut=()=>{
    if(!wrap.isConnected)return removeEventListener('popstate',stepOut);
-   if(alive()&&(publisher||eventId)&&/^#\/news(\/saved)?$/.test(location.hash)&&!(history.state&&history.state.p2news))back()
+   if(alive()&&(publisher||eventId)&&HUBHASH.test(location.hash)&&!(history.state&&history.state.p2news))back()
   };
   addEventListener('popstate',stepOut);
   // News opened on that extra step without its page (the menu was used meanwhile, or a reload): step back to the feed's own entry.
-  if(history.state&&history.state.p2news&&/^#\/news(\/saved)?$/.test(location.hash))try{history.back()}catch{}
+  if(history.state&&history.state.p2news&&HUBHASH.test(location.hash))try{history.back()}catch{}
   function leave(){if(history.state&&history.state.p2news)try{return history.back()}catch{}back()}
   // Back from a publisher's page or an event: the feed as it was, at the same place.
   function back(){
@@ -4392,7 +4447,8 @@ const Hub=(()=>{
    if(publisher&&viaEvent){const x=viaEvent;viaEvent=null;try{history.pushState({p2news:1},'',location.hash)}catch{}
     eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';return load()}
    viaEvent=null;
-   const p=prior||{mode:'personal',query:'',single:'',filters:{},top:0};prior=null;publisher='';eventId='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();
+   const p=prior||{mode:finder?'top':'personal',query:'',single:'',filters:{},top:0};prior=null;publisher='';eventId='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();
+   if(p.typed){input.value=p.typed;type()}
    const c=feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&feedCache.mode===mode&&plain()?feedCache:null;
    if(c)load(false,false,c);else load().then(()=>wrap.scrollTop=p.top)
   }
@@ -4504,6 +4560,7 @@ const Hub=(()=>{
   }
   function reflect(){const n=Object.values(filters).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n)}
   function switchTo(m,q=''){
+   if(q&&!finder){chain.finally(()=>{if(wrap.isConnected&&uid===meId())go(findHash(q))});return}
    // a tab chosen on a publisher's page or in "All sides" also closes that page's step in the browser's history
    const sub=publisher||eventId;publisher='';eventId='';viaEvent=null;single='';query=q;input.value=q;mode=m;
    if(sub&&m!=='saved'&&history.state&&history.state.p2news)try{history.back()}catch{}
@@ -4813,7 +4870,7 @@ const Hub=(()=>{
   wrap.addEventListener('touchstart',e=>{
    if(refreshing)return;
    resetPull();
-   if(wrap.scrollTop>0||e.touches.length!==1||e.target.closest('input,textarea,video,iframe,.newsAside,.newsFind,.newsTabs,button')||$('#scrim'))return;
+   if(wrap.scrollTop>0||e.touches.length!==1||e.target.closest('input,textarea,video,iframe,.newsAside,.newsFind,.newsTabs,button')||typing()||$('#scrim'))return;
    const t=e.touches[0];pulling={x:t.clientX,y:t.clientY,ready:false}
   },{passive:true});
   wrap.addEventListener('touchmove',e=>{
@@ -4832,7 +4889,7 @@ const Hub=(()=>{
    if(append)appending=true;
    const savedPage=mode==='saved'&&!single&&!publisher;
    if(!append){wrap.classList.toggle('bookmarksView',savedPage);
-   handle.textContent=savedPage?bookmarkLabel():w(0);$('[data-prefs]',wrap).hidden=savedPage;
+   handle.textContent=savedPage?bookmarkLabel():finder?tabL('Search'):w(0);$('[data-prefs]',wrap).hidden=savedPage;
    directory.hidden=savedPage;
    if(alive()&&ROUTE.view==='news'&&!single&&(!ROUTE.id||ROUTE.id==='saved')){
     const next=savedPage?'#/news/saved':'#/news';
@@ -4862,22 +4919,24 @@ const Hub=(()=>{
     }
     if(!append){rows=new Set();body.replaceChildren();
      if(publisher)profile();
+     if(finder&&plain())startPage(!!r.items.length);
      if((query||single)&&!savedPage){
      const bar=document.createElement('div');bar.className='newsChips';
      for(const term of (query?[query]:[])){
       const b=document.createElement('button');b.textContent=w(watched(term)?14:13)+' · '+term;
       b.onclick=()=>{if(!watched(term)&&prefs.watch.length>=25)return toast(w(11)+' · 25 / 25');toggle('watch',watched(term)||term);load()};bar.append(b)
      }body.append(bar)}
-     if(!r.items.length){const empty=savedPage&&!prefs.saved.length?({en:'No bookmarks yet. Save stories in News to find them here.',de:'Noch keine Lesezeichen. Speichere Beiträge in Nachrichten, um sie hier zu finden.',nl:'Nog geen bladwijzers. Bewaar nieuwsberichten om ze hier terug te vinden.',fr:'Aucun favori. Enregistrez des articles pour les retrouver ici.',it:'Nessun segnalibro. Salva le notizie per ritrovarle qui.',ro:'Nu există marcaje. Salvează știri pentru a le găsi aici.'}[LANG]||'No bookmarks yet. Save stories in News to find them here.'):mode==='following'&&!query&&!prefs.publishers.length?({en:'Follow a publisher in For you to see their stories here.',de:'Folge einer Quelle unter Für dich, um ihre Beiträge hier zu sehen.',nl:'Volg een uitgever bij Voor jou om hier de berichten te zien.',fr:'Suivez une source dans Pour vous pour retrouver ses articles ici.',it:'Segui una fonte in Per te per vedere qui le sue notizie.',ro:'Urmărește o sursă din Pentru tine ca să vezi articolele aici.'}[LANG]||'Follow a publisher in For you to see their stories here.'):query?archiveWords[0]:w(r.last?20:31);body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+esc(empty)+'</div>')}
+     if(!r.items.length){const empty=savedPage&&!prefs.saved.length?({en:'No bookmarks yet. Save stories in News to find them here.',de:'Noch keine Lesezeichen. Speichere Beiträge in Nachrichten, um sie hier zu finden.',nl:'Nog geen bladwijzers. Bewaar nieuwsberichten om ze hier terug te vinden.',fr:'Aucun favori. Enregistrez des articles pour les retrouver ici.',it:'Nessun segnalibro. Salva le notizie per ritrovarle qui.',ro:'Nu există marcaje. Salvează știri pentru a le găsi aici.'}[LANG]||'No bookmarks yet. Save stories in News to find them here.'):mode==='following'&&!query&&!prefs.publishers.length?({en:'Follow a publisher in For you to see their stories here.',de:'Folge einer Quelle unter Für dich, um ihre Beiträge hier zu sehen.',nl:'Volg een uitgever bij Voor jou om hier de berichten te zien.',fr:'Suivez une source dans Pour vous pour retrouver ses articles ici.',it:'Segui una fonte in Per te per vedere qui le sue notizie.',ro:'Urmărește o sursă din Pentru tine ca să vezi articolele aici.'}[LANG]||'Follow a publisher in For you to see their stories here.'):query?archiveWords[0]:w(r.last?20:31);body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+esc(empty)+'</div>');if(finder&&query)meant(query,n)}
     }
+    if(finder)findKeep(r.items);
     stableChange(()=>{$('.newsNext',body)?.remove();offset=params.offset+r.items.length;const known=rows;
     for(const x of r.items)if(!known.has(x.id)){known.add(x.id);body.append(story(x))}});
     if(cached)offset=cached.offset;
     if(!append){
      refreshAside();
-     const tabFeed=plain()&&mode!=='saved';
+     const tabFeed=plain()&&mode!=='saved'&&!finder;
      if(cached)since=cached.since;
-     else{
+     else if(!finder){
       if(r.now){since=r.now;LS.set('newsseen-'+uid,{at:since,topics:prefs.topics})}
       if(tabFeed)feedCache={uid,lang:locale,mode,state,items:r.items.slice(),offset,more:!!r.more,last:r.last,now:r.now,at:Date.now(),since,top:null,y:0}
      }
@@ -4892,6 +4951,124 @@ const Hub=(()=>{
     if(cached)wrap.scrollTop=cached.y||0;
     return true
    }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{failBox(body,e.message,()=>load());rows=new Set()}}}finally{if(append)appending=false}
+  }
+  // ---- The Search page ----
+  const panel=document.createElement('section');panel.className='newsSuggest';panel.hidden=true;
+  const clear=document.createElement('button');clear.type='button';clear.className='findClear';clear.hidden=true;clear.innerHTML=I('x','s');clear.title=findWords()[1];clear.setAttribute('aria-label',findWords()[1]);
+  const recentKey='newsfinds-'+uid,recentFinds=()=>{const v=LS.get(recentKey);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
+  // Someone is typing: the suggestions are open instead of the news.
+  function typing(){return finder&&!panel.hidden}
+  function stopTyping(){panel.hidden=true;panel.replaceChildren();wrap.classList.remove('finding');clear.hidden=!input.value}
+  function find(q){
+   q=cleanTopic(q);if(!q)return;
+   LS.set(recentKey,[q,...recentFinds().filter(x=>!same(x,q))].slice(0,8));
+   publisher='';eventId='';viaEvent=null;single='';mode='top';query=input.value=q;stopTyping();input.blur();
+   // Every search is one step in the history: Back goes to the search before it.
+   const hash=findHash(q);if(location.hash!==hash){history.pushState(null,'',hash);ROUTE=parseRoute()}
+   return load()
+  }
+  function startPage(news){
+   const list=recentFinds(),words=findWords();
+   if(list.length){
+    const row=document.createElement('section');row.className='findRecent';row.innerHTML='<header><h3></h3><button type="button"></button></header><div class="newsChips"></div>';
+    $('h3',row).textContent=words[0];const wipe=$('header button',row);wipe.textContent=words[1];wipe.onclick=()=>{LS.set(recentKey,null);row.remove()};
+    for(const q of list){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>find(q);$('.newsChips',row).append(b)}
+    body.append(row)
+   }
+   if(news){const h=document.createElement('h3');h.className='findUnder';h.textContent=hw(1);body.append(h)}
+  }
+  // One request at a time: letters typed meanwhile are asked together as soon as the answer is there.
+  const answers=new Map(),suggestRows=new Map();
+  let wanted='',asking=false;
+  async function ask(){
+   if(asking||Date.now()<suggestOff)return;
+   asking=true;
+   try{
+    while(alive()&&typing()&&wanted&&!answers.has(wanted)){
+     const q=wanted,r=await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});
+     answers.set(q,r);if(answers.size>80)answers.delete(answers.keys().next().value);findKeep(r.items);
+     if(alive()&&typing()&&plainText(wanted).startsWith(plainText(q)))paintSuggest();
+     await pause(60)
+    }
+   }catch(e){suggestOff=Date.now()+(e.status===404?600000:5000)}finally{asking=false}
+  }
+  // What the app itself knows: earlier searches, followed topics, names in stories that are already here.
+  function guess(q){
+   const terms=[];
+   for(const v of [...recentFinds(),...prefs.watch,...[...answers.values()].flatMap(r=>r.terms||[])])if(startsIn(v,q))terms.push(v);
+   const counts=new Map(),items=[];
+   for(const x of [...findPool.values(),...(feedCache?.uid===uid?[...feedCache.items,...(feedCache.top||[])]:[])]){
+    const from=String(x.language||'en').toLowerCase().split(/[-_]/)[0],title=(readyTranslation(x,from)||x).title,own=plainText(title+' '+x.title+' '+x.source+' '+(x.detail||''));
+    if(!q.split(' ').every((p,i,a)=>(' '+own+' ').includes(' '+p+(i<a.length-1?' ':''))))continue;
+    items.push(x);
+    for(const m of String(title).slice(1).matchAll(/(?<=\s)\p{Lu}[\p{L}\p{N}-]+(?:\s+\p{Lu}[\p{L}\p{N}-]+){0,2}/gu))if(startsIn(m[0],q))counts.set(m[0],(counts.get(m[0])||0)+1)
+   }
+   terms.push(...[...counts].sort((a,b)=>b[1]-a[1]).map(v=>v[0]));
+   return {terms,items:[...new Map(items.map(x=>[x.id,x])).values()].sort((a,b)=>b.stamp-a.stamp).slice(0,8),for:''}
+  }
+  function suggestRow(icon,text,click){
+   const b=document.createElement('button');b.type='button';b.className='suggestTerm';b.innerHTML=typeof icon==='string'?I(icon):'';if(typeof icon!=='string')b.append(icon);
+   const label=document.createElement('span');label.append(text);b.append(label);b.onclick=click;return b
+  }
+  function suggestStory(x){
+   const old=suggestRows.get(x.id);if(old)return old;
+   const b=document.createElement('button'),from=String(x.language||'en').toLowerCase().split(/[-_]/)[0],ready=from===locale?x:readyTranslation(x,from)||x,pic=picOf(x);
+   b.type='button';b.className='suggestStory';b.innerHTML='<span class="suggestText"><small></small><strong></strong></span><span class="suggestPic"></span>';
+   $('small',b).textContent=x.source+' · '+relative(x.stamp);$('strong',b).textContent=ready.title;$('strong',b).lang=ready===x?from:locale;
+   const box=$('.suggestPic',b);
+   if(pic){const img=new Image();img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>box.replaceChildren(logo(x.source));img.src=pic;box.append(img)}else box.append(logo(x.source));
+   // A tap opens the whole post in its place, with everything a post in News has.
+   b.onclick=()=>{
+    input.blur();
+    const full=document.createElement('div'),less=document.createElement('button');full.className='sideFull';less.type='button';less.className='newsExpand';less.textContent=w(34);
+    less.onclick=()=>{full.replaceWith(b);b.focus({preventScroll:true})};full.append(less,story(x));b.replaceWith(full);less.focus({preventScroll:true})};
+   suggestRows.set(x.id,b);if(suggestRows.size>80)suggestRows.delete(suggestRows.keys().next().value);
+   return b
+  }
+  function paintSuggest(){
+   const text=wanted,q=plainText(text),r=answers.get(text)||guess(q),done=answers.has(text),out=[],used=new Set([q]);
+   if(!(done&&r.for))out.push(suggestRow('search',text,()=>find(text)));
+   for(const v of r.terms||[]){
+    const k=plainText(v);if(!k||used.has(k))continue;used.add(k);
+    let label=v;
+    if(done&&r.for&&v===r.for){label=document.createDocumentFragment();const strong=document.createElement('b');strong.textContent=v;label.append(findWords()[2]+' ',strong,'?')}
+    out.push(suggestRow('search',label,()=>find(v)));if(out.length>=6)break
+   }
+   const pubs=q?Object.keys(providers).filter(v=>startsIn(v,q)).slice(0,3):[];
+   for(const v of pubs){
+    const label=document.createDocumentFragment(),small=document.createElement('small');small.textContent=[kinds[v],regions.of(area[v]||'EU')].filter(Boolean).join(' · ');label.append(v,small);
+    const row=suggestRow(logo(v),label,()=>visit(v));row.classList.add('suggestPub');out.push(row)
+   }
+   if(r.items?.length){
+    const h=document.createElement('h3');h.textContent=w(0)+(done&&r.for?' · '+r.for:'');out.push(h);
+    for(const x of r.items)out.push(suggestStory(x))
+   }
+   panel.replaceChildren(...out)
+  }
+  // Runs for every letter.
+  function type(){
+   const text=cleanTopic(input.value);clear.hidden=!input.value;
+   if(!text){
+    const open=typing();stopTyping();wanted='';
+    if(query||publisher||eventId){query='';publisher='';eventId='';viaEvent=null;mode='top';if(location.hash!=='#/search'){history.replaceState(null,'','#/search');ROUTE=parseRoute()}load()}
+    else if(open)wrap.scrollTop=0;
+    return
+   }
+   if(text===wanted&&typing())return;
+   wanted=text;panel.hidden=false;wrap.classList.add('finding');wrap.scrollTop=0;
+   paintSuggest();ask()
+  }
+  // Nothing found: offer what could have been meant.
+  async function meant(q,n){
+   if(Date.now()<suggestOff)return;
+   try{
+    const r=answers.get(q)||await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});answers.set(q,r);
+    if(!alive()||n!==seq)return;
+    const terms=(r.terms||[]).filter(v=>plainText(v)!==plainText(q)).slice(0,4);if(!terms.length)return;
+    const box=document.createElement('section');box.className='findRecent';box.innerHTML='<header><h3></h3></header><div class="newsChips"></div>';$('h3',box).textContent=findWords()[2]+' …?';
+    for(const v of terms){const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>find(v);$('.newsChips',box).append(b)}
+    $('.newsLoad',body)?.after(box)
+   }catch{}
   }
   function run(q){
    if(mode==='saved'&&!publisher){query=q.trim().slice(0,160);input.value=query;return load()}
@@ -4955,7 +5132,20 @@ const Hub=(()=>{
     stableChange(()=>fillTop(items));if(cacheLive&&feedCache)feedCache.top=items
    }catch{if(alive()&&n===topSeq&&topNow.classList.contains('loading'))stableChange(()=>{topNow.hidden=true})}
   }
-  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(searchForm.parentElement!==target)target.prepend(searchForm);if(topNow.isConnected)placeTop();startBriefTranslations()};
+  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(!finder&&searchForm.parentElement!==target)target.prepend(searchForm);searchForm.hidden=!finder&&mode!=='saved';if(topNow.isConnected)placeTop();startBriefTranslations()};
+  if(finder){
+   // The search bar takes the place of the title; the magnifying glass stands in front of the text.
+   head.append(searchForm);$('[data-prefs]',wrap).before(searchForm);filter.before(clear);body.before(panel);
+   input.oninput=type;clear.onclick=()=>{input.value='';type();input.focus()};
+   wrap.addEventListener('touchmove',()=>{if(typing()&&document.activeElement===input)input.blur()},{passive:true});
+   wrap.addEventListener('keydown',e=>{
+    if(!typing())return;
+    if(e.key==='Escape'&&e.target===input){e.preventDefault();input.value='';return type()}
+    if(!['ArrowDown','ArrowUp'].includes(e.key)||e.target.closest('.sideFull'))return;
+    const all=[input,...$$(':scope > button',panel)],at=all.indexOf(e.target);if(at<0)return;
+    e.preventDefault();all[Math.max(0,Math.min(all.length-1,at+(e.key==='ArrowDown'?1:-1)))].focus()
+   });
+  }
   positionSearch();
   if(window.ResizeObserver)new ResizeObserver(positionSearch).observe(wrap);
   let briefObservers=[];
@@ -4986,13 +5176,13 @@ const Hub=(()=>{
    if(strict){sources.hidden=!names.length;return}
    sources.hidden=false;const all=document.createElement('button');all.className='allSources';all.textContent=words2[1]+' · '+Object.keys(providers).length;all.onclick=directory.onclick;sources.append(all)
   }
-  searchForm.onsubmit=e=>{e.preventDefault();if(innerWidth<760)input.blur();run(input.value)};
-  input.onsearch=()=>{if(!input.value)switchTo(mode==='saved'?'saved':'personal')};
+  searchForm.onsubmit=e=>{e.preventDefault();if(finder)return find(input.value);if(innerWidth<760)input.blur();run(input.value)};
+  input.onsearch=()=>{if(!finder&&!input.value)switchTo(mode==='saved'?'saved':'personal')};
   // Whether this person asked for big-story alerts (also tells whether the server knows alerts yet).
   req('/api/p2/keryx/alerts',{body:{}}).then(r=>{if(!alive())return;alertsOn=!!r.on;alertsKnown=true;LS.set(alertKey,alertsOn);paintBell();maybeAsk()}).catch(()=>{});
   // Back in News within half an hour: the feed is there at once, at the post you were at. New stories are
   // offered on top ("N new stories") instead of the feed changing under you.
-  const kept=!id&&pending?.uid!==uid&&feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&Date.now()-feedCache.at<30*60000?feedCache:null;
+  const kept=!finder&&!id&&pending?.uid!==uid&&feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&Date.now()-feedCache.at<30*60000?feedCache:null;
   if(kept){
    state=kept.state;prefs=state.data;mode=kept.mode;load(false,false,kept);checkFresh();
    // The follows and bookmarks may have changed on another device meanwhile.
@@ -5001,9 +5191,10 @@ const Hub=(()=>{
    return
   }
   try{state=await readPrefs();prefs=state.data}
-  catch(e){failBox(body,e.message,()=>{if(ROUTE.view==='news')route()});return}
+  catch(e){failBox(body,e.message,()=>{if(['news','search'].includes(ROUTE.view))route()});return}
   if(!alive())return;
-  if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
+  if(finder){if(asked&&!typing()){query=asked;if(!input.value)input.value=asked;clear.hidden=!input.value}load()}
+  else if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }
  // A News post sent in a chat is the post itself (Paul2, Dec 20): publisher, headline, picture and a short summary.
  // Tapping it opens the post in News. Older apps still get the headline and a link as text.
@@ -5056,7 +5247,7 @@ const Hub=(()=>{
  const alerts={title:()=>w(0),label:()=>hw(5),hint:()=>hw(6),known:()=>typeof LS.get('newsalerts-'+meId())==='boolean',cached:()=>LS.get('newsalerts-'+meId())===true,
   async set(on){const uid=meId(),r=await req('/api/p2/keryx/alerts',{body:on===undefined?{}:{on:!!on}});if(uid===meId())LS.set('newsalerts-'+uid,!!r.on);return !!r.on}};
  // Signing out: forget the feed that was kept for a quick return.
- function reset(){feedCache=null;translationCache.clear();badge(0)}
+ function reset(){feedCache=null;findPool.clear();for(const k of Object.keys(localStorage))if(k.includes('newsfinds-'))LS.set(k.slice(k.indexOf('newsfinds-')),null);translationCache.clear();badge(0)}
  return {following,strings,open,rail,command,label,card,sharePost,badge,reset,alerts}
 })();
 
@@ -5302,7 +5493,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='acb965fc7a';let updLast=0,updShown=false;
+const BUILD='68cef80e91';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -6140,7 +6331,7 @@ en:{date:'Last updated: 22 December 2026',p:[
  ['What is not end-to-end encrypted','Your chat with Thaleon, messages to Support, messages from the official Nefima chat, and anything someone reports. If you report a message, photo or video, your app sends a readable copy to our moderators.'],
  ['Photos and videos','These are locked on your device before they are uploaded, so our server only stores scrambled files. Your device checks them for nudity before sending, and the receiver’s device blurs anything that looks like nudity. Those checks happen on the device. Profile pictures are checked on our server. Photos and videos sent before 11 December 2026 were stored without end-to-end encryption.'],
  ['Thaleon',['Thaleon is an AI. Your question and the parts of your chat and files that matter for it go to our server. With Easy, the AI on that server answers. With Medium, Smart or Deep (Deep is the standard setting), a computer of our own answers over an encrypted connection. If it is off, the server answers.','Your questions don’t go to an outside AI company. For facts, weather and places, our server sends search words or the place to services such as Wikipedia, Wikidata, the World Bank, MET Norway and OpenStreetMap, without your name or account.','Your location is only used if you allow it, is rounded to about 100 metres and is not stored.','When you dictate, our server turns the recording into text and does not keep it.','Your Thaleon chat is stored encrypted so it works on all your devices. Our server manages that key, so this chat is less private than your chats with people. You can clear it by tapping Thaleon’s name.']],
- ['News',['The topics and publishers you follow and the posts you save are stored encrypted with your own key. To build your feed, the app sends your topics and publishers to our server, which uses them and does not store them. If you choose to share what you follow, that list is stored readable and other users can see it.','Your likes and dislikes are stored under a code made from your account, to sort your feed. They disappear when the story leaves News, after about a year at most.','Pictures and videos come straight from the publishers and YouTube, and some logos from Google. They can see your IP address, as when you visit their site. Videos only play after you tap.','If you search News, your search words can go to the GDELT news archive, without your name or account.','Thaleon writes some summaries and translations. That uses the article, not your data.']],
+ ['News',['The topics and publishers you follow and the posts you save are stored encrypted with your own key. To build your feed, the app sends your topics and publishers to our server, which uses them and does not store them. If you choose to share what you follow, that list is stored readable and other users can see it.','Your likes and dislikes are stored under a code made from your account, to sort your feed. They disappear when the story leaves News, after about a year at most.','Pictures and videos come straight from the publishers and YouTube, and some logos from Google. They can see your IP address, as when you visit their site. Videos only play after you tap.','While you type in Search, the letters go to our server for suggestions. It doesn’t store them. Your recent searches stay on your device until you clear them or log out. When you search, your search words can go to the GDELT news archive, without your name or account.','Thaleon writes some summaries and translations. That uses the article, not your data.']],
  ['Notifications','If you turn them on, your browser gives us an address to send alerts to. Alerts travel encrypted through the maker of your browser or phone (such as Google, Apple, Mozilla or Microsoft). They say who wrote or called, never what a chat message says. Alerts about Support do show the start of the answer.'],
  ['Link previews','When you send a link, our server fetches that page’s title and picture address once. The preview then travels encrypted inside your message. The picture itself loads from that website on the device of everyone who opens the chat. You can turn this off in Settings > Chats.'],
  ['Read receipts and typing','We keep up to what time you have received and read each chat. “Typing” is passed on but not stored. You can turn both off in Settings > Privacy.'],
@@ -6168,7 +6359,7 @@ nl:{date:'Laatst bijgewerkt: 22 december 2026',p:[
  ['Wat niet end-to-end versleuteld is','Je chat met Thaleon, berichten aan Support, berichten uit de officiële Nefima-chat en alles wat iemand meldt. Als je een bericht, foto of video meldt, stuurt je app een leesbare kopie naar onze moderators.'],
  ['Foto’s en video’s','Deze worden op je apparaat vergrendeld voordat ze geüpload worden, dus onze server bewaart alleen onleesbare bestanden. Je apparaat controleert ze op naakt voor het versturen, en het apparaat van de ontvanger vervaagt alles wat op naakt lijkt. Die controles gebeuren op het apparaat zelf. Profielfoto’s worden op onze server gecontroleerd. Foto’s en video’s van vóór 11 december 2026 werden zonder end-to-end versleuteling bewaard.'],
  ['Thaleon',['Thaleon is een AI. Je vraag en de delen van je chat en bestanden die ervoor nodig zijn, gaan naar onze server. Bij Easy antwoordt de AI op die server. Bij Medium, Smart of Deep (Deep staat standaard aan) antwoordt een computer van onszelf via een versleutelde verbinding. Staat die uit, dan antwoordt de server.','Je vragen gaan niet naar een extern AI-bedrijf. Voor feiten, weer en plaatsen stuurt onze server zoekwoorden of de plaats naar diensten zoals Wikipedia, Wikidata, de Wereldbank, MET Norway en OpenStreetMap, zonder je naam of account.','Je locatie wordt alleen gebruikt als je dat toestaat, wordt afgerond op ongeveer 100 meter en wordt niet bewaard.','Als je dicteert, zet onze server de opname om in tekst en bewaart die niet.','Je Thaleon-chat wordt versleuteld bewaard zodat die op al je apparaten werkt. Onze server beheert die sleutel, dus deze chat is minder privé dan je chats met mensen. Je kunt hem wissen door op de naam Thaleon te tikken.']],
- ['Nieuws',['De onderwerpen en uitgevers die je volgt en de berichten die je opslaat, worden versleuteld met je eigen sleutel. Om je feed te maken stuurt de app je onderwerpen en uitgevers naar onze server. Die gebruikt ze en bewaart ze niet. Als je kiest om te delen wat je volgt, wordt die lijst leesbaar bewaard en kunnen andere gebruikers hem zien.','Je likes en dislikes worden bewaard onder een code die van je account gemaakt is, om je feed te sorteren. Ze verdwijnen als het bericht uit Nieuws gaat, na hooguit ongeveer een jaar.','Foto’s en video’s komen rechtstreeks van de uitgevers en YouTube, en sommige logo’s van Google. Zij kunnen je IP-adres zien, net als wanneer je hun site bezoekt. Video’s spelen pas af als je tikt.','Als je in Nieuws zoekt, kunnen je zoekwoorden naar het nieuwsarchief GDELT gaan, zonder je naam of account.','Thaleon schrijft sommige samenvattingen en vertalingen. Daarvoor wordt het artikel gebruikt, niet jouw gegevens.']],
+ ['Nieuws',['De onderwerpen en uitgevers die je volgt en de berichten die je opslaat, worden versleuteld met je eigen sleutel. Om je feed te maken stuurt de app je onderwerpen en uitgevers naar onze server. Die gebruikt ze en bewaart ze niet. Als je kiest om te delen wat je volgt, wordt die lijst leesbaar bewaard en kunnen andere gebruikers hem zien.','Je likes en dislikes worden bewaard onder een code die van je account gemaakt is, om je feed te sorteren. Ze verdwijnen als het bericht uit Nieuws gaat, na hooguit ongeveer een jaar.','Foto’s en video’s komen rechtstreeks van de uitgevers en YouTube, en sommige logo’s van Google. Zij kunnen je IP-adres zien, net als wanneer je hun site bezoekt. Video’s spelen pas af als je tikt.','Terwijl je in Zoeken typt, gaan de letters naar onze server voor suggesties. Die slaat ze niet op. Je recente zoekopdrachten blijven op je apparaat tot je ze wist of uitlogt. Als je zoekt, kunnen je zoekwoorden naar het nieuwsarchief GDELT gaan, zonder je naam of account.','Thaleon schrijft sommige samenvattingen en vertalingen. Daarvoor wordt het artikel gebruikt, niet jouw gegevens.']],
  ['Meldingen','Als je ze aanzet, geeft je browser ons een adres om meldingen naartoe te sturen. Meldingen gaan versleuteld via de maker van je browser of telefoon (zoals Google, Apple, Mozilla of Microsoft). Ze zeggen wie er schreef of belde, nooit wat er in een chatbericht staat. Meldingen over Support tonen wel het begin van het antwoord.'],
  ['Linkvoorbeelden','Als je een link stuurt, haalt onze server één keer de titel en het adres van de foto van die pagina op. Het voorbeeld reist daarna versleuteld mee in je bericht. De foto zelf wordt van die website geladen op het apparaat van iedereen die de chat opent. Je kunt dit uitzetten via Instellingen > Chats.'],
  ['Leesbevestigingen en typen','We bewaren tot welk tijdstip je elke chat hebt ontvangen en gelezen. Dat je aan het typen bent, wordt doorgegeven maar niet bewaard. Je kunt beide uitzetten via Instellingen > Privacy.'],
@@ -6196,7 +6387,7 @@ fr:{date:'Dernière mise à jour : 22 décembre 2026',p:[
  ['Ce qui n’est pas chiffré de bout en bout','Ta discussion avec Thaleon, les messages au Support, les messages de la discussion officielle Nefima et tout ce que quelqu’un signale. Si tu signales un message, une photo ou une vidéo, ton app en envoie une copie lisible à nos modérateurs.'],
  ['Photos et vidéos','Elles sont verrouillées sur ton appareil avant d’être envoyées, donc notre serveur ne garde que des fichiers illisibles. Ton appareil vérifie l’absence de nudité avant l’envoi, et l’appareil du destinataire floute tout ce qui ressemble à de la nudité. Ces vérifications se font sur l’appareil. Les photos de profil sont vérifiées sur notre serveur. Les photos et vidéos envoyées avant le 11 décembre 2026 ont été stockées sans chiffrement de bout en bout.'],
  ['Thaleon',['Thaleon est une IA. Ta question et les parties de ta discussion et de tes fichiers qui sont utiles vont à notre serveur. Avec Easy, l’IA de ce serveur répond. Avec Medium, Smart ou Deep (Deep est le réglage par défaut), un ordinateur qui nous appartient répond via une connexion chiffrée. S’il est éteint, le serveur répond.','Tes questions ne vont pas à une entreprise d’IA extérieure. Pour les faits, la météo et les lieux, notre serveur envoie des mots de recherche ou le lieu à des services comme Wikipédia, Wikidata, la Banque mondiale, MET Norway et OpenStreetMap, sans ton nom ni ton compte.','Ta position n’est utilisée que si tu l’autorises. Elle est arrondie à environ 100 mètres et n’est pas conservée.','Quand tu dictes, notre serveur transforme l’enregistrement en texte et ne le garde pas.','Ta discussion avec Thaleon est stockée chiffrée pour fonctionner sur tous tes appareils. Notre serveur gère cette clé, donc cette discussion est moins privée que celles avec des personnes. Tu peux l’effacer en touchant le nom de Thaleon.']],
- ['Actualités',['Les sujets et les médias que tu suis et les articles que tu enregistres sont chiffrés avec ta propre clé. Pour créer ton fil, l’app envoie tes sujets et médias à notre serveur, qui les utilise sans les conserver. Si tu choisis de partager ce que tu suis, cette liste est stockée de façon lisible et les autres utilisateurs peuvent la voir.','Tes « j’aime » et « je n’aime pas » sont stockés sous un code créé à partir de ton compte, pour trier ton fil. Ils disparaissent quand l’article quitte les Actualités, après environ un an au maximum.','Les images et vidéos viennent directement des médias et de YouTube, et certains logos de Google. Ils peuvent voir ton adresse IP, comme quand tu visites leur site. Les vidéos ne se lancent que si tu appuies.','Si tu fais une recherche dans les Actualités, tes mots peuvent être envoyés aux archives GDELT, sans ton nom ni ton compte.','Thaleon écrit certains résumés et certaines traductions. Il utilise l’article, pas tes données.']],
+ ['Actualités',['Les sujets et les médias que tu suis et les articles que tu enregistres sont chiffrés avec ta propre clé. Pour créer ton fil, l’app envoie tes sujets et médias à notre serveur, qui les utilise sans les conserver. Si tu choisis de partager ce que tu suis, cette liste est stockée de façon lisible et les autres utilisateurs peuvent la voir.','Tes « j’aime » et « je n’aime pas » sont stockés sous un code créé à partir de ton compte, pour trier ton fil. Ils disparaissent quand l’article quitte les Actualités, après environ un an au maximum.','Les images et vidéos viennent directement des médias et de YouTube, et certains logos de Google. Ils peuvent voir ton adresse IP, comme quand tu visites leur site. Les vidéos ne se lancent que si tu appuies.','Pendant que tu écris dans Rechercher, les lettres vont à notre serveur pour les suggestions. Il ne les enregistre pas. Tes recherches récentes restent sur ton appareil jusqu’à ce que tu les effaces ou que tu te déconnectes. Quand tu fais une recherche, tes mots peuvent être envoyés aux archives GDELT, sans ton nom ni ton compte.','Thaleon écrit certains résumés et certaines traductions. Il utilise l’article, pas tes données.']],
  ['Notifications','Si tu les actives, ton navigateur nous donne une adresse où envoyer les alertes. Elles passent, chiffrées, par le fabricant de ton navigateur ou de ton téléphone (comme Google, Apple, Mozilla ou Microsoft). Elles disent qui a écrit ou appelé, jamais ce que dit un message de discussion. Les alertes du Support montrent le début de la réponse.'],
  ['Aperçus de liens','Quand tu envoies un lien, notre serveur récupère une seule fois le titre de la page et l’adresse de son image. L’aperçu voyage ensuite chiffré dans ton message. L’image elle-même est chargée depuis ce site sur l’appareil de chaque personne qui ouvre la discussion. Tu peux désactiver cela dans Réglages > Discussions.'],
  ['Confirmations de lecture et saisie','Nous gardons jusqu’à quelle heure tu as reçu et lu chaque discussion. Le fait que tu écris est transmis mais pas conservé. Tu peux désactiver les deux dans Réglages > Confidentialité.'],
@@ -6224,7 +6415,7 @@ de:{date:'Zuletzt aktualisiert: 22. Dezember 2026',p:[
  ['Was nicht Ende-zu-Ende-verschlüsselt ist','Dein Chat mit Thaleon, Nachrichten an den Support, Nachrichten aus dem offiziellen Nefima-Chat und alles, was jemand meldet. Wenn du eine Nachricht, ein Foto oder ein Video meldest, schickt deine App eine lesbare Kopie an unsere Moderatoren.'],
  ['Fotos und Videos','Sie werden auf deinem Gerät gesperrt, bevor sie hochgeladen werden, daher speichert unser Server nur unlesbare Dateien. Dein Gerät prüft sie vor dem Senden auf Nacktheit, und das Gerät des Empfängers macht alles unscharf, was nach Nacktheit aussieht. Diese Prüfungen laufen auf dem Gerät. Profilbilder werden auf unserem Server geprüft. Fotos und Videos, die vor dem 11. Dezember 2026 gesendet wurden, wurden ohne Ende-zu-Ende-Verschlüsselung gespeichert.'],
  ['Thaleon',['Thaleon ist eine KI. Deine Frage und die Teile deines Chats und deiner Dateien, die dafür wichtig sind, gehen an unseren Server. Bei Easy antwortet die KI auf diesem Server. Bei Medium, Smart oder Deep (Deep ist voreingestellt) antwortet ein eigener Computer von uns über eine verschlüsselte Verbindung. Ist er aus, antwortet der Server.','Deine Fragen gehen nicht an ein fremdes KI-Unternehmen. Für Fakten, Wetter und Orte schickt unser Server Suchwörter oder den Ort an Dienste wie Wikipedia, Wikidata, die Weltbank, MET Norway und OpenStreetMap, ohne deinen Namen oder dein Konto.','Dein Standort wird nur genutzt, wenn du es erlaubst. Er wird auf etwa 100 Meter gerundet und nicht gespeichert.','Wenn du diktierst, macht unser Server aus der Aufnahme Text und behält sie nicht.','Dein Thaleon-Chat wird verschlüsselt gespeichert, damit er auf allen deinen Geräten funktioniert. Unser Server verwaltet diesen Schlüssel, daher ist dieser Chat weniger privat als deine Chats mit Menschen. Du kannst ihn leeren, indem du auf den Namen Thaleon tippst.']],
- ['Nachrichten (News)',['Die Themen und Medien, denen du folgst, und die Beiträge, die du speicherst, werden mit deinem eigenen Schlüssel verschlüsselt. Um deinen Feed zu erstellen, schickt die App deine Themen und Medien an unseren Server. Er nutzt sie und speichert sie nicht. Wenn du teilst, wem du folgst, wird diese Liste lesbar gespeichert und andere Nutzer können sie sehen.','Deine Likes und Dislikes werden unter einem Code gespeichert, der aus deinem Konto gebildet wird, um deinen Feed zu sortieren. Sie verschwinden, wenn der Beitrag aus den News fällt, spätestens nach etwa einem Jahr.','Bilder und Videos kommen direkt von den Medien und von YouTube, manche Logos von Google. Sie können deine IP-Adresse sehen, wie bei einem Besuch ihrer Seite. Videos starten erst, wenn du tippst.','Wenn du in den News suchst, können deine Suchwörter an das Nachrichtenarchiv GDELT gehen, ohne deinen Namen oder dein Konto.','Thaleon schreibt manche Zusammenfassungen und Übersetzungen. Dafür wird der Artikel genutzt, nicht deine Daten.']],
+ ['Nachrichten (News)',['Die Themen und Medien, denen du folgst, und die Beiträge, die du speicherst, werden mit deinem eigenen Schlüssel verschlüsselt. Um deinen Feed zu erstellen, schickt die App deine Themen und Medien an unseren Server. Er nutzt sie und speichert sie nicht. Wenn du teilst, wem du folgst, wird diese Liste lesbar gespeichert und andere Nutzer können sie sehen.','Deine Likes und Dislikes werden unter einem Code gespeichert, der aus deinem Konto gebildet wird, um deinen Feed zu sortieren. Sie verschwinden, wenn der Beitrag aus den News fällt, spätestens nach etwa einem Jahr.','Bilder und Videos kommen direkt von den Medien und von YouTube, manche Logos von Google. Sie können deine IP-Adresse sehen, wie bei einem Besuch ihrer Seite. Videos starten erst, wenn du tippst.','Während du in der Suche tippst, gehen die Buchstaben für Vorschläge an unseren Server. Er speichert sie nicht. Deine letzten Suchen bleiben auf deinem Gerät, bis du sie löschst oder dich abmeldest. Wenn du suchst, können deine Suchwörter an das Nachrichtenarchiv GDELT gehen, ohne deinen Namen oder dein Konto.','Thaleon schreibt manche Zusammenfassungen und Übersetzungen. Dafür wird der Artikel genutzt, nicht deine Daten.']],
  ['Benachrichtigungen','Wenn du sie einschaltest, gibt uns dein Browser eine Adresse, an die wir Hinweise senden. Sie laufen verschlüsselt über den Hersteller deines Browsers oder Handys (etwa Google, Apple, Mozilla oder Microsoft). Sie sagen, wer geschrieben oder angerufen hat, nie was in einer Chatnachricht steht. Hinweise vom Support zeigen den Anfang der Antwort.'],
  ['Link-Vorschauen','Wenn du einen Link sendest, ruft unser Server einmal den Titel und die Bildadresse der Seite ab. Die Vorschau reist dann verschlüsselt in deiner Nachricht mit. Das Bild selbst wird auf dem Gerät von allen, die den Chat öffnen, von dieser Website geladen. Du kannst das unter Einstellungen > Chats ausschalten.'],
  ['Lesebestätigungen und Tippen','Wir speichern, bis zu welcher Zeit du jeden Chat empfangen und gelesen hast. Dass du gerade tippst, wird weitergegeben, aber nicht gespeichert. Beides kannst du unter Einstellungen > Datenschutz ausschalten.'],
@@ -6252,7 +6443,7 @@ ro:{date:'Ultima actualizare: 22 decembrie 2026',p:[
  ['Ce nu este criptat integral','Conversația cu Thaleon, mesajele către Suport, mesajele din conversația oficială Nefima și tot ce raportează cineva. Dacă raportezi un mesaj, o fotografie sau un videoclip, aplicația ta trimite o copie lizibilă moderatorilor noștri.'],
  ['Fotografii și videoclipuri','Sunt blocate pe dispozitivul tău înainte de a fi încărcate, așa că serverul nostru păstrează doar fișiere ilizibile. Dispozitivul tău verifică dacă există nuditate înainte de trimitere, iar dispozitivul destinatarului estompează tot ce pare nuditate. Aceste verificări se fac pe dispozitiv. Pozele de profil sunt verificate pe serverul nostru. Fotografiile și videoclipurile trimise înainte de 11 decembrie 2026 au fost stocate fără criptare integrală.'],
  ['Thaleon',['Thaleon este o inteligență artificială. Întrebarea ta și părțile din conversație și din fișiere care contează pentru ea ajung la serverul nostru. Cu Easy răspunde AI-ul de pe acel server. Cu Medium, Smart sau Deep (Deep este setarea implicită) răspunde un calculator al nostru, printr-o conexiune criptată. Dacă este oprit, răspunde serverul.','Întrebările tale nu ajung la o companie de AI din afară. Pentru informații, vreme și locuri, serverul nostru trimite cuvinte de căutare sau locul către servicii precum Wikipedia, Wikidata, Banca Mondială, MET Norway și OpenStreetMap, fără numele sau contul tău.','Locația ta este folosită doar dacă permiți, este rotunjită la aproximativ 100 de metri și nu este păstrată.','Când dictezi, serverul nostru transformă înregistrarea în text și nu o păstrează.','Conversația cu Thaleon este păstrată criptat, ca să meargă pe toate dispozitivele tale. Serverul nostru gestionează cheia, deci această conversație este mai puțin privată decât cele cu oameni. O poți goli apăsând pe numele Thaleon.']],
- ['Știri',['Subiectele și publicațiile pe care le urmărești și postările salvate sunt criptate cu cheia ta. Ca să-ți facă fluxul, aplicația trimite subiectele și publicațiile tale la serverul nostru, care le folosește și nu le păstrează. Dacă alegi să arăți ce urmărești, lista este păstrată lizibil și alți utilizatori o pot vedea.','Aprecierile pozitive și negative sunt păstrate sub un cod făcut din contul tău, ca să-ți ordoneze fluxul. Dispar când știrea iese din Știri, după cel mult aproximativ un an.','Imaginile și videoclipurile vin direct de la publicații și de la YouTube, iar unele sigle de la Google. Ele îți pot vedea adresa IP, ca atunci când le vizitezi site-ul. Videoclipurile pornesc doar când apeși.','Dacă cauți ceva în Știri, cuvintele tale pot ajunge la arhiva de știri GDELT, fără numele sau contul tău.','Thaleon scrie unele rezumate și traduceri. Pentru asta folosește articolul, nu datele tale.']],
+ ['Știri',['Subiectele și publicațiile pe care le urmărești și postările salvate sunt criptate cu cheia ta. Ca să-ți facă fluxul, aplicația trimite subiectele și publicațiile tale la serverul nostru, care le folosește și nu le păstrează. Dacă alegi să arăți ce urmărești, lista este păstrată lizibil și alți utilizatori o pot vedea.','Aprecierile pozitive și negative sunt păstrate sub un cod făcut din contul tău, ca să-ți ordoneze fluxul. Dispar când știrea iese din Știri, după cel mult aproximativ un an.','Imaginile și videoclipurile vin direct de la publicații și de la YouTube, iar unele sigle de la Google. Ele îți pot vedea adresa IP, ca atunci când le vizitezi site-ul. Videoclipurile pornesc doar când apeși.','Cât timp scrii în Caută, literele ajung la serverul nostru pentru sugestii. El nu le salvează. Căutările tale recente rămân pe dispozitivul tău până le ștergi sau te deconectezi. Când cauți, cuvintele tale pot ajunge la arhiva de știri GDELT, fără numele sau contul tău.','Thaleon scrie unele rezumate și traduceri. Pentru asta folosește articolul, nu datele tale.']],
  ['Notificări','Dacă le activezi, browserul tău ne dă o adresă la care să trimitem alerte. Ele trec, criptate, prin producătorul browserului sau al telefonului tău (de exemplu Google, Apple, Mozilla sau Microsoft). Spun cine a scris sau a sunat, niciodată ce scrie într-un mesaj din conversații. Alertele de la Suport arată începutul răspunsului.'],
  ['Previzualizări de linkuri','Când trimiți un link, serverul nostru ia o singură dată titlul paginii și adresa imaginii. Previzualizarea călătorește apoi criptată în mesajul tău. Imaginea în sine se încarcă de pe acel site pe dispozitivul fiecărei persoane care deschide conversația. Poți dezactiva asta din Setări > Conversații.'],
  ['Confirmări de citire și scriere','Păstrăm până la ce oră ai primit și ai citit fiecare conversație. Faptul că scrii este transmis, dar nu este păstrat. Le poți dezactiva pe amândouă din Setări > Confidențialitate.'],
@@ -6280,7 +6471,7 @@ it:{date:'Ultimo aggiornamento: 22 dicembre 2026',p:[
  ['Cosa non ha la crittografia end-to-end','La tua chat con Thaleon, i messaggi al Supporto, i messaggi della chat ufficiale Nefima e tutto ciò che qualcuno segnala. Se segnali un messaggio, una foto o un video, la tua app ne invia una copia leggibile ai nostri moderatori.'],
  ['Foto e video','Vengono bloccati sul tuo dispositivo prima di essere caricati, quindi il nostro server conserva solo file illeggibili. Il tuo dispositivo li controlla per la nudità prima dell’invio e il dispositivo di chi riceve sfoca tutto ciò che sembra nudità. Questi controlli avvengono sul dispositivo. Le foto del profilo sono controllate sul nostro server. Le foto e i video inviati prima dell’11 dicembre 2026 sono stati salvati senza crittografia end-to-end.'],
  ['Thaleon',['Thaleon è un’IA. La tua domanda e le parti della chat e dei file che servono arrivano al nostro server. Con Easy risponde l’IA su quel server. Con Medium, Smart o Deep (Deep è l’impostazione predefinita) risponde un nostro computer attraverso una connessione cifrata. Se è spento, risponde il server.','Le tue domande non vanno a un’azienda di IA esterna. Per fatti, meteo e luoghi il nostro server invia parole di ricerca o il luogo a servizi come Wikipedia, Wikidata, la Banca Mondiale, MET Norway e OpenStreetMap, senza il tuo nome o account.','La tua posizione viene usata solo se lo permetti, viene arrotondata a circa 100 metri e non viene conservata.','Quando detti, il nostro server trasforma la registrazione in testo e non la conserva.','La tua chat con Thaleon è conservata cifrata, così funziona su tutti i tuoi dispositivi. Il nostro server gestisce quella chiave, quindi questa chat è meno privata di quelle con le persone. Puoi svuotarla toccando il nome di Thaleon.']],
- ['Notizie',['Gli argomenti e le testate che segui e i post che salvi sono cifrati con la tua chiave. Per creare il tuo feed, l’app invia argomenti e testate al nostro server, che li usa e non li conserva. Se scegli di condividere ciò che segui, quell’elenco viene conservato in forma leggibile e gli altri utenti possono vederlo.','I tuoi «mi piace» e «non mi piace» sono conservati sotto un codice creato dal tuo account, per ordinare il tuo feed. Spariscono quando la notizia esce da Notizie, al massimo dopo circa un anno.','Immagini e video arrivano direttamente dalle testate e da YouTube, e alcuni loghi da Google. Possono vedere il tuo indirizzo IP, come quando visiti il loro sito. I video partono solo se tocchi.','Se cerchi in Notizie, le tue parole possono arrivare all’archivio di notizie GDELT, senza il tuo nome o account.','Thaleon scrive alcuni riassunti e traduzioni. Per farlo usa l’articolo, non i tuoi dati.']],
+ ['Notizie',['Gli argomenti e le testate che segui e i post che salvi sono cifrati con la tua chiave. Per creare il tuo feed, l’app invia argomenti e testate al nostro server, che li usa e non li conserva. Se scegli di condividere ciò che segui, quell’elenco viene conservato in forma leggibile e gli altri utenti possono vederlo.','I tuoi «mi piace» e «non mi piace» sono conservati sotto un codice creato dal tuo account, per ordinare il tuo feed. Spariscono quando la notizia esce da Notizie, al massimo dopo circa un anno.','Immagini e video arrivano direttamente dalle testate e da YouTube, e alcuni loghi da Google. Possono vedere il tuo indirizzo IP, come quando visiti il loro sito. I video partono solo se tocchi.','Mentre scrivi in Cerca, le lettere arrivano al nostro server per i suggerimenti. Il server non le salva. Le tue ricerche recenti restano sul tuo dispositivo finché non le cancelli o esci. Quando cerchi, le tue parole possono arrivare all’archivio di notizie GDELT, senza il tuo nome o account.','Thaleon scrive alcuni riassunti e traduzioni. Per farlo usa l’articolo, non i tuoi dati.']],
  ['Notifiche','Se le attivi, il tuo browser ci dà un indirizzo a cui inviare gli avvisi. Passano, cifrati, dal produttore del tuo browser o telefono (come Google, Apple, Mozilla o Microsoft). Dicono chi ha scritto o chiamato, mai cosa dice un messaggio di una chat. Gli avvisi del Supporto mostrano l’inizio della risposta.'],
  ['Anteprime dei link','Quando invii un link, il nostro server recupera una sola volta il titolo della pagina e l’indirizzo dell’immagine. L’anteprima viaggia poi cifrata nel tuo messaggio. L’immagine stessa viene caricata da quel sito sul dispositivo di chiunque apra la chat. Puoi disattivarlo in Impostazioni > Chat.'],
  ['Conferme di lettura e scrittura','Conserviamo fino a che ora hai ricevuto e letto ogni chat. Il fatto che stai scrivendo viene trasmesso ma non conservato. Puoi disattivare entrambi in Impostazioni > Privacy.'],

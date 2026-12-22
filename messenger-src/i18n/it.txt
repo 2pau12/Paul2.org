@@ -114,7 +114,7 @@
 113|Sbloccato
 114|Bloccato
 115|Silenzia notifiche
-116|Nessun suono o banner su questo dispositivo
+116|Nessun suono o banner, su tutti i tuoi dispositivi
 117|Info contatto
 118|Info gruppo
 119|{n} membri
@@ -1140,3 +1140,12 @@
 1139|Le tue domande
 1140|{n} messaggi
 1141|Hai inviato molti messaggi oggi. Riprova domani.
+1142|App per iPhone e iPad
+1143|Chiamate e notifiche sono attive
+1144|Chiamate e notifiche non sono ancora configurate
+1145|Al nostro server serve una chiave di Apple per far squillare iPhone e iPad. Creala su developer.apple.com › Certificates, Identifiers & Profiles › Keys, con Apple Push Notifications service (APNs) selezionato.
+1146|Chiave {e}, {n} dispositivi
+1147|Ultimo problema: {e}
+1148|Scegli il file della chiave (.p8)
+1149|Questo non è il file della chiave. Il nome inizia con AuthKey_ e finisce con .p8.
+1150|Il Key ID e il Team ID hanno 10 lettere e numeri ciascuno.

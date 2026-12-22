@@ -70,6 +70,16 @@ enum Crypt {
         return ["g1", pair.pub, s.iv, s.locked, try JSONSerialization.data(withJSONObject: keys).base64EncodedString()].joined(separator: ".")
     }
 
+    /// Calls and notifications come through Apple locked with a key this device made (Devices.swift), so Apple can't see
+    /// who wrote or called. p2_ios_util.js on our server locks them. Not locked, or not for this device: as it came.
+    static func note(_ info: [AnyHashable: Any]) -> [AnyHashable: Any] {
+        guard let s = info["s"] as? String, let raw = Data(base64Encoded: s), let key = Store.secret("push"), let box = try? AES.GCM.SealedBox(combined: raw),
+              let plain = try? AES.GCM.open(box, using: SymmetricKey(data: key)), let o = try? JSONSerialization.jsonObject(with: plain) as? [String: Any] else { return info }
+        var all = info
+        all["s"] = nil
+        return all.merging(o) { $1 }
+    }
+
     static func groupName(_ meta: String, key: Data) -> String? {
         let p = meta.components(separatedBy: ".")
         guard p.count == 3, p[0] == "gm1", let plain = try? open(SymmetricKey(data: key), p[1], p[2]),

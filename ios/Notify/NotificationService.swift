@@ -31,18 +31,27 @@ final class NotificationService: UNNotificationServiceExtension {
 
     @MainActor
     static func fill(_ c: UNMutableNotificationContent) async -> UNNotificationContent {
-        let info = c.userInfo
-        guard let from = Person(info["from"] as? [String: Any] ?? [:]) else { return c }
-        let chat = info["chat"] as? String ?? "u:" + from.id
+        let info = Crypt.note(c.userInfo)
+        c.userInfo = info
+        if let t = info["title"] as? String { c.title = t }
+        if let b = info["body"] as? String { c.body = b }
+        let kind = info["k"] as? String, chat = info["chat"] as? String ?? ""
+        if !chat.isEmpty { c.threadIdentifier = chat }
+        switch kind {
+        case "msg": c.categoryIdentifier = "MSG"
+        case "missed": c.categoryIdentifier = "MISSED"
+        default: break
+        }
         let group = chat.hasPrefix("g:") ? String(chat.dropFirst(2)) : ""
-        let kind = info["k"] as? String
 
         // a group's name is locked too
         var name = ""
         if !group.isEmpty {
             name = (info["gm"] as? String).flatMap { meta in Store.groupKey(group).flatMap { Crypt.groupName(meta, key: $0) } } ?? info["gn"] as? String ?? ""
+            if kind == "rem", !name.isEmpty { c.body = name }
             if name.isEmpty { name = Words.group }
         }
+        guard let from = Person(info["from"] as? [String: Any] ?? [:]) else { return c }
         async let face = Pictures.load(from.picture(small: true), timeout: 6)
 
         if kind == "msg" {
@@ -61,6 +70,7 @@ final class NotificationService: UNNotificationServiceExtension {
             if !name.isEmpty { c.subtitle = name }
         } else if kind == "missed" {
             c.title = name.isEmpty ? from.shown : name
+            c.userInfo["title"] = c.title     // for the Call back button
             c.body = Words.missedCall + (name.isEmpty ? "" : " · " + from.shown)
         } else {
             return c

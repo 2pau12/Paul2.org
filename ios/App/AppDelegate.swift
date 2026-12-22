@@ -23,6 +23,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         NSLog("Nefima: no notification address: %@", "\(error)")
     }
 
+    /// A chat was read on another device: its notifications here are old news.
+    func application(_ application: UIApplication, didReceiveRemoteNotification info: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+        let info = Crypt.note(info)
+        guard info["k"] as? String == "read", let chat = info["chat"] as? String else { return .noData }
+        await Alerts.shared.tidy(chat)
+        return .newData
+    }
+
     /// Phones stay upright, except for a video that fills the screen (iOS shows that in a window of its own).
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         if UIDevice.current.userInterfaceIdiom == .pad { return .all }

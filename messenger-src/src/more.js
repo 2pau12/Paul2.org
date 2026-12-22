@@ -68,8 +68,17 @@ function ago(s){const m=Math.round((Date.now()-dt(s))/60000);if(m<1)return t('Ju
 /* ---------- admin (moderators) ---------- */
 async function sAdmin(w){if(!me().mod){w.innerHTML='';return go('#/settings')}
  w.innerHTML='<div id="admfb"></div>'+
-  '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div><div id="admgif"></div>';
- wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'))}
+  '<div class="group"><div class="gt">'+t('Reported accounts')+'</div><div style="padding:4px 16px 12px">'+seg('rst',[['open',t('Open')],['done',t('Handled')]],'open')+'</div><div id="replist"><div class="item"><span class="t"><small>'+t('Loading…')+'</small></span></div></div></div><div id="admgif"></div><div id="admios"></div>';
+ wireSeg('rst',v=>adminReports(v));adminReports('open');adminFeedback($('#admfb'));adminGifKey($('#admgif'));adminApple($('#admios'))}
+// The key from developer.apple.com that lets our server ring iPhones and iPads (p2_ios.pb.js). It goes in once and never comes back.
+async function adminApple(box){let s;try{s=await req('/api/p2/ios/key')}catch(e){return}if(!box||!box.isConnected)return;let key='';
+ box.innerHTML='<div class="group"><div class="gt">'+t('iPhone and iPad app')+'</div><div class="item">'+I('phone')+'<span class="t"><b>'+(s.ready?t('Calls and notifications are on'):t('Calls and notifications aren’t set up yet'))+'</b><small>'+
+   (s.ready?t('Key {e}, {n} devices',{e:esc(s.kid),n:s.devices})+(s.problem?'<br>'+t('Last problem: {e}',{e:esc(s.problem)}):''):t('Our server needs a key from Apple to ring iPhones and iPads. Make one at developer.apple.com › Certificates, Identifiers & Profiles › Keys, with Apple Push Notifications service (APNs) ticked.'))+'</small></span></div>'+
+  '<div style="padding:0 16px 16px;display:grid;gap:8px"><label class="btn ghost" style="cursor:pointer"><span id="apn" style="overflow:hidden;text-overflow:ellipsis">'+t('Choose the key file (.p8)')+'</span><input type="file" id="apf" accept=".p8" hidden></label>'+
+  '<div style="display:flex;gap:8px"><input class="in" id="apk" placeholder="Key ID" aria-label="Key ID" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0"><input class="in" id="apt" placeholder="Team ID" aria-label="Team ID" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(s.team||'')+'" style="flex:1;min-width:0"></div><button class="btn" type="button" id="aps">'+t('Save')+'</button></div></div>';
+ // the file's name has the Key ID in it: AuthKey_ABC123DEFG.p8
+ $('#apf').onchange=async e=>{const f=e.target.files[0];if(!f)return;key=f.size<4000?await f.text():'x';$('#apn').textContent=f.name;const m=/AuthKey_([A-Z0-9]{10})/.exec(f.name);if(m)$('#apk').value=m[1]};
+ $('#aps').onclick=()=>busy($('#aps'),async()=>{try{await req('/api/p2/ios/key',{body:{key,kid:$('#apk').value,team:$('#apt').value}});toast(t('Saved'));adminApple(box)}catch(e){toast(e.message)}})}
 // moderators (users.reviewer): support questions + feedback (to answer) and reports; no broadcast or keys
 async function sReports(w){if(!me().reviewer&&!me().mod){w.innerHTML='';return go('#/settings')}
  w.innerHTML='<div class="group"><div class="item"><span class="av sm sico">'+I('shield')+'</span><span class="t"><b style="display:flex;gap:5px;align-items:center">'+t('You’re a moderator')+VBY+'</b><small>'+t('Answer people’s questions, and check what people report. Mark it handled when it’s fine, or ban an account that breaks the rules.')+'</small></span></div></div>'+

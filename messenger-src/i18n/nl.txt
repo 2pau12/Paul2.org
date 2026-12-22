@@ -114,7 +114,7 @@
 113|Gedeblokkeerd
 114|Geblokkeerd
 115|Meldingen dempen
-116|Geen geluid of melding op dit apparaat
+116|Geen geluid of melding, op al je apparaten
 117|Contactinfo
 118|Groepsinfo
 119|{n} leden
@@ -1140,3 +1140,12 @@
 1139|Jouw vragen
 1140|{n} berichten
 1141|Je hebt vandaag veel berichten gestuurd. Probeer het morgen opnieuw.
+1142|iPhone- en iPad-app
+1143|Oproepen en meldingen staan aan
+1144|Oproepen en meldingen zijn nog niet ingesteld
+1145|Onze server heeft een sleutel van Apple nodig om iPhones en iPads te laten rinkelen. Maak er een op developer.apple.com › Certificates, Identifiers & Profiles › Keys, met Apple Push Notifications service (APNs) aangevinkt.
+1146|Sleutel {e}, {n} apparaten
+1147|Laatste probleem: {e}
+1148|Kies het sleutelbestand (.p8)
+1149|Dat is niet het sleutelbestand. De naam begint met AuthKey_ en eindigt op .p8.
+1150|De Key ID en de Team ID hebben elk 10 letters en cijfers.

@@ -76,7 +76,8 @@ final class CallCenter: NSObject, ObservableObject {
 
     /// A push about a call. Unless the app is open anyway, iOS expects every one of them on its call screen at once, or it
     /// stops waking the app.
-    private func pushed(_ d: [AnyHashable: Any], must: Bool = true, _ done: @escaping () -> Void) {
+    private func pushed(_ locked: [AnyHashable: Any], must: Bool = true, _ done: @escaping () -> Void) {
+        let d = Crypt.note(locked)
         let id = d["call"] as? String ?? ""
         let from = Person(id: d["from"] as? String ?? "", name: d["name"] as? String ?? "", avatar: d["av"] as? String ?? "", collection: d["avc"] as? String ?? "")
         let group = d["group"] as? String ?? ""

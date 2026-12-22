@@ -63,13 +63,12 @@ final class Alerts: NSObject {
     // MARK: old news
 
     /// The chat was read, here or on another device. chat: "u:<person>" or "g:<group>"
-    func clear(_ chat: String) {
-        let c = center
-        c.getDeliveredNotifications { list in
-            let old = list.filter { $0.request.content.userInfo["chat"] as? String == chat }.map(\.request.identifier)
-            if !old.isEmpty { c.removeDeliveredNotifications(withIdentifiers: old) }
-        }
-        if Store.unread.remove(chat) != nil { center.setBadgeCount(Store.unread.count) }
+    func clear(_ chat: String) { Task { await tidy(chat) } }
+
+    func tidy(_ chat: String) async {
+        let old = await center.deliveredNotifications().filter { Crypt.note($0.request.content.userInfo)["chat"] as? String == chat }.map(\.request.identifier)
+        if !old.isEmpty { center.removeDeliveredNotifications(withIdentifiers: old) }
+        if Store.unread.remove(chat) != nil { try? await center.setBadgeCount(Store.unread.count) }
     }
 
     func clearAll() {
@@ -81,11 +80,11 @@ final class Alerts: NSObject {
 extension Alerts: @preconcurrency UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions {
         // With Nefima open, the page shows new messages itself (and not the ones in the chat you are looking at).
-        n.request.content.userInfo["k"] as? String == "msg" ? [] : [.banner, .list, .sound]
+        Crypt.note(n.request.content.userInfo)["k"] as? String == "msg" ? [] : [.banner, .list, .sound]
     }
 
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
-        let info = r.notification.request.content.userInfo
+        let info = Crypt.note(r.notification.request.content.userInfo)
         let chat = info["chat"] as? String ?? ""
         switch r.actionIdentifier {
         case "REPLY":

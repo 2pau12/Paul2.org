@@ -114,7 +114,7 @@
 113|Blockierung aufgehoben
 114|Blockiert
 115|Benachrichtigungen stummschalten
-116|Kein Ton und kein Banner auf diesem Gerät
+116|Kein Ton und kein Banner, auf allen deinen Geräten
 117|Kontaktinfo
 118|Gruppeninfo
 119|{n} Mitglieder
@@ -1140,3 +1140,12 @@
 1139|Deine Fragen
 1140|{n} Nachrichten
 1141|Du hast heute viele Nachrichten geschickt. Versuch es morgen wieder.
+1142|App für iPhone und iPad
+1143|Anrufe und Mitteilungen sind an
+1144|Anrufe und Mitteilungen sind noch nicht eingerichtet
+1145|Unser Server braucht einen Schlüssel von Apple, damit iPhones und iPads klingeln. Erstelle ihn auf developer.apple.com › Certificates, Identifiers & Profiles › Keys, mit einem Häkchen bei Apple Push Notifications service (APNs).
+1146|Schlüssel {e}, {n} Geräte
+1147|Letztes Problem: {e}
+1148|Schlüsseldatei auswählen (.p8)
+1149|Das ist nicht die Schlüsseldatei. Ihr Name beginnt mit AuthKey_ und endet auf .p8.
+1150|Die Key ID und die Team ID haben jeweils 10 Buchstaben und Ziffern.

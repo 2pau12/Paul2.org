@@ -69,7 +69,11 @@ if(NAT.on){
   if(c.ended){if(c.from!==meId())missedCard(c);else toast(t('This call has ended.'));return}CALL.rang.delete(c.id);Call.ring(c)};
  Call.join=c=>Call.ring(c);Call.onSignal=Call.decline=async()=>{};
  Call.hangup=async quiet=>{if(!quiet)NAT.ask('hangup')};      // quiet: the page is only starting over, the call goes on
- draw=()=>{};Chess.callAside=()=>{};
+ draw=()=>{};Chess.callAside=()=>{if(CALL.c)NAT.ask('small')};
+ // the call lies over the page, so the app asks
+ Chess.callAsk=async g=>{if(!Chess.inCallWith(g.host))return;
+  const yes=await NAT.ask('ask',{title:t('{n} challenges you to a game of chess',{n:uname(USERS.get(g.host))}),text:Chess.tcLabel(g.tc,g.inc)+' · '+t('each'),yes:t('Accept'),no:t('Decline')});
+  try{await Chess.act(g.id,{a:'answer',yes:!!yes});if(yes)Chess.focus(g.id)}catch(e){toast(e.message)}};
  mediaErr=e=>{const n=e&&e.name;if(n==='NotAllowedError'||n==='SecurityError')NAT.ask('blocked',{k:'mic'});else toast(t('Your microphone or camera isn’t working.'))};
 
  /* Google only logs people in through a real browser window. The app opens one and brings the answer back. */

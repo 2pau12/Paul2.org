@@ -120,6 +120,7 @@ final class PageController: UIViewController {
     /// Goes to a place in Nefima, also when the page is still starting.
     func open(_ place: String) {
         guard place.hasPrefix("#/") else { return }
+        RootController.shared.minimize()     // a call goes on above the page
         if began { tell(["t": "go", "h": place]) } else { route = place }
     }
 
@@ -191,12 +192,26 @@ final class PageController: UIViewController {
             guard let u = (m["url"] as? String).flatMap(URL.init(string:)), u.scheme == "https" else { return nil }
             return await signIn(u)
         case "haptic": Haptics.play(m["k"] as? String ?? "")
+        case "small": RootController.shared.minimize()
+        case "ask": return await ask(m)
         case "blocked": CallCenter.shared.explain(m["k"] as? String == "camera" ? Words.needCamera : Words.needMic)
         case "settings":
             if let u = URL(string: UIApplication.openNotificationSettingsURLString) { await UIApplication.shared.open(u) }
         default: return nil
         }
         return true
+    }
+
+    /// A question over everything, also over the call screen. true = yes
+    private func ask(_ m: [String: Any]) async -> Bool {
+        await withCheckedContinuation { done in
+            let a = UIAlertController(title: m["title"] as? String, message: m["text"] as? String, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: m["no"] as? String ?? Words.cancel, style: .cancel) { _ in done.resume(returning: false) })
+            let yes = UIAlertAction(title: m["yes"] as? String ?? Words.ok, style: .default) { _ in done.resume(returning: true) }
+            a.addAction(yes)
+            a.preferredAction = yes
+            RootController.shared.front.present(a, animated: true)
+        }
     }
 
     /// Logged out, or somebody else logged in

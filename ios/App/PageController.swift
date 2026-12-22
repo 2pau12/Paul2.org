@@ -74,7 +74,7 @@ final class PageController: UIViewController {
         n.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.woke() }
         }
-        CallCenter.shared.onState = { [weak self] c in self?.tell(["t": "call", "c": Self.describe(c) ?? NSNull()]) }
+        CallCenter.shared.onState = { [weak self] c in self?.tell(["t": "call", "c": orNull(Self.describe(c))]) }
     }
 
     private func woke() {
@@ -146,7 +146,7 @@ final class PageController: UIViewController {
             uncover()
             Task { await look() }
             defer { route = "" }
-            return ["alerts": await Alerts.shared.state(), "go": route, "call": Self.describe(CallCenter.shared.current) ?? NSNull()]
+            return ["alerts": await Alerts.shared.state(), "go": route, "call": orNull(Self.describe(CallCenter.shared.current))] as [String: Any]
         case "login":
             let was = Store.myID
             Store.login = m["v"] as? [String: Any]
@@ -157,7 +157,7 @@ final class PageController: UIViewController {
             if let id = m["id"] as? String, let k = m["k"] as? String { Store.setGroupKey(id, k) }
         case "restore":
             guard let l = Store.login, let id = Store.myID else { return nil }
-            return ["login": l, "keys": Store.secret("keys-" + id).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? NSNull() as Any]
+            return ["login": l, "keys": orNull(Store.secret("keys-" + id).flatMap { try? JSONSerialization.jsonObject(with: $0) })] as [String: Any]
         case "prefs":
             if let r = m["receipts"] as? Bool { Store.receipts = r }
             if let l = m["lang"] as? String, l != Store.language {
@@ -359,3 +359,6 @@ extension PageController: WKUIDelegate {
 extension PageController: ASWebAuthenticationPresentationContextProviding {
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { view.window ?? ASPresentationAnchor() }
 }
+
+/// nil the way the page gets to see it: null
+private func orNull(_ value: Any?) -> Any { value ?? NSNull() }

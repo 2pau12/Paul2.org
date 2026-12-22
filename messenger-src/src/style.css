@@ -2408,6 +2408,7 @@ html:not(.mono){--hl:var(--accent)}
 html.ios{--glass:rgb(255 255 255/.72);--glassln:rgb(0 0 0/.08);--glasssh:0 1px 2px rgb(0 0 0/.04),0 3px 12px rgb(0 0 0/.07);--headtop:max(8px,env(safe-area-inset-top))}
 html.ios.dark{--glass:rgb(40 42 47/.72);--glassln:rgb(255 255 255/.13);--glasssh:0 3px 14px rgb(0 0 0/.35)}
 html.ios body.callstrip{--headtop:8px}
+@media(min-width:760px){html.iosapp{--headtop:8px}}     /* there the whole app already starts under the clock */
 html.ios :is(.chead,.shead,.hubHead)>.ibtn,html.ios .chead>.aiconv,html.ios .chead .tierTrigger,html.ios .hubHead>.directory{
  height:42px;background:var(--glass);border:1px solid var(--glassln);box-shadow:var(--glasssh);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);transition:transform .16s,background .15s}
 html.ios :is(.chead,.shead,.hubHead) :is(.ibtn,.directory,.aiconv,.tierTrigger):active{transform:scale(.93)}
@@ -2435,7 +2436,9 @@ html.ios .main>#msgs,html.ios .main>.chead:has(+.pane)+.pane{padding-top:calc(va
  html.ios .main>#chead{padding-inline:10px}
  html.ios .main>#chead .who{gap:7px}
 }
+/* 320 wide (an iPhone SE or mini with "Larger Text"): the name instead of the picture, otherwise only "Mila…" fits */
+@media(max-width:340px){html.ios .main>#chead .who>.av{display:none}}
 /* iPad on its side: chat info lies over the chat. Next to it, the chat was squeezed to a narrow strip. */
 @media(min-width:1100px) and (max-width:1400px){
- html.ios .drawer.on{position:fixed;top:0;right:0;bottom:0;z-index:40;width:380px;box-shadow:var(--shadow-lg)}
+ html.ios .drawer.on{position:fixed;top:var(--iptop,0px);right:0;bottom:0;z-index:40;width:380px;box-shadow:var(--shadow-lg)}
 }

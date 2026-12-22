@@ -7,17 +7,19 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/status               what works at the moment
   /now/marks                markers of the person who is logged in, with what flew over them
 
-It also keeps the satellite and rocket files fresh (/live/) and puts a new version of the page
-online when lab/sky changes on GitHub.
+It also keeps the satellite and rocket files fresh (/live/), and when lab/sky changes on GitHub it puts
+the new page online and starts the new version of itself (server/start.sh goes back if that one fails).
 
 Rules it follows: a plane is only passed on with a signal of the last minute; every source is asked
 less often than it allows; exact places of visitors never reach it (the page rounds them), and
-nothing about visitors is written down.
+nothing about visitors is written down. It runs as its own user and can't open the account database:
+PocketBase tells it who a login belongs to.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
-  P2SKY_PB       PocketBase (default http://127.0.0.1:8090), asks it who a login belongs to
-  P2SKY_PBDATA   PocketBase's database, read only, to forget markers of deleted accounts
+  P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
   P2SKY_FI_KEY   key of FlyItalyADSB (free, commercial use allowed). Without it: adsb.lol, 500 requests a day
+  P2SKY_SITE     0 = leave the page and this program as they are
+  P2SKY_BRANCH   the branch the page comes from (default main)
 """
 import csv
 import gzip
@@ -45,20 +47,26 @@ DIR = os.environ.get("P2SKY_DIR", "/opt/paul2/sky")
 LIVE = os.path.join(DIR, "live")
 PORT = int(os.environ.get("P2SKY_PORT", "8102"))
 PB = os.environ.get("P2SKY_PB", "http://127.0.0.1:8090")
-PBDATA = os.environ.get("P2SKY_PBDATA", "/opt/paul2/pb/pb_data/data.db")
 FI_KEY = os.environ.get("P2SKY_FI_KEY", "").strip()
-REPO = "2pau12/paul2.org"
+REPO, BRANCH = "2pau12/paul2.org", os.environ.get("P2SKY_BRANCH", "main")
 AGENT = "sky-helper/1"
 MAX_MARKS = 5          # markers per account
 KEEP_DAYS = 14         # how long a marker's list goes back
 EARTH = 6371.0088
 
-log_lock = threading.Lock()
+BORN = time.time()
+log_lock, trouble = threading.Lock(), []  # trouble: the last few problems, for /now/status
 
 
 def say(*a):
     with log_lock:
         print(datetime.now(timezone.utc).strftime("%H:%M:%S"), *a, flush=True)
+
+
+def wrong(what, e):
+    say(what + ":", e)
+    trouble.append([int(time.time()), what, str(e)[:160]])
+    del trouble[:-8]
 
 
 def get(url, headers=None, timeout=25, limit=40_000_000):
@@ -110,6 +118,11 @@ class Source:
                 return False
             self.asked.append(t)
             return True
+
+    def pace(self):
+        """Seconds between two looks at the same area: slower when most of today's requests are used, never so slow that planes go missing."""
+        used = len(self.asked) / self.day
+        return self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48)
 
     def ask(self, lat, lon):
         s, b, h = get(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), self.headers, 12)
@@ -163,7 +176,7 @@ class Region:
 
     def __init__(self, lat, lon):
         self.lat, self.lon = lat, lon
-        self.lock, self.planes, self.t, self.src, self.tried, self.wanted = threading.Lock(), [], 0, "", 0, 0
+        self.lock, self.planes, self.text, self.t, self.src, self.tried, self.wanted = threading.Lock(), [], b"[]", 0, "", 0, 0
 
 
 STEP = 3.0
@@ -183,12 +196,14 @@ def region_of(lat, lon):
         return regions[(i, j)]
 
 
-def refresh(r, gap=None, keep=0):
+def refresh(r, gap=None, keep=0, fair=None):
     """Ask for the planes of a region unless what we have is young enough."""
     with r.lock:
         t = time.time()
         for s in SOURCES:
-            if t - r.t < (gap or s.gap) or t - r.tried < 5:
+            if t - r.t < (gap or s.pace()) or t - r.tried < 5:
+                return
+            if fair and not fair():
                 return
             if not s.may(keep):
                 continue
@@ -196,22 +211,43 @@ def refresh(r, gap=None, keep=0):
             try:
                 j = s.ask(r.lat, r.lon)
                 got = time.time()
-                r.planes, r.t, r.src = slim(j, got), got, s.name
+                r.planes = [p for p in slim(j, got) if p[0] not in hidden]
+                r.text, r.t, r.src = json.dumps(r.planes, separators=(",", ":")).encode(), got, s.name
                 watch_planes(r)
                 return
             except Exception as e:  # noqa: BLE001 - the next source may work
-                say("planes:", e)
+                wrong("planes", e)
 
 
-def planes(lat, lon):
+hidden = set()  # planes whose owner asked not to be shown (data/hide.txt of the page)
+askers, askers_lock = {}, threading.Lock()
+
+
+def fair_for(ip):
+    """One visitor can't use up everybody's requests by turning the Earth all day. Only kept in memory, for an hour."""
+    def fair():
+        t = time.time()
+        with askers_lock:
+            if len(askers) > 20000:
+                askers.clear()
+            q = askers[ip] = [x for x in askers.get(ip, ()) if x > t - 3600]
+            if len(q) >= 400 or sum(x > t - 60 for x in q) >= 14:
+                return False
+            q.append(t)
+            return True
+    return fair
+
+
+def planes(lat, lon, ip=""):
+    """The answer for the page, ready to send. Everybody in the same area gets the same list; the page leaves out signals older than a minute."""
     r = region_of(lat, lon)
     r.wanted = time.time()
-    refresh(r)
+    refresh(r, fair=fair_for(ip) if ip else None)
     now = time.time()
-    left = [p for p in r.planes if p[11] > (now - 60) * 1000]
-    gap = next((s.gap for s in SOURCES if s.name == r.src), 20)
+    gap = next((s.pace() for s in SOURCES if s.name == r.src), 20)
     ok = now - r.t < 75
-    return {"now": int(now * 1000), "src": r.src, "ok": ok, "wait": int(max(4, min(60, r.t + gap - now + .5 if ok else 30)) * 1000), "planes": left}
+    head = {"now": int(now * 1000), "src": r.src, "ok": ok, "wait": int(max(4, min(60, r.t + gap - now + .5 if ok else 30)) * 1000)}
+    return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"planes":' + (r.text if ok else b"[]") + b"}"
 
 
 # ---------------------------------------------------------------- satellites and rockets
@@ -475,8 +511,18 @@ sky = Sky()
 who_cache, who_lock = {}, threading.Lock()
 
 
-def who(token):
-    """The account a login belongs to. PocketBase decides; the answer is remembered for five minutes."""
+class Busy(Exception):
+    """PocketBase can't answer at the moment, so nobody may be told that their login is wrong."""
+
+
+def ask_pb(path, data=None, headers=None):
+    q = urllib.request.Request(PB + path, data=None if data is None else json.dumps(data).encode(), headers={"Content-Type": "application/json", **(headers or {})})
+    with urllib.request.urlopen(q, timeout=8) as r:
+        return json.load(r)
+
+
+def who(token, ip=""):
+    """The account a login belongs to. PocketBase decides (pb_hooks/p2_sky.pb.js); the answer is remembered for five minutes."""
     if not token or len(token) > 4000 or not re.match(r"^[\w.\-]+$", token):
         return None
     k, t = hashlib.sha256(token.encode()).digest(), time.time()
@@ -484,12 +530,14 @@ def who(token):
         hit = who_cache.get(k)
         if hit and hit[1] > t:
             return hit[0]
-    q = urllib.request.Request(PB + "/api/collections/users/auth-refresh", data=b"{}", method="POST", headers={"Authorization": token, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(q, timeout=8) as r:
-            user = json.load(r)["record"]["id"]
-    except urllib.error.HTTPError:
+        user = ask_pb("/api/p2/sky/who", headers={"Authorization": token, **({"X-Forwarded-For": ip} if ip else {})})["id"]
+    except urllib.error.HTTPError as e:
+        if e.code not in (401, 403, 404):
+            raise Busy from None
         user = None
+    except OSError:
+        raise Busy from None
     with who_lock:
         if len(who_cache) > 5000:
             who_cache.clear()
@@ -525,6 +573,13 @@ def add_mark(user, o):
     return list_marks(user)
 
 
+def drop_marks(c, where, args):
+    """Markers and everything written down about them."""
+    c.execute(f"delete from marks where {where}", args)
+    for t in ("log", "counts"):
+        c.execute(f"delete from {t} where mark not in (select id from marks)")
+
+
 def tidy():
     """Forget what is older than two weeks, and everything of accounts that no longer exist."""
     old = int((time.time() - KEEP_DAYS * 86400) * 1000)
@@ -532,26 +587,71 @@ def tidy():
         c.execute("delete from log where t < ?", (old,))
         c.execute("delete from counts where hour < ?", (old // 3600000,))
         users = [r[0] for r in c.execute("select distinct user from marks")]
-        gone = []
-        if users and os.path.exists(PBDATA):
-            p = sqlite3.connect(f"file:{urllib.parse.quote(PBDATA)}?mode=ro", uri=True, timeout=20)
-            try:
-                gone = [u for u in users if not p.execute("select 1 from users where id = ?", (u,)).fetchone()]
-            finally:
-                p.close()
-        for u in gone:
-            c.execute("delete from marks where user = ?", (u,))
-        c.execute("delete from log where mark not in (select id from marks)")
-        c.execute("delete from counts where mark not in (select id from marks)")
+    gone = []
+    for i in range(0, len(users), 200):
+        gone += [u for u in ask_pb("/api/p2/sky/gone", {"ids": users[i:i + 200]})["gone"] if u in users]
     if gone:
+        with db() as c:
+            for u in gone:
+                drop_marks(c, "user = ?", (u,))
         marks.load()
+        say("markers of deleted accounts forgotten:", len(gone))
     return len(gone)
 
 
-# ---------------------------------------------------------------- the page itself
-def get_site(state={"etag": ""}):  # noqa: B006 - remembered between calls on purpose
-    """Puts lab/sky from the main branch online when it changed."""
-    s, b, h = get(f"https://api.github.com/repos/{REPO}/commits?sha=main&path=lab/sky&per_page=1", {"If-None-Match": state["etag"], "Accept": "application/vnd.github+json"})
+# ---------------------------------------------------------------- the page itself, and this program
+SKIP = ("tools/", "server/", "data/live/", ".")
+site = {"etag": "", "sha": ""}
+
+
+def unpack(sha, to):
+    """Writes the page into a new folder. Returns the helper that belongs to it."""
+    q = urllib.request.Request(f"https://codeload.github.com/{REPO}/tar.gz/{sha}", headers={"User-Agent": AGENT})
+    total, helper = 0, b""
+    with urllib.request.urlopen(q, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as t:
+        for m in t:
+            p = m.name.split("/", 1)[-1]
+            if not p.startswith("lab/sky/") or not m.isfile() or ".." in p.split("/") or m.size > 20_000_000:
+                continue
+            p = p[len("lab/sky/"):]
+            if p == "server/p2sky.py":
+                helper = t.extractfile(m).read()
+            total += m.size
+            if p.startswith(SKIP) or total > 80_000_000:
+                continue
+            f, b = os.path.join(to, p), t.extractfile(m).read()
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            put(f, b)
+            if len(b) > 900 and p.endswith((".js", ".mjs", ".css", ".html", ".json", ".txt", ".svg", ".webmanifest")):
+                put(f + ".gz", gzip.compress(b, 9, mtime=0))  # Caddy sends this one, so nothing is packed again for every visitor
+    for d, _, _ in os.walk(to):
+        os.chmod(d, 0o755)
+    if not all(os.path.isfile(os.path.join(to, f)) for f in ("index.html", "app.js", "app.css")):
+        raise RuntimeError("the download is not complete")
+    return helper
+
+
+def renew(code):
+    """A newer version of this program came with the page: check it, put it in place and start again (see start.sh)."""
+    own = os.path.join(DIR, "own")
+    with open(__file__, "rb") as f:
+        if not code or f.read() == code:
+            return False
+    bad = os.path.join(own, "bad.py")
+    if os.path.exists(bad):
+        with open(bad, "rb") as f:
+            if f.read() == code:
+                return False
+    compile(code, "p2sky.py", "exec")
+    os.makedirs(own, exist_ok=True)
+    put(os.path.join(own, "p2sky.py"), code)
+    say("a new version of the helper is here, starting again")
+    return True
+
+
+def get_site():
+    """Puts lab/sky from GitHub online when it changed."""
+    s, b, h = get(f"https://api.github.com/repos/{REPO}/commits?sha={BRANCH}&path=lab/sky&per_page=1", {"If-None-Match": site["etag"], "Accept": "application/vnd.github+json"})
     if s == 304:
         return False
     if s != 200:
@@ -560,45 +660,41 @@ def get_site(state={"etag": ""}):  # noqa: B006 - remembered between calls on pu
     sha = j[0]["sha"] if j else ""
     if not re.match(r"^[0-9a-f]{40}$", sha):
         raise RuntimeError("no version found")
-    link, new = os.path.join(DIR, "site"), os.path.join(DIR, "site-" + sha[:12])
-    if os.path.islink(link) and os.readlink(link) == os.path.basename(new):
-        state["etag"] = h.get("ETag") or ""
-        return False
-    q = urllib.request.Request(f"https://codeload.github.com/{REPO}/tar.gz/{sha}", headers={"User-Agent": AGENT})
-    tmp, total = new + ".part", 0
-    shutil.rmtree(tmp, ignore_errors=True)
-    os.makedirs(tmp)
-    with urllib.request.urlopen(q, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as t:
-        for m in t:
-            p = m.name.split("/", 1)[-1]
-            if not p.startswith("lab/sky/") or not m.isfile() or ".." in p.split("/"):
-                continue
-            p = p[len("lab/sky/"):]
-            total += m.size
-            if p.startswith(("tools/", "server/", "data/live/")) or total > 60_000_000:
-                continue
-            os.makedirs(os.path.dirname(os.path.join(tmp, p)), exist_ok=True)
-            with t.extractfile(m) as f, open(os.path.join(tmp, p), "wb") as o:
-                shutil.copyfileobj(f, o)
-    if not os.path.isfile(os.path.join(tmp, "index.html")) or not os.path.isfile(os.path.join(tmp, "app.js")):
-        raise RuntimeError("the download is not complete")
-    for d, _, fs in os.walk(tmp):
-        os.chmod(d, 0o755)
-        for f in fs:
-            os.chmod(os.path.join(d, f), 0o644)
-    shutil.rmtree(new, ignore_errors=True)
-    os.rename(tmp, new)
-    if os.path.lexists(link + ".new"):
-        os.unlink(link + ".new")
-    was = os.readlink(link) if os.path.islink(link) else ""
-    os.symlink(os.path.basename(new), link + ".new")
-    os.replace(link + ".new", link)
-    for d in os.listdir(DIR):  # keep this one and the one before
-        if d.startswith("site-") and d not in (os.path.basename(new), was):
-            shutil.rmtree(os.path.join(DIR, d), ignore_errors=True)
-    state["etag"] = h.get("ETag") or ""
-    say("page online:", sha[:12])
-    return True
+    link, new = os.path.join(DIR, "site"), "site-" + sha[:12]
+    was, mine = os.readlink(link) if os.path.islink(link) else "", os.path.join(DIR, new, ".helper")
+    if was != new:
+        tmp = os.path.join(DIR, new + ".part")
+        shutil.rmtree(tmp, ignore_errors=True)
+        os.makedirs(tmp)
+        helper = unpack(sha, tmp)
+        put(os.path.join(tmp, ".helper"), helper)
+        shutil.rmtree(os.path.join(DIR, new), ignore_errors=True)
+        os.rename(tmp, os.path.join(DIR, new))
+        if os.path.lexists(link + ".new"):
+            os.unlink(link + ".new")
+        os.symlink(new, link + ".new")
+        os.replace(link + ".new", link)
+        for d in os.listdir(DIR):  # keep this one and the one before
+            if d.startswith("site-") and d not in (new, was):
+                shutil.rmtree(os.path.join(DIR, d), ignore_errors=True)
+        say("page online:", sha[:12])
+    site.update(etag=h.get("ETag") or "", sha=sha[:12])
+    read_hidden()
+    if os.path.exists(mine):
+        with open(mine, "rb") as f:
+            if renew(f.read()):
+                os._exit(0)
+    return was != new
+
+
+def read_hidden():
+    try:
+        with open(os.path.join(DIR, "site", "data", "hide.txt")) as f:
+            now = {w.group(1).lower() for w in re.finditer(r"^([0-9A-Fa-f]{6})\b", f.read(), re.M)}
+    except OSError:
+        return
+    hidden.clear()
+    hidden.update(now)
 
 
 # ---------------------------------------------------------------- jobs
@@ -617,7 +713,7 @@ def every(seconds, what, first=0, retry=900):
                 what()
                 time.sleep(seconds)
             except Exception as e:  # noqa: BLE001 - a job must never stop for good
-                say(what.__name__ + ":", e)
+                wrong(what.__name__, e)
                 if not isinstance(e, (RuntimeError, OSError, ValueError)):
                     traceback.print_exc()
                 time.sleep(min(retry, seconds))
@@ -630,7 +726,8 @@ def sky_loop():
             t = time.time()
             sky.step(t)
             time.sleep(max(5, 30 - (time.time() - t)))
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            wrong("sky_loop", e)
             traceback.print_exc()
             time.sleep(60)
 
@@ -641,9 +738,8 @@ def mark_regions():
     for m in marks.list:
         r = region_of(m["lat"], m["lon"])
         todo[id(r)] = r
-    day = SOURCES[0].day
     for r in sorted(todo.values(), key=lambda r: r.t):
-        refresh(r, gap=170, keep=day // 2)
+        refresh(r, gap=170, keep=SOURCES[0].day // 2)
 
 
 def load_old_sats():
@@ -659,6 +755,21 @@ def sats_job():
         get_sats()
 
 
+def memory():
+    try:
+        with open("/proc/self/status") as f:
+            return int(re.search(r"VmRSS:\s+(\d+)", f.read()).group(1)) // 1024
+    except (OSError, AttributeError):
+        return 0
+
+
+def status():
+    """What works at the moment. Open to everybody, so no places and no names in it."""
+    t = time.time()
+    return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
+            "asked_today": {s.name: len([q for q in s.asked if q > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in regions.values()), "markers": len(marks.list), "trouble": trouble[-8:]}
+
+
 def launches_job():
     if age("launches.json") > 20 * 60 - 30:
         get_launches()
@@ -670,28 +781,42 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def answer(self, code, obj, cache="no-store"):
-        b = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+    def answer(self, code, obj):
+        b = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", cache)
+        self.send_header("Cache-Control", "no-store")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(b)
 
+    def ip(self):
+        """The visitor's address as Caddy saw it. Only used to share the requests fairly, never written down."""
+        return (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
+
     def user(self):
-        return who((self.headers.get("Authorization") or "").replace("Bearer ", "").strip())
+        return who((self.headers.get("Authorization") or "").replace("Bearer ", "").strip(), self.ip())
+
+    def take(self):
+        """Reads what was sent along, always and completely: Caddy uses a connection again for somebody else's request."""
+        n = self.headers.get("Content-Length") or "0"
+        if not n.isdigit() or int(n) > 4000 or self.headers.get("Transfer-Encoding"):
+            self.close_connection = True
+            return None
+        return self.rfile.read(int(n))
 
     def body(self):
-        n = int(self.headers.get("Content-Length") or 0)
-        if n > 4000:
-            raise ValueError("too long")
-        o = json.loads(self.rfile.read(n) or b"{}")
+        o = json.loads(self.sent or b"{}")
         if not isinstance(o, dict):
             raise ValueError("form")
         return o
 
     def handle_one(self, method):
+        self.sent = self.take()
+        if self.sent is None:
+            return self.answer(413, {"error": "too long"})
         u = urllib.parse.urlsplit(self.path)
         q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         try:
@@ -699,9 +824,9 @@ class Handler(BaseHTTPRequestHandler):
                 lat, lon = float(q["lat"]), float(q["lon"])
                 if not (abs(lat) <= 90 and abs(lon) <= 180):
                     raise ValueError("place")
-                return self.answer(200, planes(lat, lon))
+                return self.answer(200, planes(lat, lon, self.ip()))
             if u.path == "/now/status" and method == "GET":
-                return self.answer(200, {"now": int(time.time() * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json"))})
+                return self.answer(200, status())
             m = re.match(r"^/now/marks(?:/(\d{1,12})(/seen)?)?$", u.path)
             if m:
                 user = self.user()
@@ -713,15 +838,18 @@ class Handler(BaseHTTPRequestHandler):
                 if method == "POST" and not i:
                     r = add_mark(user, self.body())
                     return self.answer(200, r) if r else self.answer(409, {"error": "full", "most": MAX_MARKS})
+                if method == "DELETE" and not i:  # the account is being deleted
+                    with db() as c:
+                        drop_marks(c, "user = ?", (user,))
+                    marks.load()
+                    return self.answer(200, list_marks(user))
                 if i and method in ("POST", "DELETE"):
                     o = self.body() if method == "POST" else {}
                     with db() as c:
                         if not c.execute("select 1 from marks where id = ? and user = ?", (i, user)).fetchone():
                             return self.answer(404, {"error": "gone"})
                         if method == "DELETE":
-                            for t in ("log", "counts"):
-                                c.execute(f"delete from {t} where mark = ?", (i,))
-                            c.execute("delete from marks where id = ?", (i,))
+                            drop_marks(c, "id = ?", (i,))
                         elif m.group(2):
                             c.execute("update marks set seen = ? where id = ?", (int(time.time() * 1000), i))
                         else:
@@ -734,6 +862,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(400, {"error": "form"})
         except (BrokenPipeError, ConnectionResetError):
             return None
+        except Busy:
+            return self.answer(503, {"error": "busy"})
         except Exception:  # noqa: BLE001
             traceback.print_exc()
             return self.answer(500, {"error": "server"})
@@ -762,8 +892,9 @@ def main():
     every(300, launches_job, 3)
     every(180, mark_regions, 20)
     every(86400, tidy, 300)
+    read_hidden()
     if os.environ.get("P2SKY_SITE", "1") == "1":
-        every(180, get_site, 0)
+        every(180, get_site, 0, 300)
     threading.Thread(target=sky_loop, daemon=True).start()
     say("listening on", PORT, "planes from", ", ".join(s.name for s in SOURCES))
     s = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)

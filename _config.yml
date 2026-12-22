@@ -1,0 +1,3 @@
+# GitHub Pages: while Nefima is offline, only the offline page, the icons, sw.js and the server update files
+# (u, p2server.tgz) are on the web. See messenger-src/OFFLINE.
+exclude: [app-shots, ios, lab, messenger-src, standalone, vendor, README.md, AGENTS.md, share.png, manifest.webmanifest]

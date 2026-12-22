@@ -1,0 +1,7 @@
+Nefima is offline (Paul2, Dec 22 2026). While this file exists, build.py writes the offline page
+(offline.html) to ../index.html and ../404.html instead of the app.
+
+To bring the app back:
+1. Delete this file, ../404.html and ../_config.yml, then run python3 build.py.
+2. In p2server.tgz, setup.sh: set NEFIMA_SITE and NEFIMA_NEWS to "on" (News can stay "off" by itself).
+3. Merge, then run p2update on the server.

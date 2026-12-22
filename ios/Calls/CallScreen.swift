@@ -100,15 +100,19 @@ private struct VoiceCall: View {
             TopBar(call: call, minimize: minimize, plain: true)
             Spacer(minLength: 16)
             if call.group, !call.seats.isEmpty {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20), count: call.seats.count == 1 ? 1 : 2), spacing: 26) {
-                    ForEach(call.seats) { s in
-                        VStack(spacing: 10) {
-                            Face(person: s.person, size: big ? 140 : 108).opacity(s.joining ? 0.5 : 1)
-                            Text(s.person.shown).font(.system(size: 16, weight: .semibold)).lineLimit(1)
+                VStack(spacing: 26) {       // two next to each other, a third one below them in the middle
+                    ForEach(Array(stride(from: 0, to: call.seats.count, by: 2)), id: \.self) { first in
+                        HStack(alignment: .top, spacing: 20) {
+                            ForEach(call.seats.dropFirst(first).prefix(2)) { s in
+                                VStack(spacing: 10) {
+                                    Face(person: s.person, size: big ? 140 : 108).opacity(s.joining ? 0.5 : 1)
+                                    Text(s.person.shown).font(.system(size: 16, weight: .semibold)).lineLimit(1)
+                                }
+                                .frame(maxWidth: big ? 250 : 155)
+                            }
                         }
                     }
                 }
-                .frame(maxWidth: big ? 520 : 330)
             } else {
                 Face(person: call.group ? nil : call.seats.first?.person, size: big ? 196 : 164)
             }

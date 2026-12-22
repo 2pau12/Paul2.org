@@ -6,7 +6,8 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/planes?lat=&lon=     planes with a live signal around a place
   /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
   /now/status               what works at the moment
-  /now/marks                markers of the person who is logged in, with what flew over them
+  /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
+  /now/marks/<id>           one marker with every plane and station, one by one
 
 It also keeps the satellite and rocket files fresh (/live/), and when lab/sky changes on GitHub it puts
 the new page online and starts the new version of itself (server/start.sh goes back if that one fails).
@@ -41,7 +42,7 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -54,6 +55,7 @@ REPO, BRANCH = "2pau12/paul2.org", os.environ.get("P2SKY_BRANCH", "main")
 AGENT = "sky-helper/1"
 MAX_MARKS = 5          # markers per account
 KEEP_DAYS = 14         # how long a marker's list goes back
+PAGE = 200             # so many planes of a marker's list at a time
 EARTH = 6371.0088
 
 BORN = time.time()
@@ -108,22 +110,22 @@ class Source:
 
     def __init__(self, name, gap, minute, day, url, headers=None):
         self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
-        self.asked, self.rest = [], 0
+        self.asked, self.rest, self.share = [], 0, 0  # asked: (when, for a marker?); share: how many of a day's requests belong to the markers
         self.lock = threading.Lock()
 
-    def may(self, keep=0):
-        """Is there room for one more request? keep: how many of today's to leave for the people who are watching."""
+    def may(self, mark=False):
+        """Is there room for one more request? Markers and the people on the page can't use up each other's."""
         t = time.time()
         with self.lock:
-            self.asked = [q for q in self.asked if q > t - 86400]
-            if t < self.rest or len(self.asked) + keep >= self.day or sum(q > t - 60 for q in self.asked) >= self.minute:
+            self.asked = [q for q in self.asked if q[0] > t - 86400]
+            if t < self.rest or len(self.asked) >= self.day or sum(q[0] > t - 60 for q in self.asked) >= self.minute or sum(q[1] == mark for q in self.asked) >= (self.share if mark else self.day - self.share):
                 return False
-            self.asked.append(t)
+            self.asked.append((t, mark))
             return True
 
     def pace(self):
         """Seconds between two looks at the same area: slower when most of today's requests are used, never so slow that planes go missing."""
-        used = len(self.asked) / self.day
+        used = sum(not q[1] for q in self.asked) / max(1, self.day - self.share)
         return self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48)
 
     def ask(self, lat, lon):
@@ -198,7 +200,7 @@ def region_of(lat, lon):
         return regions[(i, j)]
 
 
-def refresh(r, gap=None, keep=0, fair=None):
+def refresh(r, gap=None, mark=False, fair=None):
     """Ask for the planes of a region unless what we have is young enough."""
     with r.lock:
         t = time.time()
@@ -207,7 +209,7 @@ def refresh(r, gap=None, keep=0, fair=None):
                 return
             if fair and not fair():
                 return
-            if not s.may(keep):
+            if not s.may(mark):
                 continue
             r.tried = t
             try:
@@ -412,13 +414,21 @@ def db():
 
 def make_db():
     with db() as c:
+        old = c.execute("select sql from sqlite_master where name = 'marks'").fetchone()
+        if old and "autoincrement" not in old[0]:  # the first version used the number of a deleted marker again
+            c.executescript("alter table marks rename to marks_old; drop index if exists marks_user;")
         c.executescript("""
-        create table if not exists marks(id integer primary key, user text not null, name text not null, lat real not null, lon real not null, made integer not null, seen integer not null);
+        create table if not exists marks(id integer primary key autoincrement, user text not null, name text not null, lat real not null, lon real not null, made integer not null, seen integer not null);
         create index if not exists marks_user on marks(user);
         create table if not exists log(mark integer not null, t integer not null, kind text not null, key text not null, info text not null);
         create index if not exists log_mark on log(mark, t);
         create table if not exists counts(mark integer not null, hour integer not null, kind text not null, n integer not null, primary key(mark, hour, kind)) without rowid;
         """)
+        if c.execute("select 1 from sqlite_master where name = 'marks_old'").fetchone():
+            c.executescript("insert into marks select * from marks_old; drop table marks_old;")
+    for f in ("marks.sqlite", "marks.sqlite-wal", "marks.sqlite-shm"):  # whose marker is where is nobody else's business on this server
+        if os.path.exists(os.path.join(DIR, f)):
+            os.chmod(os.path.join(DIR, f), 0o600)
 
 
 class Marks:
@@ -437,6 +447,8 @@ class Marks:
 marks = Marks()
 last_seen = {}      # hex -> (t, lat, lon, ft) of the time before
 flew = {}           # (mark, hex) -> when it was written down
+BRIDGE = 420        # seconds between two looks in which no plane can cross the area unseen
+looked, watched, watched_lock = {}, {}, threading.Lock()  # mark -> last look; (mark, hour) -> seconds in which its planes were really followed
 
 
 def watch_planes(r):
@@ -445,6 +457,12 @@ def watch_planes(r):
     if not near:
         return
     rows, now = [], time.time()
+    with watched_lock:
+        for m in near:
+            gap, k = now - looked.get(m["id"], 0), (m["id"], int(now // 3600))
+            looked[m["id"]] = now
+            if gap < BRIDGE:
+                watched[k] = watched.get(k, 0) + gap
     for p in r.planes:
         t, lat, lon, high = p[11] / 1000, p[5], p[6], p[7] * .0003048
         old = last_seen.get(p[0])
@@ -456,7 +474,7 @@ def watch_planes(r):
             c = math.cos(math.radians(m["lat"])) * 111.195
             x, y = ((lon - m["lon"] + 540) % 360 - 180) * c, (lat - m["lat"]) * 111.195
             d, at = math.hypot(x, y), t
-            if old and t - old[0] < 420:  # the straight way since the last look
+            if old and t - old[0] < BRIDGE:  # the straight way since the last look
                 a, b = ((old[2] - m["lon"] + 540) % 360 - 180) * c, (old[1] - m["lat"]) * 111.195
                 l2 = (x - a) ** 2 + (y - b) ** 2
                 f = max(0., min(1., -(a * (x - a) + b * (y - b)) / l2)) if l2 else 1.
@@ -472,6 +490,18 @@ def watch_planes(r):
         for d, old in ((last_seen, now - 600), (flew, now - 1500)):
             for k in [k for k, v in list(d.items()) if (v[0] if isinstance(v, tuple) else v) < old]:
                 d.pop(k, None)
+
+
+COUNT = "insert into counts values(?,?,?,?) on conflict(mark, hour, kind) do update set n = n + excluded.n"
+
+
+def write_watched():
+    with watched_lock:
+        rows = [(m, h, "watched", round(n)) for (m, h), n in watched.items()]
+        watched.clear()
+    if rows:
+        with db() as c:
+            c.executemany(COUNT, rows)
 
 
 class Sky:
@@ -547,7 +577,7 @@ class Sky:
                         rows.append((m["id"], int(run[2] * 1000), "station", str(cat), json.dumps({"name": name, "up": round(math.degrees(math.asin(min(1, run[1])))), "from": int(run[0] * 1000), "till": int(t * 1000)}, separators=(",", ":"))))
         if counts or rows:
             with db() as c:
-                c.executemany("insert into counts values(?,?,?,?) on conflict(mark, hour, kind) do update set n = n + excluded.n", counts)
+                c.executemany(COUNT, counts)
                 c.executemany("insert into log values(?,?,?,?,?)", rows)
         return len(ms)
 
@@ -597,18 +627,37 @@ def clean_name(s):
     return re.sub(r"[\x00-\x1f\x7f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]", "", re.sub(r"\s+", " ", str(s or ""))).strip()[:40]
 
 
-def list_marks(user):
-    out, now = [], int(time.time() * 1000)
+def about_mark(c, m, tz):
+    """What flew over one marker: since its owner last looked, and by the days of their own calendar (tz: minutes ahead of UTC)."""
+    new, by, first = {"planes": 0, "stations": 0, "sats": 0, "watched": 0}, {}, m["seen"] // 3600000 + (m["seen"] > m["made"])
+    names = {"plane": "planes", "station": "stations", "watched": "watched"}
+    for r in c.execute("select kind, count(*) n from log where mark = ? and t > ? group by kind", (m["id"], m["seen"])):
+        new[names[r["kind"]]] = r["n"]
+    for r in c.execute("select kind, sum(n) n from counts where mark = ? and hour >= ? group by kind", (m["id"], first)):
+        new[names.get(r["kind"], "sats")] += r["n"]
+    for q in ("select (t / 1000 + ?) / 86400 d, kind, count(*) n from log where mark = ? group by 1, 2", "select (hour * 3600 + ?) / 86400 d, kind, sum(n) n from counts where mark = ? group by 1, 2"):
+        for r in c.execute(q, (tz * 60, m["id"])):
+            d = by.setdefault(r["d"], {"day": date.fromordinal(719163 + r["d"]).isoformat(), "planes": 0, "stations": 0, "sats": 0, "watched": 0})
+            d[names.get(r["kind"], "sats")] += r["n"]
+    return {"id": m["id"], "name": m["name"], "lat": m["lat"], "lon": m["lon"], "made": m["made"], "seen": m["seen"], "new": new, "by": [by[d] for d in sorted(by, reverse=True)]}
+
+
+def list_marks(user, tz=0):
     with db() as c:
-        for m in c.execute("select * from marks where user = ? order by id", (user,)).fetchall():
-            rows = c.execute("select t, kind, key, info from log where mark = ? order by t desc limit 400", (m["id"],)).fetchall()
-            since = m["seen"]
-            counts = {r["kind"]: r["n"] for r in c.execute("select kind, sum(n) n from counts where mark = ? and hour >= ? group by kind", (m["id"], since // 3600000))}
-            out.append({"id": m["id"], "name": m["name"], "lat": m["lat"], "lon": m["lon"], "made": m["made"], "seen": since, "sats": counts, "log": [{"t": r["t"], "kind": r["kind"], "key": r["key"], **json.loads(r["info"])} for r in rows]})
-    return {"now": now, "most": MAX_MARKS, "days": KEEP_DAYS, "marks": out}
+        return {"now": int(time.time() * 1000), "most": MAX_MARKS, "days": KEEP_DAYS, "marks": [about_mark(c, m, tz) for m in c.execute("select * from marks where user = ? order by id", (user,)).fetchall()]}
 
 
-def add_mark(user, o):
+def one_mark(user, i, tz, before):
+    """One marker with its planes and stations one by one, newest first, a page at a time."""
+    with db() as c:
+        m = c.execute("select * from marks where id = ? and user = ?", (i, user)).fetchone()
+        if not m:
+            return None
+        rows = c.execute("select t, kind, key, info from log where mark = ? and t < ? order by t desc limit ?", (i, before, PAGE + 1)).fetchall()
+        return {"now": int(time.time() * 1000), "mark": about_mark(c, m, tz), "more": len(rows) > PAGE, "log": [{"t": r["t"], "kind": r["kind"], "key": r["key"], **json.loads(r["info"])} for r in rows[:PAGE]]}
+
+
+def add_mark(user, o, tz=0):
     name, lat, lon = clean_name(o.get("name")) or "My marker", float(o["lat"]), float(o["lon"])
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError("place")
@@ -618,7 +667,7 @@ def add_mark(user, o):
             return None
         c.execute("insert into marks(user, name, lat, lon, made, seen) values(?,?,?,?,?,?)", (user, name, round(lat, 4), round(lon, 4), t, t))
     marks.load()
-    return list_marks(user)
+    return list_marks(user, tz)
 
 
 def drop_marks(c, where, args):
@@ -634,6 +683,7 @@ def tidy():
     with db() as c:
         c.execute("delete from log where t < ?", (old,))
         c.execute("delete from counts where hour < ?", (old // 3600000,))
+        drop_marks(c, "0", ())  # what the watchers wrote down in the moment a marker was deleted
         users = [r[0] for r in c.execute("select distinct user from marks")]
     gone = []
     for i in range(0, len(users), 200):
@@ -781,13 +831,14 @@ def sky_loop():
 
 
 def mark_regions():
-    """Looks at the planes around markers every three minutes, with what the people on the page leave over."""
-    todo = {}
-    for m in marks.list:
-        r = region_of(m["lat"], m["lon"])
-        todo[id(r)] = r
+    """Looks at the planes around markers, evenly through the whole day. Too many areas for our requests: then for a part of the day, which the page says."""
+    write_watched()
+    todo = {id(r): r for r in (region_of(m["lat"], m["lon"]) for m in marks.list)}
+    s = SOURCES[0]
+    gap = max(170, min(BRIDGE - 40, len(todo) * 86400 / (s.day / 2)))
+    s.share = min(s.day // 2, int(len(todo) * 86400 / gap))
     for r in sorted(todo.values(), key=lambda r: r.t):
-        refresh(r, gap=170, keep=SOURCES[0].day // 2)
+        refresh(r, gap=gap, mark=True)
 
 
 def load_old_sats():
@@ -815,7 +866,7 @@ def status():
     """What works at the moment. Open to everybody, so no places and no names in it."""
     t = time.time()
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {s.name: len([q for q in s.asked if q > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in regions.values()), "markers": len(marks.list), "trouble": trouble[-8:]}
+            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in regions.values()), "markers": len(marks.list), "trouble": trouble[-8:]}
 
 
 def launches_job():
@@ -889,17 +940,18 @@ class Handler(BaseHTTPRequestHandler):
                 user = self.user()
                 if not user:
                     return self.answer(401, {"error": "login"})
-                i = int(m.group(1)) if m.group(1) else 0
-                if method == "GET" and not i:
-                    return self.answer(200, list_marks(user))
+                i, tz = int(m.group(1)) if m.group(1) else 0, max(-900, min(900, int(q.get("tz", 0))))
+                if method == "GET":
+                    r = one_mark(user, i, tz, int(q.get("before", 1 << 53))) if i else list_marks(user, tz)
+                    return self.answer(200, r) if r else self.answer(404, {"error": "gone"})
                 if method == "POST" and not i:
-                    r = add_mark(user, self.body())
+                    r = add_mark(user, self.body(), tz)
                     return self.answer(200, r) if r else self.answer(409, {"error": "full", "most": MAX_MARKS})
                 if method == "DELETE" and not i:  # the account is being deleted
                     with db() as c:
                         drop_marks(c, "user = ?", (user,))
                     marks.load()
-                    return self.answer(200, list_marks(user))
+                    return self.answer(200, list_marks(user, tz))
                 if i and method in ("POST", "DELETE"):
                     o = self.body() if method == "POST" else {}
                     with db() as c:
@@ -913,7 +965,7 @@ class Handler(BaseHTTPRequestHandler):
                             c.execute("update marks set name = ? where id = ?", (clean_name(o.get("name")) or "My marker", i))
                     if method == "DELETE":
                         marks.load()
-                    return self.answer(200, list_marks(user))
+                    return self.answer(200, list_marks(user, tz))
             return self.answer(404, {"error": "not here"})
         except (KeyError, ValueError, TypeError):
             return self.answer(400, {"error": "form"})
@@ -947,7 +999,7 @@ def main():
         say("old satellites:", e)
     every(600, sats_job, 1)
     every(300, launches_job, 3)
-    every(180, mark_regions, 20)
+    every(30, mark_regions, 20)
     every(86400, tidy, 300)
     read_hidden()
     if os.environ.get("P2SKY_SITE", "1") == "1":

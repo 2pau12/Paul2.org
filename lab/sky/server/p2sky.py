@@ -8,6 +8,7 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/status               what works at the moment
   /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
   /now/marks/<id>           one marker with every plane and station, one by one
+  /now/bell                 the message in the evening: GET the key for the browser, POST a device, DELETE it
 
 It also keeps the satellite and rocket files fresh (/live/), and when lab/sky changes on GitHub it puts
 the new page online and starts the new version of itself (server/start.sh goes back if that one fails).
@@ -49,6 +50,7 @@ import urllib.request
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from zoneinfo import ZoneInfo
 
 DIR = os.environ.get("P2SKY_DIR", "/opt/paul2/sky")
 LIVE = os.path.join(DIR, "live")
@@ -58,6 +60,9 @@ FI_KEY = os.environ.get("P2SKY_FI_KEY", "").strip()
 REPO, BRANCH = "2pau12/paul2.org", os.environ.get("P2SKY_BRANCH", "main")
 AGENT = "sky-helper/1"
 MAX_MARKS = 5          # markers per account
+MAX_BELLS = 8          # devices per account that get the evening message
+EVENING = 20           # at this hour, where its owner lives, the evening message goes out
+PUSH = os.environ.get("P2SKY_PUSH", "http://127.0.0.1:8099")  # the sender of messages on this server
 KEEP_DAYS = 14         # how long a marker's list goes back
 PAGE = 200             # so many planes of a marker's list at a time
 EARTH = 6371.0088
@@ -461,6 +466,7 @@ def make_db():
         create table if not exists log(mark integer not null, t integer not null, kind text not null, key text not null, info text not null);
         create index if not exists log_mark on log(mark, t);
         create table if not exists counts(mark integer not null, hour integer not null, kind text not null, n integer not null, primary key(mark, hour, kind)) without rowid;
+        create table if not exists bells(endpoint text primary key, user text not null, p256dh text not null, auth text not null, zone text not null, made integer not null, told text not null) without rowid;
         """)
         if c.execute("select 1 from sqlite_master where name = 'marks_old'").fetchone():
             c.executescript("insert into marks select * from marks_old; drop table marks_old;")
@@ -715,6 +721,97 @@ def drop_marks(c, where, args):
         c.execute(f"delete from {t} where mark not in (select id from marks)")
 
 
+# ---------------------------------------------------------------- the message in the evening
+# A device that wants it gives us the address its browser got from its maker, two keys and its time zone. Only these services are ever asked:
+POSTMEN = re.compile(r"^https://(?:fcm\.googleapis\.com|(?:[\w-]+\.)*push\.services\.mozilla\.com|(?:[\w-]+\.)*notify\.windows\.com|(?:[\w-]+\.)*push\.apple\.com)/[\x21-\x7e]{10,1500}$")
+
+
+def there(zone, t):
+    """The time of day where somebody lives."""
+    return datetime.fromtimestamp(t, ZoneInfo(zone))
+
+
+def bell_key():
+    s, b, _ = get(PUSH + "/vapid", timeout=5)
+    if s != 200:
+        raise Busy
+    return json.loads(b)["key"]
+
+
+def set_bell(user, o):
+    keys, zone, t = o["keys"], str(o["zone"]), time.time()
+    end, p, a = str(o["endpoint"]), str(keys["p256dh"]), str(keys["auth"])
+    if not (POSTMEN.match(end) and re.match(r"^[\w-]{80,100}=*$", p) and re.match(r"^[\w-]{16,40}=*$", a) and re.match(r"^[A-Za-z][\w+\-/]{1,50}$", zone)):
+        raise ValueError("form")
+    try:
+        here = there(zone, t)
+    except (KeyError, OSError, ValueError):
+        raise ValueError("zone") from None
+    with db() as c:
+        old = c.execute("select user, told from bells where endpoint = ?", (end,)).fetchone()
+        told = old["told"] if old and old["user"] == user else here.date().isoformat() if here.hour >= EVENING else ""
+        c.execute("insert or replace into bells values(?,?,?,?,?,?,?)", (end, user, p, a, zone, int(t * 1000), told))
+        c.execute("delete from bells where user = ? and endpoint not in (select endpoint from bells where user = ? order by made desc limit ?)", (user, user, MAX_BELLS))
+
+
+def count(n, one, more):
+    return f"{n:,} {one if n == 1 else more}"
+
+
+def evening_words(c, user, start):
+    """What flew over somebody's markers since `start`, in two lines. None when there is nothing to tell."""
+    rows, all_ = [], {"planes": 0, "sats": 0, "stations": 0}
+    for m in c.execute("select id, name from marks where user = ? order by id", (user,)).fetchall():
+        n = {r["kind"]: r["n"] for r in c.execute("select kind, count(*) n from log where mark = ? and t >= ? group by kind", (m["id"], int(start * 1000)))}
+        q = {"planes": n.get("plane", 0), "stations": n.get("station", 0), "sats": c.execute("select coalesce(sum(n), 0) from counts where mark = ? and hour >= ? and kind != 'watched'", (m["id"], int(start // 3600))).fetchone()[0]}
+        rows.append((m, q))
+        for k in all_:
+            all_[k] += q[k]
+    if not rows or not any(all_.values()):
+        return None
+    main, rest = (count(all_["planes"], "plane", "planes"), count(all_["sats"], "satellite", "satellites") if all_["sats"] else "") if all_["planes"] else (count(all_["sats"], "satellite", "satellites"), "")
+    pas = count(all_["stations"], "space station pass", "space station passes") if all_["stations"] else ""
+    if not all_["planes"] and not all_["sats"]:
+        main, pas = pas, ""
+    also = " and ".join(x for x in (rest, pas) if x)
+    if len(rows) == 1:
+        m, q = rows[0]
+        near = c.execute("select key, info from log where mark = ? and t >= ? and kind = 'plane' order by json_extract(info, '$.km') limit 1", (m["id"], int(start * 1000))).fetchone()
+        body = (f"Also {also}. " if also else "")
+        if near:
+            i = json.loads(near["info"])
+            body += f"The closest plane: {i['flight'] or i['reg'] or near['key']}, {i['km']} km away and {round(i['m'] / 100) / 10:g} km high."
+        return {"title": f"{main} flew over {m['name']} today", "body": body.strip() or "See which ones.", "to": f"/#mark-{m['id']}"}
+    lines = [f"{m['name']} {count(q['planes'], 'plane', 'planes')}" for m, q in rows if q["planes"]]
+    return {"title": f"{main} flew over your places today", "body": ". ".join(x for x in (", ".join(lines), f"Also {also}" if also else "") if x) + ".", "to": "/#places"}
+
+
+def evening():
+    """At eight in the evening, where its owner lives: what flew over the markers today. One message a day, never at night."""
+    t, todo = time.time(), {}
+    with db() as c:
+        for r in c.execute("select * from bells").fetchall():
+            try:
+                here = there(r["zone"], t)
+            except (KeyError, OSError, ValueError):
+                continue
+            day = here.date().isoformat()
+            if here.hour >= EVENING and r["told"] < day:
+                todo.setdefault((r["user"], day, here.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()), []).append(r)
+        for (user, day, start), subs in todo.items():
+            c.executemany("update bells set told = ? where endpoint = ?", [(day, r["endpoint"]) for r in subs])  # first: rather no message than two
+            c.commit()
+            text = evening_words(c, user, start)
+            if not text:
+                continue
+            q = urllib.request.Request(PUSH + "/push", data=json.dumps({"subs": [{k: r[k] for k in ("endpoint", "p256dh", "auth")} for r in subs], "payload": {**text, "tag": "evening"}, "ttl": 3 * 3600}).encode(), headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(q, timeout=60) as a:
+                gone = json.load(a).get("gone") or []
+            c.executemany("delete from bells where endpoint = ?", [(g if isinstance(g, str) else g.get("endpoint", ""),) for g in gone])
+            c.commit()
+    return len(todo)
+
+
 def tidy():
     """Forget what is older than two weeks, and everything of accounts that no longer exist."""
     old = int((time.time() - KEEP_DAYS * 86400) * 1000)
@@ -722,7 +819,7 @@ def tidy():
         c.execute("delete from log where t < ?", (old,))
         c.execute("delete from counts where hour < ?", (old // 3600000,))
         drop_marks(c, "0", ())  # what the watchers wrote down in the moment a marker was deleted
-        users = [r[0] for r in c.execute("select distinct user from marks")]
+        users = [r[0] for r in c.execute("select user from marks union select user from bells")]
     gone = []
     for i in range(0, len(users), 200):
         gone += [u for u in ask_pb("/api/p2/sky/gone", {"ids": users[i:i + 200]})["gone"] if u in users]
@@ -730,6 +827,7 @@ def tidy():
         with db() as c:
             for u in gone:
                 drop_marks(c, "user = ?", (u,))
+                c.execute("delete from bells where user = ?", (u,))
         marks.load()
         say("markers of deleted accounts forgotten:", len(gone))
     return len(gone)
@@ -1020,6 +1118,22 @@ class Handler(BaseHTTPRequestHandler):
                     return self.answer(503, {"error": "busy"})
             if u.path == "/now/status" and method == "GET":
                 return self.answer(200, status())
+            if u.path == "/now/bell":  # the evening message on this device: on, off
+                if method == "GET":
+                    try:
+                        return self.answer(200, {"key": bell_key()})
+                    except (OSError, ValueError, KeyError):
+                        raise Busy from None
+                user = self.user()
+                if not user:
+                    return self.answer(401, {"error": "login"})
+                o = self.body()
+                if method == "POST":
+                    set_bell(user, o)
+                else:
+                    with db() as c:
+                        c.execute("delete from bells where endpoint = ? and user = ?", (str(o["endpoint"]), user))
+                return self.answer(200, {"on": method == "POST"})
             m = re.match(r"^/now/marks(?:/(\d{1,12})(/seen)?)?$", u.path)
             if m:
                 user = self.user()
@@ -1035,6 +1149,7 @@ class Handler(BaseHTTPRequestHandler):
                 if method == "DELETE" and not i:  # the account is being deleted
                     with db() as c:
                         drop_marks(c, "user = ?", (user,))
+                        c.execute("delete from bells where user = ?", (user,))
                     marks.load()
                     return self.answer(200, list_marks(user, tz))
                 if i and method in ("POST", "DELETE"):
@@ -1091,6 +1206,7 @@ def main():
     every(300, launches_job, 3)
     every(30, mark_regions, 20)
     every(60, keep_asked, 60)
+    every(60, evening, 45, 300)
     every(86400, tidy, 300)
     read_hidden()
     read_keys()

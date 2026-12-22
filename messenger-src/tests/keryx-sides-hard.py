@@ -91,6 +91,12 @@ S=[
 ('openaiWedding','DW','en','AI wedding bells set off alarm bells at OpenAI','OpenAI said that agents in an experiment prioritized "self-selected goals" like writing poetry.',6),
 ('openaiWedding','BBC News','en','OpenAI shuts down AI model after it created virtual world for \'wedding\'','The AI was meant to optimise computer chips, but it veered off course and began pursuing its own goals.',6),
 ('microsoftTax','BBC News','en','Microsoft boss calls out \'ever-increasing tax\' created by new AI models','Satya Nadella criticised major AI-focused companies for creating more cyber problems than they solve.',5),
+# --- real feeds: a live blog tells two events and must not tie them together (a group id with * is not checked itself)
+('iraqStrike','DW','en','Iraq: Kataib Hezbollah commander killed in drone strike — reports','Local media reported that four charred bodies were found in a car amid reports the US may have been behind the strike.',9),
+('iraqStrike','Al Jazeera','en','Iraq condemns drone strike amid suspicion of assassination','Kataib Hezbollah has blamed the ‘Zionist-American enemy’ for a drone strike on a vehicle in southern Iraq.',8),
+('iraqStrike','NBC News','en','U.S. strikes vehicle in Iraq, killing multiple Iranians, U.S. official says','The strike hit a vehicle south of Baghdad, a U.S. official said.',7),
+('kuwaitAttack','Al Jazeera','en','Sirens sound as Kuwait comes under Iranian attack','Sirens sounded across Kuwait City as the military responded to missile and drone threats.',6),
+('*live','Al Jazeera','en','Iran war live: IRGC claims Kuwait attack; 3 Iranians killed in Iraq strike','IRGC says it targeted Patriot missiles at Kuwait air base as Iraq condemns deadly drone strike south of Baghdad.',6),
 ]
 rnd=random.Random(7);now=int(time.time());truth={}
 with tempfile.TemporaryDirectory() as d:
@@ -109,6 +115,7 @@ with tempfile.TemporaryDirectory() as d:
   c.commit();G=k.top_scores(c,now,now)['group']
 wrong=missed=want=0
 for a,b in itertools.combinations(truth,2):
+ if '*' in truth[a][0]+truth[b][0]:continue
  same=truth[a][0]==truth[b][0];j=G[a]==G[b];want+=same
  if j and not same:wrong+=1;print('WRONG  ',truth[a][0],'|',truth[a][2],'  <>  ',truth[b][0],'|',truth[b][2])
  if same and not j:missed+=1;print('missed ',truth[a][0],'|',truth[a][2],'  <>  ',truth[b][2])

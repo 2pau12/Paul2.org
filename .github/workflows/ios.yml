@@ -15,14 +15,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-26, device: iPhone 17 Pro }
-          - { mac: macos-26, device: iPad Pro 11-inch (M5) }
+          - { mac: xcode-27, device: iPhone 17 Pro }
+          - { mac: xcode-27, device: iPad Pro 11-inch (M5) }
+          - { mac: xcode-27, device: iPhone Duo }
           - { mac: macos-15, device: iPhone 17 Pro }
-          - { mac: macos-15, device: iPad Pro 11-inch (M5) }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+      - name: What this Mac has
+        run: ls -d /Applications/Xcode*; xcrun simctl list devices available
       - name: Make the Xcode project
         run: bash ios/CI/project.sh
       - name: Build

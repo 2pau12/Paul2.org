@@ -601,7 +601,7 @@
 600|În Edge: apasă ⋯ sus în dreapta, apoi Aplicații, apoi Instalează Nefima.
 601|În Chrome: apasă pictograma de instalare din dreapta barei de adrese, sau ⋮, apoi Proiectează, salvează și trimite, apoi Instalează pagina ca aplicație.
 602|În Safari: alege Fișier, apoi Adaugă în Dock.
-603|Acest browser nu poate instala aplicații. Deschide nefima.com în Microsoft Edge sau Google Chrome.
+603|Acest browser nu poate instala aplicații. Deschide paul2.org în Microsoft Edge sau Google Chrome.
 604|Nefima este instalat pe acest calculator.
 605|O versiune nouă de Nefima este gata.
 606|Actualizează

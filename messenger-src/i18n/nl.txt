@@ -601,7 +601,7 @@
 600|In Edge: klik rechtsboven op ⋯, dan Apps, dan Nefima installeren.
 601|In Chrome: klik op het installatie-icoon rechts in de adresbalk, of ⋮ dan Casten, opslaan en delen, dan Pagina installeren als app.
 602|In Safari: kies Archief, dan Voeg toe aan Dock.
-603|Deze browser kan geen apps installeren. Open nefima.com in Microsoft Edge of Google Chrome.
+603|Deze browser kan geen apps installeren. Open paul2.org in Microsoft Edge of Google Chrome.
 604|Nefima is geïnstalleerd op deze computer.
 605|Er is een nieuwe versie van Nefima.
 606|Bijwerken

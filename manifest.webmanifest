@@ -1,6 +1,6 @@
 {
-  "name": "Paul2",
-  "short_name": "Paul2",
+  "name": "Nefima",
+  "short_name": "Nefima",
   "description": "Private messaging and calls. End-to-end encrypted, no ads.",
   "start_url": "/#/news",
   "scope": "/",
@@ -39,14 +39,14 @@
       "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Paul2 on a computer"
+      "label": "Nefima on a computer"
     },
     {
       "src": "/app-shots/phone.png",
       "sizes": "390x844",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Paul2 on a phone"
+      "label": "Nefima on a phone"
     }
   ]
 }

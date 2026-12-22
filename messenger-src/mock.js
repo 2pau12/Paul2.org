@@ -1,4 +1,4 @@
-/* Fake Paul2 server for local testing: data in localStorage, live updates over BroadcastChannel.
+/* Fake Nefima server for local testing: data in localStorage, live updates over BroadcastChannel.
    Open index.html?as=paul2 (or mila, sam...) - each tab can be a different person. */
 (function(){
 const AS=new URLSearchParams(location.search).get('as')||'paul2';
@@ -43,7 +43,7 @@ async function seed(){const C=crypto.subtle;
  const day=1440;
  await dm('u_mila','u_paul2','Hey! Are you coming on Saturday?',day+200);await dm('u_paul2','u_mila','Yes! What time?',day+190);await dm('u_mila','u_paul2','Around 7. Bring snacks 😄',day+185);
  await dm('u_paul2','u_mila','Deal 👍',day+180);await dm('u_mila','u_paul2','Did you finish the new website?',42);await dm('u_paul2','u_mila','Almost. It’s a proper messenger now, with calls and everything',40);
- await dm('u_mila','u_paul2','No way, show me!',38);const im=rid();db.files[im+'/photo.jpg']=pic(900,640,'#1e3a8a','#7c3aed','Paul2');await dm('u_paul2','u_mila','Here’s a sneak peek',37,{id:im,image:'photo.jpg'});
+ await dm('u_mila','u_paul2','No way, show me!',38);const im=rid();db.files[im+'/photo.jpg']=pic(900,640,'#1e3a8a','#7c3aed','Nefima');await dm('u_paul2','u_mila','Here’s a sneak peek',37,{id:im,image:'photo.jpg'});
  await dm('u_mila','u_paul2','🔥🔥🔥',36);await dm('u_mila','u_paul2','That looks really clean. Can we try a video call tonight?',3);
  await gm('u_sam',g1,'Who’s driving on Friday?',300);await gm('u_noor',g1,'I can take 3 people 🚗',290);await gm('u_paul2',g1,'I’ll bring the tent',250);
  const ph=rid();db.files[ph+'/lake.jpg']=pic(800,600,'#0ea5e9','#22c55e');await gm('u_mila',g1,'Look at this lake, it’s right next to the campsite',25,{id:ph,image:'lake.jpg'});await gm('u_sam',g1,'Perfect for swimming',12);
@@ -53,7 +53,7 @@ async function seed(){const C=crypto.subtle;
  // round 3 sample data: ticks, an announcement, stories, reports
  db.receipts.push({id:rid(),user:'u_mila',peer:'u_paul2',group:'',delivered:now(-60e3),read:now(-36*60e3)},{id:rid(),user:'u_sam',peer:'u_paul2',group:'',delivered:now(-2*864e5),read:''},
   {id:rid(),user:'u_mila',peer:'',group:'g_trip',delivered:now(-60e3),read:now(-60e3)},{id:rid(),user:'u_sam',peer:'',group:'g_trip',delivered:now(-60e3),read:now(-60e3)},{id:rid(),user:'u_noor',peer:'',group:'g_trip',delivered:now(-60e3),read:''});
- db.announcements.push({id:rid(),collectionId:'announcements',collectionName:'announcements',author:'u_paul2',text:'Welcome to Paul2 👋\nPrivate messages and calls, no ads, ever. Tip: tap ⋯ on any message and pick Remind me later.',created:now(-3*864e5)});
+ db.announcements.push({id:rid(),collectionId:'announcements',collectionName:'announcements',author:'u_paul2',text:'Welcome to Nefima 👋\nPrivate messages and calls, no ads, ever. Tip: tap ⋯ on any message and pick Remind me later.',created:now(-3*864e5)});
  const sto=(user,mins,o)=>{const x=Object.assign({id:rid(),collectionId:'stories',collectionName:'stories',user,image:'',video:'',poster:'',text:'',bg:'',viewers:db.follows.filter(f=>f.follower===user).map(f=>f.following).filter(v=>db.follows.some(f=>f.follower===v&&f.following===user)),created:now(-mins*60e3)},o);if(o.pic){x.image='s.jpg';db.files[x.id+'/s.jpg']=o.pic;delete x.pic}db.stories.push(x)};
  sto('u_mila',130,{pic:pic(720,1280,'#f97316','#db2777','Sunset'),text:'Best evening of the year 🌅'});sto('u_mila',40,{text:'Who wants to go camping next weekend? ⛺',bg:'#16a34a'});
  sto('u_sam',25,{text:'New playlist is out 🎧',bg:'#7c3aed'});sto('u_noor',300,{pic:pic(720,1280,'#0ea5e9','#1e3a8a','Beach')});
@@ -152,7 +152,7 @@ window.P2_FAKE=async(path,o,AUTH)=>{await ready;load();await new Promise(r=>setT
    const to=peer?[peer]:((DB.groups[group]||{}).members||[]).filter(x=>x!==MEID);emit('p2','',{t:'rcpt',record:res(r)},to)}save();return{items:res(out)}}
  if(p==='/api/p2/broadcast'){if(!me.mod)err(403,'Only moderators can do this.');const a={id:rid(),collectionId:'announcements',collectionName:'announcements',author:MEID,text:String(B.text||'').trim(),image:'',video:'',poster:'',created:now()};if(F.image&&F.video)err(400,'Send one photo or one video at a time.');if(!a.text&&!F.image&&!F.video)err(400,'Write a message first.');
   if(F.image){a.image='b.jpg';DB.files[a.id+'/b.jpg']=F.image.data}if(F.video){a.video='b.mp4';DB.files[a.id+'/b.mp4']=F.video.data;if(F.poster){a.poster='p.jpg';DB.files[a.id+'/p.jpg']=F.poster.data}}DB.announcements.push(a);save();emit('announcements','create',a);return Object.assign(res(a),{devices:7})}
- if(p.startsWith('/api/p2/preview')){const u=Q.get('url')||'';if(/youtu/.test(u))return{url:u,title:'Paul2 – private messaging, no ads',desc:'Paul2',image:'https://img.test/yt.jpg',site:'YouTube'};if(/example\.com/.test(u))return{url:u,title:'Example Domain',desc:'This domain is for use in illustrative examples in documents.',image:'https://img.test/ex.jpg',site:'example.com'};err(400,'This link can’t be previewed.')}
+ if(p.startsWith('/api/p2/preview')){const u=Q.get('url')||'';if(/youtu/.test(u))return{url:u,title:'Nefima – private messaging, no ads',desc:'Nefima',image:'https://img.test/yt.jpg',site:'YouTube'};if(/example\.com/.test(u))return{url:u,title:'Example Domain',desc:'This domain is for use in illustrative examples in documents.',image:'https://img.test/ex.jpg',site:'example.com'};err(400,'This link can’t be previewed.')}
  if(p==='/api/p2/group/invite'){const g=DB.groups[B.group];if(!g||!g.members.includes(MEID))err(403,'You’re not in this group.');if(B.reset&&!g.admins.includes(MEID))err(403,'Only group admins can make a new link.');if(B.reset||!g.invite){g.invite=rid()+rid()+'x';save()}return{token:g.invite}}
  if(p.startsWith('/api/p2/group/peek')){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===Q.get('t'));if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');return{id:g.id,name:g.name,meta:g.meta||'',members:g.members.length,member:g.members.includes(MEID),full:g.members.length>=20}}
  if(p==='/api/p2/group/join'){const g=Object.values(DB.groups).find(x=>x.invite&&x.invite===B.t);if(!g)err(404,'This invite link doesn’t work any more. Ask for a new one.');if(!g.members.includes(MEID)){g.members.push(MEID);save();emit('groups','update',g,g.members)}return{id:g.id}}

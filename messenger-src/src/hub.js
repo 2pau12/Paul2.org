@@ -60,7 +60,7 @@ const Hub=(()=>{
   const tight=()=>innerWidth>=760&&innerWidth<900;
   const paint=()=>{nav.classList.toggle('compact',tight()?prefs.narrow!==false:prefs.small);for(const b of $$('[data-tab]',nav))b.hidden=false;LS.set(key,prefs)};
   let sized;addEventListener('resize',()=>{clearTimeout(sized);sized=setTimeout(()=>{if(nav.isConnected&&meId())paint()},160)});
-  const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">Paul2</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);if(tight())prefs.narrow=!nav.classList.contains('compact');else prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
+  const b=document.createElement('button');b.className='rbtn hubFold';b.innerHTML=logo()+'<span class="rl">'+wordmark()+'</span>';b.title=t('Main');b.onclick=()=>{if(innerWidth<760)return drawer(false);if(tight())prefs.narrow=!nav.classList.contains('compact');else prefs.small=!prefs.small;paint()};nav.querySelector('.logo').replaceWith(b);
   paint()
   const edge=document.createElement('button'),shade=document.createElement('button');
   edge.className='railEdge';edge.ariaLabel=t('Main');shade.className='railShade';shade.ariaLabel=t('Close');
@@ -115,12 +115,12 @@ const Hub=(()=>{
  const marks=/*PUBLISHER_MARKS*/{};
  const prefsPath='/api/p2/keryx/prefs';
  const strings=()=>({
- en:'Topics|Publishers|Show my current and future follows to other Paul2 users|You can change your handle in|Nothing followed yet',
- de:'Themen|Quellen|Meine aktuellen und zukünftigen Abos anderen Paul2-Nutzern zeigen|Benutzername änderbar in|Noch keine Abos',
- nl:'Onderwerpen|Bronnen|Toon wat ik nu en later volg aan andere Paul2-gebruikers|Gebruikersnaam wijzigen over|Je volgt nog niets',
- fr:'Sujets|Sources|Afficher mes abonnements actuels et futurs aux autres utilisateurs de Paul2|Identifiant modifiable dans|Aucun abonnement',
- it:'Argomenti|Fonti|Mostra agli altri utenti Paul2 cosa seguo ora e in futuro|Nome utente modificabile tra|Nessun abbonamento',
- ro:'Subiecte|Surse|Arată celorlalți utilizatori Paul2 ce urmăresc acum și pe viitor|Nume modificabil peste|Nu urmărești nimic'
+ en:'Topics|Publishers|Show my current and future follows to other Nefima users|You can change your handle in|Nothing followed yet',
+ de:'Themen|Quellen|Meine aktuellen und zukünftigen Abos anderen Nefima-Nutzern zeigen|Benutzername änderbar in|Noch keine Abos',
+ nl:'Onderwerpen|Bronnen|Toon wat ik nu en later volg aan andere Nefima-gebruikers|Gebruikersnaam wijzigen over|Je volgt nog niets',
+ fr:'Sujets|Sources|Afficher mes abonnements actuels et futurs aux autres utilisateurs de Nefima|Identifiant modifiable dans|Aucun abonnement',
+ it:'Argomenti|Fonti|Mostra agli altri utenti Nefima cosa seguo ora e in futuro|Nome utente modificabile tra|Nessun abbonamento',
+ ro:'Subiecte|Surse|Arată celorlalți utilizatori Nefima ce urmăresc acum și pe viitor|Nume modificabil peste|Nu urmărești nimic'
  }[LANG]).split('|');
  const cleanTopic=s=>s.normalize('NFC').replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/^#+/,'').trim().replace(/\s+/g,' ').slice(0,120);
  const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
@@ -316,10 +316,10 @@ const Hub=(()=>{
   bell.type='button';bell.className='ibtn newsBell';bell.innerHTML=I('bell');bell.title=hw(5);bell.setAttribute('aria-label',hw(5));bell.setAttribute('aria-haspopup','dialog');directory.before(bell);
   const paintBell=()=>{bell.hidden=!alertsKnown;bell.classList.toggle('on',alertsOn);bell.setAttribute('aria-pressed',String(alertsOn))};
   paintBell();
-  const pushWhy=()=>({ios:t('On iPhone and iPad, notifications only work when Paul2 is added to your Home Screen.'),blocked:t('Your browser is blocking notifications for Paul2.'),unsupported:t('This browser can’t show notifications.')}[Push.state()]||'');
+  const pushWhy=()=>({ios:t('On iPhone and iPad, notifications only work when Nefima is added to your Home Screen.'),blocked:t('Your browser is blocking notifications for Nefima.'),unsupported:t('This browser can’t show notifications.')}[Push.state()]||'');
   async function setAlerts(on){
    let note='';
-   if(on&&Push.state()==='off')try{await Push.enable()}catch(e){note=e.blocked?t('Your browser is blocking notifications for Paul2.'):e.message}
+   if(on&&Push.state()==='off')try{await Push.enable()}catch(e){note=e.blocked?t('Your browser is blocking notifications for Nefima.'):e.message}
    const r=await req('/api/p2/keryx/alerts',{body:{on}});
    if(!alive())return;
    alertsOn=!!r.on;alertsKnown=true;LS.set(alertKey,alertsOn);paintBell();$('.newsAsk',body)?.remove();toast(note||hw(alertsOn?10:11))
@@ -1001,12 +1001,12 @@ const Hub=(()=>{
  // A News post sent in a chat is the post itself (Paul2, Dec 20): publisher, headline, picture and a short summary.
  // Tapping it opens the post in News. Older apps still get the headline and a link as text.
  const shareWords={
-  en:['Send post','Add a message (optional)','Send','Sent','Paul2 News','Search chats','Pick up to 10 chats.'],
-  nl:['Bericht versturen','Voeg een bericht toe (optioneel)','Versturen','Verstuurd','Paul2 Nieuws','Chats zoeken','Kies maximaal 10 chats.'],
-  fr:['Envoyer l’article','Ajouter un message (facultatif)','Envoyer','Envoyé','Paul2 Actualités','Rechercher','Choisissez au maximum 10 discussions.'],
-  de:['Beitrag senden','Nachricht hinzufügen (optional)','Senden','Gesendet','Paul2 Nachrichten','Chats suchen','Wähle bis zu 10 Chats.'],
-  it:['Invia articolo','Aggiungi un messaggio (facoltativo)','Invia','Inviato','Paul2 Notizie','Cerca chat','Scegli fino a 10 chat.'],
-  ro:['Trimite articolul','Adaugă un mesaj (opțional)','Trimite','Trimis','Paul2 Știri','Caută conversații','Alege cel mult 10 conversații.']};
+  en:['Send post','Add a message (optional)','Send','Sent','Nefima News','Search chats','Pick up to 10 chats.'],
+  nl:['Bericht versturen','Voeg een bericht toe (optioneel)','Versturen','Verstuurd','Nefima Nieuws','Chats zoeken','Kies maximaal 10 chats.'],
+  fr:['Envoyer l’article','Ajouter un message (facultatif)','Envoyer','Envoyé','Nefima Actualités','Rechercher','Choisissez au maximum 10 discussions.'],
+  de:['Beitrag senden','Nachricht hinzufügen (optional)','Senden','Gesendet','Nefima Nachrichten','Chats suchen','Wähle bis zu 10 Chats.'],
+  it:['Invia articolo','Aggiungi un messaggio (facoltativo)','Invia','Inviato','Nefima Notizie','Cerca chat','Scegli fino a 10 chat.'],
+  ro:['Trimite articolul','Adaugă un mesaj (opțional)','Trimite','Trimis','Nefima Știri','Caută conversații','Alege cel mult 10 conversații.']};
  const sw=i=>(shareWords[LANG]||shareWords.en)[i];
  function card(nw){
   if(!nw||!/^[a-f0-9]{20}$/.test(nw.id||''))return '';

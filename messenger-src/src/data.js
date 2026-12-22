@@ -148,7 +148,7 @@ const Chat={
   if(plain){if(group){const g=group;const pubs={};for(const id of g.members){const u=await user(id);if(u&&u.pubkey)pubs[id]=u.pubkey}
     const k=await E2E.key();pubs[meId()]=k.pub;body.text=await E2E.sealG(plain,pubs)}
    else{const u=await user(to);let pub=to===meId()?(await E2E.key()).pub:u&&u.pubkey;if(!pub){try{const f=await one('users',to);USERS.set(to,f);pub=f.pubkey}catch(e){}}
-    if(!pub)throw new Error(t('This person needs to open Paul2 once before you can message them.'));body.text=await E2E.seal(plain,pub)}}
+    if(!pub)throw new Error(t('This person needs to open Nefima once before you can message them.'));body.text=await E2E.seal(plain,pub)}}
   if(group)body.group=group.id;else body.to=to;
   if(file){const fd=new FormData();for(const [k,v] of Object.entries(body))fd.append(k,v);if(sealed)fd.append('enc',sealed.blob,'file.bin');else fd.append(file.kind,file.blob,file.name);body=fd}
   let r;try{r=await make('messages',body)}catch(e){

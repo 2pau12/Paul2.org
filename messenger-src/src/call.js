@@ -100,7 +100,7 @@ function mediaErr(e){const n=e&&e.name;if(n!=='NotAllowedError'&&n!=='SecurityEr
   :an?[t('Tap the icon left of the address bar (lock or sliders).'),t('Tap Permissions and set Microphone and Camera to Allow.'),t('Already allowed? Go to Settings > Apps > Chrome > Permissions and allow them.'),t('Reload the page and call again.')]
   :isIOS()?(standalone()?[t('Open your iPhone’s Settings app.'),t('Go to Apps > Safari.'),t('Set Microphone and Camera to Ask or Allow.'),t('Come back and call again.')]:[t('Tap aA (or the page icon) left of the address bar.'),t('Tap Website Settings.'),t('Set Microphone and Camera to Allow.'),t('Call again.')])
   :[t('Click the lock or settings icon left of the address bar.'),t('Set Microphone and Camera to Allow.'),t('Reload the page and call again.')];
- sheet('<h3>'+I('micoff')+' '+t('Microphone blocked')+'</h3><p>'+t('To call, Paul2 needs your microphone (and camera for video). Your browser is blocking it right now.')+'</p><ol>'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>')}
+ sheet('<h3>'+I('micoff')+' '+t('Microphone blocked')+'</h3><p>'+t('To call, Nefima needs your microphone (and camera for video). Your browser is blocking it right now.')+'</p><ol>'+st.map(x=>'<li>'+x+'</li>').join('')+'</ol>')}
 
 /* ---------- call screen ---------- */
 function draw(){let el=CALL.el;if(!inCall()){if(el)el.remove();CALL.el=null;CALL.strip=false;document.body.classList.remove('callstrip');clearInterval(CALL.tick);CALL.tick=0;barColor();return}
@@ -111,7 +111,7 @@ function draw(){let el=CALL.el;if(!inCall()){if(el)el.remove();CALL.el=null;CALL
   el.addEventListener('click',e=>{unblockSound();if(CALL.mini&&!CALL.pip&&!CALL.dragged&&!e.target.closest('button')){CALL.mini=false;draw()}else if(CALL.strip&&!e.target.closest('button,.chcall')){CALL.strip=false;draw()}CALL.dragged=false})}
  const Q=s=>el.querySelector(s);
  el.classList.toggle('mini',CALL.mini&&!CALL.pip);
-  // phones: the call becomes a strip at the top so the rest of Paul2 (a chess board, a chat) can be used
+  // phones: the call becomes a strip at the top so the rest of Nefima (a chess board, a chat) can be used
   const strip=CALL.strip&&!CALL.pip&&!isWide();el.classList.toggle('strip',strip);document.body.classList.toggle('callstrip',strip);miniPlace();barColor();
  Q('#ctitle').textContent=g?g.name:uname(USERS.get(peers[0]));
  const stat=()=>{const s=Q('#cstat');if(!s||!CALL.c)return;s.textContent=!CALL.t0||!others.length?(CALL.out?t('Ringing…'):t('Connecting…')):connected?dur((Date.now()-CALL.t0)/1000):t('Connecting…')};stat();
@@ -140,7 +140,7 @@ function draw(){let el=CALL.el;if(!inCall()){if(el)el.remove();CALL.el=null;CALL
   (navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&!matchMedia('(pointer:coarse)').matches?'<button class="cb'+(CALL.screen?' on':'')+'" type="button" data-k="screen" title="'+t('Share screen')+'" aria-label="'+t('Share screen')+'">'+I('screen')+'</button>':'')+
   '<button class="cb'+(CALL.deaf?' on':'')+'" type="button" data-k="sound" title="'+t('Sound')+'" aria-label="'+t('Sound')+'">'+I(CALL.deaf?'soundoff':'sound')+'</button>'+
   (pipOK?'<button class="cb" type="button" data-k="pip" title="'+t('Pop out')+'" aria-label="'+t('Pop out')+'">'+I('pip')+'</button>':'')+
-  (CALL.pip?'<button class="cb" type="button" data-k="back" title="'+t('Back to Paul2')+'" aria-label="'+t('Back to Paul2')+'">'+I('expand')+'</button>':isWide()?'<button class="cb" type="button" data-k="mini" title="'+(CALL.mini?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.mini?t('Full screen'):t('Minimize'))+'">'+I(CALL.mini?'expand':'minimize')+'</button>':'<button class="cb" type="button" data-k="strip" title="'+(CALL.strip?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.strip?t('Full screen'):t('Minimize'))+'">'+I(CALL.strip?'expand':'minimize')+'</button>')+
+  (CALL.pip?'<button class="cb" type="button" data-k="back" title="'+t('Back to Nefima')+'" aria-label="'+t('Back to Nefima')+'">'+I('expand')+'</button>':isWide()?'<button class="cb" type="button" data-k="mini" title="'+(CALL.mini?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.mini?t('Full screen'):t('Minimize'))+'">'+I(CALL.mini?'expand':'minimize')+'</button>':'<button class="cb" type="button" data-k="strip" title="'+(CALL.strip?t('Full screen'):t('Minimize'))+'" aria-label="'+(CALL.strip?t('Full screen'):t('Minimize'))+'">'+I(CALL.strip?'expand':'minimize')+'</button>')+
     (CALL.c&&!CALL.c.group&&Chess.on!==false?'<button class="cb chessb" type="button" data-k="chess" title="'+t('Play chess')+'" aria-label="'+t('Play chess')+'">'+I('chess')+'</button>':'')+
   '<button class="cb red" type="button" data-k="end" title="'+t('Hang up')+'" aria-label="'+t('Hang up')+'">'+I('phoneoff')+'</button>';
  el.querySelectorAll('.cbar [data-k],.shr [data-k]').forEach(b=>b.onclick=()=>({mute:()=>{CALL.muted=!CALL.muted;CALL.local&&CALL.local.getAudioTracks().forEach(x=>x.enabled=!CALL.muted);draw()},cam:camToggle,flip:flipCam,screen:shareScreen,sound:soundPick,mini:()=>{CALL.mini=!CALL.mini;draw()},strip:()=>{CALL.strip=!CALL.strip;draw()},chess:()=>Chess.fromCall(),pip:pipOpen,back:pipBack,end:()=>Call.hangup()})[b.dataset.k]())}
@@ -176,14 +176,14 @@ function miniPlace(x,y){const el=CALL.el;if(!el)return;if(!CALL.mini||CALL.pip||
  el.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,x)))+'px';el.style.top=Math.round(Math.max(top0+8,Math.min(innerHeight-h-8,y)))+'px'}
 addEventListener('resize',()=>{if(CALL.mini)miniPlace()});
 
-/* ---------- pop out: the call floats above every app, also when Paul2 is in the background ----------
+/* ---------- pop out: the call floats above every app, also when Nefima is in the background ----------
    Chrome and Edge on computers: a real little window with all the buttons (Document Picture-in-Picture).
    Safari, Firefox and phones: only the other person's video floats (normal Picture-in-Picture). */
 async function pipOpen(){if(!CALL.c||CALL.pip)return;
  if(window.documentPictureInPicture){try{
   const w=await documentPictureInPicture.requestWindow({width:340,height:300});CALL.pip=w;
   for(const n of document.querySelectorAll('style,link[rel=stylesheet]'))w.document.head.appendChild(n.cloneNode(true));
-  w.document.documentElement.className=document.documentElement.className+' pipdoc';w.document.title='Paul2';
+  w.document.documentElement.className=document.documentElement.className+' pipdoc';w.document.title='Nefima';
   CALL.mini=true;w.document.body.appendChild(CALL.el);draw();CALL.el.querySelectorAll('video').forEach(v=>{if(v.paused)playOut(v)});
   w.addEventListener('pagehide',()=>{CALL.pip=null;if(CALL.el){document.body.appendChild(CALL.el);CALL.el.querySelectorAll('video').forEach(v=>{if(v.paused)playOut(v)})}draw()});return}catch(e){CALL.pip=null;console.warn('pip',e)}}
  const v=CALL.el&&CALL.el.querySelector('.tile.vid video');

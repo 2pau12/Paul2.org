@@ -1,4 +1,4 @@
-# Paul2 Messenger source
+# Nefima Messenger source
 
 `index.html` in the repo root is built from these files. Don't edit it by hand.
 

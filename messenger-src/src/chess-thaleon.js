@@ -63,7 +63,7 @@ const ThChess={ID:'thaleon',worker:null,n:0,wait:new Map(),busy:null,
   const x=JSON.parse(JSON.stringify(now));try{CR.act(x,'thaleon',{a:'move',m:r.uci,n:CR.plyOf(x)},Date.now())}catch(e){return}
   this.put(x);Chess.tock(x,r.uci);Chess.changed(x)},
  // Paul2 (Dec 21): "what's the best move?" / "make the best move" - only in a game against Thaleon itself.
- // Never for games against people, on any site or in Paul2 (that's cheating); desk.js refuses those.
+ // Never for games against people, on any site or in Nefima (that's cheating); desk.js refuses those.
  HINT:/\b(?:best move|good move|hint|tip|help me|what should i (?:play|do)|which move|beste zet|goede zet|hint|wat moet ik spelen|meilleur coup|bon coup|indice|que dois-je jouer|beste[nr]? zug|guten zug|tipp|was soll ich spielen|cea mai bună mutare|cea mai buna mutare|indiciu|ce să mut|mossa migliore|buona mossa|suggerimento|cosa devo giocare)\b/i,
  PLAYIT:/^(?:please\s+)?(?:make|play|do|doe|speel|zet|joue|fais|spiel|mach|fă|fa|joacă|joaca|gioca|fai)\b/i,
  inGame(){const g=this.stored();return !!(g&&g.state==='play')},

@@ -15,8 +15,9 @@ class Answers(unittest.TestCase):
         def ask(q):
             return ai.answer(q, [], "en")
         self.assertIn("Thaleon", ask("What is your name?")["text"])
-        self.assertIn("messaging app", ask("What is Paul2?")["text"])
-        self.assertIn("Paul2", ask("Who founded Paul2?")["text"])
+        self.assertIn("messaging app", ask("What is Nefima?")["text"])
+        self.assertIn("Nefima", ask("What is Paul2?")["text"])
+        self.assertIn("Paul2", ask("Who founded Nefima?")["text"])
         self.assertEqual(ask("Where is dark mode?")["acts"][0]["go"], "#/settings/appearance")
         self.assertIn("moon", ai.answer("Where is dark mode?", [], "en", owner_preview=True)["text"])
         links = ask("Links to YouTube and GitHub")["acts"]

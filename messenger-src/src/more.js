@@ -1,4 +1,4 @@
-/* ================= round 3: ticks, official Paul2 chat, link previews, stories, admin ================= */
+/* ================= round 3: ticks, official Nefima chat, link previews, stories, admin ================= */
 
 /* ---------- ✓ sent  ✓✓ delivered  ✓✓ read ---------- */
 const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},said:new Map(),
@@ -26,7 +26,7 @@ const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},
   catch(e){if(e.status===404){this.off=true;return}if(!e.status)setTimeout(()=>items.forEach(it=>this.mark(it.chat,it.d,it.r)),5000)}},
  live(x){this.put(x);const k=this.key(x);if(CUR&&CUR.key===k)Conv.ticks();const c=S.convs.get(k);if(c&&c.last&&c.last.from===meId())fillChats()}};
 
-/* ---------- the official Paul2 chat (announcements to everyone) ---------- */
+/* ---------- the official Nefima chat (announcements to everyone) ---------- */
 const OFFKEY='o:paul2';
 const Official={
  list:(before)=>list('announcements',{sort:'-created',perPage:60,filter:before?'created<'+q(before):''}),
@@ -35,12 +35,12 @@ const Official={
  send:(text,file)=>{if(!file)return req('/api/p2/broadcast',{body:{text}});const fd=new FormData();fd.append('text',text||'');fd.append(file.kind,file.blob,file.name);if(file.poster)fd.append('poster',file.poster,'poster.jpg');return req('/api/p2/broadcast',{body:fd})},
  del:id=>kill('announcements',id)};
 const officialAv=cls=>'<span class="av off '+(cls||'')+'">'+logo()+'</span>';
-const VB='<span class="vb" title="Paul2" aria-label="'+'Paul2'+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+const VB='<span class="vb" title="Nefima" aria-label="'+'Nefima'+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.6l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.4l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.3 2.7 2.7L16.2 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 // moderators (reviewer) get a yellow check so they stand apart from Paul2's blue one
-const VBY=VB.replace('class="vb" title="Paul2" aria-label="Paul2"','class="vb mod" title="Moderator" aria-label="Moderator"');
+const VBY=VB.replace('class="vb" title="Nefima" aria-label="Nefima"','class="vb mod" title="Moderator" aria-label="Moderator"');
 const vb=u=>(u&&u.mod?VB:u&&u.reviewer?VBY:'')+(u&&u.ambassador?AMB():'');
-function officialInfo(){sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+officialAv('xl')+'<h3 style="margin:12px 0 4px;display:flex;gap:6px;justify-content:center;align-items:center">Paul2'+VB+'</h3><p class="hint" style="margin:0 0 14px">'+t('Official announcements')+'</p></div>'+
- '<p>'+t('This is the official Paul2 account. Only the Paul2 team can post here, and these messages go to everyone. The blue check means it’s really us.')+'</p>'+
+function officialInfo(){sheet('<div style="display:flex;flex-direction:column;align-items:center;text-align:center">'+officialAv('xl')+'<h3 style="margin:12px 0 4px;display:flex;gap:6px;justify-content:center;align-items:center">Nefima'+VB+'</h3><p class="hint" style="margin:0 0 14px">'+t('Official announcements')+'</p></div>'+
+ '<p>'+t('This is the official Nefima account. Only the Nefima team can post here, and these messages go to everyone. The blue check means it’s really us.')+'</p>'+
  '<p class="hint">'+t('Announcements are not end-to-end encrypted, because they are meant for everyone.')+'</p>')}
 
 /* ---------- link previews ---------- */
@@ -193,7 +193,7 @@ async function inviteSheet(g,adm,reset){let tok;try{tok=(await req('/api/p2/grou
   '<div class="btns"><button class="btn ghost" type="button" id="invc">'+I('copy','s')+t('Copy link')+'</button>'+(navigator.share?'<button class="btn" type="button" id="invs">'+I('send','s')+t('Share')+'</button>':'')+'</div>'+
   (adm?'<button class="btn wide line" type="button" id="invr" style="margin-top:10px">'+I('refresh','s')+t('Make a new link')+'</button><p class="hint">'+t('The old link stops working. People already in the group stay.')+'</p>':''));
  $('#invc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast(t('Copied')),()=>toast(url))};
- const sh=$('#invs');if(sh)sh.onclick=()=>navigator.share({title:g.name,text:t('Join {n} on Paul2',{n:g.name}),url}).catch(()=>{});
+ const sh=$('#invs');if(sh)sh.onclick=()=>navigator.share({title:g.name,text:t('Join {n} on Nefima',{n:g.name}),url}).catch(()=>{});
  const rr=$('#invr');if(rr)rr.onclick=async()=>{if(!await confirmBox(t('Make a new link?'),t('The old link stops working. People already in the group stay.'),t('Make a new link')))return;inviteSheet(g,adm,true)};stat('group-invite','Invite link opened',1)}
 async function joinPage(el,tok){const G=ROUTE.sub&&/^[A-Za-z0-9_-]{20,60}$/.test(ROUTE.sub)?ROUTE.sub:'';el.innerHTML='<header class="chead"><button class="ibtn back" type="button" data-go="#/chats" aria-label="'+t('Back')+'">'+I('back')+'</button><span class="who"><b style="font-size:17px">'+t('Join group')+'</b></span></header><div class="empty"><div class="card" id="jc"><p>'+t('Loading…')+'</p></div></div>';
  let p;try{p=await req('/api/p2/group/peek?t='+encodeURIComponent(tok))}catch(e){const c=$('#jc');if(c)c.innerHTML=I('link')+'<h2>'+t('Link not working')+'</h2><p>'+esc(e.message)+'</p><button class="btn" type="button" data-go="#/chats">'+t('Go to chats')+'</button>';return}
@@ -234,7 +234,7 @@ function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'com
 /* install as a computer app (Chrome / Edge install prompt, otherwise short steps) */
 const INST={ev:null};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;instBtn()});
-addEventListener('appinstalled',()=>{INST.ev=null;LS.set('p2m-installed',1);instBtn();closeSheet();toast(t('Paul2 is installed on this computer.'));stat('app-installed-pc','Installed on computer',1)});
+addEventListener('appinstalled',()=>{INST.ev=null;LS.set('p2m-installed',1);instBtn();closeSheet();toast(t('Nefima is installed on this computer.'));stat('app-installed-pc','Installed on computer',1)});
 const instOK=()=>!standalone()&&!isIOS()&&!/Android|Mobile/i.test(navigator.userAgent)&&!LS.get('p2m-installed');
 function instBtn(){const b=$('#rinst');if(!b)return;b.classList.toggle('hidden',!instOK());b.onclick=instGo}
 async function instGo(){
@@ -248,19 +248,19 @@ async function instGo(){
   const version=/name="p2-build" content="([0-9a-f]{10})"/.exec(await response.text());
   if(!version)throw Error();
   if(version[1]!==BUILD){
-   if(await confirmBox(t('A new version of Paul2 is ready.'),t('Get Paul2 for your computer'),t('Update')))location.replace(path+location.hash);
+   if(await confirmBox(t('A new version of Nefima is ready.'),t('Get Nefima for your computer'),t('Update')))location.replace(path+location.hash);
    return
   }
   if(INST.ev&&!navigator.userActivation?.isActive){
-   if(!await confirmBox(t('Get Paul2 for your computer'),t('Paul2 opens in its own window, like a normal app, and gets its own icon.'),t('Get app')))return
+   if(!await confirmBox(t('Get Nefima for your computer'),t('Nefima opens in its own window, like a normal app, and gets its own icon.'),t('Get app')))return
   }
  }catch{
   toast(({en:'Could not check the live version. Try again online.',de:'Versionsprüfung fehlgeschlagen. Bitte online erneut versuchen.',nl:'Versiecontrole mislukt. Probeer het online opnieuw.',fr:'Vérification impossible. Réessayez en ligne.',it:'Verifica non riuscita. Riprova online.',ro:'Verificarea versiunii a eșuat. Reîncearcă online.'})[LANG]);return
  }finally{clearTimeout(timer);INST.checking=false}
  if(INST.ev){const e=INST.ev;INST.ev=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){LS.set('p2m-installed',1);instBtn()}}catch(x){}return}
  const ua=navigator.userAgent,edge=/Edg\//.test(ua),chrome=!edge&&/Chrome\//.test(ua)&&!/OPR\//.test(ua),safari=!/Chrome|Chromium|Edg/.test(ua)&&/Safari\//.test(ua);
- const step=edge?t('In Edge: click ⋯ at the top right, then Apps, then Install Paul2.'):chrome?t('In Chrome: click the install icon at the right of the address bar, or ⋮ then Cast, save and share, then Install page as app.'):safari?t('In Safari: choose File, then Add to Dock.'):t('This browser can’t install apps. Open paul2.org in Microsoft Edge or Google Chrome.');
- sheet('<h3>'+I('download')+' '+t('Get Paul2 for your computer')+'</h3><p>'+t('Paul2 opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
+ const step=edge?t('In Edge: click ⋯ at the top right, then Apps, then Install Nefima.'):chrome?t('In Chrome: click the install icon at the right of the address bar, or ⋮ then Cast, save and share, then Install page as app.'):safari?t('In Safari: choose File, then Add to Dock.'):t('This browser can’t install apps. Open paul2.org in Microsoft Edge or Google Chrome.');
+ sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
 const BUILD='/*BUILD*/';let updLast=0,updShown=false;
@@ -268,6 +268,6 @@ async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))ret
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
   if(document.hidden&&!busyNow){location.reload();return}
-  updShown=true;const el=document.createElement('div');el.className='updbar';el.setAttribute('role','status');el.innerHTML='<span>'+t('A new version of Paul2 is ready.')+'</span><button class="btn" type="button">'+I('refresh','s')+t('Update')+'</button><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x','s')+'</button>';
+  updShown=true;const el=document.createElement('div');el.className='updbar';el.setAttribute('role','status');el.innerHTML='<span>'+t('A new version of Nefima is ready.')+'</span><button class="btn" type="button">'+I('refresh','s')+t('Update')+'</button><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x','s')+'</button>';
   el.querySelector('.btn').onclick=()=>location.reload();el.querySelector('.ibtn').onclick=()=>el.remove();document.body.appendChild(el)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(()=>checkUpdate(true),20*60e3);setTimeout(()=>checkUpdate(true),15e3);

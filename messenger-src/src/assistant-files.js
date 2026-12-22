@@ -9,7 +9,7 @@ const ThFiles={
  SERVER:/\.(pdf|docx|pptx)$/i,
  conv:m=>m&&typeof m.c==='string'&&m.c?m.c:'main',
  newId:()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
- // Reads a File into text. PDF, Word and PowerPoint are converted by the Paul2 server (send = body=>post(...)).
+ // Reads a File into text. PDF, Word and PowerPoint are converted by the Nefima server (send = body=>post(...)).
  async read(file,send){
   if(!file||!file.size)throw Error('empty');
   if(file.size>10*1024*1024)throw Error('large');

@@ -5,7 +5,7 @@ function t(s,vars){let r=(LANG!=='en'&&TR[LANG]&&TR[LANG][s])||s;if(vars)for(con
 function setLang(l){LANG=l;LS.set('p2m-lang',l);document.documentElement.lang=l;savePrefs({lang:l})}
 
 // 'mono' = black and white like X (Paul2, Dec 21: "black and white not blue"), the default; the colours stay to pick
-const ACCENTS=[['#1d9bf0','Paul2'],['mono','Graphite'],['#2b5cff','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red']];
+const ACCENTS=[['#1d9bf0','Nefima'],['mono','Graphite'],['#2b5cff','Blue'],['#0f9d8a','Teal'],['#1fa855','Green'],['#7c4dff','Purple'],['#e5407a','Pink'],['#f07c1e','Orange'],['#e5484d','Red']];
 const WALLS={
  none:['None',''],
  dots:['Dots','radial-gradient(color-mix(in srgb,var(--text) 9%,transparent) 1px,transparent 1.4px)','18px 18px'],
@@ -16,8 +16,8 @@ const WALLS={
  sunset:['Sunset','linear-gradient(170deg,color-mix(in srgb,#f07c1e 16%,var(--chatbg)),color-mix(in srgb,#e5407a 12%,var(--chatbg)) 50%,color-mix(in srgb,#7c4dff 12%,var(--chatbg)))','cover'],
  night:['Night','radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 45%),radial-gradient(circle at 85% 80%,color-mix(in srgb,#7c4dff 20%,transparent),transparent 45%)','cover']};
 const PDEF={theme:'system',accent:'#1d9bf0',wall:'none',fs:15,bubble:'round',density:'normal',enter:!matchMedia('(pointer:coarse)').matches,sounds:true,bigemoji:true,clock:'auto',muted:{},receipts:true,linkprev:true,typing:true};
-// Paul2 blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
-// Dec 21 22:44 Paul2: like Twitter before X, blue accents instead of black: everyone who never picked a colour gets Twitter blue
+// Nefima blue was the default before Dec 21; nobody chose it on purpose then, so it becomes black and white too
+// Dec 21 22:44 Nefima: like Twitter before X, blue accents instead of black: everyone who never picked a colour gets Twitter blue
 // Dec 21 23:03: no more colour, text size, bubble or list choices; everyone gets the same look (theme and wallpaper stay)
 const monoFix=p=>Object.assign(p,{accent:'#1d9bf0',fs:15,bubble:'round',density:'normal',wall:'none'});
 let PREFS=monoFix(Object.assign({},PDEF,LS.get('p2m-prefs')||{}));
@@ -30,7 +30,7 @@ const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isDark(){return PREFS.theme==='dark'||(PREFS.theme==='system'&&darkMQ.matches)}
 function applyPrefs(){const r=document.documentElement,st=r.style;r.classList.toggle('dark',isDark());r.classList.toggle('compact',PREFS.density==='compact');
  r.classList.toggle('mono',PREFS.accent==='mono'||!PREFS.accent);if(PREFS.accent==='mono'||!PREFS.accent)st.removeProperty('--accent');else st.setProperty('--accent',PREFS.accent);st.setProperty('--fs',PREFS.fs+'px');
- // bubbles are squarer since Dec 21 (Paul2: "the chat bubbles should be more squared")
+ // bubbles are squarer since Dec 21 (Nefima: "the chat bubbles should be more squared")
  st.setProperty('--r-bubble',{round:'12px',soft:'8px',square:'4px'}[PREFS.bubble]||'12px');
  const w=WALLS[PREFS.wall]||WALLS.none;st.setProperty('--wall',w[1]||'none');st.setProperty('--wall-size',w[2]||'auto');
  barColor();document.documentElement.lang=LANG}

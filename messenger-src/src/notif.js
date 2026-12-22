@@ -1,16 +1,16 @@
 /* ================= Notifications (Paul2, Dec 21: "a notifications window too at the bottom", like X) =================
-   One list of what needs you: friend requests, missed calls, reminders that are due and messages from Paul2.
+   One list of what needs you: friend requests, missed calls, reminders that are due and messages from Nefima.
    Nothing new is stored: it is built from what the app already loads (S.reqs, S.calls, REM.list, S.notices). */
 const Notif=(()=>{
  const words={
-  en:['Notifications','sent you a friend request','Missed call','Missed video call','Reminder','Message from Paul2','Nothing new','Friend requests, missed calls and reminders show up here.','Accept','Open','The Paul2 team answered you'],
-  nl:['Meldingen','stuurde je een vriendschapsverzoek','Gemiste oproep','Gemiste video-oproep','Herinnering','Bericht van Paul2','Niets nieuws','Vriendschapsverzoeken, gemiste oproepen en herinneringen komen hier.','Accepteren','Openen','Het Paul2-team heeft je geantwoord'],
-  fr:['Notifications','t’a envoyé une demande d’ami','Appel manqué','Appel vidéo manqué','Rappel','Message de Paul2','Rien de nouveau','Les demandes d’ami, appels manqués et rappels apparaissent ici.','Accepter','Ouvrir','L’équipe Paul2 t’a répondu'],
-  de:['Mitteilungen','hat dir eine Freundschaftsanfrage geschickt','Verpasster Anruf','Verpasster Videoanruf','Erinnerung','Nachricht von Paul2','Nichts Neues','Freundschaftsanfragen, verpasste Anrufe und Erinnerungen erscheinen hier.','Annehmen','Öffnen','Das Paul2-Team hat dir geantwortet'],
-  ro:['Notificări','ți-a trimis o cerere de prietenie','Apel ratat','Apel video ratat','Memento','Mesaj de la Paul2','Nimic nou','Cererile de prietenie, apelurile ratate și mementourile apar aici.','Acceptă','Deschide','Echipa Paul2 ți-a răspuns'],
-  it:['Notifiche','ti ha inviato una richiesta di amicizia','Chiamata persa','Videochiamata persa','Promemoria','Messaggio da Paul2','Niente di nuovo','Le richieste di amicizia, le chiamate perse e i promemoria compaiono qui.','Accetta','Apri','Il team Paul2 ti ha risposto']};
+  en:['Notifications','sent you a friend request','Missed call','Missed video call','Reminder','Message from Nefima','Nothing new','Friend requests, missed calls and reminders show up here.','Accept','Open','The Nefima team answered you'],
+  nl:['Meldingen','stuurde je een vriendschapsverzoek','Gemiste oproep','Gemiste video-oproep','Herinnering','Bericht van Nefima','Niets nieuws','Vriendschapsverzoeken, gemiste oproepen en herinneringen komen hier.','Accepteren','Openen','Het Nefima-team heeft je geantwoord'],
+  fr:['Notifications','t’a envoyé une demande d’ami','Appel manqué','Appel vidéo manqué','Rappel','Message de Nefima','Rien de nouveau','Les demandes d’ami, appels manqués et rappels apparaissent ici.','Accepter','Ouvrir','L’équipe Nefima t’a répondu'],
+  de:['Mitteilungen','hat dir eine Freundschaftsanfrage geschickt','Verpasster Anruf','Verpasster Videoanruf','Erinnerung','Nachricht von Nefima','Nichts Neues','Freundschaftsanfragen, verpasste Anrufe und Erinnerungen erscheinen hier.','Annehmen','Öffnen','Das Nefima-Team hat dir geantwortet'],
+  ro:['Notificări','ți-a trimis o cerere de prietenie','Apel ratat','Apel video ratat','Memento','Mesaj de la Nefima','Nimic nou','Cererile de prietenie, apelurile ratate și mementourile apar aici.','Acceptă','Deschide','Echipa Nefima ți-a răspuns'],
+  it:['Notifiche','ti ha inviato una richiesta di amicizia','Chiamata persa','Videochiamata persa','Promemoria','Messaggio da Nefima','Niente di nuovo','Le richieste di amicizia, le chiamate perse e i promemoria compaiono qui.','Accetta','Apri','Il team Nefima ti ha risposto']};
  const w=i=>(words[LANG]||words.en)[i];
- // the number on the bell: friend requests to me, missed calls not seen yet, messages from Paul2, support answers not read yet
+ // the number on the bell: friend requests to me, missed calls not seen yet, messages from Nefima, support answers not read yet
  const supNew=()=>{try{return Sup.list.filter(Sup.unread)}catch(e){return[]}};
  const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length+Math.min((S.convs.get(OFFKEY)||{}).unread||0,(S.ann||[]).length)+supNew().length;
  function items(){
@@ -22,7 +22,7 @@ const Notif=(()=>{
    out.push({at:x.at,html:row('<span class="av nbadge">'+I('clock')+'</span>','<b>'+esc(w(4))+'</b>'+(cv?' · '+esc(convName(cv)):''),x.at,'','#/'+k.replace(':','/'))})}
   // an answer from support: the Support button is only in Settings now, so an answer has to show up here
   for(const f of supNew())out.push({at:f.last||f.created,html:row('<span class="av nbadge">'+I('feedback')+'</span>','<b>'+esc(w(10))+'</b><span class="ntext">'+esc(String(f.text||'').slice(0,120))+'</span>',f.last||f.created,'','#/support/'+f.id)});
-  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Paul2</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/paul2')});
+  for(const a of (S.ann||[]).slice(0,10))out.push({at:a.created,html:row(officialAv(''),'<b>Nefima</b>'+VB+'<span class="ntext">'+esc(String(a.text||'').slice(0,240))+'</span>',a.created,'','#/o/paul2')});
   for(const n of S.notices||[])out.push({at:n.created,html:row(officialAv(''),'<b>'+esc(w(5))+'</b><span class="ntext">'+esc(n.text||'')+'</span>',n.created,'','',n.id)});
   return out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
  function row(pic,text,at,end,go,notice){

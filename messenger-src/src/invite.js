@@ -30,7 +30,7 @@ async function invitePage(el){
  const fr=(d.friends||[]);
  el.innerHTML=head+'<div class="pane invp"><div class="wrap">'+
   '<div class="invhero"><span class="invbig">'+AMB()+'</span><h2>'+(amb?t('You’re an Ambassador'):t('Get the Ambassador badge'))+'</h2>'+
-  '<p>'+(amb?t('Everyone sees the badge next to your name. Thanks for bringing friends to Paul2.'):t('When 2 friends join Paul2 with your invite, you get this badge next to your name.'))+'</p>'+
+  '<p>'+(amb?t('Everyone sees the badge next to your name. Thanks for bringing friends to Nefima.'):t('When 2 friends join Nefima with your invite, you get this badge next to your name.'))+'</p>'+
   (amb?'<div class="invme">'+av(u,'sm')+'<b class="vbn"><span class="vbt">'+esc(uname(u))+'</span>'+vb(u)+'</b></div>':
    '<div class="invprog" role="progressbar" aria-valuemin="0" aria-valuemax="'+need+'" aria-valuenow="'+n+'"><div class="invbar">'+steps+'</div><b>'+t('{n} joined',{n:n+'/'+need})+'</b></div>')+'</div>'+
   '<div class="group"><div class="gt">'+t('Your invite link')+'</div><div class="item invlink"><span class="t"><b>'+esc(url.replace('https://',''))+'</b><small>'+t('Friends can also type @{u} when they sign up.').replace('{u}',esc(u.username||''))+'</small></span></div>'+
@@ -39,5 +39,5 @@ async function invitePage(el){
   '<p class="hint" style="margin:0 4px 24px">'+t('A friend counts once they’ve confirmed their email. You can’t invite yourself or an account that already exists.')+'</p>'+
   '</div></div>';
  $('#invcp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast(t('Copied')));
- const sh=$('#invsh'),msg=t('Join me on Paul2, I use it to chat and call. Sign up with my invite:');
- sh.onclick=async()=>{stat('invite-share','Shared an invite link',1);if(navigator.share){try{await navigator.share({title:'Paul2',text:msg,url})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(msg+' '+url);toast(t('Copied'))}}}
+ const sh=$('#invsh'),msg=t('Join me on Nefima, I use it to chat and call. Sign up with my invite:');
+ sh.onclick=async()=>{stat('invite-share','Shared an invite link',1);if(navigator.share){try{await navigator.share({title:'Nefima',text:msg,url})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(msg+' '+url);toast(t('Copied'))}}}

@@ -50,7 +50,7 @@ const Backup={ITERS:1000000,
   if(o.wire)o.wire(s);for(const i of s.querySelectorAll('.pin'))i.oninput=()=>{i.value=i.value.replace(/\D/g,'').slice(0,4);er('');if(i.value.length===4){const n=s.querySelectorAll('.pin');const j=[...n].indexOf(i);if(n[j+1]&&!n[j+1].value)n[j+1].focus()}};
   f.onsubmit=e=>{e.preventDefault();const p=$('#bp1').value;if(!/^\d{4}$/.test(p))return er(t('The PIN is 4 numbers.'));if(o.confirm&&p!==$('#bp2').value)return er(t('The two PINs aren’t the same.'));
    busy($('#bkgo'),async()=>{er('');try{await o.go(p);obs.disconnect();closeSheet();res(true)}catch(x){er(x.message)}})}})},
- async setup(){const ok=await this.pinSheet({title:t('Create a PIN'),text:t('Pick 4 numbers. Your chat keys are backed up, locked with this PIN. On a new phone or computer, log in and type it to see all your messages. Paul2 can’t see or reset your PIN, so pick one you’ll remember.'),ok:t('Turn on backup'),confirm:1,go:p=>this.set(p)});
+ async setup(){const ok=await this.pinSheet({title:t('Create a PIN'),text:t('Pick 4 numbers. Your chat keys are backed up, locked with this PIN. On a new phone or computer, log in and type it to see all your messages. Nefima can’t see or reset your PIN, so pick one you’ll remember.'),ok:t('Turn on backup'),confirm:1,go:p=>this.set(p)});
   if(ok)toast(t('Chat backup is on'));return ok},
  // this device doesn't know the PIN yet: unlock the backup (which also brings older messages here)
  async enter(info){const ok=await this.pinSheet({title:t('Enter your PIN'),text:t('Unlock your chat backup on this device. Messages from the backup become readable here, and the backup stays up to date.'),ok:t('Unlock'),

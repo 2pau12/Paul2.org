@@ -17,7 +17,7 @@ function parseRoute(){let h=decodeURIComponent(location.hash||'').replace(/^#\/?
  return r}
 
 function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(sideFold,0);setTimeout(Hub.rail,0);document.body.insertAdjacentHTML('beforeend',
- '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Paul2 for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
+ '<div id="app"><nav class="rail" aria-label="'+t('Main')+'"><div class="logo">'+logo()+'</div><button class="rbtn inst hidden" type="button" id="rinst" title="'+t('Get Nefima for your computer')+'">'+I('download')+'<span class="rl">'+t('Get app')+'</span></button>'+
   // X's order: Home (News), Notifications, Chats, Thaleon, then the rest. Settings is a row only in the phone's slide-out menu.
  [['news','home','Home'],['notifications','bell','Notifications'],['chats','chat','Chats'],['thaleon','thaleon','Thaleon'],['bookmarks','bookmark','Bookmarks'],['calls','phone','Calls'],['contacts','users','Contacts'],['settings','settings','Settings']].map(([k,i,l])=>'<button class="rbtn'+(k==='settings'?' phoneOnly':'')+'" type="button" data-tab="'+k+'" title="'+tabT(l)+'">'+I(i)+'<span class="rl">'+tabL(l)+'</span><span class="badge hidden"></span></button>').join('')+
  '<div class="grow"></div><div class="rbtn me accountStamp"></div></nav>'+
@@ -33,7 +33,7 @@ const tabL=l=>NAVW[l]?NAVW[l][LANG]||NAVW[l].en:l==='Notifications'?Notif.w(0):H
 function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&c.kind!=='o'&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
- set('chats',n);set('notifications',Notif.count());set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Paul2'}
+ set('chats',n);set('notifications',Notif.count());set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Nefima'}
 
 async function route(){if(!me())return;if(location.hash==='#/profile'||location.hash==='#/settings/profile')history.replaceState(null,'','#/settings/account');const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
@@ -62,7 +62,7 @@ function chatList(el){
   $('#cfilt').onclick=()=>menu(CFILT.map(([k,l,i])=>({icon:S.filter===k?'check':i,label:t(l),run:()=>{S.filter=k;fillChats()}})));
   $('#cnew').onclick=()=>menu([{icon:'chat',label:t('New chat'),run:()=>go('#/new')},{icon:'users',label:t('New group'),run:()=>go('#/newgroup')}])}
  fillChats()}
-function convName(c){if(c.kind==='o')return'Paul2';if(c.kind==='a')return'Thaleon';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
+function convName(c){if(c.kind==='o')return'Nefima';if(c.kind==='a')return'Thaleon';if(c.kind==='g'){const g=S.groups.get(c.id);return g?g.name:t('Group')}return uname(USERS.get(c.id))}
 function convAv(c,cls){return c.kind==='a'?aiAv(cls):c.kind==='o'?officialAv(cls):c.kind==='g'?gav(S.groups.get(c.id),cls):sav(USERS.get(c.id),cls)}
 function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?'<span>'+t('Weather, sums, quick facts. Ask anything.')+'</span>':'';let s;
  if(m.plain===null)s=I('lock')+'<span>'+t('Encrypted message')+'</span>';
@@ -76,7 +76,7 @@ function snippet(m,c){if(!m)return c.kind==='g'?t('Group created'):c.kind==='a'?
 function fillChats(){const box=$('#clist');if(!box)return;$$('#side [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===S.filter));
  const ban=$('#banners');if(ban)ban.innerHTML=banners();wireBanners();const cf=$('#cfilt span');if(cf){const f=CFILT.find(x=>x[0]===S.filter)||CFILT[0];cf.textContent=t(f[1])}
  if(!S.loaded){box.innerHTML=skeleton();return}
- // Paul2's messages to everyone are in Notifications now, not in the chats list (Paul2, Dec 21)
+ // Nefima's messages to everyone are in Notifications now, not in the chats list (Paul2, Dec 21)
  let cs=[...S.convs.values()].filter(c=>c.kind!=='a'&&c.kind!=='o').sort((a,b)=>(b.at||'').localeCompare(a.at||''));
  const remOf=k=>REM.list.filter(r=>r.chat===k&&!r.done).sort((a,b)=>Rem.due(b)-Rem.due(a)||a.at.localeCompare(b.at))[0];
  if(S.filter==='unread')cs=cs.filter(c=>c.unread||(remOf(c.key)&&Rem.due(remOf(c.key))));if(S.filter==='groups')cs=cs.filter(c=>c.kind==='g');
@@ -95,7 +95,7 @@ const skeleton=()=>'<div aria-hidden="true">'+'<div class="row"><span class="av"
 function banners(){let h='';if(!me())return'';
  if(!me().verified)h+='<button class="banner warn" type="button" data-b="verify">'+I('mail')+'<span><b>'+t('Confirm your email')+'</b>'+t('Until then you can’t send messages or call. Tap to send the email again.')+'</span></button>';
  const ps=Push.state();if((ps==='off'||ps==='ios')&&!LS.get('p2m-nopushbanner'))h+='<button class="banner" type="button" data-b="push">'+I('bell')+'<span><b>'+t('Turn on notifications')+'</b>'+t('Get alerts for new messages and calls.')+'</span></button>';
- for(const n of S.notices)h+='<button class="banner warn" type="button" data-b="notice" data-id="'+n.id+'">'+I('info')+'<span><b>'+t('Message from Paul2')+'</b>'+esc(n.text)+'</span></button>';
+ for(const n of S.notices)h+='<button class="banner warn" type="button" data-b="notice" data-id="'+n.id+'">'+I('info')+'<span><b>'+t('Message from Nefima')+'</b>'+esc(n.text)+'</span></button>';
  return h}
 function wireBanners(){$$('#banners [data-b]').forEach(b=>b.onclick=async()=>{const k=b.dataset.b;
  if(k==='verify'){try{await Auth.verify(me().email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}}
@@ -123,7 +123,7 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
 function emptyMain(el){const r=ROUTE;let h,p;
  if(r.tab==='calls'){h=t('Calls');p=t('Call your friends and groups. Calls are end-to-end encrypted.')}
  else if(r.tab==='contacts'){h=t('Contacts');p=t('Find friends by their @username and send a friend request.')}
- else{h='Paul2';p=t('Pick a chat on the left, or start a new one.')}
+ else{h='Nefima';p=t('Pick a chat on the left, or start a new one.')}
  el.innerHTML='<div class="empty"><div class="card"><div class="logo">'+logo()+'</div><h2>'+esc(h)+'</h2><p>'+esc(p)+'</p><div class="lockline">'+I('lock')+t('Your messages are end-to-end encrypted')+'</div></div></div>'}
 
 function drawDrawer(){const d=$('#drawer'),r=ROUTE;const on=(r.view==='u'||r.view==='g')&&r.sub==='i';d.classList.toggle('on',on);if(!on){d.innerHTML='';return}
@@ -290,7 +290,7 @@ setInterval(()=>{if(!me()||document.hidden)return;if(RT.state!=='open'||Date.now
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){catchUp();Call.poll();if(CUR)Push.clear('chat-'+CUR.id)}});
 
 /* ---------- start ---------- */
-async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">Paul2</div></div><div class="lbar"><i></i></div></div>');
+async function boot(){applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  if(AUTH)await Auth.refresh();
@@ -306,7 +306,7 @@ async function startApp(isNew){if(!me().verified)return authScreen('verify',{isN
  if(window.crypto&&crypto.subtle){if(Link.needed())Link.screen();else E2E.key().then(()=>{Backup.sync();Backup.nudge()}).catch(()=>{})}
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
  route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();afterFirstLoad();Call.poll();
- if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Paul2! Pick a name and a picture.'))},300)}
+ if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Nefima! Pick a name and a picture.'))},300)}
 window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open');Hub.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */
 if(isIOS()&&standalone()){const de=document.documentElement;de.classList.add('iosapp');
@@ -350,5 +350,5 @@ function phoneMe(){if(!me())return;for(const h of $$('#app .shead,#app .hubHead'
  if(h.classList.contains('hubHead')&&!h.querySelector('.phLogo'))h.insertAdjacentHTML('beforeend','<span class="phLogo" aria-hidden="true">'+logo()+'</span>')}}
 new MutationObserver(()=>{if($('#app'))phoneMe()}).observe(document.documentElement,{childList:true,subtree:true});
 
-// Paul2's messages to everyone: a new account only sees the ones sent after it was made (Paul2, Dec 22)
+// Nefima's messages to everyone: a new account only sees the ones sent after it was made (Paul2, Dec 22)
 function annMine(list){const since=String((me()&&me().created)||'');return since?list.filter(a=>String(a.created||'')>=since):list}

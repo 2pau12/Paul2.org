@@ -936,6 +936,8 @@ const Hub=(()=>{
    try{
     while(alive()&&typing()&&wanted&&!answers.has(wanted)){
      const q=wanted,r=await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});
+     // The server has just started and is still making its list: ask again in a moment.
+     if(r.warming){await pause(1500);continue}
      answers.set(q,r);if(answers.size>80)answers.delete(answers.keys().next().value);findKeep(r.items);
      if(alive()&&typing()&&plainText(wanted).startsWith(plainText(q)))paintSuggest();
      await pause(60)
@@ -1012,7 +1014,7 @@ const Hub=(()=>{
   async function meant(q,n){
    if(Date.now()<suggestOff)return;
    try{
-    const r=answers.get(q)||await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});answers.set(q,r);
+    const r=answers.get(q)||await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});if(!r.warming)answers.set(q,r);
     if(!alive()||n!==seq)return;
     const terms=(r.terms||[]).filter(v=>plainText(v)!==plainText(q)).slice(0,4);if(!terms.length)return;
     const box=document.createElement('section');box.className='findRecent';box.innerHTML='<header><h3></h3></header><div class="newsChips"></div>';$('h3',box).textContent=findWords()[2]+' …?';

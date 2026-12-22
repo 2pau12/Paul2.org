@@ -108,7 +108,7 @@ const Conv={
   if(m.cg&&m.plain!==null){cls+=' chessb';body=Chess.card(m)+meta}
   else if(m.nw&&m.plain!==null){cls+=' newsb';body=Hub.card(m.nw)+(m.nw.m?'<span class="nwnote">'+P2Faces.render(rich(m.nw.m))+'</span>':'')+meta}
   else if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
-  else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
+  else{let quote='';if(m.re)quote='<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
    if(m.f)media=Media.html(m.f);

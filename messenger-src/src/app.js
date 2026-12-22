@@ -40,7 +40,7 @@ async function route(){if(!me())return;if(location.hash==='#/profile'||location.
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
  document.body.classList.toggle('hub-open',['news','search','profile'].includes(r.view));const detail=['news','search','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
- drawSide();await drawMain();drawDrawer()}
+ drawSide();await drawMain();if(me())drawDrawer()}   // an old login can end while the page is drawn
 window.addEventListener('hashchange',()=>{closeSheet();route()});
 window.addEventListener('resize',()=>{if(ROUTE.view==='settings'&&!ROUTE.id&&isWide())go('#/settings/account')});
 

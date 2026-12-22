@@ -3,6 +3,7 @@ import sys,tempfile,json,time,datetime as dt,threading,os
 from pathlib import Path
 sys.path.insert(0,sys.argv[1] if len(sys.argv)>1 else 'server/ai')
 import keryx as k
+k.ai_allowed=lambda source:True   # publishers that say no to AI: keryx-no-ai.py
 now=int(time.time())
 xml=f"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><language>nl</language><item><title>Gevangene ontsnapt uit gevangenis</title><link>https://www.vrt.be/vrtnws/test-story</link><pubDate>{dt.datetime.fromtimestamp(now,dt.timezone.utc).isoformat()}</pubDate><description>De politie onderzoekt een ontsnapping uit een Belgische gevangenis. Er is een onderzoek ingesteld en lokale autoriteiten hebben een verklaring gepubliceerd. Het nieuwsbericht geeft aanvullende informatie over het onderzoek en de omstandigheden van de ontsnapping.</description><media:group><media:content url="https://www.vrt.be/vrtnws/test.jpg" type="image/jpeg" width="640"/><media:content url="https://evil.example/x.mp4" type="video/mp4"/></media:group></item></channel></rss>""".encode()
 story=next(k.rss(xml,'VRT NWS','World','vrt.be'))

@@ -5,8 +5,8 @@
    Without a key the picker says GIF search is coming soon. (The old animated-emoji stickers were removed, Paul2 Dec 11.) */
 const GIF={key:null,at:0,cust:null,
  async getKey(){if(this.key!==null&&Date.now()-this.at<10*60e3)return this.key;try{const r=await req('/api/p2/gif/key');this.key=r.key||''}catch(e){this.key=this.key||''}this.at=Date.now();return this.key},
- // a random id for this device so KLIPY can rank results (never your account)
- customer(){if(!this.cust){this.cust=LS.get('p2m-gifid');if(!this.cust){this.cust=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));LS.set('p2m-gifid',this.cust)}}return this.cust},
+ // KLIPY asks for an id. It is random, new every time the app opens and never stored, so nobody can be followed with it.
+ customer(){if(!this.cust){LS.set('p2m-gifid',null);this.cust=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)}return this.cust},
  region(){const p=(navigator.language||'').split('-')[1];return p&&/^[a-z]{2}$/i.test(p)?p.toLowerCase():({nl:'be',fr:'be',de:'de',ro:'ro',it:'it'})[LANG]||'us'},
  url(path,o){return'https://api.klipy.com/api/v1/'+encodeURIComponent(this.key)+'/gifs/'+path+(o?'?'+new URLSearchParams(o):'')},
  // only KLIPY https files with a real size get through

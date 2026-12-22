@@ -1149,5 +1149,8 @@
   "Last problem: {e}",
   "Choose the key file (.p8)",
   "That isn’t the key file. Its name starts with AuthKey_ and ends with .p8.",
-  "The Key ID and the Team ID are 10 letters and numbers each."
+  "The Key ID and the Team ID are 10 letters and numbers each.",
+  "Continue with Apple",
+  "Sign up with Apple",
+  "Apple login isn’t available right now."
 ]

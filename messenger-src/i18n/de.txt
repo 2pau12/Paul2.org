@@ -1149,3 +1149,6 @@
 1148|Schlüsseldatei auswählen (.p8)
 1149|Das ist nicht die Schlüsseldatei. Ihr Name beginnt mit AuthKey_ und endet auf .p8.
 1150|Die Key ID und die Team ID haben jeweils 10 Buchstaben und Ziffern.
+1151|Weiter mit Apple
+1152|Mit Apple registrieren
+1153|Die Anmeldung mit Apple ist gerade nicht verfügbar.

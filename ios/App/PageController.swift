@@ -191,6 +191,7 @@ final class PageController: UIViewController {
         case "weblogin":
             guard let u = (m["url"] as? String).flatMap(URL.init(string:)), u.scheme == "https" else { return nil }
             return await signIn(u)
+        case "apple": return await AppleLogin.ask()
         case "haptic": Haptics.play(m["k"] as? String ?? "")
         case "small": RootController.shared.minimize()
         case "ask": return await ask(m)

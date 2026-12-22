@@ -1149,3 +1149,6 @@
 1148|Alege fișierul cheii (.p8)
 1149|Acesta nu e fișierul cheii. Numele lui începe cu AuthKey_ și se termină cu .p8.
 1150|Key ID și Team ID au fiecare 10 litere și cifre.
+1151|Continuă cu Apple
+1152|Înscrie-te cu Apple
+1153|Conectarea cu Apple nu e disponibilă acum.

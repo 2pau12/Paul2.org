@@ -25,6 +25,10 @@ jobs:
         run: bash ios/CI/build.sh
       - name: Test
         run: bash ios/CI/test.sh
+      - uses: actions/setup-go@v6     # for the server in the next step
+        with:
+          go-version: '1.27'
+          cache: false
       - name: Real calls with the website
         run: bash ios/CI/calltest.sh
       - name: The version for real devices

@@ -84,6 +84,10 @@ if(NAT.on){
   if(r&&r.url){location.replace('/'+new URL(r.url).search);return new Promise(()=>{})}
   LS.set('paul2-oauth',null);if(r&&r.error)throw new Error(r.error)};
 
+ /* Apple's own login sheet. Only in the app: Apple asks for it where Google is offered too. null = changed their mind */
+ Auth.apple=async age=>{const m=await Auth.methods();if(!((m.oauth2||{}).providers||[]).some(x=>x.name==='apple'))throw new Error(t('Apple login isn’t available right now.'));
+  const r=await NAT.ask('apple');if(r&&r.code)return Auth.oauth({provider:'apple',code:r.code},age,r.name?{name:r.name}:null);if(r&&r.error)throw new Error(r.error);return null};
+
  // the app fetches new versions of this page itself
  checkUpdate=async()=>{};
 

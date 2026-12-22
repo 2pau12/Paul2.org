@@ -1149,3 +1149,6 @@
 1148|Kies het sleutelbestand (.p8)
 1149|Dat is niet het sleutelbestand. De naam begint met AuthKey_ en eindigt op .p8.
 1150|De Key ID en de Team ID hebben elk 10 letters en cijfers.
+1151|Doorgaan met Apple
+1152|Aanmelden met Apple
+1153|Inloggen met Apple kan nu even niet.

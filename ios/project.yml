@@ -86,6 +86,7 @@ targets:
       path: App/Nefima.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.applesignin: [Default]
         com.apple.developer.associated-domains: [applinks:nefima.com, applinks:www.nefima.com, webcredentials:nefima.com]
         com.apple.developer.usernotifications.communication: true
         com.apple.security.application-groups: [group.com.nefima.app]

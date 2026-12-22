@@ -2,16 +2,18 @@
 function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=document.createElement('div');el.id='auth';el.className='auth';document.body.appendChild(el)}
  const langSel='<div class="langsel"><select id="al" aria-label="'+t('Language')+'">'+LANGS.map(([k,n])=>'<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
  const head=(h,p)=>'<div class="logo">'+logo()+'</div><h1>'+h+'</h1><p class="lead">'+p+'</p>';
+ // in the app from the App Store. The sign is Apple's own: iPhones and iPads have it as a letter
+ const apple=x=>NAT.on?'<button class="gbtn apple" type="button" id="ap"><span class="aplogo">\uf8ff</span>'+t(x)+'</button>':'';
  let h='';
  if(mode==='login')h=head(wordmark(),t('Private chats and calls, news and Thaleon AI. No ads, ever.'))+
-  '<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Continue with Google')+'</button><div class="or">'+t('or')+'</div>'+
+  apple('Continue with Apple')+'<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Continue with Google')+'</button><div class="or">'+t('or')+'</div>'+
   '<form id="f" novalidate><label class="field"><span>'+t('Email or username')+'</span><input class="in" name="ident" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="current-password" required></label>'+
   '<div class="err" id="er">'+esc(o.error||'')+'</div><button class="btn wide" type="submit" id="go" style="margin-top:6px">'+t('Log in')+'</button></form>'+
   '<div class="switch"><button type="button" id="fp">'+t('Forgot password?')+'</button></div><div class="switch">'+t('New here?')+' <button type="button" id="su">'+t('Create an account')+'</button></div>';
  else if(mode==='signup')h='<button class="ibtn back" type="button" id="bk" aria-label="'+t('Back')+'">'+I('back')+'</button>'+head(t('Create your account'),t('Free, private, and no ads.'))+
   '<label class="check"><input type="checkbox" id="age"><span>'+t('I’m 13 or older and I accept the rules and the privacy policy.')+' <a href="#" id="rp">'+t('Read them')+'</a></span></label>'+
-  '<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Sign up with Google')+'</button><div class="or">'+t('or with email')+'</div>'+
+  apple('Sign up with Apple')+'<button class="gbtn" type="button" id="gg">'+GOOGLE+t('Sign up with Google')+'</button><div class="or">'+t('or with email')+'</div>'+
   '<form id="f" novalidate><label class="field"><span>'+t('Email')+'</span><input class="in" name="em" type="email" autocomplete="email" required></label>'+
   '<label class="field"><span>'+t('Username')+'</span><input class="in" name="un" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="'+t('e.g. sam_23')+'" required><span class="hint">'+t('Letters, numbers and _ only. Friends find you with it.')+'</span></label>'+
   '<label class="field"><span>'+t('Password')+'</span><input class="in" name="pw" type="password" autocomplete="new-password" minlength="8" required><span class="hint">'+t('At least 8 characters.')+'</span></label>'+
@@ -34,6 +36,7 @@ function authScreen(mode,o={}){stat('/'+mode);let el=$('#auth');if(!el){el=docum
  const ageNeed=()=>{const a=$('#age'),c=a.closest('.check');er(t('Please confirm you’re 13 or older first.'));c.classList.add('need');try{c.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}try{a.focus({preventScroll:true})}catch(e){}a.onchange=()=>{c.classList.remove('need');er('')}};const bk=$('#bk');if(bk)bk.onclick=()=>authScreen('login');
  const rp=$('#rp');if(rp)rp.onclick=e=>{e.preventDefault();rulesDoc();setTimeout(()=>{const s=$('.sheet');if(s)s.insertAdjacentHTML('beforeend','<button class="btn ghost wide" type="button" id="ppx" style="margin-top:8px">'+t('Privacy policy')+'</button>');const p=$('#ppx');if(p)p.onclick=privacyDoc},0)};
  const gg=$('#gg');if(gg)gg.onclick=()=>{if(mode==='signup'&&!$('#age').checked)return ageNeed();if(mode==='signup')Invite.keep(f.inv.value);busy(gg,async()=>{try{await Auth.google(true)}catch(e){er(e.message)}})};
+ const ap=$('#ap');if(ap)ap.onclick=()=>{if(mode==='signup'&&!$('#age').checked)return ageNeed();if(mode==='signup')Invite.keep(f.inv.value);busy(ap,async()=>{er('');try{const r=await Auth.apple(true);if(!r)return;if(r.mfaId)return authScreen('mfa',{mfaId:r.mfaId});if(r.error)return er(r.error);done(r.auth)}catch(e){er(e.message)}})};
  const f=$('#f');
  const done=a=>{setAuth(a);startApp(a.meta&&a.meta.isNew)};
  if(mode==='login'){$('#su').onclick=()=>authScreen('signup');$('#fp').onclick=()=>authScreen('forgot');

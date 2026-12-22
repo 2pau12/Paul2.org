@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:            # a newer version of the same pull request stops the tests of the older one
+  group: ${{ github.workflow }} ${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     name: ${{ matrix.what }}, ${{ matrix.device }}
@@ -27,6 +30,9 @@ jobs:
         run: bash ios/CI/project.sh
       - name: Build
         run: bash ios/CI/build.sh
+      - name: The version for real devices, as it goes to Apple
+        if: matrix.device == 'iPhone Duo'
+        run: bash ios/CI/release.sh
       - name: Test
         if: matrix.what == 'calls'
         run: bash ios/CI/test.sh "${{ matrix.device }}"

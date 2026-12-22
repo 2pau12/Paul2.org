@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mac:
-        description: Kind of Mac (take the second one when the first one doesn't start)
+        description: Kind of Mac (xcode-27 also fills the screen of an iPhone Duo, macos-15 starts sooner)
         type: choice
-        options: [macos-26, macos-26-intel]
+        options: [xcode-27, macos-15]
 permissions:
   contents: read
 jobs:

@@ -359,8 +359,10 @@ extension CallCenter: @preconcurrency PKPushRegistryDelegate {
         pushed(payload.dictionaryPayload, completion)
     }
 
+    #if compiler(>=6.3)     // Xcode 26.4, the first one that knows this
     @available(iOS 26.4, *)
     func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingVoIPPushWith payload: PKPushPayload, metadata: PKVoIPPushMetadata, withCompletionHandler completion: @escaping () -> Void) {
         pushed(payload.dictionaryPayload, must: metadata.mustReport, completion)
     }
+    #endif
 }

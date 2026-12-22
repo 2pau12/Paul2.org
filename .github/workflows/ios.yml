@@ -19,7 +19,6 @@ jobs:
           - { mac: macos-26, device: iPad Pro 11-inch (M5) }
           - { mac: macos-15, device: iPhone 17 Pro }
           - { mac: macos-15, device: iPad Pro 11-inch (M5) }
-          - { mac: macos-26-intel, device: iPhone 17 Pro }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
@@ -27,6 +26,7 @@ jobs:
       - name: Make the Xcode project
         run: bash ios/CI/project.sh
       - name: Build
+        id: build
         run: bash ios/CI/build.sh
       - name: Test
         run: bash ios/CI/test.sh "${{ matrix.device }}"
@@ -34,11 +34,11 @@ jobs:
         timeout-minutes: 15
         run: python3 ios/CI/calls.py "${{ matrix.device }}"
       - name: Pictures of the pages and the calls
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 15
         run: python3 ios/CI/pictures.py "${{ matrix.device }}"
       - name: Pictures of the notifications
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 15
         run: bash ios/CI/alerts.sh "${{ matrix.device }}"
       - name: Show the pictures

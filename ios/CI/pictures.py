@@ -22,31 +22,35 @@ def show(page, name, wait=1.5):
     s.picture(name)
 
 
-s.start(NEFIMA_PAGE=files / "login.html", **nowhere)
-until(lambda: s.state.get("page"), "the login page", 120)
-time.sleep(2)
-s.picture("login")
-s.start(NEFIMA_PAGE=files / "page.html", NEFIMA_GO="#/chats", **nowhere)
-until(lambda: s.state.get("page"), "the chats", 120)
-time.sleep(3)
-s.picture("chats")
-for page, name in (("u/u_mila", "chat"), ("news", "news"), ("settings/notifications", "settings"), ("a/ai", "thaleon"), ("contacts", "contacts")):
-    show(page, name)
-if "iPad" in s.name:
-    s.do("side")
+try:
+    s.start(NEFIMA_PAGE=files / "login.html", **nowhere)
+    until(lambda: s.state.get("page"), "the login page", 300)     # the very first start takes long
+    time.sleep(2)
+    s.picture("login")
+    s.start(NEFIMA_PAGE=files / "page.html", NEFIMA_GO="#/chats", **nowhere)
+    until(lambda: s.state.get("page"), "the chats", 120)
     time.sleep(3)
-    show("u/u_mila", "chat-side")
-
-look = {"NEFIMA_FACES": f"{files}/face0.jpg,{files}/face1.jpg", "NEFIMA_CAMERAS": f"{files}/camera0.jpg,{files}/camera1.jpg", "NEFIMA_PAGE": files / "page.html",
-        "NEFIMA_GO": "#/u/u_mila", **nowhere}
-for kind in ("incoming", "incomingvideo", "outgoing", "voice", "video", "group", "groupvideo", "voice+small", "video+small"):
-    s.start(NEFIMA_DEMO=kind, **look)
-    until(lambda: s.state.get("page") and s.state.get("phase", "none") != "none", kind, 120)
-    time.sleep(3 if "video" in kind or "small" in kind else 1.5)
-    s.picture("call-" + kind.replace("+", "-"))
-    if kind == "video" and "iPad" in s.name:
+    s.picture("chats")
+    for page, name in (("u/u_mila", "chat"), ("news", "news"), ("settings/notifications", "settings"), ("a/ai", "thaleon"), ("contacts", "contacts")):
+        show(page, name)
+    if "iPad" in s.name:
         s.do("side")
         time.sleep(3)
-        s.picture("call-video-side")
-        s.do("up")
-say("all there")
+        show("u/u_mila", "chat-side")
+
+    look = {"NEFIMA_FACES": f"{files}/face0.jpg,{files}/face1.jpg", "NEFIMA_CAMERAS": f"{files}/camera0.jpg,{files}/camera1.jpg", "NEFIMA_PAGE": files / "page.html",
+            "NEFIMA_GO": "#/u/u_mila", **nowhere}
+    for kind in ("incoming", "incomingvideo", "outgoing", "voice", "video", "group", "groupvideo", "voice+small", "video+small"):
+        s.start(NEFIMA_DEMO=kind, **look)
+        until(lambda: s.state.get("page") and s.state.get("phase", "none") != "none", kind, 120)
+        time.sleep(3 if "video" in kind or "small" in kind else 1.5)
+        s.picture("call-" + kind.replace("+", "-"))
+        if kind == "video" and "iPad" in s.name:
+            s.do("side")
+            time.sleep(3)
+            s.picture("call-video-side")
+            s.do("up")
+    say("all there")
+except BaseException:
+    s.lost()
+    raise

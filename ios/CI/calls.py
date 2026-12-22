@@ -107,14 +107,12 @@ try:
     s.do("reply u:" + mila + " Typed under a notification")
     expect("the website can read a reply from a notification", lambda web, app: "Typed under a notification" in web["chat"])
 except BaseException:
-    s.picture("real-lost", 2)
     for name in ("browser.log", "server.log", "server/pb.log"):
         lines = (home / name).read_text().splitlines() if (home / name).exists() else ["nothing"]
         crash = next((n for n, line in enumerate(lines) if line.startswith(("panic", "fatal error", "SIG"))), None)
         print("---", name)
         print("\n".join(lines[-40:] if crash is None else lines[max(0, crash - 5):crash + 40]))
-    print("--- the app")
-    print("\n".join(s.ctl("spawn", s.id, "log", "show", "--last", "5m", "--style", "compact", "--predicate", 'process == "Nefima" AND eventMessage CONTAINS "Nefima"').splitlines()[-40:]))
+    s.lost()
     raise
 finally:
     for h in helpers:

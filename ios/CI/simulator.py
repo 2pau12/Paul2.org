@@ -73,6 +73,14 @@ class Simulator:
             time.sleep(0.5)
         say("picture", name)
 
+    def lost(self):
+        """Something didn't happen: what is on the screen, and what did the app say?"""
+        self.picture("lost", 2)
+        print("--- the app", self.state)
+        said = self.ctl("spawn", self.id, "log", "show", "--last", "4m", "--style", "compact", "--predicate",
+                        'process == "Nefima" AND (eventMessage CONTAINS "Nefima" OR messageType == error OR messageType == fault)')
+        print("\n".join(line[:300] for line in said.splitlines()[-50:]))
+
 
 def until(true, what, patience=60, must=True):
     end = time.time() + patience

@@ -124,18 +124,22 @@ const Hub=(()=>{
  }[LANG]).split('|');
  const cleanTopic=s=>s.normalize('NFC').replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().replace(/^#+/,'').trim().replace(/\s+/g,' ').slice(0,120);
  const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+ // What you follow is also kept on this device, until you log out. News asks for your posts the moment it opens
+ // instead of first waiting for this list to come from the server and be unlocked (Paul2, Dec 22: "one sees 3 dots").
+ const keepPrefs=s=>LS.set('newsprefs-'+s.owner,{data:s.data,previous:s.previous,share:s.share});
+ const keptPrefs=uid=>{const v=LS.get('newsprefs-'+uid);return v&&v.data&&['topics','watch','publishers','saved'].every(k=>Array.isArray(v.data[k]))&&typeof v.previous==='string'?{owner:uid,data:v.data,previous:v.previous,share:!!v.share}:null};
  async function readPrefs(){
   const owner=meId(),r=await req(prefsPath,{body:{}});
   const data={topics:[],watch:[],publishers:[],saved:[],...r.payload?JSON.parse(await E2E.open(r.payload)):{}};
   if(owner!==meId())throw Error(t('Try again'));
-  return {owner,data,previous:r.payload||'',share:!!r.share}
+  const s={owner,data,previous:r.payload||'',share:!!r.share};keepPrefs(s);return s
  }
  async function writePrefs(state,json=JSON.stringify(state.data)){
   if(state.owner!==meId())throw Error(t('Try again'));
   const payload=await E2E.seal(json,(await E2E.key()).pub),{watch,publishers}=JSON.parse(json);
   if(state.owner!==meId())throw Error(t('Try again'));
   const r=await req(prefsPath,{body:{previous:state.previous,payload,share:state.share,...state.share?{watch,publishers}:{}}});
-  state.previous=r.payload
+  state.previous=r.payload;keepPrefs({owner:state.owner,data:JSON.parse(json),previous:state.previous,share:state.share})
  }
  function topicForm(el,submit){
   el.innerHTML='<form class="topicCreate"><input class="in" required maxlength="120" placeholder="'+esc(hw(14))+'" aria-label="'+w(32)+'"><button class="btn" type="submit">'+w(13)+'</button></form>';
@@ -382,10 +386,14 @@ const Hub=(()=>{
   }
   // Opening a publisher's page or "All sides" is one step in the browser's history, so the phone's back swipe and
   // the Back button of the browser close it like its own Back button does, instead of leaving News.
-  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop,typed:typing()?input.value:''};try{history.pushState({p2news:1},'',location.hash)}catch{}}
+  // Back lands on the address this page was opened from. Another address means that the person went somewhere else
+  // (the Search or Bookmarks tab): that is not Back, and closing the page here put the old address back, so the tab
+  // they tapped never opened.
+  let stepHash='';
+  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop,typed:typing()?input.value:''};stepHash=location.hash;try{history.pushState({p2news:1},'',location.hash)}catch{}}
   const stepOut=()=>{
    if(!wrap.isConnected)return removeEventListener('popstate',stepOut);
-   if(alive()&&(publisher||eventId)&&HUBHASH.test(location.hash)&&!(history.state&&history.state.p2news))back()
+   if(alive()&&(publisher||eventId)&&location.hash===stepHash&&!(history.state&&history.state.p2news))back()
   };
   addEventListener('popstate',stepOut);
   // News opened on that extra step without its page (the menu was used meanwhile, or a reload): step back to the feed's own entry.
@@ -1145,9 +1153,17 @@ const Hub=(()=>{
    chain=chain.then(async()=>{const s=await readPrefs();if(alive()&&before===edits){state=s;prefs=s.data;kept.state=s}}).catch(()=>{});
    return
   }
-  try{state=await readPrefs();prefs=state.data}
-  catch(e){failBox(body,e.message,()=>{if(['news','search'].includes(ROUTE.view))route()});return}
-  if(!alive())return;
+  const known=keptPrefs(uid);
+  if(known){
+   // The posts are asked for at once with the list this device has. The list from the server, which may have changed
+   // on another device, is read meanwhile, before anything is saved; only if it differs are the posts asked for again.
+   state=known;prefs=state.data;const before=edits,feedOf=d=>JSON.stringify([d.topics,d.watch,d.publishers]);
+   chain=chain.then(async()=>{const s=await readPrefs();if(!alive()||before!==edits)return;const changed=feedOf(s.data)!==feedOf(prefs);state=s;prefs=s.data;if(feedCache?.uid===uid)feedCache.state=s;if(changed&&!finder&&!id&&!query)load()}).catch(()=>{});
+  }else{
+   try{state=await readPrefs();prefs=state.data}
+   catch(e){failBox(body,e.message,()=>{if(['news','search'].includes(ROUTE.view))route()});return}
+   if(!alive())return;
+  }
   if(finder){if(asked&&!typing()){query=asked;if(!input.value)input.value=asked;clear.hidden=!input.value}load()}
   else if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }
@@ -1202,6 +1218,6 @@ const Hub=(()=>{
  const alerts={title:()=>w(0),label:()=>hw(5),hint:()=>hw(6),known:()=>typeof LS.get('newsalerts-'+meId())==='boolean',cached:()=>LS.get('newsalerts-'+meId())===true,
   async set(on){const uid=meId(),r=await req('/api/p2/keryx/alerts',{body:on===undefined?{}:{on:!!on}});if(uid===meId())LS.set('newsalerts-'+uid,!!r.on);return !!r.on}};
  // Signing out: forget the feed that was kept for a quick return.
- function reset(){feedCache=null;findPool.clear();for(const k of Object.keys(localStorage))if(k.includes('newsfinds-'))LS.set(k.slice(k.indexOf('newsfinds-')),null);translationCache.clear();badge(0)}
+ function reset(){feedCache=null;findPool.clear();for(const k of Object.keys(localStorage))for(const name of ['newsfinds-','newsprefs-'])if(k.includes(name))LS.set(k.slice(k.indexOf(name)),null);translationCache.clear();badge(0)}
  return {following,strings,open,rail,command,label,card,sharePost,badge,reset,alerts}
 })();

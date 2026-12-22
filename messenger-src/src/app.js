@@ -296,7 +296,11 @@ function dropOld(){try{for(const k of Object.keys(localStorage))if(/^(p2m-(sseen
 async function boot(){if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
- if(AUTH)await Auth.refresh();
+ // Someone who is signed in sees the app at once, and the sign-in is renewed meanwhile. Waiting for that first cost
+ // every opening one more trip to the server before anything showed (Paul2, Dec 22: "one sees 3 dots, and then one has
+ // to wait like 10 seconds"). The app still waits where the answer decides which screen comes: an address that is not
+ // confirmed yet, and the way back from Google.
+ if(AUTH){const fresh=Auth.refresh().then(()=>{if(me()&&$('#app'))railMe()});if(!me().verified||back)await fresh}
  {const L=$('#loading');L.classList.add('out');setTimeout(()=>L.remove(),260)}
  if(back&&back.mfaId)return authScreen('mfa',{mfaId:back.mfaId});
  if(back&&back.error)return authScreen('login',{error:back.error});

@@ -60,6 +60,13 @@ async function openChat(kind,id){const el=$('#main'),key=kind==='o'?OFFKEY:kind+
  Conv.head();Conv.composer();
  $('#mlist').innerHTML=topNote();
  const ms=$('#msgs');ms.addEventListener('scroll',()=>{const near=ms.scrollHeight-ms.scrollTop-ms.clientHeight<160;$('#jump')?.classList.toggle('hidden',near);if(ms.scrollTop<120&&CUR&&CUR.more&&!CUR.loading)Conv.older()},{passive:true});
+ // At the end of a chat the newest message stays in view: a photo that loads later makes the chat longer, the keyboard
+ // makes its window shorter. Whoever scrolled up stays where they are.
+ let end=true,tall=0,cut=false;const left=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight;
+ const keep=()=>{const h=ms.scrollHeight;if(h<tall)cut=true;tall=h;const slide=(ms.slide||0)-Date.now();
+  if(slide>0)setTimeout(keep,slide);else if(end&&left()>1&&!$('.aihero'))ms.scrollTop=h};
+ ms.addEventListener('scroll',()=>{if(cut)cut=false;/* the chat got shorter, nobody scrolled */else if(!(ms.slide>Date.now()))end=left()<80},{passive:true});
+ if(window.ResizeObserver){const o=new ResizeObserver(keep);o.observe(ms);o.observe($('#mlist'))}
  $('#jump').onclick=()=>Conv.bottom(true);
  await Conv.load();Push.clear('chat-'+id);const rr=CUR&&CUR.key===key&&Rem.seen(key);if(rr&&rr.msg)flashMsg(rr.msg)}
 
@@ -144,6 +151,7 @@ const Conv={
  near(){const b=$('#msgs');return!b||b.scrollHeight-b.scrollTop-b.clientHeight<200},
  bottom(smooth){const b=$('#msgs');if(!b)return;
   // Thaleon's start screen opens at its top: on a short screen the note there was scrolled away under the header
+  if(smooth)b.slide=Date.now()+700;
   const go=()=>b.scrollTo({top:b.querySelector('.aihero')?0:b.scrollHeight,behavior:smooth?'smooth':'auto'});go();if(!smooth){requestAnimationFrame(go);setTimeout(go,250)}},
  actions(id){const m=CUR&&CUR.msgs.find(x=>x.id===id);if(!m||m._tmp)return;const mine=m.from===meId();
   if(CUR.kind==='a')return menu([m.plain&&{icon:'copy',label:t('Copy text'),run:()=>{navigator.clipboard&&navigator.clipboard.writeText(m.plain).then(()=>toast(t('Copied')))}},{icon:'trash',label:t('Delete'),red:1,run:()=>AI.del(m.id)}]);

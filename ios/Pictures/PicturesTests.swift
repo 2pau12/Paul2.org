@@ -60,11 +60,15 @@ final class PicturesTests: XCTestCase {
 
     func test1Typing() {
         let app = start(["NEFIMA_PAGE": folder + "/page.html", "NEFIMA_GO": "#/u/u_mila"], wait: 5)
-        app.webViews.textViews.firstMatch.tap()
+        let newest = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "video call tonight")).firstMatch
+        XCTAssertTrue(newest.waitForExistence(timeout: 60), "the chat didn't open")
+        let field = app.webViews.textViews.firstMatch
+        field.tap()
         let tip = app.buttons["Continue"]       // Apple's "Speed up your typing", once on every new iPhone
         if tip.waitForExistence(timeout: 3) { tip.tap() }
         pause(2)
         take("typing")
+        XCTAssertLessThanOrEqual(newest.frame.maxY, field.frame.minY, "the newest message is behind the keyboard")
     }
 
     func test2Notifications() {

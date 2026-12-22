@@ -2,7 +2,7 @@
 the same way but are two events stay apart: two storms, two earthquakes, two road accidents, two fires, two central
 banks and two elections on the same day, and the same person in two different stories. Made-up headlines in the style
 of real ones, and at the end the real headlines of Dec 22 that the matcher had put together wrongly: first from the
-publishers' own feeds, then from the live site, then from the live site after the update.
+publishers' own feeds, then from the live site, then from the live site after the update, then after the second one.
 Run: python3 keryx-sides-hard.py <unpacked server>/ai"""
 import sys,time,tempfile,itertools,random,hashlib
 from pathlib import Path
@@ -172,8 +172,25 @@ S=[
 ('sundayScrum', 'CBC News', 'en', "Sunday Scrum | Canada-U.S. trade deal unlikely this year; 2026's biggest political moments", '', 39),
 ('settlersAttack', 'Reuters', 'en', 'Israeli settlers burn car, destroy Palestinian home in West Bank', "Israeli settlers attacked a Palestinian family's home in the West Bank village of Burin near Nablus. Kifah Najjar said the attackers surrounded the house and retreated when the Israeli army arrived.", 13),
 ('settlersAttack', 'NBC News', 'en', 'Israeli settlers attack Palestinian family’s West Bank home', "Surveillance video shows Israeli settlers attacking a Palestinian family's home, setting fire to a car.", 20),
-('*westBankRaids', 'Al Jazeera', 'en', 'More than 60 Palestinians arrested in Israeli raids on occupied West Bank', 'Israeli forces arrested at least 63 Palestinians during raids in the occupied West Bank, including areas like Qalqilya, Nabl, Salfit, Tulkarem, Ramallah, el-Bireh, and East Jerusalem. France condemned the "unrelenting expansion" of Israeli settlements and', 42),
-('jerusalemDaily', 'Al Jazeera', 'en', 'Jerusalem Daily: Israel tightens grip on occupied West Bank', 'Israeli forces launch a large-scale operation across the occupied West Bank, raiding towns and arresting Palestinians.', 60),
+('westBankRaids+before', 'Al Jazeera', 'en', 'More than 60 Palestinians arrested in Israeli raids on occupied West Bank', 'Israeli forces arrested at least 63 Palestinians during raids in the occupied West Bank, including areas like Qalqilya, Nabl, Salfit, Tulkarem, Ramallah, el-Bireh, and East Jerusalem. France condemned the "unrelenting expansion" of Israeli settlements and', 42),
+('westBankRaids+daily', 'Al Jazeera', 'en', 'Jerusalem Daily: Israel tightens grip on occupied West Bank', 'Israeli forces launch a large-scale operation across the occupied West Bank, raiding towns and arresting Palestinians.', 60),
+# --- the live site after the second update of Dec 22: one group of nine held an army raid on a refugee camp, an attack
+# by settlers, an order to tear down houses and a rescued puppy, because every headline says "Palestinian" and "West
+# Bank". A German court report from Munich stood with a British case ("missbraucht", "verurteilt", "Haft"), and falling
+# Russian shares with the Bank of Japan. Reports whose names differ only after a "+" may stand together or not: raids
+# two days apart and the daily programme about them, two reports on houses torn down.
+('westBankRaids', 'Al Jazeera', 'en', 'Israeli forces arrest at least 50 Palestinians in occupied West Bank raids', 'Israeli forces arrested at least 50 Palestinians during raids in the Balata refugee camp near Nablus in the occupied West Bank. The military operations and movement restrictions are ongoing across the territory. Residents were told to leave their homes or surrender for questioning. The Palestine', 5),
+('westBankRaids', 'Al Jazeera', 'en', 'Israeli forces besiege Balata camp, arrest dozens in West Bank raids', 'Residents fear mass displacement as soldiers seize homes.', 3),
+('westBankRaids', 'Dawn', 'en', 'Israeli forces arrest dozens in raid at West Bank refugee camp, dismantle settler outpost', 'Israeli forces raided the Balata refugee camp in the West Bank on December 22, 2026, arresting dozens of residents and searching homes. They also dismantled an illegal settler outpost in Area A, arresting eight people. The operation, described by Israel as a targeted effort to', 1),
+('demolition+puppy', 'Al Jazeera', 'en', 'Palestinian man saves puppy after Israeli demolition', 'A Palestinian man rescued a puppy trapped under the rubble of a home demolished by Israel in the Occupied West Bank.', 11),
+('demolition+orders', 'Al Jazeera', 'en', 'Israel orders Palestinians near Jerusalem to demolish their own homes', 'Residents of Anata have until January 7 to tear down homes and businesses they say were built with Palestinian permits.', 17),
+('munichFather', 'DER SPIEGEL', 'de', 'München: Töchter 16 Jahre lang sexuell missbraucht – Vater verurteilt', 'In München hat ein Gericht einen Mann aus Bayern zu fast zehn Jahren Haft verurteilt, weil er seine beiden Töchter über 16 Jahre sexuell missbrauchte und dabei tausende Fotos und Videos machte. Der Vater wurde für die langfristige Gewalttat verurteilt.', 2),
+('youngCaseDe', 'ORF', 'de', 'Britin von Ex-Mann missbraucht: Fünfte Verurteilung', 'Ein Briten, der seine ehemalige Ehefrau mehrere Jahre lang betäubt und vergewaltigt hat, wurde in einem Prozess in Südengland verurteilt. Der 38-jährige Mohammed Hassan bekam eine achtjährige Haftstrafe wegen sexuellen Übergriffs auf Joanne Young, eine Britin. Der Hauptangeklagte, Philip Young, hatte sich bereits zu lebenslanger', 1),
+('youngCaseDe', 'DER SPIEGEL', 'de', 'Großbritannien: Ehefrau betäubt und vergewaltigt – Mann muss lebenslang in Haft', 'Die Taten erinnern an den Fall Pelicot: Ein Brite soll seine Frau Männern zum Missbrauch zugeführt haben. Dafür muss er lebenslang ins Gefängnis.', 18),
+('youngCaseDe', 'ORF', 'de', 'Ehefrau missbraucht: Brite zu lebenslanger Haft verurteilt', '', 23),
+('bojRates', 'CNA', 'en', "Bank of Japan's rate-hike push faces political test in 2027", '', 17),
+('bojRates', 'CNA', 'en', "Analysis:Bank of Japan's rate-hike push faces political test in 2027", "The Bank of Japan (BOJ) faces a political challenge in 2027 as Governor Kazuo Ueda continues raising interest rates, but economic weakness and a board reshuffle may slow further hikes. Ueda, the BOJ's most hawkish governor, has raised rates seven times, including a recent increase", 29),
+('russianStocks', 'The Moscow Times', 'en', 'Russian Stocks Fall After Central Bank Signals Possible Rate Hike', 'The market was ready for the key rate to be held, but not for news of a possible key rate hike in 2027, said one analyst.', 23),
 # A real day also has these words without a capital, which is how the matcher knows that they are not names.
 ('raidCadiz','EL PAÍS','es','La policía detiene a doce personas en una operación contra el narcotráfico en Cádiz','Los agentes registraron ocho viviendas durante la operación, que sigue abierta.',20),
 ('raidINSS','Agência Brasil','pt','Polícia Federal faz operação contra fraudes em aposentadorias','A operação cumpre mandados em cinco estados.',9),
@@ -196,6 +213,8 @@ with tempfile.TemporaryDirectory() as d:
 wrong=missed=want=0
 for a,b in itertools.combinations(truth,2):
  if '*' in truth[a][0]+truth[b][0]:continue
+ ga,gb=truth[a][0],truth[b][0]
+ if ga!=gb and ga.split('+')[0]==gb.split('+')[0]:continue
  same=truth[a][0]==truth[b][0];j=G[a]==G[b];want+=same
  if j and not same:wrong+=1;print('WRONG  ',truth[a][0],'|',truth[a][2],'  <>  ',truth[b][0],'|',truth[b][2])
  if same and not j:missed+=1;print('missed ',truth[a][0],'|',truth[a][2],'  <>  ',truth[b][2])

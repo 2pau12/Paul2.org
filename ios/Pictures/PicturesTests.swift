@@ -62,6 +62,11 @@ final class PicturesTests: XCTestCase {
         }
     }
 
+    func test0Login() {
+        _ = start(["NEFIMA_PAGE": folder + "/login.html"], wait: 5)
+        take("login")
+    }
+
     func test2Typing() {
         let app = start(["NEFIMA_PAGE": folder + "/page.html", "NEFIMA_GO": "#/u/u_mila"], wait: 5)
         app.webViews.textViews.firstMatch.tap()

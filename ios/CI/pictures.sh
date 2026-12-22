@@ -4,6 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 D=${RUNNER_TEMP:-/tmp}/nefima; P=$D/pictures; mkdir -p "$P"
 python3 CI/testpage.py "$P/page.html"
+sed 's@/?as=paul2@/?as=nobody@' "$P/page.html" > "$P/login.html"
 echo "<!DOCTYPE html><meta name=viewport content=\"width=device-width,viewport-fit=cover\"><script>webkit.messageHandlers.nefima.postMessage({t:'hello'})</script>" > "$P/empty.html"
 cp Tests/messages.json Pictures/*.jpg "$P/"
 python3 CI/pushes.py "$P"

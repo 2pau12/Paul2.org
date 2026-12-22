@@ -611,6 +611,9 @@ const Hub=(()=>{
     const canExpand=end<text.length,indexed=x.indexed&&!text;
     title.textContent=displayed.title;title.lang=displayLang;
     const aiNote=find('.newsAiNote');if(aiNote)aiNote.hidden=x.detailKind!=='summary';
+    // the same for programs: text written or translated by AI is marked in the page itself (AI Act, Article 50)
+    const ai=(node,on)=>{if(node)node.setAttribute('data-ai-generated',on?'true':'false')};
+    ai(title,displayed!==x);ai(description,displayed!==x||x.detailKind==='summary');
     description.hidden=!text&&!indexed;
     description.lang=indexed?locale:displayLang;
     description.replaceChildren(document.createTextNode(indexed?archiveWords[3]:expanded||!canExpand?text:text.slice(0,end).trimEnd()));

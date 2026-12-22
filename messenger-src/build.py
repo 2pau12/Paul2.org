@@ -26,6 +26,7 @@ html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol==='http:'&&/^(www\\.)?nefima\\.com$/.test(location.hostname))location.replace('https://nefima.com'+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Nefima</title>
 <meta name="description" content="{description}">

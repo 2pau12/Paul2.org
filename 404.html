@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offline</title>
+<meta name="robots" content="noindex">
+<!-- apps that are still open look for this number, see that it changed and load this page -->
+<meta name="p2-build" content="0000000000">
+<meta name="color-scheme" content="light dark">
+<style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;font:16px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#fff;color:#0f1419}
+main{text-align:center;padding:24px;max-width:340px}
+h1{font-size:20px;margin:0 0 6px}
+p{margin:0;color:#536471}
+p+p{margin-top:20px;font-size:14px}
+a{color:inherit}
+@media (prefers-color-scheme:dark){body{background:#000;color:#e7e9ea}p{color:#8b98a5}}
+</style>
+</head>
+<body>
+<main><h1 id="h">This site is offline</h1><p id="p">It can’t be used at the moment.</p><p><span id="q">Questions about your account or your data:</span> <a href="mailto:website@paul2.org">website@paul2.org</a></p></main>
+<script>
+(()=>{
+ // Nothing stored in this browser is touched: logins and chat keys are still there if the app comes back.
+ const T={nl:['Deze site is offline','Je kunt hem op dit moment niet gebruiken.','Vragen over je account of je gegevens:'],
+  de:['Diese Seite ist offline','Sie kann im Moment nicht benutzt werden.','Fragen zu deinem Konto oder deinen Daten:'],
+  fr:['Ce site est hors ligne','Il n’est pas utilisable pour le moment.','Questions sur ton compte ou tes données :'],
+  it:['Questo sito è offline','Al momento non si può usare.','Domande sul tuo account o sui tuoi dati:'],
+  ro:['Acest site este offline','Momentan nu poate fi folosit.','Întrebări despre contul sau datele tale:']};
+ let own='';try{own=JSON.parse(localStorage.getItem('p2m-lang'))}catch(e){}
+ const lang=[own,...(navigator.languages||[])].map(x=>String(x||'').slice(0,2)).find(x=>x==='en'||T[x]);
+ if(!T[lang])return;
+ document.documentElement.lang=lang;
+ ['h','p','q'].forEach((id,i)=>{document.getElementById(id).textContent=T[lang][i]});
+})();
+</script>
+</body>
+</html>

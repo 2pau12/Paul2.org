@@ -1,5 +1,7 @@
 # Nefima Messenger source
 
+**The site is offline since Dec 22, 2026.** `OFFLINE` in this folder says what that changes and how to bring it back.
+
 `index.html` in the repo root is built from these files. Don't edit it by hand.
 
 - `src/` the app: `data.js` (server, live updates, encryption), `app.js` (layout, chat list),

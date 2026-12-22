@@ -5,13 +5,19 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 REPO = ROOT.parent
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / 'index.html'
+if (ROOT / 'OFFLINE').exists() and len(sys.argv) < 2:
+    # the site is switched off: see the OFFLINE file. "build.py some/path.html" still builds the app itself.
+    for name in ('index.html', '404.html'):
+        (REPO / name).write_text((ROOT / 'offline.html').read_text())
+    print('Nefima is offline: wrote the offline page, not the app (see messenger-src/OFFLINE)')
+    sys.exit()
 logo = (ROOT / 'logo.svg').read_text()
 logo = re.sub(r'<\?xml[^>]*>', '', logo).strip().replace('\n', '').replace('`', '')
 logo = logo.replace('<svg ', '<svg aria-hidden="true" ', 1)
 word = (ROOT / 'wordmark.svg').read_text().strip().replace('<svg ', '<svg role="img" aria-label="Nefima" ', 1)
 old = (REPO / 'index.html').read_text(errors='ignore') if (REPO / 'index.html').exists() else ''
 m = re.search(r"window\.P2_CONTACT\|\|'([^']+)'", old) or re.search(r'mailto:([^"]+)"', old)
-contact = m.group(1) if m else ''
+contact = m.group(1) if m else 'website@paul2.org'
 order = ['data.js', 'media.js', 'prefs.js', 'ui.js', 'app.js', 'assistant-sync.js', 'assistant-files.js', 'chat.js', 'people.js', 'services.js', 'hub.js', 'remind.js', 'more.js', 'notif.js', 'invite.js', 'presence.js', 'feedback.js', 'gifs.js', 'ai.js', 'dictate.js', 'link.js', 'backup.js', 'legal.js', 'settings.js', 'auth.js', 'call.js', 'chess-rules.js', 'chess-pieces.js', 'chess.js', 'chess-thaleon.js', 'i18n.js', 'native.js']
 js = '\n'.join((SRC / f).read_text() for f in order if (SRC / f).exists())
 js = js.replace('/*LOGO*/', logo).replace('/*WORD*/', word).replace('/*CONTACT*/', contact)

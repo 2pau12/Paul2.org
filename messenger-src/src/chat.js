@@ -242,10 +242,13 @@ function vidPoster(url){return new Promise(res=>{const v=document.createElement(
 function lightbox(src){const el=document.createElement('div');el.className='lightbox';el.innerHTML='<img src="'+esc(src)+'" alt=""><button class="ibtn" type="button" aria-label="'+t('Close')+'">'+I('x')+'</button>';el.onclick=()=>el.remove();document.body.appendChild(el);
  const k=e=>{if(e.key==='Escape'){el.remove();document.removeEventListener('keydown',k)}};document.addEventListener('keydown',k)}
 
-const REASONS=()=>[['spam',t('Spam or scam')],['mean',t('Bullying, hate or threats')],['nasty',t('Nudity, violence or gross')],['personal',t('Sharing private info')],['other',t('Something else')]];
+const REASONS=()=>[['spam',t('Spam or scam')],['mean',t('Bullying, hate or threats')],['nasty',t('Nudity, violence or gross')],['personal',t('Sharing private info')],['illegal',noteW(4)],['other',t('Something else')]];
 function report(m,uid){const s=sheet('<h3>'+I('flag')+' '+t('Report')+'</h3><p>'+(m?t('A moderator will see this message so they can check it. The person won’t know who reported it.'):t('A moderator will look at this account. The person won’t know who reported it.'))+'</p>'+
  '<div class="menu" style="margin-top:0">'+REASONS().map(([k,l])=>'<button type="button" data-r="'+k+'">'+I('chev')+'<span>'+esc(l)+'</span></button>').join('')+'</div>');
- s.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const body={reporter:meId(),reason:b.dataset.r};if(m){body.message=m.id;body.quote=(m.plain||'').slice(0,1000)}else{body.target=uid}
+ s.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const body={reporter:meId(),reason:b.dataset.r};
+  // the server knows five reasons; "illegal" travels as "other" with a note
+  if(body.reason==='illegal'){body.reason='other';body.note='illegal'}
+  if(m){body.message=m.id;body.quote=(m.plain||'').slice(0,1000)}else{body.target=uid}
   // an encrypted photo/video: the person reporting sends the readable file along, only moderators can open it
   let send=body;if(m&&m.f&&Media.ok&&await Media.ok()){try{const u=await Media.url(m,'enc',m.f);const blob=await (await fetch(u)).blob();send=new FormData();for(const [k,v] of Object.entries(body))send.append(k,v);send.append('media',blob,m.f.t==='video'?'video.'+(((m.f.m||'').split('/')[1]||'mp4').replace('quicktime','mov')):'photo.'+((m.f.m||'').split('/')[1]||'jpg'))}catch(e){}}
   try{await make('reports',send);closeSheet();toast(t('Thanks. A moderator will look at it.'))}catch(e){toast(e.message)}})}

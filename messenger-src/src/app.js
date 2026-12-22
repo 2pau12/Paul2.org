@@ -95,11 +95,13 @@ const skeleton=()=>'<div aria-hidden="true">'+'<div class="row"><span class="av"
 function banners(){let h='';if(!me())return'';
  if(!me().verified)h+='<button class="banner warn" type="button" data-b="verify">'+I('mail')+'<span><b>'+t('Confirm your email')+'</b>'+t('Until then you can’t send messages or call. Tap to send the email again.')+'</span></button>';
  const ps=Push.state();if((ps==='off'||ps==='ios')&&!LS.get('p2m-nopushbanner'))h+='<button class="banner" type="button" data-b="push">'+I('bell')+'<span><b>'+t('Turn on notifications')+'</b>'+t('Get alerts for new messages and calls.')+'</span></button>';
- for(const n of S.notices)h+='<button class="banner warn" type="button" data-b="notice" data-id="'+n.id+'">'+I('info')+'<span><b>'+t('Message from Nefima')+'</b>'+esc(n.text)+'</span></button>';
+ for(const n of S.notices)h+='<button class="banner warn" type="button" data-b="notice" data-id="'+n.id+'">'+I('info')+'<span><b>'+t('Message from Nefima')+'</b>'+esc(noticeText(n.text))+'</span></button>';
+ if(legalNews())h+='<button class="banner" type="button" data-b="legal">'+I('doc')+'<span><b>'+esc(noteW(0))+'</b>'+esc(noteW(1))+'</span></button>';
  return h}
 function wireBanners(){$$('#banners [data-b]').forEach(b=>b.onclick=async()=>{const k=b.dataset.b;
  if(k==='verify'){try{await Auth.verify(me().email);toast(t('Email sent. Check your inbox (and spam).'))}catch(e){toast(e.message)}}
  else if(k==='push')go('#/settings/notifications');
+ else if(k==='legal'){legalRead();fillChats()}
  else if(k==='notice'){try{await kill('notices',b.dataset.id)}catch(e){}S.notices=S.notices.filter(n=>n.id!==b.dataset.id);fillChats()}})}
 
 /* ---------- main area ---------- */

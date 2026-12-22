@@ -5,7 +5,7 @@ D=/root/paul2-server
 rm -rf "$D.new" && mkdir -p "$D.new"
 # ?t=... skips the GitHub Pages cache (up to 10 min old), so a fresh merge is picked up right away
 got=""
-for B in https://nefima.com https://paul2.org; do
+for B in https://nefima.com https://paul2.org https://raw.githubusercontent.com/2pau12/paul2.org/main; do
   if wget -q -O /tmp/p2server.tgz "$B/p2server.tgz?t=$(date +%s)" && tar -tzf /tmp/p2server.tgz setup.sh >/dev/null 2>&1; then got=1; break; fi
 done
 [ -n "$got" ] || { echo "NEFIMA UPDATE FAILED - could not download the server files"; exit 1; }

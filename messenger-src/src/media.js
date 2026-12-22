@@ -81,12 +81,6 @@ const Safe={_m:null,
  async check(blob,kind){const url=URL.createObjectURL(blob);try{let r;try{r=kind==='video'?await this.video(url):await this.image(url)}catch(e){throw new Error(t('Couldn’t check this file on your device. Try again.'))}
   if(r.bad)throw new Error(t('This can’t be sent: it looks like it contains nudity.'));if(kind==='video'&&r.d>31)throw new Error(t('Videos can be up to 30 seconds.'));return r}finally{URL.revokeObjectURL(url)}}};
 
-/* ---------- stories: the caption + file key are sealed for your friends ---------- */
-const SealS={
- async pubs(){const fr=await Friends.list();const p={};for(const u of fr)if(u.pubkey)p[u.id]=u.pubkey;const k=await E2E.key();p[meId()]=k.pub;return p},
- async open(s){if(s.plain!==undefined)return s;s.plain=null;s.f=null;if(!s.sealed){s.plain=s.text||'';return s}
-  const p=await E2E.openG(s.sealed);if(p==null)return s;try{const o=JSON.parse(p);s.plain=o.t||'';s.f=o.f||null;if(o.bg)s.bg=o.bg}catch(e){}return s}};
-
 /* ---------- groups: name + picture locked with a group secret G ----------
    meta  = "gm1.iv.ct"  (AES-GCM with G over {n: name, i: picture key})
    gkeys = { userId: "wrapperPub.memberPub.iv.wrappedG.fp" }  (G wrapped for each member's device key)

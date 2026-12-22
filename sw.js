@@ -55,8 +55,8 @@ async function show(d) {
     tag,
     renotify: true,
     requireInteraction: call,
-    icon: d.type === 'calendar' ? '/calendar-192.png' : '/icon-192.png',
-    badge: d.type === 'calendar' ? '/calendar-badge.png' : '/icon-192.png',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     data: { url: here(d.url), call: call, id: d.call || '', u: d.u || '', dk: d.dk || '', test: !!d.test },
   };
   if (call) {

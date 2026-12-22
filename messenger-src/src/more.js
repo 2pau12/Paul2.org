@@ -1,4 +1,4 @@
-/* ================= round 3: ticks, official Nefima chat, link previews, stories, admin ================= */
+/* ================= round 3: ticks, official Nefima chat, link previews, admin ================= */
 
 /* ---------- ✓ sent  ✓✓ delivered  ✓✓ read ---------- */
 const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},said:new Map(),
@@ -63,89 +63,6 @@ function lpWatch(ta){let tm=0;const run=async()=>{if(!CUR||PREFS.linkprev===fals
 /* ---------- show more on long messages ---------- */
 const LONG=s=>s&&(s.length>700||(s.match(/\n/g)||[]).length>13);
 
-/* ---------- stories ---------- */
-const ST={list:[],loaded:false,seen:LS.get('p2m-sseen')||{},views:new Map(),mine:new Map()};
-const Story={
- async load(){try{const r=await all('stories',{sort:'created',filter:'created>='+q(pbDate(Date.now()-864e5))});await Promise.all(r.map(x=>SealS.open(x)));ST.list=r;all('story_views',{filter:'viewer='+q(meId())+'&&created>='+q(pbDate(Date.now()-864e5))}).then(vs=>{for(const v of vs)ST.mine.set(v.story,v)}).catch(()=>{});await Promise.all([...new Set(r.map(s=>s.user))].map(user))}catch(e){if(!ST.loaded)ST.list=[]}ST.loaded=true;
-  const now=Date.now(),keep={};for(const [k,v] of Object.entries(ST.seen))if(now-v<2*864e5)keep[k]=v;ST.seen=keep;LS.set('p2m-sseen',keep)},
- byUser(){const m=new Map();for(const s of ST.list){if(Date.now()-dt(s.created)>864e5)continue;if(!m.has(s.user))m.set(s.user,[]);m.get(s.user).push(s)}return m},
- seen:s=>s.user===meId()||!!ST.seen[s.id],
- markSeen(s){if(s.user===meId())return;if(!ST.seen[s.id]){ST.seen[s.id]=Date.now();LS.set('p2m-sseen',ST.seen)}if(!ST.mine.has(s.id)){const p=make('story_views',{story:s.id,viewer:meId()}).then(v=>{if(v&&v.id)ST.mine.set(s.id,v);return v}).catch(()=>null);ST.mine.set(s.id,{p})}},
- liked:s=>{const v=ST.mine.get(s.id);return!!(v&&v.liked)},
- async like(s,on){let v=ST.mine.get(s.id);if(v&&v.p)v=await v.p;if(!v||!v.id)v=await make('story_views',{story:s.id,viewer:meId(),liked:on});else v=await edit('story_views',v.id,{liked:on});ST.mine.set(s.id,v);return v},
- active:uid=>ST.list.some(s=>s.user===uid&&Date.now()-dt(s.created)<864e5),
- unseen:uid=>ST.list.some(s=>s.user===uid&&Date.now()-dt(s.created)<864e5&&!Story.seen(s)),
- views:id=>all('story_views',{filter:'story='+q(id),sort:'-created'}),
- del:id=>kill('stories',id)};
-const SBG=['#2b5cff','#7c3aed','#db2777','#ea580c','#16a34a','#0f766e','#111827'];
-function storyRow(){if(S.filter!=='all'||S.term.trim())return'';const by=Story.byUser();const mine=by.get(meId())||[];
- const others=[...by.entries()].filter(([u])=>u!==meId()&&!S.blocks.has(u)).map(([u,ss])=>({u,ss,unseen:ss.some(s=>!Story.seen(s))})).sort((a,b)=>b.unseen-a.unseen||b.ss[b.ss.length-1].created.localeCompare(a.ss[a.ss.length-1].created));
- return'<div class="stories" role="list" aria-label="'+t('Stories')+'"><button class="st me" type="button" role="listitem" data-st="'+meId()+'"><span class="ring'+(mine.length?' seen':' none')+'">'+av(me(),'lg')+'<span class="plus">'+I('plus')+'</span></span><span class="nm">'+t('Your story')+'</span></button>'+
-  others.map(o=>{const u=USERS.get(o.u);return'<button class="st" type="button" role="listitem" data-st="'+o.u+'"><span class="ring'+(o.unseen?'':' seen')+'">'+av(u,'lg')+'</span><span class="nm">'+esc((uname(u)||'').split(' ')[0])+'</span></button>'}).join('')+'</div>'}
-function wireStories(root){root.querySelectorAll('[data-st]').forEach(b=>b.onclick=e=>{const id=b.dataset.st;const by=Story.byUser();
- if(id===meId()){const mine=by.get(id)||[];if(!mine.length||e.target.closest('.plus'))return storyNew();return menu([{icon:'eye',label:t('View your story'),run:()=>storyView(id)},{icon:'plus',label:t('Add to your story'),run:storyNew}],t('Your story'))}
- storyView(id)})}
-function storyNew(){const s=sheet('<h3>'+t('Add to your story')+'</h3><p class="hint" style="margin-top:-4px">'+t('Your friends can see it for 24 hours.')+'</p>'+
- '<div class="menu"><button type="button" id="sn1">'+I('image')+'<span>'+t('Photo or video')+'</span></button><button type="button" id="sn2">'+I('text')+'<span>'+t('Text')+'</span></button></div><input type="file" id="snf" accept="image/*,video/*" hidden>');
- $('#sn1').onclick=()=>$('#snf').click();$('#sn2').onclick=storyText;$('#snf').onchange=e=>{const f=e.target.files[0];if(f)storyMedia(f)}}
-function storyMedia(f){const isV=/^video\//.test(f.type);if(isV&&f.size>60*1024*1024)return toast(t('That video is too big (max 60 MB).'));if(!isV&&f.size>25*1024*1024)return toast(t('That picture is too big.'));
- const url=URL.createObjectURL(f);sheet('<h3>'+t('Add to your story')+'</h3><div class="spv">'+(isV?'<video src="'+url+'" controls playsinline></video>':'<img src="'+url+'" alt="">')+'</div>'+
-  '<input class="in" id="scap" placeholder="'+t('Add a caption')+'" maxlength="700"><p class="hint" id="shint"></p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
- const hint=()=>{const h=$('#shint');if(h)h.innerHTML=(Media._ok===false?t('Your friends can see it for 24 hours. Photos and videos are checked for safety and are not end-to-end encrypted.'):t('Your friends can see it for 24 hours.')+' '+mediaHint())+(isV?' '+t('Videos can be up to 30 seconds.'):'')};hint();
- Media.ok().then(ok=>{hint();if(ok)Safe.load().catch(()=>{})});
- $('#sgo').onclick=()=>busy($('#sgo'),async()=>{try{const fd=new FormData();fd.append('user',meId());const cap=$('#scap').value.trim();
-  const blob=isV||f.type==='image/gif'?f:await shrink(f,1600),kind=isV?'video':'image';
-  if(await Media.ok()){await Safe.check(blob,kind);const sl=await Media.seal(blob,kind,isV?'video':'photo');fd.append('sealed',await E2E.sealG(JSON.stringify({v:1,t:cap,f:sl.meta}),await SealS.pubs()));fd.append('enc',sl.blob,'file.bin')}
-  else{if(cap)fd.append('text',cap);if(isV)fd.append('video',f,f.name||'video.mp4');else fd.append('image',blob,f.type==='image/gif'?'story.gif':'story.jpg')}
-  await make('stories',fd);closeSheet();URL.revokeObjectURL(url);toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
-function storyText(){let bg=SBG[0];const s=sheet('<h3>'+t('Text story')+'</h3><div class="stxt" id="stb" style="background:'+bg+'"><textarea id="stt" maxlength="700" placeholder="'+t('Type something')+'" autofocus></textarea></div>'+
- '<div class="sbg">'+SBG.map((c,i)=>'<button type="button" data-c="'+c+'" style="background:'+c+'"'+(i?'':' class="on"')+' aria-label="'+c+'"></button>').join('')+'</div>'+
- '<p class="hint">'+t('Your friends can see it for 24 hours.')+'</p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
- s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{bg=b.dataset.c;$('#stb').style.background=bg;s.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#sgo').onclick=()=>busy($('#sgo'),async()=>{const tx=$('#stt').value.trim();if(!tx)return toast(t('Type something first.'));try{await make('stories',await Media.ok()?{user:meId(),bg,sealed:await E2E.sealG(JSON.stringify({v:1,t:tx,bg}),await SealS.pubs())}:{user:meId(),text:tx,bg});closeSheet();toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
-
-// full-screen viewer: tap right = next, tap left = back, hold = pause
-async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by.keys()].filter(u=>u!==uid&&u!==meId()&&!S.blocks.has(u)&&by.get(u).some(s=>!Story.seen(s)))];
- let ui=0,si=0,timer=0,t0=0,left=0,paused=false;const tok=await fileToken();
- const el=document.createElement('div');el.id='story';el.className='story';document.body.appendChild(el);document.documentElement.classList.add('storyon');const tc=$('meta[name=theme-color]');if(tc)tc.content='#000000';
- const close=()=>{clearTimeout(timer);el.remove();document.documentElement.classList.remove('storyon');barColor();document.removeEventListener('keydown',key);fillChats()};
- const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()};document.addEventListener('keydown',key);
- const cur=()=>(by.get(order[ui])||[])[si];
- const show=()=>{clearTimeout(timer);const ss=by.get(order[ui])||[];if(!ss.length)return close();if(si===0&&order[ui]!==meId()){const f=ss.findIndex(s=>!Story.seen(s));if(f>0&&!el.dataset.moved)si=f}
-  const s=ss[si],u=USERS.get(s.user),mine=s.user===meId();Story.markSeen(s);
-  let media='';if(s.f)media=Media.html(s.f,'smedia');else if(s.video)media='<video src="'+esc(fileUrl(s,s.video,'',tok))+'" playsinline autoplay'+(s.poster?' poster="'+esc(fileUrl(s,s.poster,'',tok))+'"':'')+'></video>';
-  else if(s.image)media='<img src="'+esc(fileUrl(s,s.image,/\.gif$/i.test(s.image)?'':'1080x0',tok))+'" alt="">';
-  const textOnly=!s.image&&!s.video&&!s.f,cap=s.plain==null?'🔒 '+t('This story can’t be read on this device.'):s.plain;
-  el.innerHTML='<div class="sframe" style="'+(textOnly?'background:'+esc(s.bg||SBG[0]):'')+'"><div class="sbars">'+ss.map((x,i)=>'<i><b style="width:'+(i<si?100:0)+'%"></b></i>').join('')+'</div>'+
-   '<div class="shd">'+av(u,'sm')+'<span><b>'+(mine?t('Your story'):esc(uname(u)))+vb(u)+'</b><small>'+esc(ago(s.created))+'</small></span>'+(mine?'<button class="ibtn" type="button" id="sdel" aria-label="'+t('Delete')+'">'+I('trash')+'</button>':'')+'<button class="ibtn" type="button" id="sx" aria-label="'+t('Close')+'">'+I('x')+'</button></div>'+
-   '<div class="sbody2">'+(textOnly?'<div class="stext">'+rich(cap)+'</div>':media)+'</div>'+(!textOnly&&cap?'<div class="scap">'+rich(cap)+'</div>':'')+
-   '<div class="snav"><button type="button" class="sp" aria-label="'+t('Back')+'"></button><button type="button" class="sn" aria-label="'+t('Next')+'"></button></div>'+
-   (mine?'<button class="sviews" type="button" id="svw">'+I('eye','s')+'<span id="svn">'+t('Seen by …')+'</span></button>':
-    '<div class="sreply"><button class="slike'+(Story.liked(s)?' on':'')+'" type="button" id="slk" aria-label="'+t('Like')+'" aria-pressed="'+Story.liked(s)+'">'+I('heart')+'</button><input class="in" id="srp" placeholder="'+esc(t('Reply to {n}…',{n:(uname(u)||'').split(' ')[0]}))+'" maxlength="1000" enterkeyhint="send"><button class="send" type="button" id="srs" aria-label="'+t('Send')+'">'+I('send')+'</button></div>')+'</div>';
-  $('#sx').onclick=close;el.querySelector('.sp').onclick=prev;el.querySelector('.sn').onclick=next;
-  const hold=el.querySelector('.snav');hold.addEventListener('pointerdown',()=>pause(true));['pointerup','pointercancel','pointerleave'].forEach(k=>hold.addEventListener(k,()=>pause(false)));
-  if(mine){$('#sdel').onclick=async()=>{pause(true);if(!await confirmBox(t('Delete this story?'),'',t('Delete'),{danger:1}))return pause(false);try{await Story.del(s.id);ST.list=ST.list.filter(x=>x.id!==s.id);by.get(order[ui]).splice(si,1);if(si>=by.get(order[ui]).length)si--;if(si<0)return close();show()}catch(e){toast(e.message)}};
-   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML='<span class="svt">'+esc(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</span>'+(vs.some(v=>v.liked)?'<span class="slc">'+I('heart','s')+cnum(vs.filter(v=>v.liked).length)+'</span>':'')}).catch(()=>{});
-   $('#svw').onclick=async()=>{pause(true);const vs=ST.views.get(s.id)||[];await Promise.all(vs.map(v=>user(v.viewer)));
-    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
-    sh.parentNode.addEventListener('click',e=>{if(e.target===sh.parentNode||e.target.closest('[data-close]'))pause(false)})}}
-  else{const inp=$('#srp');inp.onfocus=()=>pause(true);inp.onblur=()=>{if(!inp.value)pause(false)};
-   const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.plain||(isVid(s)?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
-   $('#srs').onclick=send;const lk=$('#slk');lk.onclick=async()=>{const on=!lk.classList.contains('on');lk.classList.toggle('on',on);lk.setAttribute('aria-pressed',on);if(on){lk.classList.remove('pop');void lk.offsetWidth;lk.classList.add('pop')}try{await Story.like(s,on)}catch(e){lk.classList.toggle('on',!on);toast(e.message)}};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}
-  const v=el.querySelector('video');paused=false;
-  if(v){v.onloadedmetadata=()=>{left=Math.min(31,(v.duration||8))*1000;run()};v.onended=next;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});left=0}
-  else if(s.f){left=0;const vid=v=>{v.onloadedmetadata=()=>{if(cur()!==s)return;left=Math.min(31,(v.duration||8))*1000;run()};v.onended=()=>{if(cur()===s)next()}};
-   Media.fill(el,()=>({rec:s,meta:s.f,mine}),{bare:1,autoplay:1,video:vid,loaded:()=>{if(cur()===s&&!left){left=6000;run()}}})}
-  else{left=6000+(textOnly?Math.min(6000,(cap||'').length*40):0);run()}};
- const bar=()=>{const b=el.querySelectorAll('.sbars b')[si];return b};
- const run=()=>{if(paused||!left)return;t0=Date.now();const b=bar();if(b){b.style.transition='none';const done=parseFloat(b.dataset.done||0);b.style.width=done+'%';void b.offsetWidth;b.style.transition='width '+left+'ms linear';b.style.width='100%'}timer=setTimeout(next,left)};
- const pause=p=>{if(p===paused)return;paused=p;const v=el.querySelector('video');const b=bar();
-  if(p){clearTimeout(timer);if(v)v.pause();if(b&&left){const used=Date.now()-t0;const w=b.getBoundingClientRect().width/b.parentNode.getBoundingClientRect().width*100;b.style.transition='none';b.style.width=w+'%';b.dataset.done=w;left=Math.max(200,left-used)}}
-  else{if(v)v.play().catch(()=>{});run()}};
- const next=()=>{const ss=by.get(order[ui])||[];el.dataset.moved=1;if(si<ss.length-1){si++;show()}else if(ui<order.length-1){ui++;si=0;delete el.dataset.moved;show()}else close()};
- const prev=()=>{el.dataset.moved=1;if(si>0){si--;show()}else if(ui>0){ui--;si=0;show()}else show()};
- let sy=0;el.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>90)close()},{passive:true});
- show()}
 function ago(s){const m=Math.round((Date.now()-dt(s))/60000);if(m<1)return t('Just now');if(m<60)return t('{n} min ago',{n:m});const h=Math.round(m/60);return h<24?t('{n} h ago',{n:h}):shortWhen(s)}
 
 /* ---------- admin (moderators) ---------- */
@@ -222,11 +139,7 @@ function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,x0=0,d
   finally{b.reset();run=false;sb=null;on=false;d=0}});
  document.addEventListener('touchcancel',()=>{if(!run)stop()})}
 
-/* blue story ring around profile pictures */
-function sav(u,cls){const a=av(u,cls);if(true||!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.sring[data-st],.quote[data-st]');if(!r||r.closest('.stories'))return;e.preventDefault();e.stopPropagation();const uid=r.dataset.st;
- if(r.classList.contains('quote')&&!ST.list.some(x=>x.id===r.dataset.sid&&Date.now()-dt(x.created)<864e5))return toast(t('This story has expired.'));
- if(!Story.active(uid))return toast(t('This story has expired.'));storyView(uid)},true);
+const sav=av;
 
 /* 1234 -> 1.2K, 25000 -> 25K, in the user's language */
 function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return n>=1e6?(Math.floor(n/1e5)/10)+'M':n>=1e3?(Math.floor(n/100)/10)+'K':String(n)}}

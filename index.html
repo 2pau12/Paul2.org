@@ -6,7 +6,7 @@
 <title>Nefima</title>
 <meta name="description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="e5dc646124">
+<meta name="p2-build" content="acb965fc7a">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2738,12 +2738,6 @@ const Safe={_m:null,
  async check(blob,kind){const url=URL.createObjectURL(blob);try{let r;try{r=kind==='video'?await this.video(url):await this.image(url)}catch(e){throw new Error(t('Couldn’t check this file on your device. Try again.'))}
   if(r.bad)throw new Error(t('This can’t be sent: it looks like it contains nudity.'));if(kind==='video'&&r.d>31)throw new Error(t('Videos can be up to 30 seconds.'));return r}finally{URL.revokeObjectURL(url)}}};
 
-/* ---------- stories: the caption + file key are sealed for your friends ---------- */
-const SealS={
- async pubs(){const fr=await Friends.list();const p={};for(const u of fr)if(u.pubkey)p[u.id]=u.pubkey;const k=await E2E.key();p[meId()]=k.pub;return p},
- async open(s){if(s.plain!==undefined)return s;s.plain=null;s.f=null;if(!s.sealed){s.plain=s.text||'';return s}
-  const p=await E2E.openG(s.sealed);if(p==null)return s;try{const o=JSON.parse(p);s.plain=o.t||'';s.f=o.f||null;if(o.bg)s.bg=o.bg}catch(e){}return s}};
-
 /* ---------- groups: name + picture locked with a group secret G ----------
    meta  = "gm1.iv.ct"  (AES-GCM with G over {n: name, i: picture key})
    gkeys = { userId: "wrapperPub.memberPub.iv.wrappedG.fp" }  (G wrapped for each member's device key)
@@ -3084,7 +3078,7 @@ function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x
 async function route(){if(!me())return;if(location.hash==='#/profile'||location.hash==='#/settings/profile')history.replaceState(null,'','#/settings/account');const r=ROUTE=parseRoute();shell();
  stat('/'+(({u:'chat',g:'group',o:'official',a:'ai',p:'profile',add:'add-friends',invite:'invite',call:'call-link',new:'new-chat',newgroup:'new-group',join:'join-group',chess:'chess'})[r.view]||(r.view==='settings'?'settings'+(r.id?'/'+r.id:''):r.view||'chats'))+(r.sub==='i'?'/info':''));
  $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===r.tab||(r.tab==='bookmarks'&&b.classList.contains('tab')&&b.dataset.tab==='news')));
- document.body.classList.toggle('hub-open',['news','profile'].includes(r.view));const detail=['news','profile','service','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
+ document.body.classList.toggle('hub-open',['news','profile'].includes(r.view));const detail=['news','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
 window.addEventListener('hashchange',()=>{closeSheet();route()});
@@ -3154,7 +3148,6 @@ async function drawMain(){const el=$('#main'),r=ROUTE;
  if(r.view!=='u'&&r.view!=='g'&&r.view!=='o'&&r.view!=='a')CUR=null;
  if(r.view!=='chess')Chess.close();
   if(r.view==='chess')return Chess.open(el,r.id);
-  if(r.view==='service')return P2Services.open(el);
  if(r.view==='news')return Hub.open(el,r.id);
  if(r.view==='u'||r.view==='g'||r.view==='o'||r.view==='a')return openChat(r.view,r.view==='o'?'nefima':r.view==='a'?'ai':r.id);
  if(r.view==='profile')return go('#/settings/account');
@@ -3313,7 +3306,7 @@ async function onLive(topic,d){
   else if(d.action==='delete'){Conv.remove(m.id);for(const c of S.convs.values())if(c.last&&c.last.id===m.id){loadConvs().then(()=>{fillChats();badges()});break}}}
  else if(topic==='calls'){Call.onEvent(d);if(d.record&&d.record.ended){S.callsAt=0;clearTimeout(S.mt);S.mt=setTimeout(()=>{loadMissed().then(()=>{if(ROUTE.tab==='calls')drawSide()})},1500)}}
  else if(topic==='signals'){if(d.action==='create')Call.onSignal(d.record)}
- else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='story')Story.load().then(()=>fillChats());else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='sup')Sup.live(d);else if(d.t==='inv')Invite.live(d);else if(d.t==='chess')Chess.live(d)}
+ else if(topic==='p2'){if(d.t==='readPosition')ReadSync.apply(d.record);else if(d.t==='call')Call.onEvent({action:d.action,record:d.record});else if(d.t==='sig')Call.onSignal(d.record);else if(d.t==='ping'&&window._ping)window._ping();else if(d.t==='rem'&&d.record)Rem.live(d.record);else if(d.t==='rcpt')Rcpt.live(d.record);else if(d.t==='typing')Typing.live(d);else if(d.t==='fb')fbLive();else if(d.t==='sup')Sup.live(d);else if(d.t==='inv')Invite.live(d);else if(d.t==='chess')Chess.live(d)}
  else if(topic==='reminders'){const r=d.record;if(!r)return;if(d.action==='delete'){REM.list=REM.list.filter(x=>x.id!==r.id);fillChats();badges()}else if(r.sent||r.done)Rem.live(r)}
  else if(topic==='friend_requests'){await loadReqs();if(d.action==='create'&&d.record.to===meId()){const u=await user(d.record.from);toast(t('{n} sent you a friend request',{n:uname(u)}));blip('in')}
   if(d.action==='delete'){await loadFriends()}badges();if(ROUTE.tab==='contacts')drawSide();if(ROUTE.view==='p')drawMain()}
@@ -3336,7 +3329,9 @@ setInterval(()=>{if(!me()||document.hidden)return;if(RT.state!=='open'||Date.now
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){catchUp();Call.poll();if(CUR)Push.clear('chat-'+CUR.id)}});
 
 /* ---------- start ---------- */
-async function boot(){if(await Move.take())return location.reload();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
+// what parts that left the app (stories, Map, voice, study planner) once kept on this device
+function dropOld(){try{for(const k of Object.keys(localStorage))if(/^(p2m-(sseen$|map-|nav-(mode|voice)$|hey-|th-city-|week-|tier-calendar-)|p2-brief-day-)/.test(k))localStorage.removeItem(k)}catch(e){}}
+async function boot(){if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  if(AUTH)await Auth.refresh();
@@ -3710,7 +3705,7 @@ const Conv={
   if(m.cg&&m.plain!==null){cls+=' chessb';body=Chess.card(m)+meta}
   else if(m.nw&&m.plain!==null){cls+=' newsb';body=Hub.card(m.nw)+(m.nw.m?'<span class="nwnote">'+P2Faces.render(rich(m.nw.m))+'</span>':'')+meta}
   else if(m.plain===null){cls+=' lock';body=I('lock','s')+' '+t('This message can’t be read on this device.')+meta}
-  else{let quote='';if(m.re)quote=m.re.st?'<span class="quote sq" data-st="'+esc(m.re.su||'')+'" data-sid="'+esc(m.re.st)+'" role="button">'+I('image','s')+'<span class="sqt"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span><span class="sqo">'+t('Open')+'</span></span>':'<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
+  else{let quote='';if(m.re)quote='<span class="quote" data-q=""'+esc(m.re.id||'')+'"><b>'+esc(m.re.n||'')+'</b><span>'+esc(m.re.s||'')+'</span></span>';
    let media='';if(m.image){const gif=/\.gif$/i.test(m.image);media='<img class="pic" src="'+esc(fileUrl(m,m.image,gif?'':'800x0',tok))+'" data-full="'+esc(fileUrl(m,m.image,'',tok))+'" alt="'+t('Photo')+'" loading="lazy">'}
    if(m.video)media='<video class="pic" controls playsinline preload="metadata" src="'+esc(fileUrl(m,m.video,'',tok))+'"'+(m.poster?' poster="'+esc(fileUrl(m,m.poster,'',tok))+'"':'')+'></video>';
    if(m.f)media=Media.html(m.f);
@@ -4002,23 +3997,12 @@ async function callList(el){el.innerHTML='<div class="shead"><h1>'+t('Calls')+'<
   (S.callsErr?'<div class="blank">'+I('info')+'<b>'+t('Couldn’t load your calls')+'</b>'+esc(S.callsErr)+'<div style="margin-top:14px"><button class="btn sm" type="button" id="crl">'+I('refresh','s')+t('Try again')+'</button></div></div>':'<div class="blank">'+I('phone')+'<b>'+t('No calls yet')+'</b>'+t('Start a call from a chat or with the button above.')+'</div>');const crl=$('#crl');if(crl)crl.onclick=()=>{S.callsAt=0;callList(el)};
  box.querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>{const c=S.calls.find(x=>x.id===b.dataset.cb);if(!c)return;if(c.group)Call.start({group:c.group},c.video);else Call.start({to:c.from===meId()?(c.members||[]).find(x=>x!==meId()):c.from},c.video)})}
 
-/* The companion sites can request a user-approved action. Private keys never leave Messenger. */
+/* Your own chat with yourself: the name of its row */
 const P2Services=(()=>{
- const words={
- en:['Message yourself','Approve in Nefima','Send this encrypted message on','Share your calendar with Plan?','Plan sees your events, to-dos and linked calendars (Smartschool, Google, Outlook: titles, times, places and short notes) to plan around them.','Approve','Return to the companion site after approving.','Sign in to the same Nefima account and link this device first.','Add these study sessions to your calendar?','Remove Plan’s study sessions from your calendar?'],
- nl:['Bericht aan jezelf','Goedkeuren in Nefima','Verstuur dit versleutelde bericht op','Je agenda delen met Plan?','Plan ziet je afspraken, taken en gekoppelde agenda’s (Smartschool, Google, Outlook: titels, tijden, plaatsen en korte notities) om je planning erop af te stemmen.','Goedkeuren','Keer na goedkeuring terug naar de andere site.','Meld je aan met hetzelfde Nefima-account en koppel eerst dit apparaat.','Deze studiesessies aan je agenda toevoegen?','De studiemomenten van Plan uit je agenda verwijderen?'],
- fr:['Message à soi-même','Approuver dans Nefima','Envoyer ce message chiffré le','Partager votre calendrier avec Plan ?','Plan voit vos événements, tâches et calendriers liés (Smartschool, Google, Outlook : titres, horaires, lieux et courtes notes) pour planifier autour.','Approuver','Retournez au site après avoir approuvé.','Connectez-vous au même compte Nefima et associez cet appareil.','Ajouter ces séances au calendrier ?','Retirer les séances d’étude de Plan de ton calendrier ?'],
- de:['Nachricht an dich selbst','In Nefima bestätigen','Diese verschlüsselte Nachricht senden am','Deinen Kalender mit Plan teilen?','Plan sieht deine Termine, Aufgaben und verknüpften Kalender (Smartschool, Google, Outlook: Titel, Zeiten, Orte und kurze Notizen), um darum herum zu planen.','Bestätigen','Kehre nach der Bestätigung zur anderen Website zurück.','Melde dich beim selben Nefima-Konto an und verknüpfe dieses Gerät.','Diese Lernzeiten zum Kalender hinzufügen?','Die Lerneinheiten von Plan aus deinem Kalender entfernen?'],
- ro:['Mesaj către tine','Aprobă în Nefima','Trimite acest mesaj criptat la','Partajezi calendarul tău cu Plan?','Plan vede evenimentele, sarcinile și calendarele conectate (Smartschool, Google, Outlook: titluri, ore, locuri și note scurte) ca să planifice în jurul lor.','Aprobă','Revino pe site după aprobare.','Conectează-te la același cont Nefima și asociază dispozitivul.','Adaugi aceste sesiuni în calendar?','Elimini sesiunile de studiu Plan din calendar?'],
- it:['Messaggio a te stesso','Approva in Nefima','Invia questo messaggio crittografato il','Condividere il tuo calendario con Plan?','Plan vede i tuoi eventi, le attività e i calendari collegati (Smartschool, Google, Outlook: titoli, orari, luoghi e brevi note) per pianificare intorno ad essi.','Approva','Torna al sito dopo aver approvato.','Accedi allo stesso account Nefima e collega prima il dispositivo.','Aggiungere queste sessioni al calendario?','Rimuovere le sessioni di studio di Plan dal calendario?']};
+ const words={en:['Message yourself'],nl:['Bericht aan jezelf'],fr:['Message à soi-même'],de:['Nachricht an dich selbst'],ro:['Mesaj către tine'],it:['Messaggio a te stesso']};
  const w=i=>(words[LANG]||words.en)[i];
- const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+sav(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
- const origin=()=>ROUTE.id==='athena'?API:'';
- function open(el){
-  el.innerHTML='<div class="empty"><div class="card"><h2>'+esc(w(1))+'</h2><p>'+esc(w(6))+'</p></div></div>';
-  if(origin()&&window.opener)window.opener.postMessage({type:'p2-service-ready'},origin())
- }
- return {open,selfRow,w}
+ const selfRow=()=>'<button class="row" type="button" data-go="#/u/'+meId()+'">'+av(me())+'<span class="mid"><span class="nm">'+esc(w(0))+'</span></span></button>';
+ return {selfRow,w}
 })();
 
 // News could not load: a calm message with a Try again button instead of the bare server text
@@ -5140,7 +5124,7 @@ function remindItem(key){const rs=Rem.forChat(key);const next=rs.filter(r=>!Rem.
  return'<button class="item" type="button" id="remB" style="color:var(--text);width:100%;text-align:left">'+I('clock')+'<span class="t"><b>'+t('Remind me later')+'</b><small>'+(next?t('Next reminder: {n}',{n:remWhen(dt(next.at))}):t('Get a reminder about this chat'))+'</small></span>'+I('chev','s')+'</button>'}
 function wireRemind(key){const b=$('#remB');if(b)b.onclick=()=>remindPick(key,'')}
 
-/* ================= round 3: ticks, official Nefima chat, link previews, stories, admin ================= */
+/* ================= round 3: ticks, official Nefima chat, link previews, admin ================= */
 
 /* ---------- ✓ sent  ✓✓ delivered  ✓✓ read ---------- */
 const Rcpt={map:new Map(),q:new Map(),t:0,off:false,sent:LS.get('p2m-rcpt')||{},said:new Map(),
@@ -5205,89 +5189,6 @@ function lpWatch(ta){let tm=0;const run=async()=>{if(!CUR||PREFS.linkprev===fals
 /* ---------- show more on long messages ---------- */
 const LONG=s=>s&&(s.length>700||(s.match(/\n/g)||[]).length>13);
 
-/* ---------- stories ---------- */
-const ST={list:[],loaded:false,seen:LS.get('p2m-sseen')||{},views:new Map(),mine:new Map()};
-const Story={
- async load(){try{const r=await all('stories',{sort:'created',filter:'created>='+q(pbDate(Date.now()-864e5))});await Promise.all(r.map(x=>SealS.open(x)));ST.list=r;all('story_views',{filter:'viewer='+q(meId())+'&&created>='+q(pbDate(Date.now()-864e5))}).then(vs=>{for(const v of vs)ST.mine.set(v.story,v)}).catch(()=>{});await Promise.all([...new Set(r.map(s=>s.user))].map(user))}catch(e){if(!ST.loaded)ST.list=[]}ST.loaded=true;
-  const now=Date.now(),keep={};for(const [k,v] of Object.entries(ST.seen))if(now-v<2*864e5)keep[k]=v;ST.seen=keep;LS.set('p2m-sseen',keep)},
- byUser(){const m=new Map();for(const s of ST.list){if(Date.now()-dt(s.created)>864e5)continue;if(!m.has(s.user))m.set(s.user,[]);m.get(s.user).push(s)}return m},
- seen:s=>s.user===meId()||!!ST.seen[s.id],
- markSeen(s){if(s.user===meId())return;if(!ST.seen[s.id]){ST.seen[s.id]=Date.now();LS.set('p2m-sseen',ST.seen)}if(!ST.mine.has(s.id)){const p=make('story_views',{story:s.id,viewer:meId()}).then(v=>{if(v&&v.id)ST.mine.set(s.id,v);return v}).catch(()=>null);ST.mine.set(s.id,{p})}},
- liked:s=>{const v=ST.mine.get(s.id);return!!(v&&v.liked)},
- async like(s,on){let v=ST.mine.get(s.id);if(v&&v.p)v=await v.p;if(!v||!v.id)v=await make('story_views',{story:s.id,viewer:meId(),liked:on});else v=await edit('story_views',v.id,{liked:on});ST.mine.set(s.id,v);return v},
- active:uid=>ST.list.some(s=>s.user===uid&&Date.now()-dt(s.created)<864e5),
- unseen:uid=>ST.list.some(s=>s.user===uid&&Date.now()-dt(s.created)<864e5&&!Story.seen(s)),
- views:id=>all('story_views',{filter:'story='+q(id),sort:'-created'}),
- del:id=>kill('stories',id)};
-const SBG=['#2b5cff','#7c3aed','#db2777','#ea580c','#16a34a','#0f766e','#111827'];
-function storyRow(){if(S.filter!=='all'||S.term.trim())return'';const by=Story.byUser();const mine=by.get(meId())||[];
- const others=[...by.entries()].filter(([u])=>u!==meId()&&!S.blocks.has(u)).map(([u,ss])=>({u,ss,unseen:ss.some(s=>!Story.seen(s))})).sort((a,b)=>b.unseen-a.unseen||b.ss[b.ss.length-1].created.localeCompare(a.ss[a.ss.length-1].created));
- return'<div class="stories" role="list" aria-label="'+t('Stories')+'"><button class="st me" type="button" role="listitem" data-st="'+meId()+'"><span class="ring'+(mine.length?' seen':' none')+'">'+av(me(),'lg')+'<span class="plus">'+I('plus')+'</span></span><span class="nm">'+t('Your story')+'</span></button>'+
-  others.map(o=>{const u=USERS.get(o.u);return'<button class="st" type="button" role="listitem" data-st="'+o.u+'"><span class="ring'+(o.unseen?'':' seen')+'">'+av(u,'lg')+'</span><span class="nm">'+esc((uname(u)||'').split(' ')[0])+'</span></button>'}).join('')+'</div>'}
-function wireStories(root){root.querySelectorAll('[data-st]').forEach(b=>b.onclick=e=>{const id=b.dataset.st;const by=Story.byUser();
- if(id===meId()){const mine=by.get(id)||[];if(!mine.length||e.target.closest('.plus'))return storyNew();return menu([{icon:'eye',label:t('View your story'),run:()=>storyView(id)},{icon:'plus',label:t('Add to your story'),run:storyNew}],t('Your story'))}
- storyView(id)})}
-function storyNew(){const s=sheet('<h3>'+t('Add to your story')+'</h3><p class="hint" style="margin-top:-4px">'+t('Your friends can see it for 24 hours.')+'</p>'+
- '<div class="menu"><button type="button" id="sn1">'+I('image')+'<span>'+t('Photo or video')+'</span></button><button type="button" id="sn2">'+I('text')+'<span>'+t('Text')+'</span></button></div><input type="file" id="snf" accept="image/*,video/*" hidden>');
- $('#sn1').onclick=()=>$('#snf').click();$('#sn2').onclick=storyText;$('#snf').onchange=e=>{const f=e.target.files[0];if(f)storyMedia(f)}}
-function storyMedia(f){const isV=/^video\//.test(f.type);if(isV&&f.size>60*1024*1024)return toast(t('That video is too big (max 60 MB).'));if(!isV&&f.size>25*1024*1024)return toast(t('That picture is too big.'));
- const url=URL.createObjectURL(f);sheet('<h3>'+t('Add to your story')+'</h3><div class="spv">'+(isV?'<video src="'+url+'" controls playsinline></video>':'<img src="'+url+'" alt="">')+'</div>'+
-  '<input class="in" id="scap" placeholder="'+t('Add a caption')+'" maxlength="700"><p class="hint" id="shint"></p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
- const hint=()=>{const h=$('#shint');if(h)h.innerHTML=(Media._ok===false?t('Your friends can see it for 24 hours. Photos and videos are checked for safety and are not end-to-end encrypted.'):t('Your friends can see it for 24 hours.')+' '+mediaHint())+(isV?' '+t('Videos can be up to 30 seconds.'):'')};hint();
- Media.ok().then(ok=>{hint();if(ok)Safe.load().catch(()=>{})});
- $('#sgo').onclick=()=>busy($('#sgo'),async()=>{try{const fd=new FormData();fd.append('user',meId());const cap=$('#scap').value.trim();
-  const blob=isV||f.type==='image/gif'?f:await shrink(f,1600),kind=isV?'video':'image';
-  if(await Media.ok()){await Safe.check(blob,kind);const sl=await Media.seal(blob,kind,isV?'video':'photo');fd.append('sealed',await E2E.sealG(JSON.stringify({v:1,t:cap,f:sl.meta}),await SealS.pubs()));fd.append('enc',sl.blob,'file.bin')}
-  else{if(cap)fd.append('text',cap);if(isV)fd.append('video',f,f.name||'video.mp4');else fd.append('image',blob,f.type==='image/gif'?'story.gif':'story.jpg')}
-  await make('stories',fd);closeSheet();URL.revokeObjectURL(url);toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
-function storyText(){let bg=SBG[0];const s=sheet('<h3>'+t('Text story')+'</h3><div class="stxt" id="stb" style="background:'+bg+'"><textarea id="stt" maxlength="700" placeholder="'+t('Type something')+'" autofocus></textarea></div>'+
- '<div class="sbg">'+SBG.map((c,i)=>'<button type="button" data-c="'+c+'" style="background:'+c+'"'+(i?'':' class="on"')+' aria-label="'+c+'"></button>').join('')+'</div>'+
- '<p class="hint">'+t('Your friends can see it for 24 hours.')+'</p><div class="btns"><button class="btn" type="button" id="sgo">'+I('send','s')+t('Share to your story')+'</button></div>');
- s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{bg=b.dataset.c;$('#stb').style.background=bg;s.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#sgo').onclick=()=>busy($('#sgo'),async()=>{const tx=$('#stt').value.trim();if(!tx)return toast(t('Type something first.'));try{await make('stories',await Media.ok()?{user:meId(),bg,sealed:await E2E.sealG(JSON.stringify({v:1,t:tx,bg}),await SealS.pubs())}:{user:meId(),text:tx,bg});closeSheet();toast(t('Added to your story'));stat('story','Story posted',1);await Story.load();fillChats()}catch(e){toast(e.message)}})}
-
-// full-screen viewer: tap right = next, tap left = back, hold = pause
-async function storyView(uid){const by=Story.byUser();const order=[uid,...[...by.keys()].filter(u=>u!==uid&&u!==meId()&&!S.blocks.has(u)&&by.get(u).some(s=>!Story.seen(s)))];
- let ui=0,si=0,timer=0,t0=0,left=0,paused=false;const tok=await fileToken();
- const el=document.createElement('div');el.id='story';el.className='story';document.body.appendChild(el);document.documentElement.classList.add('storyon');const tc=$('meta[name=theme-color]');if(tc)tc.content='#000000';
- const close=()=>{clearTimeout(timer);el.remove();document.documentElement.classList.remove('storyon');barColor();document.removeEventListener('keydown',key);fillChats()};
- const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()};document.addEventListener('keydown',key);
- const cur=()=>(by.get(order[ui])||[])[si];
- const show=()=>{clearTimeout(timer);const ss=by.get(order[ui])||[];if(!ss.length)return close();if(si===0&&order[ui]!==meId()){const f=ss.findIndex(s=>!Story.seen(s));if(f>0&&!el.dataset.moved)si=f}
-  const s=ss[si],u=USERS.get(s.user),mine=s.user===meId();Story.markSeen(s);
-  let media='';if(s.f)media=Media.html(s.f,'smedia');else if(s.video)media='<video src="'+esc(fileUrl(s,s.video,'',tok))+'" playsinline autoplay'+(s.poster?' poster="'+esc(fileUrl(s,s.poster,'',tok))+'"':'')+'></video>';
-  else if(s.image)media='<img src="'+esc(fileUrl(s,s.image,/\.gif$/i.test(s.image)?'':'1080x0',tok))+'" alt="">';
-  const textOnly=!s.image&&!s.video&&!s.f,cap=s.plain==null?'🔒 '+t('This story can’t be read on this device.'):s.plain;
-  el.innerHTML='<div class="sframe" style="'+(textOnly?'background:'+esc(s.bg||SBG[0]):'')+'"><div class="sbars">'+ss.map((x,i)=>'<i><b style="width:'+(i<si?100:0)+'%"></b></i>').join('')+'</div>'+
-   '<div class="shd">'+av(u,'sm')+'<span><b>'+(mine?t('Your story'):esc(uname(u)))+vb(u)+'</b><small>'+esc(ago(s.created))+'</small></span>'+(mine?'<button class="ibtn" type="button" id="sdel" aria-label="'+t('Delete')+'">'+I('trash')+'</button>':'')+'<button class="ibtn" type="button" id="sx" aria-label="'+t('Close')+'">'+I('x')+'</button></div>'+
-   '<div class="sbody2">'+(textOnly?'<div class="stext">'+rich(cap)+'</div>':media)+'</div>'+(!textOnly&&cap?'<div class="scap">'+rich(cap)+'</div>':'')+
-   '<div class="snav"><button type="button" class="sp" aria-label="'+t('Back')+'"></button><button type="button" class="sn" aria-label="'+t('Next')+'"></button></div>'+
-   (mine?'<button class="sviews" type="button" id="svw">'+I('eye','s')+'<span id="svn">'+t('Seen by …')+'</span></button>':
-    '<div class="sreply"><button class="slike'+(Story.liked(s)?' on':'')+'" type="button" id="slk" aria-label="'+t('Like')+'" aria-pressed="'+Story.liked(s)+'">'+I('heart')+'</button><input class="in" id="srp" placeholder="'+esc(t('Reply to {n}…',{n:(uname(u)||'').split(' ')[0]}))+'" maxlength="1000" enterkeyhint="send"><button class="send" type="button" id="srs" aria-label="'+t('Send')+'">'+I('send')+'</button></div>')+'</div>';
-  $('#sx').onclick=close;el.querySelector('.sp').onclick=prev;el.querySelector('.sn').onclick=next;
-  const hold=el.querySelector('.snav');hold.addEventListener('pointerdown',()=>pause(true));['pointerup','pointercancel','pointerleave'].forEach(k=>hold.addEventListener(k,()=>pause(false)));
-  if(mine){$('#sdel').onclick=async()=>{pause(true);if(!await confirmBox(t('Delete this story?'),'',t('Delete'),{danger:1}))return pause(false);try{await Story.del(s.id);ST.list=ST.list.filter(x=>x.id!==s.id);by.get(order[ui]).splice(si,1);if(si>=by.get(order[ui]).length)si--;if(si<0)return close();show()}catch(e){toast(e.message)}};
-   Story.views(s.id).then(vs=>{ST.views.set(s.id,vs);const n=$('#svn');if(n&&cur()===s)n.innerHTML='<span class="svt">'+esc(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</span>'+(vs.some(v=>v.liked)?'<span class="slc">'+I('heart','s')+cnum(vs.filter(v=>v.liked).length)+'</span>':'')}).catch(()=>{});
-   $('#svw').onclick=async()=>{pause(true);const vs=ST.views.get(s.id)||[];await Promise.all(vs.map(v=>user(v.viewer)));
-    vs.sort((a,b)=>(b.liked?1:0)-(a.liked?1:0));const sh=sheet('<h3>'+I('eye')+' '+(vs.length?t('Seen by {n}',{n:cnum(vs.length)}):t('No views yet'))+'</h3>'+vs.map(v=>{const x=USERS.get(v.viewer);return'<div class="row" style="padding:0">'+av(x,'sm')+'<span class="mid"><span class="nm">'+esc(uname(x))+'</span><span class="sub"><span>'+esc(ago(v.created))+'</span></span></span>'+(v.liked?'<span class="vlk" title="'+t('Like')+'">'+I('heart')+'</span>':'')+'</div>'}).join(''));
-    sh.parentNode.addEventListener('click',e=>{if(e.target===sh.parentNode||e.target.closest('[data-close]'))pause(false)})}}
-  else{const inp=$('#srp');inp.onfocus=()=>pause(true);inp.onblur=()=>{if(!inp.value)pause(false)};
-   const send=async()=>{const tx=inp.value.trim();if(!tx)return;inp.value='';try{await Chat.send({to:s.user,text:tx,re:{id:'',st:s.id,su:s.user,n:t('Story')+' · '+uname(u),s:(s.plain||(isVid(s)?t('Video'):t('Photo'))).slice(0,120)}});toast(t('Reply sent'));loadConvs().then(()=>fillChats())}catch(e){toast(e.message)}inp.blur();pause(false)};
-   $('#srs').onclick=send;const lk=$('#slk');lk.onclick=async()=>{const on=!lk.classList.contains('on');lk.classList.toggle('on',on);lk.setAttribute('aria-pressed',on);if(on){lk.classList.remove('pop');void lk.offsetWidth;lk.classList.add('pop')}try{await Story.like(s,on)}catch(e){lk.classList.toggle('on',!on);toast(e.message)}};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}
-  const v=el.querySelector('video');paused=false;
-  if(v){v.onloadedmetadata=()=>{left=Math.min(31,(v.duration||8))*1000;run()};v.onended=next;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});left=0}
-  else if(s.f){left=0;const vid=v=>{v.onloadedmetadata=()=>{if(cur()!==s)return;left=Math.min(31,(v.duration||8))*1000;run()};v.onended=()=>{if(cur()===s)next()}};
-   Media.fill(el,()=>({rec:s,meta:s.f,mine}),{bare:1,autoplay:1,video:vid,loaded:()=>{if(cur()===s&&!left){left=6000;run()}}})}
-  else{left=6000+(textOnly?Math.min(6000,(cap||'').length*40):0);run()}};
- const bar=()=>{const b=el.querySelectorAll('.sbars b')[si];return b};
- const run=()=>{if(paused||!left)return;t0=Date.now();const b=bar();if(b){b.style.transition='none';const done=parseFloat(b.dataset.done||0);b.style.width=done+'%';void b.offsetWidth;b.style.transition='width '+left+'ms linear';b.style.width='100%'}timer=setTimeout(next,left)};
- const pause=p=>{if(p===paused)return;paused=p;const v=el.querySelector('video');const b=bar();
-  if(p){clearTimeout(timer);if(v)v.pause();if(b&&left){const used=Date.now()-t0;const w=b.getBoundingClientRect().width/b.parentNode.getBoundingClientRect().width*100;b.style.transition='none';b.style.width=w+'%';b.dataset.done=w;left=Math.max(200,left-used)}}
-  else{if(v)v.play().catch(()=>{});run()}};
- const next=()=>{const ss=by.get(order[ui])||[];el.dataset.moved=1;if(si<ss.length-1){si++;show()}else if(ui<order.length-1){ui++;si=0;delete el.dataset.moved;show()}else close()};
- const prev=()=>{el.dataset.moved=1;if(si>0){si--;show()}else if(ui>0){ui--;si=0;show()}else show()};
- let sy=0;el.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-sy>90)close()},{passive:true});
- show()}
 function ago(s){const m=Math.round((Date.now()-dt(s))/60000);if(m<1)return t('Just now');if(m<60)return t('{n} min ago',{n:m});const h=Math.round(m/60);return h<24?t('{n} h ago',{n:h}):shortWhen(s)}
 
 /* ---------- admin (moderators) ---------- */
@@ -5364,11 +5265,7 @@ function ptrInit(){if(window.__ptr)return;window.__ptr=1;let sb=null,y0=0,x0=0,d
   finally{b.reset();run=false;sb=null;on=false;d=0}});
  document.addEventListener('touchcancel',()=>{if(!run)stop()})}
 
-/* blue story ring around profile pictures */
-function sav(u,cls){const a=av(u,cls);if(true||!u||!ST.list.length||!Story.active(u.id)||S.blocks.has(u.id))return a;return'<span class="sring'+(Story.unseen(u.id)?'':' seen')+'" data-st="'+u.id+'" role="button" aria-label="'+t('Stories')+'">'+a+'</span>'}
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.sring[data-st],.quote[data-st]');if(!r||r.closest('.stories'))return;e.preventDefault();e.stopPropagation();const uid=r.dataset.st;
- if(r.classList.contains('quote')&&!ST.list.some(x=>x.id===r.dataset.sid&&Date.now()-dt(x.created)<864e5))return toast(t('This story has expired.'));
- if(!Story.active(uid))return toast(t('This story has expired.'));storyView(uid)},true);
+const sav=av;
 
 /* 1234 -> 1.2K, 25000 -> 25K, in the user's language */
 function cnum(n){try{return new Intl.NumberFormat(LANG||undefined,{notation:'compact',maximumFractionDigits:1}).format(n)}catch(e){return n>=1e6?(Math.floor(n/1e5)/10)+'M':n>=1e3?(Math.floor(n/100)/10)+'K':String(n)}}
@@ -5405,7 +5302,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='e5dc646124';let updLast=0,updShown=false;
+const BUILD='acb965fc7a';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   const busyNow=(typeof inCall==='function'&&inCall())||$('#story')||$('#scrim')||($('#ta')&&$('#ta').value);
@@ -6236,7 +6133,7 @@ const Backup={ITERS:1000000,
    p = privacy policy sections [title, text or list], r = rules, more = the sections under the rules. */
 const LEGAL={
 en:{date:'Last updated: 22 December 2026',p:[
- ['Who is responsible','Nefima is made and run by Paul2. For anything about your data, use Support in Settings > Help or email {mail}.'],
+ ['Who is responsible','Nefima is made and run by Paul Zatschler (Paul2). For anything about your data, use Support in Settings > Help or email {mail}.'],
  ['What we store',['Your email, username, name, picture and bio, and your password in a scrambled form nobody can read. If you log in with Google, we get your name, email and Google account ID from Google and only use them for your account.','Your friends, who you blocked, who invited you, and which groups you are in.','Your messages, photos and videos in locked (encrypted) form, with who sent them, to whom and when.','A list of your calls (who and when, never what was said). It is deleted after 30 days.','Your settings, reminders and chess games.','What you write to Support, and what you report.']],
  ['What others can see','Your username, name, picture, bio and who your friends are can be looked up by others, even without an account. Your email is not shown.'],
  ['What we can’t see','The text of your messages. It is encrypted on your device and can only be opened by the people in the chat. Calls are encrypted too. They go directly between devices, so the other person’s device can see your IP address, or through our relay.'],
@@ -6264,7 +6161,7 @@ en:{date:'Last updated: 22 December 2026',p:[
  ['Thaleon and News','Thaleon can be wrong, also in News summaries and translations. Check important things and don’t rely on it for medical, legal or money advice or in an emergency. News stories, pictures and videos belong to their publishers.'],
  ['The service','Nefima is free. We do our best to keep it working, but we can’t promise it is always available or without mistakes. Keep your password and PIN to yourself. If you lose your chat key and have no backup, we can’t get your old messages back. You can stop at any time by deleting your account. Your rights under the law stay the same.']]},
 nl:{date:'Laatst bijgewerkt: 22 december 2026',p:[
- ['Wie verantwoordelijk is','Nefima wordt gemaakt en beheerd door Paul2. Voor alles over je gegevens gebruik je Support via Instellingen > Hulp of mail je naar {mail}.'],
+ ['Wie verantwoordelijk is','Nefima wordt gemaakt en beheerd door Paul Zatschler (Paul2). Voor alles over je gegevens gebruik je Support via Instellingen > Hulp of mail je naar {mail}.'],
  ['Wat we bewaren',['Je e-mailadres, gebruikersnaam, naam, foto en bio, en je wachtwoord in een onleesbare vorm. Als je met Google inlogt, krijgen we van Google je naam, e-mailadres en Google-account-ID. Die gebruiken we alleen voor je account.','Je vrienden, wie je geblokkeerd hebt, wie je uitgenodigd heeft en in welke groepen je zit.','Je berichten, foto’s en video’s in versleutelde vorm, met wie ze stuurde, naar wie en wanneer.','Een lijst van je oproepen (wie en wanneer, nooit wat er gezegd is). Die wordt na 30 dagen verwijderd.','Je instellingen, herinneringen en schaakpartijen.','Wat je aan Support schrijft en wat je meldt.']],
  ['Wat anderen kunnen zien','Je gebruikersnaam, naam, foto, bio en wie je vrienden zijn, kunnen door anderen opgezocht worden, ook zonder account. Je e-mailadres wordt niet getoond.'],
  ['Wat we niet kunnen zien','De tekst van je berichten. Die wordt op je apparaat versleuteld en kan alleen door de mensen in de chat geopend worden. Gesprekken zijn ook versleuteld. Ze gaan rechtstreeks tussen apparaten, waardoor het apparaat van de ander je IP-adres kan zien, of via onze relay.'],
@@ -6292,7 +6189,7 @@ nl:{date:'Laatst bijgewerkt: 22 december 2026',p:[
  ['Thaleon en Nieuws','Thaleon kan fouten maken, ook in samenvattingen en vertalingen in Nieuws. Controleer belangrijke dingen en vertrouw er niet op voor medisch, juridisch of financieel advies of in een noodgeval. Nieuwsberichten, foto’s en video’s zijn van hun uitgevers.'],
  ['De dienst','Nefima is gratis. We doen ons best om het te laten werken, maar kunnen niet beloven dat het altijd beschikbaar of foutloos is. Hou je wachtwoord en pincode voor jezelf. Als je je chatsleutel kwijtraakt en geen back-up hebt, kunnen we je oude berichten niet terughalen. Je kunt altijd stoppen door je account te verwijderen. Je wettelijke rechten blijven gelden.']]},
 fr:{date:'Dernière mise à jour : 22 décembre 2026',p:[
- ['Qui est responsable','Nefima est créé et géré par Paul2. Pour toute question sur tes données, utilise le Support dans Réglages > Aide ou écris à {mail}.'],
+ ['Qui est responsable','Nefima est créé et géré par Paul Zatschler (Paul2). Pour toute question sur tes données, utilise le Support dans Réglages > Aide ou écris à {mail}.'],
  ['Ce que nous conservons',['Ton e-mail, ton nom d’utilisateur, ton nom, ta photo et ta bio, et ton mot de passe sous une forme que personne ne peut lire. Si tu te connectes avec Google, nous recevons de Google ton nom, ton e-mail et l’identifiant de ton compte Google. Nous ne les utilisons que pour ton compte.','Tes amis, les personnes que tu as bloquées, qui t’a invité et les groupes dont tu fais partie.','Tes messages, photos et vidéos sous forme chiffrée, avec qui les a envoyés, à qui et quand.','Une liste de tes appels (qui et quand, jamais ce qui a été dit). Elle est supprimée après 30 jours.','Tes réglages, tes rappels et tes parties d’échecs.','Ce que tu écris au Support et ce que tu signales.']],
  ['Ce que les autres peuvent voir','D’autres personnes peuvent consulter ton nom d’utilisateur, ton nom, ta photo, ta bio et la liste de tes amis, même sans compte. Ton e-mail n’est pas affiché.'],
  ['Ce que nous ne pouvons pas voir','Le texte de tes messages. Il est chiffré sur ton appareil et ne peut être ouvert que par les personnes de la discussion. Les appels sont chiffrés aussi. Ils passent directement entre les appareils, donc l’appareil de l’autre personne peut voir ton adresse IP, ou par notre relais.'],
@@ -6320,7 +6217,7 @@ fr:{date:'Dernière mise à jour : 22 décembre 2026',p:[
  ['Thaleon et les Actualités','Thaleon peut se tromper, aussi dans les résumés et traductions des Actualités. Vérifie ce qui est important et ne compte pas sur lui pour un conseil médical, juridique ou financier, ni en cas d’urgence. Les articles, images et vidéos appartiennent à leurs éditeurs.'],
  ['Le service','Nefima est gratuit. Nous faisons de notre mieux pour qu’il fonctionne, mais nous ne pouvons pas promettre qu’il soit toujours disponible ou sans erreur. Garde ton mot de passe et ton code PIN pour toi. Si tu perds ta clé de discussion sans sauvegarde, nous ne pouvons pas récupérer tes anciens messages. Tu peux arrêter à tout moment en supprimant ton compte. Tes droits prévus par la loi restent les mêmes.']]},
 de:{date:'Zuletzt aktualisiert: 22. Dezember 2026',p:[
- ['Wer verantwortlich ist','Nefima wird von Paul2 gemacht und betrieben. Bei allen Fragen zu deinen Daten nutze den Support unter Einstellungen > Hilfe oder schreib an {mail}.'],
+ ['Wer verantwortlich ist','Nefima wird von Paul Zatschler (Paul2) gemacht und betrieben. Bei allen Fragen zu deinen Daten nutze den Support unter Einstellungen > Hilfe oder schreib an {mail}.'],
  ['Was wir speichern',['Deine E-Mail-Adresse, deinen Benutzernamen, Namen, dein Bild und deine Bio sowie dein Passwort in einer Form, die niemand lesen kann. Wenn du dich mit Google anmeldest, bekommen wir von Google deinen Namen, deine E-Mail-Adresse und die ID deines Google-Kontos. Wir nutzen sie nur für dein Konto.','Deine Freunde, wen du blockiert hast, wer dich eingeladen hat und in welchen Gruppen du bist.','Deine Nachrichten, Fotos und Videos in verschlüsselter Form, mit Absender, Empfänger und Zeitpunkt.','Eine Liste deiner Anrufe (wer und wann, nie was gesagt wurde). Sie wird nach 30 Tagen gelöscht.','Deine Einstellungen, Erinnerungen und Schachpartien.','Was du an den Support schreibst und was du meldest.']],
  ['Was andere sehen können','Deinen Benutzernamen, Namen, dein Bild, deine Bio und wer deine Freunde sind, können andere nachschlagen, auch ohne Konto. Deine E-Mail-Adresse wird nicht angezeigt.'],
  ['Was wir nicht sehen können','Den Text deiner Nachrichten. Er wird auf deinem Gerät verschlüsselt und kann nur von den Personen im Chat geöffnet werden. Auch Anrufe sind verschlüsselt. Sie laufen direkt zwischen den Geräten, sodass das Gerät der anderen Person deine IP-Adresse sehen kann, oder über unser Relay.'],
@@ -6348,7 +6245,7 @@ de:{date:'Zuletzt aktualisiert: 22. Dezember 2026',p:[
  ['Thaleon und News','Thaleon kann sich irren, auch in Zusammenfassungen und Übersetzungen in den News. Prüfe wichtige Dinge und verlass dich nicht darauf bei medizinischem, rechtlichem oder finanziellem Rat oder in einem Notfall. Artikel, Bilder und Videos gehören ihren Medien.'],
  ['Der Dienst','Nefima ist kostenlos. Wir tun unser Bestes, damit es funktioniert, können aber nicht versprechen, dass es immer verfügbar oder fehlerfrei ist. Behalte dein Passwort und deine PIN für dich. Wenn du deinen Chat-Schlüssel verlierst und kein Backup hast, können wir deine alten Nachrichten nicht zurückholen. Du kannst jederzeit aufhören, indem du dein Konto löschst. Deine gesetzlichen Rechte bleiben bestehen.']]},
 ro:{date:'Ultima actualizare: 22 decembrie 2026',p:[
- ['Cine este responsabil','Nefima este făcută și administrată de Paul2. Pentru orice ține de datele tale, folosește Suport din Setări > Ajutor sau scrie la {mail}.'],
+ ['Cine este responsabil','Nefima este făcută și administrată de Paul Zatschler (Paul2). Pentru orice ține de datele tale, folosește Suport din Setări > Ajutor sau scrie la {mail}.'],
  ['Ce păstrăm',['E-mailul, numele de utilizator, numele, poza și descrierea ta, plus parola într-o formă pe care nimeni nu o poate citi. Dacă te conectezi cu Google, primim de la Google numele, e-mailul și ID-ul contului tău Google. Le folosim doar pentru contul tău.','Prietenii tăi, pe cine ai blocat, cine te-a invitat și din ce grupuri faci parte.','Mesajele, fotografiile și videoclipurile tale în formă criptată, împreună cu cine le-a trimis, cui și când.','O listă a apelurilor tale (cine și când, niciodată ce s-a spus). Se șterge după 30 de zile.','Setările, mementourile și partidele tale de șah.','Ce scrii la Suport și ce raportezi.']],
  ['Ce pot vedea alții','Numele de utilizator, numele, poza, descrierea și lista prietenilor tăi pot fi căutate de alții, chiar și fără cont. E-mailul tău nu este afișat.'],
  ['Ce nu putem vedea','Textul mesajelor tale. Este criptat pe dispozitivul tău și poate fi deschis doar de persoanele din conversație. Și apelurile sunt criptate. Ele merg direct între dispozitive, așa că dispozitivul celeilalte persoane îți poate vedea adresa IP, sau prin releul nostru.'],
@@ -6376,7 +6273,7 @@ ro:{date:'Ultima actualizare: 22 decembrie 2026',p:[
  ['Thaleon și Știri','Thaleon poate greși, inclusiv în rezumatele și traducerile din Știri. Verifică lucrurile importante și nu te baza pe el pentru sfaturi medicale, juridice sau financiare ori într-o urgență. Știrile, imaginile și videoclipurile aparțin publicațiilor.'],
  ['Serviciul','Nefima este gratuită. Facem tot posibilul să funcționeze, dar nu putem promite că este mereu disponibilă sau fără greșeli. Ține parola și PIN-ul doar pentru tine. Dacă pierzi cheia de conversații și nu ai o copie de rezervă, nu îți putem recupera mesajele vechi. Te poți opri oricând ștergându-ți contul. Drepturile tale legale rămân aceleași.']]},
 it:{date:'Ultimo aggiornamento: 22 dicembre 2026',p:[
- ['Chi è responsabile','Nefima è creata e gestita da Paul2. Per qualsiasi cosa sui tuoi dati, usa Supporto in Impostazioni > Aiuto o scrivi a {mail}.'],
+ ['Chi è responsabile','Nefima è creata e gestita da Paul Zatschler (Paul2). Per qualsiasi cosa sui tuoi dati, usa Supporto in Impostazioni > Aiuto o scrivi a {mail}.'],
  ['Cosa conserviamo',['La tua email, il nome utente, il nome, la foto e la bio, e la password in una forma che nessuno può leggere. Se accedi con Google, riceviamo da Google il tuo nome, la tua email e l’ID del tuo account Google. Li usiamo solo per il tuo account.','I tuoi amici, chi hai bloccato, chi ti ha invitato e di quali gruppi fai parte.','I tuoi messaggi, foto e video in forma cifrata, con chi li ha inviati, a chi e quando.','Un elenco delle tue chiamate (chi e quando, mai cosa è stato detto). Viene eliminato dopo 30 giorni.','Le tue impostazioni, i promemoria e le partite a scacchi.','Quello che scrivi al Supporto e quello che segnali.']],
  ['Cosa possono vedere gli altri','Il tuo nome utente, il nome, la foto, la bio e chi sono i tuoi amici possono essere cercati da altri, anche senza account. La tua email non viene mostrata.'],
  ['Cosa non possiamo vedere','Il testo dei tuoi messaggi. È cifrato sul tuo dispositivo e può essere aperto solo dalle persone nella chat. Anche le chiamate sono cifrate. Passano direttamente tra i dispositivi, quindi il dispositivo dell’altra persona può vedere il tuo indirizzo IP, oppure attraverso il nostro relay.'],

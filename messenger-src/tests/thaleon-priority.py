@@ -1,9 +1,9 @@
-"""People first: News background work never makes a person wait, and a Plan chat turn answers before the app gives up.
+"""People first: News background work never makes a person wait.
 Run from the unpacked server's ai/ folder: PYTHONPATH=. python3 thaleon-priority.py
 Paul2, Dec 20: "Thaleon took too long" when asking Plan to drop two subjects while News summaries ran on the PC."""
-import json, socket, threading, time, types, urllib.request
+import json, socket, threading, time, urllib.request
 from http.server import ThreadingHTTPServer
-import p2ai, p2athena
+import p2ai
 
 # 1. A background answer on the PC is cut off as soon as a person asks something.
 def slow_pc(messages, tokens, study=False, tier=True, think=False, ctx=8192, model=None, holder=None):
@@ -33,7 +33,7 @@ p2ai.people["at"] = time.monotonic()
 assert post("/keryx", {"report": "a" * 20}) == {"error": "busy"}
 assert post("/feed", {"translate": "a" * 20, "lang": "en", "background": True}) == {"error": "busy"}
 assert p2ai.background_request("/keryx", {"report": "x"}) and not p2ai.background_request("/keryx", {"question": "x"})
-assert p2ai.person_request("/athena", {}) and p2ai.person_request("/feed", {"translate": "x"}) and not p2ai.person_request("/feed", {"mode": "top"})
+assert p2ai.person_request("/ask", {}) and p2ai.person_request("/feed", {"translate": "x"}) and not p2ai.person_request("/feed", {"mode": "top"})
 p2ai.people["at"] = time.monotonic() - p2ai.BACKGROUND_QUIET - 1
 assert p2ai.background_allowed()
 srv.shutdown()
@@ -46,28 +46,4 @@ p2ai.generate({"messages": [{"role": "user", "content": "x"}], "max_tokens": 10,
 p2ai.generate({"messages": [{"role": "user", "content": "x"}], "max_tokens": 10, "_pc_only": True, "_background": True}, "en", None, "medium")
 assert seen == [("smart", False), ("smart", True)], seen
 
-# 4. A Plan chat turn: when the PC took long, the short version on the server model only gets the time that is left,
-#    and with too little time left Athena says so right away instead of letting the app time out.
-clock = [1000.0]
-p2athena.time = types.SimpleNamespace(**{k: getattr(time, k) for k in dir(time) if not k.startswith("_")})
-p2athena.time.monotonic = lambda: clock[0]
-LONG = "Respond to the latest message and extract structured data"
-class Lock:
-    def acquire(self, timeout=None): return True
-    def release(self): pass
-def run(pc_seconds):
-    calls = []
-    def generate(req, lang, _src, route):
-        if LONG in req["messages"][0]["content"]:
-            clock[0] += pc_seconds
-            return {"text": "", "mode": "offline"}
-        calls.append(req.get("_timeout"))
-        return {"mode": "basic", "text": json.dumps({"intent": "chat", "reply": "Done: Latin only, 13 days."})}
-    out = p2athena.study({"mode": "chat", "question": "Remove Ancient Greek and French from my plan and only keep Latin", "context": "{}"},
-                         generate, Lock(), "test", "smart")
-    return out, calls
-out, calls = run(60)
-assert out.get("reply") and len(calls) == 1 and calls[0] <= 75, (out, calls)
-out, calls = run(115)
-assert out == {"error": "pc"} and calls == [], (out, calls)
-print("Background News work yields to people, uses their model, and Plan chat answers within the app's time limit")
+print("Background News work yields to people and uses their model")

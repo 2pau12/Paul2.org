@@ -2132,7 +2132,7 @@ input{text-overflow:ellipsis}
  .phLogo svg{width:100%;height:100%;display:block}
  /* the slide-out menu, like X's: you on top, then Bookmarks, Calls, Contacts, Settings */
  #app>.rail{gap:2px}
- #app>.rail .hubFold,#app>.rail #rinst,#app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:none!important}
+ #app>.rail .hubFold,#app>.rail #rinst,#app>.rail [data-tab=news],#app>.rail [data-tab=search],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:none!important}
  #app>.rail .phoneOnly{display:flex}
  #app>.rail .grow{display:none}
  #app>.rail .me{order:-1;position:static!important;margin:4px 0 18px!important;padding:6px 4px!important;flex-direction:column;align-items:flex-start!important;gap:10px;background:none!important;box-shadow:none!important}
@@ -2224,7 +2224,7 @@ input{text-overflow:ellipsis}
 }
 /* Phones: the slide-out menu lists everything again, every icon with its name */
 @media(max-width:759px){
- #app>.rail [data-tab=news],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:flex!important}
+ #app>.rail [data-tab=news],#app>.rail [data-tab=search],#app>.rail [data-tab=notifications],#app>.rail [data-tab=chats],#app>.rail [data-tab=thaleon]{display:flex!important}
 }
 /* Tablets: the icons-only menu shows the names under the icons */
 @media(min-width:760px){
@@ -2359,3 +2359,46 @@ html:not(.mono){--hl:var(--accent)}
 @media(max-width:360px){.auth .logo{margin-top:26px}}
 /* PC/iPad menu with names: the count sits on the icon's corner (like X) instead of on top of the last letters (Dec 22) */
 @media(min-width:760px){#app>.rail:not(.compact) .rbtn:not(.me) .badge{right:auto;left:24px;top:2px;min-width:18px;height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px var(--panel)}}
+
+/* Search has its own page: the search bar in place of the title, suggestions while typing, news under it (Dec 22) */
+.newsFind[hidden]{display:none}
+.finderView .newsTools,.finderView .hubHead :is(h1,.directory,.newsBell,[data-prefs]),.finderView .briefList{display:none!important}
+.finderView .newsBar{border-bottom:1px solid var(--line)}
+.finderView .hubHead{flex-wrap:nowrap;gap:12px}
+.finderView .hubHead .phMe{margin-right:0}
+.finderView .hubHead .newsFind{flex:1;min-width:0;padding:5px 6px 5px 12px;gap:4px}
+.finderView .hubHead .newsFind button{max-width:none;border-radius:9999px}
+.finderView .hubHead .newsFind>button:not([class]){order:-1;width:26px;height:36px;color:var(--muted);margin-right:4px}
+.finderView .hubHead .newsFind .newsFilter{max-width:44%;padding:0 12px;border-radius:0}
+.finderView .findClear{flex:none;color:var(--muted)}
+.finderView .findClear[hidden]{display:none}
+.finderView .newsFind input::-webkit-search-cancel-button{display:none}
+.finding .newsContent,.finding .newsPull,.newsSuggest[hidden]{display:none}
+.newsSuggest{padding:6px 0 40px}
+.newsSuggest h3,.findUnder,.findRecent h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.4px}
+.newsSuggest h3{padding:16px 20px 6px;border-top:1px solid var(--line);margin-top:6px}
+.findUnder{padding:18px 20px 10px}
+.findRecent{padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.findRecent header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
+.findRecent h3{font-size:17px}
+.findRecent header button{flex:none;color:var(--accent);font-size:14px;font-weight:600;padding:8px 0}
+.newsContent .findRecent .newsChips{margin:6px 0 10px}
+.findRecent .newsChips button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggestTerm,.suggestStory{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:9px 20px;text-align:left;color:var(--text)}
+.suggestTerm>.ic{flex:none;width:20px;height:20px;color:var(--muted)}
+.suggestTerm>span:last-child{min-width:0;font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.suggestTerm b{font-weight:700}
+.suggestPub{gap:10px;padding-left:16px}.suggestPub .brandMark{width:30px;height:30px}
+.suggestPub>span:last-child{font-weight:700}
+.suggestPub small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.suggestStory{align-items:flex-start;padding-block:12px}
+.suggestText{flex:1;min-width:0}
+.suggestText small{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.suggestText strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.suggestPic{flex:none;display:grid;place-items:center;width:72px;height:72px;border-radius:14px;overflow:hidden;background:var(--raise)}
+.suggestPic img{width:100%;height:100%;object-fit:cover;display:block}
+.suggestPic .brandMark{width:40px;height:40px}.suggestPic .brandMark img{object-fit:contain}
+.suggestTerm:focus-visible,.suggestStory:focus-visible{outline:none;background:var(--hover)}
+@media(hover:hover){.suggestTerm:hover,.suggestStory:hover{background:var(--hover)}}
+.newsSuggest .sideFull{margin:8px 12px}
+@media(max-width:759px){.suggestTerm,.suggestStory{padding-inline:16px}.suggestPub{padding-left:11px}.newsSuggest h3,.findUnder,.findRecent header{padding-inline:16px}.newsContent .findRecent .newsChips{padding:0 16px}}

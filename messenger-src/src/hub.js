@@ -202,6 +202,17 @@ const Hub=(()=>{
   }
  }
  let pending=null;
+ // Search has its own page (Paul2, Dec 22), behind the magnifying glass: the search bar with news under it, and
+ // suggestions of what could be meant that change with every letter.
+ const findWords=()=>({en:['Recent searches','Clear','Did you mean'],de:['Letzte Suchen','Löschen','Meintest du'],nl:['Recent gezocht','Wissen','Bedoelde je'],fr:['Recherches récentes','Effacer','Vouliez-vous dire'],it:['Ricerche recenti','Cancella','Forse cercavi'],ro:['Căutări recente','Șterge','Ai vrut să scrii']}[LANG]||['Recent searches','Clear','Did you mean']);
+ const HUBHASH=/^#\/(?:news(?:\/saved)?|search(?:\/.*)?)$/;
+ const findHash=q=>'#/search'+(q?'/'+encodeURIComponent(q):'');
+ // Letters without accents, words apart: "Romania" finds "România".
+ const plainText=v=>String(v||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const startsIn=(v,q)=>(' '+plainText(v)).includes(' '+q);
+ // Stories this session has already loaded: they answer a letter at once, before the server does.
+ let findPool=new Map(),suggestOff=0;
+ const findKeep=list=>{for(const x of list||[])if(x&&x.id&&!x.scheduled){findPool.delete(x.id);findPool.set(x.id,x)}while(findPool.size>300)findPool.delete(findPool.keys().next().value)};
  function command(text){
   if(!/\b(news|keryx|nachrichten|nieuws|actualités|notizie|știri)\b/i.test(text))return false;
   if(!/^(?:please |can you |could you |bitte |thaleon,? )?(?:show|find|search|open|follow|hide|save|zeige?|suche?|öffne|toon|zoek|montre|cherche|mostra|cerca|arată|news|keryx)\b/i.test(text))return false;
@@ -232,14 +243,15 @@ const Hub=(()=>{
   const at=sentenceEnds(text).filter(i=>i<=max).at(-1);return at?text.slice(0,at):''}
  // News text end
  async function open(el,id){
+  const finder=ROUTE.view==='search',asked=finder?cleanTopic(id||''):'';if(finder)id='';
   const uid=meId(),locale=LANG,alive=()=>me()&&uid===meId()&&locale===LANG&&wrap.isConnected;
-  el.innerHTML='<div class="newsScroll"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+w(0)+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind"><input type="search" maxlength="160" placeholder="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
+  el.innerHTML='<div class="newsScroll'+(finder?' finderView':'')+'"><div class="newsPage"><div class="newsBar"><header class="hubHead"><h1>'+(finder?tabL('Search'):w(0))+'</h1><button class="ibtn" data-prefs title="'+w(32)+'" aria-label="'+w(32)+'">'+I('plus')+'</button></header><div class="newsTools"><form class="newsFind" role="search"><input type="search" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="'+w(10)+'" aria-label="'+w(10)+'"><button title="'+w(10)+'">'+I('search')+'</button></form><div class="newsTabs"></div></div></div><div class="newsContent" aria-live="polite"></div></div></div>';
   const wrap=$('.newsScroll',el),body=$('.newsContent',wrap),input=$('input',wrap),nav=$('.newsTabs',wrap);
   // On phones the title row scrolls away and only search + tabs stay pinned (the notch strip stays covered).
-  const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
+  const head=$('.hubHead',wrap),fitBar=()=>wrap.style.setProperty('--newsHeadSlide',finder?'0px':Math.max(0,head.offsetHeight-(parseFloat(getComputedStyle(head).paddingTop)||0))+'px');
   if(window.ResizeObserver)new ResizeObserver(fitBar).observe(head);else fitBar();
-  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
-  badge(0);
+  let prefs={topics:[],saved:[],publishers:[],watch:[]},state,mode=finder?'top':id==='saved'?'saved':'personal',query='',seq=0,rows=new Set(),offset=0,single=/^[a-f0-9]{20}$/.test(id)?id:'',chain=Promise.resolve(),eventId='',since=0,freshCount=0,freshBusy=false,cacheLive=false,modern=false,edits=0;
+  if(!finder)badge(0);
   const words2=({en:'Filters|All sources|From|Through|Photos or videos only|Apply|Clear',de:'Filter|Alle Quellen|Von|Bis|Nur Fotos oder Videos|Anwenden|Zurücksetzen',nl:'Filters|Alle bronnen|Van|Tot en met|Alleen foto’s of video’s|Toepassen|Wissen',fr:'Filtres|Toutes les sources|Du|Au|Photos ou vidéos uniquement|Appliquer|Effacer',it:'Filtri|Tutte le fonti|Da|A|Solo foto o video|Applica|Cancella',ro:'Filtre|Toate sursele|De la|Până la|Doar imagini sau videoclipuri|Aplică|Șterge'}[LANG]).split('|');
   const filter=document.createElement('button');filter.type='button';filter.className='newsFilter';filter.textContent=words2[0];
   $('.newsFind',wrap).append(filter);
@@ -250,7 +262,7 @@ const Hub=(()=>{
    const f=$('.filterStories',box),e=f.elements;
    e.origin.disabled=!!publisher;e.origin.value=publisher||filters.source||'';e.since.value=filters.since||'';e.until.value=filters.until||'';e.visual.checked=!!filters.visual;
    (e.since.onchange=()=>e.until.min=e.since.value)();
-   const commit=v=>{filters=v;const n=Object.values(v).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n);closeSheet();single='';load()};
+   const commit=v=>{filters=v;const n=Object.values(v).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n);closeSheet();single='';if(typing())find(input.value);else load()};
    $('.ghost',f).onclick=()=>commit({});
    f.onsubmit=ev=>{ev.preventDefault();commit({source:publisher?'':e.origin.value,visual:e.visual.checked,since:e.since.value,until:e.until.value})}
   };
@@ -362,22 +374,22 @@ const Hub=(()=>{
   }
   function visit(name){
    if(!Object.hasOwn(providers,name))return;
-   if(!publisher&&!eventId)stepIn();else if(eventId&&eventStory)viaEvent=eventStory;eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
+   if(!publisher&&!eventId)stepIn();else if(eventId&&eventStory)viaEvent=eventStory;stopTyping();eventId='';publisher=name;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='publisher';load()
   }
   // Every publisher's report of one event (the "All sides" button on a post and the cards on top).
   function cover(x){
-   if(!publisher&&!eventId)stepIn();viaEvent=null;eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
+   if(!publisher&&!eventId)stepIn();stopTyping();viaEvent=null;eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';load()
   }
   // Opening a publisher's page or "All sides" is one step in the browser's history, so the phone's back swipe and
   // the Back button of the browser close it like its own Back button does, instead of leaving News.
-  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop};try{history.pushState({p2news:1},'',location.hash)}catch{}}
+  function stepIn(){prior={mode,query,single,filters,top:wrap.scrollTop,typed:typing()?input.value:''};try{history.pushState({p2news:1},'',location.hash)}catch{}}
   const stepOut=()=>{
    if(!wrap.isConnected)return removeEventListener('popstate',stepOut);
-   if(alive()&&(publisher||eventId)&&/^#\/news(\/saved)?$/.test(location.hash)&&!(history.state&&history.state.p2news))back()
+   if(alive()&&(publisher||eventId)&&HUBHASH.test(location.hash)&&!(history.state&&history.state.p2news))back()
   };
   addEventListener('popstate',stepOut);
   // News opened on that extra step without its page (the menu was used meanwhile, or a reload): step back to the feed's own entry.
-  if(history.state&&history.state.p2news&&/^#\/news(\/saved)?$/.test(location.hash))try{history.back()}catch{}
+  if(history.state&&history.state.p2news&&HUBHASH.test(location.hash))try{history.back()}catch{}
   function leave(){if(history.state&&history.state.p2news)try{return history.back()}catch{}back()}
   // Back from a publisher's page or an event: the feed as it was, at the same place.
   function back(){
@@ -385,7 +397,8 @@ const Hub=(()=>{
    if(publisher&&viaEvent){const x=viaEvent;viaEvent=null;try{history.pushState({p2news:1},'',location.hash)}catch{}
     eventStory=x;publisher='';eventId=x.id;filters={};filter.textContent=words2[0];filter.classList.remove('active');single='';query='';input.value='';mode='event';return load()}
    viaEvent=null;
-   const p=prior||{mode:'personal',query:'',single:'',filters:{},top:0};prior=null;publisher='';eventId='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();
+   const p=prior||{mode:finder?'top':'personal',query:'',single:'',filters:{},top:0};prior=null;publisher='';eventId='';mode=p.mode;query=input.value=p.query;single=p.single;filters=p.filters;reflect();
+   if(p.typed){input.value=p.typed;type()}
    const c=feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&feedCache.mode===mode&&plain()?feedCache:null;
    if(c)load(false,false,c);else load().then(()=>wrap.scrollTop=p.top)
   }
@@ -497,6 +510,7 @@ const Hub=(()=>{
   }
   function reflect(){const n=Object.values(filters).filter(Boolean).length;filter.textContent=words2[0]+(n?' · '+n:'');filter.classList.toggle('active',!!n)}
   function switchTo(m,q=''){
+   if(q&&!finder){chain.finally(()=>{if(wrap.isConnected&&uid===meId())go(findHash(q))});return}
    // a tab chosen on a publisher's page or in "All sides" also closes that page's step in the browser's history
    const sub=publisher||eventId;publisher='';eventId='';viaEvent=null;single='';query=q;input.value=q;mode=m;
    if(sub&&m!=='saved'&&history.state&&history.state.p2news)try{history.back()}catch{}
@@ -806,7 +820,7 @@ const Hub=(()=>{
   wrap.addEventListener('touchstart',e=>{
    if(refreshing)return;
    resetPull();
-   if(wrap.scrollTop>0||e.touches.length!==1||e.target.closest('input,textarea,video,iframe,.newsAside,.newsFind,.newsTabs,button')||$('#scrim'))return;
+   if(wrap.scrollTop>0||e.touches.length!==1||e.target.closest('input,textarea,video,iframe,.newsAside,.newsFind,.newsTabs,button')||typing()||$('#scrim'))return;
    const t=e.touches[0];pulling={x:t.clientX,y:t.clientY,ready:false}
   },{passive:true});
   wrap.addEventListener('touchmove',e=>{
@@ -825,7 +839,7 @@ const Hub=(()=>{
    if(append)appending=true;
    const savedPage=mode==='saved'&&!single&&!publisher;
    if(!append){wrap.classList.toggle('bookmarksView',savedPage);
-   handle.textContent=savedPage?bookmarkLabel():w(0);$('[data-prefs]',wrap).hidden=savedPage;
+   handle.textContent=savedPage?bookmarkLabel():finder?tabL('Search'):w(0);$('[data-prefs]',wrap).hidden=savedPage;
    directory.hidden=savedPage;
    if(alive()&&ROUTE.view==='news'&&!single&&(!ROUTE.id||ROUTE.id==='saved')){
     const next=savedPage?'#/news/saved':'#/news';
@@ -855,22 +869,24 @@ const Hub=(()=>{
     }
     if(!append){rows=new Set();body.replaceChildren();
      if(publisher)profile();
+     if(finder&&plain())startPage(!!r.items.length);
      if((query||single)&&!savedPage){
      const bar=document.createElement('div');bar.className='newsChips';
      for(const term of (query?[query]:[])){
       const b=document.createElement('button');b.textContent=w(watched(term)?14:13)+' · '+term;
       b.onclick=()=>{if(!watched(term)&&prefs.watch.length>=25)return toast(w(11)+' · 25 / 25');toggle('watch',watched(term)||term);load()};bar.append(b)
      }body.append(bar)}
-     if(!r.items.length){const empty=savedPage&&!prefs.saved.length?({en:'No bookmarks yet. Save stories in News to find them here.',de:'Noch keine Lesezeichen. Speichere Beiträge in Nachrichten, um sie hier zu finden.',nl:'Nog geen bladwijzers. Bewaar nieuwsberichten om ze hier terug te vinden.',fr:'Aucun favori. Enregistrez des articles pour les retrouver ici.',it:'Nessun segnalibro. Salva le notizie per ritrovarle qui.',ro:'Nu există marcaje. Salvează știri pentru a le găsi aici.'}[LANG]||'No bookmarks yet. Save stories in News to find them here.'):mode==='following'&&!query&&!prefs.publishers.length?({en:'Follow a publisher in For you to see their stories here.',de:'Folge einer Quelle unter Für dich, um ihre Beiträge hier zu sehen.',nl:'Volg een uitgever bij Voor jou om hier de berichten te zien.',fr:'Suivez une source dans Pour vous pour retrouver ses articles ici.',it:'Segui una fonte in Per te per vedere qui le sue notizie.',ro:'Urmărește o sursă din Pentru tine ca să vezi articolele aici.'}[LANG]||'Follow a publisher in For you to see their stories here.'):query?archiveWords[0]:w(r.last?20:31);body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+esc(empty)+'</div>')}
+     if(!r.items.length){const empty=savedPage&&!prefs.saved.length?({en:'No bookmarks yet. Save stories in News to find them here.',de:'Noch keine Lesezeichen. Speichere Beiträge in Nachrichten, um sie hier zu finden.',nl:'Nog geen bladwijzers. Bewaar nieuwsberichten om ze hier terug te vinden.',fr:'Aucun favori. Enregistrez des articles pour les retrouver ici.',it:'Nessun segnalibro. Salva le notizie per ritrovarle qui.',ro:'Nu există marcaje. Salvează știri pentru a le găsi aici.'}[LANG]||'No bookmarks yet. Save stories in News to find them here.'):mode==='following'&&!query&&!prefs.publishers.length?({en:'Follow a publisher in For you to see their stories here.',de:'Folge einer Quelle unter Für dich, um ihre Beiträge hier zu sehen.',nl:'Volg een uitgever bij Voor jou om hier de berichten te zien.',fr:'Suivez une source dans Pour vous pour retrouver ses articles ici.',it:'Segui una fonte in Per te per vedere qui le sue notizie.',ro:'Urmărește o sursă din Pentru tine ca să vezi articolele aici.'}[LANG]||'Follow a publisher in For you to see their stories here.'):query?archiveWords[0]:w(r.last?20:31);body.insertAdjacentHTML('beforeend','<div class="newsLoad">'+esc(empty)+'</div>');if(finder&&query)meant(query,n)}
     }
+    if(finder)findKeep(r.items);
     stableChange(()=>{$('.newsNext',body)?.remove();offset=params.offset+r.items.length;const known=rows;
     for(const x of r.items)if(!known.has(x.id)){known.add(x.id);body.append(story(x))}});
     if(cached)offset=cached.offset;
     if(!append){
      refreshAside();
-     const tabFeed=plain()&&mode!=='saved';
+     const tabFeed=plain()&&mode!=='saved'&&!finder;
      if(cached)since=cached.since;
-     else{
+     else if(!finder){
       if(r.now){since=r.now;LS.set('newsseen-'+uid,{at:since,topics:prefs.topics})}
       if(tabFeed)feedCache={uid,lang:locale,mode,state,items:r.items.slice(),offset,more:!!r.more,last:r.last,now:r.now,at:Date.now(),since,top:null,y:0}
      }
@@ -885,6 +901,124 @@ const Hub=(()=>{
     if(cached)wrap.scrollTop=cached.y||0;
     return true
    }catch(e){if(n===seq){if(append){const more=$('.newsNext',body);if(more)more.disabled=false;toast(e.message)}else if(keep){rows=oldRows;const more=$('.newsNext',body);if(more)more.disabled=false;refreshAside();toast(e.message)}else{failBox(body,e.message,()=>load());rows=new Set()}}}finally{if(append)appending=false}
+  }
+  // ---- The Search page ----
+  const panel=document.createElement('section');panel.className='newsSuggest';panel.hidden=true;
+  const clear=document.createElement('button');clear.type='button';clear.className='findClear';clear.hidden=true;clear.innerHTML=I('x','s');clear.title=findWords()[1];clear.setAttribute('aria-label',findWords()[1]);
+  const recentKey='newsfinds-'+uid,recentFinds=()=>{const v=LS.get(recentKey);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
+  // Someone is typing: the suggestions are open instead of the news.
+  function typing(){return finder&&!panel.hidden}
+  function stopTyping(){panel.hidden=true;panel.replaceChildren();wrap.classList.remove('finding');clear.hidden=!input.value}
+  function find(q){
+   q=cleanTopic(q);if(!q)return;
+   LS.set(recentKey,[q,...recentFinds().filter(x=>!same(x,q))].slice(0,8));
+   publisher='';eventId='';viaEvent=null;single='';mode='top';query=input.value=q;stopTyping();input.blur();
+   // Every search is one step in the history: Back goes to the search before it.
+   const hash=findHash(q);if(location.hash!==hash){history.pushState(null,'',hash);ROUTE=parseRoute()}
+   return load()
+  }
+  function startPage(news){
+   const list=recentFinds(),words=findWords();
+   if(list.length){
+    const row=document.createElement('section');row.className='findRecent';row.innerHTML='<header><h3></h3><button type="button"></button></header><div class="newsChips"></div>';
+    $('h3',row).textContent=words[0];const wipe=$('header button',row);wipe.textContent=words[1];wipe.onclick=()=>{LS.set(recentKey,null);row.remove()};
+    for(const q of list){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>find(q);$('.newsChips',row).append(b)}
+    body.append(row)
+   }
+   if(news){const h=document.createElement('h3');h.className='findUnder';h.textContent=hw(1);body.append(h)}
+  }
+  // One request at a time: letters typed meanwhile are asked together as soon as the answer is there.
+  const answers=new Map(),suggestRows=new Map();
+  let wanted='',asking=false;
+  async function ask(){
+   if(asking||Date.now()<suggestOff)return;
+   asking=true;
+   try{
+    while(alive()&&typing()&&wanted&&!answers.has(wanted)){
+     const q=wanted,r=await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});
+     answers.set(q,r);if(answers.size>80)answers.delete(answers.keys().next().value);findKeep(r.items);
+     if(alive()&&typing()&&plainText(wanted).startsWith(plainText(q)))paintSuggest();
+     await pause(60)
+    }
+   }catch(e){suggestOff=Date.now()+(e.status===404?600000:5000)}finally{asking=false}
+  }
+  // What the app itself knows: earlier searches, followed topics, names in stories that are already here.
+  function guess(q){
+   const terms=[];
+   for(const v of [...recentFinds(),...prefs.watch,...[...answers.values()].flatMap(r=>r.terms||[])])if(startsIn(v,q))terms.push(v);
+   const counts=new Map(),items=[];
+   for(const x of [...findPool.values(),...(feedCache?.uid===uid?[...feedCache.items,...(feedCache.top||[])]:[])]){
+    const from=String(x.language||'en').toLowerCase().split(/[-_]/)[0],title=(readyTranslation(x,from)||x).title,own=plainText(title+' '+x.title+' '+x.source+' '+(x.detail||''));
+    if(!q.split(' ').every((p,i,a)=>(' '+own+' ').includes(' '+p+(i<a.length-1?' ':''))))continue;
+    items.push(x);
+    for(const m of String(title).slice(1).matchAll(/(?<=\s)\p{Lu}[\p{L}\p{N}-]+(?:\s+\p{Lu}[\p{L}\p{N}-]+){0,2}/gu))if(startsIn(m[0],q))counts.set(m[0],(counts.get(m[0])||0)+1)
+   }
+   terms.push(...[...counts].sort((a,b)=>b[1]-a[1]).map(v=>v[0]));
+   return {terms,items:[...new Map(items.map(x=>[x.id,x])).values()].sort((a,b)=>b.stamp-a.stamp).slice(0,8),for:''}
+  }
+  function suggestRow(icon,text,click){
+   const b=document.createElement('button');b.type='button';b.className='suggestTerm';b.innerHTML=typeof icon==='string'?I(icon):'';if(typeof icon!=='string')b.append(icon);
+   const label=document.createElement('span');label.append(text);b.append(label);b.onclick=click;return b
+  }
+  function suggestStory(x){
+   const old=suggestRows.get(x.id);if(old)return old;
+   const b=document.createElement('button'),from=String(x.language||'en').toLowerCase().split(/[-_]/)[0],ready=from===locale?x:readyTranslation(x,from)||x,pic=picOf(x);
+   b.type='button';b.className='suggestStory';b.innerHTML='<span class="suggestText"><small></small><strong></strong></span><span class="suggestPic"></span>';
+   $('small',b).textContent=x.source+' · '+relative(x.stamp);$('strong',b).textContent=ready.title;$('strong',b).lang=ready===x?from:locale;
+   const box=$('.suggestPic',b);
+   if(pic){const img=new Image();img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>box.replaceChildren(logo(x.source));img.src=pic;box.append(img)}else box.append(logo(x.source));
+   // A tap opens the whole post in its place, with everything a post in News has.
+   b.onclick=()=>{
+    input.blur();
+    const full=document.createElement('div'),less=document.createElement('button');full.className='sideFull';less.type='button';less.className='newsExpand';less.textContent=w(34);
+    less.onclick=()=>{full.replaceWith(b);b.focus({preventScroll:true})};full.append(less,story(x));b.replaceWith(full);less.focus({preventScroll:true})};
+   suggestRows.set(x.id,b);if(suggestRows.size>80)suggestRows.delete(suggestRows.keys().next().value);
+   return b
+  }
+  function paintSuggest(){
+   const text=wanted,q=plainText(text),r=answers.get(text)||guess(q),done=answers.has(text),out=[],used=new Set([q]);
+   if(!(done&&r.for))out.push(suggestRow('search',text,()=>find(text)));
+   for(const v of r.terms||[]){
+    const k=plainText(v);if(!k||used.has(k))continue;used.add(k);
+    let label=v;
+    if(done&&r.for&&v===r.for){label=document.createDocumentFragment();const strong=document.createElement('b');strong.textContent=v;label.append(findWords()[2]+' ',strong,'?')}
+    out.push(suggestRow('search',label,()=>find(v)));if(out.length>=6)break
+   }
+   const pubs=q?Object.keys(providers).filter(v=>startsIn(v,q)).slice(0,3):[];
+   for(const v of pubs){
+    const label=document.createDocumentFragment(),small=document.createElement('small');small.textContent=[kinds[v],regions.of(area[v]||'EU')].filter(Boolean).join(' · ');label.append(v,small);
+    const row=suggestRow(logo(v),label,()=>visit(v));row.classList.add('suggestPub');out.push(row)
+   }
+   if(r.items?.length){
+    const h=document.createElement('h3');h.textContent=w(0)+(done&&r.for?' · '+r.for:'');out.push(h);
+    for(const x of r.items)out.push(suggestStory(x))
+   }
+   panel.replaceChildren(...out)
+  }
+  // Runs for every letter.
+  function type(){
+   const text=cleanTopic(input.value);clear.hidden=!input.value;
+   if(!text){
+    const open=typing();stopTyping();wanted='';
+    if(query||publisher||eventId){query='';publisher='';eventId='';viaEvent=null;mode='top';if(location.hash!=='#/search'){history.replaceState(null,'','#/search');ROUTE=parseRoute()}load()}
+    else if(open)wrap.scrollTop=0;
+    return
+   }
+   if(text===wanted&&typing())return;
+   wanted=text;panel.hidden=false;wrap.classList.add('finding');wrap.scrollTop=0;
+   paintSuggest();ask()
+  }
+  // Nothing found: offer what could have been meant.
+  async function meant(q,n){
+   if(Date.now()<suggestOff)return;
+   try{
+    const r=answers.get(q)||await req('/api/p2/keryx/suggest',{busy:1,body:{query:q,lang:locale}});answers.set(q,r);
+    if(!alive()||n!==seq)return;
+    const terms=(r.terms||[]).filter(v=>plainText(v)!==plainText(q)).slice(0,4);if(!terms.length)return;
+    const box=document.createElement('section');box.className='findRecent';box.innerHTML='<header><h3></h3></header><div class="newsChips"></div>';$('h3',box).textContent=findWords()[2]+' …?';
+    for(const v of terms){const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>find(v);$('.newsChips',box).append(b)}
+    $('.newsLoad',body)?.after(box)
+   }catch{}
   }
   function run(q){
    if(mode==='saved'&&!publisher){query=q.trim().slice(0,160);input.value=query;return load()}
@@ -948,7 +1082,20 @@ const Hub=(()=>{
     stableChange(()=>fillTop(items));if(cacheLive&&feedCache)feedCache.top=items
    }catch{if(alive()&&n===topSeq&&topNow.classList.contains('loading'))stableChange(()=>{topNow.hidden=true})}
   }
-  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(searchForm.parentElement!==target)target.prepend(searchForm);if(topNow.isConnected)placeTop();startBriefTranslations()};
+  const positionSearch=()=>{const wide=wrap.clientWidth>=885&&mode!=='saved';wrap.classList.toggle('hasAside',wide);const target=$('.newsTools',wrap);if(!finder&&searchForm.parentElement!==target)target.prepend(searchForm);searchForm.hidden=!finder&&mode!=='saved';if(topNow.isConnected)placeTop();startBriefTranslations()};
+  if(finder){
+   // The search bar takes the place of the title; the magnifying glass stands in front of the text.
+   head.append(searchForm);$('[data-prefs]',wrap).before(searchForm);filter.before(clear);body.before(panel);
+   input.oninput=type;clear.onclick=()=>{input.value='';type();input.focus()};
+   wrap.addEventListener('touchmove',()=>{if(typing()&&document.activeElement===input)input.blur()},{passive:true});
+   wrap.addEventListener('keydown',e=>{
+    if(!typing())return;
+    if(e.key==='Escape'&&e.target===input){e.preventDefault();input.value='';return type()}
+    if(!['ArrowDown','ArrowUp'].includes(e.key)||e.target.closest('.sideFull'))return;
+    const all=[input,...$$(':scope > button',panel)],at=all.indexOf(e.target);if(at<0)return;
+    e.preventDefault();all[Math.max(0,Math.min(all.length-1,at+(e.key==='ArrowDown'?1:-1)))].focus()
+   });
+  }
   positionSearch();
   if(window.ResizeObserver)new ResizeObserver(positionSearch).observe(wrap);
   let briefObservers=[];
@@ -979,13 +1126,13 @@ const Hub=(()=>{
    if(strict){sources.hidden=!names.length;return}
    sources.hidden=false;const all=document.createElement('button');all.className='allSources';all.textContent=words2[1]+' · '+Object.keys(providers).length;all.onclick=directory.onclick;sources.append(all)
   }
-  searchForm.onsubmit=e=>{e.preventDefault();if(innerWidth<760)input.blur();run(input.value)};
-  input.onsearch=()=>{if(!input.value)switchTo(mode==='saved'?'saved':'personal')};
+  searchForm.onsubmit=e=>{e.preventDefault();if(finder)return find(input.value);if(innerWidth<760)input.blur();run(input.value)};
+  input.onsearch=()=>{if(!finder&&!input.value)switchTo(mode==='saved'?'saved':'personal')};
   // Whether this person asked for big-story alerts (also tells whether the server knows alerts yet).
   req('/api/p2/keryx/alerts',{body:{}}).then(r=>{if(!alive())return;alertsOn=!!r.on;alertsKnown=true;LS.set(alertKey,alertsOn);paintBell();maybeAsk()}).catch(()=>{});
   // Back in News within half an hour: the feed is there at once, at the post you were at. New stories are
   // offered on top ("N new stories") instead of the feed changing under you.
-  const kept=!id&&pending?.uid!==uid&&feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&Date.now()-feedCache.at<30*60000?feedCache:null;
+  const kept=!finder&&!id&&pending?.uid!==uid&&feedCache&&feedCache.uid===uid&&feedCache.lang===locale&&Date.now()-feedCache.at<30*60000?feedCache:null;
   if(kept){
    state=kept.state;prefs=state.data;mode=kept.mode;load(false,false,kept);checkFresh();
    // The follows and bookmarks may have changed on another device meanwhile.
@@ -994,9 +1141,10 @@ const Hub=(()=>{
    return
   }
   try{state=await readPrefs();prefs=state.data}
-  catch(e){failBox(body,e.message,()=>{if(ROUTE.view==='news')route()});return}
+  catch(e){failBox(body,e.message,()=>{if(['news','search'].includes(ROUTE.view))route()});return}
   if(!alive())return;
-  if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
+  if(finder){if(asked&&!typing()){query=asked;if(!input.value)input.value=asked;clear.hidden=!input.value}load()}
+  else if(pending?.uid===uid){const s=pending.text;pending=null;run(s)}else load()
  }
  // A News post sent in a chat is the post itself (Paul2, Dec 20): publisher, headline, picture and a short summary.
  // Tapping it opens the post in News. Older apps still get the headline and a link as text.
@@ -1049,6 +1197,6 @@ const Hub=(()=>{
  const alerts={title:()=>w(0),label:()=>hw(5),hint:()=>hw(6),known:()=>typeof LS.get('newsalerts-'+meId())==='boolean',cached:()=>LS.get('newsalerts-'+meId())===true,
   async set(on){const uid=meId(),r=await req('/api/p2/keryx/alerts',{body:on===undefined?{}:{on:!!on}});if(uid===meId())LS.set('newsalerts-'+uid,!!r.on);return !!r.on}};
  // Signing out: forget the feed that was kept for a quick return.
- function reset(){feedCache=null;translationCache.clear();badge(0)}
+ function reset(){feedCache=null;findPool.clear();for(const k of Object.keys(localStorage))if(k.includes('newsfinds-'))LS.set(k.slice(k.indexOf('newsfinds-')),null);translationCache.clear();badge(0)}
  return {following,strings,open,rail,command,label,card,sharePost,badge,reset,alerts}
 })();

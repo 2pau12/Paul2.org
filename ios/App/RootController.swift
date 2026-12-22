@@ -53,6 +53,7 @@ final class RootController: UIViewController {
     /// On an iPad with windows, the round window buttons lie in the top left corner: the page starts below them.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        tile?.stay()
         guard #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad else { return }
         let buttons = max(0, view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top - view.safeAreaInsets.top)
         if page.additionalSafeAreaInsets.top != buttons { page.additionalSafeAreaInsets.top = buttons }
@@ -147,11 +148,14 @@ private final class FloatingVideo: UIView {
     private let open: () -> Void
     private let box = VideoBox()
     private var watch: AnyCancellable?
+    private var left = false, down: CGFloat = 0.92      // where it sits: the side, and how far down (0 to 1)
+    private var area = CGRect.zero                      // where its middle may be
 
     init(call: CallSession, open: @escaping () -> Void) {
         self.call = call
         self.open = open
-        super.init(frame: CGRect(x: 0, y: 0, width: 116, height: 168))
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        super.init(frame: CGRect(x: 0, y: 0, width: pad ? 160 : 116, height: pad ? 232 : 168))
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.3
         layer.shadowRadius = 14
@@ -166,6 +170,7 @@ private final class FloatingVideo: UIView {
         isAccessibilityElement = true
         accessibilityTraits = .button
         accessibilityLabel = Words.backToCall
+        accessibilityIdentifier = "small video"
         watch = call.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] in self?.draw() }
         draw()
     }
@@ -180,7 +185,7 @@ private final class FloatingVideo: UIView {
 
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
-        if superview == nil { box.show(nil, fill: true, mirror: false) } else { settle(.zero, animated: false) }
+        if superview == nil { box.show(nil, fill: true, mirror: false) } else { stay() }
     }
 
     @objc private func tap() { open() }
@@ -190,19 +195,26 @@ private final class FloatingVideo: UIView {
         let m = g.translation(in: s)
         g.setTranslation(.zero, in: s)
         center = CGPoint(x: center.x + m.x, y: center.y + m.y)
-        if g.state == .ended || g.state == .cancelled { settle(g.velocity(in: s), animated: true) }
+        if g.state == .ended || g.state == .cancelled { settle(g.velocity(in: s)) }
     }
 
     /// Slides to the nearest side, inside the safe part of the screen.
-    private func settle(_ v: CGPoint, animated: Bool) {
+    private func settle(_ v: CGPoint) {
+        left = center.x + v.x * 0.15 < area.midX
+        down = min(max((center.y + v.y * 0.15 - area.minY) / max(area.height, 1), 0), 1)
+        UIView.animate(withDuration: 0.35, delay: 0, usingSpringWithDamping: 0.82, initialSpringVelocity: 0, options: [.allowUserInteraction]) { self.place() }
+    }
+
+    private func place() { center = CGPoint(x: left ? area.minX : area.maxX, y: area.minY + area.height * down) }
+
+    /// Keeps its place when an iPad is turned or its window gets another size.
+    func stay() {
         guard let s = superview else { return }
-        let area = s.bounds.inset(by: s.safeAreaInsets).insetBy(dx: 14 + bounds.width / 2, dy: 60 + bounds.height / 2)
-        let first = v == .zero && !animated
-        let x = first || center.x + v.x * 0.15 > s.bounds.midX ? area.maxX : area.minX
-        let y = first ? area.maxY - 60 : min(max(center.y + v.y * 0.15, area.minY), area.maxY)
-        UIView.animate(withDuration: animated ? 0.35 : 0, delay: 0, usingSpringWithDamping: 0.82, initialSpringVelocity: 0, options: [.allowUserInteraction]) {
-            self.center = CGPoint(x: x, y: y)
-        }
+        let safe = s.bounds.inset(by: s.safeAreaInsets)
+        let now = safe.insetBy(dx: min(14 + bounds.width / 2, safe.width / 2), dy: min(60 + bounds.height / 2, safe.height / 2))
+        guard now != area else { return }
+        area = now
+        place()
     }
 }
 

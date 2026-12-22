@@ -113,7 +113,7 @@ final class CallSession: ObservableObject, Identifiable {
     func call() {
         listen()
         begin()
-        Task {
+        Task { [self] in
             do {
                 let to: [String: Any] = group ? ["group": String(target.dropFirst(2))] : ["to": String(target.dropFirst(2))]
                 let json = try await API.send("/api/p2/call/start", "POST", to.merging(["video": video]) { $1 }, retry: 2)

@@ -2445,6 +2445,14 @@ html.ios .auth :is(.lead,.legal){text-wrap:balance}
 @media(min-width:1100px) and (max-width:1400px){
  html.ios .drawer.on{position:fixed;top:var(--iptop,0px);right:0;bottom:0;z-index:40;width:380px;box-shadow:var(--shadow-lg)}
 }
+/* iPad: the logo, the titles and the round buttons on one line, with some air under the clock */
+@media(min-width:760px){
+ html.ios #app .rail{padding-top:calc(var(--headtop) - 2px)}
+ html.ios #app :is(.shead,.hubHead){padding-top:var(--headtop)}
+ html.ios #app :is(.shead,.main>.chead){min-height:calc(var(--headtop) + 52px)}
+ html.ios #app .hubHead{padding-bottom:12px;min-height:calc(var(--headtop) + 56px)}
+ html.ios .newsAside{padding-top:max(15px,calc(var(--headtop) + 4px))}
+}
 /* Continue with Apple, only in the app: black on light and white on dark, as Apple asks */
 .gbtn.apple{margin-bottom:10px;background:#000;color:#fff;box-shadow:none}
 :root.dark .gbtn.apple{background:#fff;color:#000}

@@ -45,6 +45,8 @@ class Simulator:
             self.ctl("privacy", self.id, "grant", what, APP)
 
     def start(self, **env):
+        # first really stop it: otherwise its last notes are still there and look like the new ones
+        subprocess.run(["xcrun", "simctl", "terminate", self.id, APP], capture_output=True, timeout=600)
         for f in (self.todo, self.notes):
             f.unlink(missing_ok=True)
         env = {"NEFIMA_LANG": "en", "NEFIMA_DO": self.todo, "NEFIMA_STATE": self.notes, **env}

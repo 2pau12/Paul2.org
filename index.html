@@ -9,7 +9,7 @@ if(/iPad|iPhone|iPod/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoi
 <title>Nefima</title>
 <meta name="description" content="Nefima is a free messaging app with end-to-end encrypted messages. Chat privately, start group conversations, and make voice and video calls without ads.">
 <meta name="theme-color" content="#ffffff">
-<meta name="p2-build" content="9ea34ea0a1">
+<meta name="p2-build" content="20c3422fee">
 <meta name="p2-native" content="1">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2469,6 +2469,8 @@ html.ios .main>#msgs,html.ios .main>.chead:has(+.pane)+.pane{padding-top:calc(va
 }
 /* 320 wide (an iPhone SE or mini with "Larger Text"): the name instead of the picture, otherwise only "Mila…" fits */
 @media(max-width:340px){html.ios .main>#chead .who>.av{display:none}}
+@media(max-width:480px){html.ios .auth .card{padding-top:max(40px,calc(env(safe-area-inset-top) + 26px))}}     /* some air between the clock and the logo */
+html.ios .auth :is(.lead,.legal){text-wrap:balance}
 /* iPad on its side: chat info lies over the chat. Next to it, the chat was squeezed to a narrow strip. */
 @media(min-width:1100px) and (max-width:1400px){
  html.ios .drawer.on{position:fixed;top:var(--iptop,0px);right:0;bottom:0;z-index:40;width:380px;box-shadow:var(--shadow-lg)}
@@ -5569,7 +5571,7 @@ async function instGo(){
  sheet('<h3>'+I('download')+' '+t('Get Nefima for your computer')+'</h3><p>'+t('Nefima opens in its own window, like a normal app, and gets its own icon.')+'</p><div class="inststep">'+esc(step)+'</div><div class="btns"><button class="btn ghost" type="button" data-close>'+t('Close')+'</button></div>')}
 
 /* new version check: tabs and installed apps can stay open for days */
-const BUILD='9ea34ea0a1';let updLast=0,updShown=false;
+const BUILD='20c3422fee';let updLast=0,updShown=false;
 async function checkUpdate(force){if(updShown||!/^[0-9a-f]{10}$/.test(BUILD))return;const now=Date.now();if(!force&&now-updLast<5*60e3)return;updLast=now;
  try{const r=await fetch('/?v='+now,{cache:'no-store'});if(!r.ok)return;const m=/name="p2-build" content="([0-9a-f]{10})"/.exec(await r.text());if(!m||m[1]===BUILD)return;
   newVersion()}catch(e){}}

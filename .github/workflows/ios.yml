@@ -21,9 +21,11 @@ jobs:
           ref: ${{ github.ref_name }}     # a Mac can take ten minutes to come free: build what is newest by then
       - name: Make the Xcode project
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          shasum -a 256 "$RUNNER_TEMP/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           bash ios/CI/web.sh
-          cd ios && xcodegen
+          cd ios && "$RUNNER_TEMP/xcodegen/bin/xcodegen"
       - name: Build
         run: bash ios/CI/build.sh
       - name: Test

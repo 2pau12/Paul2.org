@@ -74,8 +74,9 @@ final class CallCenter: NSObject, ObservableObject {
         return UUID(uuid: (b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]))
     }
 
-    /// A push about a call. iOS expects every one of them on its call screen at once, or it stops waking the app.
-    private func pushed(_ d: [AnyHashable: Any], _ done: @escaping () -> Void) {
+    /// A push about a call. Unless the app is open anyway, iOS expects every one of them on its call screen at once, or it
+    /// stops waking the app.
+    private func pushed(_ d: [AnyHashable: Any], must: Bool = true, _ done: @escaping () -> Void) {
         let id = d["call"] as? String ?? ""
         let from = Person(id: d["from"] as? String ?? "", name: d["name"] as? String ?? "", avatar: d["av"] as? String ?? "", collection: d["avc"] as? String ?? "")
         let group = d["group"] as? String ?? ""
@@ -85,9 +86,10 @@ final class CallCenter: NSObject, ObservableObject {
         // a push that was stuck somewhere: this call is long over
         let late = (d["at"] as? Double).map { Date().timeIntervalSince1970 - $0 / 1000 > 90 } ?? false
         guard let record, let me = Store.myID, !late else {
-            let update = update(title: title, group: group, from: from.id, video: false)
+            guard must else { return done() }
+            let shown = update(title: title, group: group, from: from.id, video: false)
             let uuid = UUID()
-            provider?.reportNewIncomingCall(with: uuid, update: update) { [weak self] _ in
+            provider?.reportNewIncomingCall(with: uuid, update: shown) { [weak self] _ in
                 self?.provider?.reportCall(with: uuid, endedAt: nil, reason: .unanswered)
                 done()
             }
@@ -111,9 +113,9 @@ final class CallCenter: NSObject, ObservableObject {
             add(s)
             s.ring()
         }
-        let update = update(title: title, group: record.group, from: record.from, video: record.video)
         guard Self.usesCallKit else { return done() }
-        provider?.reportNewIncomingCall(with: uuid, update: update) { [weak self] problem in
+        let shown = update(title: title, group: record.group, from: record.from, video: record.video)
+        provider?.reportNewIncomingCall(with: uuid, update: shown) { [weak self] problem in
             MainActor.assumeIsolated {
                 // already on the screen: fine. Anything else (a Focus, a blocked number): stay quiet here.
                 if let code = (problem as? CXErrorCodeIncomingCallError)?.code, code != .callUUIDAlreadyExists { self?.drop(uuid) }
@@ -352,5 +354,10 @@ extension CallCenter: @preconcurrency PKPushRegistryDelegate {
 
     func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingPushWith payload: PKPushPayload, for type: PKPushType, completion: @escaping () -> Void) {
         pushed(payload.dictionaryPayload, completion)
+    }
+
+    @available(iOS 26.4, *)
+    func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingVoIPPushWith payload: PKPushPayload, metadata: PKVoIPPushMetadata, withCompletionHandler completion: @escaping () -> Void) {
+        pushed(payload.dictionaryPayload, must: metadata.mustReport, completion)
     }
 }

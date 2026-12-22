@@ -1,0 +1,29 @@
+# Builds and tests the iPhone and iPad app (ios/) on GitHub's Mac computers.
+name: iOS app
+on:
+  push:
+    branches: ['claude/project-thread-0t1cyr']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [xcode-27, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: What is on this Mac
+        run: |
+          sw_vers; uname -m; sysctl -n hw.ncpu hw.memsize
+          ls -d /Applications/Xcode*.app; xcodebuild -version; swift --version
+          xcodebuild -showsdks | grep -i ios
+          xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -E "iPhone (1[678]|Duo|Air)|iPad" | tail -40
+          xcrun simctl list devices available | head -80
+          which xcodegen tuist fastlane swiftlint xcbeautify ffmpeg node python3 brew || true
+          node -v; python3 --version; ls "/Applications" | head -40

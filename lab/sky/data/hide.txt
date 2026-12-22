@@ -1,0 +1,1 @@
+# Planes whose owner asked us not to show them, one hex code per line (six characters, as the plane sends it).

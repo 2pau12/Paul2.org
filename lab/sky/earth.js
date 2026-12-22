@@ -1,0 +1,389 @@
+// The Earth you can turn and zoom, from space down to your street, with everything that moves above it.
+// The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
+import * as ML from './vendor/map/maplibre-gl.mjs';
+import * as S from './vendor/satellite.js';
+import * as A from './vendor/astronomy.js';
+import { RAD, DEG, clamp } from './engine.js';
+
+export const EARTH_KM = 6371.0088;
+/* ---------- the globe's own directions ----------
+   x = towards 90 degrees east, y = towards the north pole, z = towards 0 north 0 east; length 1 = sea level */
+export function onGlobe(lat, lon, km = 0) {
+  const c = Math.cos(lat * RAD), r = 1 + km / EARTH_KM;
+  return [Math.sin(lon * RAD) * c * r, Math.sin(lat * RAD) * r, Math.cos(lon * RAD) * c * r];
+}
+export function offGlobe(v) {
+  const r = Math.hypot(v[0], v[1], v[2]);
+  return { lat: Math.asin(clamp(v[1] / r, -1, 1)) * DEG, lon: Math.atan2(v[0], v[2]) * DEG, km: (r - 1) * EARTH_KM };
+}
+const gst = (date) => S.gstime(date) * DEG; // how far the Earth has turned
+// The point of the Earth right under the Sun, Moon or a planet, and how far away it is.
+export function under(name, date) {
+  const e = A.Equator(name, date, new A.Observer(0, 0, 0), true, false);
+  return { lat: e.dec, lon: ((e.ra * 15 - gst(date) + 540) % 360 + 360) % 360 - 180, km: e.dist * 149597870.7 };
+}
+
+/* ---------- drawing ---------- */
+const HID = `
+uniform vec3 u_cam;
+bool behind(vec3 p){ // is the Earth in between?
+  vec3 d = p - u_cam; float L = length(d); d /= L;
+  float b = -dot(u_cam, d), q = dot(u_cam, u_cam) - b*b;
+  return q < 1. && b > 0. && L > b - sqrt(max(0., 1. - q)) + 3e-5; // what lies on the ground is not behind it
+}`;
+const FACE_V = `#version 300 es
+in vec2 a_p; uniform mat4 u_inv; out vec4 v_far;
+void main(){ v_far = u_inv * vec4(a_p, 1., 1.); gl_Position = vec4(a_p, 0., 1.); }`;
+const FACE_F = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec4 v_far; out vec4 o;
+uniform vec3 u_cam, u_sun; uniform sampler2D u_day, u_lights; uniform float u_a, u_shade;
+void main(){
+  vec3 d = normalize(v_far.xyz / v_far.w - u_cam);
+  float b = -dot(u_cam, d), cc = dot(u_cam, u_cam), q = sqrt(max(0., cc - b*b));
+  float px = max(fwidth(q), 1e-6);
+  float in_ = b > 0. ? clamp((1. - q) / px + .5, 0., 1.) : 0.;
+  vec3 near = u_cam + d * b;                                  // where this line of sight passes closest
+  float t = b - sqrt(max(0., 1. - q*q));
+  vec3 n = normalize(u_cam + d * t);
+  float l = dot(n, u_sun);
+  float u = atan(n.x, n.z) / 6.28318530718, v = .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265359;
+  float u2 = fract(u + 1.) - .5;                              // the same, with its seam on the other side
+  vec2 gx = vec2(abs(dFdx(u)) < abs(dFdx(u2)) ? dFdx(u) : dFdx(u2), dFdx(v)), gy = vec2(abs(dFdy(u)) < abs(dFdy(u2)) ? dFdy(u) : dFdy(u2), dFdy(v));
+  vec2 uv = vec2(u + .5, v);
+  vec3 day = textureGrad(u_day, uv, gx, gy).rgb; day *= day;  // work in linear light
+  float lights = textureGrad(u_lights, uv, gx, gy).r;
+  float grey = dot(day, vec3(.3, .59, .11));
+  float sea = smoothstep(.0, .05, day.b - day.r * 1.15) * (1. - smoothstep(.3, .6, grey));
+  vec3 land = mix(vec3(grey), day, .86) * 1.5;
+  float up = max(0., dot(n, -d));
+  // daylight, then the long soft edge of dusk
+  float sunlit = smoothstep(-.05, .30, l) * (.42 + .58 * clamp(l, 0., 1.));
+  float dusk = smoothstep(-.28, .06, l) * (1. - smoothstep(.02, .30, l));
+  vec3 c = land * sunlit * 1.55;
+  c += (land * vec3(.10, .11, .15) + vec3(.0020, .0030, .0060)) * dusk;
+  vec3 dim = mix(vec3(grey), day, .45);
+  c += dim * vec3(.040, .044, .052) + vec3(.0016, .0018, .0023);  // the night side is dark, but not a hole
+  vec3 h = normalize(u_sun - d);
+  c += sea * sunlit * vec3(1., .94, .84) * .30 * pow(max(0., dot(n, h)), 260.);
+  float night = 1. - smoothstep(-.16, .05, l);
+  float g = lights * lights;
+  c += vec3(1., .72, .40) * (g * .95 + lights * .10) * night;
+  // air: a thin veil that thickens towards the edge
+  float edge = pow(1. - up, 4.);
+  c = mix(c, vec3(.30, .47, .78) * smoothstep(-.12, .35, l), edge * .62 + .05 * smoothstep(0., .4, l));
+  c = c / (1. + c * .22);
+  vec3 rgb = sqrt(c);
+  float a = in_ * u_a;
+  // over the detailed map only the night is laid on, no picture
+  float s = in_ * (1. - u_a) * u_shade * (1. - smoothstep(-.20, .06, l));
+  vec4 col = vec4(rgb * a, a + s * (1. - a));
+  // the glow just outside the edge
+  float ln = dot(near / max(length(near), 1e-6), u_sun);
+  float out_ = (1. - in_) * step(0., b) * exp(-max(0., q - 1.) / .011) * smoothstep(-.20, .35, ln);
+  col.rgb += vec3(.36, .55, .92) * out_ * .85; col.a += out_ * .55;
+  o = col;
+}`;
+const DOT_F = `#version 300 es
+precision mediump float; in vec4 v_c; out vec4 o;
+void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = v_c.a * (1. - smoothstep(.55, 1., r)); o = vec4(v_c.rgb * a, a); }`;
+// Where a satellite is at this very moment: between two exact positions, or, during the opening, back along its orbit.
+const MOVE = `
+uniform float u_f, u_back, u_step; uniform vec3 u_sun, u_you; uniform float u_flat;
+vec3 where(vec3 a, vec3 b){
+  vec3 p = mix(a, b, u_f);
+  if (u_back != 0.) { vec3 v = (b - a) / u_step; float r = length(p); v -= p * dot(p, v) / (r*r); float s = length(v); float w = s / r * u_back; p = p * cos(w) - v / max(s, 1e-9) * r * sin(w); }
+  float r = length(p); return p / r * mix(r, 1., u_flat);
+}
+bool dark(vec3 p){ float s = dot(p, u_sun); return s < 0. && length(p - s * u_sun) < 1.; }`;
+const SAT_V = `#version 300 es
+precision highp float;
+in vec3 a_a, a_b; in float a_k; uniform mat4 u_m; uniform float u_dpr, u_size, u_only; out vec4 v_c;
+${HID}${MOVE}
+void main(){
+  if (dot(a_a, a_a) < .5) { gl_Position = vec4(9., 9., 0., 1.); return; }
+  float kind = mod(a_k, 16.); bool big = a_k > 127.;
+  vec3 p = where(a_a, a_b);
+  gl_Position = u_m * vec4(p, 1.); gl_Position.z = 0.;
+  bool over = dot(mix(a_a, a_b, u_f), u_you) > 1.;
+  bool night = dark(mix(a_a, a_b, u_f));
+  vec3 c = night ? vec3(.50, .56, .66) : vec3(1., .96, .87);
+  float al = night ? .42 : .82, s = u_size;
+  if (over) { c = night ? vec3(.86, .74, .42) : vec3(1., .82, .30); al = night ? .8 : 1.; s *= 1.35; }
+  if (u_only >= 0. && kind != u_only) { al = 0.; }
+  v_c = vec4(c, al); gl_PointSize = max(1.6, s) * u_dpr;
+  if (al == 0. || gl_Position.w <= 0. || behind(p)) gl_Position = vec4(9., 9., 0., 1.);
+}`;
+const TRAIL_V = `#version 300 es
+precision highp float;
+in vec3 a_a, a_b; in float a_k; uniform mat4 u_m; uniform float u_len, u_only, u_al; out vec4 v_c; out vec3 v_p;
+${HID}${MOVE}
+void main(){
+  float e = float(gl_VertexID & 1); vec3 p = where(a_a, a_b); vec3 v = (a_b - a_a) / u_step; float r = length(p);
+  v -= p * dot(p, v) / (r*r); float s = length(v), w = s / r * u_len * e; p = p * cos(w) - v / max(s, 1e-9) * r * sin(w);
+  float kind = mod(a_k, 16.);
+  bool night = dark(p), over = dot(mix(a_a, a_b, u_f), u_you) > 1.;
+  float al = (night ? .16 : .34) * (1. - e) * u_al; vec3 c = over ? vec3(1., .82, .30) : night ? vec3(.5, .56, .66) : vec3(1., .96, .87);
+  if (over) al *= 1.7;
+  if (u_only >= 0. && kind != u_only) al = 0.;
+  v_c = vec4(c, al); v_p = p; gl_Position = u_m * vec4(p, 1.); gl_Position.z = 0.;
+  if (al * (1. - e) + al == 0. && e == 0. || dot(a_a, a_a) < .5 || gl_Position.w <= 0.) gl_Position = vec4(9., 9., 0., 1.);
+}`;
+const TRAIL_F = `#version 300 es
+precision highp float; in vec4 v_c; in vec3 v_p; out vec4 o;
+${HID}
+void main(){ if (behind(v_p)) discard; o = vec4(v_c.rgb * v_c.a, v_c.a); }`;
+const LINE_V = `#version 300 es
+precision highp float;
+in vec3 a_a, a_b; in vec2 a_f; uniform mat4 u_m; uniform vec2 u_px; uniform float u_w, u_flat; out float v_s, v_al; out vec3 v_p;
+vec3 low(vec3 p){ float r = length(p); return p / r * mix(r, 1., u_flat); }
+void main(){
+  vec3 a = low(a_a), b = low(a_b);
+  float e = float(gl_VertexID >> 1), s = float(gl_VertexID & 1) * 2. - 1.;
+  vec4 A = u_m * vec4(a, 1.), B = u_m * vec4(b, 1.);
+  if (A.w <= 1e-6 || B.w <= 1e-6) { gl_Position = vec4(9., 9., 0., 1.); return; }
+  vec2 d = (B.xy / B.w - A.xy / A.w) / u_px; float L = length(d); d = L > 0. ? d / L : vec2(1., 0.);
+  vec4 P = mix(A, B, e); float h = u_w * .5 + 1.;
+  P.xy += (vec2(-d.y, d.x) * s + d * (e * 2. - 1.) * .3) * h * u_px * P.w; P.z = 0.;
+  v_s = s * h; v_al = mix(a_f.x, a_f.y, e); v_p = mix(a, b, e); gl_Position = P;
+}`;
+const LINE_F = `#version 300 es
+precision highp float; in float v_s, v_al; in vec3 v_p; uniform vec4 u_c; uniform float u_w; out vec4 o;
+${HID}
+void main(){ if (behind(v_p * max(1., 1. / length(v_p)))) discard; float a = clamp(u_w * .5 + .5 - abs(v_s), 0., 1.) * v_al * u_c.a; o = vec4(u_c.rgb * a, a); }`;
+const SHIP_V = `#version 300 es
+precision highp float;
+in vec3 a_a, a_b; in vec4 a_i; uniform mat4 u_m; uniform vec2 u_px; uniform float u_size, u_slots; out vec2 v_uv; out vec4 v_c;
+${HID}
+void main(){
+  vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.;
+  vec4 A = u_m * vec4(a_a, 1.), B = u_m * vec4(a_b, 1.);
+  if (A.w <= 0. || behind(a_a)) { gl_Position = vec4(9., 9., 0., 1.); return; }
+  vec2 d = (B.xy / B.w - A.xy / A.w) / u_px; d = length(d) > 0. ? normalize(d) : vec2(0., 1.);
+  vec2 o = (q.x * vec2(d.y, -d.x) + q.y * d) * u_size * a_i.y;
+  gl_Position = vec4(A.xy + o * u_px * A.w, 0., A.w);
+  v_uv = vec2((a_i.x + q.x * .5 + .5) / u_slots, .5 - q.y * .5); v_c = vec4(a_i.z, a_i.w, 0., 1.);
+}`;
+const SHIP_F = `#version 300 es
+precision mediump float; in vec2 v_uv; in vec4 v_c; uniform sampler2D u_t; out vec4 o;
+void main(){
+  vec4 t = texture(u_t, v_uv); vec3 body = mix(vec3(.96, .96, .94), vec3(1., .82, .30), v_c.x);
+  float a = max(t.r, t.g * .8) * v_c.y; o = vec4(body * t.r * v_c.y, a);
+}`;
+
+function program(gl, v, f) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
+    const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
+    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(h) + s.slice(0, 200));
+    gl.attachShader(p, h);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shaders: ' + gl.getProgramInfoLog(p));
+  const u = {}, a = {};
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); }
+  for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i < n; i++) { const k = gl.getActiveAttrib(p, i).name; a[k] = gl.getAttribLocation(p, k); }
+  return { p, u, a };
+}
+function invert(m) { // 4x4
+  const [a, b, c, d, e, f, g, h, i, j, k, l, n, o, p, q] = m;
+  const A0 = a * f - b * e, A1 = a * g - c * e, A2 = a * h - d * e, A3 = b * g - c * f, A4 = b * h - d * f, A5 = c * h - d * g;
+  const B0 = i * o - j * n, B1 = i * p - k * n, B2 = i * q - l * n, B3 = j * p - k * o, B4 = j * q - l * o, B5 = k * q - l * p;
+  const D = 1 / (A0 * B5 - A1 * B4 + A2 * B3 + A3 * B2 - A4 * B1 + A5 * B0);
+  return [(f * B5 - g * B4 + h * B3) * D, (c * B4 - b * B5 - d * B3) * D, (o * A5 - p * A4 + q * A3) * D, (k * A4 - j * A5 - l * A3) * D,
+    (g * B2 - e * B5 - h * B1) * D, (a * B5 - c * B2 + d * B1) * D, (p * A2 - n * A5 - q * A1) * D, (i * A5 - k * A2 + l * A1) * D,
+    (e * B4 - f * B2 + h * B0) * D, (b * B2 - a * B4 - d * B0) * D, (n * A4 - o * A2 + q * A0) * D, (j * A2 - i * A4 - l * A0) * D,
+    (f * B1 - e * B3 - g * B0) * D, (a * B3 - b * B1 + c * B0) * D, (o * A1 - n * A3 - p * A0) * D, (i * A3 - j * A1 + k * A0) * D];
+}
+
+/* ---------- the map underneath ---------- */
+const ramp = (...s) => ['interpolate', ['linear'], ['zoom'], ...s];
+function mapStyle(font, lang) {
+  const name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
+  const text = (size, more = {}) => Object.assign({ 'text-field': name, 'text-font': [font], 'text-size': size, 'text-max-width': 8, 'text-letter-spacing': 0 }, more);
+  const ink = (color, halo = 'rgba(6,8,11,.85)') => ({ 'text-color': color, 'text-halo-color': halo, 'text-halo-width': 1.3, 'text-halo-blur': .4 });
+  const src = (id, layer, rest) => Object.assign({ id, source: 'osm', 'source-layer': layer }, rest);
+  return {
+    version: 8, name: 'dark', projection: { type: 'vertical-perspective' },
+    sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
+    layers: [
+      { id: 'ground', type: 'background', paint: { 'background-color': '#14171b' } },
+      src('green', 'landcover', { type: 'fill', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['wood', 'grass']]], paint: { 'fill-color': '#161c1a', 'fill-opacity': ramp(5, 0, 7, .9) } }),
+      src('ice', 'landcover', { type: 'fill', minzoom: 4, filter: ['==', ['get', 'class'], 'ice'], paint: { 'fill-color': '#272c32' } }),
+      src('built', 'landuse', { type: 'fill', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['residential', 'commercial', 'industrial', 'suburb', 'neighbourhood']]], paint: { 'fill-color': '#1b1f24' } }),
+      src('park', 'park', { type: 'fill', minzoom: 8, paint: { 'fill-color': '#16201b', 'fill-opacity': .8 } }),
+      src('water', 'water', { type: 'fill', minzoom: 3, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#0a0d12' } }),
+      src('river', 'waterway', { type: 'line', minzoom: 7, paint: { 'line-color': '#0a0d12', 'line-width': ramp(7, .6, 14, 3) } }),
+      src('runway', 'aeroway', { type: 'line', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['runway', 'taxiway']]], paint: { 'line-color': '#3a4149', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, ['match', ['get', 'class'], 'runway', 1.2, .3], 15, ['match', ['get', 'class'], 'runway', 26, 6]] } }),
+      src('street', 'transportation', { type: 'line', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'track', 'path', 'tertiary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#262b31', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, .5, 17, 9] } }),
+      src('road', 'transportation', { type: 'line', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['secondary', 'primary', 'trunk']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2d333a', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 17, 14] } }),
+      src('motorway', 'transportation', { type: 'line', minzoom: 5, filter: ['==', ['get', 'class'], 'motorway'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3b424a', 'line-opacity': ramp(5, 0, 6.5, 1), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 5, .5, 17, 18] } }),
+      src('house', 'building', { type: 'fill', minzoom: 14, paint: { 'fill-color': '#20252b', 'fill-opacity': ramp(14, 0, 15, 1) } }),
+      { id: 'face', type: 'custom' },
+      src('border', 'boundary', { type: 'line', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': ramp(1, .16, 3, .24, 6, .34), 'line-width': ramp(1, .5, 6, 1.1) } }),
+      src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': .1, 'line-width': .6 } }),
+      src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: ink('#8f99a3') }),
+      src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: ink('#98a2ac') }),
+      src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink('#dfe4e8'), { 'text-opacity': ramp(3.6, 0, 4.1, 1) }) }),
+      src('country', 'place', { type: 'symbol', minzoom: 2.3, maxzoom: 7, filter: ['all', ['==', ['get', 'class'], 'country'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 2.7, 2, 3.3, 3, 4, 9]]], layout: text(ramp(2, 11, 6, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink('#ffffff', 'rgba(0,0,0,.55)'), { 'text-opacity': ramp(2.3, 0, 2.8, .8) }) }),
+      { id: 'things', type: 'custom' },
+    ],
+  };
+}
+
+export class Earth {
+  constructor(el, o = {}) {
+    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.ships = []; this.you = null; this.only = -1; this.back = 0; this.trail = o.trail ?? 45;
+    this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
+    const style = mapStyle(o.font || 'sans-serif', o.lang || 'en');
+    if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
+    const custom = { face: this.faceLayer(), things: this.thingsLayer() };
+    style.layers = style.layers.filter((l) => l.type !== 'custom');
+    this.map = new ML.Map({
+      container: el, style, center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1, minZoom: -2, maxZoom: 17, maxPitch: 75, attributionControl: false,
+      fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
+    });
+    const m = this.map;
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); this.emit('ready'); });
+    m.on('move', () => { this.moved = performance.now(); });
+    m.on('click', (e) => this.emit('tap', e.point));
+    m.on('error', (e) => { this.emit('trouble', e.error); });
+  }
+  on(k, f) { (this.subs[k] ||= []).push(f); return this; }
+  emit(k, v) { for (const f of this.subs[k] || []) f(v); }
+
+  /* ----- what to show ----- */
+  setSats(kinds) { this.n = kinds.length; this.kinds = Float32Array.from(kinds); this.newKinds = true; }
+  // a, b: positions of all satellites at the times t and t + step (ms), in the globe's own directions
+  moveSats(t, step, a, b) { this.next = { t, step, a, b }; this.newSats = true; }
+  setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
+  setShips(list) { this.ships = list; this.newShips = true; }
+  setLine(id, pts, o) { this.lines = this.lines.filter((l) => l.id !== id); if (pts && pts.length > 1) this.lines.push(Object.assign({ id, pts, fresh: true }, o)); }
+
+  /* ----- where things are on the screen ----- */
+  at(v) { // v: a point in the globe's own directions
+    const m = this.m; if (!m) return null;
+    const x = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], y = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], w = m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15];
+    if (w <= 0) return null;
+    return { x: (x / w * .5 + .5) * this.w, y: (.5 - y / w * .5) * this.h, hidden: this.behind(v) };
+  }
+  behind(v) {
+    const c = this.cam, d = [v[0] - c[0], v[1] - c[1], v[2] - c[2]], L = Math.hypot(...d), b = -(c[0] * d[0] + c[1] * d[1] + c[2] * d[2]) / L;
+    const q = c[0] * c[0] + c[1] * c[1] + c[2] * c[2] - b * b;
+    return q < 1 && b > 0 && L > b - Math.sqrt(1 - q) + 3e-5;
+  }
+  satAt(i) {
+    const s = this.sats; if (!s) return null; const k = i * 3, f = this.f;
+    if (!s.a[k] && !s.a[k + 1]) return null;
+    return [s.a[k] + (s.b[k] - s.a[k]) * f, s.a[k + 1] + (s.b[k + 1] - s.a[k + 1]) * f, s.a[k + 2] + (s.b[k + 2] - s.a[k + 2]) * f];
+  }
+  flat(v) { const r = Math.hypot(...v), k = (r + (1 - r) * this.flatness()) / r; return [v[0] * k, v[1] * k, v[2] * k]; }
+  // From far away satellites hang at their real height. Close to the ground they are drawn on the map, right above the place they are over.
+  flatness() { return clamp((this.map.getZoom() - 3.4) / 1.4, 0, 1); }
+  nearest(pt, reach = 22) {
+    let best = null; if (!this.sats || !this.m) return null;
+    for (let i = 0; i < this.n; i++) {
+      if (this.only >= 0 && this.kinds[i] % 16 !== this.only) continue;
+      const v = this.satAt(i); if (!v) continue;
+      const p = this.at(this.flat(v)); if (!p || p.hidden) continue;
+      let d = Math.hypot(p.x - pt.x, p.y - pt.y); if (this.kinds[i] % 16 === 1) d -= 8; else if (this.kinds[i] > 127) d -= 2;
+      if (d < reach && (!best || d < best.d)) best = { i, d };
+    }
+    return best;
+  }
+
+  /* ----- the two layers we draw ourselves ----- */
+  camera(gl, args) {
+    const m = args.defaultProjectionData.mainMatrix; this.m = m;
+    const inv = this.inv = invert(Array.from(m)); // the eye is where all lines of sight meet
+        // eye = inverse * (0, 0, -1, 0)
+    const w = -inv[11]; this.cam = [-inv[8] / w, -inv[9] / w, -inv[10] / w];
+    const c = this.map.getCanvas(); this.w = c.clientWidth; this.h = c.clientHeight; this.dpr = c.width / c.clientWidth;
+    const t = this.now(); if (!this.sunT || Math.abs(t - this.sunT) > 5000) { const s = under('Sun', new Date(t)); this.sun = onGlobe(s.lat, s.lon); this.sunT = t; }
+  }
+  tex(gl, url, unit, grey) {
+    const t = gl.createTexture(), im = new Image(); im.decoding = 'async';
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(grey ? [0, 0, 0, 255] : [14, 22, 40, 255]));
+    im.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGB8, grey ? gl.RED : gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      this.loaded = (this.loaded || 0) + 1; this.emit('picture', this.loaded); this.map.triggerRepaint();
+    };
+    im.src = url; return t;
+  }
+  buf(gl, loc, size, data, { div = 0, stride = 0, off = 0, use = gl.STATIC_DRAW, b = null } = {}) {
+    b = b || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, use);
+    if (loc !== undefined && loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(loc, div); }
+    return b;
+  }
+  faceLayer() {
+    const E = this; let P, vao, day, lights;
+    return {
+      id: 'face', type: 'custom', renderingMode: '2d',
+      onAdd(map, gl) {
+        P = program(gl, FACE_V, FACE_F); vao = gl.createVertexArray(); gl.bindVertexArray(vao); E.buf(gl, P.a.a_p, 2, new Float32Array([-1, -1, 3, -1, -1, 3]));
+        day = E.tex(gl, E.o.day || 'art/earth-day.webp', 0, false); lights = E.tex(gl, E.o.lights || 'art/earth-lights.webp', 1, true); gl.bindVertexArray(null);
+      },
+      render(gl, args) {
+        E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        const z = E.map.getZoom();
+        gl.useProgram(P.p); gl.bindVertexArray(vao);
+        gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
+        gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, .34);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
+        gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
+      },
+    };
+  }
+  thingsLayer() {
+    const E = this; let SP, TP, LP, HP, sv, tv, ba, bb, bk, hv, hb, ht;
+    return {
+      id: 'things', type: 'custom', renderingMode: '2d',
+      onAdd(map, gl) {
+        SP = program(gl, SAT_V, DOT_F); TP = program(gl, TRAIL_V, TRAIL_F); LP = program(gl, LINE_V, LINE_F); HP = program(gl, SHIP_V, SHIP_F);
+        ba = gl.createBuffer(); bb = gl.createBuffer(); bk = gl.createBuffer();
+        sv = gl.createVertexArray(); gl.bindVertexArray(sv); E.buf(gl, SP.a.a_a, 3, null, { b: ba }); E.buf(gl, SP.a.a_b, 3, null, { b: bb }); E.buf(gl, SP.a.a_k, 1, null, { b: bk });
+        tv = gl.createVertexArray(); gl.bindVertexArray(tv); E.buf(gl, TP.a.a_a, 3, null, { b: ba, div: 1 }); E.buf(gl, TP.a.a_b, 3, null, { b: bb, div: 1 }); E.buf(gl, TP.a.a_k, 1, null, { b: bk, div: 1 });
+        hb = gl.createBuffer(); hv = gl.createVertexArray(); gl.bindVertexArray(hv);
+        E.buf(gl, HP.a.a_a, 3, null, { b: hb, div: 1, stride: 40 }); E.buf(gl, HP.a.a_b, 3, null, { b: hb, div: 1, stride: 40, off: 12 }); E.buf(gl, HP.a.a_i, 4, null, { b: hb, div: 1, stride: 40, off: 24 });
+        gl.bindVertexArray(null);
+        if (E.o.shipSheet) { ht = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, ht); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, E.o.shipSheet); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+      },
+      render(gl, args) {
+        E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        const px = [2 / E.w, 2 / E.h], z = E.map.getZoom(), t = E.now(), flat = E.flatness();
+        const both = (P) => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.u_m, false, E.m); gl.uniform3fv(P.u.u_cam, E.cam); };
+        // lines first, so that dots sit on top
+        both(LP);
+        for (const L of E.lines) {
+          if (L.fresh || !L.v) {
+            const k = L.pts.length - 1, d = new Float32Array(k * 8); for (let i = 0; i < k; i++) { d.set(L.pts[i], i * 8); d.set(L.pts[i + 1], i * 8 + 3); d[i * 8 + 6] = L.fade ? L.fade(i / k) : 1; d[i * 8 + 7] = L.fade ? L.fade((i + 1) / k) : 1; }
+            L.v = gl.createVertexArray(); gl.bindVertexArray(L.v); const b = E.buf(gl, LP.a.a_a, 3, d, { div: 1, stride: 32 }); E.buf(gl, LP.a.a_b, 3, null, { b, div: 1, stride: 32, off: 12 }); E.buf(gl, LP.a.a_f, 2, null, { b, div: 1, stride: 32, off: 24 }); L.n = k; L.fresh = false;
+          }
+          gl.uniform2fv(LP.u.u_px, px); gl.uniform1f(LP.u.u_w, L.width || 1.4); const c = L.color || [1, 1, 1, 1]; gl.uniform4f(LP.u.u_c, c[0], c[1], c[2], c[3] * (L.high ? 1 - flat : 1)); gl.uniform1f(LP.u.u_flat, flat);
+          gl.bindVertexArray(L.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, L.n);
+        }
+        if (E.newKinds) { gl.bindBuffer(gl.ARRAY_BUFFER, bk); gl.bufferData(gl.ARRAY_BUFFER, E.kinds, gl.STATIC_DRAW); E.newKinds = false; }
+        if (E.newSats && E.next) {
+          E.sats = E.next; gl.bindBuffer(gl.ARRAY_BUFFER, ba); gl.bufferData(gl.ARRAY_BUFFER, E.sats.a, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, E.sats.b, gl.DYNAMIC_DRAW); E.newSats = false;
+        }
+        if (E.sats && E.n) {
+          E.f = clamp((t - E.sats.t) / E.sats.step, 0, 1.5);
+          const move = (P) => { gl.uniform1f(P.u.u_f, E.f); gl.uniform1f(P.u.u_back, E.back); gl.uniform1f(P.u.u_step, E.sats.step / 1000); gl.uniform3fv(P.u.u_sun, E.sun); gl.uniform3fv(P.u.u_you, E.you ? E.you.v : [0, 0, 0]); gl.uniform1f(P.u.u_flat, flat); gl.uniform1f(P.u.u_only, E.only); };
+          if (E.trail > 0 && flat < 1) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, E.trail); gl.uniform1f(TP.u.u_al, 1 - flat); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, E.n); }
+          both(SP); move(SP); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, E.n);
+        }
+        if (ht && E.ships.length) {
+          const d = new Float32Array(E.ships.length * 10); E.ships.forEach((s, i) => { const p = s.at(t); d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, s.size || 1, s.pick ? 1 : 0, p.alpha ?? 1], i * 10 + 6); });
+          both(HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_size, clamp(6 + z * 1.1, 6, 17)); gl.uniform1f(HP.u.u_slots, E.o.slots || 8); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ht); gl.uniform1i(HP.u.u_t, 0);
+          gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length);
+        }
+        gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        E.emit('drawn', t);
+      },
+    };
+  }
+}

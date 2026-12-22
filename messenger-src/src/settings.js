@@ -2,7 +2,7 @@
 const CONTACT=window.P2_CONTACT||'website@paul2.org';
 const SECTIONS=[['account','user','Account','Profile, password and security'],['notifications','bell','Notifications','Alerts for messages and calls'],
  ['appearance','palette','Appearance','Theme, colour, wallpaper, text size'],['chats','chat','Chats','Enter to send, sounds, emoji'],['privacy','lock','Privacy','Blocked people, encryption'],['devices','monitor','Linked devices','Chat backup PIN, more phones and computers'],['language','globe','Language',''],['help','help','Help','Connection check, rules, support']];
-const ADMIN_SEC=['admin','flag','Admin','Questions, feedback, reports, message everyone'];
+const ADMIN_SEC=['admin','flag','Admin','Questions, feedback and reports'];
 const REVIEW_SEC=['reports','flag','Moderation','Questions, feedback and reports'];
 // Paul2 (mod) gets the full Admin page; a moderator (reviewer) only gets the reports
 const secs=()=>{const u=me();const x=u&&u.mod?ADMIN_SEC:u&&u.reviewer?REVIEW_SEC:null;return x?[SECTIONS[0],x].concat(SECTIONS.slice(1)):SECTIONS};

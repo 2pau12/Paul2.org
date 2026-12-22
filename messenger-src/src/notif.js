@@ -12,7 +12,7 @@ const Notif=(()=>{
  const w=i=>(words[LANG]||words.en)[i];
  // the number on the bell: friend requests to me, missed calls not seen yet, messages from Paul2, support answers not read yet
  const supNew=()=>{try{return Sup.list.filter(Sup.unread)}catch(e){return[]}};
- const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length+((S.convs.get(OFFKEY)||{}).unread||0)+supNew().length;
+ const count=()=>S.reqs.filter(r=>r.to===meId()).length+(S.missed||0)+(S.notices||[]).length+Math.min((S.convs.get(OFFKEY)||{}).unread||0,(S.ann||[]).length)+supNew().length;
  function items(){
   const out=[];
   for(const r of S.reqs.filter(r=>r.to===meId())){const u=USERS.get(r.from);if(u)out.push({at:r.created,html:row(av(u),'<b>'+esc(uname(u))+'</b> '+esc(w(1)),r.created,'<button class="btn sm" type="button" data-acc="'+r.id+'">'+esc(w(8))+'</button>','#/p/'+u.id)})}

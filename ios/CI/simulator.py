@@ -60,10 +60,10 @@ class Simulator:
         new.rename(self.todo)
         until(lambda: not self.todo.exists(), "the app does: " + what)
 
-    def picture(self, name):
+    def picture(self, name, tries=6):
         """As soon as the screen stands still (a clock or a video never does: then after a few tries)."""
         file, before = self.folder / f"{self.name}-{name}.png", b""
-        for _ in range(6):
+        for _ in range(tries):
             self.ctl("io", self.id, "screenshot", str(file))
             now = file.read_bytes()
             if now == before:

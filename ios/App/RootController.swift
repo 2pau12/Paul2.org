@@ -34,8 +34,10 @@ final class RootController: UIViewController {
         page.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(page.view)
         pageTop = page.view.topAnchor.constraint(equalTo: view.topAnchor)
-        NSLayoutConstraint.activate([pageTop, page.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                                     page.view.trailingAnchor.constraint(equalTo: view.trailingAnchor), page.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
+        // an iPhone Duo has its clock and camera at the side: the page stays next to them
+        let sides = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([pageTop, page.view.leadingAnchor.constraint(equalTo: sides.leadingAnchor),
+                                     page.view.trailingAnchor.constraint(equalTo: sides.trailingAnchor), page.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
         page.didMove(toParent: self)
         CallCenter.shared.$current.receive(on: DispatchQueue.main).sink { [weak self] in self?.show($0) }.store(in: &watch)
     }

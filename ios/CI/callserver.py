@@ -16,7 +16,7 @@ for k in ("p2_backup.key", "thaleon.key"):
 where = ["--dir=" + home + "/pb_data", "--hooksDir=" + home + "/pb_hooks", "--migrationsDir=" + home + "/pb_migrations"]
 log = open(out + "/server/pb.log", "w")
 subprocess.run([pb, "superuser", "upsert", "root@example.com", "rootrootroot", *where], cwd=home, stdout=log, stderr=log, check=True)
-server = subprocess.Popen([pb, "serve", "--http=127.0.0.1:8090", *where], cwd=home, stdout=log, stderr=log)
+server = subprocess.Popen([pb, "serve", "--http=127.0.0.1:8090", "--hooksWatch=false", *where], cwd=home, stdout=log, stderr=log)
 signal.signal(signal.SIGTERM, lambda *_: (server.terminate(), sys.exit()))
 
 

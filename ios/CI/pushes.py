@@ -9,7 +9,7 @@ to_me = [m for m in box['one'] if m['to'].startswith('b')]
 
 
 def send(name, title, body, aps={}, **more):
-    d = {'Simulator Target Bundle': 'com.nefima.app', 'aps': {'alert': {'title': title, 'body': body}, 'sound': 'default', 'mutable-content': 1, **aps}, **more}
+    d = {'aps': {'alert': {'title': title, 'body': body}, 'sound': 'default', 'mutable-content': 1, **aps}, **more}
     (P / f'push-{name}.json').write_text(json.dumps(d))
 
 

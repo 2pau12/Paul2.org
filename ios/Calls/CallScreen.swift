@@ -142,14 +142,15 @@ private struct VideoCall: View {
                 .contentShape(Rectangle())
                 .onTapGesture { show(!bars) }
             if bars {
-                VStack(spacing: 0) {
-                    TopBar(call: call, minimize: minimize, plain: false)
-                        .background(alignment: .top) { Shade(up: true) }
-                    Spacer()
-                    Buttons(call: call, video: true, chess: chess)
-                        .padding(.bottom, big ? 40 : 22)
-                        .frame(maxWidth: .infinity)
-                        .background(alignment: .bottom) { Shade(up: false) }
+                ZStack {
+                    Shade(up: true)
+                    Shade(up: false)
+                    VStack(spacing: 0) {
+                        TopBar(call: call, minimize: minimize, plain: false)
+                        Spacer()
+                        Buttons(call: call, video: true, chess: chess)
+                            .padding(.bottom, big ? 40 : 22)
+                    }
                 }
                 .transition(.opacity)
             }
@@ -181,12 +182,13 @@ private struct VideoCall: View {
     }
 }
 
-/// A soft dark edge, so white text stays readable on a bright picture
+/// A soft dark edge, so white text stays readable on a bright picture. It starts at the very edge of the screen.
 private struct Shade: View {
     let up: Bool
     var body: some View {
         LinearGradient(colors: [.black.opacity(0.5), .clear], startPoint: up ? .top : .bottom, endPoint: up ? .bottom : .top)
-            .frame(height: up ? 150 : 210)
+            .frame(height: up ? 200 : 250)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: up ? .top : .bottom)
             .ignoresSafeArea()
             .allowsHitTesting(false)
     }

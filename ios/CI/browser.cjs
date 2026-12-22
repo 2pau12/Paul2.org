@@ -13,7 +13,7 @@ const page=async(b,who,other)=>{const c=await b.newContext({ignoreHTTPSErrors:tr
   p.on('pageerror',e=>console.log(who,'ERROR',e.message));p.on('console',m=>{if(m.type()==='error')console.log(who,'console',m.text().slice(0,200))});
   await p.addInitScript(l=>{if(!localStorage.getItem('paul2-auth'))localStorage.setItem('paul2-auth',JSON.stringify(l));localStorage.setItem('p2m-lang','"en"');
     window.PCS=[];const P=RTCPeerConnection;window.RTCPeerConnection=function(...a){const p=new P(...a);PCS.push(p);return p};RTCPeerConnection.prototype=P.prototype;
-    window.LOOK=async()=>{const o={state:'',audio:0,video:0,frames:0,sent:0,incall:!!document.querySelector('#call'),rings:!!document.querySelector('#acc')};
+    window.LOOK=async()=>{const o={state:'',audio:0,video:0,frames:0,sent:0,incall:!!document.querySelector('#call'),rings:!!document.querySelector('#acc'),chat:(document.querySelector('.msgs')?.innerText||'').slice(-80)};
       for(const p of PCS){if(p.connectionState==='closed')continue;o.state=p.connectionState;for(const s of (await p.getStats()).values()){
         if(s.type==='inbound-rtp'){if(s.kind==='audio'){o.audio+=s.bytesReceived;o.loud=s.totalAudioEnergy}else{o.video+=s.bytesReceived;o.frames+=s.framesDecoded||0;o.size=(s.frameWidth||0)+'x'+(s.frameHeight||0)}}
         else if(s.type==='outbound-rtp')o.sent+=s.bytesSent;else if(s.type==='candidate-pair'&&s.nominated)o.pair=s.state}}

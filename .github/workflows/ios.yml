@@ -10,37 +10,37 @@ permissions:
   contents: read
 jobs:
   build:
-    name: ${{ matrix.device }}, ${{ matrix.mac }}
+    name: ${{ matrix.what }}, ${{ matrix.device }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { mac: xcode-27, device: iPhone 17 Pro }
-          - { mac: xcode-27, device: iPad Pro 11-inch (M5) }
-          - { mac: xcode-27, device: iPhone Duo }
-          - { mac: macos-15, device: iPhone 17 Pro }
+          - { what: calls, device: iPhone 17 Pro, mac: macos-15 }
+          - { what: calls, device: iPad Pro 11-inch (M5), mac: macos-15 }
+          - { what: pictures, device: iPhone 17 Pro, mac: macos-15 }
+          - { what: pictures, device: iPad Pro 11-inch (M5), mac: macos-15 }
+          - { what: pictures, device: iPhone Duo, mac: xcode-27 }     # only the newest Xcode knows this one
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      - name: What this Mac has
-        run: ls -d /Applications/Xcode*; xcrun simctl list devices available
       - name: Make the Xcode project
         run: bash ios/CI/project.sh
       - name: Build
-        id: build
         run: bash ios/CI/build.sh
       - name: Test
+        if: matrix.what == 'calls'
         run: bash ios/CI/test.sh "${{ matrix.device }}"
       - name: Real calls with the website
+        if: matrix.what == 'calls'
         timeout-minutes: 15
         run: python3 ios/CI/calls.py "${{ matrix.device }}"
       - name: Pictures of the pages and the calls
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: matrix.what == 'pictures'
         timeout-minutes: 15
         run: python3 ios/CI/pictures.py "${{ matrix.device }}"
       - name: Pictures of the notifications
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: matrix.what == 'pictures' && matrix.device != 'iPhone Duo'
         timeout-minutes: 15
         run: bash ios/CI/alerts.sh "${{ matrix.device }}"
       - name: Show the pictures
@@ -50,6 +50,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.device }} ${{ matrix.mac }}
+          name: ${{ matrix.what }} ${{ matrix.device }}
           path: ${{ runner.temp }}/nefima/pictures/*.png
           retention-days: 7

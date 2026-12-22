@@ -1,5 +1,6 @@
 #if DEBUG
 import UIKit
+import UserNotifications
 import WebKit
 
 /// Puts the app in a certain state without a server, for pictures and tests on the simulator (CI/simulator.py).
@@ -64,13 +65,13 @@ enum Demo {
             while true {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 guard let line = try? String(contentsOf: file, encoding: .utf8) else { continue }
-                act(line)
+                await act(line)
                 try? FileManager.default.removeItem(at: file)       // done
             }
         }
     }
 
-    private static func act(_ line: String) {
+    private static func act(_ line: String) async {
         let what = String(line.prefix { $0 != " " }), rest = String(line.dropFirst(what.count + 1))
         let root = RootController.shared, calls = CallCenter.shared
         switch what {
@@ -79,9 +80,30 @@ enum Demo {
         case "answer": calls.current.map(calls.answer)
         case "hangup": calls.current.map(calls.hangUp)
         case "camera": if let c = calls.current { Task { await c.turnCamera(!c.cameraOn) } }
+        case "alert": await alert(rest)
+        case "reply":       // as if typed under a notification: "reply u:<person> <text>"
+            let chat = String(rest.prefix { $0 != " " })
+            do { try await Outbox.send(String(rest.dropFirst(chat.count + 1)), to: chat) } catch { NSLog("Nefima demo: reply not sent: %@", "\(error)") }
         case "up", "side": root.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: what == "up" ? .portrait : .landscapeRight))
         default: NSLog("Nefima demo: I don't know %@", line)
         }
+    }
+
+    /// "alert <file> <seconds>": a notification (CI/pushes.py), filled in by the helper in Notify/. iOS doesn't start that
+    /// helper on a simulator, so its work is done here, and iOS shows the result after so many seconds.
+    private static func alert(_ line: String) async {
+        let p = line.split(separator: " ").map(String.init)
+        guard p.count == 2, let seconds = Double(p[1]), let d = FileManager.default.contents(atPath: p[0]),
+              let push = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let text = (push["aps"] as? [String: Any])?["alert"] as? [String: String] else { return NSLog("Nefima demo: no notification in %@", line) }
+        let c = UNMutableNotificationContent()
+        c.title = text["title"] ?? ""
+        c.body = text["body"] ?? ""
+        c.sound = .default
+        c.userInfo = push
+        let filled = await NotificationService.fill(c)
+        let later = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: filled, trigger: later))
     }
 }
 #endif

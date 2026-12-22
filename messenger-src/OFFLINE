@@ -1,8 +1,12 @@
 Nefima is offline (Paul2, Dec 22 2026). While this file exists, build.py writes the offline page
 (offline.html) to ../index.html and ../404.html instead of the app.
 
+The offline page and ../sw.js also clear what the app kept in people's browsers (logins, chat keys), and the server
+update deletes Nefima's data (pb_migrations/1768700000_delete_nefima_data.js). The accounts stay. That can't be undone:
+the app would start with empty chats.
+
 To bring the app back:
-1. Delete this file, ../404.html and ../_config.yml, then run python3 build.py.
-2. In p2server.tgz, setup.sh: set NEFIMA_SITE and NEFIMA_NEWS to "on" (News can stay "off" by itself).
+1. Delete this file, ../404.html and ../_config.yml, copy sw-app.js over ../sw.js, then run python3 build.py.
+2. In p2server.tgz, setup.sh: set NEFIMA_SITE and NEFIMA_NEWS to "on" (News can stay "off" by itself; Thaleon and dictation follow NEFIMA_SITE).
 3. Merge, then run p2update on the server. The app is then at https://paul2.org, served by our own server from a copy
    of the repository. It no longer uses nefima.com anywhere (ios/ still does: change it there before building that app).

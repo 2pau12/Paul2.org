@@ -472,6 +472,7 @@ const Hub=(()=>{
   }
   function translateSide(x,from,el,paint){
    const b=document.createElement('button');b.type='button';b.className='translation';$('h3',el).before(b);
+   if(x.noAI){b.textContent=extraWords[7];b.dataset.state='noai';b.disabled=true;return}
    let original=false,tries=0;
    const label=(text,state,click)=>{b.textContent=text;b.dataset.state=state;b.disabled=!click;b.onclick=click||null};
    const done=v=>stableChange(()=>{
@@ -547,12 +548,12 @@ const Hub=(()=>{
    ro:['Niciun rezultat în sursele colectate până acum.','Caută alte știri pe web ↗','Indexat','Titlu din indexul știrilor. Deschide sursa pentru articol.','Indexul extins este temporar indisponibil.']
   }[locale]);
   const extraWords=({
-   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player','Shortened by AI (Thaleon) · may contain mistakes'],
-   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen','Von KI (Thaleon) gekürzt · kann Fehler enthalten'],
-   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten','Ingekort door AI (Thaleon) · kan fouten bevatten'],
-   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur','Raccourci par l’IA (Thaleon) · peut contenir des erreurs'],
-   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore','Riassunto dall’IA (Thaleon) · può contenere errori'],
-   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul','Rezumat de AI (Thaleon) · poate conține greșeli']
+   en:['Visuals at the source','Watch video at the source','Watch on YouTube','Video from','Play here','Close player','Shortened by AI (Thaleon) · may contain mistakes','No translation: this publisher does not allow AI'],
+   de:['Medien bei der Quelle','Video bei der Quelle ansehen','Auf YouTube ansehen','Video von','Hier abspielen','Player schließen','Von KI (Thaleon) gekürzt · kann Fehler enthalten','Keine Übersetzung: Dieses Medium erlaubt keine KI'],
+   nl:['Media bij de bron','Bekijk video bij de bron','Bekijk op YouTube','Video van','Hier afspelen','Speler sluiten','Ingekort door AI (Thaleon) · kan fouten bevatten','Geen vertaling: deze uitgever staat geen AI toe'],
+   fr:['Médias à la source','Voir la vidéo à la source','Regarder sur YouTube','Vidéo de','Lire ici','Fermer le lecteur','Raccourci par l’IA (Thaleon) · peut contenir des erreurs','Pas de traduction : ce média n’autorise pas l’IA'],
+   it:['Media alla fonte','Guarda il video alla fonte','Guarda su YouTube','Video di','Riproduci qui','Chiudi lettore','Riassunto dall’IA (Thaleon) · può contenere errori','Nessuna traduzione: questa testata non permette l’IA'],
+   ro:['Media la sursă','Urmărește clipul la sursă','Urmărește pe YouTube','Video de la','Redă aici','Închide playerul','Rezumat de AI (Thaleon) · poate conține greșeli','Fără traducere: această publicație nu permite AI']
   }[locale]);
   let appending=false;
   function story(x){
@@ -660,6 +661,8 @@ const Hub=(()=>{
    find('[data-share]').onclick=share;
    const hist=[];
    qa.innerHTML='<div></div><p class="qaHint">'+esc(hw(15))+'</p><form class="newsFind"><input required maxlength="850" placeholder="'+esc(hw(16))+'" aria-label="'+w(27)+'"><button aria-label="'+w(27)+'">'+I('send','s')+'</button></form>';
+   // A publisher that doesn't allow AI (keryx.py ai_allowed): no translation and no questions to Thaleon about it.
+   find('[data-ask]').hidden=!!x.noAI;
    find('[data-ask]').onclick=()=>{qa.hidden=!qa.hidden;if(!qa.hidden)$('input',qa).focus()};
    $('form',qa).onsubmit=async e=>{
     e.preventDefault();const field=$('input',qa),q=field.value.trim();if(!q||field.disabled)return;
@@ -670,7 +673,8 @@ const Hub=(()=>{
     catch(err){a.textContent=err.message}finally{field.disabled=false}
    };
    const from=String(x.language||'en').toLowerCase().split(/[-_]/)[0];
-   if(from!==locale){
+   if(from!==locale&&x.noAI){const status=document.createElement('button');status.type='button';status.className='translation';status.disabled=true;status.dataset.state='noai';status.textContent=extraWords[7];title.before(status)}
+   else if(from!==locale){
     const status=document.createElement('button');status.type='button';status.className='translation';title.before(status);
     const sourceLang=languageName(from),targetLang=languageName(locale);
     const cacheKey=()=>JSON.stringify([x.id,x.updated||0,from,locale,x.title,x.detail,x.brief,x.previous]);

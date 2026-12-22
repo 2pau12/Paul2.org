@@ -9,6 +9,7 @@ import json,sys,tempfile,threading,time
 from pathlib import Path
 sys.path.insert(0,sys.argv[1] if len(sys.argv)>1 else 'server/ai')
 import keryx as k
+k.ai_allowed=lambda source:True   # publishers that say no to AI: keryx-no-ai.py
 now=int(time.time())
 
 # 1. The page reader. An agency page: one paragraph of article, a hundred teaser cards, the same notice many times.

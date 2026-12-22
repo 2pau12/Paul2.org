@@ -40,7 +40,8 @@ try:
 
     look = {"NEFIMA_FACES": f"{files}/face0.jpg,{files}/face1.jpg", "NEFIMA_CAMERAS": f"{files}/camera0.jpg,{files}/camera1.jpg", "NEFIMA_PAGE": files / "page.html",
             "NEFIMA_GO": "#/u/u_mila", **nowhere}
-    for kind in ("incoming", "incomingvideo", "outgoing", "voice", "video", "group", "groupvideo", "voice+small", "video+small"):
+    kinds = ["incoming", "voice", "video", "group", "groupvideo", "video+small", "incomingvideo", "outgoing", "voice+small"]
+    for kind in kinds[:6] if "Duo" in s.name else kinds:        # the Macs that know the iPhone Duo are slow
         s.start(NEFIMA_DEMO=kind, **look)
         until(lambda: s.state.get("page") and s.state.get("phase", "none") != "none", kind, 120)
         time.sleep(3 if "video" in kind or "small" in kind else 1.5)

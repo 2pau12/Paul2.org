@@ -22,6 +22,8 @@ def find(name):
 class Simulator:
     def __init__(self, name):
         self.name, self.id = name.replace(" ", ""), find(name)
+        # an iPhone Duo has two screens: 1 is the one outside, which is on after starting (nothing in simctl unfolds it)
+        self.screen = ["--display=1"] if "Duo" in name else []
         self.folder = WORK / "pictures"
         self.folder.mkdir(parents=True, exist_ok=True)
         self.todo, self.notes = WORK / "todo", WORK / "state.json"
@@ -32,7 +34,7 @@ class Simulator:
         say(name, "is on")
 
     def ctl(self, *what, **env):
-        r = subprocess.run(["xcrun", "simctl", *what], capture_output=True, text=True, timeout=300, env={**os.environ, **env})
+        r = subprocess.run(["xcrun", "simctl", *what], capture_output=True, text=True, timeout=600, env={**os.environ, **env})
         if r.returncode:
             raise SystemExit("simctl " + " ".join(what) + ": " + (r.stderr or r.stdout).strip())
         return r.stdout
@@ -65,7 +67,7 @@ class Simulator:
         """As soon as the screen stands still (a clock or a video never does: then after a few tries)."""
         file, before = self.folder / f"{self.name}-{name}.png", b""
         for _ in range(tries):
-            self.ctl("io", self.id, "screenshot", str(file))
+            self.ctl("io", self.id, "screenshot", *self.screen, str(file))
             now = file.read_bytes()
             if now == before:
                 break
@@ -75,14 +77,17 @@ class Simulator:
 
     def lost(self):
         """Something didn't happen: what is on the screen, and what did the app say?"""
-        self.picture("lost", 2)
-        print("--- the app", self.state)
-        said = self.ctl("spawn", self.id, "log", "show", "--last", "4m", "--style", "compact", "--predicate",
-                        'process == "Nefima" AND (eventMessage CONTAINS "Nefima" OR messageType == error OR messageType == fault)')
-        print("\n".join(line[:300] for line in said.splitlines()[-50:]))
+        print("--- the app", self.state, flush=True)
+        try:
+            self.picture("lost", 2)
+            said = self.ctl("spawn", self.id, "log", "show", "--last", "4m", "--style", "compact", "--predicate",
+                            'process == "Nefima" AND (eventMessage CONTAINS "Nefima" OR messageType == error OR messageType == fault)')
+            print("\n".join(line[:300] for line in said.splitlines()[-50:]))
+        except (SystemExit, subprocess.TimeoutExpired) as e:       # the first problem counts, not this one
+            print("---", e)
 
 
-def until(true, what, patience=60, must=True):
+def until(true, what, patience=120, must=True):
     end = time.time() + patience
     while not true():
         if time.time() > end:

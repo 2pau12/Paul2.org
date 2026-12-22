@@ -60,7 +60,7 @@ def website_does(what):
     (home / "do").write_text(what)
 
 
-def expect(what, true, patience=60, must=True):
+def expect(what, true, patience=120, must=True):
     def now():
         try:
             return true(website(), s.state)

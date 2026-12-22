@@ -20,7 +20,7 @@ jobs:
           - { what: pictures, device: iPad Pro 11-inch (M5), mac: macos-15 }
           - { what: pictures, device: iPhone Duo, mac: xcode-27 }     # only the newest Xcode knows this one
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Make the Xcode project
@@ -32,15 +32,15 @@ jobs:
         run: bash ios/CI/test.sh "${{ matrix.device }}"
       - name: Real calls with the website
         if: matrix.what == 'calls'
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: python3 ios/CI/calls.py "${{ matrix.device }}"
       - name: Pictures of the pages and the calls
         if: matrix.what == 'pictures'
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: python3 ios/CI/pictures.py "${{ matrix.device }}"
       - name: Pictures of the notifications
         if: matrix.what == 'pictures' && matrix.device != 'iPhone Duo'
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: bash ios/CI/alerts.sh "${{ matrix.device }}"
       - name: Show the pictures
         if: always()

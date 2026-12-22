@@ -1,4 +1,5 @@
 import AuthenticationServices
+import Intents
 import SafariServices
 import UIKit
 @preconcurrency import UserNotifications
@@ -220,6 +221,7 @@ final class PageController: UIViewController {
         CallCenter.shared.stopAll()
         Alerts.shared.clearAll()
         Pictures.wipe()
+        INInteraction.deleteAll()       // the people iOS suggests when you share something
         Store.unread = []
         if Store.myID != nil { Devices.shared.sync() } else { Devices.shared.forget() }
     }

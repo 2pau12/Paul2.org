@@ -329,7 +329,11 @@ extension CallCenter: @preconcurrency CXProviderDelegate {
         current = s
         CallMedia.prepare(video: s.video)
         s.answer()
-        action.fulfill()
+        // Apple's screen says "connecting" until this is fulfilled: when our server knows that I picked up, or after 5 seconds
+        Task {
+            for _ in 0..<50 where !s.joined && !s.isOver { try? await Task.sleep(nanoseconds: 100_000_000) }
+            if s.isOver { action.fail() } else { action.fulfill() }
+        }
     }
 
     func provider(_ provider: CXProvider, perform action: CXEndCallAction) {

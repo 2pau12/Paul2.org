@@ -65,7 +65,7 @@ final class CallSession: ObservableObject, Identifiable {
     private var limit: Task<Void, Never>?
     private var seen: Set<String> = []
     private var waiting: [[String: Any]] = []   // notes that came before I was ready for them
-    private var joined = false
+    private(set) var joined = false             // the server knows that I am in the call
     private var asked = Date().addingTimeInterval(-5)
     #if DEBUG
     private var extras: [CallCamera] = []

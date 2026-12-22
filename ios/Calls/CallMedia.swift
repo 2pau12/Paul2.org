@@ -171,7 +171,7 @@ private final class TestPicture: RTCVideoCapturer {
 
     @objc private func frame() {
         n += 1
-        let w = 720, h = 1280
+        let w = photo == nil ? 360 : 720, h = w * 16 / 9       // small without a photo: GitHub's Macs are slow
         var buffer: CVPixelBuffer?
         CVPixelBufferCreate(nil, w, h, kCVPixelFormatType_32BGRA, [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer)
         guard let buffer else { return }

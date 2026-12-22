@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 D=${RUNNER_TEMP:-/tmp}/nefima
 mkdir -p "$D"
 code=0; : > "$D/build.log"
-[ $# -gt 0 ] || set -- Nefima CallTest Pictures
+[ $# -gt 0 ] || set -- Nefima Pictures
 for scheme; do
   xcodebuild -project Nefima.xcodeproj -scheme $scheme -configuration Debug -sdk iphonesimulator \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$D/build" -clonedSourcePackagesDirPath "$D/packages" \

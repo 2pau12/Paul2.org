@@ -144,30 +144,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Nefima
 
-  # real calls between the app and the website, see CI/calltest.sh
-  NefimaCallTest:
-    type: bundle.ui-testing
-    platform: iOS
-    deploymentTarget: "18.0"      # only runs on the newest simulators
-    sources:
-      - CallTest
-    dependencies:
-      - target: Nefima
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nefima.app.calltest
-        GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: Nefima
-
 schemes:
-  CallTest:
-    build:
-      targets:
-        Nefima: all
-        NefimaCallTest: [test]
-    test:
-      config: Debug
-      targets: [NefimaCallTest]
   Pictures:
     build:
       targets:

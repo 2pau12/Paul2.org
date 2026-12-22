@@ -26,7 +26,7 @@ def news():
 
 
 first = f'''<script>if(!/as=/.test(location.search))history.replaceState(null,'','/?as=paul2'+location.hash);
-window.P2_FAKE_NOPOLL=1;window.P2_FAKE_SAFE=()=>({{neutral:1,porn:0,hentai:0,sexy:0,drawing:0}});
+window.P2_FAKE_NOPOLL=1;localStorage.setItem('p2m-alertask','1');window.P2_FAKE_SAFE=()=>({{neutral:1,porn:0,hentai:0,sexy:0,drawing:0}});
 (()=>{{let f;const N={json.dumps(news()).replace('</', '<\\/')};Object.defineProperty(window,'P2_FAKE',{{configurable:true,get:()=>f,set:v=>{{f=async(path,o,A)=>{{const q=path.split('?')[0],B=(o&&o.body)||{{}};
  if(q==='/api/p2/keryx')return B.count?{{count:3}}:{{items:B.ids?N.filter(x=>B.ids.includes(x.id)):N.slice(B.offset||0),more:false,now:Date.now()/1000,last:''}};
  if(q==='/api/p2/keryx/prefs')return{{data:'{{}}',version:1}};if(q==='/api/p2/keryx/alerts')return{{on:true}};

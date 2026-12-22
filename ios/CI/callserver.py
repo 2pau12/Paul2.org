@@ -47,7 +47,8 @@ text = open(page, encoding="utf8").read()
 stats = r"STATS={on:/(^|\.)nefima\.com$/.test(location.hostname)"
 assert stats in text        # test runs are not visitors
 text = text.replace(stats, "STATS={on:false").replace("<head>", "<head><script>window.P2_API='https://localhost:8443';" +
-    "".join(f"localStorage.setItem('p2m-bknudge-{i}','1');" for i in people.values()) + "</script>", 1)      # no question about a PIN in between
+    "localStorage.setItem('p2m-alertask','1');" + "".join(f"localStorage.setItem('p2m-bknudge-{i}','1');" for i in people.values()) +
+    "</script>", 1)      # no questions about notifications or a PIN in between
 open(page, "w", encoding="utf8").write(text)
 print("server ready", flush=True)
 server.wait()

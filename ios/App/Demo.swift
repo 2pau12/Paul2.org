@@ -1,12 +1,14 @@
 #if DEBUG
 import UIKit
+import WebKit
 
-/// Puts the app in a certain state without a server, for pictures and tests on the simulator (ios/Pictures).
+/// Puts the app in a certain state without a server, for pictures and tests on the simulator (CI/simulator.py).
 /// NEFIMA_DEMO    incoming, incomingvideo, outgoing, voice, video, group, groupvideo; "+small" makes the call small
 /// NEFIMA_GO      a place in the page, like #/u/u_mila
 /// NEFIMA_LOGIN   a file with the keys of an invented person (ios/Tests/messages.json), to try real notifications,
 ///                or with a login on a test server (CI/callserver.py)
-/// NEFIMA_STATS   a file to write down how the call is doing (ios/CallTest)
+/// NEFIMA_DO      a file to look for things to do in, see act()
+/// NEFIMA_STATE   a file to write down how the page and the call are doing
 @MainActor
 enum Demo {
     static func start() {
@@ -23,7 +25,8 @@ enum Demo {
             for small in [true, false] { Pictures.put(UIImage(contentsOfFile: faces[i]), for: p.picture(small: small)) }
         }
         if let f = e["NEFIMA_LOGIN"] { login(f) }
-        if let f = e["NEFIMA_STATS"] { watch(URL(fileURLWithPath: f)) }
+        if let f = e["NEFIMA_STATE"] { report(URL(fileURLWithPath: f)) }
+        if let f = e["NEFIMA_DO"] { obey(URL(fileURLWithPath: f)) }
         guard let kind = e["NEFIMA_DEMO"], !kind.isEmpty else { return }
         let parts = kind.split(separator: "+").map(String.init)
         DispatchQueue.main.asyncAfter(deadline: .now() + (parts.count > 1 ? 4 : 0.5)) {
@@ -43,13 +46,41 @@ enum Demo {
         Task { _ = await Alerts.shared.ask() }
     }
 
-    private static func watch(_ file: URL) {
+    private static var web: WKWebView? { RootController.shared.page.view as? WKWebView }
+
+    private static func report(_ file: URL) {
         Task {
             while true {
-                let now = await CallCenter.shared.current?.counts() ?? ["phase": "none"]
+                var now = await CallCenter.shared.current?.counts() ?? ["phase": "none"]
+                now["page"] = (try? await web?.evaluateJavaScript("document.querySelector('#app,#auth')?location.hash||'#':''")) as? String ?? ""
                 try? JSONSerialization.data(withJSONObject: now).write(to: file, options: .atomic)
-                try? await Task.sleep(nanoseconds: 400_000_000)
+                try? await Task.sleep(nanoseconds: 300_000_000)
             }
+        }
+    }
+
+    private static func obey(_ file: URL) {
+        Task {
+            while true {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard let line = try? String(contentsOf: file, encoding: .utf8) else { continue }
+                act(line)
+                try? FileManager.default.removeItem(at: file)       // done
+            }
+        }
+    }
+
+    private static func act(_ line: String) {
+        let what = String(line.prefix { $0 != " " }), rest = String(line.dropFirst(what.count + 1))
+        let root = RootController.shared, calls = CallCenter.shared
+        switch what {
+        case "go": root.page.open(rest)
+        case "js": web?.evaluateJavaScript(rest)
+        case "answer": calls.current.map(calls.answer)
+        case "hangup": calls.current.map(calls.hangUp)
+        case "camera": if let c = calls.current { Task { await c.turnCamera(!c.cameraOn) } }
+        case "up", "side": root.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: what == "up" ? .portrait : .landscapeRight))
+        default: NSLog("Nefima demo: I don't know %@", line)
         }
     }
 }

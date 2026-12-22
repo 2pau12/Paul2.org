@@ -104,8 +104,22 @@ with tempfile.TemporaryDirectory() as tmp:
   k.save(c,story,now);key=story['id']
   doc=json.loads(c.execute('SELECT doc FROM stories WHERE id=?',(key,)).fetchone()[0])
   doc.update(_report=stored,_reportRev=k.report_revision(doc),_reportV=2)
-  c.execute('UPDATE stories SET doc=? WHERE id=?',(json.dumps(doc),key));c.commit()
+  c.execute('UPDATE stories SET doc=? WHERE id=?',(json.dumps(doc),key))
+  # Summaries from before they carried a version (most of what the live site showed on Dec 22, and the first pass left
+  # them out): one with padding, one that is fine, and one that names a bank the text never mentions and so never showed.
+  older={}
+  for name,title,report in (('padded','Oil slips again as traders wind down before the holidays',stored),
+    ('fine','Oil lower in thin dealing, WTI at 81.44 dollars',stored[:-len(PADDING[1])]),
+    ('named','Oil eases as the year ends, Brent at 90.40 dollars',FACTS+' Goldman Sachs had warned its clients of this.')):
+   o=dict(story,title=title,url='https://www.ansa.it/oil-'+name,stamp=now-600);k.save(c,o,now);older[name]=o['id']
+   doc=json.loads(c.execute('SELECT doc FROM stories WHERE id=?',(o['id'],)).fetchone()[0])
+   doc.update(_report=report,_reportRev=k.report_revision(doc))
+   c.execute('UPDATE stories SET doc=? WHERE id=?',(json.dumps(doc),o['id']))
+  c.commit()
+ shown=lambda:{x['id']:x for x in k.feed({'mode':'latest'})['items']}
+ stored_doc=lambda i:json.loads(k.connect().execute('SELECT doc FROM stories WHERE id=?',(i,)).fetchone()[0])
  assert k.feed({'mode':'latest'})['items'][0]['detail']==stored
+ assert shown()[older['padded']]['detail']==stored and shown()[older['named']].get('detailKind')!='summary'
  class Response:
   def __init__(self,text):self.text=text
   def __enter__(self):return self
@@ -119,6 +133,11 @@ with tempfile.TemporaryDirectory() as tmp:
   out=k.feed({'mode':'latest'})['items'][0]
   assert out['detail']==stored[:-len(PADDING[1])] and out['detailKind']=='summary' and out['updated']>now,out['detail']
   assert not asked   # a stored summary that still stands is not written again
+  now_shown=shown()
+  assert now_shown[older['padded']]['detail']==stored[:-len(PADDING[1])] and now_shown[older['padded']]['detailKind']=='summary',now_shown[older['padded']]['detail']
+  assert now_shown[older['fine']]['detail']==stored[:-len(PADDING[1])] and now_shown[older['fine']]['detailKind']=='summary'
+  assert stored_doc(older['padded'])['_reportV']==3 and stored_doc(older['fine'])['_reportV']==3
+  assert now_shown[older['named']].get('detailKind')!='summary' and '_reportV' not in stored_doc(older['named'])   # still hidden, never marked as checked
   with k.connect() as c:
    k.save(c,dict(flash),now+5)   # the short report again: its text changed, so the summary is written anew
    k.prepare_reports(c,now+5)
@@ -134,4 +153,4 @@ with tempfile.TemporaryDirectory() as tmp:
   c.execute('UPDATE stories SET doc=? WHERE id=?',(json.dumps(doc),key));c.commit()
  k.ask({'report':key},model,threading.Semaphore(1),'mock','medium')
  assert 'at most 35 words' in seen[-1] and '80–150' not in seen[-1] and 'never what “the article” does' in seen[-1],seen[-1]
-print('stored summaries are tidied once, new ones before saving, and a short report is asked for a short summary')
+print('stored summaries are tidied once, also those from before summaries carried a version; new ones before saving; a short report is asked for a short summary')

@@ -2,9 +2,9 @@
 the same way but are two events stay apart: two storms, two earthquakes, two road accidents, two fires, two central
 banks and two elections on the same day, and the same person in two different stories. Made-up headlines in the style
 of real ones, and at the end the real headlines of Dec 22 that the matcher had put together wrongly: first from the
-publishers' own feeds, then from the live site.
+publishers' own feeds, then from the live site, then from the live site after the update.
 Run: python3 keryx-sides-hard.py <unpacked server>/ai"""
-import sys,time,tempfile,itertools,random
+import sys,time,tempfile,itertools,random,hashlib
 from pathlib import Path
 sys.path.insert(0,sys.argv[1]);import keryx as k
 # (group, source, lang, title, detail, hours ago)
@@ -150,6 +150,30 @@ S=[
 ('*chipSenate','Al Jazeera','en','US Senate passes chip export controls amid Nvidia scandal','The US Senate passed three bills to control the export of advanced AI chips, aiming to prevent them from reaching China and other countries of concern, amid the Nvidia scandal. The legislation, which received',34),
 ('bettingBan','tagesschau','de','US-Kongress verbietet Wetten auf Todesfälle und Kriege','Der US-Kongress hat Wetten auf Kriege, Todesfälle und militärische Aktionen verboten. Das Gesetz schließt Wetten auf Terrorismus, Attentate und US-Militäreinsätze ein. Es muss noch von Präsident Trump unterschrieben werden. Die Regelung betrifft Plattformen wie',2),
 ('bettingBan','ORF','de','USA verbieten Wetten auf Todesfälle, Terror und Kriege','Der US-Kongress hat ein Gesetz verabschiedet, das Wetten auf Kriege, den Tod von Personen und Terrorismus verbietet. Das Gesetz wurde von Senat und Repräsentantenhaus beschlossen und wird nun von Präsident Donald Trump unterschrieben. Es',3),
+# --- the live site after the update of Dec 22 (read again with the test account): what still stood together wrongly.
+# "Adelaide United" is a club, not the city where New Zealand won a Test. "Macron attendu au Liban" and a story about
+# medicines that "se fait attendre" shared a name and "expected". A reporter's talk on tagesschau carries the reporter's
+# name, and one reporter talks about two things. A weekly or daily round-up is not a report of one event.
+('adelaideUnited', 'ABC News Australia', 'en', "Adelaide United sacks men's head coach", "Adelaide United is looking for a new head coach for its men's team after confirming Airton Andrioli's contract had been terminated.", 2),
+('adelaideTest', 'CNA', 'en', "'Fairy tale stuff', NZ coach believes adaptability the key to Adelaide triumph", "New Zealand's cricket team defeated Australia in the second test in Adelaide, securing a 1-0 series lead. Coach Rob Walter attributed the victory to adaptability, thorough preparation, and a straightforward game plan. The win marks New Zealand's first test", 7),
+('adelaideTest', 'ABC News Australia', 'en', "New Zealand's Adelaide Test triumph just reward for indomitable spirit", 'Before this day, New Zealand had never won a Test in Adelaide. Never again will they do something so special with such an unlikely combination of personnel.', 27),
+('macronLebanon', 'France 24', 'fr', 'Emmanuel Macron attendu dans un Liban sous tension pour un réveillon avec les soldats français', 'Emmanuel Macron devrait se rendre lundi au Liban auprès des soldats français de la Finul, selon une source proche du dossier.', 42),
+('macronLebanon', 'France 24', 'fr', 'Macron attendu au Liban pour fêter Noël aux côtés des Casques bleus français', "Emmanuel Macron doit se rendre lundi 21 décembre auprès des Casques bleus français déployés au Liban pour célébrer les fêtes de fin d'année, dans un climat de fortes tensions entre le mouvement pro-iranien Hezbollah et les autorités déterminées à le désarmer.", 26),
+('macronLebanon', 'Ouest-France', 'fr', 'Emmanuel Macron est arrivé au Liban pour fêter Noël auprès des troupes françaises de la Finul, avant leur retrait en 2027', 'L’avion d’Emmanuel Macron a atterri au Liban, ce lundi 21 décembre.', 42),
+('macronLebanon', 'Le Monde', 'fr', 'Liban : Emmanuel Macron attendu à Beyrouth pour apporter son soutien au président libanais, qui subit la pression du Hezbollah', 'Alors que le retrait de la Finul s’amorce, le président français propose une « nouvelle mission multinationale » pour éviter un « vide sécuritaire » au Liban et soutenir l’armée libanaise.', 5),
+('crimeaBridge', 'tagesschau', 'de', 'Anina Pommerenke, ARD-aktuell, zu den ukrainischen Angriffen auf die Krim-Brücke', 'Anina Pommerenke, ARD-aktuell, zu den ukrainischen Angriffen auf die Krim-Brücke', 51),
+('crimeaBridge', 'ORF', 'de', 'Kiew: Neue Angriffe legen Verkehr auf Krim-Brücke lahm', '', 54),
+('crimeaBridge', 'tagesschau', 'de', 'Neuer ukrainischer Angriff auf Krim-Brücke', 'Das Prestige-Projekt von Kremlchef Putin ist erneut Ziel ukrainischer Angriffe geworden. 200 Drohnen und Raketen sollen nach russischen Angaben auf die Krim-Brücke abgeschossen worden sein.[ mehr ]', 42),
+('boatStrike', 'tagesschau', 'de', '"Laut US-Militär Schmugglerboot", Anina Pommerenke, ARD-aktuell, zu US-Angriff auf mutmaßliches Drogenboot', '"Laut US-Militär Schmugglerboot", Anina Pommerenke, ARD-aktuell, zu US-Angriff auf mutmaßliches Drogenboot', 51),
+('boatStrike', 'ORF', 'de', 'US-Militär: Tote bei Angriff auf angebliches Drogenboot', '', 54),
+('boatStrike', 'tagesschau', 'de', 'US-Militär tötet erneut mutmaßliche Drogenschmuggler', 'Die US-Armee hat erneut ein mutmaßliches Boot von Drogenschmugglern vor der Küste Südamerikas angegriffen und vier Menschen getötet. Kritiker bezweifeln die Rechtmäßigkeit der Aktionen in internationalen Gewässern.[ mehr ]', 51),
+('jaishankarTrade', 'The Indian Express', 'en', 'EAM Jaishankar Briefs The Parliament On Recent Trade Deals', 'External Affairs Minister Dr S Jaishankar briefs the parliament about the various trade deals signed by India. He says that the India- U.S trade deal has changed challenges into opportunities.', 25),
+('jaishankarTrade', 'The Indian Express', 'en', "What External Affairs Minister Jaishankar Said About The India's Trade Deal", "External Affairs Minister S Jaishankar on Monday termed India's recent trade agreements with the US, European Union and Canada a “hat trick of FTAs”.", 23),
+('sundayScrum', 'CBC News', 'en', "Sunday Scrum | Canada-U.S. trade deal unlikely this year; 2026's biggest political moments", '', 39),
+('settlersAttack', 'Reuters', 'en', 'Israeli settlers burn car, destroy Palestinian home in West Bank', "Israeli settlers attacked a Palestinian family's home in the West Bank village of Burin near Nablus. Kifah Najjar said the attackers surrounded the house and retreated when the Israeli army arrived.", 13),
+('settlersAttack', 'NBC News', 'en', 'Israeli settlers attack Palestinian family’s West Bank home', "Surveillance video shows Israeli settlers attacking a Palestinian family's home, setting fire to a car.", 20),
+('*westBankRaids', 'Al Jazeera', 'en', 'More than 60 Palestinians arrested in Israeli raids on occupied West Bank', 'Israeli forces arrested at least 63 Palestinians during raids in the occupied West Bank, including areas like Qalqilya, Nabl, Salfit, Tulkarem, Ramallah, el-Bireh, and East Jerusalem. France condemned the "unrelenting expansion" of Israeli settlements and', 42),
+('jerusalemDaily', 'Al Jazeera', 'en', 'Jerusalem Daily: Israel tightens grip on occupied West Bank', 'Israeli forces launch a large-scale operation across the occupied West Bank, raiding towns and arresting Palestinians.', 60),
 # A real day also has these words without a capital, which is how the matcher knows that they are not names.
 ('raidCadiz','EL PAÍS','es','La policía detiene a doce personas en una operación contra el narcotráfico en Cádiz','Los agentes registraron ocho viviendas durante la operación, que sigue abierta.',20),
 ('raidINSS','Agência Brasil','pt','Polícia Federal faz operação contra fraudes em aposentadorias','A operação cumpre mandados em cinco estados.',9),
@@ -175,6 +199,7 @@ for a,b in itertools.combinations(truth,2):
  same=truth[a][0]==truth[b][0];j=G[a]==G[b];want+=same
  if j and not same:wrong+=1;print('WRONG  ',truth[a][0],'|',truth[a][2],'  <>  ',truth[b][0],'|',truth[b][2])
  if same and not j:missed+=1;print('missed ',truth[a][0],'|',truth[a][2],'  <>  ',truth[b][2])
+print('groups',hashlib.sha1(repr(sorted(sorted(truth[i][2] for i in truth if G[i]==g) for g in {G[i] for i in truth})).encode()).hexdigest()[:12])
 print('same-event pairs',want,'missed',missed,'wrongly joined',wrong)
 assert not wrong,('different events were shown as one story',wrong)
 assert missed<=5,('too many reports of the same event were not found',missed,want)

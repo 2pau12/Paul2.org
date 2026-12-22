@@ -1,7 +1,6 @@
 /* ================= data layer: server, realtime, encryption ================= */
-// The app lives at nefima.com since Dec 2026. The old address shows it too until its visitors are sent on.
-const OLDSITE=/(^|\.)paul2\.org$/.test(location.hostname),SITE=OLDSITE?'https://paul2.org':'https://nefima.com';
-const API=(window.P2_API||(OLDSITE?'https://api.paul2.org':'https://api.nefima.com')).replace(/\/$/,'');
+const SITE='https://nefima.com';
+const API=(window.P2_API||'https://api.nefima.com').replace(/\/$/,'');
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const q=v=>'"'+String(v).replace(/["\\]/g,'')+'"';
@@ -254,8 +253,8 @@ async function shrink(f,max,square){const url=URL.createObjectURL(f);try{const i
 
 /* ---------- visitor stats (GoatCounter): only on the real site. Screens and a few actions are counted,
    never who you are, who you talk to, or what you write. No cookies. ---------- */
-const STATS={on:OLDSITE||/(^|\.)nefima\.com$/.test(location.hostname),q:[],last:''};
-if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://'+(OLDSITE?'paul2':'nefima')+'.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
+const STATS={on:/(^|\.)nefima\.com$/.test(location.hostname),q:[],last:''};
+if(STATS.on){const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://nefima.goatcounter.com/count';s.dataset.goatcounterSettings='{"no_onload":true}';s.src='https://gc.zgo.at/count.js';
  s.onload=()=>{const q=STATS.q.splice(0);q.forEach(f=>f())};document.head.appendChild(s)}
 function stat(path,title,event){if(!STATS.on)return;if(path==='signup'){try{if(sessionStorage.p2su)return;sessionStorage.p2su=1}catch(e){}}if(!event){if(path===STATS.last)return;STATS.last=path}
  const go=()=>{try{window.goatcounter.count({path,title:title||path,event:!!event})}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else STATS.q.push(go)}

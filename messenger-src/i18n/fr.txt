@@ -601,7 +601,7 @@
 600|Dans Edge : cliquez sur ⋯ en haut à droite, puis Applications, puis Installer Nefima.
 601|Dans Chrome : cliquez sur l’icône d’installation à droite de la barre d’adresse, ou ⋮ puis Caster, enregistrer et partager, puis Installer la page en tant qu’application.
 602|Dans Safari : choisissez Fichier, puis Ajouter au Dock.
-603|Ce navigateur ne peut pas installer d’applications. Ouvrez paul2.org dans Microsoft Edge ou Google Chrome.
+603|Ce navigateur ne peut pas installer d’applications. Ouvrez nefima.com dans Microsoft Edge ou Google Chrome.
 604|Nefima est installé sur cet ordinateur.
 605|Une nouvelle version de Nefima est prête.
 606|Mettre à jour

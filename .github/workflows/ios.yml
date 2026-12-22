@@ -1,9 +1,8 @@
 # Builds the iPhone and iPad app (ios/) on GitHub's Macs, runs its tests, makes real calls between the app and the website
-# and takes pictures of everything.
+# and takes pictures of everything. Runs on pull requests that change the app, or by hand (Actions > Run workflow).
 name: iPhone and iPad app
 on:
-  push:
-    branches: [claude/project-thread-0t1cyr]
+  pull_request:
     paths: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:

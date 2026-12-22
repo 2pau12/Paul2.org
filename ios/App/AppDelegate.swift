@@ -24,11 +24,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     /// A chat was read on another device: its notifications here are old news.
-    func application(_ application: UIApplication, didReceiveRemoteNotification info: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+    func application(_ application: UIApplication, didReceiveRemoteNotification info: [AnyHashable: Any], fetchCompletionHandler done: @escaping (UIBackgroundFetchResult) -> Void) {
         let info = Crypt.note(info)
-        guard info["k"] as? String == "read", let chat = info["chat"] as? String else { return .noData }
-        await Alerts.shared.tidy(chat)
-        return .newData
+        guard info["k"] as? String == "read", let chat = info["chat"] as? String else { return done(.noData) }
+        Task {
+            await Alerts.shared.tidy(chat)
+            done(.newData)
+        }
     }
 
     /// Phones stay upright, except for a video that fills the screen (iOS shows that in a window of its own).

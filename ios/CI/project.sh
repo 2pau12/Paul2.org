@@ -10,7 +10,7 @@ if [ ! -x "$T/xcodegen/bin/xcodegen" ]; then
   unzip -q "$T/xcodegen.zip" -d "$T"
 fi
 # The newest Xcode on this Mac that isn't a test version: only with 27.1 or later Nefima fills the whole screen of an iPhone Duo
-newest=$(ls -d /Applications/Xcode_[0-9]*.app 2> /dev/null | grep -vi beta | sort -V | tail -1 || true)
+newest=$(ls -d /Applications/Xcode_[0-9]*.app 2> /dev/null | grep -viE 'beta|candidate' | sort -V | tail -1 || true)
 [ -z "$newest" ] || sudo xcode-select -s "$newest"
 xcodebuild -version | tr '\n' ' '; echo
 bash CI/web.sh

@@ -76,7 +76,7 @@ enum Demo {
         let root = RootController.shared, calls = CallCenter.shared
         switch what {
         case "go": root.page.open(rest)
-        case "js": web?.evaluateJavaScript(rest)
+        case "js": web?.evaluateJavaScript(rest, completionHandler: nil)
         case "answer": calls.current.map(calls.answer)
         case "hangup": calls.current.map(calls.hangUp)
         case "camera": if let c = calls.current { Task { await c.turnCamera(!c.cameraOn) } }

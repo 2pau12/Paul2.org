@@ -2350,3 +2350,5 @@ html:not(.mono){--hl:var(--accent)}
 .loading .lname .wm{height:34px}
 .auth h1 .wm{height:34px;margin:2px auto 10px}
 .hubFold .rl .wm{height:24px}
+/* very small phones: the language picker must not touch the logo */
+@media(max-width:360px){.auth .logo{margin-top:26px}}

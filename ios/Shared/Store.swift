@@ -76,8 +76,10 @@ enum Store {
 
     /// This device's chat key first, then the ones it used before (older messages still need them).
     /// Kept as the web part keeps them: {"priv": JWK, "pub": base64, "old": [{"priv", "pub"}]}
-    static func pairs(_ uid: String) -> [Pair] {
-        guard let raw = secret("keys-" + uid), let top = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] else { return [] }
+    static func pairs(_ uid: String) -> [Pair] { secret("keys-" + uid).map(pairs(from:)) ?? [] }
+
+    static func pairs(from raw: Data) -> [Pair] {
+        guard let top = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] else { return [] }
         return ([top] + (top["old"] as? [[String: Any]] ?? [])).compactMap { item in
             guard let pub = item["pub"] as? String, let jwk = item["priv"] as? [String: Any], let d = jwk["d"] as? String,
                   let scalar = Data(base64url: d), let key = try? P256.KeyAgreement.PrivateKey(rawRepresentation: scalar) else { return nil }

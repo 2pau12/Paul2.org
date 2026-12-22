@@ -1,0 +1,142 @@
+# The Xcode project is made from this file: cd ios && bash CI/web.sh && xcodegen
+name: Nefima
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+packages:
+  # Google's call library (the same one Chrome uses), built for iOS
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    from: 159.0.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+    DEAD_CODE_STRIPPING: YES
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Nefima:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Calls
+      - Shared
+      - Assets.xcassets
+      - InfoPlist.xcstrings
+      - PrivacyInfo.xcprivacy
+      - path: Web            # Nefima's page, put here by CI/web.sh
+        type: folder
+    dependencies:
+      - package: WebRTC
+      - target: NefimaNotify
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nefima.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Nefima
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, nl, fr, de, ro, it]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nefima.app
+            CFBundleURLSchemes: [nefima]
+        LSRequiresIPhoneOS: true
+        NSUserActivityTypes: [INStartCallIntent, INSendMessageIntent]
+        UIBackgroundModes: [voip, audio, remote-notification]
+        UILaunchScreen:
+          UIColorName: LaunchBack
+          UIImageName: LaunchMark
+          UIImageRespectsSafeAreaInsets: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Main
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # the other languages are in InfoPlist.xcstrings
+        NSMicrophoneUsageDescription: "So people can hear you in calls, and to turn speech into a message."
+        NSCameraUsageDescription: "For video calls, for photos you send, and to scan the code when you link a device."
+        NSPhotoLibraryAddUsageDescription: "To save a photo or video from a chat to your Photos."
+        NSSpeechRecognitionUsageDescription: "To turn what you say into text when you dictate a message."
+        NSLocalNetworkUsageDescription: "So calls with somebody on the same Wi-Fi go straight from your phone to theirs."
+    entitlements:
+      path: App/Nefima.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.associated-domains: [applinks:nefima.com, applinks:www.nefima.com, webcredentials:nefima.com]
+        com.apple.developer.usernotifications.communication: true
+        com.apple.security.application-groups: [group.com.nefima.app]
+
+  # opens the encrypted message for its notification
+  NefimaNotify:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Notify
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nefima.app.notify
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Notify/Info.plist
+      properties:
+        CFBundleDisplayName: Nefima
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    entitlements:
+      path: Notify/Notify.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nefima.app]
+
+  NefimaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nefima.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Nefima:
+    build:
+      targets:
+        Nefima: all
+        NefimaTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [NefimaTests]
+    archive:
+      config: Release

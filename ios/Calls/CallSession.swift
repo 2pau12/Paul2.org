@@ -66,6 +66,9 @@ final class CallSession: ObservableObject, Identifiable {
     private var waiting: [[String: Any]] = []   // notes that came before I was ready for them
     private var joined = false
     private var asked = Date().addingTimeInterval(-5)
+    #if DEBUG
+    private var extras: [CallCamera] = []
+    #endif
 
     /// Somebody calls me
     init(id: UUID, incoming record: CallRecord, title: String, caller: Person, me: String) {
@@ -451,6 +454,34 @@ final class CallSession: ObservableObject, Identifiable {
         }
     }
 }
+
+#if DEBUG
+extension CallSession {
+    /// A call that isn't one, for screenshots: "incoming", "outgoing", "voice", "video" or "group", as it looks on the screen.
+    static func demo(_ kind: String, people: [Person], group: String) -> CallSession {
+        let many = kind.hasPrefix("group"), video = kind.hasSuffix("video"), who = people[0]
+        let ids = ["me"] + people.map(\.id)
+        let record = CallRecord(["id": "demo", "from": who.id, "group": many ? "g" : "", "members": ids, "joined": ids, "video": video, "answered": true])!
+        let s = kind.hasPrefix("outgoing")
+            ? CallSession(id: UUID(), to: "u:" + who.id, title: who.shown, people: people, video: video, me: "me")
+            : CallSession(id: UUID(), incoming: record, title: many ? group : who.shown, caller: who, me: "me")
+        guard !kind.hasPrefix("incoming"), !kind.hasPrefix("outgoing") else { return s }
+        s.record = record
+        s.since = Date().addingTimeInterval(-754)
+        s.wasConnected = true
+        s.phase = .talking
+        s.seats = (many ? people : [who]).map { p in
+            guard video else { return Seat(person: p) }
+            let c = CallCamera()
+            Task { await c.start() }
+            s.extras.append(c)
+            return Seat(person: p, video: c.track)
+        }
+        if video { Task { await s.turnCamera(true) } }
+        return s
+    }
+}
+#endif
 
 /// Lets something short finish when the app is about to be paused.
 @MainActor

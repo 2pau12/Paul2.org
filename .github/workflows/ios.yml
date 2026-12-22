@@ -1,3 +1,4 @@
+# Builds the iPhone and iPad app (ios/) on one of GitHub's Macs and runs its tests.
 name: iPhone and iPad app
 on:
   push:
@@ -6,34 +7,23 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  headers:
+  build:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
-      - name: Look up the exact names in Google's call library and Apple's newest kits
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}     # a Mac can take ten minutes to come free: build what is newest by then
+      - name: Make the Xcode project
         run: |
-          mkdir -p /tmp/p/Sources/P && cd /tmp/p
-          cat > Package.swift <<'S'
-          // swift-tools-version:5.9
-          import PackageDescription
-          let package = Package(name: "P", platforms: [.iOS(.v16), .macOS(.v13)],
-            dependencies: [.package(url: "https://github.com/stasel/WebRTC.git", .upToNextMajor(from: "159.0.0"))],
-            targets: [.target(name: "P", dependencies: [.product(name: "WebRTC", package: "WebRTC")])])
-          S
-          echo 'import WebRTC' > Sources/P/P.swift
-          swift package resolve
-          F=$(find .build -type d -name 'ios-arm64' | head -1); ls "$F"; H="$F/WebRTC.framework/Headers"
-          du -sh "$F/WebRTC.framework"; plutil -p "$F/WebRTC.framework/Info.plist" | grep -i min; ls "$F/WebRTC.framework"
-          ls "$H" | tr '\n' ' '
-          for h in RTCPeerConnection RTCConfiguration RTCRtpTransceiver RTCRtpSender RTCRtpReceiver RTCDataChannel RTCDataChannelConfiguration RTCIceCandidate RTCSessionDescription RTCAudioSession RTCAudioSessionConfiguration RTCCameraVideoCapturer RTCMTLVideoView RTCVideoRenderer RTCVideoTrack RTCVideoSource RTCVideoFrame RTCPeerConnectionFactory RTCMediaConstraints RTCIceServer RTCCVPixelBuffer RTCMediaStreamTrack RTCAudioSource; do
-            echo "=== $h"; sed -E 's@^ *//.*@@; /^ *$/d; /^ \*/d; /^\/\*/d' "$H/$h.h" | grep -v '^#\|^@class\|^NS_ASSUME'; done
-      - name: Apple headers
-        run: |
-          S=$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks
-          cat "$S/PushKit.framework/Headers/PKPushRegistry.h" | sed -n '60,260p'
-          ls "$S/PushKit.framework/Headers"; cat "$S"/PushKit.framework/Headers/*Metadata*.h || true
-          grep -n "loadSimulatedRequest\|inactiveSchedulingPolicy\|requestMediaCapturePermission\|obscuredContentInsets\|allowsLinkPreview\|isElementFullscreenEnabled\|inputAccessory" "$S"/WebKit.framework/Headers/*.h
-          grep -n "AllowBluetooth" "$S"/AVFAudio.framework/Headers/AVAudioSessionTypes.h
-          grep -rn "cornerAdaptation\|LayoutRegion" "$S"/UIKit.framework/Headers/*.h | head -20
-          which xcodegen || (time brew install xcodegen) 2>&1 | tail -5
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          bash ios/CI/web.sh
+          cd ios && xcodegen
+      - name: Build
+        run: bash ios/CI/build.sh
+      - name: Test
+        run: bash ios/CI/test.sh

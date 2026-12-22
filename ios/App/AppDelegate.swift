@@ -15,12 +15,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
 
-    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let c = UISceneConfiguration(name: "Main", sessionRole: session.role)
-        c.delegateClass = SceneDelegate.self
-        return c
-    }
-
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
         Devices.shared.alertToken = token.hex
     }

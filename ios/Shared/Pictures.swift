@@ -36,6 +36,12 @@ enum Pictures {
         return i
     }
 
+    #if DEBUG
+    static func put(_ i: UIImage?, for url: URL?) {
+        if let i, let url { memory.setObject(i, forKey: url.absoluteString as NSString) }
+    }
+    #endif
+
     /// Logging out
     static func wipe() {
         memory.removeAllObjects()

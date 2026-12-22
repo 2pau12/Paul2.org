@@ -147,8 +147,17 @@ import UIKit
 
 /// The simulator has no camera: a moving test picture, so video calls can be tried there.
 private final class TestPicture: RTCVideoCapturer {
+    private static var next = 0
     private var timer: Timer?
     private var n = 0
+
+    /// Photos to use instead, separated by commas: each new camera takes the next one.
+    private let photo: CGImage? = {
+        let all = (ProcessInfo.processInfo.environment["NEFIMA_CAMERAS"] ?? "").split(separator: ",").map(String.init)
+        guard !all.isEmpty else { return nil }
+        next += 1
+        return UIImage(contentsOfFile: all[(next - 1) % all.count])?.cgImage
+    }()
 
     @MainActor func start() {
         timer?.invalidate()
@@ -172,9 +181,15 @@ private final class TestPicture: RTCVideoCapturer {
                              bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
             c.setFillColor(UIColor(white: 0.36, alpha: 1).cgColor)
             c.fill(CGRect(x: 0, y: 0, width: w, height: h))
-            c.setFillColor(UIColor(white: 0.62, alpha: 1).cgColor)
-            let y = CGFloat(n % 90) / 90 * CGFloat(h)
-            c.fill(CGRect(x: 0, y: y, width: CGFloat(w), height: 60))
+            if let photo {
+                let k = max(CGFloat(w) / CGFloat(photo.width), CGFloat(h) / CGFloat(photo.height))
+                let size = CGSize(width: CGFloat(photo.width) * k, height: CGFloat(photo.height) * k)
+                c.draw(photo, in: CGRect(x: (CGFloat(w) - size.width) / 2, y: (CGFloat(h) - size.height) / 2, width: size.width, height: size.height))
+            }
+            if photo == nil {
+                c.setFillColor(UIColor(white: 0.62, alpha: 1).cgColor)
+                c.fill(CGRect(x: 0, y: CGFloat(n % 90) / 90 * CGFloat(h), width: CGFloat(w), height: 60))
+            }
         }
         CVPixelBufferUnlockBaseAddress(buffer, [])
         let now = Int64(CACurrentMediaTime() * 1_000_000_000)

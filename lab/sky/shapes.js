@@ -54,6 +54,19 @@ export const SHAPES = {
   tiangong: box(-.035, -.32, .07, .52) + box(-.36, -.16, .72, .066) + box(-.5, -.3, .15, .35) + box(.35, -.3, .15, .35) + box(-.21, .09, .165, .05) + box(.045, .09, .165, .05),
   rocket: 'M0 -.5C.032 -.468 .046 -.43 .046 -.385L.046 -.3L.036 -.275L.036 .4L.088 .47L.088 .5L.036 .478L.026 .5L-.026 .5L-.036 .478L-.088 .5L-.088 .47L-.036 .4L-.036 -.275L-.046 -.3L-.046 -.385C-.046 -.43 -.032 -.468 0 -.5Z',
 };
+// Satellites, seen from the side of their wings, in rough proportion: body, wings with their gaps, dishes.
+const wings = (from, n, w, h, gap) => { let d = ''; for (let k = 0; k < n; k++) for (const s of [1, -1]) { const x = from + k * (w + gap); d += box(s > 0 ? x : -x - w, -h / 2, w, h); } return d; };
+Object.assign(SHAPES, {
+  internet: box(-.075, -.05, .15, .1) + box(-.5, -.0725, .405, .145) + box(.095, -.0725, .405, .145), // Starlink: a flat body between two long wings
+  navigation: box(-.085, -.1, .17, .2) + box(-.12, -.012, .24, .024) + wings(.12, 2, .175, .17, .02) + 'M-.06 .1L-.035 .16L.035 .16L.06 .1Z',
+  tv: box(-.07, -.095, .14, .19) + box(-.1, -.009, .2, .018) + wings(.1, 4, .088, .13, .012) + 'M-.075 -.105C-.16 -.105 -.2 -.16 -.2 -.215C-.13 -.225 -.08 -.18 -.075 -.105ZM.075 -.105C.16 -.105 .2 -.16 .2 -.215C.13 -.225 .08 -.18 .075 -.105Z',
+  photos: 'M-.09 -.21L.09 -.21L.09 .13L-.09 .13ZM-.065 .15L.065 .15L.08 .23L-.08 .23Z' + box(-.42, -.14, .29, .15) + box(.13, -.14, .29, .15) + box(-.13, -.075, .26, .02),
+  weather: box(-.1, -.13, .2, .26) + box(.1, -.012, .07, .024) + box(.17, -.1, .15, .2) + box(.335, -.1, .15, .2) + 'M-.1 -.03L-.2 -.09L-.2 .09L-.1 .03ZM-.05 .13L-.03 .22L.03 .22L.05 .13Z',
+  science: 'M-.1 -.33L.1 -.33L.1 .1L.13 .13L.13 .31L-.13 .31L-.13 .13L-.1 .1ZM.1 -.35L.19 -.46L.21 -.44L.12 -.33Z' + box(-.36, -.13, .2, .38) + box(.16, -.13, .2, .38) + box(-.16, .04, .32, .022), // like the Hubble telescope
+  stage: 'M-.105 -.42Q0 -.5 .105 -.42L.105 .26L-.105 .26ZM-.06 .28L.06 .28L.13 .47Q0 .5 -.13 .47Z', // the top part of a rocket with its nozzle
+  other: box(-.11, -.11, .22, .22) + wings(.13, 1, .23, .15, 0) + box(-.13, -.012, .26, .024) + box(-.09, -.29, .016, .18) + box(.074, -.29, .016, .18),
+});
+export const satShape = (name, kind) => (/ R\/B/.test(name) || kind === 'rocket' ? 'stage' : kind === 'phone' || kind === 'military' || kind === 'station' ? 'other' : SHAPES[kind] ? kind : 'other');
 export const SLOTS = ['jet', 'wide', 'jumbo', 'prop', 'light', 'heli', 'glider', 'balloon', 'station', 'tiangong'];
 // All outlines in one picture for the globe: red = body, green = dark rim around it.
 export function sheet(px = 96) {

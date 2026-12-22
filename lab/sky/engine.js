@@ -218,6 +218,16 @@ export function planeLook(p, date, spot) {
   return r;
 }
 
+// A plane is over your head when it is closer than it is high (45 degrees up), or closer than 3 km when it flies low.
+const ground = (p, date, spot) => { const n = planeNow(p, date), c = 111.195; return { x: ((n.lon - spot.lon + 540) % 360 - 180) * c * Math.cos(spot.lat * RAD), y: (n.lat - spot.lat) * c, reach: Math.max(3, n.m / 1000) }; };
+export function overhead(p, date, spot) { const g = ground(p, date, spot); return Math.hypot(g.x, g.y) <= g.reach; }
+// When does it get there, if it keeps its course? In seconds from now, or null.
+export function planeOver(p, date, spot) {
+  const { x, y, reach } = ground(p, date, spot), v = (p.kt || 0) * 1.852 / 3600; if (!v) return null;
+  const vx = Math.sin(p.track * RAD) * v, vy = Math.cos(p.track * RAD) * v, t = -(x * vx + y * vy) / (v * v), d = Math.hypot(x + vx * t, y + vy * t);
+  return d <= reach && t > 0 ? { t: Math.max(0, t - Math.sqrt(reach * reach - d * d) / v), km: d } : null;
+}
+
 /* ---------- words ---------- */
 const WIND = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 export const wind = (az) => WIND[Math.round(norm360(az) / 45) % 8];

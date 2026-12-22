@@ -58,7 +58,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   async function ask() { // iPhones ask first, and only right after a tap
     const D = window.DeviceOrientationEvent; if (!D) return false;
     addEventListener('deviceorientationabsolute', feel); addEventListener('deviceorientation', feel);
-    if (typeof D.requestPermission === 'function') { try { if (await D.requestPermission() === 'denied') { say("Motion is switched off for this site, so drag to look around.", 5000); return false; } } catch { return false; } }
+    if (typeof D.requestPermission === 'function') { try { if (await D.requestPermission() === 'denied') { if (matchMedia('(pointer: coarse)').matches) say("Motion is switched off for this site, so drag to look around.", 5000); return false; } } catch { return false; } }
     return true;
   }
 
@@ -73,6 +73,13 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   }
   const vecSat = (i, t) => { const S = app.S, a = S.k0.e, b = S.k1.e, f = (t - S.k0.t) / (S.k1.t - S.k0.t), k = i * 3, q = S.spot, X = a[k] + (b[k] - a[k]) * f - q.ecef[0], Y = a[k + 1] + (b[k + 1] - a[k + 1]) * f - q.ecef[1], Z = a[k + 2] + (b[k + 2] - a[k + 2]) * f - q.ecef[2], n = -q.s * q.cl * X - q.s * q.sl * Y + q.c * Z, e = -q.sl * X + q.cl * Y, u = q.c * q.cl * X + q.c * q.sl * Y + q.s * Z, l = Math.hypot(n, e, u); return [n / l, e / l, u / l, l]; };
   const label = (s, px, py, o = {}) => { x.font = `${o.w || 600} ${o.size || 14}px Archivo, sans-serif`; x.textAlign = o.align || 'left'; x.textBaseline = 'middle'; x.lineWidth = 3.5; x.lineJoin = 'round'; x.strokeStyle = o.halo || 'rgba(0,0,0,.55)'; x.strokeText(s, px, py); x.fillStyle = o.color || '#fff'; x.fillText(s, px, py); };
+  // A name next to its thing: on the other side when the edge of the screen is close, and not over another name.
+  let names = [];
+  const beside = (s, p, gap, o = {}) => {
+    if (p[0] < -6 || p[0] > w + 6) return; // the thing itself is out of sight
+    x.font = `${o.w || 600} ${o.size || 14}px Archivo, sans-serif`; const n = x.measureText(s).width, left = p[0] + gap + n > w - 8 && p[0] - gap - n > 8, a = left ? p[0] - gap - n : p[0] + gap, b = [a - 3, p[1] - 9, a + n + 3, p[1] + 9];
+    if (names.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; names.push(b); label(s, a, p[1], o);
+  };
   const shape = (k, px, py, size, a, color) => { x.save(); x.translate(px, py); x.rotate(a); x.scale(size, size); const p = path(k); x.lineWidth = .07; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineJoin = 'round'; x.stroke(p); x.fillStyle = color; x.fill(p); x.restore(); };
   function draw() {
     const S = app.S, t = app.now(); x.setTransform(d, 0, 0, d, 0, 0); if (!L || performance.now() - lastList > 1000) { lastList = performance.now(); if (S.k1) refresh(t); } if (!L) return;
@@ -81,28 +88,31 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (!cam) { x.fillStyle = g; x.fillRect(0, 0, w, h); }
     // circles at 30 and 60 degrees up, so that you can judge the height
     const a0 = Math.atan2(B.f[1], B.f[0]) * E.DEG; x.lineWidth = 1; x.strokeStyle = 'rgba(255,255,255,.13)';
-    for (const up of [30, 60]) { x.beginPath(); let was = false; for (let k = -180; k <= 180; k += 5) { const p = project(E.dirOf(a0 + k, up)); if (p && p[2] > .15) { x[was ? 'lineTo' : 'moveTo'](p[0], p[1]); was = true; } else was = false; } x.stroke(); const q = project(E.dirOf(a0 + 9, up)); if (q && q[2] > .3) label(up + '°', q[0], q[1] - 9, { align: 'center', w: 500, size: 12, color: 'rgba(255,255,255,.5)', halo: 'rgba(0,0,0,0)' }); }
+    names = []; for (const up of [30, 60]) {
+      x.beginPath(); let was = false; for (let k = -180; k <= 180; k += 5) { const p = project(E.dirOf(a0 + k, up)); if (p && p[2] > .15) { x[was ? 'lineTo' : 'moveTo'](p[0], p[1]); was = true; } else was = false; } x.stroke();
+      let q = null; for (let k = 0; k < 120; k += .5) { const p = project(E.dirOf(a0 + k, up)); if (!p || p[2] < .15 || p[0] > w - 24) break; q = p; } if (q && q[0] > w * .6 && q[1] > 70) label(up + '°', q[0], q[1] - 9, { align: 'center', w: 500, size: 12, color: 'rgba(255,255,255,.5)', halo: 'rgba(0,0,0,0)' }); // the number at the right edge
+    }
     // the ground
     const pts = []; for (let k = -100; k <= 100; k += 4) { const p = project(E.dirOf(a0 + k, 0)); if (p) pts.push(p); } if (pts.length > 1) { x.beginPath(); const below = project(E.dirOf(a0, -40)) || [w / 2, h * 3]; pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); const s = Math.sign((below[1] - pts[pts.length >> 1][1]) || 1) * h * 4; x.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1] + s); x.lineTo(pts[0][0], pts[0][1] + s); x.closePath(); x.fillStyle = rgb(ground); if (!cam) x.fill(); x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 1; x.stroke(); }
     for (const [k, a] of [['N', 0], ['north-east', 45], ['E', 90], ['south-east', 135], ['S', 180], ['south-west', 225], ['W', 270], ['north-west', 315]]) { const p = project(E.dirOf(a, 0)); if (p && p[2] > .3) label(k, p[0], p[1] + (k.length > 1 ? 17 : 21), { align: 'center', size: k.length > 1 ? 13 : 20, w: k.length > 1 ? 500 : 680, halo: rgb(ground, .9), color: k.length > 1 ? '#a6a7ac' : '#fff' }); }
     // Moon and Sun help to line things up
-    if (moon && moon.alt > -1) { const p = project(E.dirOf(moon.az, moon.alt)); if (p) { x.beginPath(); x.arc(p[0], p[1], 9, 0, 7); x.fillStyle = `rgba(238,238,232,${.25 + .75 * moon.lit})`; x.fill(); label('Moon', p[0] + 15, p[1], { w: 480, size: 13, color: '#dddcd6' }); } }
-    if (L.sun.alt > -1) { const p = project(E.dirOf(L.sun.az, L.sun.alt)); if (p) { x.beginPath(); x.arc(p[0], p[1], 14, 0, 7); x.fillStyle = '#fff'; x.fill(); label('Sun', p[0] + 21, p[1], { w: 480, size: 13 }); } }
-    if (!S.k1) return; const c0 = [w / 2, mid()], day = L.sun.alt > -2; let best = null; const near = (p, o, r) => { const q = Math.hypot(p[0] - c0[0], p[1] - c0[1]) - r; if (q < 46 && (!best || q < best.q)) best = { q, o, p }; };
+    if (moon && moon.alt > -1) { const p = project(E.dirOf(moon.az, moon.alt)); if (p) { x.beginPath(); x.arc(p[0], p[1], 9, 0, 7); x.fillStyle = `rgba(238,238,232,${.25 + .75 * moon.lit})`; x.fill(); beside('Moon', p, 15, { w: 480, size: 13, color: '#dddcd6' }); } }
+    if (L.sun.alt > -1) { const p = project(E.dirOf(L.sun.az, L.sun.alt)); if (p) { x.beginPath(); x.arc(p[0], p[1], 14, 0, 7); x.fillStyle = '#fff'; x.fill(); beside('Sun', p, 21, { w: 480, size: 13 }); } }
+    if (!S.k1) return; const c0 = [w / 2, mid()], day = L.sun.alt > -2; let best = null; const near = (p, o, r, plus = 0) => { const q = Math.hypot(p[0] - c0[0], p[1] - c0[1]) - r; if (q < 46 && (!best || q - plus < best.q)) best = { q: q - plus, o, p }; }; // plus: a plane next to a faint dot is what you mean
     for (const [from, to, dim] of [[4200, 2100, .3], [2100, 0, .75]]) { // short fading tails, so that you see where they fly
       x.beginPath(); for (const o of list) { if (o.bright) continue; const v = vecSat(o.i, t - from); if (v[2] < 0) continue; const p = project(v), q = p && project(vecSat(o.i, t - to)); if (!q || q[0] < -30 || q[1] < -30 || q[0] > w + 30 || q[1] > h + 30) continue; const l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l > .5 && l < 90) { x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); } } x.lineWidth = 1.2; x.strokeStyle = `rgba(222,227,238,${.55 * dim})`; x.stroke();
     }
     x.beginPath(); for (const o of list) { if (o.bright) continue; const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p || p[0] < -9 || p[1] < -9 || p[0] > w + 9 || p[1] > h + 9) continue; x.moveTo(p[0] + 1.5, p[1]); x.arc(p[0], p[1], 1.5, 0, 7); near(p, o, 0); } x.fillStyle = day ? 'rgba(255,255,255,.7)' : 'rgba(214,220,232,.5)'; x.fill();
-    for (const o of list) if (o.bright) { const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p) continue; const yes = o.see && o.see.yes, col = yes ? '#ffd24a' : '#fff', q = project(vecSat(o.i, t + 6000)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0;
-      if (o.st) shape(S.sats.ids[o.i] === 25544 ? 'station' : 'tiangong', p[0], p[1], 40, a, col); else { x.beginPath(); x.arc(p[0], p[1], yes ? 4 : 2.4, 0, 7); x.fillStyle = yes ? col : 'rgba(255,255,255,.85)'; x.fill(); } if (o.st || yes) label(app.titleOf(o.i).title, p[0] + (o.st ? 26 : 10), p[1], { color: col }); near(p, o, o.st ? 30 : yes ? 16 : 4); }
-    flight = app.planesNow(t); const cl = T.veil(app.cloud(t)); for (const o of flight) { const p = project(E.dirOf(o.r.az, o.r.alt)); if (!p) continue; const n2 = E.planeLook(o.p, new Date(t + 5000), S.spot), q = project(E.dirOf(n2.az, n2.alt)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0, see = T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, cl); o.see = see; o.kind = 'plane'; shape(W.planeShape(o.p), p[0], p[1], E.clamp(46 - o.r.km * .3, 20, 46), a, see.yes ? '#ffd24a' : '#fff'); if (o.r.km < 60) label(W.planeWords(o.p).flight, p[0] + 22, p[1], { color: see.yes ? '#ffd24a' : '#fff' }); near(p, o, 26); }
+    for (const o of list) if (o.bright) { const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p) continue; const yes = o.see && o.see.yes, col = yes ? '#ffc629' : '#fff', q = project(vecSat(o.i, t + 6000)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0;
+      if (o.st) shape(S.sats.ids[o.i] === 25544 ? 'station' : 'tiangong', p[0], p[1], 40, a, col); else { x.beginPath(); x.arc(p[0], p[1], yes ? 4 : 2.4, 0, 7); x.fillStyle = yes ? col : 'rgba(255,255,255,.85)'; x.fill(); } if (o.st || yes) beside(app.titleOf(o.i).title, p, o.st ? 31 : 12, { color: col }); near(p, o, o.st ? 30 : yes ? 16 : 4, o.st ? 50 : yes ? 30 : 8); }
+    flight = app.planesNow(t); const cl = T.veil(app.cloud(t)); for (const o of flight) { const p = project(E.dirOf(o.r.az, o.r.alt)); if (!p) continue; const n2 = E.planeLook(o.p, new Date(t + 5000), S.spot), q = project(E.dirOf(n2.az, n2.alt)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0, see = T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, cl); o.see = see; o.kind = 'plane'; shape(W.planeShape(o.p), p[0], p[1], E.clamp(46 - o.r.km * .3, 20, 46), a, see.yes ? '#ffc629' : '#fff'); if (o.r.km < 60) beside(W.planeWords(o.p).flight, p, 31, { color: see.yes ? '#ffc629' : '#fff' }); near(p, o, 26, 50); }
     // the circle in the middle takes hold of what is closest
-    const to = best ? best.p : c0; lock = lock ? [lock[0] + (to[0] - lock[0]) * .3, lock[1] + (to[1] - lock[1]) * .3] : [...to]; x.beginPath(); x.arc(lock[0], lock[1], best ? 25 : 31, 0, 7); x.strokeStyle = best ? '#ffd24a' : 'rgba(255,255,255,.75)'; x.lineWidth = best ? 2 : 1.4; x.stroke(); got = best ? best.o : null;
+    const to = best ? best.p : c0; lock = lock ? [lock[0] + (to[0] - lock[0]) * .3, lock[1] + (to[1] - lock[1]) * .3] : [...to]; x.beginPath(); x.arc(lock[0], lock[1], best ? 25 : 31, 0, 7); x.strokeStyle = best ? '#ffc629' : 'rgba(255,255,255,.75)'; x.lineWidth = best ? 2 : 1.4; x.stroke(); got = best ? best.o : null;
     if (target) aim(t);
   }
   function aim(t) { // an arrow to the thing you are looking for
     let v = null; if (target.kind === 'sat') v = vecSat(target.i, t); else if (target.kind === 'plane') { const o = flight.find((q) => q.p.hex === target.hex); v = o && E.dirOf(o.r.az, o.r.alt); } if (!v) return; const p = project(v), c = [w / 2, mid()]; if (p && Math.hypot(p[0] - c[0], p[1] - c[1]) < 60) return;
-    let a; if (p) a = Math.atan2(p[1] - c[1], p[0] - c[0]); else a = Math.atan2(-dot(v, B.u), dot(v, B.r)); const R = 92; x.save(); x.translate(c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R); x.rotate(a); x.beginPath(); x.moveTo(20, 0); x.lineTo(-9, -13); x.lineTo(-3, 0); x.lineTo(-9, 13); x.closePath(); x.fillStyle = '#ffd24a'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke(); x.fill(); x.restore();
+    let a; if (p) a = Math.atan2(p[1] - c[1], p[0] - c[0]); else a = Math.atan2(-dot(v, B.u), dot(v, B.r)); const R = 92; x.save(); x.translate(c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R); x.rotate(a); x.beginPath(); x.moveTo(20, 0); x.lineTo(-9, -13); x.lineTo(-3, 0); x.lineTo(-9, 13); x.closePath(); x.fillStyle = '#ffc629'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke(); x.fill(); x.restore();
   }
   function words(t) {
     if (performance.now() < quiet) return;
@@ -143,10 +153,17 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   function shut() { open = false; camera(false); box.hidden = true; removeEventListener('deviceorientation', feel); removeEventListener('deviceorientationabsolute', feel); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }
   close.onclick = shut; card.onclick = () => { const o = got; if (!o) return; shut(); app.select(o.kind === 'plane' ? { kind: 'plane', hex: o.p.hex } : { kind: 'sat', i: o.i }, true); };
   addEventListener('keydown', (e) => { if (!open) return; if (e.key === 'Escape') shut(); const s = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (s) { az = E.norm360(az + s[0]); alt = E.clamp(alt + s[1], -12, 89.9); } });
+  // Without sensors it starts at something you can see right now, else at the highest plane or a space station.
+  function first(t) {
+    if (!app.S.k1) return null; refresh(t); const cl = T.veil(app.cloud(t)), c = [];
+    for (const o of app.planesNow(t)) if (o.r.alt > 4) c.push({ az: o.r.az, alt: o.r.alt, w: (T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, cl).yes ? 300 : 100) + o.r.alt });
+    for (const o of list) if (o.bright) { const r = app.satHere(o.i, t); if (r && r.alt > 10) c.push({ az: r.az, alt: r.alt, w: (o.see && o.see.yes ? 200 : 0) + (o.st ? 150 : 0) + r.alt }); }
+    return c.sort((a, b) => b.w - a.w)[0] || null;
+  }
   return {
     open(o) {
       target = o || null; open = true; B = null; lock = null; got = null; fix = 0; L = null; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const ok = ask(); void ok; const t = app.now(); // must be called straight from the tap
-      if (o && o.kind === 'sat') { const r = app.satHere(o.i, t); if (r) { az = r.az; alt = E.clamp(r.alt, 5, 85); } } else if (o && o.kind === 'plane') { const q = app.planesNow(t).find((p) => p.p.hex === o.hex); if (q) { az = q.r.az; alt = E.clamp(q.r.alt, 5, 85); } } else { az = app.S.spot.lat >= 0 ? 180 : 0; alt = 38; }
+      if (o && o.kind === 'sat') { const r = app.satHere(o.i, t); if (r) { az = r.az; alt = E.clamp(r.alt, 5, 85); } } else if (o && o.kind === 'plane') { const q = app.planesNow(t).find((p) => p.p.hex === o.hex); if (q) { az = q.r.az; alt = E.clamp(q.r.alt, 5, 85); } } else { const b = first(t); az = b ? b.az : app.S.spot.lat >= 0 ? 180 : 0; alt = b ? E.clamp(b.alt, 8, 85) : 38; }
       requestAnimationFrame(loop);
     },
     aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, feel, camera,

@@ -564,7 +564,7 @@ class Sky:
             self.arr, self.rows, self.prev = SatrecArray(sats), keep, None
 
     def step(self, t):
-        """Counts satellites that come within 30 degrees of straight up; space stations are written down one by one."""
+        """Counts satellites that come over the marker (45 degrees up or more, the same rule as on the page); space stations are written down one by one."""
         with self.lock:
             if self.arr is None or not marks.list:
                 return 0
@@ -592,7 +592,7 @@ class Sky:
                 spot = np.array([q * n[0], q * n[1], q * .99330562 * n[2]], np.float32)
                 d = ecef - spot
                 up = d @ n / np.maximum(1e-3, np.sqrt((d * d).sum(1)))
-                over = up > .8660254
+                over = up > .70710678
                 new = np.flatnonzero(over & ~self.prev[i])
                 if not fresh:
                     c = {}

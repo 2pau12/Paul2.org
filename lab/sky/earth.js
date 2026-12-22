@@ -37,7 +37,7 @@ void main(){ v_far = u_inv * vec4(a_p, 1., 1.); gl_Position = vec4(a_p, 0., 1.);
 const FACE_F = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec4 v_far; out vec4 o;
-uniform vec3 u_cam, u_sun; uniform sampler2D u_day, u_lights; uniform float u_a, u_shade;
+uniform vec3 u_cam, u_sun; uniform sampler2D u_day, u_lights; uniform float u_a, u_shade, u_light;
 void main(){
   vec3 d = normalize(v_far.xyz / v_far.w - u_cam);
   float b = -dot(u_cam, d), cc = dot(u_cam, u_cam), q = sqrt(max(0., cc - b*b));
@@ -74,19 +74,28 @@ void main(){
   c = mix(c, vec3(.30, .47, .78) * smoothstep(-.12, .35, l), edge * .62 + .05 * smoothstep(0., .4, l));
   c = c / (1. + c * .22);
   vec3 rgb = sqrt(c);
+  if (u_light > .5) { // like a page of an atlas: pale land, pale sea, the night side a shade darker
+    vec3 pic = sqrt(clamp(day * 1.5, 0., 1.));
+    // water is where blue wins, also in the deep sea, which is almost black in the picture
+    float sum = day.r + day.g + day.b, ice = smoothstep(.34, .62, grey), wet = max(smoothstep(.38, .47, day.b / (sum + 1e-4)), 1. - smoothstep(.0004, .0012, sum)) * (1. - ice);
+    vec3 p = mix(mix(vec3(.955, .955, .94), pic * .5 + .46, .6), mix(vec3(.705, .81, .90), vec3(.765, .865, .935), smoothstep(.006, .05, sum)), wet); p = mix(p, vec3(1.), ice * .8);
+    p *= mix(vec3(.79, .83, .91), vec3(1.), smoothstep(-.14, .16, l));
+    p = mix(p, vec3(1., .78, .36), clamp(g * 1.1 + lights * .12, 0., .85) * night);
+    rgb = mix(p, vec3(.56, .68, .82), edge * .6);
+  }
   float a = in_ * u_a;
   // over the detailed map only the night is laid on, no picture
   float s = in_ * (1. - u_a) * u_shade * (1. - smoothstep(-.20, .06, l));
-  vec4 col = vec4(rgb * a, a + s * (1. - a));
+  vec4 col = vec4(rgb * a, a + s * (1. - a)); if (u_light > .5) col.rgb += vec3(.36, .42, .58) * s * (1. - a);
   // the glow just outside the edge
   float ln = dot(near / max(length(near), 1e-6), u_sun);
-  float out_ = (1. - in_) * step(0., b) * exp(-max(0., q - 1.) / .011) * smoothstep(-.20, .35, ln);
-  col.rgb += vec3(.36, .55, .92) * out_ * .85; col.a += out_ * .55;
+  float ring = (1. - in_) * step(0., b) * exp(-max(0., q - 1.) / .011), out_ = ring * smoothstep(-.20, .35, ln);
+  if (u_light > .5) { ring *= u_a * .8; col += vec4(ring); } else { col.rgb += vec3(.36, .55, .92) * out_ * .85; col.a += out_ * .55; }
   o = col;
 }`;
 const DOT_F = `#version 300 es
-precision mediump float; in vec4 v_c; out vec4 o;
-void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = v_c.a * (1. - smoothstep(.55, 1., r)); o = vec4(v_c.rgb * a, a); }`;
+precision mediump float; in vec4 v_c; in float v_r; out vec4 o;
+void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = v_c.a * (1. - smoothstep(mix(.55, .84, v_r), 1., r)); o = vec4(mix(v_c.rgb, vec3(.05, .055, .07), v_r * smoothstep(.54, .70, r)) * a, a); }`;
 // Where a satellite is at this very moment: between two exact positions, or, during the opening, back along its orbit.
 const MOVE = `
 uniform float u_f, u_back, u_step; uniform vec3 u_sun, u_you; uniform float u_flat;
@@ -95,36 +104,38 @@ vec3 where(vec3 a, vec3 b){
   if (u_back != 0.) { vec3 v = (b - a) / u_step; float r = length(p); v -= p * dot(p, v) / (r*r); float s = length(v); float w = s / r * u_back; p = p * cos(w) - v / max(s, 1e-9) * r * sin(w); }
   float r = length(p); return p / r * mix(r, 1., u_flat);
 }
+// How high something stands in your sky: 0 at the horizon or below, 1 from halfway up (45 degrees) on. That is what we call over your head.
+float head(vec3 p){ return clamp((dot(p, u_you) - 1.) / max(1e-6, length(p - u_you)) / .70710678, 0., 1.); }
 bool dark(vec3 p){ float s = dot(p, u_sun); return s < 0. && length(p - s * u_sun) < 1.; }`;
 const SAT_V = `#version 300 es
 precision highp float;
-in vec3 a_a, a_b; in float a_k; uniform mat4 u_m; uniform float u_dpr, u_size, u_only; out vec4 v_c;
+in vec3 a_a, a_b; in float a_k; uniform mat4 u_m; uniform float u_dpr, u_size, u_only, u_light, u_al; out vec4 v_c; out float v_r;
 ${HID}${MOVE}
 void main(){
   if (dot(a_a, a_a) < .5) { gl_Position = vec4(9., 9., 0., 1.); return; }
   float kind = mod(a_k, 16.); bool big = a_k > 127.;
   vec3 p = where(a_a, a_b);
   gl_Position = u_m * vec4(p, 1.); gl_Position.z = 0.;
-  bool over = dot(mix(a_a, a_b, u_f), u_you) > 1.;
+  float h = head(mix(a_a, a_b, u_f));
   bool night = dark(mix(a_a, a_b, u_f));
-  vec3 c = night ? vec3(.50, .56, .66) : vec3(1., .96, .87);
-  float al = night ? .42 : .82, s = u_size;
-  if (over) { c = night ? vec3(.86, .74, .42) : vec3(1., .82, .30); al = night ? .8 : 1.; s *= 1.35; }
-  if (u_only >= 0. && kind != u_only) { al = 0.; }
+  vec3 c = u_light > .5 ? (night ? vec3(.40, .46, .56) : vec3(.12, .14, .18)) : night ? vec3(.50, .56, .66) : vec3(1., .97, .90);
+  float al = u_light > .5 ? (night ? .42 : .56) : night ? .36 : .62, s = u_size; v_r = 0.;
+  if (h >= 1.) { c = vec3(1., .776, .16); al = 1.; s = s * 1.9 + 2.2; v_r = 1.; }
+  al *= h >= 1. ? max(u_al, .7) : u_al; if (u_only >= 0. && kind != u_only) { al = 0.; }
   v_c = vec4(c, al); gl_PointSize = max(1.6, s) * u_dpr;
   if (al == 0. || gl_Position.w <= 0. || behind(p)) gl_Position = vec4(9., 9., 0., 1.);
 }`;
 const TRAIL_V = `#version 300 es
 precision highp float;
-in vec3 a_a, a_b; in float a_k; uniform mat4 u_m; uniform float u_len, u_only, u_al; out vec4 v_c; out vec3 v_p;
+in vec3 a_a, a_b; in float a_k; uniform mat4 u_m; uniform float u_len, u_only, u_al, u_light; out vec4 v_c; out vec3 v_p;
 ${HID}${MOVE}
 void main(){
   float e = float(gl_VertexID & 1); vec3 p = where(a_a, a_b); vec3 v = (a_b - a_a) / u_step; float r = length(p);
   v -= p * dot(p, v) / (r*r); float s = length(v), w = s / r * u_len * e; p = p * cos(w) - v / max(s, 1e-9) * r * sin(w);
   float kind = mod(a_k, 16.);
-  bool night = dark(p), over = dot(mix(a_a, a_b, u_f), u_you) > 1.;
-  float al = (night ? .16 : .34) * (1. - e) * u_al; vec3 c = over ? vec3(1., .82, .30) : night ? vec3(.5, .56, .66) : vec3(1., .96, .87);
-  if (over) al *= 1.7;
+  float h = head(mix(a_a, a_b, u_f)); bool night = dark(p);
+  float al = (night ? .16 : .34) * (1. - e) * u_al; vec3 c = u_light > .5 ? (h >= 1. ? vec3(.10, .11, .13) : vec3(.30, .35, .44)) : h >= 1. ? vec3(1., .776, .16) : night ? vec3(.5, .56, .66) : vec3(1., .97, .90);
+  if (h >= 1.) al = .8 * (1. - e) * u_al; else if (u_flat > .5) al = .5 * (1. - e) * u_al;
   if (u_only >= 0. && kind != u_only) al = 0.;
   v_c = vec4(c, al); v_p = p; gl_Position = u_m * vec4(p, 1.); gl_Position.z = 0.;
   if (al * (1. - e) + al == 0. && e == 0. || dot(a_a, a_a) < .5 || gl_Position.w <= 0.) gl_Position = vec4(9., 9., 0., 1.);
@@ -165,10 +176,10 @@ void main(){
   v_uv = vec2((a_i.x + q.x * .5 + .5) / u_slots, .5 - q.y * .5); v_c = vec4(a_i.z, a_i.w, 0., 1.);
 }`;
 const SHIP_F = `#version 300 es
-precision mediump float; in vec2 v_uv; in vec4 v_c; uniform sampler2D u_t; out vec4 o;
+precision mediump float; in vec2 v_uv; in vec4 v_c; uniform sampler2D u_t; uniform float u_light; out vec4 o;
 void main(){
-  vec4 t = texture(u_t, v_uv); vec3 body = mix(vec3(.96, .96, .94), vec3(1., .82, .30), v_c.x);
-  float a = max(t.r, t.g * .8) * v_c.y; o = vec4(body * t.r * v_c.y, a);
+  vec4 t = texture(u_t, v_uv); vec3 body = mix(vec3(u_light > .5 ? .075 : .97), vec3(1., .776, .16), v_c.x), rim = vec3(u_light > .5 && v_c.x < .5 ? 1. : .04);
+  float b = t.r * v_c.y, a = max(b, t.g * .9 * v_c.y); o = vec4(body * b + rim * (a - b), a);
 }`;
 
 function program(gl, v, f) {
@@ -198,36 +209,44 @@ function invert(m) { // 4x4
 
 /* ---------- the map underneath ---------- */
 const ramp = (...s) => ['interpolate', ['linear'], ['zoom'], ...s];
-function mapStyle(font, lang) {
-  const name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
+const LOOKS = {
+  dark: { ground: '#15181c', green: '#171e1b', ice: '#272c32', built: '#1d2126', park: '#17221c', water: '#0a0d12', river: '#0a0d12', runway: '#424a53', street: ['#2b3138', '#444c56'], road: ['#2f353d', '#48515c', '#566170'], motorway: ['#3b424a', '#5c6774', '#6a7685'], house: '#272d34', border: '#ffffff', borders: [.16, .26, .36], region: .1,
+    halo: 'rgba(6,8,11,.88)', city: '#eef1f4', country: '#ffffff', village: '#a3acb6', airport: '#97a1ab', streetname: '#b4bcc5', number: '#8b949e' },
+  light: { ground: '#f4f4f1', green: '#e2ebdb', ice: '#ffffff', built: '#e9e9e8', park: '#d5e5cd', water: '#bcd2e4', river: '#a9c4da', runway: '#b9bec7', street: ['#ffffff', '#ffffff'], road: ['#dcdfe4', '#ffffff', '#ffffff'], motorway: ['#c9ced6', '#c3c9d3', '#ccd1da'], house: '#dbdde1', border: '#4d5866', borders: [.34, .5, .62], region: .16,
+    halo: 'rgba(255,255,255,.92)', city: '#23282f', country: '#14181e', village: '#5a636e', airport: '#66707c', streetname: '#59626d', number: '#7d8691' },
+};
+function mapStyle(font, lang, look) {
+  const c = LOOKS[look] || LOOKS.dark, name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
   const text = (size, more = {}) => Object.assign({ 'text-field': name, 'text-font': [font], 'text-size': size, 'text-max-width': 8, 'text-letter-spacing': 0 }, more);
-  const ink = (color, halo = 'rgba(6,8,11,.85)') => ({ 'text-color': color, 'text-halo-color': halo, 'text-halo-width': 1.3, 'text-halo-blur': .4 });
+  const ink = (color) => ({ 'text-color': color, 'text-halo-color': c.halo, 'text-halo-width': 1.4, 'text-halo-blur': .4 });
   const src = (id, layer, rest) => Object.assign({ id, source: 'osm', 'source-layer': layer }, rest);
   return {
-    version: 8, name: 'dark', projection: { type: 'vertical-perspective' },
-    sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
+    version: 8, name: look, projection: { type: 'vertical-perspective' },
+    sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, mine: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
     layers: [
-      { id: 'ground', type: 'background', paint: { 'background-color': '#14171b' } },
-      src('green', 'landcover', { type: 'fill', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['wood', 'grass']]], paint: { 'fill-color': '#161c1a', 'fill-opacity': ramp(5, 0, 7, .9) } }),
-      src('ice', 'landcover', { type: 'fill', minzoom: 4, filter: ['==', ['get', 'class'], 'ice'], paint: { 'fill-color': '#272c32' } }),
-      src('built', 'landuse', { type: 'fill', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['residential', 'commercial', 'industrial', 'suburb', 'neighbourhood']]], paint: { 'fill-color': '#1b1f24' } }),
-      src('park', 'park', { type: 'fill', minzoom: 8, paint: { 'fill-color': '#16201b', 'fill-opacity': .8 } }),
-      src('water', 'water', { type: 'fill', minzoom: 3, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#0a0d12' } }),
-      src('river', 'waterway', { type: 'line', minzoom: 7, paint: { 'line-color': '#0a0d12', 'line-width': ramp(7, .6, 14, 3) } }),
-      src('runway', 'aeroway', { type: 'line', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['runway', 'taxiway']]], paint: { 'line-color': '#3a4149', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, ['match', ['get', 'class'], 'runway', 1.2, .3], 15, ['match', ['get', 'class'], 'runway', 26, 6]] } }),
-      src('street', 'transportation', { type: 'line', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'track', 'path', 'tertiary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(12, '#2b3138', 15, '#444c56'), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, .5, 17, 9] } }),
-      src('road', 'transportation', { type: 'line', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['secondary', 'primary', 'trunk']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(8, '#2f353d', 12, '#48515c', 15, '#566170'), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 17, 14] } }),
-      src('motorway', 'transportation', { type: 'line', minzoom: 5, filter: ['==', ['get', 'class'], 'motorway'], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(6, '#3b424a', 12, '#5c6774', 15, '#6a7685'), 'line-opacity': ramp(5, 0, 6.5, 1), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 5, .5, 17, 18] } }),
-      src('house', 'building', { type: 'fill', minzoom: 14, paint: { 'fill-color': '#272d34', 'fill-opacity': ramp(14, 0, 15, 1) } }),
+      { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
+      src('green', 'landcover', { type: 'fill', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['wood', 'grass']]], paint: { 'fill-color': c.green, 'fill-opacity': ramp(5, 0, 7, .9) } }),
+      src('ice', 'landcover', { type: 'fill', minzoom: 4, filter: ['==', ['get', 'class'], 'ice'], paint: { 'fill-color': c.ice } }),
+      src('built', 'landuse', { type: 'fill', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['residential', 'commercial', 'industrial', 'suburb', 'neighbourhood']]], paint: { 'fill-color': c.built } }),
+      src('park', 'park', { type: 'fill', minzoom: 8, paint: { 'fill-color': c.park, 'fill-opacity': .8 } }),
+      src('water', 'water', { type: 'fill', minzoom: 3, filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': c.water } }),
+      src('river', 'waterway', { type: 'line', minzoom: 7, paint: { 'line-color': c.river, 'line-width': ramp(7, .6, 14, 3) } }),
+      src('runway', 'aeroway', { type: 'line', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['runway', 'taxiway']]], paint: { 'line-color': c.runway, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 9, ['match', ['get', 'class'], 'runway', 1.2, .3], 15, ['match', ['get', 'class'], 'runway', 26, 6]] } }),
+      src('street', 'transportation', { type: 'line', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'track', 'path', 'tertiary']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(12, c.street[0], 15, c.street[1]), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, .5, 17, 9] } }),
+      src('road', 'transportation', { type: 'line', minzoom: 8, filter: ['in', ['get', 'class'], ['literal', ['secondary', 'primary', 'trunk']]], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(8, c.road[0], 12, c.road[1], 15, c.road[2]), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, .5, 17, 14] } }),
+      src('motorway', 'transportation', { type: 'line', minzoom: 5, filter: ['==', ['get', 'class'], 'motorway'], layout: { 'line-cap': 'round' }, paint: { 'line-color': ramp(6, c.motorway[0], 12, c.motorway[1], 15, c.motorway[2]), 'line-opacity': ramp(5, 0, 6.5, 1), 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 5, .5, 17, 18] } }),
+      src('house', 'building', { type: 'fill', minzoom: 14, paint: { 'fill-color': c.house, 'fill-opacity': ramp(14, 0, 15, 1) } }),
       { id: 'face', type: 'custom' },
-      src('border', 'boundary', { type: 'line', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': ramp(1, .16, 3, .24, 6, .34), 'line-width': ramp(1, .5, 6, 1.1) } }),
-      src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#ffffff', 'line-opacity': .1, 'line-width': .6 } }),
-      src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: ink('#b4bcc5') }),
-      src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: ink('#8b949e') }),
-      src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: ink('#8f99a3') }),
-      src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: ink('#98a2ac') }),
-      src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink('#dfe4e8'), { 'text-opacity': ramp(3.6, 0, 4.1, 1) }) }),
-      src('country', 'place', { type: 'symbol', minzoom: 2.3, maxzoom: 7, filter: ['all', ['==', ['get', 'class'], 'country'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 2.7, 2, 3.3, 3, 4, 9]]], layout: text(ramp(2, 11, 6, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink('#ffffff', 'rgba(0,0,0,.55)'), { 'text-opacity': ramp(2.3, 0, 2.8, .8) }) }),
+      src('border', 'boundary', { type: 'line', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': ramp(1, c.borders[0], 3, c.borders[1], 6, c.borders[2]), 'line-width': ramp(1, .5, 6, 1.1) } }),
+      src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': c.region, 'line-width': .6 } }),
+      src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: ink(c.streetname) }),
+      src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: ink(c.number) }),
+      src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: ink(c.airport) }),
+      src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: ink(c.village) }),
+      src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.city), { 'text-opacity': ramp(3.6, 0, 4.1, 1) }) }),
+      src('country', 'place', { type: 'symbol', minzoom: 2.3, maxzoom: 7, filter: ['all', ['==', ['get', 'class'], 'country'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 2.7, 2, 3.3, 3, 4, 9]]], layout: text(ramp(2, 11, 6, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.country), { 'text-opacity': ramp(2.3, 0, 2.8, .8) }) }),
+      // nothing to see here: it keeps the names of towns away from the page's own names (you, your markers)
+      { id: 'mine', type: 'symbol', source: 'mine', layout: { 'text-field': ['get', 'n'], 'text-font': [font], 'text-size': 14, 'text-anchor': 'left', 'text-offset': ['array', 'number', 2, ['get', 'o']], 'text-allow-overlap': true }, paint: { 'text-opacity': 0 } },
       { id: 'things', type: 'custom' },
     ],
   };
@@ -235,9 +254,9 @@ function mapStyle(font, lang) {
 
 export class Earth {
   constructor(el, o = {}) {
-    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.ships = []; this.you = null; this.only = -1; this.back = 0; this.trail = o.trail ?? 45;
+    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.ships = []; this.you = null; this.only = -1; this.back = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
     this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
-    const style = mapStyle(o.font || 'sans-serif', o.lang || 'en');
+    this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
     const custom = { face: this.faceLayer(), things: this.thingsLayer() };
     style.layers = style.layers.filter((l) => l.type !== 'custom');
@@ -246,7 +265,7 @@ export class Earth {
       fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
     });
     const m = this.map;
-    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); this.emit('ready'); });
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); this.styled = true; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
     m.on('move', () => { this.moved = performance.now(); });
     // A tap, or a long press (on a computer: the right button).
     let timer = 0, held = -1e4, from = null; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); this.emit('hold', pt); } };
@@ -259,10 +278,18 @@ export class Earth {
   on(k, f) { (this.subs[k] ||= []).push(f); return this; }
   emit(k, v) { for (const f of this.subs[k] || []) f(v); }
 
+  setTheme(t) { // the other look: only colours change, nothing is loaded again
+    this.light = t === 'light'; if (!this.styled) { this.later = t; return; } this.later = null;
+    for (const l of mapStyle(this.o.font || 'sans-serif', this.o.lang || 'en', t).layers) for (const [k, v] of Object.entries(l.paint || {})) this.map.setPaintProperty(l.id, k, v); this.map.triggerRepaint();
+  }
+
   /* ----- what to show ----- */
   setSats(kinds) { this.n = kinds.length; this.kinds = Float32Array.from(kinds); this.newKinds = true; }
   // a, b: positions of all satellites at the times t and t + step (ms), in the globe's own directions
   moveSats(t, step, a, b) { this.next = { t, step, a, b }; this.newSats = true; }
+  mine(list) { // { lat, lon, n: the name, pin }: where the page writes its own names
+    this.own = list; if (this.styled) this.map.getSource('mine').setData({ type: 'FeatureCollection', features: list.map((q) => ({ type: 'Feature', properties: { n: 'MM' + q.n, o: q.pin ? [-1, -1.5] : [-1, 0] }, geometry: { type: 'Point', coordinates: [q.lon, q.lat] } })) });
+  }
   setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
   setShips(list) { this.ships = list; this.newShips = true; }
   setLine(id, pts, o) { this.lines = this.lines.filter((l) => l.id !== id); if (pts && pts.length > 1) this.lines.push(Object.assign({ id, pts, fresh: true }, o)); }
@@ -288,6 +315,7 @@ export class Earth {
     return [s.a[k] + (s.b[k] - s.a[k]) * f, s.a[k + 1] + (s.b[k + 1] - s.a[k + 1]) * f, s.a[k + 2] + (s.b[k + 2] - s.a[k + 2]) * f];
   }
   flat(v) { const r = Math.hypot(...v), k = (r + (1 - r) * this.flatness()) / r; return [v[0] * k, v[1] * k, v[2] * k]; }
+  perKm() { return 512 * 2 ** this.map.getZoom() / (40075 * Math.max(.1, Math.cos(this.map.getCenter().lat * RAD))); } // pixels for a kilometre in the middle of the map
   // From far away satellites hang at their real height. Close to the ground they are drawn on the map, right above the place they are over.
   flatness() { return clamp((this.map.getZoom() - 3.4) / 1.4, 0, 1); }
   nearest(pt, reach = 22) {
@@ -341,7 +369,7 @@ export class Earth {
         const z = E.map.getZoom();
         gl.useProgram(P.p); gl.bindVertexArray(vao);
         gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
-        gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, .34 * (1 - clamp((z - 6) / 3, 0, 1))); // close to the ground the streets must be readable at night too
+        gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, (E.light ? .10 : .34) * (1 - clamp((z - 6) / 3, 0, 1))); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); // close to the ground the streets must be readable at night too
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
         gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
@@ -349,7 +377,21 @@ export class Earth {
     };
   }
   thingsLayer() {
-    const E = this; let SP, TP, LP, HP, sv, tv, ba, bb, bk, hv, hb, ht;
+    const E = this; let SP, TP, LP, HP, sv, tv, ba, bb, bk, hv, hb, ht, wv, wb;
+    // Where the planes came from: their own reported positions, fading out.
+    const tails = (gl, at, t, both, px, flat) => {
+      const d = [], W = clamp(64 / (.23 * E.perKm()), 25, 330) * 1000;
+      E.ships.forEach((s, i) => {
+        if (!s.tail || !(at[i].alpha > 0)) return; let b = at[i].a, tb = t; const al = at[i].alpha * (s.pick ? 1 : .8);
+        for (let k = s.tail.length - 1; k >= 0 && tb > t - W; k--) {
+          let [ta, a] = s.tail[k]; if (ta >= tb) continue; if (ta < t - W) { const f = (t - W - ta) / (tb - ta); a = a.map((v, j) => v + (b[j] - v) * f); ta = t - W; }
+          d.push(...a, ...b, (1 - (t - ta) / W) * al, (1 - (t - tb) / W) * al); b = a; tb = ta;
+        }
+      });
+      if (!d.length) return; both(LP); gl.uniform2fv(LP.u.u_px, px); gl.uniform1f(LP.u.u_w, 1.7); if (E.light) gl.uniform4f(LP.u.u_c, .07, .08, .1, .7); else gl.uniform4f(LP.u.u_c, 1, 1, 1, .75); gl.uniform1f(LP.u.u_flat, flat);
+      if (!wv) { wb = gl.createBuffer(); wv = gl.createVertexArray(); gl.bindVertexArray(wv); E.buf(gl, LP.a.a_a, 3, null, { b: wb, div: 1, stride: 32 }); E.buf(gl, LP.a.a_b, 3, null, { b: wb, div: 1, stride: 32, off: 12 }); E.buf(gl, LP.a.a_f, 2, null, { b: wb, div: 1, stride: 32, off: 24 }); }
+      gl.bindVertexArray(wv); gl.bindBuffer(gl.ARRAY_BUFFER, wb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, d.length / 8);
+    };
     return {
       id: 'things', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
@@ -373,7 +415,7 @@ export class Earth {
             const k = L.pts.length - 1, d = new Float32Array(k * 8); for (let i = 0; i < k; i++) { d.set(L.pts[i], i * 8); d.set(L.pts[i + 1], i * 8 + 3); d[i * 8 + 6] = L.fade ? L.fade(i / k) : 1; d[i * 8 + 7] = L.fade ? L.fade((i + 1) / k) : 1; }
             L.v = gl.createVertexArray(); gl.bindVertexArray(L.v); const b = E.buf(gl, LP.a.a_a, 3, d, { div: 1, stride: 32 }); E.buf(gl, LP.a.a_b, 3, null, { b, div: 1, stride: 32, off: 12 }); E.buf(gl, LP.a.a_f, 2, null, { b, div: 1, stride: 32, off: 24 }); L.n = k; L.fresh = false;
           }
-          gl.uniform2fv(LP.u.u_px, px); gl.uniform1f(LP.u.u_w, L.width || 1.4); const c = L.color || [1, 1, 1, 1]; gl.uniform4f(LP.u.u_c, c[0], c[1], c[2], c[3] * (L.high ? 1 - flat : 1)); gl.uniform1f(LP.u.u_flat, flat);
+          gl.uniform2fv(LP.u.u_px, px); gl.uniform1f(LP.u.u_w, L.width || 1.4); const c = E.light ? [.07, .08, .1, (L.color || [1, 1, 1, 1])[3]] : L.color || [1, 1, 1, 1]; gl.uniform4f(LP.u.u_c, c[0], c[1], c[2], c[3] * (L.high ? 1 - flat : 1)); gl.uniform1f(LP.u.u_flat, flat);
           gl.bindVertexArray(L.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, L.n);
         }
         if (E.newKinds) { gl.bindBuffer(gl.ARRAY_BUFFER, bk); gl.bufferData(gl.ARRAY_BUFFER, E.kinds, gl.STATIC_DRAW); E.newKinds = false; }
@@ -382,13 +424,14 @@ export class Earth {
         }
         if (E.sats && E.n) {
           E.f = clamp((t - E.sats.t) / E.sats.step, 0, 1.5);
-          const move = (P) => { gl.uniform1f(P.u.u_f, E.f); gl.uniform1f(P.u.u_back, E.back); gl.uniform1f(P.u.u_step, E.sats.step / 1000); gl.uniform3fv(P.u.u_sun, E.sun); gl.uniform3fv(P.u.u_you, E.you ? E.you.v : [0, 0, 0]); gl.uniform1f(P.u.u_flat, flat); gl.uniform1f(P.u.u_only, E.only); };
-          if (E.trail > 0 && flat < 1) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, E.trail); gl.uniform1f(TP.u.u_al, 1 - flat); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, E.n); }
-          both(SP); move(SP); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, E.n);
+          const move = (P) => { gl.uniform1f(P.u.u_f, E.f); gl.uniform1f(P.u.u_back, E.back); gl.uniform1f(P.u.u_step, E.sats.step / 1000); gl.uniform3fv(P.u.u_sun, E.sun); gl.uniform3fv(P.u.u_you, E.you ? E.you.v : [0, 0, 0]); gl.uniform1f(P.u.u_flat, flat); gl.uniform1f(P.u.u_only, E.only); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); };
+          E.calm += (E.calmTo - E.calm) * .1;
+          if (E.trail > 0) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, Math.min(E.trail, 50 / (7.6 * E.perKm()))); gl.uniform1f(TP.u.u_al, E.calm * E.calm); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, E.n); }
+          both(SP); move(SP); gl.uniform1f(SP.u.u_al, E.calm); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, E.n);
         }
         if (ht && E.ships.length) {
-          const d = new Float32Array(E.ships.length * 10); E.ships.forEach((s, i) => { const p = s.at(t); d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, s.size || 1, s.pick ? 1 : 0, p.alpha ?? 1], i * 10 + 6); });
-          both(HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_size, clamp(6 + z * 1.1, 6, 17)); gl.uniform1f(HP.u.u_slots, E.o.slots || 8); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ht); gl.uniform1i(HP.u.u_t, 0);
+          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => s.at(t)); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, s.size || 1, s.pick || p.over ? 1 : 0, p.alpha ?? 1], i * 10 + 6); });
+          both(HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_size, clamp(6 + z * 1.1, 6, 17)); gl.uniform1f(HP.u.u_slots, E.o.slots || 8); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ht); gl.uniform1i(HP.u.u_t, 0); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0);
           gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length);
         }
         gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);

@@ -4,6 +4,7 @@
 Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it writes.
 
   /now/planes?lat=&lon=     planes with a live signal around a place
+  /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
   /now/status               what works at the moment
   /now/marks                markers of the person who is logged in, with what flew over them
 
@@ -41,6 +42,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIR = os.environ.get("P2SKY_DIR", "/opt/paul2/sky")
@@ -250,6 +252,52 @@ def planes(lat, lon, ip=""):
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"planes":' + (r.text if ok else b"[]") + b"}"
 
 
+# ---------------------------------------------------------------- clouds
+sky_over, sky_over_lock = {}, threading.Lock()  # (lat, lon) -> [good until, last modified, answer]
+
+
+def our_name():
+    """MET Norway wants to know which website is asking: the first address in hosts.txt."""
+    try:
+        with open(os.path.join(DIR, "site", "hosts.txt")) as f:
+            host = f.readline().strip()
+    except OSError:
+        host = ""
+    return f"{AGENT} https://{host}" if host else AGENT
+
+
+def clouds(lat, lon):
+    """[[time, clouds %, fog %, high clouds %], ...] by the hour. Asked here and not by the visitor's own device, so that MET Norway doesn't get to know visitors."""
+    k, t = (round(lat, 1) + 0., round(lon, 1) + 0.), time.time()
+    with sky_over_lock:
+        old = sky_over.get(k)
+    if old and old[0] > t:
+        return old[2]
+    h = {"User-Agent": our_name(), **({"If-Modified-Since": old[1]} if old and old[1] else {})}
+    s, b, h = get(f"https://api.met.no/weatherapi/locationforecast/2.0/complete?lat={k[0]:.1f}&lon={k[1]:.1f}", h, 12)
+    if s == 304 and old:
+        text = old[2]
+    elif s == 200:
+        rows = []
+        for q in json.loads(b)["properties"]["timeseries"][:72]:
+            d = q["data"]["instant"]["details"]
+            if "cloud_area_fraction" in d:
+                rows.append([int(datetime.fromisoformat(q["time"].replace("Z", "+00:00")).timestamp() * 1000), round(d["cloud_area_fraction"]), round(d.get("fog_area_fraction") or 0), round(d.get("cloud_area_fraction_high") or 0)])
+        text = json.dumps({"t": rows}, separators=(",", ":")).encode()
+    else:
+        raise RuntimeError(f"MET Norway answered {s}")
+    try:
+        until = max(t + 600, min(t + 7200, parsedate_to_datetime(h.get("Expires")).timestamp() + (hash(k) % 60)))
+    except (TypeError, ValueError):
+        until = t + 1800
+    with sky_over_lock:
+        if len(sky_over) > 4000:
+            for q in sorted(sky_over, key=lambda q: sky_over[q][0])[:1000]:
+                del sky_over[q]
+        sky_over[k] = [until, h.get("Last-Modified"), text]
+    return text
+
+
 # ---------------------------------------------------------------- satellites and rockets
 KINDS = ["other", "station", "internet", "navigation", "weather", "photos", "phone", "tv", "military", "science", "rocket"]
 # What a satellite is for, as far as its name tells. The order counts. The same list is in tools/pack-live.mjs.
@@ -449,10 +497,10 @@ class Sky:
 
     def step(self, t):
         """Counts satellites that come within 30 degrees of straight up; space stations are written down one by one."""
-        import numpy as np
         with self.lock:
             if self.arr is None or not marks.list:
                 return 0
+            import numpy as np
             with marks.lock:
                 ms, v = marks.list, marks.version
             days = t / 86400 + 2440587.5
@@ -825,6 +873,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not (abs(lat) <= 90 and abs(lon) <= 180):
                     raise ValueError("place")
                 return self.answer(200, planes(lat, lon, self.ip()))
+            if u.path == "/now/clouds" and method == "GET":
+                lat, lon = float(q["lat"]), float(q["lon"])
+                if not (abs(lat) <= 90 and abs(lon) <= 180):
+                    raise ValueError("place")
+                try:
+                    return self.answer(200, clouds(lat, lon))
+                except (RuntimeError, OSError, KeyError) as e:
+                    wrong("clouds", e)
+                    return self.answer(503, {"error": "busy"})
             if u.path == "/now/status" and method == "GET":
                 return self.answer(200, status())
             m = re.match(r"^/now/marks(?:/(\d{1,12})(/seen)?)?$", u.path)

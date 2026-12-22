@@ -16,7 +16,7 @@ const keep = {
   get: (k, d) => { try { const v = localStorage.getItem('sky-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch { /* private window */ } },
 };
-const LIVE = '/live/', PLANES = '/now/planes'; // both come from server/p2sky.py
+const LIVE = '/live/', PLANES = '/now/planes'; // made by server/p2sky.py, like everything else under /now/
 const STEP = 10000;
 
 export const S = {
@@ -144,10 +144,8 @@ async function getClouds() {
   const use = (j) => { if (here()) { S.clouds = j.t; paintAll(); } };
   if (old && old.k === k && Date.now() - old.got < 40 * 60000) return use(old);
   try { // only a rough position is sent: one decimal is about 10 km
-    const r = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${s.lat.toFixed(1)}&lon=${s.lon.toFixed(1)}`); if (!r.ok) return;
-    const j = await r.json(), o = { k, got: Date.now(), t: [] };
-    for (const q of j.properties.timeseries.slice(0, 60)) { const d = q.data.instant.details; o.t.push([Date.parse(q.time), Math.round(d.cloud_area_fraction), Math.round(d.fog_area_fraction || 0), Math.round(d.cloud_area_fraction_high || 0)]); }
-    keep.set('clouds', o); use(o);
+    const r = await fetch(`/now/clouds?lat=${s.lat.toFixed(1)}&lon=${s.lon.toFixed(1)}`); if (!r.ok) return;
+    const o = { k, got: Date.now(), t: (await r.json()).t }; keep.set('clouds', o); use(o);
   } catch { /* no forecast, so nothing is said about clouds */ }
 }
 const cloud = (t) => T.cloudAt(S.clouds, t);
@@ -170,7 +168,8 @@ async function getPlanes() {
 }
 // Somebody turns the Earth to another place: its planes are asked for too.
 function movedMap() { const c = earth.map.getCenter(); if (live() && earth.map.getZoom() > 4.3 && (!askedAt || T.toPlace({ lat: askedAt.lat, lon: askedAt.lng }, c.lat, c.lng).km > 200)) { clearTimeout(planeTimer); planeTimer = setTimeout(getPlanes, 500); } }
-function credit() { set($('#credit a'), `Map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap. Earth: NASA.${S.planes.src ? ` Planes: ${S.planes.src}` : ''}`); }
+const LICENCE = { 'adsb.lol': 'Planes: ADSB.lol (ODbL)', FlyItalyADSB: 'Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0' };
+function credit() { set($('#credit-p'), S.planes.src ? '. ' + LICENCE[S.planes.src] : ''); }
 // Only planes with a signal of the last minute.
 export function planesNow(t) {
   if (!live()) return []; const out = [];

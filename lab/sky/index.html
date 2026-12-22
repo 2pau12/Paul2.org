@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
 <title>What's flying over you</title>
 <meta name="description" content="Every satellite, space station, plane and rocket above your exact spot, live.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Overyo">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
@@ -28,7 +33,7 @@
 </header>
 
 <div id="time"><button id="live" type="button"><i></i><b id="clock">Live</b></button><button id="fast" type="button">60× faster</button></div>
-<p id="credit"><a href="credits.html">Map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap. Earth: NASA</a></p>
+<p id="credit"><a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. Earth: NASA<span id="credit-p"></span></p>
 
 <div id="scroll">
 <div id="space"></div>
@@ -54,7 +59,7 @@
     <h2>Next rockets</h2>
     <ol id="rockets" class="times"></ol>
 
-    <footer><a href="privacy.html">Your data</a><a href="credits.html">Sources and licences</a></footer>
+    <footer><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a></footer>
   </section>
   <section id="card" hidden>
     <button id="card-x" class="text back" type="button">Back</button>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>What's flying over you</title>
+<meta name="description" content="Every satellite, space station, plane and rocket above your exact spot, live.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="map"></div>
+<div id="tags" aria-hidden="true"></div>
+
+<header id="top">
+  <h2 id="brand"></h2>
+  <div id="tools">
+    <button id="find" type="button"><span>Search</span></button>
+    <button id="t-me" type="button" aria-label="Go to my spot"></button>
+    <button id="t-far" type="button" aria-label="See the whole Earth"></button>
+    <button id="t-in" type="button" class="pc" aria-label="Closer"></button>
+    <button id="t-out" type="button" class="pc" aria-label="Farther"></button>
+  </div>
+</header>
+
+<div id="time"><button id="live" type="button"><i></i><b id="clock">Live</b></button><button id="fast" type="button">60× faster</button></div>
+<p id="credit"><a href="credits.html">Map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap. Earth: NASA</a></p>
+
+<div id="scroll">
+<div id="space"></div>
+<main id="sheet">
+  <section id="home">
+    <h1><span id="n">0</span> <span id="n-w">things are above you right now</span></h1>
+    <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
+    <p id="spot-msg" class="warn" hidden></p>
+    <div class="row-btn"><button id="look" class="main" type="button">Look up</button><button id="to-next" class="soft" type="button">What's coming</button></div>
+    <p id="see"></p>
+
+    <h2 id="now-h">Straight above you</h2>
+    <ol id="now" class="list"></ol>
+    <button id="more" class="text" type="button">Show more</button>
+    <p id="planes-note" class="dim"></p>
+
+    <h2>All of them</h2>
+    <ul id="mix"></ul>
+
+    <h2 id="next-h">What you can see next</h2>
+    <ol id="next" class="times"></ol>
+
+    <h2>Next rockets</h2>
+    <ol id="rockets" class="times"></ol>
+
+    <footer><a href="privacy.html">Your data</a><a href="credits.html">Sources and licences</a></footer>
+  </section>
+  <section id="card" hidden>
+    <button id="card-x" class="text back" type="button">Back</button>
+    <h1 id="card-t"></h1>
+    <p id="card-w"></p>
+    <p id="card-s"></p>
+    <div class="row-btn"><button id="card-go" class="main" type="button">Point me to it</button><button id="card-follow" class="soft" type="button">Follow it</button></div>
+    <dl id="card-f"></dl>
+    <ol id="card-next" class="times"></ol>
+    <p id="card-src" class="dim"></p>
+  </section>
+</main>
+</div>
+
+<dialog id="search">
+  <label for="q">Search a satellite, plane, rocket or place</label>
+  <div class="q"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="text close" type="button">Close</button></div>
+  <ol id="hits" class="list"></ol>
+</dialog>
+<noscript>This page needs JavaScript to work out what is above you.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

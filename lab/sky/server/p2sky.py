@@ -1,0 +1,775 @@
+#!/usr/bin/env python3
+"""Helper of the page that shows what is flying over you.
+
+Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it writes.
+
+  /now/planes?lat=&lon=     planes with a live signal around a place
+  /now/status               what works at the moment
+  /now/marks                markers of the person who is logged in, with what flew over them
+
+It also keeps the satellite and rocket files fresh (/live/) and puts a new version of the page
+online when lab/sky changes on GitHub.
+
+Rules it follows: a plane is only passed on with a signal of the last minute; every source is asked
+less often than it allows; exact places of visitors never reach it (the page rounds them), and
+nothing about visitors is written down.
+
+  P2SKY_DIR      where its files are (default /opt/paul2/sky)
+  P2SKY_PB       PocketBase (default http://127.0.0.1:8090), asks it who a login belongs to
+  P2SKY_PBDATA   PocketBase's database, read only, to forget markers of deleted accounts
+  P2SKY_FI_KEY   key of FlyItalyADSB (free, commercial use allowed). Without it: adsb.lol, 500 requests a day
+"""
+import csv
+import gzip
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import shutil
+import sqlite3
+import struct
+import sys
+import tarfile
+import threading
+import time
+import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+DIR = os.environ.get("P2SKY_DIR", "/opt/paul2/sky")
+LIVE = os.path.join(DIR, "live")
+PORT = int(os.environ.get("P2SKY_PORT", "8102"))
+PB = os.environ.get("P2SKY_PB", "http://127.0.0.1:8090")
+PBDATA = os.environ.get("P2SKY_PBDATA", "/opt/paul2/pb/pb_data/data.db")
+FI_KEY = os.environ.get("P2SKY_FI_KEY", "").strip()
+REPO = "2pau12/paul2.org"
+AGENT = "sky-helper/1"
+MAX_MARKS = 5          # markers per account
+KEEP_DAYS = 14         # how long a marker's list goes back
+EARTH = 6371.0088
+
+log_lock = threading.Lock()
+
+
+def say(*a):
+    with log_lock:
+        print(datetime.now(timezone.utc).strftime("%H:%M:%S"), *a, flush=True)
+
+
+def get(url, headers=None, timeout=25, limit=40_000_000):
+    """(status, body, headers). Raises only when nobody answered."""
+    q = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept-Encoding": "gzip", **(headers or {})})
+    try:
+        with urllib.request.urlopen(q, timeout=timeout) as r:
+            b = r.read(limit + 1)
+            if len(b) > limit:
+                raise ValueError("answer too large")
+            if r.headers.get("Content-Encoding") == "gzip":
+                b = gzip.decompress(b)
+            return r.status, b, r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(2000) if e.code != 304 else b"", e.headers
+
+
+def put(path, data):
+    """Write a file in one go, so that nobody reads half of it."""
+    t = path + ".new"
+    with open(t, "wb") as f:
+        f.write(data)
+    os.chmod(t, 0o644)
+    os.replace(t, path)
+
+
+def km(a, b, c, d):
+    """Distance over the ground between two places."""
+    r = math.pi / 180
+    h = math.sin((c - a) * r / 2) ** 2 + math.cos(a * r) * math.cos(c * r) * math.sin((d - b) * r / 2) ** 2
+    return 2 * EARTH * math.asin(min(1, math.sqrt(h)))
+
+
+# ---------------------------------------------------------------- planes
+class Source:
+    """One provider of live planes, and how often it may be asked."""
+
+    def __init__(self, name, gap, minute, day, url, headers=None):
+        self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
+        self.asked, self.rest = [], 0
+        self.lock = threading.Lock()
+
+    def may(self, keep=0):
+        """Is there room for one more request? keep: how many of today's to leave for the people who are watching."""
+        t = time.time()
+        with self.lock:
+            self.asked = [q for q in self.asked if q > t - 86400]
+            if t < self.rest or len(self.asked) + keep >= self.day or sum(q > t - 60 for q in self.asked) >= self.minute:
+                return False
+            self.asked.append(t)
+            return True
+
+    def ask(self, lat, lon):
+        s, b, h = get(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), self.headers, 12)
+        if s != 200:
+            wait = 120
+            try:
+                wait = max(30, min(3600, int(h.get("Retry-After") or 120)))
+            except ValueError:
+                pass
+            self.rest = time.time() + (wait if s in (429, 503) else 600 if s in (401, 403) else 60)
+            raise RuntimeError(f"{self.name} answered {s}")
+        return json.loads(b)
+
+
+SOURCES = []
+if FI_KEY:
+    SOURCES.append(Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": FI_KEY}))
+SOURCES.append(Source("adsb.lol", 20, 6, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250"))
+
+HEX = re.compile(r"^~?[0-9a-f]{6}$")
+WORD = re.compile(r"[^A-Za-z0-9 \-]")
+
+
+def slim(j, got):
+    """The few numbers the page needs, only for planes in the air with a fresh position."""
+    out, now = [], float(j.get("now") or 0)
+    now = now / 1000 if now > 1e11 else now
+    if not now or abs(now - got) > 90:
+        now = got
+    for a in j.get("ac") or j.get("aircraft") or []:
+        try:
+            alt, seen = a.get("alt_geom"), float(a.get("seen_pos", 999))
+            base = a.get("alt_baro")
+            if base == "ground" or seen > 45 or "lat" not in a or a.get("gs") is None or a.get("track") is None:
+                continue
+            alt = alt if isinstance(alt, (int, float)) else base
+            if not isinstance(alt, (int, float)) or a["gs"] < 25 and a.get("category") not in ("A7", "B2"):
+                continue
+            hx = str(a.get("hex", "")).lower()
+            if not HEX.match(hx):
+                continue
+            out.append([hx, WORD.sub("", str(a.get("flight") or "")).strip()[:9], WORD.sub("", str(a.get("r") or ""))[:10], WORD.sub("", str(a.get("t") or ""))[:6], str(a.get("category") or "")[:2],
+                        round(float(a["lat"]), 5), round(float(a["lon"]), 5), int(alt), round(float(a["gs"]), 1), round(float(a["track"]), 1), int(a.get("baro_rate") or a.get("geom_rate") or 0), int((now - seen) * 1000)])
+        except (TypeError, ValueError, KeyError):
+            continue
+    return out
+
+
+class Region:
+    """An area of 463 km around the middle of a fixed cell; everybody in the cell shares it."""
+
+    def __init__(self, lat, lon):
+        self.lat, self.lon = lat, lon
+        self.lock, self.planes, self.t, self.src, self.tried, self.wanted = threading.Lock(), [], 0, "", 0, 0
+
+
+STEP = 3.0
+regions, regions_lock = {}, threading.Lock()
+
+
+def region_of(lat, lon):
+    i = round(lat / STEP)
+    n = max(1, int(360 * max(.02, math.cos(math.radians(i * STEP))) / STEP))
+    j = int(((lon + 180) % 360) / 360 * n) % n
+    with regions_lock:
+        if (i, j) not in regions:
+            if len(regions) > 400:
+                for k in sorted(regions, key=lambda k: regions[k].wanted)[:100]:
+                    del regions[k]
+            regions[(i, j)] = Region(max(-89, min(89, i * STEP)), (j + .5) * 360 / n - 180)
+        return regions[(i, j)]
+
+
+def refresh(r, gap=None, keep=0):
+    """Ask for the planes of a region unless what we have is young enough."""
+    with r.lock:
+        t = time.time()
+        for s in SOURCES:
+            if t - r.t < (gap or s.gap) or t - r.tried < 5:
+                return
+            if not s.may(keep):
+                continue
+            r.tried = t
+            try:
+                j = s.ask(r.lat, r.lon)
+                got = time.time()
+                r.planes, r.t, r.src = slim(j, got), got, s.name
+                watch_planes(r)
+                return
+            except Exception as e:  # noqa: BLE001 - the next source may work
+                say("planes:", e)
+
+
+def planes(lat, lon):
+    r = region_of(lat, lon)
+    r.wanted = time.time()
+    refresh(r)
+    now = time.time()
+    left = [p for p in r.planes if p[11] > (now - 60) * 1000]
+    gap = next((s.gap for s in SOURCES if s.name == r.src), 20)
+    ok = now - r.t < 75
+    return {"now": int(now * 1000), "src": r.src, "ok": ok, "wait": int(max(4, min(60, r.t + gap - now + .5 if ok else 30)) * 1000), "planes": left}
+
+
+# ---------------------------------------------------------------- satellites and rockets
+KINDS = ["other", "station", "internet", "navigation", "weather", "photos", "phone", "tv", "military", "science", "rocket"]
+# What a satellite is for, as far as its name tells. The order counts. The same list is in tools/pack-live.mjs.
+RULES = [(re.compile(a), KINDS.index(b)) for a, b in [
+    (r"^(ISS|CSS|SZ-|SHENZHOU|TIANZHOU|SOYUZ|PROGRESS|CREW DRAGON|DRAGON|CYGNUS|POISK|NAUKA|TIANHE|WENTIAN|MENGTIAN|HAVEN|STARLINER|HTV)", "station"),
+    (r" R/B|\bDEB\b", "rocket"),
+    (r"^(STARLINK|ONEWEB|KUIPER|LEO-|AMAZON|QIANFAN|HULIANWANG|GUOWANG|SPACEMOBILE|BLUEBIRD|O3B|GEESATCOM|GEELY|LYNK)", "internet"),
+    (r"^(NAVSTAR|GPS|GSAT0|GALILEO|BEIDOU|IRNSS|NVS|QZS|GLONASS)|\(GLONASS|\(GALILEO|COSMOS \d+ \(7", "navigation"),
+    (r"^(NOAA|GOES|METEOSAT|METOP|HIMAWARI|FENGYUN|METEOR-M|ELEKTRO|INSAT-3D|JPSS|SUOMI|DMSP|MTG|MSG|EWS|TIANMU|YUNYAO|GEMS)", "weather"),
+    (r"^(FLOCK|SKYSAT|PELICAN|TANAGER|WORLDVIEW|LEGION|GEOEYE|PLEIADES|SPOT|LANDSAT|SENTINEL|ICEYE|CAPELLA|UMBRA|JILIN|GAOFEN|SUPERVIEW|NUSAT|LEMUR|HAWK|RESURS|KOMPSAT|CARTOSAT|TERRA|AQUA|RADARSAT|TERRASAR|TANDEM|COSMO-SKYMED|SAOCOM|ALOS|BIOMASS|BLACKSKY|GLOBAL-)", "photos"),
+    (r"^(IRIDIUM|GLOBALSTAR|ORBCOMM|INMARSAT|THURAYA|GONETS|SWARM|SPACEBEE|TIANQI|KINEIS|ASTROCAST)", "phone"),
+    (r"^(INTELSAT|EUTELSAT|SES|ASTRA|HOTBIRD|HOT BIRD|TELSTAR|ECHOSTAR|DIRECTV|GALAXY|AMC|NSS|TURKSAT|ARABSAT|NILESAT|HISPASAT|AMAZONAS|JCSAT|ASIASAT|APSTAR|CHINASAT|EXPRESS|YAMAL|THOR|HELLAS|BULGARIASAT|VIASAT|ANIK|SIRIUS|XM|STAR ONE|BSAT|KOREASAT|MEASAT|THAICOM|OPTUS|SUPERBIRD|YAHSAT|AL YAH|ES.HAIL|AZERSPACE|RASCOM|BADR|EUTE)", "tv"),
+    (r"^(USA|COSMOS|YAOGAN|SHIYAN|SHIJIAN|SBIRS|AEHF|WGS|MUOS|LUCH|HELIOS|CSO|SICRAL|SYRACUSE|SKYNET|OFEQ|SDA|TRANCHE|NROL|TJS|GSSAP)", "military"),
+    (r"^(HST|CHEOPS|XMM|CXO|CHANDRA|SWIFT|FERMI|TESS|NUSTAR|IXPE|INTEGRAL|HINODE|SDO|IRIS|XRISM|HXMT|ASTROSAT|SMAP|SMOS|CRYOSAT|ICESAT|GRACE|JASON|SWOT|AEOLUS|EARTHCARE|OCO|PACE|EINSTEIN|SVOM|ACS3|AJISAI|LAGEOS|LARES|STARLETTE|STELLA|SPHEREX|PROBA|CALSPHERE|LCS)", "science"),
+]]
+
+
+def kind_of(name):
+    return next((k for r, k in RULES if r.search(name)), 0)
+
+
+def half_up(v):
+    return math.floor(v + .5)  # as the page's own packer rounds
+
+
+def pack_sats(active, visual, now):
+    """The satellites as the page reads them (see pack.js): numbers column by column, then names."""
+    rows, bright = {}, set()
+    for text, mark in ((active, False), (visual, True)):
+        for o in csv.DictReader(io.StringIO(text)):
+            if not o.get("MEAN_MOTION"):
+                raise ValueError("not satellite data: " + text[:120])
+            rows[o["NORAD_CAT_ID"]] = o
+            if mark:
+                bright.add(o["NORAD_CAT_ID"])
+    if len(rows) < 8000 or len(bright) < 60:
+        raise ValueError(f"too few satellites: {len(rows)}, {len(bright)}")
+    ms = {}
+    for k, o in rows.items():
+        t = datetime.fromisoformat(o["EPOCH"][:26]).replace(tzinfo=timezone.utc)
+        ms[k] = int(t.timestamp()) * 1000 + t.microsecond // 1000
+    use = sorted((k for k in rows if -14 < (now * 1000 - ms[k]) / 864e5 < 21), key=int)
+    n, base = len(use), min(ms[k] for k in use) // 1000 - 10
+    col = lambda v, f="I": b"".join(bytes(struct.pack("<" + f * n, *v)[k::4]) for k in range(4))  # noqa: E731
+    num = lambda name, m: col([half_up(float(rows[k][name]) * m) for k in use])  # noqa: E731
+    body = [b"SKY1", struct.pack("<III", n, int(now), base), col([int(k) for k in use]), col([half_up((ms[k] - base * 1000) / 10) for k in use]),
+            num("MEAN_MOTION", 1e8), num("ECCENTRICITY", 1e8), num("INCLINATION", 1e4), num("RA_OF_ASC_NODE", 1e4), num("ARG_OF_PERICENTER", 1e4), num("MEAN_ANOMALY", 1e4), col([float(rows[k]["BSTAR"]) for k in use], "f"),
+            bytes((128 if k in bright else 0) | kind_of(rows[k]["OBJECT_NAME"]) for k in use), "\n".join(rows[k]["OBJECT_NAME"].strip() + "\t" + rows[k]["OBJECT_ID"] for k in use).encode()]
+    return b"".join(body), [rows[k] for k in use]
+
+
+def get_sats():
+    f = "https://celestrak.org/NORAD/elements/gp.php?GROUP={}&FORMAT=csv"
+    text = []
+    for g in ("active", "visual"):
+        s, b, _ = get(f.format(g), timeout=90)
+        if s != 200:
+            raise RuntimeError(f"CelesTrak answered {s}: {b[:80]!r}")
+        text.append(b.decode("utf-8", "replace"))
+    raw, rows = pack_sats(*text, time.time())
+    put(os.path.join(LIVE, "sats.gz"), gzip.compress(raw, 9, mtime=0))
+    put(os.path.join(DIR, "sats.json.gz"), gzip.compress(json.dumps(rows).encode(), 6))
+    sky.load(rows)
+    say("satellites:", len(rows))
+
+
+def slim_launch(r):
+    pad = r.get("pad") or {}
+    loc = pad.get("location") or {}
+    g = lambda a, b: (r.get(a) or {}).get(b) or ""  # noqa: E731
+    t = datetime.fromisoformat(r["net"].replace("Z", "+00:00"))
+    return {"n": r["name"], "id": r.get("launch_designator") or None, "t": int(t.timestamp() * 1000), "exact": g("net_precision", "abbrev"), "state": g("status", "abbrev"),
+            "rocket": ((r.get("rocket") or {}).get("configuration") or {}).get("full_name") or "", "by": g("launch_service_provider", "name"), "from": loc.get("name") or "", "pad": pad.get("name") or "",
+            "lat": round(float(pad["latitude"]), 3), "lon": round(float(pad["longitude"]), 3), "what": re.sub(r"\s+", " ", g("mission", "description"))[:420], "orbit": ((r.get("mission") or {}).get("orbit") or {}).get("name") or ""}
+
+
+past_launches = {"t": 0, "list": []}
+
+
+def get_launches():
+    f = "https://ll.thespacedevs.com/2.3.0/launches/{}&mode=normal"
+
+    def ask(q):
+        s, b, _ = get(f.format(q), timeout=60)
+        if s != 200:
+            raise RuntimeError(f"Launch Library answered {s}")
+        out = []
+        for r in json.loads(b)["results"]:
+            try:
+                out.append(slim_launch(r))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return out
+    if time.time() - past_launches["t"] > 3 * 3600:
+        past_launches.update(list=ask("previous/?limit=25")[::-1], t=time.time())
+    seen, out = set(), []
+    for x in past_launches["list"] + ask("upcoming/?limit=30"):
+        if (x["n"], x["t"]) not in seen:
+            seen.add((x["n"], x["t"]))
+            out.append(x)
+    put(os.path.join(LIVE, "launches.json"), json.dumps({"made": int(time.time() * 1000), "list": out}, ensure_ascii=False, separators=(",", ":")).encode())
+    say("launches:", len(out))
+
+
+# ---------------------------------------------------------------- markers
+def db():
+    c = sqlite3.connect(os.path.join(DIR, "marks.sqlite"), timeout=20)
+    c.row_factory = sqlite3.Row
+    c.execute("pragma journal_mode=wal")
+    return c
+
+
+def make_db():
+    with db() as c:
+        c.executescript("""
+        create table if not exists marks(id integer primary key, user text not null, name text not null, lat real not null, lon real not null, made integer not null, seen integer not null);
+        create index if not exists marks_user on marks(user);
+        create table if not exists log(mark integer not null, t integer not null, kind text not null, key text not null, info text not null);
+        create index if not exists log_mark on log(mark, t);
+        create table if not exists counts(mark integer not null, hour integer not null, kind text not null, n integer not null, primary key(mark, hour, kind)) without rowid;
+        """)
+
+
+class Marks:
+    """All markers in memory, for the two watchers below."""
+
+    def __init__(self):
+        self.lock, self.list, self.version = threading.Lock(), [], 0
+
+    def load(self):
+        with db() as c:
+            rows = [dict(r) for r in c.execute("select id, lat, lon from marks order by id")]
+        with self.lock:
+            self.list, self.version = rows, self.version + 1
+
+
+marks = Marks()
+last_seen = {}      # hex -> (t, lat, lon, ft) of the time before
+flew = {}           # (mark, hex) -> when it was written down
+
+
+def watch_planes(r):
+    """Which of these planes passed over a marker since the last look? Over means closer than it is high, at least 3 km."""
+    near = [m for m in marks.list if km(m["lat"], m["lon"], r.lat, r.lon) < 420]
+    if not near:
+        return
+    rows, now = [], time.time()
+    for p in r.planes:
+        t, lat, lon, high = p[11] / 1000, p[5], p[6], p[7] * .0003048
+        old = last_seen.get(p[0])
+        if old and old[0] >= t:
+            continue
+        last_seen[p[0]] = (t, lat, lon, p[7])
+        reach = max(3., high)
+        for m in near:
+            c = math.cos(math.radians(m["lat"])) * 111.195
+            x, y = ((lon - m["lon"] + 540) % 360 - 180) * c, (lat - m["lat"]) * 111.195
+            d, at = math.hypot(x, y), t
+            if old and t - old[0] < 420:  # the straight way since the last look
+                a, b = ((old[2] - m["lon"] + 540) % 360 - 180) * c, (old[1] - m["lat"]) * 111.195
+                l2 = (x - a) ** 2 + (y - b) ** 2
+                f = max(0., min(1., -(a * (x - a) + b * (y - b)) / l2)) if l2 else 1.
+                d, at = math.hypot(a + (x - a) * f, b + (y - b) * f), old[0] + (t - old[0]) * f
+            if d > reach or now - flew.get((m["id"], p[0]), 0) < 1500:
+                continue
+            flew[(m["id"], p[0])] = now
+            rows.append((m["id"], int(at * 1000), "plane", p[0], json.dumps({"flight": p[1], "reg": p[2], "type": p[3], "cat": p[4], "m": round(p[7] * .3048), "km": round(d, 1), "to": p[9]}, separators=(",", ":"))))
+    if rows:
+        with db() as c:
+            c.executemany("insert into log values(?,?,?,?,?)", rows)
+    if len(last_seen) > 60000 or len(flew) > 60000:
+        for d, old in ((last_seen, now - 600), (flew, now - 1500)):
+            for k in [k for k, v in list(d.items()) if (v[0] if isinstance(v, tuple) else v) < old]:
+                d.pop(k, None)
+
+
+class Sky:
+    """Every satellite against every marker, twice a minute."""
+
+    def __init__(self):
+        self.lock, self.arr, self.rows, self.prev, self.version, self.runs = threading.Lock(), None, [], None, -1, {}
+
+    def load(self, rows):
+        from sgp4 import omm
+        from sgp4.api import Satrec, SatrecArray
+        sats, keep = [], []
+        for o in rows:
+            s = Satrec()
+            try:
+                omm.initialize(s, {**o, "CLASSIFICATION_TYPE": o.get("CLASSIFICATION_TYPE") or "U"})
+            except (ValueError, KeyError):
+                continue
+            sats.append(s)
+            keep.append((o["OBJECT_NAME"].strip(), int(o["NORAD_CAT_ID"]), kind_of(o["OBJECT_NAME"])))
+        with self.lock:
+            self.arr, self.rows, self.prev = SatrecArray(sats), keep, None
+
+    def step(self, t):
+        """Counts satellites that come within 30 degrees of straight up; space stations are written down one by one."""
+        import numpy as np
+        with self.lock:
+            if self.arr is None or not marks.list:
+                return 0
+            with marks.lock:
+                ms, v = marks.list, marks.version
+            days = t / 86400 + 2440587.5
+            jd = math.floor(days)
+            err, pos, _ = self.arr.sgp4(np.array([float(jd)]), np.array([days - jd]))
+            p = pos[:, 0, :]
+            p[err[:, 0] != 0] = 1e-9
+            u = days - 2451545.0  # how far the Earth has turned
+            g = math.radians((280.46061837 + 360.98564736629 * u) % 360)
+            x, y = p[:, 0] * math.cos(g) + p[:, 1] * math.sin(g), -p[:, 0] * math.sin(g) + p[:, 1] * math.cos(g)
+            ecef = np.stack([x, y, p[:, 2]], 1).astype(np.float32)
+            if self.prev is None or self.version != v or self.prev.shape != (len(ms), len(ecef)):
+                self.prev, self.version, self.runs, fresh = np.zeros((len(ms), len(ecef)), bool), v, {}, True
+            else:
+                fresh = False
+            hour, counts, rows = int(t // 3600), [], []
+            for i, m in enumerate(ms):
+                la, lo = math.radians(m["lat"]), math.radians(m["lon"])
+                n = np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)], np.float32)
+                q = 6378.137 / math.sqrt(1 - .00669438 * math.sin(la) ** 2)
+                spot = np.array([q * n[0], q * n[1], q * .99330562 * n[2]], np.float32)
+                d = ecef - spot
+                up = d @ n / np.maximum(1e-3, np.sqrt((d * d).sum(1)))
+                over = up > .8660254
+                new = np.flatnonzero(over & ~self.prev[i])
+                if not fresh:
+                    c = {}
+                    for k in new:
+                        kind = KINDS[self.rows[k][2]]
+                        if kind != "station":
+                            c[kind] = c.get(kind, 0) + 1
+                    counts += [(m["id"], hour, k, n_) for k, n_ in c.items()]
+                self.prev[i] = over
+                for k, (name, cat, kind) in self.stations():  # from 10 degrees up you can see a station
+                    key, s = (m["id"], cat), float(up[k])
+                    run = self.runs.get(key)
+                    if s > .1736:
+                        if not run:
+                            self.runs[key] = [t, s, t]
+                        elif s > run[1]:
+                            run[1], run[2] = s, t
+                    elif run:
+                        del self.runs[key]
+                        rows.append((m["id"], int(run[2] * 1000), "station", str(cat), json.dumps({"name": name, "up": round(math.degrees(math.asin(min(1, run[1])))), "from": int(run[0] * 1000), "till": int(t * 1000)}, separators=(",", ":"))))
+        if counts or rows:
+            with db() as c:
+                c.executemany("insert into counts values(?,?,?,?) on conflict(mark, hour, kind) do update set n = n + excluded.n", counts)
+                c.executemany("insert into log values(?,?,?,?,?)", rows)
+        return len(ms)
+
+    def stations(self):
+        return [(i, r) for i, r in enumerate(self.rows) if r[1] in (25544, 48274)]
+
+
+sky = Sky()
+who_cache, who_lock = {}, threading.Lock()
+
+
+def who(token):
+    """The account a login belongs to. PocketBase decides; the answer is remembered for five minutes."""
+    if not token or len(token) > 4000 or not re.match(r"^[\w.\-]+$", token):
+        return None
+    k, t = hashlib.sha256(token.encode()).digest(), time.time()
+    with who_lock:
+        hit = who_cache.get(k)
+        if hit and hit[1] > t:
+            return hit[0]
+    q = urllib.request.Request(PB + "/api/collections/users/auth-refresh", data=b"{}", method="POST", headers={"Authorization": token, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(q, timeout=8) as r:
+            user = json.load(r)["record"]["id"]
+    except urllib.error.HTTPError:
+        user = None
+    with who_lock:
+        if len(who_cache) > 5000:
+            who_cache.clear()
+        who_cache[k] = (user, t + (300 if user else 20))
+    return user
+
+
+def clean_name(s):
+    return re.sub(r"[\x00-\x1f\x7f<>\u200b-\u200f\u202a-\u202e\u2066-\u2069]", "", re.sub(r"\s+", " ", str(s or ""))).strip()[:40]
+
+
+def list_marks(user):
+    out, now = [], int(time.time() * 1000)
+    with db() as c:
+        for m in c.execute("select * from marks where user = ? order by id", (user,)).fetchall():
+            rows = c.execute("select t, kind, key, info from log where mark = ? order by t desc limit 400", (m["id"],)).fetchall()
+            since = m["seen"]
+            counts = {r["kind"]: r["n"] for r in c.execute("select kind, sum(n) n from counts where mark = ? and hour >= ? group by kind", (m["id"], since // 3600000))}
+            out.append({"id": m["id"], "name": m["name"], "lat": m["lat"], "lon": m["lon"], "made": m["made"], "seen": since, "sats": counts, "log": [{"t": r["t"], "kind": r["kind"], "key": r["key"], **json.loads(r["info"])} for r in rows]})
+    return {"now": now, "most": MAX_MARKS, "days": KEEP_DAYS, "marks": out}
+
+
+def add_mark(user, o):
+    name, lat, lon = clean_name(o.get("name")) or "My marker", float(o["lat"]), float(o["lon"])
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError("place")
+    t = int(time.time() * 1000)
+    with db() as c:
+        if c.execute("select count(*) from marks where user = ?", (user,)).fetchone()[0] >= MAX_MARKS:
+            return None
+        c.execute("insert into marks(user, name, lat, lon, made, seen) values(?,?,?,?,?,?)", (user, name, round(lat, 4), round(lon, 4), t, t))
+    marks.load()
+    return list_marks(user)
+
+
+def tidy():
+    """Forget what is older than two weeks, and everything of accounts that no longer exist."""
+    old = int((time.time() - KEEP_DAYS * 86400) * 1000)
+    with db() as c:
+        c.execute("delete from log where t < ?", (old,))
+        c.execute("delete from counts where hour < ?", (old // 3600000,))
+        users = [r[0] for r in c.execute("select distinct user from marks")]
+        gone = []
+        if users and os.path.exists(PBDATA):
+            p = sqlite3.connect(f"file:{urllib.parse.quote(PBDATA)}?mode=ro", uri=True, timeout=20)
+            try:
+                gone = [u for u in users if not p.execute("select 1 from users where id = ?", (u,)).fetchone()]
+            finally:
+                p.close()
+        for u in gone:
+            c.execute("delete from marks where user = ?", (u,))
+        c.execute("delete from log where mark not in (select id from marks)")
+        c.execute("delete from counts where mark not in (select id from marks)")
+    if gone:
+        marks.load()
+    return len(gone)
+
+
+# ---------------------------------------------------------------- the page itself
+def get_site(state={"etag": ""}):  # noqa: B006 - remembered between calls on purpose
+    """Puts lab/sky from the main branch online when it changed."""
+    s, b, h = get(f"https://api.github.com/repos/{REPO}/commits?sha=main&path=lab/sky&per_page=1", {"If-None-Match": state["etag"], "Accept": "application/vnd.github+json"})
+    if s == 304:
+        return False
+    if s != 200:
+        raise RuntimeError(f"GitHub answered {s}")
+    j = json.loads(b)
+    sha = j[0]["sha"] if j else ""
+    if not re.match(r"^[0-9a-f]{40}$", sha):
+        raise RuntimeError("no version found")
+    link, new = os.path.join(DIR, "site"), os.path.join(DIR, "site-" + sha[:12])
+    if os.path.islink(link) and os.readlink(link) == os.path.basename(new):
+        state["etag"] = h.get("ETag") or ""
+        return False
+    q = urllib.request.Request(f"https://codeload.github.com/{REPO}/tar.gz/{sha}", headers={"User-Agent": AGENT})
+    tmp, total = new + ".part", 0
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    with urllib.request.urlopen(q, timeout=120) as r, tarfile.open(fileobj=r, mode="r|gz") as t:
+        for m in t:
+            p = m.name.split("/", 1)[-1]
+            if not p.startswith("lab/sky/") or not m.isfile() or ".." in p.split("/"):
+                continue
+            p = p[len("lab/sky/"):]
+            total += m.size
+            if p.startswith(("tools/", "server/", "data/live/")) or total > 60_000_000:
+                continue
+            os.makedirs(os.path.dirname(os.path.join(tmp, p)), exist_ok=True)
+            with t.extractfile(m) as f, open(os.path.join(tmp, p), "wb") as o:
+                shutil.copyfileobj(f, o)
+    if not os.path.isfile(os.path.join(tmp, "index.html")) or not os.path.isfile(os.path.join(tmp, "app.js")):
+        raise RuntimeError("the download is not complete")
+    for d, _, fs in os.walk(tmp):
+        os.chmod(d, 0o755)
+        for f in fs:
+            os.chmod(os.path.join(d, f), 0o644)
+    shutil.rmtree(new, ignore_errors=True)
+    os.rename(tmp, new)
+    if os.path.lexists(link + ".new"):
+        os.unlink(link + ".new")
+    was = os.readlink(link) if os.path.islink(link) else ""
+    os.symlink(os.path.basename(new), link + ".new")
+    os.replace(link + ".new", link)
+    for d in os.listdir(DIR):  # keep this one and the one before
+        if d.startswith("site-") and d not in (os.path.basename(new), was):
+            shutil.rmtree(os.path.join(DIR, d), ignore_errors=True)
+    state["etag"] = h.get("ETag") or ""
+    say("page online:", sha[:12])
+    return True
+
+
+# ---------------------------------------------------------------- jobs
+def age(name):
+    try:
+        return time.time() - os.path.getmtime(os.path.join(LIVE, name))
+    except OSError:
+        return 1e9
+
+
+def every(seconds, what, first=0, retry=900):
+    def run():
+        time.sleep(first)
+        while True:
+            try:
+                what()
+                time.sleep(seconds)
+            except Exception as e:  # noqa: BLE001 - a job must never stop for good
+                say(what.__name__ + ":", e)
+                if not isinstance(e, (RuntimeError, OSError, ValueError)):
+                    traceback.print_exc()
+                time.sleep(min(retry, seconds))
+    threading.Thread(target=run, daemon=True).start()
+
+
+def sky_loop():
+    while True:
+        try:
+            t = time.time()
+            sky.step(t)
+            time.sleep(max(5, 30 - (time.time() - t)))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            time.sleep(60)
+
+
+def mark_regions():
+    """Looks at the planes around markers every three minutes, with what the people on the page leave over."""
+    todo = {}
+    for m in marks.list:
+        r = region_of(m["lat"], m["lon"])
+        todo[id(r)] = r
+    day = SOURCES[0].day
+    for r in sorted(todo.values(), key=lambda r: r.t):
+        refresh(r, gap=170, keep=day // 2)
+
+
+def load_old_sats():
+    """After a restart CelesTrak is not asked again: the last download is still on the disk."""
+    p = os.path.join(DIR, "sats.json.gz")
+    if os.path.exists(p) and age("sats.gz") < 3 * 86400:
+        with gzip.open(p, "rt") as f:
+            sky.load(json.load(f))
+
+
+def sats_job():
+    if age("sats.gz") > 3 * 3600 - 60:
+        get_sats()
+
+
+def launches_job():
+    if age("launches.json") > 20 * 60 - 30:
+        get_launches()
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version, sys_version, protocol_version = "p2sky", "", "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def answer(self, code, obj, cache="no-store"):
+        b = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", cache)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def user(self):
+        return who((self.headers.get("Authorization") or "").replace("Bearer ", "").strip())
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 4000:
+            raise ValueError("too long")
+        o = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(o, dict):
+            raise ValueError("form")
+        return o
+
+    def handle_one(self, method):
+        u = urllib.parse.urlsplit(self.path)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        try:
+            if u.path == "/now/planes" and method == "GET":
+                lat, lon = float(q["lat"]), float(q["lon"])
+                if not (abs(lat) <= 90 and abs(lon) <= 180):
+                    raise ValueError("place")
+                return self.answer(200, planes(lat, lon))
+            if u.path == "/now/status" and method == "GET":
+                return self.answer(200, {"now": int(time.time() * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json"))})
+            m = re.match(r"^/now/marks(?:/(\d{1,12})(/seen)?)?$", u.path)
+            if m:
+                user = self.user()
+                if not user:
+                    return self.answer(401, {"error": "login"})
+                i = int(m.group(1)) if m.group(1) else 0
+                if method == "GET" and not i:
+                    return self.answer(200, list_marks(user))
+                if method == "POST" and not i:
+                    r = add_mark(user, self.body())
+                    return self.answer(200, r) if r else self.answer(409, {"error": "full", "most": MAX_MARKS})
+                if i and method in ("POST", "DELETE"):
+                    o = self.body() if method == "POST" else {}
+                    with db() as c:
+                        if not c.execute("select 1 from marks where id = ? and user = ?", (i, user)).fetchone():
+                            return self.answer(404, {"error": "gone"})
+                        if method == "DELETE":
+                            for t in ("log", "counts"):
+                                c.execute(f"delete from {t} where mark = ?", (i,))
+                            c.execute("delete from marks where id = ?", (i,))
+                        elif m.group(2):
+                            c.execute("update marks set seen = ? where id = ?", (int(time.time() * 1000), i))
+                        else:
+                            c.execute("update marks set name = ? where id = ?", (clean_name(o.get("name")) or "My marker", i))
+                    if method == "DELETE":
+                        marks.load()
+                    return self.answer(200, list_marks(user))
+            return self.answer(404, {"error": "not here"})
+        except (KeyError, ValueError, TypeError):
+            return self.answer(400, {"error": "form"})
+        except (BrokenPipeError, ConnectionResetError):
+            return None
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            return self.answer(500, {"error": "server"})
+
+    def do_GET(self):
+        self.handle_one("GET")
+
+    def do_POST(self):
+        self.handle_one("POST")
+
+    def do_DELETE(self):
+        self.handle_one("DELETE")
+
+
+def main():
+    os.makedirs(LIVE, exist_ok=True)
+    for d in (DIR, LIVE):
+        os.chmod(d, 0o755)
+    make_db()
+    marks.load()
+    try:
+        load_old_sats()
+    except Exception as e:  # noqa: BLE001 - then the next download brings them
+        say("old satellites:", e)
+    every(600, sats_job, 1)
+    every(300, launches_job, 3)
+    every(180, mark_regions, 20)
+    every(86400, tidy, 300)
+    if os.environ.get("P2SKY_SITE", "1") == "1":
+        every(180, get_site, 0)
+    threading.Thread(target=sky_loop, daemon=True).start()
+    say("listening on", PORT, "planes from", ", ".join(s.name for s in SOURCES))
+    s = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    s.daemon_threads = True
+    s.serve_forever()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

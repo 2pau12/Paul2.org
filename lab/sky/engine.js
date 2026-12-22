@@ -106,6 +106,24 @@ export function moonLook(date, spot) {
   const x = Math.sin(s.alt * RAD) * Math.cos(m.alt * RAD) - Math.cos(s.alt * RAD) * Math.sin(m.alt * RAD) * Math.cos(da);
   return Object.assign(m, { phase, lit, tilt: norm360(Math.atan2(y, x) * DEG) });
 }
+// Where the Moon's own north pole points (year 2000 directions), to turn its face the right way.
+export function moonPole(date) { const n = A.RotationAxis('Moon', date).north; return [n.x, n.y, n.z]; }
+
+/* ---------- can you really see it? ---------- */
+// The faintest star the eye can make out: the lower the Sun and the darker the place, the more there are.
+// place: 'city', 'town' or 'dark'. moon: { alt, lit }.
+export const PLACES = { city: 3.3, town: 4.7, dark: 6.1 };
+export function faintest(sun, place = 'town', moon = null) {
+  const best = PLACES[place] || PLACES.town;
+  const T = [[0, -4.6], [-2, -3.6], [-4, -1.6], [-6, 0.2], [-8, 1.8], [-10, 3], [-12, 4.1], [-15, 5.3], [-18, 6.3]];
+  let m = 6.3;
+  if (sun >= 0) m = -4.6; else if (sun > -18) { let i = 0; while (sun < T[i + 1][0]) i++; const f = (sun - T[i][0]) / (T[i + 1][0] - T[i][0]); m = T[i][1] + f * (T[i + 1][1] - T[i][1]); }
+  if (moon && moon.alt > 0) m = Math.min(m, 6.2 - 1.9 * Math.pow(moon.lit, 2) * Math.min(1, Math.sin(moon.alt * RAD) * 2 + .25));
+  return Math.min(m, best);
+}
+// The air near the horizon swallows light.
+export const dimmed = (alt) => (alt > 40 ? 0 : 0.22 * (1 / Math.max(.05, Math.sin((Math.max(alt, .5) + 2) * RAD)) - 1.5));
+
 export function moonWord(phase) {
   if (phase < 8 || phase > 352) return 'New Moon';
   if (phase < 82) return 'Waxing crescent';

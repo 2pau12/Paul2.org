@@ -4,18 +4,23 @@
 name: Send to TestFlight
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Kind of Mac (take the second one when the first one doesn't start)
+        type: choice
+        options: [macos-26, macos-26-intel]
 permissions:
   contents: read
 jobs:
   send:
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Make the Xcode project
         run: bash ios/CI/project.sh
       - name: Test
-        run: bash ios/CI/test.sh
+        run: bash ios/CI/build.sh Nefima && bash ios/CI/test.sh "iPhone 17 Pro"
       - name: Build and send
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}

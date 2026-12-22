@@ -69,7 +69,7 @@ private struct Incoming: View {
     }
 }
 
-/// Two soft outlines that grow out of the picture while it rings
+/// Two soft outlines that grow out of the picture while it rings. With "Reduce Motion" they stand still.
 private struct Pulse: View {
     let size: CGFloat
     @State private var on = false
@@ -78,12 +78,11 @@ private struct Pulse: View {
     var body: some View {
         ForEach(0..<2, id: \.self) { i in
             RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .stroke(.white.opacity(on ? 0 : 0.35), lineWidth: 1.5)
+                .stroke(.white.opacity(still ? 0.22 - Double(i) * 0.12 : on ? 0 : 0.35), lineWidth: 1.5)
                 .frame(width: size, height: size)
-                .scaleEffect(on ? 1.5 : 1)
+                .scaleEffect(still ? 1.16 + CGFloat(i) * 0.17 : on ? 1.5 : 1)
                 .animation(still ? nil : .easeOut(duration: 2.2).repeatForever(autoreverses: false).delay(Double(i) * 1.1), value: on)
         }
-        .opacity(still ? 0 : 1)
         .onAppear { on = true }
     }
 }

@@ -4,9 +4,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 D=${RUNNER_TEMP:-/tmp}/nefima; C=$D/call; P=$D/pictures; rm -rf "$C"; mkdir -p "$C" "$P"
-export GOBIN=$C/bin
-go install github.com/pocketbase/pocketbase/examples/base@v0.40.6 || exit 1
-npm install --prefix "$C" --no-audit --no-fund playwright-core@1.63.0 > /dev/null || exit 1
+id=$(python3 CI/device.py "$1")
+GOBIN=$C/bin go install github.com/pocketbase/pocketbase/examples/base@v0.40.6 & go=$!
+npm install --prefix "$C" --no-audit --no-fund playwright-core@1.63.0 > /dev/null & npm=$!
+xcrun simctl bootstatus "$id" -b > /dev/null
+wait $go && wait $npm || exit 1
+echo "server, browser and simulator are there after $SECONDS s"
 # the page in the app only talks to https: a certificate for this Mac alone, which the simulator is told to trust
 cat > "$C/tls.cnf" <<CNF
 [req]
@@ -27,17 +30,17 @@ python3 CI/callserver.py "$C" "$C/bin/base" > "$C/server.log" 2>&1 & server=$!
 for i in {1..60}; do grep -q "server ready" "$C/server.log" && break; sleep 1; done
 NODE_PATH=$C/node_modules node CI/browser.cjs "$C" > "$C/browser.log" 2>&1 & browser=$!
 for i in {1..60}; do grep -q "browser ready" "$C/browser.log" && break; sleep 1; done
-id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name']==sys.argv[1]))" "$1")
-xcrun simctl bootstatus "$id" -b > /dev/null
+# a test waits until nothing moves any more, and the ring around the caller's picture never stops
+xcrun simctl spawn "$id" defaults write com.apple.Accessibility ReduceMotionEnabled -int 1
 xcrun simctl keychain "$id" add-root-cert "$C/ca.pem"
 xcrun simctl uninstall "$id" com.nefima.app
 xcrun simctl install "$id" "$D/build/Build/Products/Debug-iphonesimulator/Nefima.app"
 for what in microphone camera; do xcrun simctl privacy "$id" grant $what com.nefima.app; done
 TEST_RUNNER_CALLTEST="$C" TEST_RUNNER_PICTURES="$P" xcodebuild -project Nefima.xcodeproj -scheme CallTest -destination "id=$id" -derivedDataPath "$D/build" \
-  -clonedSourcePackagesDirPath "$D/packages" test-without-building > "$D/call.log" 2>&1
-code=$?
-grep -E "CALL |error: |Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)" "$D/call.log" | sed "s@$PWD/@@g"
-[ $code = 0 ] || tail -25 "$D/call.log"
+  -clonedSourcePackagesDirPath "$D/packages" test-without-building 2>&1 | tee "$D/call.log" |
+  grep --line-buffered -E "CALL |error: |Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)" | sed -l "s@$PWD/@@g"
+code=${PIPESTATUS[0]}
+[ $code = 0 ] || tail -60 "$D/call.log"
 echo "--- the browser"; tail -60 "$C/browser.log"
 [ $code = 0 ] || { echo "--- the server"; tail -20 "$C/server.log"; tail -40 "$C/server/pb.log"; xcrun simctl spawn "$id" log show --last 6m --style compact --predicate 'process == "Nefima" AND eventMessage CONTAINS "Nefima"' 2> /dev/null | tail -40; }
 kill $browser $server

@@ -79,8 +79,9 @@ final class Alerts: NSObject {
 
 extension Alerts: @preconcurrency UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions {
+        guard Crypt.note(n.request.content.userInfo)["k"] as? String == "msg" else { return [.banner, .list, .sound] }
         // With Nefima open, the page shows new messages itself (and not the ones in the chat you are looking at).
-        Crypt.note(n.request.content.userInfo)["k"] as? String == "msg" ? [] : [.banner, .list, .sound]
+        return RootController.shared.covered ? [.banner, .list] : []
     }
 
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {

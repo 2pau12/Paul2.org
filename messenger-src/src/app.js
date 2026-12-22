@@ -41,7 +41,10 @@ async function route(){if(!me())return;if(location.hash==='#/profile'||location.
  document.body.classList.toggle('hub-open',['news','search','profile'].includes(r.view));const detail=['news','search','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();drawDrawer()}
-window.addEventListener('hashchange',()=>{closeSheet();route()});
+// #/privacy, #/rules and #/support work without an account too: the App Store links to them
+function publicDoc(){const doc={'#/privacy':privacyDoc,'#/rules':rulesDoc,'#/support':me()?null:supportDoc}[location.hash];if(!doc)return;
+ if(me())history.replaceState(null,'','#/chats');setTimeout(doc,me()?600:0)}
+window.addEventListener('hashchange',()=>{closeSheet();publicDoc();route()});
 window.addEventListener('resize',()=>{if(ROUTE.view==='settings'&&!ROUTE.id&&isWide())go('#/settings/account')});
 
 /* ---------- side panel ---------- */
@@ -301,6 +304,7 @@ async function boot(){if(window.P2_AWAY)return;if(NAT.on)await NAT.start();if(aw
  const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
  const im=/^#\/invite\/([A-Za-z0-9_]{3,20})/.exec(location.hash);if(im&&!me()){LS.set('p2m-inv',{c:im[1]});history.replaceState(null,'','#/chats');return authScreen('signup')}
  if(!me()&&location.hash==='#/signup'){history.replaceState(null,'','#/chats');return authScreen('signup')}
+ publicDoc();
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
 async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(NAT.on?'app-open-ios':standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();

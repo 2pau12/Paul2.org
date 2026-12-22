@@ -17,6 +17,9 @@ final class RootController: UIViewController {
     private var small = false
     private var watch: Set<AnyCancellable> = []
 
+    /// A call lies over the page
+    var covered: Bool { full != nil }
+
     /// The screen on top, for alerts and share sheets
     var front: UIViewController {
         var v: UIViewController = self

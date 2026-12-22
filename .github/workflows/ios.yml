@@ -1,4 +1,4 @@
-# Builds the iPhone and iPad app (ios/) on one of GitHub's Macs and runs its tests.
+# Builds the iPhone and iPad app (ios/) on GitHub's Macs and runs its tests.
 name: iPhone and iPad app
 on:
   push:
@@ -9,36 +9,42 @@ permissions:
   contents: read
 jobs:
   build:
+    name: ${{ matrix.part }}, ${{ matrix.device }}
     strategy:
       fail-fast: false
       matrix:
-        include:        # both kinds of Mac (there is often a queue for one of them), each with a device of its own
-          - { mac: macos-26-intel, device: iPhone 17 Pro }
-          - { mac: macos-26, device: iPad Pro 11-inch (M5) }
-    runs-on: ${{ matrix.mac }}
+        part: [calls, pictures]
+        device: [iPhone 17 Pro, iPad Pro 11-inch (M5)]
+    runs-on: macos-26-intel     # the Macs with Apple chips (macos-26) are faster, but often none is free
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.ref_name }}     # a Mac can take ten minutes to come free: build what is newest by then
+          ref: ${{ github.ref_name }}     # a Mac can take a while to come free: build what is newest by then
       - name: Make the Xcode project
         run: bash ios/CI/project.sh
-      - name: Build
-        run: bash ios/CI/build.sh
-      - name: Test
-        run: bash ios/CI/test.sh "${{ matrix.device }}"
+
+      - name: Build and test
+        if: matrix.part == 'calls'
+        run: bash ios/CI/build.sh Nefima CallTest && bash ios/CI/test.sh "${{ matrix.device }}"
       - uses: actions/setup-go@v6     # for the server in the next step
+        if: matrix.part == 'calls'
         with:
           go-version: '1.27'
           cache: false
       - name: Real calls with the website
+        if: matrix.part == 'calls'
+        timeout-minutes: 20
         run: bash ios/CI/calltest.sh "${{ matrix.device }}"
       - name: The version for real devices
-        if: matrix.mac == 'macos-26'
+        if: matrix.part == 'calls' && startsWith(matrix.device, 'iPad')
         run: bash ios/CI/release.sh
+
       - name: Pictures
-        if: always()
-        run: bash ios/CI/pictures.sh "${{ matrix.device }}"
+        if: matrix.part == 'pictures'
+        timeout-minutes: 35
+        run: bash ios/CI/build.sh Pictures && bash ios/CI/pictures.sh "${{ matrix.device }}"
+
       - name: Show the pictures
         if: always()
         run: bash ios/CI/show.sh
@@ -46,6 +52,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pictures-${{ matrix.mac }}
+          name: ${{ matrix.part }} ${{ matrix.device }}
           path: ${{ runner.temp }}/nefima/pictures/*.png
           retention-days: 7

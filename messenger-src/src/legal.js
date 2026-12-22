@@ -24,6 +24,7 @@ en:{date:'Last updated: 22 December 2026',p:[
  ['Your rights','In Settings > Account you can change your details, download your main data and delete your account. You can also ask us for a copy of everything, to correct or delete something, to limit its use, or object to it. If you think we handle your data wrongly, you can complain to the data protection authority of your country. In Belgium that is dataprotectionauthority.be.'],
  ['Age','You must be 13 or older. In some countries you need a parent’s permission until you are older, for example until 16 in the Netherlands, Germany and Romania, 15 in France and 14 in Italy and Austria. If that is you, ask a parent first.'],
  ['Changes','If we change something important, we tell you in the app and change the date at the top.']],
+ s:'Log in and open Support in the menu: you chat with us there. Can’t log in? Write to {mail}.',
  rt:'Rules',ri:'Nefima is for everyone aged 13 and up. Keep it kind:',r:['No bullying, hate, threats or discrimination.','No nudity, sex, violence or gross pictures.','No spam, ads or scams.','Don’t share private info like addresses or phone numbers, not even someone else’s.','Only share pictures you’re allowed to share.','Don’t pretend to be someone else.','Nothing illegal.'],
  more:[
  ['Reports and moderators','Press and hold a message (or use ⋯) to report it. We can’t read chats, so moderators only see what people report. A person decides, not a computer. They can remove content and ban accounts.'],
@@ -51,6 +52,7 @@ nl:{date:'Laatst bijgewerkt: 22 december 2026',p:[
  ['Jouw rechten','Via Instellingen > Account kun je je gegevens aanpassen, je belangrijkste gegevens downloaden en je account verwijderen. Je kunt ons ook vragen om een kopie van alles, om iets te verbeteren of te verwijderen, om het gebruik te beperken, of er bezwaar tegen maken. Vind je dat we verkeerd met je gegevens omgaan, dan kun je een klacht indienen bij de privacytoezichthouder van je land. In België is dat gegevensbeschermingsautoriteit.be.'],
  ['Leeftijd','Je moet 13 jaar of ouder zijn. In sommige landen heb je langer toestemming van een ouder nodig, bijvoorbeeld tot 16 jaar in Nederland, Duitsland en Roemenië, tot 15 in Frankrijk en tot 14 in Italië en Oostenrijk. Geldt dat voor jou, vraag het dan eerst aan een ouder.'],
  ['Wijzigingen','Als we iets belangrijks veranderen, vertellen we dat in de app en passen we de datum bovenaan aan.']],
+ s:'Log in en open Support in het menu: daar chat je met ons. Lukt inloggen niet? Schrijf naar {mail}.',
  rt:'Regels',ri:'Nefima is voor iedereen vanaf 13 jaar. Hou het aardig:',
  more:[
  ['Melden en moderators','Houd een bericht ingedrukt (of gebruik ⋯) om het te melden. Wij kunnen chats niet lezen, dus moderators zien alleen wat mensen melden. Een mens beslist, geen computer. Ze kunnen inhoud verwijderen en accounts verbannen.'],
@@ -78,6 +80,7 @@ fr:{date:'Dernière mise à jour : 22 décembre 2026',p:[
  ['Tes droits','Dans Réglages > Compte, tu peux modifier tes informations, télécharger tes données principales et supprimer ton compte. Tu peux aussi nous demander une copie de tout, corriger ou supprimer quelque chose, en limiter l’utilisation ou t’y opposer. Si tu penses que nous traitons mal tes données, tu peux porter plainte auprès de l’autorité de protection des données de ton pays. En Belgique, c’est autoriteprotectiondonnees.be.'],
  ['Âge','Tu dois avoir 13 ans ou plus. Dans certains pays, il faut l’accord d’un parent plus longtemps, par exemple jusqu’à 16 ans aux Pays-Bas, en Allemagne et en Roumanie, 15 ans en France et 14 ans en Italie et en Autriche. Si c’est ton cas, demande d’abord à un parent.'],
  ['Changements','Si nous changeons quelque chose d’important, nous te le disons dans l’app et nous changeons la date en haut.']],
+ s:'Connecte-toi et ouvre Support dans le menu : tu y discutes avec nous. Tu n’arrives pas à te connecter ? Écris à {mail}.',
  rt:'Règles',ri:'Nefima est pour tout le monde à partir de 13 ans. Reste sympa :',
  more:[
  ['Signalements et modérateurs','Appuie longuement sur un message (ou utilise ⋯) pour le signaler. Nous ne pouvons pas lire les discussions, donc les modérateurs ne voient que ce qui est signalé. C’est une personne qui décide, pas un ordinateur. Les modérateurs peuvent supprimer du contenu et bannir des comptes.'],
@@ -105,6 +108,7 @@ de:{date:'Zuletzt aktualisiert: 22. Dezember 2026',p:[
  ['Deine Rechte','Unter Einstellungen > Konto kannst du deine Angaben ändern, deine wichtigsten Daten herunterladen und dein Konto löschen. Du kannst uns auch um eine Kopie von allem bitten, etwas berichtigen oder löschen lassen, die Nutzung einschränken lassen oder ihr widersprechen. Wenn du meinst, dass wir falsch mit deinen Daten umgehen, kannst du dich bei der Datenschutzbehörde deines Landes beschweren. In Belgien ist das dataprotectionauthority.be.'],
  ['Alter','Du musst mindestens 13 Jahre alt sein. In manchen Ländern brauchst du länger die Erlaubnis deiner Eltern, zum Beispiel bis 16 in den Niederlanden, Deutschland und Rumänien, bis 15 in Frankreich und bis 14 in Italien und Österreich. Wenn das für dich gilt, frag zuerst deine Eltern.'],
  ['Änderungen','Wenn wir etwas Wichtiges ändern, sagen wir es dir in der App und ändern das Datum oben.']],
+ s:'Melde dich an und öffne Support im Menü: Dort chattest du mit uns. Du kommst nicht rein? Schreib an {mail}.',
  rt:'Regeln',ri:'Nefima ist für alle ab 13 Jahren. Bleib freundlich:',
  more:[
  ['Meldungen und Moderatoren','Halte eine Nachricht gedrückt (oder nutze ⋯), um sie zu melden. Wir können Chats nicht lesen, daher sehen Moderatoren nur, was gemeldet wird. Ein Mensch entscheidet, kein Computer. Moderatoren können Inhalte entfernen und Konten sperren.'],
@@ -132,6 +136,7 @@ ro:{date:'Ultima actualizare: 22 decembrie 2026',p:[
  ['Drepturile tale','Din Setări > Cont îți poți modifica datele, îți poți descărca datele principale și îți poți șterge contul. Ne poți cere și o copie a tuturor datelor, corectarea sau ștergerea lor, limitarea folosirii lor sau te poți opune acesteia. Dacă crezi că nu îți tratăm corect datele, poți depune o plângere la autoritatea pentru protecția datelor din țara ta. În Belgia, aceasta este dataprotectionauthority.be.'],
  ['Vârsta','Trebuie să ai cel puțin 13 ani. În unele țări ai nevoie mai mult timp de acordul unui părinte, de exemplu până la 16 ani în Țările de Jos, Germania și România, 15 ani în Franța și 14 ani în Italia și Austria. Dacă este cazul tău, întreabă mai întâi un părinte.'],
  ['Modificări','Dacă schimbăm ceva important, îți spunem în aplicație și schimbăm data de sus.']],
+ s:'Conectează-te și deschide Suport din meniu: acolo vorbești cu noi. Nu te poți conecta? Scrie la {mail}.',
  rt:'Reguli',ri:'Nefima e pentru toată lumea de la 13 ani în sus. Fii drăguț:',
  more:[
  ['Raportări și moderatori','Ține apăsat pe un mesaj (sau folosește ⋯) ca să-l raportezi. Noi nu putem citi conversațiile, deci moderatorii văd doar ce se raportează. Decide un om, nu un calculator. Moderatorii pot șterge conținut și pot bana conturi.'],
@@ -159,6 +164,7 @@ it:{date:'Ultimo aggiornamento: 22 dicembre 2026',p:[
  ['I tuoi diritti','In Impostazioni > Account puoi modificare le tue informazioni, scaricare i tuoi dati principali ed eliminare l’account. Puoi anche chiederci una copia di tutto, di correggere o eliminare qualcosa, di limitarne l’uso, oppure opporti. Se pensi che trattiamo male i tuoi dati, puoi presentare un reclamo all’autorità per la protezione dei dati del tuo paese. In Belgio è dataprotectionauthority.be.'],
  ['Età','Devi avere almeno 13 anni. In alcuni paesi serve più a lungo il permesso di un genitore, per esempio fino a 16 anni nei Paesi Bassi, in Germania e in Romania, 15 in Francia e 14 in Italia e Austria. Se è il tuo caso, chiedi prima a un genitore.'],
  ['Modifiche','Se cambiamo qualcosa di importante, te lo diciamo nell’app e cambiamo la data in alto.']],
+ s:'Accedi e apri Supporto nel menu: lì parli con noi. Non riesci ad accedere? Scrivi a {mail}.',
  rt:'Regole',ri:'Nefima è per tutti dai 13 anni in su. Sii gentile:',
  more:[
  ['Segnalazioni e moderatori','Tieni premuto un messaggio (o usa ⋯) per segnalarlo. Noi non possiamo leggere le chat, quindi i moderatori vedono solo ciò che viene segnalato. Decide una persona, non un computer. I moderatori possono rimuovere contenuti e bannare account.'],
@@ -174,3 +180,4 @@ function rulesDoc(){const L=legal();
  sheet('<h3>'+I('shield')+' '+esc(L.rt)+'</h3><p class="hint">'+esc(L.date)+'</p><p style="margin-top:12px">'+esc(L.ri)+'</p><ol>'+LEGAL.en.r.map(r=>'<li>'+esc(t(r))+'</li>').join('')+'</ol><div class="legalDoc">'+legalParts(L.more)+'</div>',{wide:1})}
 function privacyDoc(){const L=legal();
  sheet('<h3>'+I('doc')+' '+t('Privacy policy')+'</h3><p class="hint">'+esc(L.date)+'</p><div class="legalDoc">'+legalParts(L.p)+'</div>',{wide:1})}
+function supportDoc(){sheet('<h3>'+I('help')+' '+t('Support')+'</h3><div class="legalDoc">'+legalParts([['',legal().s]]).replace('<h4></h4>','')+'</div>')}

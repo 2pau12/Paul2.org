@@ -114,7 +114,7 @@
 113|Débloqué
 114|Bloqué
 115|Couper les notifications
-116|Pas de son ni de bannière sur cet appareil
+116|Ni son ni bannière, sur tous tes appareils
 117|Infos du contact
 118|Infos du groupe
 119|{n} membres
@@ -1140,3 +1140,15 @@
 1139|Tes questions
 1140|{n} messages
 1141|Tu as envoyé beaucoup de messages aujourd’hui. Réessaie demain.
+1142|App iPhone et iPad
+1143|Les appels et les notifications sont activés
+1144|Les appels et les notifications ne sont pas encore configurés
+1145|Notre serveur a besoin d’une clé d’Apple pour faire sonner les iPhone et les iPad. Crée-la sur developer.apple.com › Certificates, Identifiers & Profiles › Keys, en cochant Apple Push Notifications service (APNs).
+1146|Clé {e}, {n} appareils
+1147|Dernier problème : {e}
+1148|Choisir le fichier de la clé (.p8)
+1149|Ce n’est pas le fichier de la clé. Son nom commence par AuthKey_ et finit par .p8.
+1150|Le Key ID et le Team ID comptent chacun 10 lettres et chiffres.
+1151|Continuer avec Apple
+1152|S’inscrire avec Apple
+1153|La connexion avec Apple n’est pas disponible pour le moment.

@@ -2403,3 +2403,49 @@ html:not(.mono){--hl:var(--accent)}
 @media(hover:hover){.suggestTerm:hover,.suggestStory:hover{background:var(--hover)}}
 .newsSuggest .sideFull{margin:8px 12px}
 @media(max-width:759px){.suggestTerm,.suggestStory{padding-inline:16px}.suggestPub{padding-left:11px}.newsSuggest h3,.findUnder,.findRecent header{padding-inline:16px}.newsContent .findRecent .newsChips{padding:0 16px}}
+
+/* ===== Dec 22 (Paul2): "make the top bar rounded icons, but that's for the iPhone and iPad" =====
+   html.ios = iPhone and iPad, in the app and in Safari (set in the head of the page). Computers and Android keep flat icons. */
+html.ios{--glass:rgb(255 255 255/.72);--glassln:rgb(0 0 0/.08);--glasssh:0 1px 2px rgb(0 0 0/.04),0 3px 12px rgb(0 0 0/.07);--headtop:max(8px,env(safe-area-inset-top))}
+html.ios.dark{--glass:rgb(40 42 47/.72);--glassln:rgb(255 255 255/.13);--glasssh:0 3px 14px rgb(0 0 0/.35)}
+html.ios body.callstrip{--headtop:8px}
+@media(min-width:760px){html.iosapp{--headtop:8px}}     /* there the whole app already starts under the clock */
+html.ios :is(.chead,.shead,.hubHead)>.ibtn,html.ios .chead>.aiconv,html.ios .chead .tierTrigger,html.ios .hubHead>.directory{
+ height:42px;background:var(--glass);border:1px solid var(--glassln);box-shadow:var(--glasssh);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);transition:transform .16s,background .15s}
+html.ios :is(.chead,.shead,.hubHead) :is(.ibtn,.directory,.aiconv,.tierTrigger):active{transform:scale(.93)}
+html.ios :is(.chead,.shead,.hubHead)>.ibtn{width:42px;border-radius:50%}
+html.ios :is(.chead,.shead,.hubHead)>.ibtn>.ic{width:21px;height:21px}
+html.ios .chead :is(.aiconv,.tierTrigger){border-radius:21px}
+html.ios :is(.chead,.hubHead){gap:8px}
+html.ios .hubHead>.directory{padding:0 15px;border-radius:21px;color:var(--text);font-size:14px;white-space:nowrap}
+html.ios .chead .who{padding:3px 4px;gap:9px}
+/* the header floats: messages and settings run on under it, up to the top edge of the screen */
+html.ios .main>:is(#chead,.chead:has(+.pane)){position:absolute;top:0;left:0;right:0;z-index:4;background:none;border:0;min-height:0;padding:var(--headtop) 12px 8px}
+html.ios .main>:is(#chead,.chead:has(+.pane))::before{content:'';position:absolute;inset:0 0 -16px;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--hd,var(--panel)) 92%,transparent) calc(100% - 40px),transparent);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+html.ios .main>#chead{--hd:var(--chatbg)}
+html.ios .main>#msgs,html.ios .main>.chead:has(+.pane)+.pane{padding-top:calc(var(--headtop) + 58px)}
+@media(max-width:759px){
+ html.ios .chead{padding-inline:12px}
+ /* the name opens the same page as the three dots, so the room goes to the name */
+ html.ios .main>#chead:not(:has(.aiconv)) #infoB{display:none}
+}
+@media(max-width:380px){
+ html.ios :is(.chead,.shead,.hubHead) :is(.ibtn,.aiconv,.tierTrigger),html.ios .hubHead>.directory{height:38px}
+ html.ios :is(.chead,.shead,.hubHead)>.ibtn{width:38px}
+ html.ios :is(.chead,.hubHead){gap:6px}
+ html.ios .main>#chead{padding-inline:10px}
+ html.ios .main>#chead .who{gap:7px}
+}
+/* 320 wide (an iPhone SE or mini with "Larger Text"): the name instead of the picture, otherwise only "Mila…" fits */
+@media(max-width:340px){html.ios .main>#chead .who>.av{display:none}}
+@media(max-width:480px){html.ios .auth .card{padding-top:max(40px,calc(env(safe-area-inset-top) + 26px))}}     /* some air between the clock and the logo */
+html.ios .auth :is(.lead,.legal){text-wrap:balance}
+/* iPad on its side: chat info lies over the chat. Next to it, the chat was squeezed to a narrow strip. */
+@media(min-width:1100px) and (max-width:1400px){
+ html.ios .drawer.on{position:fixed;top:var(--iptop,0px);right:0;bottom:0;z-index:40;width:380px;box-shadow:var(--shadow-lg)}
+}
+/* Continue with Apple, only in the app: black on light and white on dark, as Apple asks */
+.gbtn.apple{margin-bottom:10px;background:#000;color:#fff;box-shadow:none}
+:root.dark .gbtn.apple{background:#fff;color:#000}
+.aplogo{margin:-2px -3px 0 0;font:19px/1 -apple-system,system-ui,sans-serif}

@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as d:
   for i,(s,t,l) in enumerate([('VRT NWS','Twee gedetineerden ontsnapt uit gevangenis van Haren','nl'),('RTBF','Évasion à la prison de Haren : deux détenus en fuite','fr'),
     ('The Brussels Times','Two inmates escape from Haren prison overnight','en'),('BRUZZ','Ontsnapping uit gevangenis Haren: politie zoekt twee gedetineerden','nl'),
     ('BBC News','Two inmates escape from Haren prison in Brussels','en')]):
-   add(c,s,t,1+i*.2,language=l)
+   add(c,s,t,1+i*.2,language=l,image=('http://' if s=='RTBF' else 'https://')+'img.example/'+s.split()[0].lower()+'.jpg')
   # Four publishers only: not big enough
   for i,s in enumerate(['Reuters','The Guardian','NBC News','CBC News']):add(c,s,'Federal Reserve cuts interest rates by a quarter point again',2+i*.1)
  k.TOP_CACHE.clear()
@@ -60,6 +60,8 @@ with tempfile.TemporaryDirectory() as d:
  # Each language gets a report written in that language when there is one; nothing is invented for the others
  assert set(a['titles'])=={'nl','fr','en'},a['titles']
  assert a['titles']['fr']['source']=='RTBF' and 'Évasion' in a['titles']['fr']['title'] and a['titles']['nl']['source'] in ('VRT NWS','BRUZZ')
+ # The iPhone and iPad app shows the picture of that same report, never one of another publisher, and only over https
+ assert all(x['image']=='https://img.example/'+x['source'].split()[0].lower()+'.jpg' for x in [a,a['titles']['nl'],a['titles']['en']]) and a['titles']['fr']['image']=='',a
  # A finished translation of the lead story is used for a language nobody reported in
  lead=next(x for x in k.feed({'ids':[a['id']],'lang':'de'})['items'])
  src,fields,rev=k.translation_fields(lead)

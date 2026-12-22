@@ -114,7 +114,7 @@
 113|Deblocat
 114|Blocat
 115|Dezactivează notificările
-116|Fără sunet sau banner pe acest dispozitiv
+116|Fără sunet sau notificare, pe toate dispozitivele tale
 117|Informații contact
 118|Informații grup
 119|{n} membri
@@ -1140,3 +1140,15 @@
 1139|Întrebările tale
 1140|{n} mesaje
 1141|Ai trimis multe mesaje azi. Încearcă din nou mâine.
+1142|Aplicația pentru iPhone și iPad
+1143|Apelurile și notificările sunt activate
+1144|Apelurile și notificările nu sunt configurate încă
+1145|Serverul nostru are nevoie de o cheie de la Apple ca să sune iPhone-urile și iPad-urile. Creează una pe developer.apple.com › Certificates, Identifiers & Profiles › Keys, cu Apple Push Notifications service (APNs) bifat.
+1146|Cheia {e}, {n} dispozitive
+1147|Ultima problemă: {e}
+1148|Alege fișierul cheii (.p8)
+1149|Acesta nu e fișierul cheii. Numele lui începe cu AuthKey_ și se termină cu .p8.
+1150|Key ID și Team ID au fiecare 10 litere și cifre.
+1151|Continuă cu Apple
+1152|Înscrie-te cu Apple
+1153|Conectarea cu Apple nu e disponibilă acum.

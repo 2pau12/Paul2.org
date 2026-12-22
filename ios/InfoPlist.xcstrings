@@ -1,0 +1,211 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So people can hear you in calls, and to turn speech into a message."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zodat anderen je horen tijdens een gesprek, en om spraak om te zetten in een bericht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour qu’on t’entende pendant les appels, et pour dicter un message."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit dich andere bei Anrufen hören, und um Nachrichten zu diktieren."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca ceilalți să te audă în apeluri și ca să dictezi mesaje."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per farti sentire durante le chiamate e per dettare un messaggio."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For video calls, for photos you send, and to scan the code when you link a device."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor videogesprekken, voor foto’s die je stuurt en om de code te scannen als je een apparaat koppelt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les appels vidéo, les photos que tu envoies et pour scanner le code quand tu associes un appareil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Videoanrufe, für Fotos, die du sendest, und um den Code zu scannen, wenn du ein Gerät koppelst."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru apeluri video, pentru fotografiile pe care le trimiți și ca să scanezi codul când conectezi un dispozitiv."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per le videochiamate, per le foto che invii e per scansionare il codice quando colleghi un dispositivo."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To save a photo or video from a chat to your Photos."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om een foto of video uit een chat in je Foto’s te bewaren."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour enregistrer dans Photos une photo ou une vidéo d’une discussion."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ein Foto oder Video aus einem Chat in deinen Fotos zu sichern."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca să salvezi în Poze o fotografie sau un videoclip dintr-o conversație."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per salvare in Foto una foto o un video di una chat."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To turn what you say into text when you dictate a message."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om wat je zegt om te zetten in tekst als je een bericht dicteert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour transformer ta voix en texte quand tu dictes un message."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um deine Worte in Text umzuwandeln, wenn du eine Nachricht diktierst."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca să transforme în text ce spui când dictezi un mesaj."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per trasformare la tua voce in testo quando detti un messaggio."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So calls with somebody on the same Wi-Fi go straight from your phone to theirs."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zodat gesprekken met iemand op dezelfde wifi rechtstreeks van toestel naar toestel gaan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour que les appels avec quelqu’un sur le même Wi-Fi passent directement d’un appareil à l’autre."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit Anrufe mit jemandem im selben WLAN direkt von Gerät zu Gerät gehen."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca apelurile cu cineva din aceeași rețea Wi-Fi să meargă direct de la un dispozitiv la altul."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché le chiamate con chi è sulla stessa rete Wi-Fi passino direttamente da un dispositivo all’altro."
+          }
+        }
+      }
+    }
+  }
+}

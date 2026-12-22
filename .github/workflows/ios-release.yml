@@ -1,0 +1,31 @@
+# Sends a new version of the iPhone and iPad app to TestFlight. Start it by hand: Actions > "Send to TestFlight" > Run workflow.
+# It needs four secrets (Settings > Secrets and variables > Actions): APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_ISSUER_ID and
+# APPLE_KEY (the whole text of the .p8 file from App Store Connect > Users and Access > Integrations).
+name: Send to TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Kind of Mac (xcode-27 also fills the screen of an iPhone Duo, macos-15 starts sooner)
+        type: choice
+        options: [xcode-27, macos-15]
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Make the Xcode project
+        run: bash ios/CI/project.sh
+      - name: Test
+        run: bash ios/CI/build.sh Nefima && bash ios/CI/test.sh "iPhone 17 Pro"
+      - name: Build and send
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+          KEY: ${{ secrets.APPLE_KEY }}
+          BUILD: ${{ github.run_number }}
+        run: bash ios/CI/release.sh

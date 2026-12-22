@@ -30,7 +30,7 @@ function shell(){if($('#app'))return;ptrInit();setTimeout(instBtn,0);setTimeout(
 const NAVW={Home:{en:'Home',nl:'Home',fr:'Accueil',de:'Startseite',it:'Home',ro:'Acasă'},Search:{en:'Search',nl:'Zoeken',fr:'Rechercher',de:'Suchen',it:'Cerca',ro:'Caută'}};
 const tabL=l=>NAVW[l]?NAVW[l][LANG]||NAVW[l].en:l==='Notifications'?Notif.w(0):Hub.label(l)||(l==='Thaleon'?'Thaleon':t(l)),tabT=l=>l==='Thaleon'?t('Ask Thaleon'):tabL(l);
 // the gear next to the picture and name opens Settings; the picture and name themselves are not clickable
-function railMe(){const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
+function railMe(){if(me())$$('.phMe').forEach(x=>{x.innerHTML=av(me(),'sm')});const b=$('.rail .me');if(b&&me())b.innerHTML=av(me(),'sm')+'<span class="rl person"><b>'+esc(uname(me()))+'</b><small>'+esc(uhandle(me()))+'</small></span><button class="ibtn meSet'+(ROUTE.tab==='settings'?' on':'')+'" type="button" data-tab="settings" title="'+t('Settings')+'" aria-label="'+t('Settings')+'">'+I('settings')+'</button>'}
 function badges(){const rk=new Set(REM.list.filter(x=>!x.done&&Rem.due(x)).map(x=>x.chat)),n=[...S.convs.values()].reduce((a,c)=>a+(c.unread&&c.kind!=='o'&&!PREFS.muted[c.key]?1:0),0)+[...rk].filter(k=>!(S.convs.get(k)||{}).unread).length,r=S.reqs.filter(x=>x.to===meId()).length,m=S.missed||0;
  const set=(k,v)=>$$('[data-tab="'+k+'"] .badge').forEach(b=>{b.textContent=v>99?'99+':v;b.classList.toggle('hidden',!v)});
  set('chats',n);set('notifications',Notif.count());set('contacts',r);set('calls',m);document.title=(n?'('+n+') ':'')+'Nefima'}
@@ -41,7 +41,10 @@ async function route(){if(!me())return;if(location.hash==='#/profile'||location.
  document.body.classList.toggle('hub-open',['news','search','profile'].includes(r.view));const detail=['news','search','profile','u','g','o','p','add','invite','join','chess'].includes(r.view)||(r.view==='settings'&&r.id)||r.view==='call';
  document.body.classList.toggle('open',!!detail);document.body.classList.toggle('subpage',['new','newgroup'].includes(r.view));document.body.classList.toggle('thaleon',r.view==='a');
  drawSide();await drawMain();if(me())drawDrawer()}   // an old login can end while the page is drawn
-window.addEventListener('hashchange',()=>{closeSheet();route()});
+// #/privacy, #/rules and #/support work without an account too: the App Store links to them
+function publicDoc(){const doc={'#/privacy':privacyDoc,'#/rules':rulesDoc,'#/support':me()?null:supportDoc}[location.hash];if(!doc)return;
+ if(me())history.replaceState(null,'','#/chats');setTimeout(doc,me()?600:0)}
+window.addEventListener('hashchange',()=>{closeSheet();publicDoc();route()});
 window.addEventListener('resize',()=>{if(ROUTE.view==='settings'&&!ROUTE.id&&isWide())go('#/settings/account')});
 
 /* ---------- side panel ---------- */
@@ -293,7 +296,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me()){cat
 /* ---------- start ---------- */
 // what parts that left the app (stories, Map, voice, study planner) once kept on this device
 function dropOld(){try{for(const k of Object.keys(localStorage))if(/^(p2m-(sseen$|map-|nav-(mode|voice)$|hey-|th-city-|week-|tier-calendar-)|p2-brief-day-)/.test(k))localStorage.removeItem(k)}catch(e){}}
-async function boot(){if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
+async function boot(){if(window.P2_AWAY)return;if(NAT.on)await NAT.start();if(await Move.take())return location.reload();dropOld();applyPrefs();if(!$('#loading'))document.body.insertAdjacentHTML('beforeend','<div class="loading" id="loading"><div class="lmid"><div class="logo">'+logo()+'</div><div class="lname">'+wordmark()+'</div></div><div class="lbar"><i></i></div></div>');
  const back=await Auth.googleBack();
  if(back&&back.auth)setAuth(back.auth);
  // Someone who is signed in sees the app at once, and the sign-in is renewed meanwhile. Waiting for that first cost
@@ -307,12 +310,13 @@ async function boot(){if(await Move.take())return location.reload();dropOld();ap
  const jm=/^#\/join\/([A-Za-z0-9]{16,40}(?:\/[A-Za-z0-9_-]{20,60})?)/.exec(location.hash);if(jm)LS.set('p2m-join',jm[1]);
  const im=/^#\/invite\/([A-Za-z0-9_]{3,20})/.exec(location.hash);if(im&&!me()){LS.set('p2m-inv',{c:im[1]});history.replaceState(null,'','#/chats');return authScreen('signup')}
  if(!me()&&location.hash==='#/signup'){history.replaceState(null,'','#/chats');return authScreen('signup')}
+ publicDoc();
  if(!me())return authScreen('login');
  startApp(back&&back.auth&&back.auth.meta&&back.auth.meta.isNew)}
-async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
+async function startApp(isNew){if(!me().verified)return authScreen('verify',{isNew});stat(NAT.on?'app-open-ios':standalone()?'app-open-installed':'app-open','Opened the app',1);if(isNew)stat('signup','New account',1);$('#auth')&&$('#auth').remove();ReadSync.start();loadServerPrefs();shell();railMe();RT.on(onLive);RT.start();Viewing.start();
  if(window.crypto&&crypto.subtle){if(Link.needed())Link.screen();else E2E.key().then(()=>{Backup.sync();Backup.nudge()}).catch(()=>{})}
  const pj=LS.get('p2m-join');if(pj){LS.set('p2m-join',null);if(ROUTE.view!=='join')history.replaceState(null,'','#/join/'+pj)}
- route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();afterFirstLoad();Call.poll();
+ route();await loadAll();if(ROUTE.view==='u'||ROUTE.view==='g')Conv.head();afterFirstLoad();Call.poll();if(NAT.on)NAT.ready();
  if(isNew)setTimeout(()=>{go('#/settings/account');toast(t('Welcome to Nefima! Pick a name and a picture.'))},300)}
 window.onAuthChange=()=>{if(!me()){document.body.classList.remove('hub-open');Hub.reset();S.convs.clear();REM.list=[];REM.fired.clear();S.loaded=false;S.read=null;ReadSync.id='';clearTimeout(ReadSync.timer);CUR=null;Call.hangup&&Call.hangup(true);const a=$('#app');if(a)a.remove();authScreen('login')}};
 /* keep the layout the size of the visible screen (phone keyboards) */

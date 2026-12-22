@@ -89,7 +89,10 @@ const Auth={
   history.replaceState(null,'',location.pathname+'#/chats');const o=LS.get('paul2-oauth');LS.set('paul2-oauth',null);
   if(err)return{error:err==='access_denied'?'':t('Google said: ')+err};
   if(!o||o.state!==state)return{error:t('The Google login got interrupted. Please try again in the same browser.')};
-  try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:{provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/',createData:{age_ok:!!o.age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000)),inviter:o.age?(LS.get('p2m-inv')||{}).c||(LS.get('p2m-inv')||{}).u||'':''}}});if(o.age)LS.set('p2m-inv',null);return{auth:a}}
+  return Auth.oauth({provider:o.provider,code,codeVerifier:o.verifier,redirectURL:location.origin+'/'},o.age)},
+ // Google (above) and Apple (native.js) both end here. person: what else is known about somebody new
+ async oauth(body,age,person){const inv=LS.get('p2m-inv')||{},createData=Object.assign({age_ok:!!age,emailVisibility:false,username:'user'+String(Math.floor(100000+Math.random()*900000)),inviter:age?inv.c||inv.u||'':''},person);
+  try{const a=await req('/api/collections/users/auth-with-oauth2',{noAuth:1,body:Object.assign({createData},body)});if(age)LS.set('p2m-inv',null);return{auth:a}}
   catch(e){if(e.data&&e.data.mfaId)return{mfaId:e.data.mfaId};return{error:e.message}}},
  signup:(b)=>req('/api/collections/users/records',{body:Object.assign({emailVisibility:false},b),noAuth:1}),
  verify:email=>req('/api/collections/users/request-verification',{body:{email,lang:LANG},noAuth:1}),

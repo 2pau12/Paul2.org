@@ -66,7 +66,7 @@ function wireProfile(root,u,again){
 
 function drawerHead(title){return'<header class="chead"><button class="ibtn" type="button" id="dx" aria-label="'+t('Close')+'">'+I('x')+'</button><span class="who"><b style="font-size:17px">'+esc(title)+'</b></span></header>'}
 function closeDrawerBtn(){const b=$('#dx');if(b)b.onclick=()=>go('#/'+ROUTE.view+'/'+ROUTE.id)}
-function muteItem(key){const m=PREFS.muted[key];return'<label class="item">'+I(m?'belloff':'bell')+'<span class="t"><b>'+t('Mute notifications')+'</b><small>'+t('No sound or banner on this device')+'</small></span><span class="sw"><input type="checkbox" id="mute"'+(m?' checked':'')+'><i></i></span></label>'}
+function muteItem(key){const m=PREFS.muted[key];return'<label class="item">'+I(m?'belloff':'bell')+'<span class="t"><b>'+t('Mute notifications')+'</b><small>'+t('No sound or banner, on all your devices')+'</small></span><span class="sw"><input type="checkbox" id="mute"'+(m?' checked':'')+'><i></i></span></label>'}
 function wireMute(key){const m=$('#mute');if(m)m.onchange=()=>{const mu=Object.assign({},PREFS.muted);if(m.checked)mu[key]=1;else delete mu[key];savePrefs({muted:mu});fillChats();badges()}}
 async function userInfo(d,id){const u=await user(id);d.innerHTML=drawerHead(t('Contact info'))+'<div class="pane"><div class="wrap" style="padding-top:0">'+profileBody(u).replace('<div class="group">','<div class="group">'+muteItem('u:'+id).replace('class="item"','class="item" style="color:var(--text)"')+remindItem('u:'+id))+'</div></div>';
  closeDrawerBtn();wireMute('u:'+id);wireRemind('u:'+id);wireProfile(d,u,()=>userInfo(d,id))}

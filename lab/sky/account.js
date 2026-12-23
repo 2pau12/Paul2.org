@@ -54,7 +54,7 @@ export function makeAccount({ keep, changed, save, more }) {
         if (!isMail(email)) return "That email doesn't look right."; if (pass.length < 8) return 'Your password needs at least 8 characters.'; if (!ok) return 'Please tick the box first.';
         for (let i = 0; i < 6; i++) { // the server wants a username, this page never shows it
           const r = await call(USERS + 'records', { body: { email, password: pass, passwordConfirm: pass, username: 'user' + String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000), age_ok: true, emailVisibility: false } }), d = r.data.data || {};
-          if (r.ok) { await call(USERS + 'request-verification', { body: { email } }); return (await enter(email, pass)) && void show({ title: 'Your account is ready', text: "Only logging in didn't work right away. Try it once more.", go: 'Log in', run: () => { login(); } }); }
+          if (r.ok) { dispatchEvent(new Event('joined')); await call(USERS + 'request-verification', { body: { email } }); return (await enter(email, pass)) && void show({ title: 'Your account is ready', text: "Only logging in didn't work right away. Try it once more.", go: 'Log in', run: () => { login(); } }); }
           if (/username/i.test(r.data.message || '') || d.username) continue;
           return trouble(r, d.email ? (d.email.code === 'validation_not_unique' ? 'There is already an account with this email. Log in with it.' : "That email doesn't work. Try another one.") : d.password ? 'Try another password: ' + d.password.message : r.data.message || "That didn't work. Try again.");
         }

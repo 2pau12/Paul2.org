@@ -1,0 +1,19 @@
+// How often each page is opened, for GoatCounter: one tiny picture per visit to a page. No script of theirs, no cookies,
+// nothing about who you are or what is above you. Only on the real site, and not for test programs.
+const HOME = 'https://oradaro.goatcounter.com/count', on = /^(www\.)?oradaro\.com$/.test(location.hostname) && !navigator.webdriver;
+let last = '', first = true;
+
+export function count(page, event) {
+  if (!on || (!event && page === last)) return;
+  const q = new URLSearchParams({ p: event ? page : '/' + page, t: page, s: [screen.width, screen.height, devicePixelRatio || 1], rnd: Math.random().toString(36).slice(2, 8) });
+  if (event) q.set('e', '1'); else last = page;
+  // where somebody came from, and ?ref= or ?utm_ from an advert: only with the first page
+  if (first) { let r = ''; try { r = new URL(document.referrer).host; } catch { /* opened directly */ } if (r && r !== location.host) q.set('r', document.referrer); if (location.search) q.set('q', location.search); first = false; }
+  new Image().src = `${HOME}?${q}`;
+}
+
+const page = () => count(document.documentElement.dataset.page || 'sats');
+page();
+new MutationObserver(page).observe(document.documentElement, { attributes: true, attributeFilter: ['data-page'] });
+for (const id of ['look', 'look-1']) document.getElementById(id)?.addEventListener('click', () => count('look-up', true));
+addEventListener('joined', () => count('new-account', true));

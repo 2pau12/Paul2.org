@@ -172,8 +172,8 @@ class Source:
         self.failed, self.wide_rest = 0, 0           # pieces of the map: how often in a row it didn't work, and until when they are left alone
         self.no_time, self.no = 0, []                # no_time: how often in a row it was too busy for the rest; no: what it said when it sent no planes, see note()
 
-    def may(self, what=0):
-        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas."""
+    def may(self, what=0, again=False):
+        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. again: a question it had no time for is asked once more, four places a minute are kept for those."""
         t = time.time()
         with self.lock:
             self.asked = [q for q in self.asked if q[0] > t - 86400]
@@ -183,7 +183,7 @@ class Source:
             if what == WIDE:  # the areas come first: these get what is left of a minute, and never all of it
                 left = 1 - n[WIDE] / max(1, self.wide)
                 most = min(self.minute - max(8, last.count(AREA) + 3) - last.count(MARK), 99 if left > .4 else 12 if left > .15 else 6)  # little left of the day's: slower, so that it lasts
-                full = full or last.count(WIDE) >= most or t - self.tight < 45 or t < self.wide_rest
+                full = full or last.count(WIDE) >= most + 4 * again or t - self.tight < 45 or t < self.wide_rest
             busy = sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1)
             if busy and what in (AREA, MARK):
                 self.tight = t
@@ -240,7 +240,7 @@ class Source:
             if s != 503 or after(h) > 8:
                 break
             time.sleep(max(pause, after(h)) + random.random())
-            if not self.may(what):
+            if not self.may(what, True):
                 break
             s, b, h, _ = self.send(url, what)
             no[4] += 1

@@ -198,7 +198,7 @@ export function passes(rec, spot, from, hours, minAlt = 10, sees = null, high = 
 // A plane that leans over goes on in its curve, which soon gets wider. Measured with real planes: 20 seconds after their last signal that halves the error, from 326 to 168 metres.
 const BEND = 20, course = (p, s) => (p.track || 0) + (p.turn && s > 0 ? p.turn * BEND * (1 - Math.exp(-s / BEND)) : 0);
 export function planeNow(p, date) {
-  const dt = clamp((+date - p.at) / 1000, -120, p.mine ? 300 : 120), v = (p.kt || 0) * 1.852 / 3600; let d = v * dt / 6371, b = (p.track || 0) * RAD;
+  const dt = clamp((+date - p.at) / 1000, -120, p.mine || p.wide ? 300 : 120), v = (p.kt || 0) * 1.852 / 3600; let d = v * dt / 6371, b = (p.track || 0) * RAD;
   if (p.turn && dt > 0) { let x = 0, y = 0; const n = Math.ceil(dt / 2), h = dt / n; for (let i = 0; i < n; i++) { const a = course(p, (i + .5) * h) * RAD; x += Math.sin(a); y += Math.cos(a); } d = Math.hypot(x, y) * v * h / 6371; b = Math.atan2(x, y); }
   const la = p.lat * RAD, la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
   const lo2 = p.lon * RAD + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));

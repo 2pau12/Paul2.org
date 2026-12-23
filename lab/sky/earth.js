@@ -18,6 +18,7 @@ export function offGlobe(v) {
   return { lat: Math.asin(clamp(v[1] / r, -1, 1)) * DEG, lon: Math.atan2(v[0], v[2]) * DEG, km: (r - 1) * EARTH_KM };
 }
 const gst = (date) => S.gstime(date) * DEG; // how far the Earth has turned
+const STEP = 8000; // ms: so long the graphics card moves the many planes on by itself
 // The point of the Earth right under the Sun, Moon or a planet, and how far away it is.
 export function under(name, date) {
   const e = A.Equator(name, date, new A.Observer(0, 0, 0), true, false);
@@ -257,21 +258,22 @@ ${HID}
 void main(){ if (behind(v_p * max(1., 1. / length(v_p)))) discard; float a = clamp(u_w * .5 + .5 - abs(v_s), 0., 1.) * v_al * u_c.a; o = vec4(u_c.rgb * a, a); }`;
 const SHIP_V = `#version 300 es
 precision highp float;
-in vec3 a_a, a_b; in vec4 a_i; uniform mat4 u_m; uniform vec2 u_px, u_grid; uniform float u_light; out vec2 v_uv; flat out vec4 v_rim; flat out vec2 v_x;
+in vec3 a_a, a_b; in vec4 a_i; uniform mat4 u_m; uniform vec2 u_px, u_grid; uniform vec3 u_all; uniform float u_light; uniform vec4 u_ink; out vec2 v_uv; flat out vec4 v_rim; flat out vec2 v_x; // u_all: how far on the way from a to b, half the width, how solid
 ${HID}
 void main(){
-  vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.;
-  vec4 A = u_m * vec4(a_a, 1.), B = u_m * vec4(a_b, 1.);
-  if (A.w <= 0. || behind(a_a)) { gl_Position = vec4(9., 9., 0., 1.); return; }
+  vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.; vec3 p = mix(a_a, a_b, u_all.x);
+  vec4 A = u_m * vec4(p, 1.), B = u_m * vec4(p + a_b - a_a, 1.);
+  if (A.w <= 0. || behind(p)) { gl_Position = vec4(9., 9., 0., 1.); return; }
   vec2 d = (B.xy / B.w - A.xy / A.w) / u_px; d = length(d) > 0. ? normalize(d) : vec2(0., 1.);
-  gl_Position = vec4(A.xy + (q.x * vec2(d.y, -d.x) + q.y * d) * a_i.y * u_px * A.w, 0., A.w);
+  gl_Position = vec4(A.xy + (q.x * vec2(d.y, -d.x) + q.y * d) * a_i.y * u_all.y * u_px * A.w, 0., A.w);
   v_uv = (vec2(mod(a_i.x, u_grid.x), floor(a_i.x / u_grid.x)) + vec2(q.x * .5 + .5, .5 - q.y * .5)) / u_grid;
   bool gold = a_i.z > 1.5 && u_light > .5; // a yellow edge around a white plane is lost on the light map: there the plane itself is yellow
-  v_rim = a_i.z > .5 && !gold ? vec4(1., .776, .16, 1.) : a_i.z < -.5 ? (u_light > .5 ? vec4(1.) : vec4(.86, .9, .96, .5)) : u_light > .5 ? vec4(.13, .16, .2, gold ? 1. : .9) : vec4(.03, .035, .045, .9); v_x = vec2(a_i.w, gold ? -1. : 1.);
+  v_rim = a_i.z > .5 && !gold ? vec4(1., .776, .16, 1.) : a_i.z < -.5 ? (u_light > .5 ? vec4(1.) : vec4(.86, .9, .96, .5)) : u_light > .5 ? vec4(.13, .16, .2, gold ? 1. : .9) : vec4(.03, .035, .045, .9); v_x = vec2(a_i.w * u_all.z, gold ? -1. : 1.);
+  if (a_i.z == 0.) { v_x.y = 2.; if (u_light > .5) v_rim = mix(v_rim, vec4(1.), u_ink.a); } // small ones are drawn in one colour, their picture would only be a grey spot
 }`;
 const PIC_F = `#version 300 es
-precision mediump float; in vec2 v_uv; flat in vec4 v_rim; flat in vec2 v_x; uniform sampler2D u_t, u_r; out vec4 o;
-void main(){ vec4 t = texture(u_t, v_uv); float r = texture(u_r, v_uv).a * v_rim.a * (1. - t.a); o = vec4(t.rgb * (v_x.y < 0. ? vec3(1., .79, .2) : vec3(v_x.y)) + v_rim.rgb * r, t.a + r) * v_x.x; }`;
+precision mediump float; in vec2 v_uv; flat in vec4 v_rim; flat in vec2 v_x; uniform sampler2D u_t, u_r; uniform highp vec4 u_ink; out vec4 o;
+void main(){ vec4 t = texture(u_t, v_uv); if (v_x.y > 1.5) t.rgb = mix(t.rgb, u_ink.rgb * t.a, u_ink.a); float r = texture(u_r, v_uv).a * v_rim.a * (1. - t.a); o = vec4(t.rgb * (v_x.y < 0. ? vec3(1., .79, .2) : vec3(min(v_x.y, 1.))) + v_rim.rgb * r, t.a + r) * v_x.x; }`;
 
 // Asking whether a program is right makes the page wait until it is ready, on Windows up to a few tenths of a second each. So first all of them are handed over and get ready side by side; then they are asked.
 function programs(gl, list) {
@@ -358,7 +360,7 @@ async function getTile({ url }, abort) { const r = await fetch(url, { signal: ab
 
 export class Earth {
   constructor(el, o = {}) {
-    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.reach = 99; // reach: nothing is drawn higher than that, in radii of the Earth. For the opening
+    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.fleet = []; this.fleetAt = -1e9; this.fleetShow = 1e9; this.fleetFade = 1; this.crowd = 1; this.you = null; this.only = this.pick = -1; this.back = 0; this.reach = 99; // reach: nothing is drawn higher than that, in radii of the Earth. For the opening
     this.cost = this.slow = this.beat = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
     this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
     this.look = o.theme; this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
@@ -408,6 +410,14 @@ export class Earth {
   setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
   // planes and stations: { id, shape: which picture, size, sat: hangs in space, pick, tail, at(t) -> { a, b: where it is and where it flies, alpha, over } }
   setShips(list) { this.ships = list; }
+  // The planes of the whole visible map, up to a few thousand. For each its place now and eight seconds later is worked out, and in between the graphics card moves them along.
+  // list: { id, shape, size, at(t): [place, place eight seconds later, how solid] }, the first ones are drawn when not all of them have room
+  setFleet(list) { this.fleet = list; this.fleetAt = -1e9; if (list.length || this.fleetHad) this.map.triggerRepaint(); this.fleetHad = list.length > 0; }
+  fly(t) {
+    if (t >= this.fleetAt && t < this.fleetAt + STEP) return; const l = this.fleet, d = this.fleetD = new Float32Array(l.length * 10); this.fleetAt = t;
+    for (let i = 0, k = 0; i < l.length; i++, k += 10) { const [a, b, al] = l[i].at(t); d[k] = a[0]; d[k + 1] = a[1]; d[k + 2] = a[2]; d[k + 3] = b[0]; d[k + 4] = b[1]; d[k + 5] = b[2]; d[k + 6] = l[i].shape; d[k + 7] = l[i].size; d[k + 9] = al; } this.fleetNew = true;
+  }
+  inFleet(i, t) { const d = this.fleetD, k = i * 10, f = clamp((t - this.fleetAt) / STEP, 0, 1); return d && k < d.length && d[k + 9] > 0 ? [0, 1, 2].map((j) => d[k + j] + (d[k + 3 + j] - d[k + j]) * f) : null; } // where one of them is
   half(s) { return (s.sat ? this.most : s.pick ? Math.max(this.plane, 32) : this.plane) * (s.size || 1) * .5; } // half its width in pixels
   setLine(id, pts, o) { // a line that only moves keeps its place in the graphics card
     const old = this.lines.find((l) => l.id === id), { v, b } = old || {}; this.lines = this.lines.filter((l) => l !== old);
@@ -485,7 +495,7 @@ export class Earth {
   flatness() { return clamp((this.map.getZoom() - 3.4) / 1.4, 0, 1); }
   // how wide the pictures are, in pixels, before their own size: satellites at most, planes always
   get most() { const z = this.map.getZoom(); return clamp(z < 5 ? 22 + z * 2 : 32 + (z - 5) * 5, 18, 46); }
-  get plane() { return clamp(15 + this.map.getZoom() * 3, 14, 42); }
+  get plane() { return Math.max(11, clamp(15 + this.map.getZoom() * 3, 14, 42) * this.crowd); } // crowd: smaller where many of them share the screen
   wide(i) { const v = this.satAt(i), r = v ? Math.hypot(...v) : 1; return Math.min(this.most, this.perKm() * (r < 1.32 ? 112 : r < 5.6 ? 3000 : 300)) * (this.pics ? this.pics[i * 2 + 1] : 1); }
   nearest(pt, reach = 22) {
     let best = null; if (!this.sats || !this.m) return null;
@@ -628,7 +638,7 @@ export class Earth {
     }
   }
   thingsLayer() {
-    const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, pics = null;
+    const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, fv, fb, pics = null;
     // The pictures: their colours, and the same shapes a little fatter for the line around them.
     const picture = (gl, unit, im) => {
       const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -639,7 +649,7 @@ export class Earth {
     const tails = (gl, at, t, both, px, flat) => {
       const d = [], W = clamp(64 / (.23 * E.perKm()), 25, 330) * 1000;
       E.ships.forEach((s, i) => {
-        if (!s.tail || !(at[i].alpha > 0)) return; let b = at[i].a, tb = t; const al = at[i].alpha * (s.pick ? 1 : .8);
+        if (!s.tail || !(at[i].alpha > 0)) return; let b = at[i].a, tb = t; const al = at[i].alpha * (s.pick ? 1 : .8 * clamp((E.plane - 13) / 8, 0, 1)); if (!al) return;
         for (let k = s.tail.length - 1; k >= 0 && tb > t - W; k--) {
           let [ta, a] = s.tail[k]; if (ta >= tb) continue; if (ta < t - W) { const f = (t - W - ta) / (tb - ta); a = a.map((v, j) => v + (b[j] - v) * f); ta = t - W; }
           d.push(...a, ...b, (1 - (t - ta) / W) * al, (1 - (t - tb) / W) * al); b = a; tb = ta;
@@ -652,7 +662,7 @@ export class Earth {
     return {
       id: 'things', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = wv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
+        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = wv = fv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
         ba = gl.createBuffer(); bb = gl.createBuffer(); bk = gl.createBuffer(); bs = gl.createBuffer();
         sv = gl.createVertexArray(); gl.bindVertexArray(sv); E.buf(gl, SP.a.a_a, 3, null, { b: ba }); E.buf(gl, SP.a.a_b, 3, null, { b: bb }); E.buf(gl, SP.a.a_k, 1, null, { b: bk }); E.buf(gl, SP.a.a_s, 2, null, { b: bs });
         bv = gl.createVertexArray(); gl.bindVertexArray(bv); E.buf(gl, BP.a.a_a, 3, null, { b: ba, div: 1 }); E.buf(gl, BP.a.a_b, 3, null, { b: bb, div: 1 }); E.buf(gl, BP.a.a_k, 1, null, { b: bk, div: 1 }); E.buf(gl, BP.a.a_s, 2, null, { b: bs, div: 1 });
@@ -697,9 +707,15 @@ export class Earth {
           both(SP); move(SP); size(SP); gl.uniform1f(SP.u.u_pics, pics ? 1 : 0); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, n);
           if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, pick); gl.bindVertexArray(bv); for (const over of E.only >= 0 || E.perKm() > 1 || flat <= .5 ? [0, 1] : [1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } } // what is over your head comes last; from the middle distance the others are only dots
         }
+        const ship = (all) => { both(HP); sheet(gl, HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0); gl.uniform3fv(HP.u.u_all, all); const k = clamp((27 - E.plane) / 7, 0, 1); gl.uniform4fv(HP.u.u_ink, E.light ? [.1, .11, .14, k] : [1, 1, 1, k]); };
+        if (pics && E.fleet.length && E.fleetFade > 0) {
+          if (!fv) { fb = gl.createBuffer(); fv = gl.createVertexArray(); gl.bindVertexArray(fv); E.buf(gl, HP.a.a_a, 3, null, { b: fb, div: 1, stride: 40 }); E.buf(gl, HP.a.a_b, 3, null, { b: fb, div: 1, stride: 40, off: 12 }); E.buf(gl, HP.a.a_i, 4, null, { b: fb, div: 1, stride: 40, off: 24 }); E.fleetAt = -1e9; }
+          gl.bindVertexArray(fv); E.fly(t); if (E.fleetNew) { E.fleetNew = false; gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, E.fleetD, gl.DYNAMIC_DRAW); }
+          ship([(t - E.fleetAt) / STEP, E.plane * .5, E.fleetFade]); gl.bindVertexArray(fv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.min(E.fleet.length, E.fleetShow));
+        }
         if (pics && E.ships.length) {
           const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => { const p = s.at(t), r = s.sat ? Math.hypot(...p.a) : 0; return r > E.reach ? { ...p, a: p.a.map((v) => v * E.reach / r), b: p.b.map((v) => v * E.reach / r) } : p; }); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
-          both(HP); sheet(gl, HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0);
+          ship([0, 1, 1]);
           gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length);
         }
         gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);

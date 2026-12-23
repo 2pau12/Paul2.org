@@ -17,16 +17,27 @@ import kit
 from kit import Matrix, Vector, bpy, rot
 
 import air
+import fleet
+import relay
 import rockets
+import ships
 import space
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'art', 'things')
 FRAME, TURNS, CELL = (400, 216), 9, 144
-# from where a satellite is drawn for the map: straight onto its wings
-FACE = dict(starlink=(0, 90), starlink1=(90, 6), bluebird=(0, 90), oneweb=(0, 41), navigation=(0, 19), tv=(0, 26), photos=(0, 37), weather=(0, 31), science=(90, 90), phone=(0, 45), military=(0, 30), stage=(90, 90), cube=(0, 6), other=(0, 37), iss=(0, 4), tiangong=(0, 14), ball=(-20, 16), sphere=(-20, 16))
+# from where a satellite is drawn for the map: straight onto its wings, except for these
+FACE = dict(dove=(0, -4), glonassm=(0, -24), bluebird=(0, 90), hubble=(90, 90), stage=(90, 90), stub=(90, 90), cube=(0, 6), iss=(0, 4), tiangong=(0, 14), ball=(-20, 16), sphere=(-20, 16), gonets=(0, -62), msg=(0, 12), grace=(0, 62), cryosat=(0, 62), sentinel6=(0, 62), swarm=(0, 62),
+            nisar=(52, 8), smap=(-30, 10), swot=(0, 50), sentinel1=(0, 60), tdrs=(0, -84), bigdish=(0, -52), iceye=(0, -46), lemur=(0, -20), starlink1=(90, 6), dragon=(90, 64), cygnus=(90, -74))
+SATS = {**relay.MODELS, **fleet.MODELS, **space.MODELS, **ships.MODELS}
 VIEW = dict(heavy=(0, 62))
-ICONS = list(space.MODELS) + list(air.MODELS)
+ICONS = list(SATS) + list(air.MODELS)
+
+
+def facing():
+    """Azimuth and elevation of the side the solar cells look to."""
+    v = kit.FACING[0]
+    return math.degrees(math.atan2(v.x, -v.y)), math.degrees(math.asin(max(-1, min(1, v.z))))
 
 
 def meshes():
@@ -72,18 +83,18 @@ def row(name, work):
 
 def render(work, names, small=False):
     os.makedirs(work, exist_ok=True)
-    for kind, models in (('space', space.MODELS), ('air', air.MODELS), ('rocket', rockets.MODELS)):
+    for kind, models in (('space', SATS), ('air', air.MODELS), ('rocket', rockets.MODELS)):
         for n, make in models.items():
             if (names and n not in names) or (small and kind == 'rocket'):
                 continue
             kit.reset()
             v = make() or {}
-            kit.studio()
+            kit.studio(sun=(48, 0, -58) if v.get('el', 0) > -20 else (102, 0, -48))  # what is drawn from below gets its light from there too
             if small:
-                kit.shoot(os.path.join(work, n + '-icon.png'), *FACE.get(n, (90, 90)), size=CELL * 2, samples=48, ortho=True)
+                kit.shoot(os.path.join(work, n + '-icon.png'), *(FACE.get(n) or facing() if kind == 'space' else (90, 90)), size=CELL * 2, samples=48, ortho=True)
             elif kind == 'space':
-                kit.shoot(os.path.join(work, n + '.png'), v['az'], v['el'], 960 if n in ('iss', 'tiangong') else 720, samples=96, roll=v.get('roll', 0))
-                kit.shoot(os.path.join(work, n + '-icon.png'), *FACE[n], size=CELL * 2, samples=64, ortho=True)
+                kit.shoot(os.path.join(work, n + '.png'), v['az'], v['el'], 960 if n in ('iss', 'tiangong') else 720, samples=48, roll=v.get('roll', 0))
+                kit.shoot(os.path.join(work, n + '-icon.png'), *(FACE.get(n) or facing()), size=CELL * 2, samples=40, ortho=True)
             elif kind == 'rocket':
                 a, e = VIEW.get(n, (0, 8))
                 kit.shoot(os.path.join(work, n + '.png'), a, e, 640, samples=64, lens=120, roll=52)
@@ -105,7 +116,7 @@ def pack(work):
         c = ImageEnhance.Color(im.convert('RGB')).enhance(colour).point([min(255, round(255 * (v / 255) ** gamma * light)) for v in range(256)] * 3)
         c.putalpha(im.getchannel('A'))
         return c
-    for n in list(space.MODELS) + list(rockets.MODELS):
+    for n in list(SATS) + list(rockets.MODELS):
         im = trim(Image.open(os.path.join(work, n + '.png')).convert('RGBA'))
         if n in rockets.MODELS:
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
@@ -124,7 +135,7 @@ def pack(work):
         im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
         im = tone(im, 1, 1, 1.2) if n in air.MODELS else tone(im, .8, 1.3)
         o.paste(im, (i % cols * CELL + (CELL - im.width) // 2, i // cols * CELL + (CELL - im.height) // 2))
-    put(o, 'icons', 90)
+    put(o, 'icons', 80)
     print(json.dumps(book))
 
 

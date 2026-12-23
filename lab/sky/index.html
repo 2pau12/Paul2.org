@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
@@ -23,6 +23,8 @@
 <link rel="modulepreload" href="truth.js">
 <link rel="modulepreload" href="earth.js">
 <link rel="modulepreload" href="things.js">
+<link rel="modulepreload" href="about.js">
+<link rel="modulepreload" href="launch.js">
 <link rel="modulepreload" href="up.js">
 <link rel="modulepreload" href="pack.js">
 <link rel="modulepreload" href="look.js">
@@ -104,6 +106,8 @@
     <div id="tab-rockets" hidden>
       <h1 id="rockets-h">Next rockets</h1>
       <ol id="rockets" class="times"></ol>
+      <h2 id="flown-h" hidden>Flown in the last days</h2>
+      <ol id="flown" class="times"></ol>
     </div>
 
     <div id="tab-places" hidden>
@@ -155,10 +159,13 @@
     <div id="card-pic"></div>
     <h1 id="card-t"></h1>
     <p id="card-w"></p>
+    <p id="card-m" hidden></p>
+    <p id="card-h" hidden><b></b> <span></span></p>
     <p id="card-s"></p>
     <div class="row-btn"><button id="card-go" class="main" type="button">Point me to it</button><button id="card-follow" class="soft" type="button">Follow it</button></div>
     <dl id="card-f" class="facts"></dl>
     <ol id="card-next" class="times"></ol>
+    <div id="card-more"></div>
     <p id="card-src" class="dim"></p>
   </section>
 </main>

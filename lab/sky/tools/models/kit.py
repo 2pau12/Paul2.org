@@ -8,11 +8,13 @@ import bmesh
 from mathutils import Matrix, Vector
 
 MATS = {}
+FACING = []  # where the solar cells of the model look, the small pictures are taken from there
 
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MATS.clear()
+    FACING.clear()
     random.seed(4)
 
 
@@ -113,6 +115,15 @@ def cells(name, a, b_, line, cell=(0.4, 0.2), gap=0.02, rough=0.2, metal=0.25):
     b.inputs['Coat Weight'].default_value = 0.22
     b.inputs['Coat Roughness'].default_value = 0.08
     MATS[name] = m
+    return m
+
+
+def veil(name, colour, a=0.5, metal=0.7, rough=0.4):
+    """Something one can partly see through, like the mesh of a large folding dish."""
+    if name in MATS:
+        return MATS[name]
+    m = plain(name, colour, metal=metal, rough=rough)
+    m.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = a
     return m
 
 
@@ -278,6 +289,7 @@ def wing_of_cells(root, along, n, w, h, front, back, frame, face=(0, 0, 1), gap=
     a = Vector(along).normalized()
     up = Vector(face)
     up = (up - a * up.dot(a)).normalized()
+    FACING.append(up)
     c = up.cross(a)
     turn = Matrix((a, c, up)).transposed().to_4x4()
     r = Vector(root)

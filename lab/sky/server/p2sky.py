@@ -410,42 +410,172 @@ def get_sats():
     say("satellites:", len(rows))
 
 
-def slim_launch(r):
+MONTH = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
+DATED = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,? (20\d\d))?(?:,? (?:at )?(\d{1,2}):(\d\d))?", re.I)
+PLANS = re.compile(r"\b(launch|target|delay|net|slip|mov|postpon|resched|schedul|t-0|now|earl|scrub)", re.I)
+REASON = re.compile(r"\b(?:due to|because of|owing to|caused by)\s+([^.;(\[]{3,140})", re.I)
+
+
+def planned(comment, made):
+    """The launch date a note speaks of, in seconds, and whether it names the minute too. None when it names no day."""
+    m = PLANS.search(comment) and DATED.search(comment)
+    if not m:
+        return None
+    y = int(m[3] or made.year)
+    try:
+        d = datetime(y, MONTH[m[1].lower()], int(m[2]), int(m[4] or 0), int(m[5] or 0), tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    if not m[3] and (made - d).days > 180:
+        d = d.replace(year=y + 1)
+    return d.timestamp(), bool(m[4])
+
+
+def story(r, log):
+    """What happened to the date of a launch: the first day it was planned for, and the last reason given for a delay. log: (seen, date, exact) as this helper saw it."""
+    net, day = datetime.fromisoformat(r["net"].replace("Z", "+00:00")).timestamp(), 86400
+    old, why = [], None
+    for u in sorted((u for u in r.get("updates") or [] if u.get("comment") and u.get("created_on")), key=lambda u: u["created_on"]):
+        made = datetime.fromisoformat(u["created_on"].replace("Z", "+00:00"))
+        p, m = planned(u["comment"], made), REASON.search(u["comment"])
+        if p and -day < p[0] - made.timestamp() < 15 * day and net - made.timestamp() < 45 * day:  # what is planned months ahead always moves
+            old.append((made.timestamp(), *p))
+        if m and re.search(r"delay|scrub|slip|postpon|hold|stand|abort|no earlier|net\b|mov|resched|now", u["comment"], re.I):
+            why = {"told": int(made.timestamp() * 1000), "why": re.sub(r"\s+", " ", m[1]).strip(" ,")}
+    old += [(s, d, e in ("SEC", "MIN")) for s, d, e in log if e in ("SEC", "MIN", "HR", "DAY")]
+    if not old or (r.get("net_precision") or {}).get("abbrev") not in ("SEC", "MIN", "HR", "DAY"):
+        return {}
+    first = min(old)
+    late = net - first[1] if first[2] else (net // day - first[1] // day) * day
+    out = {"first": int(first[1] * 1000), "sharp": first[2]}
+    if late >= (600 if first[2] else day):
+        out["late"] = int(late)
+        if why and why["told"] / 1000 > first[0]:
+            out.update(why)
+    return out
+
+
+def videos(r):
+    """Where one can watch it: the makers' own broadcast first, then others that can be shown inside the page."""
+    out = []
+    for v in r.get("vid_urls") or []:
+        u = v.get("url") or ""
+        if not re.match(r"https://[\w.-]+/", u):
+            continue
+        kind = ((v.get("type") or {}).get("name") or "").lower()
+        yt = re.match(r"https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|live/|embed/)|youtu\.be/)([\w-]{11})", u)
+        at = v.get("start_time")
+        out.append({"u": u[:300], "who": (v.get("publisher") or "")[:60], "own": "official" in kind and "unofficial" not in kind, "live": bool(v.get("live")), "yt": yt[1] if yt else "",
+                    "at": int(datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000) if at else 0})
+    return sorted(out, key=lambda v: (not v["own"], not v["yt"]))[:4]
+
+
+def sentences(s, most):
+    """As many whole sentences as fit."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    if len(s) <= most:
+        return s
+    cut = max((m.end() for m in re.finditer(r"[.!?](?= [A-Z0-9])", s[:most + 1])), default=0)
+    return s[:cut] if cut > 40 else s[:s.rfind(" ", 0, most)] + "\u2026"
+
+
+def on_board(s):
+    """The description of the cargo without the notes of its authors about what they don't know."""
+    s = re.sub(r"\s+", " ", s or "").strip()
+    s = re.sub(r"^Note: .*?(?:TBC|TBD|confirmed|uncertain)[^.]*\.\s*", "", s)
+    return "" if re.fullmatch(r"(Details|Payload)?[ \w]*TBD\.?", s, re.I) else sentences(s, 300)
+
+
+def slim_launch(r, log=()):
     pad = r.get("pad") or {}
     loc = pad.get("location") or {}
     g = lambda a, b: (r.get(a) or {}).get(b) or ""  # noqa: E731
     t = datetime.fromisoformat(r["net"].replace("Z", "+00:00"))
-    return {"n": r["name"], "id": r.get("launch_designator") or None, "t": int(t.timestamp() * 1000), "exact": g("net_precision", "abbrev"), "state": g("status", "abbrev"),
-            "rocket": ((r.get("rocket") or {}).get("configuration") or {}).get("full_name") or "", "by": g("launch_service_provider", "name"), "from": loc.get("name") or "", "pad": pad.get("name") or "",
-            "lat": round(float(pad["latitude"]), 3), "lon": round(float(pad["longitude"]), 3), "what": re.sub(r"\s+", " ", g("mission", "description"))[:420], "orbit": ((r.get("mission") or {}).get("orbit") or {}).get("name") or ""}
+    c = (r.get("rocket") or {}).get("configuration") or {}
+    x = {"n": r["name"], "id": r.get("launch_designator") or None, "uid": r.get("id") or "", "t": int(t.timestamp() * 1000), "exact": g("net_precision", "abbrev"), "state": g("status", "abbrev"),
+         "rocket": c.get("full_name") or "", "by": g("launch_service_provider", "name"), "from": loc.get("name") or "", "pad": pad.get("name") or "",
+         "lat": round(float(pad["latitude"]), 3), "lon": round(float(pad["longitude"]), 3), "what": on_board(g("mission", "description")), "orbit": ((r.get("mission") or {}).get("orbit") or {}).get("name") or ""}
+    for k, v in (("hold", r.get("holdreason")), ("fail", r.get("failreason"))):
+        if v:
+            x[k] = sentences(v, 300)
+    if "updates" in r:  # the long answer
+        x.update(story(r, log), vid=videos(r))
+        k = {"tall": c.get("length"), "kg": c.get("leo_capacity"), "far": c.get("gto_capacity"), "done": c.get("total_launch_count"), "good": c.get("successful_launches"), "since": (c.get("maiden_flight") or "")[:4]}
+        x["rk"] = {a: v for a, v in k.items() if v}
+        cores = [s for s in (r.get("rocket") or {}).get("launcher_stage") or [] if s.get("launcher_flight_number")]
+        if cores:
+            l = cores[0].get("landing") or {}
+            x["core"] = {"n": len(cores), "flight": cores[0]["launcher_flight_number"], "land": bool(l.get("attempt")), "at": ((l.get("landing_location") or {}).get("name") or "")[:60] if l.get("attempt") else "", "ok": l.get("success")}
+    return x
 
 
 past_launches = {"t": 0, "list": []}
+LOG = os.path.join(DIR, "launch_log.json")  # which date each launch had when: [seen, date, how exact]
 
 
 def get_launches():
-    f = "https://ll.thespacedevs.com/2.3.0/launches/{}&mode=normal"
+    f = "https://ll.thespacedevs.com/2.3.0/launches/{}"
 
-    def ask(q):
+    def ask(q, use):
         s, b, _ = get(f.format(q), timeout=60)
         if s != 200:
             raise RuntimeError(f"Launch Library answered {s}")
         out = []
         for r in json.loads(b)["results"]:
             try:
-                out.append(slim_launch(r))
+                out.append(use(r))
             except (KeyError, TypeError, ValueError):
                 continue
         return out
-    if time.time() - past_launches["t"] > 3 * 3600:
-        past_launches.update(list=ask("previous/?limit=25")[::-1], t=time.time())
-    seen, out = set(), []
-    for x in past_launches["list"] + ask("upcoming/?limit=30"):
-        if (x["n"], x["t"]) not in seen:
-            seen.add((x["n"], x["t"]))
-            out.append(x)
+    try:
+        with open(LOG) as h:
+            log = json.load(h)
+    except (OSError, ValueError):
+        log = {}
+    now = time.time()
+
+    def seen(r):
+        net, sharp, l = int(datetime.fromisoformat(r["net"].replace("Z", "+00:00")).timestamp()), (r.get("net_precision") or {}).get("abbrev") or "", log.setdefault(r["id"], [])
+        if not l or l[-1][1] != net or l[-1][2] != sharp:
+            l.append([int(now), net, sharp])
+            del l[1:-30]
+        return slim_launch(r, l)
+    if now - past_launches["t"] > 3 * 3600:
+        past_launches.update(list=ask("previous/?limit=25&mode=normal", slim_launch)[::-1], t=now)
+    new = ask("upcoming/?limit=20&mode=detailed", seen)
+    if new:
+        put(LOG, json.dumps({k: v for k, v in log.items() if v and max(v[-1][0], v[-1][1]) > now - 30 * 86400}, separators=(",", ":")).encode())
+    ids, out = {x["uid"] for x in new}, []
+    for x in [x for x in past_launches["list"] if x["uid"] not in ids] + new:
+        out.append(x)
     put(os.path.join(LIVE, "launches.json"), json.dumps({"made": int(time.time() * 1000), "list": out}, ensure_ascii=False, separators=(",", ":")).encode())
     say("launches:", len(out))
+
+
+def get_about():
+    """Who sent up each satellite, when and from where. CelesTrak's catalogue, once a day."""
+    s, b, _ = get("https://celestrak.org/pub/satcat.csv", timeout=120)
+    if s != 200:
+        raise RuntimeError(f"CelesTrak's catalogue answered {s}")
+    with gzip.open(os.path.join(DIR, "sats.json.gz"), "rt") as f:
+        have = {int(r["NORAD_CAT_ID"]) for r in json.load(f)}
+    trips, own, dead, top = {}, {}, [], 0
+    for o in csv.DictReader(io.StringIO(b.decode("utf-8", "replace"))):
+        k = int(o["NORAD_CAT_ID"])
+        top = max(top, k)
+        if k not in have:
+            continue
+        have.discard(k)
+        trips[o["OBJECT_ID"][:8]] = [o["LAUNCH_DATE"], o["LAUNCH_SITE"]]
+        if o["OWNER"] != "US":
+            own.setdefault(o["OWNER"], []).append(k)
+        if o["OPS_STATUS_CODE"] == "-":
+            dead.append(k)
+    if len(trips) < 800:
+        raise ValueError(f"too few launches in the catalogue: {len(trips)}")
+    own.setdefault("", []).extend(sorted(have))  # not in the catalogue yet
+    put(os.path.join(LIVE, "about.json"), json.dumps({"made": int(time.time() * 1000), "top": top, "trips": trips, "own": own, "dead": dead}, separators=(",", ":")).encode())
+    say("catalogue:", len(trips), "launches")
 
 
 # ---------------------------------------------------------------- markers
@@ -1054,8 +1184,19 @@ def status():
 
 
 def launches_job():
-    if age("launches.json") > 20 * 60 - 30:
+    """Every 20 minutes. Around a launch every 6: then one wants to know whether it really flew."""
+    try:
+        with open(os.path.join(LIVE, "launches.json")) as f:
+            near = any(-1500 < time.time() - x["t"] / 1000 < 2400 and x["exact"] in ("SEC", "MIN") for x in json.load(f)["list"])
+    except (OSError, ValueError, KeyError):
+        near = False
+    if age("launches.json") > (360 if near else 1200) - 30:
         get_launches()
+
+
+def about_job():
+    if age("about.json") > 86400 - 60:
+        get_about()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1207,7 +1348,8 @@ def main():
     except Exception as e:  # noqa: BLE001 - it works without
         wrong("lock", e)
     every(600, sats_job, 1)
-    every(300, launches_job, 3)
+    every(120, launches_job, 3)
+    every(3600, about_job, 45)
     every(30, mark_regions, 20)
     every(60, keep_asked, 60)
     every(60, evening, 45, 300)

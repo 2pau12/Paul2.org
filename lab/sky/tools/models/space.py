@@ -38,41 +38,6 @@ def blue():
     return cells('blue', (0.006, 0.020, 0.100), (0.010, 0.032, 0.150), (0.30, 0.36, 0.48), cell=(0.40, 0.24), gap=0.012)
 
 
-def starlink():
-    """Second generation: a flat body and two long wings of fan-folded panels, about 30 m from tip to tip."""
-    body = plain('sl body', (0.50, 0.52, 0.55), metal=0.5, rough=0.38, noise=0.12, scale=2)
-    box((0, 0, 0), (2.8, 4.1, 0.26), body, 0.04)
-    tile = plain('sl tile', (0.78, 0.79, 0.80), rough=0.5)
-    for i in (-1, 1):
-        for k in (-1, 0, 1):
-            box((i * 0.68, k * 1.28, -0.16), (1.22, 1.16, 0.08), tile, 0.02)
-            box((i * 0.68, k * 1.28, 0.15), (1.16, 1.08, 0.05), plain('sl top', (0.16, 0.17, 0.20), rough=0.35, metal=0.4), 0.02)
-    for y in (-1.6, 1.6):
-        ball((0.9, y, -0.3), 0.17, dark())
-        ball((-0.9, y, -0.3), 0.17, dark())
-    c = cells('sl cells', (0.014, 0.020, 0.055), (0.022, 0.034, 0.085), (0.30, 0.33, 0.40), cell=(0.36, 0.52), gap=0.014)
-    for s in (1, -1):
-        wing_of_cells((s * 1.4, 0, 0.05), (s, 0, 0), 11, 1.12, 4.1, c, plain('sl back', (0.60, 0.60, 0.58), rough=0.5), metal(), gap=0.05, yoke=0.9, thick=0.05)
-    return dict(az=-34, el=34, roll=-14)
-
-
-def starlink1():
-    """First generation: the same idea at half the size, with one wing that stands up like a sail."""
-    body = plain('sl body', (0.50, 0.52, 0.55), metal=0.5, rough=0.38, noise=0.12, scale=2)
-    box((0, 0, 0), (1.6, 3.2, 0.2), body, 0.03)
-    tile = plain('sl tile', (0.78, 0.79, 0.80), rough=0.5)
-    for k in (-1.14, -0.38, 0.38, 1.14):
-        box((0.36, k, -0.13), (0.7, 0.7, 0.06), tile, 0.02)
-    for y in (-0.9, 0.9):
-        dish((-0.42, y, -0.24), (-0.1, 0, -1), 0.26, 0.07, tile, metal(), metal())
-    box((0, 0, 0.12), (1.3, 2.8, 0.05), plain('sl top', (0.16, 0.17, 0.20), rough=0.35, metal=0.4), 0.02)
-    for y in (1.0, -1.0):
-        rod((-0.72, y, 0.1), (-0.78, y, 0.55), 0.04, metal(), n=8)
-    c = cells('sl cells', (0.014, 0.020, 0.055), (0.022, 0.034, 0.085), (0.30, 0.33, 0.40), cell=(0.33, 0.40), gap=0.012)
-    wing_of_cells((-0.78, 0, 0.45), (-0.16, 0, 1), 12, 0.66, 2.8, c, plain('sl back', (0.60, 0.60, 0.58), rough=0.5), metal(), face=(1, 0, 0.16), gap=0.03, yoke=0.25, thick=0.04)
-    return dict(az=48, el=14, roll=-16)
-
-
 def bluebird():
     """BlueBird: one huge flat antenna, 64 square metres, that talks to ordinary phones."""
     t = cells('bb tiles', (0.012, 0.013, 0.018), (0.020, 0.022, 0.030), (0.30, 0.31, 0.33), cell=(0.5, 0.5), gap=0.012)
@@ -91,59 +56,6 @@ def bluebird():
     ball((0.5, 0.4, 1.45), 0.16, dark())
     dish((-0.35, -0.2, 1.6), (-0.3, -0.4, 1), 0.34, 0.09, white(), metal(), metal())
     return dict(az=-34, el=27, roll=-12)
-
-
-def oneweb():
-    f = silver()
-    box((0, 0, 0), (1.0, 1.0, 1.25), f, 0.03)
-    box((0, 0, -0.70), (1.05, 1.05, 0.10), white(), 0.02)
-    for s in (1, -1):
-        box((s * 0.40, 0, -0.98), (0.12, 1.5, 0.52), white(), 0.02, rot('Y', s * 24))
-        rod((s * 0.30, 0.3, -0.75), (s * 0.40, 0.3, -0.9), 0.03, metal())
-    for s in (1, -1):
-        wing_of_cells((s * 0.5, 0, 0.25), (s, 0, 0), 2, 1.05, 1.7, blue(), plain('back', (0.55, 0.55, 0.54), rough=0.5), metal(), face=(0, -0.75, 0.66), gap=0.06, yoke=0.8, thick=0.035)
-    rod((0.2, -0.5, 0.62), (0.2, -0.5, 0.95), 0.05, gold())
-    return dict(az=-30, el=16, roll=-8)
-
-
-def navigation():
-    """GPS and its relatives: a cube with a field of small antennas that points at the Earth."""
-    box((0, 0, 0), (2.0, 2.3, 2.2), gold(), 0.05)
-    box((0, 0, -1.14), (2.05, 2.35, 0.10), white(), 0.02)
-    for s in (1, -1):
-        box((0, s * 1.17, 0.1), (1.5, 0.05, 1.6), white(), 0.02)
-    h = plain('helix', (0.86, 0.86, 0.84), rough=0.45)
-    for r, n in ((0.32, 4), (0.86, 8)):
-        for k in range(n):
-            a = (k + 0.5) / n * math.tau
-            x, y = r * math.cos(a), r * math.sin(a)
-            rod((x, y, -1.18), (x, y, -1.86), 0.13, h, 0.085)
-    rod((0.95, 1.05, -1.2), (0.95, 1.05, -2.4), 0.03, metal())
-    dish((-0.8, -0.95, 1.25), (-0.4, -0.3, 1), 0.36, 0.10, white(), metal(), metal())
-    for s in (1, -1):
-        wing_of_cells((s * 1.0, 0, 0.15), (s, 0, 0), 3, 1.95, 2.25, blue(), plain('back', (0.55, 0.55, 0.54), rough=0.5), metal(), face=(0, -1, 0.35), gap=0.10, yoke=1.0, thick=0.05)
-    return dict(az=-32, el=-14, roll=-9)
-
-
-def tv():
-    """The big ones at 36,000 km: a tall body, two dishes that unfold at its sides, 36 m of solar wings."""
-    box((0, 0, 0), (2.3, 2.6, 4.4), gold(), 0.06)
-    for s in (1, -1):
-        box((s * 1.18, 0, 0.1), (0.06, 2.3, 3.9), white(), 0.02)
-    w, m = plain('dish', (0.84, 0.85, 0.86), rough=0.35), dark()
-    for s in (1, -1):
-        j = Vector((0, s * 1.35, 1.6))
-        c = Vector((0, s * 3.0, 0.4))
-        rod(j, c + Vector((0, -s * 0.6, 0.5)), 0.07, metal())
-        dish(c, (0, -s * 0.42, -1), 1.35, 0.34, w, w)
-        box((0, s * 0.95, -2.42), (0.5, 0.42, 0.5), m, 0.03, rot('X', s * 22))
-    box((0, 0, -2.4), (1.0, 0.8, 0.5), dark(), 0.04)
-    dish((0.65, 0, -2.5), (0.2, 0, -1), 0.42, 0.12, w, w, metal())
-    rod((-0.6, 0, -2.3), (-0.6, 0, -3.3), 0.10, white(), 0.17)
-    lathe([(0, 0.12), (0.2, 0.16), (0.6, 0.42)], plain('nozzle', (0.12, 0.10, 0.09), metal=0.8, rough=0.35), Matrix.Translation((0, 0, 2.2)) @ rot('Y', -90))
-    for s in (1, -1):
-        wing_of_cells((s * 1.15, 0, 0.2), (s, 0, 0), 4, 3.0, 2.5, blue(), plain('back', (0.10, 0.10, 0.11), rough=0.5), metal(), face=(0, -0.9, 0.44), gap=0.12, yoke=1.7, thick=0.06)
-    return dict(az=-36, el=12, roll=-10)
 
 
 def iss():
@@ -176,12 +88,15 @@ def iss():
                 if x == 45 or (x < 30 and u == 1):
                     for b in (1, -1):
                         box((c + b * 2.6, -0.9, u * 14.5), (3.6, 0.05, 17), new)
-        # the large radiators hang down and back
+        # the large white radiators stand up behind the beam
+        up = Matrix.Translation((s * 9.6, 2.0, 0.6)) @ rot('X', 42)
         for k in (-1, 0, 1):
             for q in range(7):
-                box((s * 9.5 + k * 3.5, 3.0 + q * 2.95, -3.4 + (0.2 if q % 2 else -0.2)), (3.2, 2.9, 0.10), r_, 0.02)
-            rod((s * 9.5 + k * 3.5, 1.5, -3.4), (s * 9.5 + k * 3.5, 23, -3.4), 0.10, al, n=8)
-        box((s * 24, 3.8, 1.9), (3.2, 7.5, 0.1), r_, 0.02)
+                m = up @ Vector((k * 3.6, 2.2 + q * 2.95, 0))
+                box(m, (3.3, 2.85, 0.12), r_, 0.02, rot('X', 42 + (5 if q % 2 else -5)))
+            rod(up @ Vector((k * 3.6, 0, -0.2)), up @ Vector((k * 3.6, 21.5, -0.2)), 0.10, al, n=8)
+        for z in (1, -1):
+            box((s * 24, 3.4, z * 4.6), (3.2, 0.1, 8.0), r_, 0.02)
 
     def module(a, b, r, m=w, cone=0.8):
         a, b = Vector(a), Vector(b)
@@ -268,8 +183,8 @@ def tiangong():
     return dict(az=-30, el=30, roll=-7)
 
 
-def science():
-    """A telescope like Hubble: a silver tube with an open lid, two wings, two small dishes on arms."""
+def hubble():
+    """The Hubble telescope: a silver tube with an open lid, two wings, two small dishes on arms."""
     f = foil('hst', (0.78, 0.80, 0.84), size=2.0, depth=0.42, rough=0.22)
     lathe([(0, 1.30), (0, 1.52), (5.2, 1.52), (5.25, 1.60), (5.45, 1.60), (5.5, 1.56), (8.4, 1.56), (8.45, 2.05), (8.6, 2.14), (12.2, 2.14), (12.6, 1.9), (13.1, 1.0), (13.1, 0.05)], f, Matrix.Translation((-6.4, 0, 0)))
     lathe([(0.02, 1.30), (2.6, 1.28), (2.6, 0.02)], plain('inside', (0.006, 0.006, 0.008), rough=0.7), Matrix.Translation((-6.4, 0, 0)))
@@ -334,8 +249,8 @@ def weather():
     return dict(az=-26, el=-10, roll=-12)
 
 
-def phone():
-    """A satellite for calls, like Iridium: a flat antenna that looks down, a body and two wings."""
+def iridium():
+    """Iridium, for calls from anywhere: a flat antenna that looks down, a body and two wings."""
     box((0, 0, 0.3), (1.5, 1.7, 2.2), gold(), 0.04)
     box((0, 0, -1.0), (2.1, 2.3, 0.22), plain('panel', (0.62, 0.63, 0.65), rough=0.4), 0.03)
     t = plain('patch', (0.75, 0.76, 0.76), rough=0.5)
@@ -349,29 +264,6 @@ def phone():
     for s in (1, -1):
         wing_of_cells((s * 0.75, 0, 0.8), (s, 0, 0), 2, 1.65, 1.75, blue(), plain('back', (0.55, 0.55, 0.54), rough=0.5), metal(), face=(0, -0.7, 0.7), gap=0.07, yoke=0.75, thick=0.04)
     return dict(az=-32, el=-20, roll=-8)
-
-
-def military():
-    """Nobody shows what these look like. This is a plain one with a large folding dish, as listening satellites are known to have."""
-    f = black_foil()
-    box((0, 0, 0.6), (1.9, 1.9, 3.0), foil('dark gold', (0.62, 0.45, 0.22), size=2.6), 0.05)
-    box((0, 0, 2.2), (1.7, 1.7, 0.3), f, 0.03)
-    net = plain('net', (0.52, 0.46, 0.32), metal=0.8, rough=0.45)
-    r, d, m = 3.6, 0.95, Matrix.Translation((0, 0, -2.6)) @ rot('Y', 90)
-    lathe([(d * (i / 12) ** 2, max(0.02, r * i / 12)) for i in range(13)], net, m, n=16, angle=8)
-    for k in range(16):
-        a = k / 16 * math.tau
-        p = [m @ Vector((d * (i / 6) ** 2 + 0.05, r * i / 6 * math.cos(a), r * i / 6 * math.sin(a))) for i in range(7)]
-        for u, v in zip(p, p[1:]):
-            rod(u, v, 0.035, metal(), n=6)
-    rod((0, 0, -0.9), (0, 0, -2.5), 0.10, metal())
-    for k in range(3):
-        a = k / 3 * math.tau
-        rod((0.8 * math.cos(a), 0.8 * math.sin(a), -2.6), (0, 0, -4.9), 0.035, metal(), n=8)
-    rod((0, 0, -4.8), (0, 0, -5.3), 0.24, dark())
-    for s in (1, -1):
-        wing_of_cells((s * 0.95, 0, 1.2), (s, 0, 0), 3, 1.7, 1.9, blue(), plain('back', (0.10, 0.10, 0.11), rough=0.5), metal(), face=(0, -0.85, 0.5), gap=0.08, yoke=1.0, thick=0.05)
-    return dict(az=-30, el=14, roll=-10)
 
 
 def stage():
@@ -462,4 +354,4 @@ def sphere():
     return dict(az=-20, el=16)
 
 
-MODELS = dict(starlink=starlink, starlink1=starlink1, bluebird=bluebird, oneweb=oneweb, navigation=navigation, tv=tv, photos=photos, weather=weather, science=science, phone=phone, military=military, stage=stage, cube=cube, other=other, iss=iss, tiangong=tiangong, ball=mirrors, sphere=sphere)
+MODELS = dict(bluebird=bluebird, photos=photos, weather=weather, hubble=hubble, iridium=iridium, stage=stage, cube=cube, other=other, iss=iss, tiangong=tiangong, ball=mirrors, sphere=sphere)

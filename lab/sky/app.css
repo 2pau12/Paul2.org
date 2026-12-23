@@ -201,13 +201,21 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 #card:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
 #card > * { grid-column: 1 / -1; } #card > .back { grid-area: 1 / 1; justify-self: start; } #card > h1 { grid-area: 2 / 1; align-self: center; }
 #card-pic { grid-area: 1 / 2 / 3 / 3; min-width: 88px; min-height: 76px; display: grid; place-items: center; align-self: center; }
-#card-w, #mark-w { margin: 8px 0 0; color: var(--soft); text-wrap: pretty; }
+#card-w, #mark-w, #card-m { margin: 8px 0 0; color: var(--soft); text-wrap: pretty; }
+#card-h { margin: 12px 0 0; color: var(--soft); text-wrap: pretty; }
+#card-h b:not(:empty) { background: var(--sun); color: var(--on-sun); padding: 1px 6px; border-radius: 4px; font-weight: 640; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #card-s { margin: 12px 0 0; font-weight: 580; color: var(--dim); }
 .facts { display: grid; grid-template-columns: 1fr 1fr; margin: 22px 0 8px; border-top: 1px solid var(--line); }
 .facts > div { padding: 11px 0; border-bottom: 1px solid var(--line); }
 .facts dt { font-size: 13.5px; color: var(--dim); }
 .facts dd { margin: 1px 0 0; font-size: 18px; font-weight: 640; letter-spacing: -.012em; font-variant-numeric: tabular-nums; }
 #card-src { margin-top: 16px; }
+#card.on-air > :is(#card-f, #card-next, #card-src) { order: 1; } #card-more section { margin-top: 26px; } #card-more h2 { margin: 0 0 8px; }
+#card-more p { margin: 8px 0 0; color: var(--soft); text-wrap: pretty; } #card-more .facts { margin-top: 14px; }
+#card-more .links { display: flex; flex-wrap: wrap; gap: 6px 18px; } .links a { color: var(--ink); }
+.screen { aspect-ratio: 16 / 9; border-radius: 12px; background: var(--raise); display: grid; align-content: center; justify-items: center; gap: 10px; padding: 14px; text-align: center; overflow: hidden; }
+#card-more .screen p { margin: 0; color: var(--dim); }
+.screen.on { position: relative; padding: 0; background: #000; } .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* markers */
 #news { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--sun); color: var(--on-sun); font-size: 15.5px; line-height: 1.35; font-weight: 600; text-wrap: pretty; }

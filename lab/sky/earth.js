@@ -272,7 +272,7 @@ function mapStyle(font, lang, look) {
       src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.city), { 'text-opacity': ramp(3.6, 0, 3.7, 1) }) }),
       src('country', 'place', { type: 'symbol', minzoom: 2.3, maxzoom: 7, filter: ['all', ['==', ['get', 'class'], 'country'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 2.7, 2, 3.3, 3, 4, 9]]], layout: text(ramp(2, 11, 6, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.country), { 'text-opacity': ramp(2.3, 0, 2.4, .85) }) }),
       // nothing to see here: it keeps the names of towns away from the page's own names (you, your markers)
-      { id: 'mine', type: 'symbol', source: 'mine', layout: { 'text-field': ['get', 'n'], 'text-font': [font], 'text-size': 14, 'text-anchor': 'left', 'text-offset': ['array', 'number', 2, ['get', 'o']], 'text-allow-overlap': true }, paint: { 'text-opacity': 0 } },
+      { id: 'mine', type: 'symbol', source: 'mine', layout: { 'text-field': ['get', 'n'], 'text-font': [font], 'text-size': 14, 'text-anchor': ['get', 'a'], 'text-justify': 'auto', 'text-offset': ['array', 'number', 2, ['get', 'o']], 'text-allow-overlap': true }, paint: { 'text-opacity': 0 } },
       { id: 'things', type: 'custom' },
     ],
   };
@@ -317,8 +317,8 @@ export class Earth {
   setSats(kinds, pics) { this.n = kinds.length; this.kinds = Float32Array.from(kinds); this.pics = pics; this.newKinds = true; }
   // a, b: positions of all satellites at the times t and t + step (ms), in the globe's own directions
   moveSats(t, step, a, b) { this.next = { t, step, a, b }; this.newSats = true; }
-  mine(list) { // { lat, lon, n: the name, pin }: where the page writes its own names
-    this.own = list; if (this.styled) this.map.getSource('mine').setData({ type: 'FeatureCollection', features: list.map((q) => ({ type: 'Feature', properties: { n: 'MM' + q.n, o: q.pin ? [-1, -1.5] : [-1, 0] }, geometry: { type: 'Point', coordinates: [q.lon, q.lat] } })) });
+  mine(list) { // { lat, lon, n: the name, m: what stands under it, pin, left: written to the left }: where the page writes its own names
+    this.own = list; if (this.styled) this.map.getSource('mine').setData({ type: 'FeatureCollection', features: list.map((q) => ({ type: 'Feature', properties: { n: (q.left ? q.n + 'MM' : 'MM' + q.n) + (q.m ? '\n' + q.m : ''), o: [q.left ? 1 : -1, q.pin ? -1.5 : q.m ? .6 : 0], a: q.left ? 'right' : 'left' }, geometry: { type: 'Point', coordinates: [q.lon, q.lat] } })) });
   }
   setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
   // planes and stations: { id, shape: which picture, size, sat: hangs in space, pick, tail, at(t) -> { a, b: where it is and where it flies, alpha, over } }

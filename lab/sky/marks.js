@@ -25,7 +25,7 @@ function words(n) {
   const a = []; if (n.planes) a.push(many(n.planes, 'plane', 'planes')); if (n.stations) a.push(n.stations === 1 ? 'a space station pass' : `${n.stations} space station passes`);
   return a.length ? a.join(' and ') : n.sats ? many(n.sats, 'satellite', 'satellites') : '';
 }
-const hours = (s) => (s < 5400 ? `${Math.round(s / 60)} minutes` : `${W.nf(s / 3600)} hours`);
+const hours = (s) => (s < 5400 ? W.many(Math.max(1, Math.round(s / 60)), 'minute') : W.many(Math.round(s / 3600), 'hour'));
 
 // h: what the page lends to its markers (see app.js)
 export function makeMarks(h) {

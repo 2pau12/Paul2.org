@@ -478,23 +478,33 @@ def with_ways(rows):
     return rows, ports
 
 
-def last_flight(j):
-    """Out of the track of its last 24 hours: the flight a plane is on now. (points in the air, the point on the ground just before, or None)"""
-    cur, ground, call, t0 = [], None, "", float(j.get("timestamp") or 0)
+def last_flight(here, *parts):
+    """The flight a plane is on now, out of its track of the last 24 hours. (points in the air, the point on the ground just before, or None)
+    here: its row, so where it is at this moment. A track can end with yesterday's flight."""
+    points, cur, ground, call, cut = [], [], None, "", None  # cut: where in cur the last long silence was, as long as no flight number came after it
     feet = lambda q: q[3] if isinstance(q[3], (int, float)) else 1e9  # noqa: E731
-    for q in j.get("trace") or []:
+    for j in parts:
+        t0, end = float(j.get("timestamp") or 0), points[-1][0] if points else 0
+        points += [[t0 + q[0], *q[1:]] for q in j.get("trace") or [] if t0 + q[0] > end]
+    if not points or here[11] / 1000 > points[-1][0]:
+        points.append([here[11] / 1000, *here[5:10], 0, here[10], {"flight": here[1]}])
+    for q in points:
         name = str((q[8] or {}).get("flight") or "").strip() if len(q) > 8 and isinstance(q[8], dict) else ""
         if q[3] == "ground":
-            cur, ground = [], q
+            cur, ground, cut = [], q, None
         else:
             if cur:
                 p, gap = cur[-1], q[0] - cur[-1][0]
-                slow = gap > 1200 and km(p[1], p[2], q[1], q[2]) / gap * 3600 < .6 * 1.852 * max(p[4] or 0, q[4] or 0, 120)  # it could have been on the ground meanwhile
-                if (q[6] or 0) & 2 or slow or (name and call and name != call and (gap > 600 or (feet(p) < 12000 and feet(q) < 12000))):
-                    cur, ground = [], None
+                cut = len(cur) if gap > 600 else cut
+                slow = gap > 1200 and km(p[1], p[2], q[1], q[2]) / gap * 3600 < .75 * 1.852 * max(((p[4] or q[4] or 0) + (q[4] or p[4] or 0)) / 2, 120)  # it could have been on the ground meanwhile
+                if (q[6] or 0) & 2 or slow:
+                    cur, ground, cut = [], None, None
+                elif name and call and name != call and (cut or (feet(p) < 12000 and feet(q) < 12000)):
+                    cur, ground = cur[cut:] if cut else [], None
             cur.append(q)
-        call = name or call
-    return [[t0 + q[0], q[1], q[2], q[3] if isinstance(q[3], (int, float)) else None, q[7] or 0] for q in cur], ground and [t0 + ground[0], ground[1], ground[2]]
+        if name:
+            call, cut = name, None
+    return [[*q[:3], q[3] if isinstance(q[3], (int, float)) else None, q[7] or 0] for q in cur], ground and ground[:3]
 
 
 def started(ways, pts, ground, way):
@@ -507,7 +517,7 @@ def started(ways, pts, ground, way):
         return ways.near(ground[1], ground[2]), t, False
     listed = sorted(((km(lat, lon, r["lat"], r["lon"]), r) for r in map(ways.port, way) if r), key=lambda q: q[0])[:1]  # of two airports close together the one on the list
     a = (listed[0][1] if listed and listed[0][0] < 15 else ways.near(lat, lon, 15)) if ft < 12000 else None
-    if a and ft - (a["ft"] or 0) < 4000:  # the first signal came just after it left the ground
+    if a and ft - (a["ft"] or 0) < 4000 and climb > (-200 if len(pts) > 1 else 300):  # the first signal came just after it left the ground
         return a, t - max(0, ft - (a["ft"] or 0)) / 1800 * 60, False
     a = ground and ways.near(ground[1], ground[2]) or (listed[0][1] if listed and listed[0][0] < 120 else None)
     if a and ft < 16000 and climb > 300 and km(lat, lon, a["lat"], a["lon"]) < 120:
@@ -549,7 +559,7 @@ def thin(pts, most=130):
 
 far_off, far_lock = {}, threading.Lock()  # planes somebody asked for by name or follows: hex -> [row or None, when we asked, when somebody wanted it, is it on the ground?]
 far_ask = threading.Lock()  # held while we ask about them
-tracks, tracks_lock = {}, threading.Lock()  # hex -> [when we asked, flight number, the way with few points, its first point, ground]
+tracks, tracks_lock = {}, threading.Lock()  # hex -> [when we asked, flight number, the way with few points, its first two points, ground]
 
 
 def newest(hx):
@@ -589,8 +599,13 @@ def track_of(p, ip):
         if len(tracks) > 600:
             for k in sorted(tracks, key=lambda k: tracks[k][0])[:200]:
                 del tracks[k]
-        pts, ground = last_flight(j)
-        tracks[p[0]] = [t, p[1], thin(pts), pts[:1], ground]
+        pts, ground = last_flight(p, j)
+        if len(pts) < 2:  # written before this flight began: the newest part is kept separately
+            try:
+                pts, ground = last_flight(p, j, about_one("/1/trace/recent/" + p[0]) or {})
+            except Exception as e:  # noqa: BLE001 - then without it
+                wrong("track", e)
+        tracks[p[0]] = [t, p[1], thin(pts), pts[:2], ground]
         return tracks[p[0]]
     finally:
         tracks_lock.release()
@@ -917,7 +932,7 @@ def slim_launch(r, log=()):
     return x
 
 
-past_launches = {"t": 0, "list": []}
+past_launches, asked_launches = {"t": 0, "list": []}, []
 LOG = os.path.join(DIR, "launch_log.json")  # which date each launch had when: [seen, date, how exact]
 
 
@@ -1595,13 +1610,19 @@ def status():
 
 
 def launches_job():
-    """Every 20 minutes. Around a launch every 6: then one wants to know whether it really flew."""
+    """Every 20 minutes. Around a launch every 6, and right after its time every 2: then one wants to know whether it really flew."""
+    now, wait = time.time(), 1200
     try:
         with open(os.path.join(LIVE, "launches.json")) as f:
-            near = any(-1500 < time.time() - x["t"] / 1000 < 2400 and x["exact"] in ("SEC", "MIN") for x in json.load(f)["list"])
+            for x in json.load(f)["list"]:
+                since = now - x["t"] / 1000
+                if x["exact"] in ("SEC", "MIN") and -1500 < since < 2400:
+                    wait = min(wait, 140 if 60 < since < 700 and x.get("state") == "Go" else 360)
     except (OSError, ValueError, KeyError):
-        near = False
-    if age("launches.json") > (360 if near else 1200) - 30:
+        pass
+    asked_launches[:] = [t for t in asked_launches if now - t < 3600]
+    if age("launches.json") > (wait if len(asked_launches) < 13 else 1200) - 30:  # 15 questions an hour are free
+        asked_launches.append(now)
         get_launches()
 
 

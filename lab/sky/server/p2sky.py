@@ -1169,6 +1169,9 @@ def get_sats():
 MONTH = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 DATED = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,? (20\d\d))?(?:,? (?:at )?(\d{1,2}):(\d\d))?", re.I)
 PLANS = re.compile(r"\b(launch|target|delay|net|slip|mov|postpon|resched|schedul|t-0|now|earl|scrub)", re.I)
+STOPS = re.compile(r"\bhold(?:s|ing)?\b|\babort|\bstand(?:s|ing)? down|\bstood down|\bstopp?ed|\bpaused?\b|\bscrub", re.I)
+HOLDS = re.compile(r"\bhold(?:s|ing)? for (?!an?\b|the\b|now\b|at\b|about\b|up\b|t-|[^ ]*\d)([^.;(\[]{3,140})", re.I)
+NEWTIME = re.compile(r"\bgo for\b|\bnew t-?0\b|\bt-?0 (?:is |now |at |set|moved)|\bresum", re.I)
 REASON = re.compile(r"\b(?:due to|because of|owing to|caused by)\s+([^.;(\[]{3,140})", re.I)
 
 
@@ -1211,6 +1214,23 @@ def story(r, log):
     return out
 
 
+def stopped(r):
+    """Why the countdown stands still. The source has no field for it and only says so in its news, like "Hold due to aircraft in range."."""
+    end = None
+    for u in sorted((u for u in r.get("updates") or [] if u.get("comment") and u.get("created_on")), key=lambda u: u["created_on"], reverse=True):
+        said, made = u["comment"], datetime.fromisoformat(u["created_on"].replace("Z", "+00:00"))
+        end = end or made.timestamp() - 6 * 3600
+        if made.timestamp() < end:
+            break
+        if STOPS.search(said):
+            m = REASON.search(said) or HOLDS.search(said)
+            if m:
+                return re.sub(r"\s+", " ", m[1]).strip(" ,")
+        elif NEWTIME.search(said) or planned(said, made):  # what was said before a new time is about an earlier stop
+            break
+    return ""
+
+
 def videos(r):
     """Where one can watch it: the makers' own broadcast first, then others that can be shown inside the page."""
     out = []
@@ -1251,11 +1271,13 @@ def slim_launch(r, log=()):
     x = {"n": r["name"], "id": r.get("launch_designator") or None, "uid": r.get("id") or "", "t": int(t.timestamp() * 1000), "exact": g("net_precision", "abbrev"), "state": g("status", "abbrev"),
          "rocket": c.get("full_name") or "", "by": g("launch_service_provider", "name"), "from": loc.get("name") or "", "pad": pad.get("name") or "",
          "lat": round(float(pad["latitude"]), 3), "lon": round(float(pad["longitude"]), 3), "what": on_board(g("mission", "description")), "orbit": ((r.get("mission") or {}).get("orbit") or {}).get("name") or ""}
-    for k, v in (("hold", r.get("holdreason")), ("fail", r.get("failreason"))):
-        if v:
-            x[k] = sentences(v, 300)
+    if r.get("failreason"):
+        x["fail"] = sentences(r["failreason"], 300)
     if "updates" in r:  # the long answer
         x.update(story(r, log), vid=videos(r))
+        why = x["state"] == "Hold" and stopped(r)
+        if why:
+            x["stop"] = why
         k = {"tall": c.get("length"), "kg": c.get("leo_capacity"), "far": c.get("gto_capacity"), "done": c.get("total_launch_count"), "good": c.get("successful_launches"), "since": (c.get("maiden_flight") or "")[:4]}
         x["rk"] = {a: v for a, v in k.items() if v}
         cores = [s for s in (r.get("rocket") or {}).get("launcher_stage") or [] if s.get("launcher_flight_number")]
@@ -1857,7 +1879,7 @@ def launches_job():
         with open(os.path.join(LIVE, "launches.json")) as f:
             for x in json.load(f)["list"]:
                 since = now - x["t"] / 1000
-                if x["exact"] in ("SEC", "MIN") and -1500 < since < 2400:
+                if x["exact"] in ("SEC", "MIN") and -1500 < since < (10800 if x.get("state") == "Hold" else 2400):
                     wait = min(wait, 140 if 60 < since < 700 and x.get("state") == "Go" else 360)
     except (OSError, ValueError, KeyError):
         pass

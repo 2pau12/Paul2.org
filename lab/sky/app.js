@@ -511,7 +511,7 @@ function wantTags() {
   if (S.layer === 'sats' && (S.kind < 0 || KINDS[S.kind] === 'station')) for (const i of S.stations || []) out.push({ id: 's' + i, cls: s && s.i === i ? 'ship pick' : 'ship', a: S.sats.ids[i] === 25544 ? 'Space station' : 'Chinese space station', b: '', v: () => { const v = earth.satAt(i); return v && earth.flat(v); }, gap: () => earth.most * big(S.things[i]) * .5 + 4, top: 2 });
   if (s && s.kind === 'sat' && !((S.stations || []).includes(s.i) && S.layer === 'sats')) out.push({ id: 'pick', cls: 'pick', a: satTitle(s.i).title, b: '', v: () => { const v = earth.satAt(s.i); return v && earth.flat(v); }, gap: () => earth.most * big(S.things[s.i]) * .5 + 6, top: 5 });
   if (s && s.kind === 'plane') out.push({ id: 'pick', cls: 'pick', a: s.title || '', b: '', v: () => placeOf(s, now()), gap: () => Math.max(32, earth.plane) * .6 + 6, top: 5 });
-  if (s && s.kind === 'plane' && s.trip) { const { from, to, up, at, late } = s.trip, near = earth.map.getZoom() > 7.5; for (const [id, q, b] of [['from', from, up ? `took off ${W.hm(up)}` : ''], ['to', to, at && !late ? `about ${W.hm(Math.round(at / 3e5) * 3e5)}` : '']]) if (q) out.push({ id, cls: 'pad', a: air.port(q), b: near ? '' : b, v: () => onGlobe(q.lat, q.lon), top: 3 }); }
+  if (s && s.kind === 'plane' && s.trip) { const { from, to, up, at, late } = s.trip, near = earth.map.getZoom() > 7.5; for (const [id, q, b] of [['from', from, up ? `took off ${W.hm(up)}` : ''], ['to', to, at && !late ? `about ${air.clock(at, now())}` : '']]) if (q) out.push({ id, cls: 'pad', a: air.port(q), b: near ? '' : b, v: () => onGlobe(q.lat, q.lon), top: 3 }); }
   if (s && s.kind === 'place') out.push({ id: 'pick', cls: 'pad pick', a: 'This place', b: '', v: () => placeOf(s), top: 5 });
   out.push(...marks.tags());
   const pads = new Map(); if (S.layer === 'rockets') for (const q of soon()) { const k = q.lat.toFixed(1) + q.lon.toFixed(1); if (!pads.has(k) && pads.size < 5) pads.set(k, q); } if (s && s.kind === 'rocket') { const q = rocketOf(s.id); if (q) pads.set(q.lat.toFixed(1) + q.lon.toFixed(1), q); }
@@ -578,7 +578,7 @@ function hover(pt) {
 export function goTo(t, speed) { S.at = t; S.from = Date.now(); S.speed = speed; restart(); ships(); paintTime(); }
 export function goLive() { S.at = null; S.speed = 1; restart(); ships(); getPlanes(); paintTime(); }
 function paintTime() {
-  const t = now() - (earth ? earth.back : 0) * 1000, d = new Date(t); document.body.classList.toggle('away', !live()); set($('#clock'), live() ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : `${d.toLocaleDateString('en-GB', { weekday: 'short' })} ${W.hm(t)}, back to now`); set($('#fast'), S.speed > 1 ? 'Normal speed' : '60× faster');
+  const t = now() - (earth ? earth.back : 0) * 1000, d = new Date(t); document.body.classList.toggle('away', !live()); set($('#clock'), live() ? d.toLocaleTimeString([], { hour: W.TWELVE ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit' }) : `${d.toLocaleDateString('en-GB', { weekday: 'short' })} ${W.hm(t)}, back to now`); set($('#fast'), S.speed > 1 ? 'Normal speed' : '60× faster');
 }
 let lastTick = 0, lastSlow = 0, gliding = 0;
 function glide() { // the map slides to what it follows from now on, and stays with it
@@ -609,7 +609,7 @@ async function clockCheck() { // the phone's clock against a server's: a minute 
 // The town a place belongs to. The list is loaded when somebody needs it.
 function near(lat, lon) { if (!townsReady()) loadTowns().then(() => { if (townsReady() && S.sel) paintCard(); }); return townAt(lat, lon); }
 function find() {
-  const ol = $('#hits'), text = $('#q').value, only = !!S.sel && S.sel.kind === 'put'; // moving a marker: only places
+  const ol = $('#hits'), text = $('#q').value, only = !!S.sel && S.sel.kind === 'put'; $('#q-x').hidden = !text; // moving a marker: only places
   const to = (lat, lon, zoom, how, name) => () => { if (only) return void flyTo({ center: [lon, lat], zoom, duration: 2200 }); setSpot(lat, lon, 0, how, null, name); select(null); toMe(); };
   const found = search(text, {
     S, only, title: satTitle, skip: visitor,
@@ -669,7 +669,7 @@ function controls() {
   $('#card-go').onclick = () => { if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
   $('#credit-b').onclick = () => fold(false); if (innerWidth < 300 || innerHeight < 330) fold(true); else setTimeout(() => fold(true), 8e3);
   $('#live').onclick = () => { if (!live()) goLive(); }; $('#fast').onclick = () => { if (S.speed > 1) { if (Math.abs(now() - Date.now()) < 9e4) goLive(); else goTo(now(), 1); } else goTo(now(), 60); };
-  const d = $('#search'); $('#q').oninput = find; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close();
+  const d = $('#search'); $('#q').oninput = find; $('#q-x').onclick = () => { $('#q').value = ''; find(); $('#q').focus(); }; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close();
   addEventListener('resize', () => { if (earth) pad(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (S.sats) { if (live() && S.k1 && now() > S.k1.t) restart(); getPlanes(); } if (Date.now() - (S.sats ? satAt + 3 * 36e5 : 0) > 0) getSats(); if (Date.now() - askedPasses > 15 * 60000) { getLaunches(); getClouds(); askPasses(); } });
   addEventListener('online', () => { if (!S.sats) getSats(); getPlanes(); }); $('#sats-msg button').onclick = () => { satTries = 0; getSats(); };
   addEventListener('keydown', (e) => { const busy = d.open || account.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (e.key === 'Escape' && up.isOpen) return up.close(); if (e.key === 'Escape' && S.sel && !d.open && !account.open) select(null); if (e.key === '/' && !busy && !up.isOpen) { e.preventDefault(); $('#find').click(); } });
@@ -728,4 +728,4 @@ marks.load(); account.fresh(); setInterval(() => { if (!document.hidden && accou
 setInterval(getClouds, 30 * 60000); setInterval(() => { if (!document.hidden) askPasses(); }, 30 * 60000);
 // Launch times: every ten minutes, every two around a launch.
 setInterval(() => { if (!document.hidden && Date.now() - launchedAt > (S.launches.some((l) => timed(l) && Math.abs(Date.now() - l.t) < 36e5) ? 2 : 10) * 60000 - 5000) getLaunches(); }, 60000);
-document.body.classList.add('ready'); window.over = { S, earth: () => earth, select, goTo, goLive, look, marks, account, tab, layers, up, get page() { return page; } };
+document.documentElement.classList.toggle('twelve', W.TWELVE); document.body.classList.add('ready'); window.over = { S, earth: () => earth, select, goTo, goLive, look, marks, account, tab, layers, up, get page() { return page; } };

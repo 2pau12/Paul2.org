@@ -2,7 +2,8 @@
 import { wind, howHigh, norm360 } from './engine.js';
 
 export const nf = (n, d = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: 0 });
-export const hm = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+export const TWELVE = /^h1/.test(new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle || ''); // 7:16 PM or 19:16, as the device has it
+export const hm = (t) => new Date(t).toLocaleTimeString([], { hour: TWELVE ? 'numeric' : '2-digit', minute: '2-digit' }).replace(/\s/g, '\u00a0');
 export const day = (t, now = Date.now()) => {
   const a = new Date(t), b = new Date(now), k = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
   if (k === 0) return a.getHours() >= 17 && b.getHours() < 24 ? 'tonight' : 'today';

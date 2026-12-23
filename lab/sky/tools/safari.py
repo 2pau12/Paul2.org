@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Oradaro in the real Safari of an iPhone: in the simulator of a Mac, GitHub has some (.github/workflows/sky.yml).
 It goes through the pages, says what is wrong and prints small pictures as text (base64 -d makes a picture of a block again).
-The page comes from this folder; satellites, planes and rockets come from the live server. python3 safari.py "iPhone 17 Pro" """
+The page comes from this folder; satellites, planes and rockets come from the live server. python3 safari.py "iPhone 18 Pro" [27] """
 import glob
 import http.client
 import itertools
@@ -23,7 +23,7 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
 steps, waiting, answers, number, began = {}, queue.Queue(), {}, itertools.count(1), time.time()
-loads, changes = [], []  # when the page was loaded; what is changed in its files for a test
+loads, seen = [], set()  # when the page was loaded; crash reports that were printed
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
 PROBE = """
@@ -90,9 +90,6 @@ class Page(BaseHTTPRequestHandler):
         if file.name == "index.html":
             loads.append(time.time())
             body = body.replace(b"<head>", b'<head><script src="/test/probe.js"></script>', 1)
-        for name, old, new in changes:
-            if file.name == name:
-                body = body.replace(old.encode(), new.encode())
         self.give(body, KIND.get(file.suffix, "application/octet-stream"))
 
     def do_POST(self):
@@ -113,10 +110,11 @@ def ctl(*what, most=300, must=True):
     return r.stdout
 
 
-def find(name):
-    """This iPhone with the newest system, or else the newest iPhone."""
+def find(name="iPhone 18 Pro", version=""):
+    """This iPhone with the newest system (or the newest one of a version, like 18), or else the newest iPhone."""
     systems = json.loads(ctl("list", "devices", "available", "-j"))["devices"]
-    order = sorted((s for s in systems if ".iOS-" in s), key=lambda s: [int(n) for n in re.findall(r"\d+", s.split(".iOS-")[1])], reverse=True)
+    say("systems here:", *sorted(s.split(".")[-1] for s in systems if systems[s]))
+    order = sorted((s for s in systems if f".iOS-{version}" in s), key=lambda s: [int(n) for n in re.findall(r"\d+", s.split(".iOS-")[1])], reverse=True)
     all_ = [(s.split(".")[-1], d) for s in order for d in systems[s] if d["name"].startswith("iPhone")]
     return ([x for x in all_ if x[1]["name"] == name] or [x for x in all_ if "Duo" not in x[1]["name"]] or all_)[0]
 
@@ -153,20 +151,27 @@ def step(name, code, good=lambda x: True, most=60):
     check(name, not (isinstance(got, dict) and "failed" in got) and good(got), got)
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{re.sub(r'[^a-z]+', '-', name.lower())}")
     say("     ", str(got)[:420])
+    memory(name)
     return got
 
 
-def memory(name=""):
+def memory(name="", parts=0):
     """What Safari's programs for the page and for its drawing take, counted as an iPhone counts it."""
     for line in subprocess.run(["ps", "-axo", "pid,rss,command"], capture_output=True, text=True).stdout.splitlines():
         m = re.search(r"^\s*(\d+)\s+(\d+)\s.*com\.apple\.WebKit\.(WebContent|GPU)", line)
         if m and "CoreSimulator" in line:
             r = subprocess.run(["sudo", "-n", "footprint", m[1]], capture_output=True, text=True).stdout
-            say("     ", name, m[3], f"{int(m[2]) // 1024} MB", *re.findall(r"Footprint: ([\d.]+ \w+)", r)[:1])
+            size = re.search(r"Footprint: ([\d.]+) (\w+)", r)
+            if size and size[2] != "KB":  # the small one is a page that waits for its turn
+                say("     ", name, m[3], size[1], size[2])
+                for line in r.splitlines()[-60:] if parts else []:
+                    if re.match(r"\s*\d+(\.\d+)? MB", line):
+                        print("              ", line.rstrip()[:130])
 
 
 def crashes():
-    """What the Mac wrote down about programs that fell over."""
+    """What the Mac wrote down about programs that fell over. If SimMetalHost is among them and AppleParavirtGPU in its list,
+    it was the graphics driver of the rented Mac and not the page: with iOS 26 on macOS 26 it can't draw our kind of map at all."""
     time.sleep(6)
     for f in sorted(glob.glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/**/*.ips"), recursive=True) + glob.glob("/Library/Logs/DiagnosticReports/*.ips")):
         if f in seen or os.path.getmtime(f) < began:
@@ -184,13 +189,6 @@ def crashes():
                     print("        ", d["usedImages"][q["imageIndex"]].get("name"), q.get("symbol"), q.get("imageOffset"))
 
 
-def said(words, last="4m", most=40):
-    """Lines of the simulator's own log."""
-    r = subprocess.run(["xcrun", "simctl", "spawn", ID, "log", "show", "--last", last, "--style", "compact", "--predicate", f'(process CONTAINS "WebKit" OR process == "MobileSafari") AND ({" OR ".join(f"eventMessage CONTAINS[c] {json.dumps(w)}" for w in words)})'], capture_output=True, text=True, timeout=120).stdout.splitlines()
-    for line in r[-most:]:
-        print("        ", line[:330])
-
-
 def show(url):
     for _ in range(5):
         if subprocess.run(["xcrun", "simctl", "openurl", ID, url], capture_output=True, timeout=200).returncode == 0:
@@ -198,75 +196,49 @@ def show(url):
         time.sleep(8)
 
 
-seen = set()
-TRY = {  # the page without one of its parts: which one brings Safari down?
-    "no drawing at all": [("theme.js", "(() => {\n  const el", "HTMLCanvasElement.prototype.getContext = ((g) => function (k, ...r) { return /webgl/.test(k) ? null : g.call(this, k, ...r); })(HTMLCanvasElement.prototype.getContext);\n(() => {\n  const el")],
-    "without both own layers": [("earth.js", "m.addLayer(custom.face, 'border'); m.addLayer(custom.things);", "")],
-    "without the Earth's face": [("earth.js", "m.addLayer(custom.face, 'border');", "")],
-    "without the things": [("earth.js", "m.addLayer(custom.things);", "")],
-    "without pictures": [("earth.js", "if (E.o.icons && !E.sheet)", "if (false)")],
-    "without dots": [("earth.js", "gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, E.n);", "")],
-    "without trails": [("earth.js", "if (E.trail > 0)", "if (false)")],
-    "without smooth edges": [("earth.js", "antialias: true", "antialias: false")],
-}
-
-
-def why():
-    crashes()
-    said(["crash", "terminat", "exceeded", "jetsam", "killed", "context lost"], "6m", 60)
-    for name, change in TRY.items():
-        changes[:] = change
-        ctl("terminate", ID, "com.apple.mobilesafari", must=False)
-        time.sleep(2)
-        n = len(loads)
-        show(f"http://localhost:{PORT}/?{abs(hash(name)) % 1000}")
-        time.sleep(4)
-        t, got = time.time(), None
-        while time.time() - t < 40 and not (isinstance(got, dict) and got.get("on")):
-            got = run("return { on: !!(window.over && over.S.on), map: !!(window.over && over.earth && over.earth()), wrong };", 12)
-            time.sleep(2)
-        time.sleep(8)
-        say("TRY", name, "-> loaded", len(loads) - n, "times,", json.dumps(got)[:300], "| later:", json.dumps(run("return over.S.sats ? over.S.sats.n : 'none';", 12))[:200])
-        memory(name)
-        picture("try-" + re.sub(r"[^a-z]+", "-", name.lower()))
-        crashes()
-    changes.clear()
-
-
 def pages():
     step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#head'), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and "over your head" in (x["head"] or ""), 230)
-    memory()
     if bad:
         say("Without that the rest makes no sense.", run("return wrong;", 20))
-        return why()
+        return crashes()
     step("Planes", "over.tab('planes'); await until(() => over.S.planes.state === 'live', 30000); await nap(4000); return { head: words('#planes-h'), list: words('#planes'), n: over.S.planes.list.length };", lambda x: x["n"] > 0)
     step("A plane with its route", "const p = over.S.planes.list.find((q) => q.from && q.to && q.ft > 20000) || over.S.planes.list.find((q) => q.from && q.to); if (!p) return 'no plane with a route here now'; window.one = p; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), trip: words('#card-trip'), facts: words('#card-f') };", lambda x: isinstance(x, str) or " left" in (x["trip"] or "") or "landing" in x["trip"])
     step("Its whole way", "if (!window.one) return 'no plane'; document.querySelector('#card-way').click(); await nap(5000); return [...document.querySelectorAll('.tag.pad')].map((e) => e.innerText.replace(/\\n/g, ' '));", lambda x: isinstance(x, str) or len(x) == 2)
     step("Following a flight by its number", "if (!window.one) return 'no plane'; document.querySelector('#card-x').click(); await nap(900); const f = document.querySelector('#fly-q'); f.value = one.flight; document.querySelector('#fly-f').requestSubmit(); await until(() => words('#card-follow') === 'Stop following', 20000); await nap(3500); document.querySelector('#card-x').click(); await nap(1500); return words('#fly-l');", lambda x: bool(x))
     step("Rockets", "over.tab('rockets'); await nap(2500); return words('#tab-rockets');", lambda x: "lifts off" in x or "|" in x)
     step("A rocket", "const l = over.S.launches.filter((q) => q.t > Date.now()).sort((a, b) => a.t - b.t)[0], b = document.querySelector('#tab-rockets li button'); b.click(); await nap(4500); return { title: words('#card-t'), text: (words('#card') || '').slice(0, 300) };", lambda x: x["title"])
+    step("A video of a launch", "const l = over.S.launches.find((q) => (q.vid || []).some((v) => v.yt)); if (!l) return 'no video now'; over.select({ kind: 'rocket', id: l.uid }, true); await nap(2500); const b = document.querySelector('.screen button'); if (!b) return 'no player: ' + l.n; b.scrollIntoView({ block: 'center' }); b.click(); await nap(12000); const f = document.querySelector('.screen iframe'); return { of: l.n, player: f.src, size: [f.clientWidth, f.clientHeight] };", lambda x: isinstance(x, str) or x["size"][0] > 200)
     step("The space station", "over.tab('sats'); await nap(600); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(5000); return { title: words('#card-t'), facts: words('#card-f') };", lambda x: "station" in x["title"])
     step("Scroll up", "over.select(null); await nap(500); document.querySelector('#up-go').click(); await nap(1500); [...document.querySelectorAll('#up-f button')].find((q) => q.textContent === 'Station').click(); await nap(5000); return { km: Math.round(over.up.km), what: words('#up-z') };", lambda x: 380 < x["km"] < 450)
     step("Look up", "document.querySelector('#up-x').click(); await nap(700); await over.look.open(null); await nap(4000); over.look.aimAt(180, 40, 62); await nap(2500); return { open: over.look.isOpen };", lambda x: x["open"])
     step("Search", "over.look.close(); await nap(700); document.querySelector('#find').click(); const q = document.querySelector('#q'); q.value = 'paris'; q.dispatchEvent(new Event('input', { bubbles: true })); await nap(2500); return words('#hits');", lambda x: (x or "").startswith("Paris"))
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
-    step("More, in light", "over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
+    step("The window for the account", "over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
+    step("More, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
     step("Start page in light", "over.tab('sats'); await nap(3500); return { head: words('#head'), wide: document.documentElement.scrollWidth - innerWidth };", lambda x: x["wide"] <= 0)
     speed = run("let n = 0, t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return Math.round(n / 3);")
     say("pictures a second on this Mac:", speed)
     wrong = run("return wrong;")
     check("nothing went wrong in the scripts", wrong == [], wrong)
-    memory("at the end")
+    for n in (20, 40, 60, 80):
+        time.sleep(20)
+        memory(f"start page after {n} s", n == 80)
     check("the page was loaded once", len(loads) == 1, len(loads))
+    for name in ("rules", "privacy", "credits"):
+        run(f"setTimeout(() => {{ location.href = '{name}.html'; }}, 100);", 5) if name == "rules" else show(f"http://localhost:{PORT}/{name}.html")
+        time.sleep(5)
+        picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{name}")
+    crashes()
 
 
 if __name__ == "__main__":
     LIVE = live()
     threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
-    system, phone = find(sys.argv[1] if len(sys.argv) > 1 else "iPhone 17 Pro")
+    system, phone = find(*sys.argv[1:3])
     ID = phone["udid"]
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
+    ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
     pages()
     for f in sorted(WORK.glob("*.png")):

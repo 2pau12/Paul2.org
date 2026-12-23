@@ -39,7 +39,7 @@ const tons = (kg) => (kg >= 1000 ? `${nf(kg / 1000, kg < 1e4 ? 1 : 0)} tonnes` :
 function films(l, now) {
   const over = isOver(l) || now - l.t > 3 * 36e5, all = l.vid || [], vid = all.filter((v) => !v.at || l.t - v.at < 12 * 36e5), own = vid.find((v) => v.own), show = vid.find((v) => v.own && v.yt) || vid.find((v) => v.yt), at = (show && show.at) || (own && own.at) || 0, say = [];
   if (!vid.length) return { over, vid, say: over || !/^(SEC|MIN|HR|DAY)$/.test(l.exact) ? '' : all.length ? 'The video was announced for the earlier date. There is none for the new date yet.' : 'No live video has been announced yet.' };
-  if (!over && at > now) say.push(`The video starts ${dayOf(at) === dayOf(now) ? '' : `on ${dayOf(at)} `}at ${hm(at)}.`);
+  if (!over && at > now) say.push(`The video starts ${dayOf(at) === dayOf(now) ? '' : `on ${dayOf(at)} `}at ${hm(at)}.`); else if (!over && show && show.live) say.push('It is on air now.');
   if (show && !show.own) say.push(`${own ? `${/^X$/i.test(own.who) ? l.by : own.who} shows it only on ${site(own.u)}, which can't play here. ` : ''}The video here is passed on by ${show.who ? `the channel ${show.who}` : 'another channel'}.`); else if (!show && own) say.push("It can't play inside this page.");
   return { over, vid, own, show, say: say.join(' ') };
 }

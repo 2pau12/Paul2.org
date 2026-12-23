@@ -173,7 +173,11 @@ class Source:
         return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"))
 
     def fetch(self, url):
-        s, b, h = get(url, self.headers, 12)
+        try:
+            s, b, h = get(url, self.headers, 12)
+        except Exception:  # nobody answered: leave it alone for a while, so that not everybody has to wait for it
+            self.rest = time.time() + 60
+            raise
         if s == 404 and "/trace/" in url:
             return {}  # nothing recorded of this plane
         if s != 200:
@@ -273,17 +277,19 @@ def region_of(lat, lon):
 
 
 def refresh(r, gap=None, what=AREA, fair=None):
-    """Ask for the planes of a region unless what we have is young enough."""
+    """Ask for the planes of a region unless what we have is young enough. When the first source has a problem the second is asked at once."""
     with r.lock:
         t = time.time()
+        if t - r.tried < 5:
+            return
         for s in SOURCES:
-            if t - r.t < (gap or s.pace()) or t - r.tried < 5:
+            if t - r.t < (gap or s.pace()):
                 return
             if fair and not fair():
                 return
             if not s.may(what):
                 continue
-            r.tried = t
+            r.tried, fair = t, None  # the second source doesn't count as one more wish of this visitor
             try:
                 j = s.ask(r.lat, r.lon)
                 got = time.time()

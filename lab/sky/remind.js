@@ -1,5 +1,6 @@
 // "Remind me": into which calendar? A file alone isn't enough: on a computer it only lands among the downloads, and nobody notices.
 // An iPhone opens its calendar for the file, but only in Safari. In DuckDuckGo, Chrome, Firefox, the browsers inside other apps and pages on the Home Screen nothing happens, so they hand over to Safari (calendar.js).
+// If that doesn't work either, the second button is the file as our server sends it: some of these browsers can open such a one.
 import { tr, lang } from './tongue.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const till = (e) => e.till || e.t + 6e5, short = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''), long = (t) => new Date(t).toISOString().replace(/\.\d+/, ''), home = location.origin + '/';
@@ -29,7 +30,7 @@ export function makeRemind() {
     const page = (name, to) => { const a = el('a', 'soft', name); a.href = to; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = () => setTimeout(() => then(tr('Now press Save in {0}. Everything is filled in, and it reminds you in time.', name)), 60); return a; };
     const over = ios && toSafari(), own = el(over ? 'a' : 'button', 'soft', ios || mac ? tr('Apple Calendar') : tr('Another calendar'));
     const again = (to, tab) => { const a = el('a', 'soft', tr('Open the Calendar app')); a.href = to; if (tab) a.target = '_blank'; then(tr('Your calendar asks if it should add it. If nothing opened, try it with this button:'), a); }; // a second way
-    if (over) { own.href = `x-safari-${location.origin}${small(e)}`; own.onclick = () => setTimeout(() => again(`webcal://${location.host}${served(e)}`), 600); }
+    if (over) { own.href = `x-safari-${location.origin}${small(e)}`; own.onclick = () => setTimeout(() => again(served(e)), 600); }
     else { own.type = 'button'; own.onclick = () => { save(file(e), 'reminder.ics'); if (ios) again(small(e), true); else then(tr('Your calendar asks if it should add it. If nothing opened, open the file reminder.ics in your downloads.')); }; }
     const list = [page(tr('Google Calendar'), google(e)), page('Outlook', outlook(e))]; if (ios || mac) list.unshift(own); else list.push(own); ways.append(...list);
     const s = el('div', 'thing'); s.append(pic); box.replaceChildren(x, s, h, p, ways); if (!box.open) box.showModal(); box.scrollTop = 0; h.focus();

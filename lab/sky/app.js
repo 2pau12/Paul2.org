@@ -241,7 +241,7 @@ let touchedAt = Date.now(); const resting = () => !look.isOpen && Date.now() - t
 function awake() { const was = resting(); touchedAt = Date.now(); if (was) { listen(); if (page === 'planes') paintNow(); } }
 let mouse = ''; addEventListener('pointermove', (e) => { const k = e.screenX + ' ' + e.screenY; if (k !== mouse) { mouse = k; awake(); } }, { passive: true, capture: true }); // it also comes when only the page moved under the mouse
 for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, awake, { passive: true, capture: true });
-const planesWanted = () => !resting() && (S.layer === 'planes' || look.isOpen || up.isOpen || $('#search').open || (!!S.sel && S.sel.kind === 'plane') || Date.now() - hinted < 9000); let hinted = 0; // hinted: somebody is about to open the page with the planes
+const planesWanted = () => !resting() && (S.layer === 'planes' || look.isOpen || up.isOpen || $('#search').open || (!!S.sel && S.sel.kind === 'plane') || Date.now() - hinted < 9000); let hinted = 0, missed = 0; // hinted: somebody is about to open the page with the planes; missed: so many answers failed in a row
 const listen = () => { clearTimeout(planeTimer); planeTimer = setTimeout(getPlanes, Math.max(0, planeNext - Date.now())); };
 async function planesAt(lat, lon) { // only the rough area is sent, never the exact spot
   const r = await fetch(`${PLANES}?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`); if (!r.ok) throw new Error(String(r.status));
@@ -260,8 +260,8 @@ async function getPlanes() {
   try {
     const got = (await Promise.all([planesAt(s.lat, s.lon), away ? planesAt(c.lat, c.lng) : null].map((q) => Promise.resolve(q).catch((e) => { if (e) return null; })))).filter(Boolean); if (!got.length) throw new Error('none');
     const all = new Map(); for (const g of got) for (const p of g.list) { const o = all.get(p.hex); if (!o || o.at < p.at) all.set(p.hex, p); }
-    S.planes = { state: 'live', t: Date.now(), src: got[0].src, list: mix([...all.values()]) }; wait = Math.min(...got.map((g) => g.wait || 12000)); trails();
-  } catch { if (Date.now() - S.planes.t > 60000) S.planes = { state: 'off', list: mix([]), t: S.planes.t }; wait = 30000; }
+    S.planes = { state: 'live', t: Date.now(), src: got[0].src, list: mix([...all.values()]) }; wait = Math.min(...got.map((g) => g.wait || 12000)); missed = 0; trails();
+  } catch { if (Date.now() - S.planes.t > 60000) S.planes = { state: 'off', list: mix([]), t: S.planes.t }; wait = Math.min(30000, 6000 * 2 ** missed++); }
   planeNext = Date.now() + wait; ships(); credit(); planeTimer = setTimeout(getPlanes, wait); if (page === 'planes' && !S.sel) paintNow();
 }
 // The tail of a plane: the places it reported in the last minutes. Before the second report it is the way back along its course.

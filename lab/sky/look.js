@@ -31,7 +31,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   tools.append(undo, camB); then.append(el('span', 'yes')); open.append(t1, t2, t3, pic); card.append(open, off); signs.append(head, text, rows); low.append(hint, card, signs); bar.append(close, dir, tools); box.append(video, cv, bar, then, low); document.body.append(box);
 
   let w = 0, h = 0, d = 1, fov = 66, B = null, az = 180, alt = 38, isOpen = false, frame = 0, hold = null, glide = null, begun = 0;
-  let target = null, got = null, last = null, ring = null, speed = 0; // target: what somebody asked for. got: what the circle has hold of. last: what it had before the phone was taken down
+  let target = null, got = null, last = null, ring = null, snap = 0, speed = 0; // snap: when the circle closed around something. target: what somebody asked for. got: what the circle has hold of. last: what it had before the phone was taken down
   let list = [], flight = [], bodies = [], offers = [], seen = [], tags = [], L = null, sun = null, day = false, lastList = 0, lastWords = 0;
 
   /* ---------- from the sky to the screen and back: straight lines, as a camera sees them ---------- */
@@ -181,8 +181,8 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     const G = app.earth(); if (!cam) { if (G.sky) { const a = azOf(B.f), b = altOf(B.f), r0 = turn([0, 1, 0], a), u0 = cross(r0, B.f).map((v) => -v); G.gaze(a, b, -Math.atan2(dot(B.r, u0), dot(B.r, r0)) * E.DEG, far(), mid(), down(), B); } else backdrop(); }
     circles(); lights(); if (app.S.k1) { if (got && got.kind !== 'body') path(got, t); satellites(t); planes(t); } plates(); ground(); if (!app.S.k1) return;
     // the circle: on what somebody asked for, else on what is in the middle
-    const c = [w / 2, h * mid()]; let at = null; if (target) { const o = find(target), p = o && project(where(o, t)); got = o; if (inView(p)) at = p; } else { const b = pick(); if (b && !same(b.o, got) && sees(b.o) && navigator.vibrate && sensor) navigator.vibrate(8); got = b ? b.o : null; at = b && b.p; }
-    const to = at || c; ring = ring ? [ring[0] + (to[0] - ring[0]) * .3, ring[1] + (to[1] - ring[1]) * .3] : [...to]; x.beginPath(); x.arc(ring[0], ring[1], at ? 27 : 31, 0, 7); if (day && !cam) { x.strokeStyle = 'rgba(16,22,34,.35)'; x.lineWidth = at ? 5 : 3.4; x.stroke(); } x.strokeStyle = at ? YELLOW : '#fff'; x.lineWidth = at ? 2.8 : 1.6; x.stroke();
+    const c = [w / 2, h * mid()]; let at = null; if (target) { const o = find(target), p = o && project(where(o, t)); got = o; if (inView(p)) at = p; } else { const b = pick(); if (b && !same(b.o, got)) { snap = performance.now(); if (sees(b.o) && navigator.vibrate && sensor) navigator.vibrate(8); } got = b ? b.o : null; at = b && b.p; }
+    const to = at || c; ring = ring ? [ring[0] + (to[0] - ring[0]) * .3, ring[1] + (to[1] - ring[1]) * .3] : [...to]; x.beginPath(); x.arc(ring[0], ring[1], at ? 27 + 13 * Math.exp((snap - performance.now()) / 75) : 31, 0, 7); if (day && !cam) { x.strokeStyle = 'rgba(16,22,34,.35)'; x.lineWidth = at ? 5 : 3.4; x.stroke(); } x.strokeStyle = at ? YELLOW : '#fff'; x.lineWidth = at ? 2.8 : 1.6; x.stroke();
     if (target && got) aim(where(got, t));
   }
   const angle = (v) => { const p = project(v); return p ? Math.atan2(p[0] - w / 2, h * mid() - p[1]) : Math.atan2(dot(v, B.r), dot(v, B.u)); }; // 0: up, 90 degrees: to the right

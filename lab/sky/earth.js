@@ -126,11 +126,11 @@ precision mediump float; in vec4 v_c; in float v_r; out vec4 o;
 void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = v_c.a * (1. - smoothstep(mix(.55, .84, v_r), 1., r)); o = vec4(mix(v_c.rgb, vec3(.05, .055, .07), v_r * smoothstep(.54, .70, r)) * a, a); }`;
 // Where a satellite is at this very moment: between two exact positions, or, during the opening, back along its orbit.
 const MOVE = `
-uniform float u_f, u_back, u_step; uniform vec3 u_sun, u_you; uniform float u_flat;
+uniform float u_f, u_back, u_step, u_reach; uniform vec3 u_sun, u_you; uniform float u_flat;
 vec3 where(vec3 a, vec3 b){
   vec3 p = mix(a, b, u_f);
   if (u_back != 0.) { vec3 v = (b - a) / u_step; float r = length(p); v -= p * dot(p, v) / (r*r); float s = length(v); float w = s / r * u_back; p = p * cos(w) - v / max(s, 1e-9) * r * sin(w); }
-  float r = length(p); return p / r * mix(r, 1., u_flat);
+  float r = length(p); return p / r * mix(min(r, u_reach), 1., u_flat);
 }
 // How high something stands in your sky: 0 at the horizon or below, 1 from halfway up (45 degrees) on. That is what we call over your head.
 float head(vec3 p){ return clamp((dot(p, u_you) - 1.) / max(1e-6, length(p - u_you)) / .70710678, 0., 1.); }
@@ -264,10 +264,10 @@ function invert(m) { // 4x4
 /* ---------- the map underneath ---------- */
 const ramp = (...s) => ['interpolate', ['linear'], ['zoom'], ...s];
 const LOOKS = {
-  dark: { ground: '#15181c', green: '#171e1b', ice: '#272c32', built: '#1d2126', park: '#17221c', water: '#0a0d12', river: '#0a0d12', runway: '#424a53', street: ['#2b3138', '#444c56'], road: ['#2f353d', '#48515c', '#566170'], motorway: ['#3b424a', '#5c6774', '#6a7685'], house: '#272d34', border: '#ffffff', borders: [.16, .26, .36], region: .1,
-    halo: 'rgba(6,8,11,.88)', city: '#eef1f4', country: '#ffffff', village: '#a3acb6', airport: '#97a1ab', streetname: '#b4bcc5', number: '#8b949e' },
+  dark: { ground: '#15181c', green: '#171e1b', ice: '#272c32', built: '#1d2126', park: '#17221c', water: '#0c1f35', river: '#133150', runway: '#424a53', street: ['#2b3138', '#444c56'], road: ['#2f353d', '#48515c', '#566170'], motorway: ['#3b424a', '#5c6774', '#6a7685'], house: '#272d34', border: '#ffffff', borders: [.16, .26, .36], region: .1,
+    halo: 'rgba(6,8,11,.88)', city: '#eef1f4', country: '#ffffff', sea: '#6d95bd', village: '#a3acb6', airport: '#97a1ab', streetname: '#b4bcc5', number: '#8b949e' },
   light: { ground: '#f4f4f1', green: '#e2ebdb', ice: '#ffffff', built: '#e9e9e8', park: '#d5e5cd', water: '#bcd2e4', river: '#a9c4da', runway: '#b9bec7', street: ['#ffffff', '#ffffff'], road: ['#dcdfe4', '#ffffff', '#ffffff'], motorway: ['#c9ced6', '#c3c9d3', '#ccd1da'], house: '#dbdde1', border: '#4d5866', borders: [.34, .5, .62], region: .16,
-    halo: 'rgba(255,255,255,.92)', city: '#23282f', country: '#14181e', village: '#5a636e', airport: '#66707c', streetname: '#59626d', number: '#7d8691' },
+    halo: 'rgba(255,255,255,.92)', city: '#23282f', country: '#14181e', sea: '#3f6d97', village: '#5a636e', airport: '#66707c', streetname: '#59626d', number: '#7d8691' },
 };
 LOOKS.night = { ...LOOKS.dark, ground: '#161a20', green: '#151d1b', built: '#23262c', water: '#0b121c', river: '#0b121c', street: ['#443b2c', '#6b5a3d'], road: ['#55472f', '#8d7143', '#9c7e4c'], motorway: ['#745c34', '#b48a4a', '#c19652'], house: '#2f3238', streetname: '#cfc3ac' }; // the ground under the night sky: the streets have their lamps on
 LOOKS.day = { ...LOOKS.light, ground: '#cbd3a9', green: ['match', ['get', 'class'], 'wood', '#87a675', '#aec68d'], built: '#d3cec3', park: '#a6c388', water: '#6fa5cf', river: '#6fa5cf', runway: '#8f959d', street: ['#e6e2d8', '#f6f4ee'], road: ['#e9e4d8', '#fbf9f4', '#ffffff'], motorway: ['#d9b978', '#efc877', '#f4d084'], house: '#bdb5a8' }; // and by day: fields, woods and water as one sees them from above
@@ -299,6 +299,7 @@ function mapStyle(font, lang, look) {
       src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: Object.assign(ink(c.number), { 'text-opacity': 1 }) }),
       src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: Object.assign(ink(c.airport), { 'text-opacity': 1 }) }),
       src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: Object.assign(ink(c.village), { 'text-opacity': 1 }) }),
+      src('sea', 'water_name', { type: 'symbol', minzoom: 5, filter: ['any', ['in', ['get', 'class'], ['literal', ['ocean', 'sea']]], ['all', ['in', ['get', 'class'], ['literal', ['bay', 'lake']]], ['step', ['zoom'], false, 7, true]]], layout: text(ramp(5, 12, 9, 15), { 'text-letter-spacing': .06 }), paint: { 'text-color': c.sea, 'text-halo-color': c.water, 'text-halo-width': 1, 'text-opacity': 1 } }),
       src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.city), { 'text-opacity': ramp(3.6, 0, 3.7, 1) }) }),
       src('country', 'place', { type: 'symbol', minzoom: 2.3, maxzoom: 7, filter: ['all', ['==', ['get', 'class'], 'country'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 2.7, 2, 3.3, 3, 4, 9]]], layout: text(ramp(2, 11, 6, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.country), { 'text-opacity': ramp(2.3, 0, 2.4, .85) }) }),
       // nothing to see here: it keeps the names of towns away from the page's own names (you, your markers)
@@ -321,7 +322,8 @@ async function getTile({ url }, abort) { const r = await fetch(url, { signal: ab
 
 export class Earth {
   constructor(el, o = {}) {
-    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
+    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.reach = 99; // reach: nothing is drawn higher than that, in radii of the Earth. For the opening
+    this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
     this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
     this.look = o.theme; this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
@@ -382,7 +384,7 @@ export class Earth {
     this.hush();
   }
   hush() { // near the horizon the map's own names get too small to read, so look.js writes them. And there are no lines between countries on the ground, nor around parks
-    if (this.styled) for (const [k, l] of [['text', ['streetname', 'number', 'airport', 'village', 'city', 'country']], ['line', ['border', 'region']], ['fill', ['park']]]) for (const id of l) this.map.setPaintProperty(id, k + '-opacity', 0); if (this.leaning) this.el.style.background = LOOKS[this.look].ground;
+    if (this.styled) for (const [k, l] of [['text', ['streetname', 'number', 'airport', 'village', 'sea', 'city', 'country']], ['line', ['border', 'region']], ['fill', ['park']]]) for (const id of l) this.map.setPaintProperty(id, k + '-opacity', 0); if (this.leaning) this.el.style.background = LOOKS[this.look].ground;
   }
   // While somebody turns around, the land is drawn anew for every picture, and every piece of every layer costs a phone some time. So here it is drawn in a third of the pieces.
   lean(on) {
@@ -506,7 +508,7 @@ export class Earth {
     function globe(gl, z) {
       gl.useProgram(P.p);
       gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
-      gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, (E.light ? .10 : .34) * (1 - clamp((z - 6) / 3, 0, 1))); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); // close to the ground the streets must be readable at night too
+      gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, (E.light ? .10 : .2) * (1 - clamp((z - 6) / 3, 0, 1))); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); // close to the ground the streets must be readable at night too
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
       gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -571,7 +573,7 @@ export class Earth {
         }
         if (E.sats && E.n) {
           E.f = clamp((t - E.sats.t) / E.sats.step, 0, 1.5);
-          const move = (P) => { gl.uniform1f(P.u.u_f, E.f); gl.uniform1f(P.u.u_back, E.back); gl.uniform1f(P.u.u_step, E.sats.step / 1000); gl.uniform3fv(P.u.u_sun, E.sun); gl.uniform3fv(P.u.u_you, E.you ? E.you.v : [0, 0, 0]); gl.uniform1f(P.u.u_flat, flat); gl.uniform1f(P.u.u_only, E.only); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); };
+          const move = (P) => { gl.uniform1f(P.u.u_f, E.f); gl.uniform1f(P.u.u_back, E.back); gl.uniform1f(P.u.u_reach, E.reach); gl.uniform1f(P.u.u_step, E.sats.step / 1000); gl.uniform3fv(P.u.u_sun, E.sun); gl.uniform3fv(P.u.u_you, E.you ? E.you.v : [0, 0, 0]); gl.uniform1f(P.u.u_flat, flat); gl.uniform1f(P.u.u_only, E.only); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); };
           E.calm += (E.calmTo - E.calm) * .1;
           if (E.trail > 0) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, Math.min(E.trail, 50 / (7.6 * E.perKm()))); gl.uniform1f(TP.u.u_al, E.calm * E.calm); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, E.n); }
           const size = (P) => { gl.uniform1f(P.u.u_km, E.perKm()); gl.uniform1f(P.u.u_most, E.most); gl.uniform1f(P.u.u_al, E.calm); };
@@ -579,7 +581,7 @@ export class Earth {
           if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, E.pick); gl.bindVertexArray(bv); for (const over of [0, 1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.n); } } // what is over your head comes last
         }
         if (pics && E.ships.length) {
-          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => s.at(t)); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
+          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => { const p = s.at(t), r = s.sat ? Math.hypot(...p.a) : 0; return r > E.reach ? { ...p, a: p.a.map((v) => v * E.reach / r), b: p.b.map((v) => v * E.reach / r) } : p; }); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
           both(HP); sheet(gl, HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0);
           gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length);
         }

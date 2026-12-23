@@ -34,6 +34,7 @@ window.wrong = [];
 addEventListener('error', (e) => wrong.push('error: ' + (e.message || (e.target && (e.target.src || e.target.href)) || '?') + ' ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '')), true);
 addEventListener('unhandledrejection', (e) => wrong.push('promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
 addEventListener('securitypolicyviolation', (e) => wrong.push('refused: ' + e.violatedDirective + ' ' + e.blockedURI));
+if ('LOGIN') localStorage.setItem('sky-login', JSON.stringify({ token: 'pretended', id: 'pretended', email: 'somebody@example.com', name: 'somebody', verified: true, at: Date.now() })); // after three opened things the page asks for an account
 window.nap = (n) => new Promise((r) => setTimeout(r, n));
 window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
 window.said = (n, x) => fetch('/test/done/' + n, { method: 'POST', body: JSON.stringify(x === undefined ? null : x) });
@@ -75,11 +76,13 @@ class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         global newest
         path = self.path.split("?")[0]
+        if path == "/now/marks" and part != "finger":  # for the pretended account
+            return self.give(b'{"marks": [], "most": 5, "days": 14}', KIND[".json"])
         if path.startswith(("/live/", "/now/", "/api/")):
             return self.pass_on()
         if path == "/test/probe.js":
             newest = next(opened)
-            return self.give(PROBE.replace("PAGE", str(newest)).encode(), KIND[".js"])
+            return self.give(PROBE.replace("PAGE", str(newest)).replace("LOGIN", "" if part == "finger" else "yes").encode(), KIND[".js"])
         if path == "/test/next":
             for _ in range(60):
                 if not self.path.endswith(f"={newest}"):
@@ -275,7 +278,8 @@ def pages():
     say("pictures a second while one turns around in Look up:", fast)
     step("Search", "over.look.close(); await nap(700); document.querySelector('#find').click(); const q = document.querySelector('#q'); q.value = 'paris'; q.dispatchEvent(new Event('input', { bubbles: true })); await nap(2500); return words('#hits');", lambda x: (x or "").startswith("Paris"))
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
-    step("The window for the account", "over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
+    step("The window for the account", "over.account.out(); await nap(500); over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
+    step("The offer after three things", "document.querySelector('#account').close(); await nap(400); localStorage.setItem('sky-opened', JSON.stringify(['a', 'b', 'c'])); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(2500); return words('#account');", lambda x: "See what" in (x or ""))
     step("More, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
     check("the strip behind the clock is light too", strip() > 200, strip())
     step("Start page in light", "over.tab('sats'); await nap(3500); return { head: words('#head'), wide: document.documentElement.scrollWidth - innerWidth };", lambda x: x["wide"] <= 0)

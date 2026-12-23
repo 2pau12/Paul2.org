@@ -471,7 +471,7 @@ function may(o, then) {
   if (account.me || !['sat', 'plane', 'rocket'].includes(o.kind) || (o.kind === 'plane' && flights.of(o.hex))) return true;
   const k = `${o.kind} ${o.kind === 'sat' ? S.sats.ids[o.i] : o.hex || o.id}`, was = keep.get('opened', []), l = Array.isArray(was) ? was : []; if (l.includes(k)) return true; if (l.length < FREE) { keep.set('opened', [...l, k]); return true; }
   const p = o.kind === 'plane' && planeOf(o.hex), q = o.kind === 'rocket' && rocketOf(o.id), w = p && W.planeWords(p), n = w ? (w.line ? w.title : w.what) : q ? rocketName(q) : satTitle(o.i).title, thing = p ? planeThing(p) : q ? rocketThing(rocketName(q)) : S.things[o.i];
-  account.join({ then, pic: () => inside(thing, 190, 104), text: p ? (air.route(p) ? tr('This {0} flies from {1}. See when it lands and how far it still has to go.', n, air.route(p)) : tr('See how high and how fast this {0} is flying right now, and which way.', n)) : q ? tr('See what {0} carries, when it lifts off and where to watch it live.', n) : tr('See what {0} does, how fast it flies and when you can see it.', n) }); return false;
+  account.join({ then, pic: () => inside(thing, 190, 104), text: p ? (air.route(p) ? tr('This {0} flies from {1}. See when it lands and how far it still has to go.', n, air.route(p)) : tr('See how high and how fast this {0} is flying right now, and which way.', n)) : q ? tr('See what {0} carries, when it lifts off and where to watch it live.', n) : tr('{0}: see what it does, how fast it flies and when you can see it.', n) }); return false;
 }
 function member(name, then) { // following a flight needs an account
   if (account.me) return true; account.join({ then, pic: () => inside(planeThing({ type: 'A320' }), 190, 104), text: tr('Then you can follow {0} all the way to its landing.', name) }); return false;
@@ -528,7 +528,7 @@ function paintCard() {
   } else if (o.kind === 'plane') {
     const p = planeOf(o.hex) || (flights.of(o.hex) || {}).p, own = flights.of(o.hex), age = p ? (t - p.at) / 1000 : 99, lost = age > (own ? flights.stale / 1000 : 60), w = p && W.planeWords(p);
     if (!p || (lost && !own)) { title = o.title || tr('Plane'); what = tr('Its signal is gone, so it is no longer shown.'); fo.hidden = true; } else {
-      trip = air.flightOf(p, t); o.trip = trip; o.title = w.title; title = w.line || w.title; what = (w.line ? W.cap(w.what) + '. ' : '') + (p.reg && p.reg !== w.flight ? tr('Flight {0}, registration {1}.', w.flight, p.reg) : tr('Flight {0}.', w.flight)); trip.over = own && own.down; r = E.planeLook(p, new Date(t), S.spot); pic = [planeThing(p), facing(p, r)];
+      trip = air.flightOf(p, t); o.trip = trip; o.title = w.title; title = w.line || w.title; what = (w.line ? W.cap(w.what) + '. ' : '') + (p.reg && w.number ? tr('Flight {0}, registration {1}.', w.number, p.reg) : w.id + '.'); trip.over = own && own.down; r = E.planeLook(p, new Date(t), S.spot); pic = [planeThing(p), facing(p, r)];
       if (own && own.down) st = { head: tr('It has landed.'), say: '' };
       if (lost) { r = null; if (!own.down) { st = { head: '', say: (own.lost ? tr('No signal since {0}. Over the sea and in empty regions nobody hears it.', W.hm(p.at)) : tr('Last heard at {0}.', W.hm(p.at))) + (trip.to ? ' ' + tr('The times are worked out from its last signal.') : '') }; f.push([tr('Height then'), highWords(p.ft * 3.048e-4)], [tr('Speed then'), tr('{0} km/h', Math.round(p.kt * 1.852))]); } } else {
         air.ask(p, () => { if (S.sel && S.sel.hex === o.hex) { paintCard(); refreshTags(); } }); tale = air.halfWay(trip, t); see = T.seePlane({ alt: r.alt, km: r.km, m: r.m }, lightAt(t), T.veil(cloud(t)));
@@ -670,7 +670,7 @@ function find() {
   const to = (lat, lon, zoom, how, name) => () => { if (only) return void flyTo({ center: [lon, lat], zoom, duration: 1300 }); stand(lat, lon, name, how); };
   const found = search(text, {
     S, only, title: satTitle, skip: visitor,
-    planes: S.planes.list.map((p) => { const w = W.planeWords(p); return { keys: [p.flight, w.flight, p.reg, w.title, p.hex], way: air.route(p), row: () => ({ pic: inside(planeThing(p), 60, 40), name: w.title, sub: air.route(p) ? tr('Plane from {0}', air.route(p)) : tr('Plane, flight {0}', w.flight), go: () => select({ kind: 'plane', hex: p.hex }, true) }) }; }),
+    planes: S.planes.list.map((p) => { const w = W.planeWords(p); return { keys: [p.flight, w.flight, p.reg, w.title, p.hex], way: air.route(p), row: () => ({ pic: inside(planeThing(p), 60, 40), name: w.title, sub: air.route(p) ? tr('Plane from {0}', air.route(p)) : w.id, go: () => select({ kind: 'plane', hex: p.hex }, true) }) }; }),
     rockets: soon().map((l) => ({ keys: [l.n, rocketName(l), l.from], row: () => ({ pic: inside(rocketThing(rocketName(l)), 60, 44), name: rocketName(l), sub: tr('Rocket, {0}, from {1}', l.exact === 'DAY' ? launchDay(l) : W.day(l.t, Date.now(), true), padName(l)), go: () => select({ kind: 'rocket', id: idOf(l) }, true) }) })),
     sat: (i) => { const w = satTitle(i); return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.what, go: () => select({ kind: 'sat', i }, true) }; },
     town: (t, name, land) => ({ pic: pin().el, name, sub: only ? land : tr("{0}. See what's above it", land), go: to(t.lat, t.lon, 12.5, 'town', t.en) }),

@@ -9,6 +9,7 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/find?q=              a plane in the air by its flight number (RO391) or registration
   /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
   /now/status               what works at the moment
+  /now/remind.ics?t=&e=&a=&b=  a reminder as a calendar file (an iPhone only opens its calendar for one from a server)
   /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
   /now/marks/<id>           one marker with every plane and station, one by one
 
@@ -732,17 +733,51 @@ def find(text, ip=""):
     return out
 
 
+# ---------------------------------------------------------------- reminders
+def reminder(q):
+    """A calendar file for something to see: t and e in seconds, a: what, b: more about it. All of it comes with the question, and nothing is written down.
+    Nobody should lead others into a trap with a file from here, so a link loses its form (evil.com becomes evil. com), and addresses and phone numbers are refused in a and left out with the rest of b."""
+    start, end, now = int(q["t"]), int(q["e"]), time.time()
+    a, b = (re.sub(r"[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]", "", re.sub(r"\s+", " ", q.get(k, ""))).strip()[:n] for k, n in (("a", 100), ("b", 400)))
+    a, b = (re.sub(r"(?<=\w)\.(?=[^\W\d_]{2})", ". ", x) for x in (a, b))
+    trap = re.compile(r"//|@|\d{7}|\+\d")
+    if not a or trap.search(a) or not 0 < end - start <= 86400 or abs(start - now) > 400 * 86400:
+        raise ValueError("reminder")
+    if trap.search(b):
+        b = ""
+    host, safe = our_host() or "localhost", lambda s: re.sub(r"([,;\\])", r"\\\1", s)
+    when = [time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(t)) for t in (start, end, now)]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Oradaro//EN", "X-WR-CALNAME:Oradaro", "BEGIN:VEVENT",
+             f"UID:{hashlib.sha256(f'{start} {a}'.encode()).hexdigest()[:24]}@{host}",  # the same one again when somebody taps twice
+             f"DTSTAMP:{when[2]}", f"DTSTART:{when[0]}", f"DTEND:{when[1]}", f"SUMMARY:{safe(a)}", "DESCRIPTION:" + (safe(b) + r"\n\n" if b else "") + f"https://{host}/",
+             "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", f"DESCRIPTION:{safe(a)}", "END:VALARM", "END:VEVENT", "END:VCALENDAR"]
+    out = b""
+    for line in lines:  # no line longer than 75 bytes, the rest goes on in the next one behind a space
+        n = 0
+        for c in (ch.encode() for ch in line):
+            if n + len(c) > 74:
+                out, n = out + b"\r\n ", 1
+            out, n = out + c, n + len(c)
+        out += b"\r\n"
+    return out
+
+
 # ---------------------------------------------------------------- clouds
 sky_over, sky_over_lock = {}, threading.Lock()  # (lat, lon) -> [good until, last modified, answer]
 
 
-def our_name():
-    """MET Norway wants to know which website is asking: the first address in hosts.txt."""
+def our_host():
+    """The first address in hosts.txt."""
     try:
         with open(os.path.join(DIR, "site", "hosts.txt")) as f:
-            host = f.readline().strip()
+            return f.readline().strip()
     except OSError:
-        host = ""
+        return ""
+
+
+def our_name():
+    """MET Norway wants to know which website is asking."""
+    host = our_host()
     return f"{AGENT} https://{host}" if host else AGENT
 
 
@@ -1558,10 +1593,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def answer(self, code, obj):
+    def answer(self, code, obj, kind="application/json", name=""):
         b = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        if name:
+            self.send_header("Content-Disposition", f'inline; filename="{name}"')
         self.send_header("Content-Length", str(len(b)))
         self.send_header("Cache-Control", "no-store")
         if self.close_connection:
@@ -1623,6 +1660,8 @@ class Handler(BaseHTTPRequestHandler):
                 except (RuntimeError, OSError, KeyError) as e:
                     wrong("clouds", e)
                     return self.answer(503, {"error": "busy"})
+            if u.path == "/now/remind.ics" and method == "GET":
+                return self.answer(200, reminder(q), "text/calendar", "oradaro.ics")
             if u.path == "/now/status" and method == "GET":
                 return self.answer(200, status())
             m = re.match(r"^/now/marks(?:/(\d{1,12})(/seen)?)?$", u.path)

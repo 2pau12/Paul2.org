@@ -35,46 +35,15 @@ bool behind(vec3 p){ // is the Earth in between?
 const FACE_V = `#version 300 es
 in vec2 a_p; uniform mat4 u_inv; out vec4 v_far;
 void main(){ v_far = u_inv * vec4(a_p, 1., 1.); gl_Position = vec4(a_p, 0., 1.); }`;
-const FACE_F = `#version 300 es
-precision highp float; precision highp sampler2D;
-in vec4 v_far; out vec4 o;
-uniform vec3 u_cam, u_sun; uniform sampler2D u_day, u_lights; uniform float u_a, u_shade, u_light;
-void main(){
-  vec3 d = normalize(v_far.xyz / v_far.w - u_cam);
-  float b = -dot(u_cam, d), cc = dot(u_cam, u_cam), q = sqrt(max(0., cc - b*b));
-  float px = max(fwidth(q), 1e-6);
-  float in_ = b > 0. ? clamp((1. - q) / px + .5, 0., 1.) : 0.;
-  vec3 near = u_cam + d * b;                                  // where this line of sight passes closest
-  float t = b - sqrt(max(0., 1. - q*q));
-  vec3 n = normalize(u_cam + d * t);
-  float l = dot(n, u_sun);
-  float u = atan(n.x, n.z) / 6.28318530718, v = .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265359;
-  float u2 = fract(u + 1.) - .5;                              // the same, with its seam on the other side
-  vec2 gx = vec2(abs(dFdx(u)) < abs(dFdx(u2)) ? dFdx(u) : dFdx(u2), dFdx(v)), gy = vec2(abs(dFdy(u)) < abs(dFdy(u2)) ? dFdy(u) : dFdy(u2), dFdy(v));
-  vec2 uv = vec2(u + .5, v);
-  vec3 day = textureGrad(u_day, uv, gx, gy).rgb; day *= day;  // work in linear light
-  float lights = textureGrad(u_lights, uv, gx, gy).r;
+// What the Earth looks like at one point. l: how high the Sun stands there, up: how straight one looks down at it, spark: the Sun's reflection on water
+const LOOK = `
+uniform float u_a, u_shade, u_light;
+vec4 face(vec3 day, float lights, float l, float up, float spark){
+  day *= day;                                                 // work in linear light
   float grey = dot(day, vec3(.3, .59, .11));
-  float sea = smoothstep(.0, .05, day.b - day.r * 1.15) * (1. - smoothstep(.3, .6, grey));
-  vec3 land = mix(vec3(grey), day, .86) * 1.5;
-  float up = max(0., dot(n, -d));
-  // daylight, then the long soft edge of dusk
-  float sunlit = smoothstep(-.05, .30, l) * (.42 + .58 * clamp(l, 0., 1.));
-  float dusk = smoothstep(-.28, .06, l) * (1. - smoothstep(.02, .30, l));
-  vec3 c = land * sunlit * 1.55;
-  c += (land * vec3(.10, .11, .15) + vec3(.0020, .0030, .0060)) * dusk;
-  vec3 dim = mix(vec3(grey), day, .45);
-  c += dim * vec3(.040, .044, .052) + vec3(.0016, .0018, .0023);  // the night side is dark, but not a hole
-  vec3 h = normalize(u_sun - d);
-  c += sea * sunlit * vec3(1., .94, .84) * .30 * pow(max(0., dot(n, h)), 260.);
-  float night = 1. - smoothstep(-.16, .05, l);
-  float g = lights * lights;
-  c += vec3(1., .72, .40) * (g * .95 + lights * .10) * night;
-  // air: a thin veil that thickens towards the edge
-  float edge = pow(1. - up, 4.);
-  c = mix(c, vec3(.30, .47, .78) * smoothstep(-.12, .35, l), edge * .62 + .05 * smoothstep(0., .4, l));
-  c = c / (1. + c * .22);
-  vec3 rgb = sqrt(c);
+  float edge = 1. - up; edge *= edge; edge *= edge;           // air: a thin veil that thickens towards the edge
+  float night = 1. - smoothstep(-.16, .05, l), g = lights * lights;
+  vec3 rgb;
   if (u_light > .5) { // like a page of an atlas: pale land, pale sea, the night side a shade darker
     vec3 pic = sqrt(clamp(day * 1.5, 0., 1.));
     // water is where blue wins, also in the deep sea, which is almost black in the picture
@@ -83,17 +52,87 @@ void main(){
     p *= mix(vec3(.79, .83, .91), vec3(1.), smoothstep(-.14, .16, l));
     p = mix(p, vec3(1., .78, .36), clamp(g * 1.1 + lights * .12, 0., .85) * night);
     rgb = mix(p, vec3(.56, .68, .82), edge * .6);
+  } else {
+    float sea = smoothstep(.0, .05, day.b - day.r * 1.15) * (1. - smoothstep(.3, .6, grey));
+    vec3 land = mix(vec3(grey), day, .86) * 1.5;
+    // daylight, then the long soft edge of dusk
+    float sunlit = smoothstep(-.05, .30, l) * (.42 + .58 * clamp(l, 0., 1.));
+    float dusk = smoothstep(-.28, .06, l) * (1. - smoothstep(.02, .30, l));
+    vec3 c = land * sunlit * 1.55;
+    c += (land * vec3(.10, .11, .15) + vec3(.0020, .0030, .0060)) * dusk;
+    c += mix(vec3(grey), day, .45) * vec3(.040, .044, .052) + vec3(.0016, .0018, .0023); // the night side is dark, but not a hole
+    c += sea * sunlit * vec3(1., .94, .84) * spark;
+    c += vec3(1., .72, .40) * (g * .95 + lights * .10) * night;
+    c = mix(c, vec3(.30, .47, .78) * smoothstep(-.12, .35, l), edge * .62 + .05 * smoothstep(0., .4, l));
+    rgb = sqrt(c / (1. + c * .22));
   }
-  float a = in_ * u_a;
   // over the detailed map only the night is laid on, no picture
-  float s = in_ * (1. - u_a) * u_shade * (1. - smoothstep(-.20, .06, l));
-  vec4 col = vec4(rgb * a, a + s * (1. - a)); if (u_light > .5) col.rgb += vec3(.36, .42, .58) * s * (1. - a);
+  float s = (1. - u_a) * u_shade * (1. - smoothstep(-.20, .06, l));
+  return vec4(rgb * u_a + (u_light > .5 ? vec3(.36, .42, .58) * s * (1. - u_a) : vec3(0.)), u_a + s * (1. - u_a));
+}`;
+const DISC_F = `#version 300 es
+precision highp float; precision mediump sampler2D; in vec2 v_uv; in vec3 v_l; out vec4 o; uniform sampler2D u_day, u_lights;
+${LOOK}
+void main(){ o = face(texture(u_day, v_uv).rgb, texture(u_lights, v_uv).r, v_l.x, max(0., v_l.y), v_l.z); }`;
+const FACE_F = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec4 v_far; out vec4 o;
+uniform vec3 u_cam, u_sun; uniform sampler2D u_day, u_lights;
+${LOOK}
+void main(){
+  vec3 d = normalize(v_far.xyz / v_far.w - u_cam);
+  float b = -dot(u_cam, d), cc = dot(u_cam, u_cam), q = sqrt(max(0., cc - b*b));
+  float px = max(fwidth(q), 1e-6);
+  float in_ = b > 0. ? clamp((1. - q) / px + .5, 0., 1.) : 0.;
+  vec3 near = u_cam + d * b;                                  // where this line of sight passes closest
+  float t = b - sqrt(max(0., 1. - q*q));
+  vec3 n = normalize(u_cam + d * t);
+  float u = atan(n.x, n.z) / 6.28318530718, v = .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265359;
+  float u2 = fract(u + 1.) - .5;                              // the same, with its seam on the other side
+  vec2 gx = vec2(abs(dFdx(u)) < abs(dFdx(u2)) ? dFdx(u) : dFdx(u2), dFdx(v)), gy = vec2(abs(dFdy(u)) < abs(dFdy(u2)) ? dFdy(u) : dFdy(u2), dFdy(v));
+  vec2 uv = vec2(u + .5, v);
+  vec4 col = face(textureGrad(u_day, uv, gx, gy).rgb, textureGrad(u_lights, uv, gx, gy).r, dot(n, u_sun), max(0., dot(n, -d)), .30 * pow(max(0., dot(n, normalize(u_sun - d))), 260.)) * in_;
   // the glow just outside the edge
   float ln = dot(near / max(length(near), 1e-6), u_sun);
   float ring = (1. - in_) * step(0., b) * exp(-max(0., q - 1.) / .011), out_ = ring * smoothstep(-.20, .35, ln);
   if (u_light > .5) { ring *= u_a * .8; col += vec4(ring); } else { col.rgb += vec3(.36, .55, .92) * out_ * .85; col.a += out_ * .55; }
   o = col;
 }`;
+// The same face, the quick way. Working all of that out for every single point is too much for a PC without a good graphics card, so the screen is cut into small squares, see squares() below.
+// On the Earth's disc only the corners of a square are worked out, and the points in between follow from them. Only the squares at its very edge are done point by point, as above.
+const SQUARE = `
+in vec4 a_q; uniform mat4 u_inv; uniform vec3 u_cam, u_sun;
+vec2 spot(){ return vec2((gl_VertexID & 1) == 0 ? a_q.x : a_q.z, gl_VertexID < 2 ? a_q.y : a_q.w); }
+vec3 look(vec2 p){ vec4 f = u_inv * vec4(p, 1., 1.); return normalize(f.xyz / f.w - u_cam); } // the line of sight through a point of the screen
+vec3 hit(vec3 d){ float b = -dot(u_cam, d); return normalize(u_cam + d * (b - sqrt(max(0., 1. - dot(u_cam, u_cam) + b * b)))); } // and the place on the Earth that it meets`;
+const EDGE_V = `#version 300 es
+precision highp float; out vec4 v_far;
+${SQUARE}
+void main(){ vec2 p = spot(); v_far = u_inv * vec4(p, 1., 1.); gl_Position = vec4(p, 0., 1.); }`;
+const DISC_V = `#version 300 es
+precision highp float; out vec2 v_uv; out vec3 v_l;
+${SQUARE}
+void main(){
+  vec2 p = spot(); vec3 d = look(p), n = hit(d), m = hit(look(a_q.xy));
+  float u = atan(m.x, m.z) / 6.28318530718; u += fract(atan(n.x, n.z) / 6.28318530718 - u + .5) - .5; // no jump inside a square where the picture meets its own other end
+  v_uv = vec2(u + .5, .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265359); v_l = vec3(dot(n, u_sun), dot(n, -d), .30 * pow(max(0., dot(n, normalize(u_sun - d))), 260.)); gl_Position = vec4(p, 0., 1.);
+}`;
+// Over the detailed map only the night is laid on, no picture
+const NIGHT_V = `#version 300 es
+precision highp float; uniform float u_shade; out float v_s;
+${SQUARE}
+void main(){ vec2 p = spot(); v_s = u_shade * (1. - smoothstep(-.20, .06, dot(hit(look(p)), u_sun))); gl_Position = vec4(p, 0., 1.); }`;
+const NIGHT_F = `#version 300 es
+precision mediump float; in float v_s; uniform float u_light; out vec4 o;
+void main(){ o = vec4(vec3(.36, .42, .58) * v_s * u_light, v_s); }`;
+// The glow around it: how far from the Earth a line of sight passes, and how high the Sun stands there
+const GLOW_V = `#version 300 es
+precision highp float; out vec2 v_g;
+${SQUARE}
+void main(){ vec2 p = spot(); vec3 d = look(p), near = u_cam - d * dot(u_cam, d); float q = length(near); v_g = vec2((q - 1.) / .011, dot(near / q, u_sun)); gl_Position = vec4(p, 0., 1.); }`;
+const GLOW_F = `#version 300 es
+precision highp float; in vec2 v_g; uniform float u_a, u_light; out vec4 o;
+void main(){ float ring = exp(-max(0., v_g.x)), lit = ring * smoothstep(-.20, .35, v_g.y); o = u_light > .5 ? vec4(ring * u_a * .8) : vec4(vec3(.36, .55, .92) * lit * .85, lit * .55); }`;
 // For somebody who looks up from their own spot: the sky behind everything, and the haze that swallows the ground in the distance.
 // A tile of soft noise for the clouds that fits to itself on all sides. Worked out once here, so that weak phones needn't do it for every point of every picture.
 function puffs(gl) {
@@ -236,15 +275,14 @@ const PIC_F = `#version 300 es
 precision mediump float; in vec2 v_uv; flat in vec4 v_rim; flat in vec2 v_x; uniform sampler2D u_t, u_r; out vec4 o;
 void main(){ vec4 t = texture(u_t, v_uv); float r = texture(u_r, v_uv).a * v_rim.a * (1. - t.a); o = vec4(t.rgb * (v_x.y < 0. ? vec3(1., .79, .2) : vec3(v_x.y)) + v_rim.rgb * r, t.a + r) * v_x.x; }`;
 
-function program(gl, v, f) {
-  const p = gl.createProgram();
-  for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
-    const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
-    if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(h) + s.slice(0, 200));
-    gl.attachShader(p, h);
-  }
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shaders: ' + gl.getProgramInfoLog(p));
+// Asking whether a program is right makes the page wait until it is ready, on Windows up to a few tenths of a second each. So first all of them are handed over and get ready side by side; then they are asked.
+function programs(gl, list) {
+  const all = list.map(([v, f]) => { const p = gl.createProgram(), both = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); return h; }); gl.linkProgram(p); return { p, both }; });
+  return all.map((q) => ready(gl, q));
+}
+const program = (gl, v, f) => programs(gl, [[v, f]])[0];
+function ready(gl, { p, both }) {
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shaders: ' + (gl.getProgramInfoLog(p) || '') + both.map((h) => gl.getShaderInfoLog(h) || '').join(' '));
   const u = {}, a = {};
   for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); }
   for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i < n; i++) { const k = gl.getActiveAttrib(p, i).name; a[k] = gl.getAttribLocation(p, k); }
@@ -323,7 +361,7 @@ async function getTile({ url }, abort) { const r = await fetch(url, { signal: ab
 export class Earth {
   constructor(el, o = {}) {
     this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.reach = 99; // reach: nothing is drawn higher than that, in radii of the Earth. For the opening
-    this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
+    this.cost = this.slow = this.beat = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
     this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
     this.look = o.theme; this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
@@ -333,14 +371,14 @@ export class Earth {
     ML.addProtocol('thin', loader(getTile)); ML.importScriptInWorkers(new URL('./tiles.mjs', import.meta.url).href).catch(() => { /* then the page does it itself, with getTile */ }); const need = needed(style);
     this.map = new ML.Map({
       container: el, style, transformRequest: (url, type) => (type === 'Tile' ? { url: `${url.replace(/^https:/, 'thin:')}?${need}` } : undefined), center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1, minZoom: -2, maxZoom: 17, maxPitch: 75, attributionControl: false,
-      fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
+      fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: !!o.smooth, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
     });
-    const m = this.map;
+    const m = this.map; this.spare();
     let first = true;
     m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
     // Phones take the graphics card away from pages in the background. When it comes back, the style loads once more and everything is drawn again.
     m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
-    m.on('move', () => { this.moved = performance.now(); });
+    m.on('move', () => { this.moved = performance.now(); }); m.on('render', () => this.time()); const paint = m.triggerRepaint.bind(m); m.triggerRepaint = () => { if (this.waits) this.due = true; else paint(); };
     // A tap, or a long press (on a computer: the right button).
     let timer = 0, held = -1e4, from = null, since = 0, pressed = false; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); pressed = true; this.emit('hold', pt); } }, no = () => { clearTimeout(timer); from = null; };
     m.on('touchstart', (e) => { no(); pressed = false; if (e.points.length > 1) return; from = e.point; since = e.originalEvent.timeStamp; timer = setTimeout(() => { timer = setTimeout(() => press(from), 30); }, 490); }); // in two steps: on a busy phone the end of a short tap may still be waiting behind the first
@@ -349,6 +387,9 @@ export class Earth {
     m.on('touchcancel', no); m.on('contextmenu', (e) => press(e.point));
     m.on('click', (e) => { if (e.originalEvent.timeStamp - held > 900) this.emit('tap', e.point); });
     m.on('error', (e) => { this.emit('trouble', e.error); });
+  }
+  spare() { // two steps the map takes before every picture, each over the whole screen: how far away the ground is, for things with a height, and a sky. There is neither here
+    const p = this.map.painter; if (!p || !p._renderTilesDepthBuffer || !p.drawFunctions) return; p._renderTilesDepthBuffer = () => {}; p.drawFunctions = { ...p.drawFunctions, sky: () => {} };
   }
   on(k, f) { (this.subs[k] ||= []).push(f); return this; }
   emit(k, v) { for (const f of this.subs[k] || []) f(v); }
@@ -469,6 +510,78 @@ export class Earth {
     const c = this.map.getCanvas(); this.w = c.clientWidth; this.h = c.clientHeight; this.dpr = c.width / c.clientWidth;
     const t = this.now(); if (!this.sunT || Math.abs(t - this.sunT) > 5000) { const s = under('Sun', new Date(t)); this.sun = onGlobe(s.lat, s.lon); this.sunT = t; }
   }
+  // What the corners of the screen see. far: how close the outermost line of sight passes to the Earth's middle, squared (1: it just touches the Earth). low: the lowest Sun in any corner
+  corners() {
+    const I = this.inv, c = this.cam, s = this.sun, cc = c[0] * c[0] + c[1] * c[1] + c[2] * c[2]; let far = 0, low = 1;
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      const f = [0, 1, 2, 3].map((k) => I[k] * x + I[4 + k] * y + I[8 + k] + I[12 + k]), d = [0, 1, 2].map((k) => f[k] / f[3] - c[k]), L = Math.hypot(...d), b = -(c[0] * d[0] + c[1] * d[1] + c[2] * d[2]) / L, q = b > 0 ? cc - b * b : 9;
+      far = Math.max(far, q); if (q < 1) { const t = (b - Math.sqrt(1 - q)) / L; low = Math.min(low, (c[0] + d[0] * t) * s[0] + (c[1] + d[1] * t) * s[1] + (c[2] + d[2] * t) * s[2]); } else low = -1;
+    }
+    return { far, low };
+  }
+  // The part of the screen with the Earth and its glow in it: left, bottom, right, top, from -1 to 1. It is found with 24 points around the edge that one sees.
+  disc() {
+    const c = this.cam, m = this.m, R = Math.hypot(...c), n = c.map((v) => v / R), s = Math.sqrt(Math.max(0, 1 - 1 / R / R)) * 1.08, q = Math.abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], u = cross(n, q), L = Math.hypot(...u), e = u.map((v) => v / L), w = cross(n, e), box = [1, 1, -1, -1];
+    for (let i = 0; i < 24; i++) {
+      const a = Math.cos(i / 12 * Math.PI) * s, b = Math.sin(i / 12 * Math.PI) * s, v = [0, 1, 2].map((k) => n[k] / R + e[k] * a + w[k] * b), z = m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15]; if (z <= 1e-6) return [-1, -1, 1, 1];
+      const x = (m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12]) / z, y = (m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13]) / z; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+    }
+    return [Math.max(-1, box[0]), Math.max(-1, box[1]), Math.min(1, box[2]), Math.min(1, box[3])];
+  }
+  // Without a graphics card every satellite costs time, also those behind the Earth and beside the screen. Then only the others are drawn: their numbers.
+  inSight() {
+    const { a, b } = this.sats, f = this.f, m = this.m, [c0, c1, c2] = this.cam, cc = c0 * c0 + c1 * c1 + c2 * c2, flat = this.flatness(), out = [];
+    for (let i = 0, k = 0; i < this.n; i++, k += 3) {
+      if (!a[k] && !a[k + 1]) continue; let x = a[k] + (b[k] - a[k]) * f, y = a[k + 1] + (b[k + 1] - a[k + 1]) * f, z = a[k + 2] + (b[k + 2] - a[k + 2]) * f;
+      if (flat > 0) { const r = Math.sqrt(x * x + y * y + z * z), q = (r + (1 - r) * flat) / r; x *= q; y *= q; z *= q; }
+      const w = (m[3] * x + m[7] * y + m[11] * z + m[15]) * 1.12; if (w <= 0 || Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12]) > w || Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13]) > w) continue;
+      const dx = x - c0, dy = y - c1, dz = z - c2, L = Math.sqrt(dx * dx + dy * dy + dz * dz), e = -(c0 * dx + c1 * dy + c2 * dz) / L, q = cc - e * e; if (q < .995 && e > 0 && L > e - Math.sqrt(1 - q) + 1e-3) continue; // the Earth is in between
+      out.push(i);
+    }
+    return out;
+  }
+  // Cuts the part of the screen with the Earth in it into squares and sorts them by how they are drawn. picture: with the picture of the Earth, or only the night.
+  // Straight lines between the corners are good enough as long as no point ends up more than a third of a pixel beside its place. That is not so near the edge of the disc and at the poles: there a square is cut again, into four, and those too.
+  squares(picture) {
+    const I = this.inv, was = this.cut; if (was && was.picture === picture && was.w === this.w && was.h === this.h && was.I.every((v, k) => v === I[k])) return was.q;
+    const [c0, c1, c2] = this.cam, cc = c0 * c0 + c1 * c1 + c2 * c2, W = this.w, H = this.h, R = this.perKm() * EARTH_KM, box = this.disc(), side = picture ? clamp(Math.sqrt(R) * .9, 10, 20) : 40, nx = Math.max(1, Math.ceil((box[2] - box[0]) * W / 2 / side)), ny = Math.max(1, Math.ceil((box[3] - box[1]) * H / 2 / side));
+    const see = (x, y) => { // how close this line of sight passes to the Earth's middle, squared; 9: it leads away from the Earth
+      const f = I[3] * x + I[7] * y + I[11] + I[15], dx = (I[0] * x + I[4] * y + I[8] + I[12]) / f - c0, dy = (I[1] * x + I[5] * y + I[9] + I[13]) / f - c1, dz = (I[2] * x + I[6] * y + I[10] + I[14]) / f - c2, b = -(c0 * dx + c1 * dy + c2 * dz);
+      return b > 0 ? cc - b * b / (dx * dx + dy * dy + dz * dz) : 9;
+    };
+    const poles = picture ? [[0, 1, 0], [0, -1, 0]].map((v) => this.at(v)).filter((p) => p && !p.hidden).map((p) => [p.x / W * 2 - 1, 1 - p.y / H * 2]) : [];
+    const on = [], edge = [], glow = [], cut = (x0, y0, x1, y1, a, b, c, d, side) => { // a, b, c, d: what its four corners see
+      const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d); if (lo * 2 - hi > 1.14) return; // out in space
+      if (hi < 1 - (picture ? side * side / 2.8 / R : .01) && !poles.some((p) => Math.hypot(((x0 + x1) / 2 - p[0]) * W, ((y0 + y1) / 2 - p[1]) * H) / 2 < side * side / 2.8 + side)) return void on.push(x0, y0, x1, y1);
+      if (hi < 9 && lo * 2 - hi > 1 + 4 / R) return void glow.push(x0, y0, x1, y1); if (side < 6) return void edge.push(x0, y0, x1, y1);
+      const x = (x0 + x1) / 2, y = (y0 + y1) / 2, l = see(x0, y), r = see(x1, y), u = see(x, y0), o = see(x, y1), m = see(x, y); side /= 2;
+      cut(x0, y0, x, y, a, u, l, m, side); cut(x, y0, x1, y, u, b, m, r, side); cut(x0, y, x, y1, l, m, c, o, side); cut(x, y, x1, y1, m, r, o, d, side);
+    };
+    const X = Array.from({ length: nx + 1 }, (_, i) => (i === nx ? box[2] : box[0] + (box[2] - box[0]) * i / nx)), Y = Array.from({ length: ny + 1 }, (_, j) => (j === ny ? box[3] : box[1] + (box[3] - box[1]) * j / ny)), g = []; for (const y of Y) for (const x of X) g.push(see(x, y));
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i; cut(X[i], Y[j], X[i + 1], Y[j + 1], g[k], g[k + 1], g[k + nx + 1], g[k + nx + 2], side); }
+    const q = { [picture ? 'disc' : 'night']: new Float32Array(on), edge: new Float32Array(edge), glow: new Float32Array(glow) }; this.cut = { picture, w: W, h: H, I: [...I], q }; return q;
+  }
+  // Some PCs draw without their graphics card. Then the processor has to work out every single point, and it gets fewer of them.
+  drawnBy(gl) {
+    const x = gl.getExtension('WEBGL_debug_renderer_info'), m = this.map; this.gl = gl; this.asked = false; this.soft = /basic render|swiftshader|llvmpipe|softpipe|software/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+    if (this.soft) { m._fadeDuration = 0; const r = Math.min(1, Math.sqrt(2.2e6 / Math.max(1, this.el.clientWidth * this.el.clientHeight))); if (r < m.getPixelRatio() - .01) m.setPixelRatio(r); this.emit('soft'); }
+  }
+  // How long the graphics card needs for a picture. When somebody moves the map and it can't keep up, with less than 28 pictures a second, the map gets fewer points, step by step.
+  time() {
+    const now = performance.now(), since = now - (this.drawn || 0); this.drawn = now; if (!this.map.isMoving()) this.beat = 0; else if (since < 1000) this.beat = this.beat ? this.beat + (since - this.beat) * .15 : since;
+    const gl = this.gl; if (!gl || this.asked || gl.isContextLost() || this.sky || document.hidden) return; const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(), moving = this.map.isMoving(); if (!f) return; gl.flush(); this.asked = true;
+    const look = () => {
+      if (gl.isContextLost()) return void (this.asked = false); const ms = performance.now() - t0; if (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && ms < 1500) return void setTimeout(look, 3);
+      gl.deleteSync(f); this.asked = false; this.cost += (ms - this.cost) * .35; if (!moving || ms < 34 || this.beat < 36) { this.slow = 0; return; }
+      if (++this.slow >= 5) { this.slow = 0; const r = this.map.getPixelRatio(), to = Math.max(.75, r > 1.05 ? Math.max(1, r * .72) : r * .8); if (to < r - .03) this.map.setPixelRatio(to); }
+    };
+    setTimeout(look, 3);
+  }
+  // The page first: when somebody clicks, the map leaves out one picture, so that what they opened is there at once and doesn't wait for it.
+  pause() {
+    const m = this.map; if (this.waits || this.sky) return; this.waits = true; if (m._frameRequest) { m._frameRequest.abort(); m._frameRequest = null; this.due = true; }
+    requestAnimationFrame(() => setTimeout(() => { this.waits = false; if (this.due) { this.due = false; m.triggerRepaint(); } }));
+  }
   tex(gl, url, unit, grey) {
     const t = gl.createTexture(), im = new Image(); im.decoding = 'async';
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(grey ? [0, 0, 0, 255] : [14, 22, 40, 255]));
@@ -476,7 +589,7 @@ export class Earth {
       gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGB8, grey ? gl.RED : gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x && !this.soft) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       this.loaded = (this.loaded || 0) + 1; this.emit('picture', this.loaded); this.map.triggerRepaint();
     };
     im.src = url; return t;
@@ -487,18 +600,18 @@ export class Earth {
     return b;
   }
   faceLayer() {
-    const E = this; let P, Q, vao, day, lights, soft;
+    const E = this; let P, D, N, G, Q, vao, day, lights, soft, bufs, fresh;
     return {
       id: 'face', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        P = program(gl, FACE_V, FACE_F); Q = null; vao = gl.createVertexArray(); gl.bindVertexArray(vao); E.buf(gl, P.a.a_p, 2, new Float32Array([-1, -1, 3, -1, -1, 3]));
-        day = E.tex(gl, E.o.day || 'art/earth-day.webp', 0, false); lights = E.tex(gl, E.o.lights || 'art/earth-lights.webp', 1, true); gl.bindVertexArray(null);
+        E.drawnBy(gl); [P, D, N, G] = programs(gl, [[EDGE_V, FACE_F], [DISC_V, DISC_F], [NIGHT_V, NIGHT_F], [GLOW_V, GLOW_F]]); Q = null; vao = gl.createVertexArray(); fresh = null;
+        bufs = {}; for (const [k, X] of [['disc', D], ['night', N], ['edge', P], ['glow', G]]) { const v = gl.createVertexArray(); gl.bindVertexArray(v); bufs[k] = { X, v, b: E.buf(gl, X.a.a_q, 4, null, { div: 1 }), n: 0 }; }
+        gl.bindVertexArray(null); day = E.tex(gl, E.o.day || 'art/earth-day.webp', 0, false); lights = E.tex(gl, E.o.lights || 'art/earth-lights.webp', 1, true);
       },
       render(gl, args) {
         E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        const z = E.map.getZoom(); gl.bindVertexArray(vao);
-        const sky = E.sky ? clamp((E.sky.f - .2) / .3, 0, 1) : 0; if (sky < 1) globe(gl, z); if (sky > 0) {
-          const s = E.sky, m = s.me; gl.activeTexture(gl.TEXTURE0); if (!Q) { Q = program(gl, FACE_V, SKY_F); soft = puffs(gl); } gl.bindTexture(gl.TEXTURE_2D, soft); gl.useProgram(Q.p); gl.uniform1i(Q.u.u_puffs, 0); gl.uniformMatrix4fv(Q.u.u_inv, false, E.inv); gl.uniform3fv(Q.u.u_cam, E.cam); gl.uniformMatrix3fv(Q.u.u_me, false, m);
+        const sky = E.sky ? clamp((E.sky.f - .2) / .3, 0, 1) : 0; if (sky < 1) globe(gl, E.map.getZoom()); if (sky > 0) {
+          const s = E.sky, m = s.me; gl.bindVertexArray(vao); gl.activeTexture(gl.TEXTURE0); if (!Q) { Q = program(gl, FACE_V, SKY_F); soft = puffs(gl); E.buf(gl, Q.a.a_p, 2, new Float32Array([-1, -1, 3, -1, -1, 3])); } gl.bindTexture(gl.TEXTURE_2D, soft); gl.useProgram(Q.p); gl.uniform1i(Q.u.u_puffs, 0); gl.uniformMatrix4fv(Q.u.u_inv, false, E.inv); gl.uniform3fv(Q.u.u_cam, E.cam); gl.uniformMatrix3fv(Q.u.u_me, false, m);
           for (const k of ['sun', 'top', 'low', 'away', 'glow', 'white']) gl.uniform3fv(Q.u['u_' + k], s[k]); for (const k of ['haze', 'dim', 'cover', 'drift']) gl.uniform1f(Q.u['u_' + k], s[k]); gl.uniform1f(Q.u.u_haze, s.haze * Math.max(1, s.up / s.high)); gl.uniform1f(Q.u.u_show, sky);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
@@ -506,12 +619,14 @@ export class Earth {
       },
     };
     function globe(gl, z) {
-      gl.useProgram(P.p);
-      gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
-      gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, (E.light ? .10 : .2) * (1 - clamp((z - 6) / 3, 0, 1))); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); // close to the ground the streets must be readable at night too
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
-      gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const a = 1 - clamp((z - 3.7) / 1.3, 0, 1), shade = (E.light ? .10 : .2) * (1 - clamp((z - 6) / 3, 0, 1)), c = E.corners(); // close to the ground the streets must be readable at night too
+      if (a === 0 && c.far < .99 && (shade === 0 || c.low > .1)) return; // nothing to lay over the map: it is day there, or one is too close
+      const q = E.squares(a > 0); if (q !== fresh) { fresh = q; for (const k in q) { const o = bufs[k]; o.n = q[k].length / 4; if (o.n) { gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferData(gl.ARRAY_BUFFER, q[k], gl.DYNAMIC_DRAW); } } }
+      for (const k in q) if (bufs[k].n) {
+        const { X, v, n } = bufs[k], u = X.u; gl.useProgram(X.p); gl.uniformMatrix4fv(u.u_inv, false, E.inv); gl.uniform3fv(u.u_cam, E.cam); gl.uniform3fv(u.u_sun, E.sun); gl.uniform1f(u.u_shade, shade); gl.uniform1f(u.u_light, E.light ? 1 : 0); gl.uniform1f(u.u_a, a);
+        if (u.u_day) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights); gl.uniform1i(u.u_day, 0); gl.uniform1i(u.u_lights, 1); }
+        gl.bindVertexArray(v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+      }
     }
   }
   thingsLayer() {
@@ -539,7 +654,7 @@ export class Earth {
     return {
       id: 'things', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        SP = program(gl, SAT_V, DOT_F); TP = program(gl, TRAIL_V, TRAIL_F); LP = program(gl, LINE_V, LINE_F); HP = program(gl, SHIP_V, PIC_F); BP = program(gl, BIRD_V, PIC_F); pics = wv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
+        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = wv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
         ba = gl.createBuffer(); bb = gl.createBuffer(); bk = gl.createBuffer(); bs = gl.createBuffer();
         sv = gl.createVertexArray(); gl.bindVertexArray(sv); E.buf(gl, SP.a.a_a, 3, null, { b: ba }); E.buf(gl, SP.a.a_b, 3, null, { b: bb }); E.buf(gl, SP.a.a_k, 1, null, { b: bk }); E.buf(gl, SP.a.a_s, 2, null, { b: bs });
         bv = gl.createVertexArray(); gl.bindVertexArray(bv); E.buf(gl, BP.a.a_a, 3, null, { b: ba, div: 1 }); E.buf(gl, BP.a.a_b, 3, null, { b: bb, div: 1 }); E.buf(gl, BP.a.a_k, 1, null, { b: bk, div: 1 }); E.buf(gl, BP.a.a_s, 2, null, { b: bs, div: 1 });
@@ -567,18 +682,22 @@ export class Earth {
           gl.uniform2fv(LP.u.u_px, px); gl.uniform1f(LP.u.u_w, L.width || 1.4); const c = E.light ? [.07, .08, .1, (L.color || [1, 1, 1, 1])[3]] : L.color || [1, 1, 1, 1]; gl.uniform4f(LP.u.u_c, c[0], c[1], c[2], c[3] * (L.high ? 1 - flat : 1)); gl.uniform1f(LP.u.u_flat, flat);
           gl.bindVertexArray(L.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, L.n);
         }
-        if (E.newKinds && E.kinds) { gl.bindBuffer(gl.ARRAY_BUFFER, bk); gl.bufferData(gl.ARRAY_BUFFER, E.kinds, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bs); gl.bufferData(gl.ARRAY_BUFFER, E.pics, gl.STATIC_DRAW); E.newKinds = false; }
-        if (E.newSats && E.next) {
-          E.sats = E.next; gl.bindBuffer(gl.ARRAY_BUFFER, ba); gl.bufferData(gl.ARRAY_BUFFER, E.sats.a, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, E.sats.b, gl.DYNAMIC_DRAW); E.newSats = false;
+        const fill = (b, v) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }, thin = E.soft && !E.back; let n = E.n, pick = E.pick;
+        if (E.newSats && E.next) E.sats = E.next; if (E.sats) E.f = clamp((t - E.sats.t) / E.sats.step, 0, 1.5);
+        if (thin && E.sats && n) {
+          const l = E.inSight(), some = (from, w) => { const v = new Float32Array(l.length * w); for (let i = 0, k = 0; i < l.length; i++) for (let j = 0, q = l[i] * w; j < w; j++) v[k++] = from[q + j]; return v; }; n = l.length; pick = l.indexOf(E.pick);
+          fill(ba, some(E.sats.a, 3)); fill(bb, some(E.sats.b, 3)); fill(bk, some(E.kinds, 1)); fill(bs, some(E.pics, 2)); E.newKinds = E.newSats = true;
+        } else {
+          if (E.newKinds && E.kinds) { fill(bk, E.kinds); fill(bs, E.pics); E.newKinds = false; }
+          if (E.newSats && E.next) { fill(ba, E.sats.a); fill(bb, E.sats.b); E.newSats = false; }
         }
-        if (E.sats && E.n) {
-          E.f = clamp((t - E.sats.t) / E.sats.step, 0, 1.5);
+        if (E.sats && n) {
           const move = (P) => { gl.uniform1f(P.u.u_f, E.f); gl.uniform1f(P.u.u_back, E.back); gl.uniform1f(P.u.u_reach, E.reach); gl.uniform1f(P.u.u_step, E.sats.step / 1000); gl.uniform3fv(P.u.u_sun, E.sun); gl.uniform3fv(P.u.u_you, E.you ? E.you.v : [0, 0, 0]); gl.uniform1f(P.u.u_flat, flat); gl.uniform1f(P.u.u_only, E.only); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); };
-          E.calm += (E.calmTo - E.calm) * .1;
-          if (E.trail > 0) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, Math.min(E.trail, 50 / (7.6 * E.perKm()))); gl.uniform1f(TP.u.u_al, E.calm * E.calm); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, E.n); }
+          const at = performance.now(), gone = Math.min(250, at - (E.calmAt || at)); E.calmAt = at; E.calm = E.soft || Math.abs(E.calmTo - E.calm) < .01 ? E.calmTo : E.calm + (E.calmTo - E.calm) * (1 - Math.exp(-gone / 150)); if (E.calm !== E.calmTo) E.map.triggerRepaint();
+          if (E.trail > 0) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, Math.min(E.trail, 50 / (7.6 * E.perKm()))); gl.uniform1f(TP.u.u_al, E.calm * E.calm); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, n); }
           const size = (P) => { gl.uniform1f(P.u.u_km, E.perKm()); gl.uniform1f(P.u.u_most, E.most); gl.uniform1f(P.u.u_al, E.calm); };
-          both(SP); move(SP); size(SP); gl.uniform1f(SP.u.u_pics, pics ? 1 : 0); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, E.n);
-          if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, E.pick); gl.bindVertexArray(bv); for (const over of [0, 1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.n); } } // what is over your head comes last
+          both(SP); move(SP); size(SP); gl.uniform1f(SP.u.u_pics, pics ? 1 : 0); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, n);
+          if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, pick); gl.bindVertexArray(bv); for (const over of E.only >= 0 || E.perKm() > 1 || flat <= .5 ? [0, 1] : [1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } } // what is over your head comes last; from the middle distance the others are only dots
         }
         if (pics && E.ships.length) {
           const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => { const p = s.at(t), r = s.sat ? Math.hypot(...p.a) : 0; return r > E.reach ? { ...p, a: p.a.map((v) => v * E.reach / r), b: p.b.map((v) => v * E.reach / r) } : p; }); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });

@@ -16,10 +16,13 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PAGE = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PAGE / "server"))
+import p2sky  # noqa: E402
 WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
@@ -78,6 +81,9 @@ class Page(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/now/marks" and part != "finger":  # for the pretended account
             return self.give(b'{"marks": [], "most": 5, "days": 14}', KIND[".json"])
+        if path == "/now/remind.ics":  # as the server in this folder makes it, not the live one
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
+            return self.give(p2sky.reminder(q), "text/calendar; charset=utf-8", Content_Disposition='inline; filename="oradaro.ics"')
         if path.startswith(("/live/", "/now/", "/api/")):
             return self.pass_on()
         if path == "/test/probe.js":
@@ -307,7 +313,20 @@ def pages():
         check(f"the page {name}", given.count("page.js") > was, given[-5:])
         time.sleep(4)
         picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{name}")
+    remind()
     crashes()
+
+
+def remind():
+    """The calendar opens over the page and nobody here can close it again, so this comes last."""
+    show(f"http://localhost:{PORT}/?remind")
+    step("Remind me", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(2000); const q = over.S.launches.filter((q) => q.t > Date.now()).sort((a, b) => a.t - b.t)[0]; over.select({ kind: 'rocket', id: q.uid }, true); await nap(3000); document.querySelector('#card-follow').click(); await nap(900); return words('#remind');",
+         lambda x: "Which calendar" in (x or ""), 130)
+    for name in ("the file", "the app"):
+        run("setTimeout(() => document.querySelector('#remind .softs a').click(), 100);", 5)
+        time.sleep(7)
+        picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me-{name.replace(' ', '-')}")
+        say("Remind me,", name + ":", run("return [location.href, words('#remind')];", 15))
 
 
 def listen(box, stop):

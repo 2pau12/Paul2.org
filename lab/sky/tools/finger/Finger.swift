@@ -305,13 +305,24 @@ final class Finger: XCTestCase {
         pause(1)
         guard ask("const b = [...document.querySelectorAll('#next button.text')].find((q) => q.textContent === 'Remind me'); if (b) b.id = 'finger-r'; return !!b;") == "true" else { return say("no pass to be reminded of now") }
         tap("#finger-r")
-        pause(5)
         take("remind-me")
-        let add = safari.buttons["Add To Calendar"].firstMatch
-        if add.exists { add.tap() } else { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94)).tap() }
-        answer(true, "calendar", 6)
-        pause(2)
-        take("remind-me-saved")
+        check("it asks which calendar", "const w = words('#remind') || ''; return w.includes('Apple Calendar') || w;")
+        let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
+        let add = NSPredicate(format: "label BEGINSWITH[c] 'add' OR label BEGINSWITH[c] 'subscribe'")
+        for name in ["file", "app"] { // first the file from our server, then the way through the Calendar app
+            tap("#remind .softs a")
+            pause(6)
+            take("remind-me-\(name)")
+            let found = [safari, calendar, phone].filter { $0.state == .runningForeground }.flatMap { $0.buttons.matching(add).allElementsBoundByIndex }
+            say((found.isEmpty ? "NOT: " : "OK:  ") + "the \(name) opens a calendar, buttons: " + found.map { $0.label }.joined(separator: ", ") + ", the Calendar app is in front: \(calendar.state == .runningForeground)")
+            found.first?.tap()
+            answer(true, "calendar-\(name)", 6)
+            pause(2)
+            take("remind-me-\(name)-saved")
+            safari.activate()
+            pause(2)
+        }
+        tap("#remind .main")
     }
 
     /// Somebody says no to everything. Can they still look around, and are they asked again?

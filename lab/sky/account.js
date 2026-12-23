@@ -124,7 +124,7 @@ export function makeAccount({ keep, changed, save, more, leaving }) { // leaving
   }
 
   return {
-    get me() { return me; }, get open() { return !!box && box.open; }, join, login, mine, out,
+    get me() { return me; }, get open() { return !!box && box.open; }, close() { if (box) box.close(); }, join, login, mine, out,
     async fresh() { // once a day, and until the email is confirmed
       if (!me || (me.verified && Date.now() - me.at < 864e5) || Date.now() - me.at < 20000) return; const was = me.token, r = await call(USERS + 'auth-refresh', { method: 'POST', token: was });
       if (!me || me.token !== was) return; if (r.ok) store(r.data); else if ([401, 403, 404].includes(r.status)) out();

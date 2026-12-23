@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'art', 'things')
 FRAME, TURNS, CELL = (400, 216), 9, 144
 # from where a satellite is drawn for the map: straight onto its wings
-FACE = dict(starlink=(0, 90), starlink1=(90, 6), bluebird=(0, 90), oneweb=(0, 41), navigation=(0, 19), tv=(0, 26), photos=(0, 37), weather=(0, 31), science=(90, 90), phone=(0, 45), military=(0, 30), stage=(90, 90), cube=(0, 6), other=(0, 37), iss=(0, 4), tiangong=(0, 14))
+FACE = dict(starlink=(0, 90), starlink1=(90, 6), bluebird=(0, 90), oneweb=(0, 41), navigation=(0, 19), tv=(0, 26), photos=(0, 37), weather=(0, 31), science=(90, 90), phone=(0, 45), military=(0, 30), stage=(90, 90), cube=(0, 6), other=(0, 37), iss=(0, 4), tiangong=(0, 14), ball=(-20, 16), sphere=(-20, 16))
 VIEW = dict(heavy=(0, 62))
 ICONS = list(space.MODELS) + list(air.MODELS)
 

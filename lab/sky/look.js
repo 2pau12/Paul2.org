@@ -169,6 +169,6 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
       if (o && o.kind === 'sat') { const r = app.satHere(o.i, t); if (r) { az = r.az; alt = E.clamp(r.alt, 5, 85); } } else if (o && o.kind === 'plane') { const q = app.planesNow(t).find((p) => p.p.hex === o.hex); if (q) { az = q.r.az; alt = E.clamp(q.r.alt, 5, 85); } } else { const b = first(t); az = b ? b.az : app.S.spot.lat >= 0 ? 180 : 0; alt = b ? E.clamp(b.alt, 8, 85) : 38; }
       requestAnimationFrame(loop);
     },
-    aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, feel, camera,
+    aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, close: shut, focus() { close.focus({ preventScroll: true }); }, feel, camera,
   };
 }

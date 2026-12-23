@@ -337,6 +337,9 @@ function lister(ol) {
     for (const [k, r] of rows) if (!used.has(k)) { r.li.remove(); rows.delete(k); }
   };
 }
+// "Look now" is only true now. On the way to a later pass it says when. And until when it can be seen, if that is known.
+const said = (see, t, p) => { const why = see.why, m = /^Look now: (.*)$/.exec(why), end = m && p && p.end.t - t > 45000 ? `, until ${W.hm(p.end.t)}` : ''; return !m ? why : live() ? `Look now${end}: ${m[1]}` : `At ${W.hm(t)} you can see it: ${m[1]}`; };
+const passNow = (l, i, t) => (l || []).find((p) => p.i === i && p.start.t <= t && p.end.t > t);
 const lookList = lister($('#now')), planeList = lister($('#planes')); let headKey = '', order = [], orderAt = 0;
 const upTo = (r) => (r.alt >= 80 ? null : r.az), num = (v) => el('b', 'n', W.nf(v)), when = (t) => (live() ? 'right now' : `at ${W.hm(t)}`);
 function paintHead(t) {
@@ -351,9 +354,11 @@ function paintSee() {
 }
 function paintNow() {
   if (!S.spot || (!S.k1 && page !== 'planes')) return; const t = now(); all = gather(t); if (page === 'planes') return paintPlanes(t); if (page !== 'sats') return;
-  paintHead(t); const c = cloud(t), v = T.veil(c), n = all.look.length;
+  paintHead(t); const c = cloud(t), v = T.veil(c), n = all.look.length, P = S.passes; for (const o of all.look.slice(0, 3)) { const p = passNow(P.stations, o.i, t) || passNow(P.rows, o.i, t) || passNow(P.bright, o.i, t); o.till = p && p.end.t - t > 45000 ? p.end.t : 0; }
   eyesSay = 'They are yellow on the map. ' + (n ? (v === 'some' ? 'There are clouds, so wait for a gap to see them.' : `You can see ${n === 1 ? 'one' : n} of them now.`) : lightAt(t).sun.alt > -4 ? 'By day the sky is too bright to see them.' : v === 'fog' ? 'Fog hides them right now.' : v === 'clouds' ? 'Clouds hide them right now.' : 'None shines bright enough to see it now.'); paintSee();
-  $('#now-box').hidden = !n; lookList(all.look.slice(0, 3), (o) => ({ name: satTitle(o.i).title, sub: whereWords(o.r), val: '', small: '', on: false, dir: upTo(o.r), thing: S.things[o.i] }), (o) => select({ kind: 'sat', i: o.i }, true));
+  // A space station in the sky comes first, before everything else on the page
+  const box = $('#now-box'), first = n > 0 && !!all.look[0].st; if (box.first !== first) { box.first = first; $(first ? '#see' : '#tab-sats .go-up').after(box); }
+  box.hidden = !n; lookList(all.look.slice(0, 3), (o) => ({ name: satTitle(o.i).title, sub: whereWords(o.r) + (o.till ? `, until ${W.hm(o.till)}` : ''), val: '', small: '', on: false, dir: upTo(o.r), thing: S.things[o.i] }), (o) => select({ kind: 'sat', i: o.i }, true));
   layers.set(all.sats);
 }
 function paintPlanes(t) {
@@ -399,9 +404,9 @@ const way = (p) => { const a = E.wind(p.start.az), b = E.wind(p.end.az); return 
 function events() {
   const t0 = Date.now() + S.skew, end = t0 + 36 * 36e5, ev = [], P = S.passes;
   const pass = (p, name, big, about = '') => ev.push({ about, t: p.start.t, till: p.end.t, a: name, b: `${way(p)}, ${Math.max(1, Math.round((p.end.t - p.start.t) / 60000))}\u00a0min`, top: p.top.alt > 75 ? 'right over you' : `${Math.round(p.top.alt)}° up at most`, c: T.cloudWords(cloud(p.top.t)), big, i: p.i });
-  const st = (P.stations || []).filter((p) => p.end.t > t0); for (const p of st) if (p.start.t < end) pass(p, /^ISS/.test(p.name) ? 'Space station' : 'Chinese space station', true);
-  for (const p of (P.rows || []).filter((q) => q.end.t > t0 && q.start.t < end).sort((a, b) => a.start.t - b.start.t).slice(0, 4)) pass(p, ROW, true, 'about '); // they are still on their way up, so the time is never exact
-  for (const p of (P.bright || []).filter((q) => q.end.t > t0 && q.start.t < end && !/^(ISS|CSS)/.test(q.name)).map((q) => ({ ...q, m: W.satStd(q.name) + 5 * Math.log10(q.top.km / 1000) })).sort((a, b) => a.m - b.m).slice(0, 5)) pass(p, W.satWords(p.name, '', '').title, false);
+  const st = (P.stations || []).filter((p) => p.start.t > t0); for (const p of st) if (p.start.t < end) pass(p, /^ISS/.test(p.name) ? 'Space station' : 'Chinese space station', true);
+  for (const p of (P.rows || []).filter((q) => q.start.t > t0 && q.start.t < end).sort((a, b) => a.start.t - b.start.t).slice(0, 4)) pass(p, ROW, true, 'about '); // they are still on their way up, so the time is never exact
+  for (const p of (P.bright || []).filter((q) => q.start.t > t0 && q.start.t < end && !/^(ISS|CSS)/.test(q.name)).map((q) => ({ ...q, m: W.satStd(q.name) + 5 * Math.log10(q.top.km / 1000) })).sort((a, b) => a.m - b.m).slice(0, 5)) pass(p, W.satWords(p.name, '', '').title, false);
   ev.sort((a, b) => a.t - b.t); return { ev, later: st.filter((p) => p.start.t >= end) };
 }
 const dayWord = (t) => W.cap(W.day(t).replace(/^(\w+)day .*/, '$1day'));
@@ -441,7 +446,7 @@ function padShort(l) {
 }
 function paintRockets() {
   if (!S.spot || page !== 'rockets') return; const t = Date.now(), l = soon().slice(0, 6), off = l.find((q) => launch.isFlying(q, t)), q0 = l.find((q) => !timed(q) || q.t > t - 25 * 60000), past = lately();
-  set($('#rockets-h'), off ? 'A rocket is flying right now' : !q0 ? (S.launches.length ? 'No rocket is planned for the next days' : 'Looking for the next rockets') : timed(q0) && q0.t < t ? 'A rocket lifts off about now' : `The next rocket lifts off ${timed(q0) ? W.inTime(q0.t - t) : /day|row|\d/i.test(launchDay(q0)) ? launchDay(q0).replace(/^(To|\w+day)/, (m) => (m === 'To' ? 'to' : 'on ' + m)).replace(/^\d/, 'on $&') : 'soon'}`);
+  set($('#rockets-h'), off ? 'A rocket is flying right now' : !q0 ? (S.launches.length ? 'No rocket is planned for the next days' : 'Looking for the next rockets') : timed(q0) && q0.t < t ? 'A rocket lifts off about now' : `The next rocket lifts off ${timed(q0) ? W.inTime(q0.t - t) : /day|row|night|\d/i.test(launchDay(q0)) ? launchDay(q0).replace(/^(To|\w+day)/, (m) => (m === 'To' ? 'to' : 'on ' + m)).replace(/^\d/, 'on $&') : 'soon'}`);
   const row = (q) => { const p = T.toPlace(S.spot, q.lat, q.lon), see = gone(q) ? {} : T.seeRocket(p.km, p.az, q.t, S.spot), st = launch.status(q, t).short; return timeRow('tap', launchTime(q) || launchDay(q), launchTime(q) ? launchDay(q) : 'time not set', rocketName(q), ['From ' + padShort(q), st, see.yes ? el('span', 'yes', see.why) : ''], rocketThing(rocketName(q)), 64, () => select({ kind: 'rocket', id: idOf(q) }, true)); };
   $('#rockets').replaceChildren(...l.map(row)); $('#flown-h').hidden = !past.length; $('#flown').replaceChildren(...past.map(row));
 }
@@ -490,8 +495,8 @@ function paintCard() {
     if (old) { st = { head: 'It no longer works.', say: /silent/.test(w.what) ? '' : 'It just keeps circling.' }; what = w.what.replace(/ Your phone may be .*/, ''); } else { what = m && m.what || w.what; tale = m ? m.more : ''; if (visitor(o.i)) st = { head: '', say: moored(o.i) ? 'Right now it is at the space station.' : 'Right now it flies on its own.' }; } what += (a && Math.abs(a.minutes - 1436) < 8 && Math.abs(r.high - 35786) < 300 && a.tilt < 20 ? ` It goes round as fast as the Earth turns, so it always stays above the same ${a.tilt < 2 ? 'place' : 'part of it'}.` : '');
     see = T.seeSat({ name: S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(T.sunFixed(date), r.p), bright: shines(o.i) }, lightAt(t), T.veil(cloud(t)), date, S.spot);
     f.push(['Height', highWords(r.high)], ['Speed', a && a.kms ? W.nf(Math.round(a.kms * 360) * 10) + ' km/h' : ''], ['From you', W.far(r.km)], ['Where to look', r.alt > 0 ? whereWords(r) : ''], ['Once round the Earth', a ? (a.minutes < 200 ? W.nf(a.minutes) + ' min' : W.nf(a.minutes / 60, a.minutes < 1300 ? 1 : 0) + ' hours') : ''], ['Launched', b && b.day || String(yearOf(S.sats.cospar[o.i]) || '')], ['Launched from', b ? b.from : ''], ['Belongs to', b ? b.by : ''], ['Up there now', about.family(name, S.sats.names)]);
-    src = (a ? `Worked out from its orbit, measured ${W.many(Math.max(1, Math.round((t - a.epoch) / 36e5)), 'hour')} ago.` : '') + (isLike(name) ? ' The picture shows a typical one of its kind, not exactly this one.' : '');
-    const p = o.passes && o.passes.find((q) => q.end.t > t); if (o.passes) { const li = el('li'), x = el('div'); if (p) { const tm = el('time', '', W.hm(p.start.t)); tm.append(el('small', '', dayWord(p.start.t))); const b = el('button', 'text', 'Remind me'); b.type = 'button'; b.onclick = () => ics({ t: p.start.t, till: p.end.t, a: title, b: way(p) }); x.append(el('b', '', 'Next time you can see it'), el('span', '', `${way(p)}, ${Math.round(p.top.alt)}° up at most`), b); li.append(tm, x); nx.append(li); } }
+    src = (a ? `Worked out from its orbit, measured ${W.many(Math.max(1, Math.round((Date.now() + S.skew - a.epoch) / 36e5)), 'hour')} ago.` : '') + (isLike(name) ? ' The picture shows a typical one of its kind, not exactly this one.' : '');
+    const p = o.passes && o.passes.find((q) => q.start.t > Date.now() + S.skew); see.why = said(see, t, passNow(o.passes, o.i, t)); if (o.passes) { const li = el('li'), x = el('div'); if (p) { const tm = el('time', '', W.hm(p.start.t)); tm.append(el('small', '', dayWord(p.start.t))); const b = el('button', 'text', 'Remind me'); b.type = 'button'; b.onclick = () => ics({ t: p.start.t, till: p.end.t, a: title, b: way(p) }); x.append(el('b', '', 'Next time you can see it'), el('span', '', `${way(p)}, ${Math.round(p.top.alt)}° up at most`), b); li.append(tm, x); nx.append(li); } }
     pic = [S.things[o.i]];
     const v = earth.satAt(o.i); if (v) { earth.setLine('ring', around(v), { color: [1, .82, .29, .5], width: 1.2 }); if (r.alt > 0) earth.setLine('sight', [S.spot, null].map((q) => (q ? onGlobe(q.lat, q.lon) : v)), { color: [1, .82, .29, .9], width: 1.3 }); else earth.setLine('sight'); }
   } else if (o.kind === 'plane') {
@@ -704,10 +709,12 @@ function controls() {
   addEventListener('keydown', (e) => { const busy = d.open || account.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (e.key === 'Escape' && up.isOpen) return up.close(); if (e.key === 'Escape' && S.sel && !d.open && !account.open) back(); if (e.key === '/' && !busy && !up.isOpen) { e.preventDefault(); $('#find').click(); } });
 }
 const look = makeLook({
-  S, now, overNow, satHere, planesNow, titleOf: satTitle, select, stations: () => S.stations || [], cloud, highWords,
+  S, now, overNow, satHere, planesNow, titleOf: satTitle, select, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : `This is the sky at ${W.hm(t)} ${W.day(t)}`),
   declination: () => { try { return declination(S.spot.lat, S.spot.lon, new Date()); } catch { return 0; } }, closed: () => { earth.map.triggerRepaint(); uncover(); },
 });
-function lookUp(target) { if (/^(guess|any|last)$/.test(S.how)) exact(true); const at = document.activeElement; look.open(target); cover(at); listen(); } // straight from the tap, or an iPhone won't ask
+function lookUp(target) { // straight from the tap, or an iPhone won't ask
+  if (!live() && !target) { S.ahead = false; goLive(); } if (/^(guess|any|last)$/.test(S.how)) exact(true); const at = document.activeElement; look.open(target); if (S.speed > 1) goTo(now(), 1); cover(at); listen();
+}
 
 let upWanted = null; const goUp = (km) => { if (S.on) { const at = document.activeElement; up.open(km, now); cover(at); listen(); } else { upWanted = km; $('#up-go').disabled = !!S.spot && !satTries; } }; // pressed too early: it opens as soon as the satellites are there
 const layers = makeLayers({ box: $('#layers'), thingOf: (o) => S.things[o.i], go: goUp });

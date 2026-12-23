@@ -285,6 +285,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .look .tools .pill { position: static; }
 .fixing .pill.fix { background: var(--sun); color: var(--on-sun); }
 .where { position: absolute; top: calc(68px + var(--safe-t)); left: 0; right: 0; text-align: center; font-weight: 690; font-stretch: 105%; font-size: 19px; text-shadow: 0 0 4px rgba(0,0,0,.7); pointer-events: none; }
+.then { position: absolute; top: calc(98px + var(--safe-t)); left: 0; right: 0; text-align: center; font-size: 15px; pointer-events: none; }
 .hint { position: absolute; left: 20px; right: 20px; bottom: calc(44px + var(--safe-b)); text-align: center; font-size: 16px; font-weight: 560; text-shadow: 0 0 4px #000; pointer-events: none; }
 .got { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-b)); max-width: 520px; margin: 0 auto; padding: 15px 18px 16px; border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
 .got:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 12px; align-content: start; } .got > * { grid-column: 1; } .got .pic { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; }

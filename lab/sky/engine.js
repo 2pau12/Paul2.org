@@ -171,7 +171,7 @@ export function satMag(std, r, date, spot, s = body('Sun', date, spot)) {
 export function passes(rec, spot, from, hours, minAlt = 10, sees = null) { // sees: is it bright enough at this point?
   const out = [], step = 20000, end = +from + hours * 3600000;
   let cur = null;
-  for (let t = +from; t <= end; t += step) {
+  for (let t = Math.floor(+from / step) * step; t <= end; t += step) { // on the same steps whenever it is asked, so that a list and a card never differ by a minute
     const d = new Date(t), r = satLook(rec, d, spot);
     if (!r) return out;
     if (r.alt < 0) { if (cur) { out.push(cur); cur = null; } if (r.alt < -20) t += step * 4; continue; }

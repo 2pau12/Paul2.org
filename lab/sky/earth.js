@@ -273,7 +273,7 @@ function mapStyle(font, lang, look) {
 
 export class Earth {
   constructor(el, o = {}) {
-    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
+    this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
     this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
     this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
@@ -284,7 +284,10 @@ export class Earth {
       fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
     });
     const m = this.map;
-    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); this.styled = true; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
+    let first = true;
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
+    // Phones take the graphics card away from pages in the background. When it comes back, the style loads once more and everything is drawn again.
+    m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
     m.on('move', () => { this.moved = performance.now(); });
     // A tap, or a long press (on a computer: the right button).
     let timer = 0, held = -1e4, from = null; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); this.emit('hold', pt); } };
@@ -314,7 +317,10 @@ export class Earth {
   // planes and stations: { id, shape: which picture, size, sat: hangs in space, pick, tail, at(t) -> { a, b: where it is and where it flies, alpha, over } }
   setShips(list) { this.ships = list; }
   half(s) { return (s.sat ? this.most : this.plane) * (s.size || 1) * .5; } // half its width in pixels
-  setLine(id, pts, o) { this.lines = this.lines.filter((l) => l.id !== id); if (pts && pts.length > 1) this.lines.push(Object.assign({ id, pts, fresh: true }, o)); }
+  setLine(id, pts, o) { // a line that only moves keeps its place in the graphics card
+    const old = this.lines.find((l) => l.id === id), { v, b } = old || {}; this.lines = this.lines.filter((l) => l !== old);
+    if (pts && pts.length > 1) this.lines.push(Object.assign({ id, pts, v, b, fresh: true }, o)); else if (v) this.gone.push({ v, b });
+  }
 
   /* ----- where things are on the screen ----- */
   at(v) { // v: a point in the globe's own directions
@@ -427,7 +433,7 @@ export class Earth {
     return {
       id: 'things', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        SP = program(gl, SAT_V, DOT_F); TP = program(gl, TRAIL_V, TRAIL_F); LP = program(gl, LINE_V, LINE_F); HP = program(gl, SHIP_V, PIC_F); BP = program(gl, BIRD_V, PIC_F); pics = null; E.newKinds = E.newSats = true;
+        SP = program(gl, SAT_V, DOT_F); TP = program(gl, TRAIL_V, TRAIL_F); LP = program(gl, LINE_V, LINE_F); HP = program(gl, SHIP_V, PIC_F); BP = program(gl, BIRD_V, PIC_F); pics = wv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
         ba = gl.createBuffer(); bb = gl.createBuffer(); bk = gl.createBuffer(); bs = gl.createBuffer();
         sv = gl.createVertexArray(); gl.bindVertexArray(sv); E.buf(gl, SP.a.a_a, 3, null, { b: ba }); E.buf(gl, SP.a.a_b, 3, null, { b: bb }); E.buf(gl, SP.a.a_k, 1, null, { b: bk }); E.buf(gl, SP.a.a_s, 2, null, { b: bs });
         bv = gl.createVertexArray(); gl.bindVertexArray(bv); E.buf(gl, BP.a.a_a, 3, null, { b: ba, div: 1 }); E.buf(gl, BP.a.a_b, 3, null, { b: bb, div: 1 }); E.buf(gl, BP.a.a_k, 1, null, { b: bk, div: 1 }); E.buf(gl, BP.a.a_s, 2, null, { b: bs, div: 1 });
@@ -444,10 +450,12 @@ export class Earth {
         if (E.sheet && !pics) pics = [picture(gl, 0, E.sheet.body), picture(gl, 1, E.sheet.rim)];
         // lines first, so that everything else sits on top
         both(LP);
+        for (const L of E.gone.splice(0)) { gl.deleteVertexArray(L.v); gl.deleteBuffer(L.b); }
         for (const L of E.lines) {
           if (L.fresh || !L.v) {
             const k = L.pts.length - 1, d = new Float32Array(k * 8); for (let i = 0; i < k; i++) { d.set(L.pts[i], i * 8); d.set(L.pts[i + 1], i * 8 + 3); d[i * 8 + 6] = L.fade ? L.fade(i / k) : 1; d[i * 8 + 7] = L.fade ? L.fade((i + 1) / k) : 1; }
-            L.v = gl.createVertexArray(); gl.bindVertexArray(L.v); const b = E.buf(gl, LP.a.a_a, 3, d, { div: 1, stride: 32 }); E.buf(gl, LP.a.a_b, 3, null, { b, div: 1, stride: 32, off: 12 }); E.buf(gl, LP.a.a_f, 2, null, { b, div: 1, stride: 32, off: 24 }); L.n = k; L.fresh = false;
+            if (!L.v) { L.v = gl.createVertexArray(); gl.bindVertexArray(L.v); const b = L.b = E.buf(gl, LP.a.a_a, 3, null, { div: 1, stride: 32 }); E.buf(gl, LP.a.a_b, 3, null, { b, div: 1, stride: 32, off: 12 }); E.buf(gl, LP.a.a_f, 2, null, { b, div: 1, stride: 32, off: 24 }); }
+            gl.bindBuffer(gl.ARRAY_BUFFER, L.b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); L.n = k; L.fresh = false;
           }
           gl.uniform2fv(LP.u.u_px, px); gl.uniform1f(LP.u.u_w, L.width || 1.4); const c = E.light ? [.07, .08, .1, (L.color || [1, 1, 1, 1])[3]] : L.color || [1, 1, 1, 1]; gl.uniform4f(LP.u.u_c, c[0], c[1], c[2], c[3] * (L.high ? 1 - flat : 1)); gl.uniform1f(LP.u.u_flat, flat);
           gl.bindVertexArray(L.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, L.n);

@@ -103,7 +103,7 @@ export function makeUp({ things, count, place, select, closed }) {
   /* ---------- opening and closing ---------- */
   function start(h, now) {
     clock = now; open = true; root.hidden = false; document.documentElement.classList.add('upped'); fit(); list = things(); old = null; ride = null; fingers = 0; for (const n of nodes) n.e.remove(); nodes = []; for (const [k, a, b] of NOTES) note(k, a, b);
-    top = Math.max(41000, ...list.map((o) => o.km * 1.03)); const n = count(); if (n) note(35786, 'One lap takes a whole day here', `So they stay above the same place. ${W.nf(n)} of them stand in your sky, and TV dishes point at them.`); note(top, `The Moon is ${Math.round(MOON / top)} times farther away`, 'That was everything above you');
+    top = Math.max(41000, ...list.map((o) => o.km * 1.03)); const n = count(); if (n) note(35786, 'One lap takes a whole day here', `So they stay above the same place. ${W.nf(n)} of them stand in your sky, and TV dishes point at some of them.`); note(top, `The Moon is ${Math.round(MOON / top)} times farther away`, 'That was everything above you');
     set($('#up-w'), place()); settle(true); last = performance.now(); requestAnimationFrame(frame); sc.focus({ preventScroll: true }); if (h) go(h);
   }
   function close() { if (!open) return; open = false; ride = null; root.hidden = true; document.documentElement.classList.remove('upped'); for (const n of nodes) n.e.remove(); nodes = []; closed(); }

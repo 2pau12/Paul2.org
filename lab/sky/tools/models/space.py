@@ -438,4 +438,28 @@ def other():
     return dict(az=-32, el=12, roll=-9)
 
 
-MODELS = dict(starlink=starlink, starlink1=starlink1, bluebird=bluebird, oneweb=oneweb, navigation=navigation, tv=tv, photos=photos, weather=weather, science=science, phone=phone, military=military, stage=stage, cube=cube, other=other, iss=iss, tiangong=tiangong)
+def mirrors():
+    """LAGEOS and the others like it: a metal ball of 60 centimetres with 426 mirrors that throw laser light straight back."""
+    r, skin = 1.5, plain('shell', (0.60, 0.58, 0.54), metal=0.85, rough=0.42, noise=0.10, scale=2.2)
+    glass, edge = plain('mirror', (0.05, 0.07, 0.10), metal=0.4, rough=0.06, coat=1), plain('edge', (0.80, 0.80, 0.80), metal=1, rough=0.22)
+    lathe([(-r * math.cos(k / 64 * math.pi), r * math.sin(k / 64 * math.pi)) for k in range(65)], skin, rot('Y', -90), n=128, angle=80)
+    rows = 20
+    for k in range(rows):
+        up = (k + 0.5) / rows * math.pi - math.pi / 2
+        n = max(1, round(33.4 * math.cos(up)))
+        for q in range(n):
+            a = (q + (k % 2) / 2) / n * math.tau
+            d = Vector((math.cos(up) * math.cos(a), math.cos(up) * math.sin(a), math.sin(up)))
+            rod(d * (r - 0.05), d * (r + 0.006), 0.100, edge, n=20)
+            rod(d * (r - 0.05), d * (r + 0.012), 0.078, glass, n=20)
+    return dict(az=-20, el=16, roll=12)
+
+
+def sphere():
+    """LCS-1 and the Calspheres: a smooth metal ball, only there so that radars can be measured with it."""
+    r = 1.5
+    lathe([(-r * math.cos(k / 64 * math.pi), r * math.sin(k / 64 * math.pi)) for k in range(65)], plain('ball', (0.70, 0.71, 0.73), metal=1, rough=0.24, noise=0.05, scale=1.4), rot('Y', -90), n=128, angle=80)
+    return dict(az=-20, el=16)
+
+
+MODELS = dict(starlink=starlink, starlink1=starlink1, bluebird=bluebird, oneweb=oneweb, navigation=navigation, tv=tv, photos=photos, weather=weather, science=science, phone=phone, military=military, stage=stage, cube=cube, other=other, iss=iss, tiangong=tiangong, ball=mirrors, sphere=sphere)

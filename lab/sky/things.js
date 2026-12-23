@@ -1,19 +1,19 @@
 // What each thing looks like. The pictures come from our own 3D models (tools/models), built in real proportions.
-const SATS = ['starlink', 'starlink1', 'bluebird', 'oneweb', 'navigation', 'tv', 'photos', 'weather', 'science', 'phone', 'military', 'stage', 'cube', 'other', 'iss', 'tiangong'];
+const SATS = ['starlink', 'starlink1', 'bluebird', 'oneweb', 'navigation', 'tv', 'photos', 'weather', 'science', 'phone', 'military', 'stage', 'cube', 'other', 'iss', 'tiangong', 'ball', 'sphere'];
 const PLANES = ['a320', 'a321', 'b737', 'e190', 'crj', 'biz', 'a330', 'a340', 'a350', 'b777', 'b787', 'b747', 'a380', 'atr', 'dash8', 'light', 'light_low', 'heli', 'glider', 'balloon'];
 export const ICONS = [...SATS, ...PLANES], COLS = 8, ROWS = Math.ceil(ICONS.length / COLS); // their order in icons.webp
 const TURNS = 9, SHAPE = 216 / 400; // a plane is a row of nine: from flying away (0 degrees) to coming towards you (180)
 // width and height of the pictures
-const SIZE = { starlink: [720, 483], starlink1: [487, 715], bluebird: [721, 355], oneweb: [722, 354], navigation: [719, 218], tv: [719, 299], photos: [710, 475], weather: [723, 317], science: [705, 499], phone: [722, 248], military: [721, 473], stage: [721, 362], cube: [715, 582], other: [700, 320], iss: [912, 961], tiangong: [620, 960], falcon: [511, 641], heavy: [517, 641], starship: [512, 641], electron: [512, 641], march: [511, 641], ariane: [515, 641], soyuz: [515, 641], small: [512, 641] };
+const SIZE = { starlink: [720, 483], starlink1: [487, 715], bluebird: [721, 355], oneweb: [722, 354], navigation: [719, 218], tv: [719, 299], photos: [710, 475], weather: [723, 317], science: [705, 499], phone: [722, 248], military: [721, 473], stage: [721, 362], cube: [715, 582], other: [700, 320], iss: [912, 961], tiangong: [620, 960], ball: [720, 720], sphere: [722, 722], falcon: [511, 641], heavy: [517, 641], starship: [512, 641], electron: [512, 641], march: [511, 641], ariane: [515, 641], soyuz: [515, 641], small: [512, 641] };
 // How large on the map and in lists, next to each other. Not to scale: a television satellite is 36 m wide, a small one 30 cm.
-const BIG = { iss: 1.75, tiangong: 1.5, tv: 1.2, starlink: 1.15, navigation: 1.1, military: 1.1, weather: 1.05, starlink1: .85, stage: .85, cube: .62, a320: .95, a321: 1.02, b737: .95, e190: .9, crj: .88, biz: .72, a330: 1.2, a340: 1.2, a350: 1.22, b777: 1.28, b787: 1.18, b747: 1.28, a380: 1.36, atr: .82, dash8: .88, light: .6, light_low: .6, heli: .62, glider: .74, balloon: .7 };
+const BIG = { iss: 1.75, tiangong: 1.5, tv: 1.2, starlink: 1.15, navigation: 1.1, military: 1.1, weather: 1.05, starlink1: .85, stage: .85, cube: .62, ball: .6, sphere: .6, a320: .95, a321: 1.02, b737: .95, e190: .9, crj: .88, biz: .72, a330: 1.2, a340: 1.2, a350: 1.22, b777: 1.28, b787: 1.18, b747: 1.28, a380: 1.36, atr: .82, dash8: .88, light: .6, light_low: .6, heli: .62, glider: .74, balloon: .7 };
 export const big = (name) => BIG[name] || 1;
 export const isPlane = (name) => PLANES.includes(name);
 
 const SAT = [
-  [/^ISS|^POISK|^NAUKA/, 'iss'], [/^CSS|TIANHE|WENTIAN|MENGTIAN/, 'tiangong'], [/ R\/B/, 'stage'], [/^HST/, 'science'],
+  [/^(ISS OBJECT|SZ-)/, 'other'], [/^ISS|^POISK|^NAUKA/, 'iss'], [/^CSS|TIANHE|WENTIAN|MENGTIAN/, 'tiangong'], [/ R\/B/, 'stage'], [/^HST/, 'science'], [/^(LAGEOS|LARES|LARETS|STARLETTE|STELLA|AJISAI|WESTPAC)|\(ETALON/, 'ball'], [/^(CALSPHERE|LCS|RIGIDSPHERE)/, 'sphere'],
   [/^STARLINK-\d{5}/, 'starlink'], [/^(STARLINK|QIANFAN)/, 'starlink1'], [/^(SPACEMOBILE|BLUEBIRD)/, 'bluebird'], [/^ONEWEB/, 'oneweb'], [/^(IRIDIUM|GLOBALSTAR)/, 'phone'],
-  [/^(FLOCK|LEMUR|SITRO|TIANQI|KINEIS|ASTROCAST|SWARM|SPACEBEE|CONNECTA|BRO-|HAWK-|GEESAT|YAM-|CENTISPACE|TOMORROW-|GHGSAT|NUSAT|GRUS|TIANMU|YUNYAO|ION SCV|LYNK)/, 'cube'], [/^(XMM|CXO|INTEGRAL|THEMIS|PROBA|CLUSTER|MMS|SWIFT|FGRST|TESS)/, 'science'],
+  [/^(FLOCK|LEMUR|SITRO|TIANQI(?!N)|KINEIS|ASTROCAST|SPACEBEE|CONNECTA|BRO-|HAWK-|GEESAT|YAM-|CENTISPACE|TOMORROW-|GHGSAT|NUSAT|GRUS|TIANMU|YUNYAO|ION SCV|LYNK)/, 'cube'], [/^(XMM|CXO|INTEGRAL|THEMIS|PROBA|CLUSTER|MMS|SWIFT|FGRST|TESS)/, 'science'], [/^(VIASAT|HYLAS|JUPITER|SKY MUSTER|EUTELSAT K|HULIANWAN GAO)/, 'tv'],
 ];
 const KIND = { navigation: 'navigation', tv: 'tv', weather: 'weather', photos: 'photos', phone: 'other', military: 'military', rocket: 'stage' };
 export function satThing(name, kind) { const f = SAT.find((q) => q[0].test(name)); return f ? f[1] : KIND[kind] || 'other'; }
@@ -38,7 +38,7 @@ export function rocketThing(name) {
     : /^(Long March|Chang Zheng|CZ-)/i.test(name) ? 'march' : /^(Ariane|Vulcan|Atlas|H3|H-II|New Glenn|LVM|GSLV|PSLV|Angara|Proton|SLS|Space Launch)/i.test(name) ? 'ariane' : 'small';
 }
 
-const at = (name) => `art/things/${name}.webp`;
+const at = (name) => `art/things/${name}.webp${name === 'icons' ? '?' + ICONS.length : ''}`; // the number: with new pictures in it, browsers must not use the old sheet
 // One picture, w pixels wide. A plane can be turned: 0 = flies away from you, 90 = to the right, 180 = towards you.
 export function picture(name, w) {
   const plane = isPlane(name), e = document.createElement(plane ? 'span' : 'img'), [a, b] = plane ? [1, SHAPE] : SIZE[name]; e.className = 'thing'; e.w = w; e.h = Math.round(w * b / a);

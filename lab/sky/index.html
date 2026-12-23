@@ -31,6 +31,7 @@
 <link rel="modulepreload" href="marks.js">
 <link rel="modulepreload" href="bell.js">
 <link rel="modulepreload" href="layers.js">
+<link rel="modulepreload" href="search.js">
 <link rel="modulepreload" href="vendor/satellite.js">
 <link rel="modulepreload" href="vendor/astronomy.js">
 <link rel="modulepreload" href="vendor/compass.js">
@@ -39,6 +40,7 @@
 <body>
 <div id="map"></div>
 <div id="tags" aria-hidden="true"></div>
+<p id="dots"><b>Every dot is a real satellite</b><span><i class="c-over"></i>over your head</span><span><i></i>in sunlight</span><span><i class="c-dark"></i>in the dark</span></p>
 <div id="pin" aria-hidden="true"></div>
 
 <header id="top">
@@ -75,22 +77,23 @@
       <h1 id="head"><span id="head-t">Finding out what is over your head</span></h1>
       <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
       <p id="spot-msg" class="warn" hidden></p>
+      <p id="sats-msg" class="warn" role="status" hidden><span></span> <button class="text" type="button">Try again</button></p>
       <div class="go-up"><button id="look" class="main pc" type="button">Look up</button><button id="up-go" class="soft" type="button">Scroll up to space</button></div>
       <p id="see"></p>
 
-      <div id="now-box"><h2 id="now-h">Look now</h2><ol id="now" class="list"></ol></div>
+      <div id="now-box" hidden><h2 id="now-h">Look now</h2><ol id="now" class="list"></ol></div>
 
-      <div id="planes-box"><h2>Planes near you</h2><ol id="planes" class="list"></ol>
+      <div id="planes-box" hidden><h2>Planes near you</h2><ol id="planes" class="list"></ol>
       <button id="more" class="text" type="button">Show more</button>
       <p id="planes-note" class="dim"></p></div>
 
       <h2>Over your head, layer by layer</h2>
       <div id="layers"></div>
 
-      <h2>In your whole sky</h2>
+      <div id="mix-box" hidden><h2>In your whole sky</h2>
       <p id="mix-p" class="dim"></p>
       <ul id="mix"></ul>
-      <p id="mix-w" class="dim" hidden></p>
+      <p id="mix-w" class="dim" hidden></p></div>
     </div>
 
     <div id="tab-next" hidden>

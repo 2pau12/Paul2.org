@@ -6,7 +6,7 @@ on:
     paths: ['lab/sky/tools/safari.py', '.github/workflows/sky.yml']
   workflow_dispatch:
     inputs:
-      part: { description: 'pages: everything. strip: only the strip behind the clock', type: choice, options: [pages, strip], default: pages }
+      part: { description: 'pages: everything. tries: what is still being tried out', type: choice, options: [pages, tries], default: pages }
 permissions:
   contents: read
 concurrency:            # a newer version of the same pull request stops the test of the older one

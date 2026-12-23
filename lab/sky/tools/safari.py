@@ -22,7 +22,8 @@ WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
-steps, waiting, answers, number, began = {}, queue.Queue(), {}, itertools.count(1), time.time()
+steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
+newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
@@ -35,7 +36,7 @@ window.nap = (n) => new Promise((r) => setTimeout(r, n));
 window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
 window.said = (n, x) => fetch('/test/done/' + n, { method: 'POST', body: JSON.stringify(x === undefined ? null : x) });
 window.words = (q) => { const e = document.querySelector(q); return e && e.checkVisibility() ? e.innerText.replace(/\\s*\\n\\s*/g, ' | ') : null; };
-(async () => { for (;;) { try { const r = await fetch('/test/next', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
+(async () => { for (;;) { try { const r = await fetch('/test/next?page=PAGE', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
 """
 
 
@@ -70,16 +71,27 @@ class Page(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
+        global newest
         path = self.path.split("?")[0]
         if path.startswith(("/live/", "/now/", "/api/")):
             return self.pass_on()
         if path == "/test/probe.js":
-            return self.give(PROBE.encode(), KIND[".js"])
+            newest = next(opened)
+            return self.give(PROBE.replace("PAGE", str(newest)).encode(), KIND[".js"])
+        if path == "/test/reminder.html":
+            return self.give(b'<!doctype html><title>Reminder</title><meta name="viewport" content="width=device-width"><script src="/test/probe.js"></script><body style="background:#0b0c0e;color:#fff;font:20px sans-serif;padding:70px 20px">The page behind', KIND[".html"])
+        if path == "/test/reminder.ics":
+            return self.give(REMINDER.encode(), "text/calendar; charset=utf-8", **({"Content_Disposition": 'attachment; filename="reminder.ics"'} if "file" in self.path else {}))
         if path == "/test/next":
-            try:
-                return self.give(str(waiting.get(timeout=20)).encode())
-            except queue.Empty:
-                return self.give(b"", status=204)
+            for _ in range(60):
+                if not self.path.endswith(f"={newest}"):
+                    time.sleep(.3)
+                    continue
+                try:
+                    return self.give(str(waiting.get(timeout=.3)).encode())
+                except queue.Empty:
+                    pass
+            return self.give(b"", status=204)
         if path.startswith("/test/step/"):
             n = int(re.search(r"\d+", path)[0])
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
@@ -98,6 +110,11 @@ class Page(BaseHTTPRequestHandler):
         if self.path.startswith("/test/done/"):
             answers[int(self.path.rsplit("/", 1)[1])].put(json.loads(body))
         self.give(b"")
+
+
+class Server(ThreadingHTTPServer):
+    def handle_error(self, *_):  # Safari hangs up when it has changed its mind
+        pass
 
 
 def say(*what):
@@ -234,6 +251,30 @@ def try_strip():
             run(f"theme.set('{was}'); await nap(800);", 20)
 
 
+REMINDER = "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//over//EN", "BEGIN:VEVENT", "UID:20270104T161100Z-test", "DTSTAMP:20261223T080000Z", "DTSTART:20270104T161100Z", "DTEND:20270104T161600Z", "SUMMARY:Space station",
+                         "DESCRIPTION:West to east\\, 5 min\\, 71° up at most", "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:Space station", "END:VALARM", "END:VEVENT", "END:VCALENDAR"])
+
+
+def try_reminder():
+    """Which way does a pass get into the calendar of an iPhone with the fewest taps? The pictures say it."""
+    blob = f"const u = URL.createObjectURL(new Blob([{json.dumps(REMINDER)}], {{ type: 'text/calendar' }})), a = document.createElement('a'); a.href = u; document.body.append(a); "
+    ways = {"as it is now": blob + "a.download = 'reminder.ics'; a.click();", "not called a download": blob + "a.click();", "the page goes there": blob + "location.href = u;", "a new window": blob + "a.target = '_blank'; a.click();",
+            "from the server": "location.href = '/test/reminder.ics';", "from the server as a file": "location.href = '/test/reminder.ics?file';"}
+    for name, code in ways.items():
+        ctl("terminate", ID, "com.apple.mobilesafari", must=False)
+        time.sleep(3)
+        was = newest
+        show(f"http://localhost:{PORT}/test/reminder.html?{next(number)}")
+        for _ in range(60):
+            if newest > was:
+                break
+            time.sleep(1)
+        time.sleep(3)
+        say("REMINDER", name, "|", run(f"setTimeout(() => {{ {code} }}, 300); return document.title;", 40))
+        time.sleep(6)
+        picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-reminder-{re.sub(r'[^a-z]+', '-', name)}")
+
+
 def show(url):
     for _ in range(5):
         if subprocess.run(["xcrun", "simctl", "openurl", ID, url], capture_output=True, timeout=200).returncode == 0:
@@ -246,6 +287,7 @@ def pages():
     if bad:
         say("Without that the rest makes no sense.", run("return wrong;", 20))
         return crashes()
+    first = len(loads)
     step("Planes", "over.tab('planes'); await until(() => over.S.planes.state === 'live', 30000); await nap(4000); return { head: words('#planes-h'), list: words('#planes'), n: over.S.planes.list.length };", lambda x: x["n"] > 0)
     step("A plane with its route", "const p = over.S.planes.list.find((q) => q.from && q.to && q.ft > 20000) || over.S.planes.list.find((q) => q.from && q.to); if (!p) return 'no plane with a route here now'; window.one = p; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), trip: words('#card-trip'), facts: words('#card-f') };", lambda x: isinstance(x, str) or " left" in (x["trip"] or "") or "landing" in x["trip"])
     step("Its whole way", "if (!window.one) return 'no plane'; document.querySelector('#card-way').click(); await nap(5000); return [...document.querySelectorAll('.tag.pad')].map((e) => e.innerText.replace(/\\n/g, ' '));", lambda x: isinstance(x, str) or len(x) == 2)
@@ -268,7 +310,7 @@ def pages():
     for n in (20, 40, 60, 80):
         time.sleep(20)
         memory(f"start page after {n} s", n == 80)
-    check("the page was loaded once", len(loads) == 1, len(loads))
+    check("Safari never loaded the page again", len(loads) == first, [round(t - began) for t in loads])
     for name in ("rules", "privacy", "credits"):
         was = given.count("page.js")  # the last file of such a page
         run(f"setTimeout(() => {{ location.href = '{name}.html'; }}, 100);", 5) if name == "rules" else show(f"http://localhost:{PORT}/{name}.html")
@@ -284,16 +326,17 @@ def pages():
 
 if __name__ == "__main__":
     LIVE = live()
-    threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
+    threading.Thread(target=Server(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
     system, phone = find(*sys.argv[1:3])
     ID = phone["udid"]
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    if os.environ.get("PART") == "strip":
+    if os.environ.get("PART") == "tries":
         step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
         try_strip()
+        try_reminder()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

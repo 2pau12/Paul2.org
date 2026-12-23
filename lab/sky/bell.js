@@ -1,8 +1,8 @@
 // The message in the evening: what flew over your markers today. Off until somebody switches it on.
 import { call, trouble } from './account.js';
+import { apple } from './words.js';
 
 const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
 const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 

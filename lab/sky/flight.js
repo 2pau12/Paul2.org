@@ -72,7 +72,7 @@ export function wholeWay(p, f) {
 }
 
 /* ---------- flights somebody follows ---------- */
-export function makeFlights(h) { // h: { keep, now, wanted, rows, open, changed }
+export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight, changed }
   const q = (s) => document.querySelector(s), form = q('#fly-f'), input = q('#fly-q'), msg = q('#fly-m'), hits = h.rows(q('#fly-h')), list = h.rows(q('#fly-l'));
   const over = (e, t) => (e.down ? t - e.down > 3 * 36e5 : t - e.p.at > 2 * 36e5 && (!e.at || t - e.at > 3 * 36e5)); // landed three hours ago, or lost
   let mine = [], timer = 0, next = 0, looking = false, found = [], stale = 27e4; // stale: so long after its last signal a plane that is followed is still shown on the map
@@ -109,18 +109,21 @@ export function makeFlights(h) { // h: { keep, now, wanted, rows, open, changed 
     hits(found.map((p) => ({ id: p.hex, p })), ({ p }) => ({ name: planeWords(p).line ? `${planeWords(p).line} ${p.flight.slice(3)}` : p.flight || p.reg, sub: route(p) || planeWords(p).title, val: 'Follow', small: '', on: false, dir: undefined, plane: p, face: 65 }), ({ p }) => { tell(''); add(p, ''); h.open(p, true); });
   }
   function tell(text, planes = []) { found = planes; set(msg, text); msg.hidden = !text; h.changed(); }
+  function answer(text, planes) { // it has to be seen: the keyboard goes, and the page moves up to it
+    tell(text, planes); if (matchMedia('(hover: none)').matches) input.blur(); h.inSight(msg, q('#fly-h'));
+  }
   // A flight number, a registration, or what the plane calls itself on the radio.
   async function find(text) {
-    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return tell('A flight number has letters and digits, like RO391. It is on the ticket.');
+    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer('A flight number has letters and digits, like RO391. It is on the ticket.');
     looking = true; tell(`Looking for ${say}`); form.classList.add('busy');
     try {
       const r = await fetch('/now/find?q=' + encodeURIComponent(s)); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now, list = read(j, j.list, lag), like = read(j, j.like, lag), way = j.from && j.to ? `from ${port(j.from)} to ${port(j.to)}` : '';
       if (list.length === 1) { tell(''); input.value = ''; input.blur(); add(list[0], say); return h.open(list[0], true); }
-      if (list.length) return tell('Several planes use this number. Which one is yours?', list);
-      if (!j.ok) return tell("That can't be looked up right now. Try again in a minute.");
-      if (like.length) return tell(`No plane calls itself ${say} right now. Airlines often use another number on the radio. ${like.length === 1 ? 'This one flies' : 'These fly'} ${way} at the moment:`, like);
-      tell(way ? `${say} isn't in the air right now. It flies ${way}. Try again when it has taken off.` : `No plane with the number ${say} is in the air right now. Look at the number again, or tap the plane on the map.`);
-    } catch { tell(navigator.onLine === false ? 'You are offline, so nothing can be looked up.' : "That can't be looked up right now. Try again in a minute."); } finally { looking = false; form.classList.remove('busy'); }
+      if (list.length) return answer('Several planes use this number. Which one is yours?', list);
+      if (!j.ok) return answer("That can't be looked up right now. Try again in a minute.");
+      if (like.length) return answer(`No plane calls itself ${say} right now. Airlines often use another number on the radio. ${like.length === 1 ? 'This one flies' : 'These fly'} ${way} at the moment:`, like);
+      answer(way ? `${say} isn't in the air right now. It flies ${way}. Try again when it has taken off.` : `No plane with the number ${say} is in the air right now. Look at the number again, or tap the plane on the map.`);
+    } catch { answer(navigator.onLine === false ? 'You are offline, so nothing can be looked up.' : "That can't be looked up right now. Try again in a minute."); } finally { looking = false; form.classList.remove('busy'); }
   }
   form.onsubmit = (e) => { e.preventDefault(); find(input.value); }; input.oninput = () => { if (!input.value && !looking) tell(''); }; listen();
   return { of, add, drop, take, paint, find, listen, get list() { return mine; }, get stale() { return stale; } };

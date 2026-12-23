@@ -32,16 +32,19 @@ export function makeMarks(h) {
   const { S, keep, account, select } = h, M = { list: [], most: 5, days: 14, state: '', at: 0, draft: keep.get('draft', null), one: null }, tz = () => '?tz=' + -new Date().getTimezoneOffset();
   const token = () => account.me && account.me.token, find = (id) => M.list.find((m) => m.id === id);
   const take = (d) => { M.list = d.marks; M.most = d.most; M.days = d.days; M.state = 'ok'; M.at = Date.now(); paintList(); h.tags(); };
-  const say = (t) => { for (const q of ['#marks-msg', '#put-msg']) { set($(q), t || ''); $(q).hidden = !t; } };
+  const say = (t, at) => { // at: what was tapped on the card of a marker, the words come right under it
+    for (const q of ['#marks-msg', '#put-msg', '#mark-msg']) { const e = $(q); if (at && q === '#mark-msg') at.after(e); set(e, t || ''); e.hidden = !t; } if (t && at) h.inSight($('#mark-msg'));
+  };
+  function gone(id) { M.list = M.list.filter((m) => m.id !== id); M.one = null; select(null); h.tab('places'); paintList(); h.tags(); load(); say('This marker is gone. It was removed on another device.'); }
 
   async function load() {
     const me = account.me; if (!me) { M.list = []; M.one = null; M.state = ''; paintList(); h.tags(); return; }
     const r = await call('/now/marks' + tz(), { token: me.token }); if (!account.me || account.me.id !== me.id) return;
     if (r.ok) take(r.data); else if (r.status === 401) account.out(); else { M.state = 'off'; paintList(); }
   }
-  async function ask(path, o) { // one change on the server; the answer is the new list
+  async function ask(path, o, at) { // one change on the server; the answer is the new list
     const r = await call('/now/marks' + path + tz(), { ...o, token: token() }); if (r.ok) { say(''); take(r.data); return r.data; }
-    if (r.status === 401) { account.out(); account.login(); } say(r.status === 409 ? `You already have ${M.most} markers. Remove one first.` : r.status === 404 ? 'This marker is already gone.' : trouble(r, "That didn't work. Try again.")); return null;
+    if (r.status === 401) { account.out(); account.login(); } if (r.status === 404 && M.one) gone(M.one.id); else say(r.status === 409 ? `You already have ${M.most} markers. Remove one first.` : trouble(r, r.status === 401 ? 'Your login has run out. Log in, then try again.' : "That didn't work. Try again."), at); return null;
   }
 
   /* ----- a new marker: the map moves, the marker stands still in the middle ----- */
@@ -82,11 +85,12 @@ export function makeMarks(h) {
 
   /* ----- one marker ----- */
   async function open(id) {
-    const m = find(id); if (!m) return select(null); M.one = { id, m, log: [], more: false, from: Math.max(m.seen, m.made), got: false }; paintMark(true); await fetchLog(id);
+    const m = find(id); if (!m) return select(null); say(''); M.one = { id, m, log: [], more: false, from: Math.max(m.seen, m.made), got: false }; paintMark(true); await fetchLog(id);
     if (M.one && M.one.id === id && M.one.got) { const r = await call(`/now/marks/${id}/seen${tz()}`, { method: 'POST', token: token() }); if (r.ok) take(r.data); }
   }
   async function fetchLog(id, before) {
-    const r = await call(`/now/marks/${id}${tz()}${before ? '&before=' + before : ''}`, { token: token() }), o = M.one; if (!o || o.id !== id) return; if (r.status === 401) { account.out(); return select(null); } if (!r.ok) { o.bad = trouble(r, ''); return paintMark(true); }
+    const r = await call(`/now/marks/${id}${tz()}${before ? '&before=' + before : ''}`, { token: token() }), o = M.one; if (!o || o.id !== id) return; if (r.status === 401) { account.out(); return select(null); } if (r.status === 404) return gone(id);
+    if (!r.ok) { const t = trouble(r, "That didn't work. Try again."); if (before) return say(t, $('#mark-more')); if (!o.got) o.bad = t; return paintMark(true); } if (before) say('');
     const old = before ? o.log : []; o.log = [...old, ...r.data.log]; o.more = r.data.more; if (!o.got || !before) { const first = !o.got; o.got = true; if (first) { o.new = r.data.mark.new; o.from = Math.max(r.data.mark.seen, r.data.mark.made); } o.by = r.data.mark.by; } o.bad = ''; o.at = Date.now(); paintMark(true);
   }
   function day(box, q, m, from) { // a day in numbers, and how much of it the planes could really be followed
@@ -109,12 +113,12 @@ export function makeMarks(h) {
   }
   function rename() {
     const o = M.one, i = $('#mark-i'), t = $('#mark-t'), b = $('#mark-name'), on = i.hidden; if (!o) return; i.hidden = !on; t.hidden = on; b.textContent = on ? 'Save the name' : 'Rename';
-    if (on) { i.value = (find(o.id) || o.m).name; i.focus(); i.select(); } else if (i.value.trim() && i.value.trim() !== t.textContent) { set(t, i.value.trim()); ask('/' + o.id, { body: { name: i.value.trim() } }).then(() => paintMark()); }
+    if (on) { i.value = (find(o.id) || o.m).name; i.focus(); i.select(); } else if (i.value.trim() && i.value.trim() !== t.textContent) { set(t, i.value.trim()); ask('/' + o.id, { body: { name: i.value.trim() } }, b.parentElement).then(() => paintMark()); }
   }
   let sure = 0;
   async function remove() {
     const b = $('#mark-del'), o = M.one; if (Date.now() - sure > 5000) { sure = Date.now(); b.textContent = 'Tap again: it goes, with everything it has seen'; setTimeout(() => { b.textContent = 'Remove this marker'; }, 5000); return; }
-    sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }); b.disabled = false; b.textContent = 'Remove this marker'; if (r) h.back();
+    sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }, b); b.disabled = false; b.textContent = 'Remove this marker'; if (r) h.back();
   }
 
   /* ----- for the map ----- */
@@ -130,8 +134,8 @@ export function makeMarks(h) {
     paintMark(); if (M.one.at && Date.now() - M.one.at > 60000 && !document.hidden) { M.one.at = Date.now(); if (M.one.log.length <= 200) fetchLog(o.id); }
   }
   $('#marks-new').onclick = () => begin(); $('#marks-in').onclick = () => account.login();
-  $('#put-x').onclick = h.back; $('#put-go').onclick = put; $('#put-n').onkeydown = (e) => { if (e.key === 'Enter') put(); }; $('#put-me').onclick = () => { say(''); h.exact(say); }; $('#put-find').onclick = h.openSearch;
-  $('#mark-x').onclick = h.back; $('#mark-name').onclick = rename; $('#mark-i').onkeydown = (e) => { if (e.key === 'Enter') rename(); }; $('#mark-del').onclick = remove; $('#mark-more').onclick = async (e) => { e.target.disabled = true; await fetchLog(M.one.id, M.one.log[M.one.log.length - 1].t); e.target.disabled = false; };
+  $('#put-x').onclick = h.back; $('#put-go').onclick = put; $('#put-n').onkeydown = (e) => { if (e.key === 'Enter' && !W.typing(e)) put(); }; $('#put-me').onclick = () => { say(''); h.exact(say); }; $('#put-find').onclick = h.openSearch;
+  $('#mark-x').onclick = h.back; $('#mark-name').onclick = rename; $('#mark-i').onkeydown = (e) => { if (e.key === 'Enter' && !W.typing(e)) rename(); }; $('#mark-del').onclick = remove; $('#mark-more').onclick = async (e) => { e.target.disabled = true; await fetchLog(M.one.id, M.one.log[M.one.log.length - 1].t); e.target.disabled = false; };
   $('#mark-go').onclick = () => { const m = find(M.one.id); h.stand(m.lat, m.lon, m.name); };
   for (const b of document.querySelectorAll('.acc')) b.onclick = () => (account.me ? account.mine() : account.login());
   return {

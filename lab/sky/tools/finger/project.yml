@@ -1,0 +1,21 @@
+# The Xcode project for Finger.swift is made from this by ../safari.py
+name: Finger
+targets:
+  Finger:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources: [Finger.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: test.finger
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+schemes:
+  Finger:
+    build:
+      targets:
+        Finger: [test]
+    test:
+      config: Debug
+      targets: [Finger]

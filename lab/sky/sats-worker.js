@@ -2,6 +2,7 @@
 import * as S from './vendor/satellite.js';
 import { makeSpot, satLook, satLit, passes, sunAlt } from './engine.js';
 import { unzip, readPack, recOf, epochOf } from './pack.js';
+import { light, seeSat } from './truth.js';
 
 let P = null, recs = null, spot = null;
 const jdOf = (ms) => ms / 86400000 + 2440587.5;
@@ -26,20 +27,45 @@ self.onmessage = async (e) => {
       self.postMessage({ is: 'about', key: m.key, list: m.ids.map(about) });
     } else if (m.do === 'passes') {
       spot = makeSpot(m.lat, m.lon, m.h);
-      const list = [];
-      for (const i of pick(m)) {
-        const ps = passes(recs[i], spot, new Date(m.from), m.hours, m.minAlt || 12);
+      const list = [], strings = m.rows ? rows() : null;
+      for (const i of strings ? strings.map((q) => q.i) : pick(m)) {
+        const ps = passes(recs[i], spot, new Date(m.from), m.hours, m.minAlt || 12, m.bright ? sees(P.name[i]) : null);
         for (const p of ps) if (p.seen) list.push({ i, name: P.name[i], id: P.id[i], start: p.seen.start, end: p.seen.end, top: p.seen.top, rise: p.start.t, path: m.path ? p.path.filter((x, k) => k % 5 === 0) : null });
       }
-      self.postMessage({ is: 'passes', key: m.key, list });
+      self.postMessage({ is: 'passes', key: m.key, list, rows: strings });
     }
   } catch (err) { self.postMessage({ is: 'error', of: m.do, key: m.key, text: String(err && err.message || err) }); }
 };
 
+// A pass is only announced for the time in which one really sees it. The card judges with the same rule, so both always say the same.
+function sees(name) {
+  let L = null, at = 0;
+  return (r) => { const d = new Date(r.t); if (!L || Math.abs(r.t - at) > 60000) { L = light(d, spot, 'town'); at = r.t; } return seeSat({ name, alt: r.alt, az: r.az, km: r.km, lit: r.lit, bright: true }, L, '', d, spot).yes; };
+}
+
 function pick(m) {
   if (m.ids) return m.ids.map((id) => P.id.indexOf(id)).filter((i) => i >= 0);
-  if (m.launch) { const out = []; for (let i = 0; i < P.n; i++) if (P.cospar[i].startsWith(m.launch) && !/ R\/B|DEB/.test(P.name[i])) out.push(i); return out.slice(0, m.max || 1); }
   const out = []; for (let i = 0; i < P.n; i++) if (P.flag[i] & 128) out.push(i); return out;
+}
+
+// New Starlinks fly close behind each other for some days, then they spread out: a string of lights in the evening sky. Whether there is one now is read
+// from the orbits themselves. A list of launches is no help, it can give the same launch another number. One entry for each string: its middle one, and all of them.
+function rows() {
+  const by = new Map(), now = new Date(), out = [];
+  for (let i = 0; i < P.n; i++) if (P.name[i].startsWith('STARLINK') && !/ R\/B|DEB/.test(P.name[i])) { const k = P.cospar[i].slice(0, 8), a = by.get(k); if (a) a.push(i); else by.set(k, [i]); }
+  for (const k of [...by.keys()].sort().reverse().slice(0, 10)) { // the newest launches
+    const at = []; for (const i of by.get(k)) { const q = S.propagate(recs[i], now); if (q && q.position && q.position.x === q.position.x) at.push({ i, ...along(q.position, q.velocity) }); }
+    if (at.length < 10) continue; at.sort((a, b) => a.u - b.u);
+    const most = Math.ceil(at.length * .8); let from = 0, len = 360; // the shortest piece of the orbit that holds four fifths of them: one or two can be somewhere else
+    for (let j = 0; j < at.length; j++) { const d = (at[(j + most - 1) % at.length].u - at[j].u + 360) % 360; if (d < len) { len = d; from = at[j].u; } }
+    const pos = (q) => (q.u - from + 364) % 360, all = at.filter((q) => pos(q) <= len + 8 && q.km < 460).sort((a, b) => pos(a) - pos(b));
+    if (len <= 24 && all.length >= 10) out.push({ i: all[all.length >> 1].i, all: all.map((q) => q.i) });
+  }
+  return out;
+}
+function along(p, v) { // how far it is on its way round the Earth, counted from the equator in degrees, and its height
+  const x = p.y * v.z - p.z * v.y, y = p.z * v.x - p.x * v.z, r = Math.hypot(p.x, p.y, p.z), u = Math.acos(Math.max(-1, Math.min(1, (p.y * x - p.x * y) / (r * Math.hypot(x, y))))) * 180 / Math.PI;
+  return { u: p.z < 0 ? 360 - u : u, km: r - 6371 };
 }
 
 // Where is each one now, and where will it be a few seconds later? The page draws the movement in between.

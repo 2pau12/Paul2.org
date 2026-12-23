@@ -66,7 +66,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   function refresh(t) {
     const S = app.S, date = new Date(t); L = T.light(date, S.spot, 'town'); sun = T.sunFixed(date); moon = L.moon; const v = T.veil(app.cloud(t)), out = [];
     for (const o of app.overNow(t)) {
-      const fl = S.sats.flag[o.i], st = app.stations().includes(o.i), bright = !!(fl & 128) || st; if ((fl & 127) === 1 && !st) continue; const r = bright || (target && target.i === o.i) ? app.satHere(o.i, t) : null;
+      const fl = S.sats.flag[o.i], st = app.stations().includes(o.i), bright = !!(fl & 128) || st || S.rows.some((q) => q.i === o.i); if ((fl & 127) === 1 && !st) continue; const r = bright || (target && target.i === o.i) ? app.satHere(o.i, t) : null;
       out.push({ kind: 'sat', i: o.i, st, bright, lit: r ? T.lit(sun, r.p) : true, see: r ? T.seeSat({ name: S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright }, L, v, date, S.spot) : null });
     }
     list = out;

@@ -40,7 +40,7 @@ ol, ul { list-style: none; padding: 0; }
 .tag.ship.flip span { right: 24px; }
 .tag small { display: block; font-size: 12px; font-weight: 500; color: var(--soft); }
 .tag.you::before { content: ''; position: absolute; width: 15px; height: 15px; left: -7.5px; top: -7.5px; border-radius: 50%; background: var(--sun); border: 3.5px solid #0f1012; box-shadow: 0 0 0 2px #fff; }
-.tag.you span { left: 17px; }
+.tag.you span { left: 17px; } .tag.you.flip span { left: auto; right: 17px; }
 .tag.pad::before { content: ''; position: absolute; width: 9px; height: 9px; left: -4.5px; top: -4.5px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--panel); }
 .tag.pick span { background: var(--sun); color: var(--on-sun); padding: 3px 7px; margin-top: -3px; border-radius: 5px; text-shadow: none; }
 .tag.pick small { color: inherit; }
@@ -49,7 +49,7 @@ ol, ul { list-style: none; padding: 0; }
 .pin .pupil { fill: var(--panel); transition: transform .9s cubic-bezier(.3, 0, .2, 1); }
 .tag .pin { position: absolute; left: -12px; top: -31.7px; width: 24px; height: 33.4px; }
 .tag.mark span { left: 16px; top: -29px; }
-.tag.mark.flip span { right: 16px; }
+.tag.mark.flip span { left: auto; right: 16px; }
 .tag.pick .pin .body, #pin .body { fill: var(--sun); stroke: var(--on-sun); }
 .tag.pick .pin .pupil, #pin .pupil { fill: var(--on-sun); }
 #pin { position: fixed; left: 0; top: 0; pointer-events: none; display: none; }

@@ -7,6 +7,7 @@ import { behindHorizon } from './horizon.js';
 import { basisOf, turn, makeNorth } from './north.js';
 import { big, drawAbove, drawPlane, inside, planeThing } from './things.js';
 import { route } from './flight.js';
+import { tr, town } from './tongue.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; if (t === 'button') e.type = 'button'; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
@@ -25,9 +26,9 @@ function colours(alt, cover) {
 
 export function makeLook(app) { // app: { S, now, live, keep, earth, light, next, track, overNow, satHere, planesNow, titleOf, select, stations, cloud, highWords, said, later, declination, closed, arrow }
   /* ---------- what it is made of ---------- */
-  const box = el('div', 'look'), cv = el('canvas'), x = cv.getContext('2d'), video = el('video'), close = el('button', 'pill', 'Close'), bar = el('div', 'bar'), tools = el('div', 'tools'), camB = el('button', 'pill cam', 'Camera'), undo = el('button', 'pill', 'Undo turn');
+  const box = el('div', 'look'), cv = el('canvas'), x = cv.getContext('2d'), video = el('video'), close = el('button', 'pill', tr('Close')), bar = el('div', 'bar'), tools = el('div', 'tools'), camB = el('button', 'pill cam', tr('Camera')), undo = el('button', 'pill', tr('Undo turn'));
   const dir = el('p', 'where'), then = el('p', 'then'), low = el('div', 'low'), hint = el('p', 'hint'), card = el('div', 'got'), open = el('button', 'open'), t1 = el('b'), t2 = el('span'), t3 = el('em'), pic = el('span', 'pic'), off = el('button', 'x'), signs = el('div', 'signs'), head = el('h2'), text = el('p'), rows = el('ol');
-  box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Look up'); hint.setAttribute('role', 'status'); off.setAttribute('aria-label', 'Let go of it'); video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.hidden = true;
+  box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', tr('Look up')); hint.setAttribute('role', 'status'); off.setAttribute('aria-label', tr('Let go of it')); video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.hidden = true;
   tools.append(undo, camB); then.append(el('span', 'yes')); open.append(t1, t2, t3, pic); card.append(open, off); signs.append(head, text, rows); low.append(hint, card, signs); bar.append(close, dir, tools); box.append(video, cv, bar, then, low); document.body.append(box);
 
   let w = 0, h = 0, d = 1, fov = 66, B = null, az = 180, alt = 38, isOpen = false, frame = 0, hold = null, glide = null, begun = 0;
@@ -58,7 +59,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     const D = window.DeviceOrientationEvent; if (!D) return; listen(true); if (typeof D.requestPermission !== 'function') return;
     let said; try { said = await D.requestPermission(true); } catch { return; } if (!isOpen) return; // true: with the compass
     if (said === 'granted') { listen(false); listen(true); } // from here on some browsers send something, but only to those who begin to listen now
-    else say(W.apple ? 'You said no to motion, so drag to look around. To be asked again, close your browser completely and open this page anew.' : 'Your browser keeps motion switched off for this page, so drag to look around. You can allow it in its settings for this page.', 8000);
+    else say(W.apple ? tr('You said no to motion, so drag to look around. To be asked again, close your browser completely and open this page anew.') : tr('Your browser keeps motion switched off for this page, so drag to look around. You can allow it in its settings for this page.'), 8000);
   }
   // Nobody touches a phone that points at the sky, and after half a minute it would go dark. So the screen stays on while this is open.
   let awake = null, asking = false; const sleep = () => { if (awake) awake.release(); awake = null; };
@@ -66,6 +67,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   document.addEventListener('visibilitychange', wake); // it is taken back whenever the page is out of sight
 
   /* ---------- what is up there ---------- */
+  const NAMES = { Sun: tr('Sun'), Moon: tr('Moon'), Venus: tr('Venus'), Jupiter: tr('Jupiter'), Mars: tr('Mars'), Saturn: tr('Saturn') }, WINDS = tr('N NE E SE S SW W NW').split(' ');
   const PLANETS = ['Venus', 'Jupiter', 'Mars', 'Saturn']; let planets = [], planetsAt = 0; // no stars, but these four get mistaken for satellites
   function refresh(t) {
     const S = app.S, date = new Date(t); L = T.light(date, S.spot, 'town'); sun = T.sunFixed(date); const c = app.cloud(t), v = T.veil(c), open = v !== 'clouds' && v !== 'fog', out = [];
@@ -118,7 +120,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     const a0 = azOf(B.f); x.lineWidth = 1; for (const up of cam ? [0, 30, 60] : [30, 60]) { x.strokeStyle = ink(up ? .14 : .5); x.beginPath(); let was = false; for (let k = -180; k <= 180; k += 4) { const p = project(E.dirOf(a0 + k, up)); if (p && inView(p, 300)) { x[was ? 'lineTo' : 'moveTo'](p[0], p[1]); was = true; } else was = false; } x.stroke(); }
   }
   function ground() { // what lies in which direction. It gives way to the names in the sky
-    for (const [k, a] of [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]]) { const p = project(E.dirOf(a, 0)); if (p && inView(p, 20) && p[1] > 60) badge(k, p[0], p[1] + 16, k.length > 1 ? 12 : 15); }
+    for (const [i, k] of WINDS.entries()) { const p = project(E.dirOf(i * 45, 0)); if (p && inView(p, 20) && p[1] > 60) badge(k, p[0], p[1] + 16, i % 2 ? 12 : 15); }
     if (!cam) towns(); for (const q of beyond) { const p = project(E.dirOf(q.az, 1.1)), b = p && project(E.dirOf(q.az, .1)); if (!b || !inView(p, 60) || !spot(q.n, [p[0], p[1] - 4], 12.5, 560, .82)) continue; x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(p[0], p[1] + 5); x.strokeStyle = ink(.55); x.lineWidth = 1; x.stroke(); }
     const p = project([0, 0, -1]); if (p && !cam) { disc(p, 9, day ? '#10151e' : '#fff'); disc(p, 7.2, day ? '#fff' : '#10151e'); disc(p, 5.4, YELLOW); } // you
   }
@@ -126,7 +128,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     for (const o of bodies) {
       const p = project(o.v); if (!p || !inView(p, 40)) continue; const r = o.name === 'Sun' ? 13 : o.name === 'Moon' ? 11 : 3;
       if (cam) { x.beginPath(); x.arc(p[0], p[1], r + 6, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke(); } else if (o.name === 'Moon') moon(o, p, r); else disc(p, r, o.planet ? '#fff3cf' : '#fffdf4');
-      name(o.name, p, r + 7, false, o.planet ? 40 : 90); mark(o, p, r);
+      name(NAMES[o.name], p, r + 7, false, o.planet ? 40 : 90); mark(o, p, r);
     }
   }
   function moon(o, p, r) { // the part of it that shines, on its real side
@@ -190,32 +192,32 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   function aim(v) { // an arrow to the thing you are looking for, until you see it
     if (free(project(v))) return; const c = [w / 2, h * mid()], R = 58; x.save(); x.translate(c[0], c[1]); x.rotate(angle(v)); x.beginPath(); x.moveTo(0, -R - 24); x.lineTo(19, -R + 8); x.lineTo(0, -R); x.lineTo(-19, -R + 8); x.closePath(); x.fillStyle = YELLOW; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke(); x.fill(); x.restore();
   }
-  const steer = (v) => { const a = E.diff180(azOf(v), azOf(B.f)), up = altOf(v) - altOf(B.f), side = a * Math.cos(Math.max(0, Math.min(altOf(v), 80)) * E.RAD); return Math.abs(a) > 125 && altOf(v) < 70 ? 'Turn around' : Math.abs(side) > 9 && Math.abs(side) > Math.abs(up) * .7 ? (a > 0 ? 'Turn right' : 'Turn left') : Math.abs(up) > 9 ? (up > 0 ? 'Higher' : 'Lower') : ''; };
+  const steer = (v) => { const a = E.diff180(azOf(v), azOf(B.f)), up = altOf(v) - altOf(B.f), side = a * Math.cos(Math.max(0, Math.min(altOf(v), 80)) * E.RAD); return Math.abs(a) > 125 && altOf(v) < 70 ? tr('Turn around') : Math.abs(side) > 9 && Math.abs(side) > Math.abs(up) * .7 ? (a > 0 ? tr('Turn right') : tr('Turn left')) : Math.abs(up) > 9 ? (up > 0 ? tr('Higher') : tr('Lower')) : ''; };
 
   /* ---------- the words below ---------- */
   let quiet = 0, note = '', held = 0, heldKey = ''; const say = (m, ms) => { note = m; quiet = performance.now() + ms; lastWords = 0; };
   const show = (k, deg) => { if (pic.k !== k) { pic.k = k; pic.replaceChildren(...(k ? [inside(k, 104, 76)] : [])); } if (k && pic.firstChild.face) pic.firstChild.face(deg); };
   function describe(o, t) { // the card for one of them
-    if (o.kind === 'plane') { const q = W.planeWords(o.p); set(t1, q.title); set(t2, `${route(o.p) || `Flight ${q.flight}`}, ${app.highWords(o.r.m / 1000)} high, ${W.far(o.r.km)} from you`); set(t3, o.see.why); show(planeThing(o.p), o.r.track - o.r.az); }
-    else if (o.kind === 'body') { set(t1, o.planet ? o.name : `The ${o.name}`); set(t2, `${o.planet ? 'A planet, not a satellite. ' : ''}${W.far(o.r.km)} from you.`); set(t3, o.name === 'Sun' ? 'Never look into it' : o.yes ? 'You can see it now' : 'Clouds are in the way'); show(null); }
-    else { const r = app.satHere(o.i, t); if (!r) return false; const q = app.titleOf(o.i), s = T.seeSat({ name: app.S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: o.bright }, L, T.veil(app.cloud(t)), new Date(t), app.S.spot); o.see = s; set(t1, q.title); set(t2, `${q.what} ${app.highWords(r.high)} high, ${W.far(r.km)} from you.`); set(t3, app.said(s, t)); show(app.S.things[o.i]); }
+    if (o.kind === 'plane') { const q = W.planeWords(o.p); set(t1, q.title); set(t2, tr('{0}, {1} high, {2} from you', route(o.p) || tr('Flight {0}', q.flight), app.highWords(o.r.m / 1000), W.far(o.r.km))); set(t3, o.see.why); show(planeThing(o.p), o.r.track - o.r.az); }
+    else if (o.kind === 'body') { set(t1, o.planet ? NAMES[o.name] : o.name === 'Sun' ? tr('The Sun') : tr('The Moon')); set(t2, o.planet ? tr('A planet, not a satellite. {0} from you.', W.far(o.r.km)) : tr('{0} from you.', W.far(o.r.km))); set(t3, o.name === 'Sun' ? tr('Never look into it') : o.yes ? tr('You can see it now') : tr('Clouds are in the way')); show(null); }
+    else { const r = app.satHere(o.i, t); if (!r) return false; const q = app.titleOf(o.i), s = T.seeSat({ name: app.S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: o.bright }, L, T.veil(app.cloud(t)), new Date(t), app.S.spot); o.see = s; set(t1, q.title); set(t2, `${q.what} ${tr('{0} high, {1} from you.', app.highWords(r.high), W.far(r.km))}`); set(t3, app.said(s, t)); show(app.S.things[o.i]); }
     t3.className = sees(o) && o.name !== 'Sun' ? 'yes' : ''; open.disabled = o.kind === 'body'; card.classList.toggle('plain', o.kind === 'body'); return true;
   }
   function sign(t) { // arrows to what can be seen now, like in an airport
-    const yes = offers.some((q) => q.yes), n = offers.length ? '' : app.next(t); set(head, offers.length ? (yes ? (app.live() ? 'You can see now' : 'You can see then') : 'Near you, but hidden') : 'No plane is near you right now'); set(text, n || (offers.length ? '' : 'Point at a satellite and you see what it is.')); text.hidden = !!offers.length;
+    const yes = offers.some((q) => q.yes), n = offers.length ? '' : app.next(t); set(head, offers.length ? (yes ? (app.live() ? tr('You can see now') : tr('You can see then')) : tr('Near you, but hidden')) : tr('No plane is near you right now')); set(text, n || (offers.length ? '' : tr('Point at a satellite and you see what it is.'))); text.hidden = !!offers.length;
     while (rows.children.length > offers.length) rows.lastChild.remove(); while (rows.children.length < offers.length) { const li = el('li'), b = el('button'), a = el('span', 'to'), m = el('span'), v = el('span', 'val'); a.append(app.arrow()); m.append(el('b'), el('span')); b.append(a, m, v); li.append(b); rows.append(li); }
     offers.forEach((q, i) => {
       const b = rows.children[i].firstChild, o = q.o, plane = o.kind === 'plane'; b.onclick = () => take(o); b.classList.toggle('no', !q.yes); set(b.children[1].firstChild, plane ? W.planeWords(o.p).title : app.titleOf(o.i).title);
-      set(b.children[1].lastChild, !q.yes ? o.see.why : plane ? route(o.p) || `Flight ${W.planeWords(o.p).flight}` : W.cap(o.see.why.replace(/^Look now: /, ''))); set(b.children[2], W.far(o.r.km));
+      set(b.children[1].lastChild, !q.yes ? o.see.why : plane ? route(o.p) || tr('Flight {0}', W.planeWords(o.p).flight) : W.cap(o.see.how)); set(b.children[2], W.far(o.r.km));
     });
   }
   function words(t) {
-    const a0 = azOf(B.f), al = altOf(B.f), now = performance.now(); set(dir, al > 80 ? 'Straight up' : al < -70 ? 'Straight down' : `${W.cap(E.wind(a0))}${al < -4 ? '' : `, ${Math.max(0, Math.round(al))}° up`}`);
-    const doubt = sensor && !turned() ? (lost ? 'Your phone has no compass: slide the view until it fits' : north.acc > 25 ? 'Compass unsure: move your phone in an 8' : '') : '', other = doubt || app.later(t); then.hidden = !other; set(then.firstChild, other);
+    const a0 = azOf(B.f), al = altOf(B.f), now = performance.now(); set(dir, al > 80 ? tr('Straight up') : al < -70 ? tr('Straight down') : al < -4 ? W.cap(W.wind(a0)) : tr('{0}, {1}° up', W.cap(W.wind(a0)), Math.max(0, Math.round(al))));
+    const doubt = sensor && !turned() ? (lost ? tr('Your phone has no compass: slide the view until it fits') : north.acc > 25 ? tr('Compass unsure: move your phone in an 8') : '') : '', other = doubt || app.later(t); then.hidden = !other; set(then.firstChild, other);
     undo.hidden = !sensor || !turned(); camB.hidden = !sensor || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); const told = now < quiet ? note : '';
     let o = got; if (o) { const k = JSON.stringify([o.kind, o.i, o.hex, o.name]); if (k !== heldKey) { heldKey = k; held = now; } if (now - held > 700) last = { o, t: now }; else if (!sees(o) && !target && now - held < 250) o = null; } // what only flashes by isn't written out
     else if (sensor && last && now - last.t < (al < -6 ? 45000 : 500)) o = find(last.o) || (last.o.kind === 'plane' ? null : last.o); // taken down to read it, it stays
-    floor = low.getBoundingClientRect().top; const v = target && got ? where(got, t) : null, go = v && !free(project(v)) ? steer(v) : '', m = told || go || (target && !got ? 'It is out of sight now' : !o && al < -6 && sensor ? 'Hold your phone up to the sky' : !o && !sensor ? 'Drag to look around' : !target && o && !got && al < -6 ? 'You pointed at' : ''); set(hint, m); hint.hidden = !m;
+    floor = low.getBoundingClientRect().top; const v = target && got ? where(got, t) : null, go = v && !free(project(v)) ? steer(v) : '', m = told || go || (target && !got ? tr('It is out of sight now') : !o && al < -6 && sensor ? tr('Hold your phone up to the sky') : !o && !sensor ? tr('Drag to look around') : !target && o && !got && al < -6 ? tr('You pointed at') : ''); set(hint, m); hint.hidden = !m;
     if (o && app.S.k1 && describe(o, t)) { card.hidden = false; signs.hidden = true; off.hidden = !target; } else { card.hidden = true; signs.hidden = !app.S.k1; if (app.S.k1) sign(t); }
   }
   const arrows = () => { if (!signs.hidden) offers.forEach((q, i) => { const s = rows.children[i] && rows.children[i].querySelector('svg'); if (s) s.style.transform = `rotate(${(angle(where(q.o, app.now())) * E.DEG).toFixed(1)}deg)`; }); };
@@ -234,11 +236,11 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   /* ---------- the camera behind it ---------- */
   let films = 0;
   async function camera(on) {
-    const mine = ++films; if (cam) { for (const q of cam.getTracks()) q.stop(); cam = null; video.srcObject = null; } video.hidden = true; box.classList.remove('live'); camB.textContent = 'Camera'; if (!on) return;
+    const mine = ++films; if (cam) { for (const q of cam.getTracks()) q.stop(); cam = null; video.srcObject = null; } video.hidden = true; box.classList.remove('live'); camB.textContent = tr('Camera'); if (!on) return;
     try {
       const c = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (!isOpen || mine !== films) { for (const q of c.getTracks()) q.stop(); return; } // closed, or tapped twice, while the browser asked
-      cam = c; video.srcObject = c; video.hidden = false; await video.play().catch(() => {}); box.classList.add('live'); camB.textContent = 'Camera off'; lastWords = 0;
-    } catch { if (isOpen && mine === films) say('The camera is switched off for this site.', 4000); }
+      cam = c; video.srcObject = c; video.hidden = false; await video.play().catch(() => {}); box.classList.add('live'); camB.textContent = tr('Camera off'); lastWords = 0;
+    } catch { if (isOpen && mine === films) say(tr('The camera is switched off for this site.'), 4000); }
   }
   camB.onclick = () => { const on = !cam; app.keep.set('cam', on); camera(on); };
 
@@ -267,7 +269,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
 
   return {
     open(o) {
-      target = o ? { kind: o.kind, i: o.i, hex: o.hex } : null; isOpen = true; B = null; ring = null; got = last = way = null; L = null; speed = 0; quiet = 0; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const t = app.now(), s = app.S.spot; beyond = behindHorizon(s).map((q) => ({ ...q, n: `${q.n} ${W.far(q.km)}` })); places = []; placesAt = 0;
+      target = o ? { kind: o.kind, i: o.i, hex: o.hex } : null; isOpen = true; B = null; ring = null; got = last = way = null; L = null; speed = 0; quiet = 0; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const t = app.now(), s = app.S.spot; beyond = behindHorizon(s).map((q) => ({ ...q, n: `${town(q.n)} ${W.far(q.km)}` })); places = []; placesAt = 0;
       fix = kept && Date.now() - kept.t < 9e5 && Math.abs(kept.spot.lat - s.lat) < .003 && Math.abs(kept.spot.lon - s.lon) < .004 ? kept.deg : 0; ask(); wake(); if (app.keep.get('cam', false) && navigator.mediaDevices) camera(true); // all of them must be called straight from the tap
       document.documentElement.classList.add('looking'); app.earth().stand({ lat: s.lat, lon: s.lon, high: TOWER }); begun = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now();
       az = s.lat >= 0 ? 180 : 0; alt = 24; if (app.S.k1) { refresh(t); flight = near(t); const q = (target && find(target)) || (offers[0] && offers[0].o); if (q) { const v = where(q, t); az = azOf(v); alt = E.clamp(altOf(v), 5, 85); } } // without sensors it starts at what was asked for, or at the best there is

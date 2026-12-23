@@ -2,6 +2,7 @@
 import * as W from './words.js';
 import { onGlobe } from './earth.js';
 import { call, trouble } from './account.js';
+import { tr, town, locale } from './tongue.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -15,17 +16,17 @@ export function pin() {
   const look = (x, y) => { const d = Math.hypot(x, y) || 1; p.style.transform = `translate(${(x / d * 4.7).toFixed(1)}px,${(y / d * 4.7).toFixed(1)}px)`; }; look(0, -1); return { el: s, look };
 }
 
-const many = (n, one, more) => `${W.nf(n)} ${n === 1 ? one : more}`;
 const midnight = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 const daysAgo = (t) => Math.round((midnight(Date.now()) - midnight(t)) / 864e5);
-const dayName = (t) => { const k = daysAgo(t); return k <= 0 ? 'today' : k === 1 ? 'yesterday' : new Date(t).toLocaleDateString('en-GB', k < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }); };
-const since = (t) => (daysAgo(t) <= 0 ? W.hm(t) : `${dayName(t)}, ${W.hm(t)}`);
+const dayName = (t) => { const k = daysAgo(t); return k <= 0 ? tr('today') : k === 1 ? tr('yesterday') : new Date(t).toLocaleDateString(locale, k < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }); };
+const since = (t) => (daysAgo(t) <= 0 ? tr('since {0}', W.hm(t)) : tr('since {0}, {1}', dayName(t), W.hm(t)));
+const planes = (n) => tr('{0} {0?plane|planes}', n);
 // "23 planes and a space station pass", or only the satellites when there was nothing else
 function words(n) {
-  const a = []; if (n.planes) a.push(many(n.planes, 'plane', 'planes')); if (n.stations) a.push(n.stations === 1 ? 'a space station pass' : `${n.stations} space station passes`);
-  return a.length ? a.join(' and ') : n.sats ? many(n.sats, 'satellite', 'satellites') : '';
+  const a = []; if (n.planes) a.push(planes(n.planes)); if (n.stations) a.push(n.stations === 1 ? tr('a space station pass') : tr('{0} space station passes', n.stations));
+  return a.length === 2 ? tr('{0} and {1}', ...a) : a.length ? a[0] : n.sats ? tr('{0} {0?satellite|satellites}', n.sats) : '';
 }
-const hours = (s) => (s < 5400 ? W.many(Math.max(1, Math.round(s / 60)), 'minute') : W.many(Math.round(s / 3600), 'hour'));
+const hours = (s) => (s < 5400 ? tr('{0} {0?minute|minutes}', Math.max(1, Math.round(s / 60))) : tr('{0} {0?hour|hours}', Math.round(s / 3600)));
 
 // h: what the page lends to its markers (see app.js)
 export function makeMarks(h) {
@@ -35,31 +36,32 @@ export function makeMarks(h) {
   const say = (t, at) => { // at: what was tapped on the card of a marker, the words come right under it
     for (const q of ['#marks-msg', '#put-msg', '#mark-msg']) { const e = $(q); if (at && q === '#mark-msg') at.after(e); set(e, t || ''); e.hidden = !t; } if (t && at) h.inSight($('#mark-msg'));
   };
-  function gone(id) { M.list = M.list.filter((m) => m.id !== id); M.one = null; select(null); h.tab('places'); paintList(); h.tags(); load(); say('This marker is gone. It was removed on another device.'); }
+  function gone(id) { M.list = M.list.filter((m) => m.id !== id); M.one = null; select(null); h.tab('places'); paintList(); h.tags(); load(); say(tr('This marker is gone. It was removed on another device.')); }
 
   async function load() {
     const me = account.me; if (!me) { M.list = []; M.one = null; M.state = ''; paintList(); h.tags(); return; }
     const r = await call('/now/marks' + tz(), { token: me.token }); if (!account.me || account.me.id !== me.id) return;
     if (r.ok) take(r.data); else if (r.status === 401) account.out(); else { M.state = 'off'; paintList(); }
   }
+  const full = () => tr('You already have {0} markers. Remove one first.', M.most);
   async function ask(path, o, at) { // one change on the server; the answer is the new list
     const r = await call('/now/marks' + path + tz(), { ...o, token: token() }); if (r.ok) { say(''); take(r.data); return r.data; }
-    if (r.status === 401) { account.out(); account.login(); } if (r.status === 404 && M.one) gone(M.one.id); else say(r.status === 409 ? `You already have ${M.most} markers. Remove one first.` : trouble(r, r.status === 401 ? 'Your login has run out. Log in, then try again.' : "That didn't work. Try again."), at); return null;
+    if (r.status === 401) { account.out(); account.login(); } if (r.status === 404 && M.one) gone(M.one.id); else say(r.status === 409 ? full() : trouble(r, r.status === 401 ? tr('Your login has run out. Log in, then try again.') : tr("That didn't work. Try again.")), at); return null;
   }
 
   /* ----- a new marker: the map moves, the marker stands still in the middle ----- */
   const big = pin(); big.el.classList.add('big'); $('#pin').append(big.el);
   function begin(at) {
-    say(''); if (account.me && M.list.length >= M.most) { select(null); h.tab('places'); return say(`You already have ${M.most} markers. Remove one first.`); }
+    say(''); if (account.me && M.list.length >= M.most) { select(null); h.tab('places'); return say(full()); }
     $('#put-n').value = ''; h.leave(); select({ kind: 'put' }); const z = h.earth().map.getZoom();
     if (at) h.flyTo({ center: [at.lon, at.lat], zoom: Math.max(z, 13), pitch: 0, duration: 1000 }); else if (z < 9) h.flyTo({ center: [S.spot.lon, S.spot.lat], zoom: S.how === 'gps' ? 14 : 10, pitch: 0, bearing: 0, duration: 1200 });
   }
   function paintPut() {
     const f = h.free(), c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng); $('#pin').style.transform = `translate(${f.side + f.w / 2}px,${f.top + f.h / 2}px)`;
-    set($('#put-w'), h.earth().map.getZoom() < 7 ? 'Zoom in to find the exact place.' : n ? `${n.km < 3 ? '' : 'Near '}${n.name}, ${n.country}` : 'Far away from any town.'); $('#put-n').placeholder = n ? n.name : 'Home, school, grandma';
+    set($('#put-w'), h.earth().map.getZoom() < 7 ? tr('Zoom in to find the exact place.') : n ? W.placed(n) : tr('Far away from any town.')); $('#put-n').placeholder = n ? n.name : tr('Home, school, grandma');
   }
   async function put() {
-    const c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng), d = { name: $('#put-n').value.trim() || (n ? n.name : 'My marker'), lat: +c.lat.toFixed(5), lon: +(((c.lng + 540) % 360) - 180).toFixed(5) };
+    const c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng), d = { name: $('#put-n').value.trim() || (n ? n.name : tr('My marker')), lat: +c.lat.toFixed(5), lon: +(((c.lng + 540) % 360) - 180).toFixed(5) };
     $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); h.back(); h.tab('places'); paintList(); h.tags(); return account.join({ name: d.name }); }
     const b = $('#put-go'); b.disabled = true; await plant(d); b.disabled = false;
   }
@@ -68,18 +70,18 @@ export function makeMarks(h) {
 
   /* ----- your markers in the list of the page ----- */
   function paintList() {
-    const me = account.me, ol = $('#marks-l'), d = M.draft; ol.replaceChildren(); set($('#marks-h'), M.list.length || d ? 'Your markers' : 'Mark a place');
-    const p = $('#marks-p'); p.hidden = !!(M.list.length || d); set(p, me && M.state === 'off' ? "Your markers can't be reached right now." : 'Put a marker on your home, your school or anywhere else on Earth. It keeps watching while you are away. When you come back, you see what flew over.');
+    const me = account.me, ol = $('#marks-l'), d = M.draft; ol.replaceChildren(); set($('#marks-h'), M.list.length || d ? tr('Your markers') : tr('Mark a place'));
+    const p = $('#marks-p'); p.hidden = !!(M.list.length || d); set(p, me && M.state === 'off' ? tr("Your markers can't be reached right now.") : tr('Put a marker on your home, your school or anywhere else on Earth. It keeps watching while you are away. When you come back, you see what flew over.'));
     const row = (name, sub, yes) => { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', name), el('span', yes ? 'yes' : '', sub)); b.append(pin().el, x); li.append(b); ol.append(li); return [li, b]; };
-    if (d) { const [li, b] = row(d.name, me ? 'Not saved yet.' : 'Create a free account to keep it.', true), k = el('button', 'text', 'Keep it'), x = el('button', 'text', 'Drop it'), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1000 }); k.onclick = () => (account.me ? plant(d) : account.join({ name: d.name })); x.onclick = drop; box.append(k, x); li.append(box); }
-    for (const m of M.list) { const w = words(m.new), [, b] = row(m.name, w ? `${W.cap(w)} since ${since(Math.max(m.seen, m.made))}` : `Watching since ${since(m.made)}`, !!w); b.onclick = () => select({ kind: 'mark', id: m.id }, true); }
-    const nb = $('#marks-new'); set(nb, M.list.length || d ? 'Put another marker' : 'Put a marker'); nb.hidden = !!me && M.list.length >= M.most; $('#marks-in').hidden = !!me || !!d;
-    for (const b of document.querySelectorAll('.acc')) set(b, me ? 'Account' : 'Log in'); paintNews();
+    if (d) { const [li, b] = row(d.name, me ? tr('Not saved yet.') : tr('Create a free account to keep it.'), true), k = el('button', 'text', tr('Keep it')), x = el('button', 'text', tr('Drop it')), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1000 }); k.onclick = () => (account.me ? plant(d) : account.join({ name: d.name })); x.onclick = drop; box.append(k, x); li.append(box); }
+    for (const m of M.list) { const w = words(m.new), [, b] = row(m.name, w ? `${W.cap(w)} ${since(Math.max(m.seen, m.made))}` : tr('Watching {0}', since(m.made)), !!w); b.onclick = () => select({ kind: 'mark', id: m.id }, true); }
+    const nb = $('#marks-new'); set(nb, M.list.length || d ? tr('Put another marker') : tr('Put a marker')); nb.hidden = !!me && M.list.length >= M.most; $('#marks-in').hidden = !!me || !!d;
+    for (const b of document.querySelectorAll('.acc')) set(b, me ? tr('Account') : tr('Log in')); paintNews();
   }
   // What happened while you were away, on top of everything else.
   function paintNews() {
     const l = M.list.filter((m) => Date.now() - Math.max(m.seen, m.made) > 20 * 60000 && words(m.new)), n = l.reduce((a, m) => ({ planes: a.planes + m.new.planes, stations: a.stations + m.new.stations, sats: a.sats + m.new.sats }), { planes: 0, stations: 0, sats: 0 }), box = $('#news'), was = box.hidden;
-    box.hidden = !l.length; document.documentElement.classList.toggle('news', !!l.length); if (l.length) { set($('#news-t'), `While you were away, ${l.length === 1 ? l[0].name : `${l.length} of your places`} had ${words(n)} above ${l.length === 1 ? 'it' : 'them'}.`); $('#news-b').onclick = () => (l.length === 1 ? select({ kind: 'mark', id: l[0].id }, true) : h.tab('places')); }
+    box.hidden = !l.length; document.documentElement.classList.toggle('news', !!l.length); if (l.length) { set($('#news-t'), l.length === 1 ? tr('While you were away, {0} had {1} above it.', l[0].name, words(n)) : tr('While you were away, {0} of your places had {1} above them.', l.length, words(n))); $('#news-b').onclick = () => (l.length === 1 ? select({ kind: 'mark', id: l[0].id }, true) : h.tab('places')); }
     if (was !== box.hidden && h.earth()) h.pad();
   }
 
@@ -90,19 +92,22 @@ export function makeMarks(h) {
   }
   async function fetchLog(id, before) {
     const r = await call(`/now/marks/${id}${tz()}${before ? '&before=' + before : ''}`, { token: token() }), o = M.one; if (!o || o.id !== id) return; if (r.status === 401) { account.out(); return select(null); } if (r.status === 404) return gone(id);
-    if (!r.ok) { const t = trouble(r, "That didn't work. Try again."); if (before) return say(t, $('#mark-more')); if (!o.got) o.bad = t; return paintMark(true); } if (before) say('');
+    if (!r.ok) { const t = trouble(r, tr("That didn't work. Try again.")); if (before) return say(t, $('#mark-more')); if (!o.got) o.bad = t; return paintMark(true); } if (before) say('');
     const old = before ? o.log : []; o.log = [...old, ...r.data.log]; o.more = r.data.more; if (!o.got || !before) { const first = !o.got; o.got = true; if (first) { o.new = r.data.mark.new; o.from = Math.max(r.data.mark.seen, r.data.mark.made); } o.by = r.data.mark.by; } o.bad = ''; o.at = Date.now(); paintMark(true);
   }
   function day(box, q, m, from) { // a day in numbers, and how much of it the planes could really be followed
-    const all = (Math.min(Date.now(), from + 864e5) - Math.max(from, m.made)) / 1000, l = [q.planes && many(q.planes, 'plane', 'planes'), q.stations && many(q.stations, 'station pass', 'station passes'), q.sats && many(q.sats, 'satellite', 'satellites') + ' high above it'].filter(Boolean);
-    box.append(el('p', 'dim', `${l.join(', ')}.${all > 1800 && q.watched < all * .85 ? ` Planes could be followed for ${hours(q.watched)} of ${hours(all)}.` : ''}`));
+    const all = (Math.min(Date.now(), from + 864e5) - Math.max(from, m.made)) / 1000, l = [q.planes && planes(q.planes), q.stations && tr('{0} {0?station pass|station passes}', q.stations), q.sats && tr('{0} {0?satellite|satellites} high above it', q.sats)].filter(Boolean);
+    box.append(el('p', 'dim', `${l.join(', ')}.${all > 1800 && q.watched < all * .85 ? ' ' + tr('Planes could be followed for {0} of {1}.', hours(q.watched), hours(all)) : ''}`));
   }
-  function planeRow(p) { const w = W.planeWords(p), up = p.m < 1000 ? W.nf(Math.round(p.m / 10) * 10) + ' m' : W.nf(p.m / 1000, 1) + ' km'; return [w.title, `${p.way ? `${w.flight}, ${p.way.join(' to ')}` : `Flight ${w.flight}`}, ${up} up, ${p.km < .7 ? 'right over it' : W.nf(p.km, p.km < 10 ? 1 : 0) + ' km away'}${p.way ? '' : `, flying ${h.wind(p.to)}`}`]; }
-  const stationRow = (p) => [/^ISS/.test(p.name) ? 'Space station' : 'Chinese space station', `${p.up}° up at the highest, ${Math.max(1, Math.round((p.till - p.from) / 60000))} min`];
+  function planeRow(p) {
+    const w = W.planeWords(p), up = p.m < 1000 ? W.nf(Math.round(p.m / 10) * 10) + ' m' : W.nf(p.m / 1000, 1) + ' km';
+    return [w.title, [...(p.way ? [w.flight, tr('{0} to {1}', ...p.way.map(town))] : [tr('Flight {0}', w.flight)]), tr('{0} up', up), p.km < .7 ? tr('right over it') : tr('{0} km away', W.nf(p.km, p.km < 10 ? 1 : 0)), ...(p.way ? [] : [tr('flying {0.to}', W.wind(p.to))])].join(', ')];
+  }
+  const stationRow = (p) => [/^ISS/.test(p.name) ? tr('Space station') : tr('Chinese space station'), tr('{0}° up at the highest, {1} min', p.up, Math.max(1, Math.round((p.till - p.from) / 60000)))];
   function paintMark(whole) {
-    const o = M.one; if (!o) return; const m = find(o.id) || o.m; set($('#mark-t'), m.name); const n = h.near(m.lat, m.lon); set($('#mark-w'), n ? `${n.km < 3 ? '' : 'Near '}${n.name}, ${n.country}` : `${m.lat.toFixed(3)}, ${m.lon.toFixed(3)}`); if (!whole) return;
+    const o = M.one; if (!o) return; const m = find(o.id) || o.m; set($('#mark-t'), m.name); const n = h.near(m.lat, m.lon); set($('#mark-w'), n ? W.placed(n) : `${m.lat.toFixed(3)}, ${m.lon.toFixed(3)}`); if (!whole) return;
     const e = o.new, box = $('#mark-log'), fresh = Date.now() - m.made < 20 * 60000 && !o.log.length, s = $('#mark-s'), w = o.got && !fresh ? words(e) : '';
-    set(s, o.bad || (!o.got ? 'One moment.' : fresh ? 'It is watching from now on. Come back later and see what flew over.' : w ? `${W.cap(w)} since ${since(o.from)}.` : `Nothing new since ${since(o.from)}.`)); s.classList.toggle('yes', !!w);
+    set(s, o.bad || (!o.got ? tr('One moment.') : fresh ? tr('It is watching from now on. Come back later and see what flew over.') : w ? `${W.cap(w)} ${since(o.from)}.` : tr('Nothing new {0}.', since(o.from)))); s.classList.toggle('yes', !!w);
     box.replaceChildren(); let last = '', ol = null;
     for (const p of o.log) {
       const d = new Date(p.t), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -112,25 +117,25 @@ export function makeMarks(h) {
     $('#mark-more').hidden = !o.more;
   }
   function rename() {
-    const o = M.one, i = $('#mark-i'), t = $('#mark-t'), b = $('#mark-name'), on = i.hidden; if (!o) return; i.hidden = !on; t.hidden = on; b.textContent = on ? 'Save the name' : 'Rename';
+    const o = M.one, i = $('#mark-i'), t = $('#mark-t'), b = $('#mark-name'), on = i.hidden; if (!o) return; i.hidden = !on; t.hidden = on; b.textContent = on ? tr('Save the name') : tr('Rename');
     if (on) { i.value = (find(o.id) || o.m).name; i.focus(); i.select(); } else if (i.value.trim() && i.value.trim() !== t.textContent) { set(t, i.value.trim()); ask('/' + o.id, { body: { name: i.value.trim() } }, b.parentElement).then(() => paintMark()); }
   }
   let sure = 0;
   async function remove() {
-    const b = $('#mark-del'), o = M.one; if (Date.now() - sure > 5000) { sure = Date.now(); b.textContent = 'Tap again: it goes, with everything it has seen'; setTimeout(() => { b.textContent = 'Remove this marker'; }, 5000); return; }
-    sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }, b); b.disabled = false; b.textContent = 'Remove this marker'; if (r) h.back();
+    const b = $('#mark-del'), o = M.one; if (Date.now() - sure > 5000) { sure = Date.now(); b.textContent = tr('Tap again: it goes, with everything it has seen'); setTimeout(() => { b.textContent = tr('Remove this marker'); }, 5000); return; }
+    sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }, b); b.disabled = false; b.textContent = tr('Remove this marker'); if (r) h.back();
   }
 
   /* ----- for the map ----- */
   const all = () => [...M.list, ...(M.draft ? [{ id: 0, ...M.draft }] : [])];
   function tags() {
-    return all().map((m) => ({ id: 'm' + m.id, cls: 'mark' + (S.sel && S.sel.kind === 'mark' && S.sel.id === m.id ? ' pick' : ''), a: m.name, b: m.new && m.new.planes ? `${W.nf(m.new.planes)} new` : '', v: () => onGlobe(m.lat, m.lon), top: 4, pic: pin }));
+    return all().map((m) => ({ id: 'm' + m.id, cls: 'mark' + (S.sel && S.sel.kind === 'mark' && S.sel.id === m.id ? ' pick' : ''), a: m.name, b: m.new && m.new.planes ? tr('{0} new', m.new.planes) : '', v: () => onGlobe(m.lat, m.lon), top: 4, pic: pin }));
   }
   const where = () => all().map((m) => ({ lat: m.lat, lon: m.lon, n: m.name, pin: true }));
   function under(pt) { for (const m of all()) { const p = h.earth().at(onGlobe(m.lat, m.lon)); if (p && !p.hidden && Math.abs(p.x - pt.x) < 17 && pt.y > p.y - 36 && pt.y < p.y + 8) return m.id ? { kind: 'mark', id: m.id } : { kind: 'draft' }; } return null; }
   // Everything for the marker that was picked, and the one that is being put. shown: the picked thing changed.
   function paint(o, shown) {
-    if (o.kind === 'put') return paintPut(); if (!M.one || M.one.id !== o.id || shown) { $('#mark-i').hidden = true; $('#mark-t').hidden = false; $('#mark-name').textContent = 'Rename'; return void open(o.id); }
+    if (o.kind === 'put') return paintPut(); if (!M.one || M.one.id !== o.id || shown) { $('#mark-i').hidden = true; $('#mark-t').hidden = false; $('#mark-name').textContent = tr('Rename'); return void open(o.id); }
     paintMark(); if (M.one.at && Date.now() - M.one.at > 60000 && !document.hidden) { M.one.at = Date.now(); if (M.one.log.length <= 200) fetchLog(o.id); }
   }
   $('#marks-new').onclick = () => begin(); $('#marks-in').onclick = () => account.login();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page="sats">
+<html lang="en" data-tongues data-page="sats">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,6 +27,8 @@
 <meta name="apple-mobile-web-app-title" content="Oradaro">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="tongue.js">
 <link rel="modulepreload" href="engine.js">
 <link rel="modulepreload" href="words.js">
 <link rel="modulepreload" href="truth.js">
@@ -147,9 +149,10 @@
         <li><a href="credits.html">Sources and licences</a></li>
       </ul>
       <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
+      <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
     </div>
 
-    <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a></footer>
+    <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
   </section>
   <section id="put" hidden>
     <button id="put-x" class="text back" type="button">Back</button>
@@ -204,7 +207,7 @@
   <ol id="hits" class="list"></ol>
 </dialog>
 <noscript>This page needs JavaScript to work out what is above you.</noscript>
-<script type="module" src="app.js"></script>
+<script type="module" src="start.js" data-run="app.js"></script>
 <script type="module" src="count.js"></script>
 </body>
 </html>

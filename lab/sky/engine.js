@@ -124,16 +124,6 @@ export function faintest(sun, place = 'town', moon = null) {
 // The air near the horizon swallows light.
 export const dimmed = (alt) => (alt > 40 ? 0 : 0.22 * (1 / Math.max(.05, Math.sin((Math.max(alt, .5) + 2) * RAD)) - 1.5));
 
-export function moonWord(phase) {
-  if (phase < 8 || phase > 352) return 'New Moon';
-  if (phase < 82) return 'Waxing crescent';
-  if (phase <= 98) return 'First quarter';
-  if (phase < 172) return 'Waxing, almost full';
-  if (phase <= 188) return 'Full Moon';
-  if (phase < 262) return 'Waning, still bright';
-  if (phase <= 278) return 'Last quarter';
-  return 'Waning crescent';
-}
 // Next time a body rises (+1) or sets (-1); null when it doesn't within the days given.
 export function riseSet(name, date, spot, dir, days = 1.2) {
   const t = A.SearchRiseSet(name, spot.obs, dir, date, days);
@@ -168,7 +158,7 @@ export function satMag(std, r, date, spot, s = body('Sun', date, spot)) {
   return std - 15 + 5 * Math.log10(r.km) - 2.5 * Math.log10(Math.max(f, 1e-4));
 }
 // All passes of a satellite over the spot that you can really see: it is in sunlight while you stand in the dark.
-export function passes(rec, spot, from, hours, minAlt = 10, sees = null) { // sees: is it bright enough at this point?
+export function passes(rec, spot, from, hours, minAlt = 10, sees = null, high = minAlt) { // sees: is it bright enough at this point? high: only passes where one sees it at least this high. They still begin at minAlt, as on the card
   const out = [], step = 20000, end = +from + hours * 3600000;
   let cur = null;
   for (let t = Math.floor(+from / step) * step; t <= end; t += step) { // on the same steps whenever it is asked, so that a list and a card never differ by a minute
@@ -182,7 +172,7 @@ export function passes(rec, spot, from, hours, minAlt = 10, sees = null) { // se
   const res = [];
   for (const p of out) {
     const max = p.pts.reduce((a, b) => (b.alt > a.alt ? b : a));
-    if (max.alt < minAlt) continue;
+    if (max.alt < high) continue;
     // go over the pass second by second, so start and end are exact
     const fine = [];
     for (let t = p.pts[0].t - 20000; t <= p.pts[p.pts.length - 1].t + 20000; t += 2000) {
@@ -196,7 +186,7 @@ export function passes(rec, spot, from, hours, minAlt = 10, sees = null) { // se
     const o = { start: fine[0], end: fine[fine.length - 1], top, dark, seen: null, path: fine };
     if (dark && lit.length > 5) {
       const best = lit.reduce((a, b) => (b.alt > a.alt ? b : a));
-      if (best.alt >= minAlt) o.seen = { start: lit[0], end: lit[lit.length - 1], top: best };
+      if (best.alt >= high) o.seen = { start: lit[0], end: lit[lit.length - 1], top: best };
     }
     res.push(o);
   }
@@ -228,19 +218,4 @@ export function planeOver(p, date, spot) {
   const { x, y, reach } = ground(p, date, spot), v = (p.kt || 0) * 1.852 / 3600; if (!v) return null;
   const vx = Math.sin(p.track * RAD) * v, vy = Math.cos(p.track * RAD) * v, t = -(x * vx + y * vy) / (v * v), d = Math.hypot(x + vx * t, y + vy * t);
   return d <= reach && t > 0 ? { t: Math.max(0, t - Math.sqrt(reach * reach - d * d) / v), km: d } : null;
-}
-
-/* ---------- words ---------- */
-const WIND = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-export const wind = (az) => WIND[Math.round(norm360(az) / 45) % 8];
-// A fist held out at arm's length covers about 10 degrees of sky.
-export function howHigh(alt) {
-  if (alt >= 80) return 'straight up';
-  if (alt >= 65) return 'almost straight up';
-  const f = Math.max(1, Math.round(alt / 10));
-  return f === 1 ? 'one fist above the horizon' : ['', '', 'two', 'three', 'four', 'five', 'six', 'seven'][f] + ' fists above the horizon';
-}
-export function whereWords(r) {
-  if (r.alt >= 80) return 'Look straight up';
-  return `Face ${wind(r.az)}, look ${howHigh(r.alt)}`;
 }

@@ -2,14 +2,15 @@
 // Our server knows the route (a public list, used only when the plane really flies that way) and the track of the last hours. The landing is worked out here from distance and speed.
 import { RAD, clamp, planeNow } from './engine.js';
 import { hm, planeWords } from './words.js';
+import { tr, town, locale } from './tongue.js';
 import { onGlobe } from './earth.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
 export const PLANE = 'M12 .900c1.100 0 1.850 1.300 1.850 3.100v4.500l8.350 5.300v2.500l-8.350-2.550v4.750l2.550 1.950v2L12 21.300l-4.400 1.150v-2l2.550-1.950v-4.750L1.800 16.300v-2.500l8.350-5.300V4c0-1.800.750-3.100 1.850-3.100Z'; // nose up
 const apart = (a, b, c, d) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2))); // km over the ground
-export const port = (a) => (a.name ? `${a.town} ${a.name}` : a.town);
-export const route = ({ from, to }) => (from && to ? (from.town === to.town ? `${port(from)} to ${port(to)}` : `${from.town} to ${to.town}`) : '');
+export const townOf = (a) => town(a.town, a.land), port = (a) => (a.name ? `${townOf(a)} ${a.name}` : townOf(a));
+export const route = ({ from, to }) => (from && to ? (from.town === to.town ? tr('{0} to {1}', port(from), port(to)) : tr('{0} to {1}', townOf(from), townOf(to))) : '');
 // The planes in an answer of our server. lag: how far this device's clock is ahead of the server's.
 export const read = (j, list, lag) => list.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], turn: (j.turns && j.turns[p[0]]) || 0, at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
 
@@ -22,9 +23,9 @@ export function minutes(p, km) {
   return (way > last ? (way - last) / v * 60 : 0) + (slow > 1 ? last / slow * Math.log(1 + slow * x / (last * end)) : x / end) * 60 + (p.ft < 24000 && p.fpm > 300 && km > 150 ? 5 * (1 - p.ft / 30000) : 0);
 }
 export function roughly(ms) {
-  const m = ms / 6e4, k = m < 15 ? 1 : m < 150 ? 5 : 10, r = Math.max(1, Math.round(m / k) * k), h = Math.floor(r / 60); return h ? `${h} h${r % 60 ? ` ${r % 60} min` : ''}` : `${r} min`;
+  const m = ms / 6e4, k = m < 15 ? 1 : m < 150 ? 5 : 10, r = Math.max(1, Math.round(m / k) * k), h = Math.floor(r / 60); return !h ? `${r} min` : r % 60 ? tr('{0} h {1} min', h, r % 60) : tr('{0} h', h);
 }
-const other = (t, now) => { const d = (x) => new Date(x).toDateString(); return d(t) === d(now) ? '' : d(t) === d(now + 864e5) ? ', tomorrow' : d(t) === d(now - 864e5) ? ', yesterday' : new Date(t).toLocaleDateString('en-GB', { weekday: 'long' }).replace(/^/, ', '); };
+const other = (t, now) => { const d = (x) => new Date(x).toDateString(); return d(t) === d(now) ? '' : d(t) === d(now + 864e5) ? ', ' + tr('tomorrow') : d(t) === d(now - 864e5) ? ', ' + tr('yesterday') : ', ' + new Date(t).toLocaleDateString(locale, { weekday: 'long' }); };
 export const clock = (t, now, fine) => { const k = t - now > 9e6 ? 6e5 : 3e5, r = fine ? t : Math.round(t / k) * k; return hm(r) + other(r, now); };
 
 /* ---------- what is known of a plane's flight ---------- */
@@ -48,12 +49,12 @@ export function paintTrip(box, f, now) {
   const both = f && f.from && f.to; box.hidden = !both; if (!both) return; const key = f.from.code + f.to.code;
   if (box.key !== key) {
     box.key = key; const a = el('div'), z = el('div'), mid = el('div'), line = el('i'); line.append(el('s'), svg(PLANE)); mid.append(line); box.at = line; box.a = el('span'); box.z = el('span'); box.left = el('span', 'left'); mid.append(box.left);
-    a.append(el('b', '', f.from.code), el('span', 'town', port(f.from)), box.a); z.append(el('b', '', f.to.code), el('span', 'town', port(f.to)), box.z); box.replaceChildren(a, mid, z); box.setAttribute('aria-label', `From ${port(f.from)} to ${port(f.to)}`);
+    a.append(el('b', '', f.from.code), el('span', 'town', port(f.from)), box.a); z.append(el('b', '', f.to.code), el('span', 'town', port(f.to)), box.z); box.replaceChildren(a, mid, z); box.setAttribute('aria-label', tr('From {0} to {1}', port(f.from), port(f.to)));
   }
-  const left = f.over ? 'landed' : f.late ? '' : f.landing ? 'landing now' : f.at - now < 9e4 ? 'about to land' : `${roughly(f.at - now)} left`; set(box.left, left); box.left.hidden = !left; box.at.style.setProperty('--p', f.over ? 1 : f.done.toFixed(3)); set(box.a, f.up ? `took off ${f.about ? 'about ' : ''}${clock(f.up, now, !f.about)}` : ''); set(box.z, f.over ? `landed about ${clock(f.over, now)}` : f.late ? '' : `lands about ${clock(f.at, now, f.at - now < 9e5)}`);
+  const left = f.over ? tr('landed') : f.late ? '' : f.landing ? tr('landing now') : f.at - now < 9e4 ? tr('about to land') : tr('{0} left', roughly(f.at - now)); set(box.left, left); box.left.hidden = !left; box.at.style.setProperty('--p', f.over ? 1 : f.done.toFixed(3)); set(box.a, !f.up ? '' : f.about ? tr('took off about {0}', clock(f.up, now)) : tr('took off {0}', clock(f.up, now, true))); set(box.z, f.over ? tr('landed about {0}', clock(f.over, now)) : f.late ? '' : tr('lands about {0}', clock(f.at, now, f.at - now < 9e5)));
 }
 // What is said when one end isn't known.
-export const halfWay = (f, now) => (f.to ? (f.from ? '' : `It flies to ${port(f.to)}.`) : f.busy ? 'Looking up where it flies to.' : f.from && f.up ? `It took off from ${port(f.from)} ${f.about ? 'about ' : 'at '}${clock(f.up, now, !f.about)}. Where it flies to isn't known.` : "Where it flies to isn't known.");
+export const halfWay = (f, now) => (f.to ? (f.from ? '' : tr('It flies to {0}.', port(f.to))) : f.busy ? tr('Looking up where it flies to.') : !f.from || !f.up ? tr("Where it flies to isn't known.") : f.about ? tr("It took off from {0} about {1}. Where it flies to isn't known.", port(f.from), clock(f.up, now)) : tr("It took off from {0} at {1}. Where it flies to isn't known.", port(f.from), clock(f.up, now, true)));
 // Along the ground from one place to another, in small steps. high(s): km above the ground after the part s of the way.
 function arc(a, b, high) {
   const p = onGlobe(...a), q = onGlobe(...b), w = Math.acos(clamp(p[0] * q[0] + p[1] * q[1] + p[2] * q[2], -1, 1)), n = Math.max(1, Math.ceil(w * 6371 / 120)), out = [];
@@ -102,11 +103,11 @@ export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight,
     } catch { /* tried again in a minute */ } h.changed(); listen();
   }
   function side(e, t) { // the right end of a row
-    if (e.down) return ['landed', '', false]; const f = flightOf(e.p, t), heard = t - e.p.at < stale || !e.lost; if (f.landing) return ['landing', 'now', true]; if (f.to && !f.late) return [roughly(f.at - t), 'left', false]; return heard ? ['in the air', '', false] : ['no signal', f.late ? '' : `since ${hm(e.p.at)}`, false];
+    if (e.down) return [tr('landed'), '', false]; const f = flightOf(e.p, t), heard = t - e.p.at < stale || !e.lost; if (f.landing) return [tr('landing'), tr('now'), true]; if (f.to && !f.late) return [roughly(f.at - t), tr('left'), false]; return heard ? [tr('in the air'), '', false] : [tr('no signal'), f.late ? '' : tr('since {0}', hm(e.p.at)), false];
   }
   function paint(t) {
     list(mine.map((e) => ({ id: e.hex, e })), ({ e }) => { const [val, small, on] = side(e, t); return { name: nameOf(e), sub: route(e) || planeWords(e.p).title, val, small, on, dir: undefined, plane: e.p, face: 65 }; }, ({ e }) => h.open(e.p, true));
-    hits(found.map((p) => ({ id: p.hex, p })), ({ p }) => ({ name: planeWords(p).line ? `${planeWords(p).line} ${p.flight.slice(3)}` : p.flight || p.reg, sub: route(p) || planeWords(p).title, val: 'Follow', small: '', on: false, dir: undefined, plane: p, face: 65 }), ({ p }) => { tell(''); add(p, ''); h.open(p, true); });
+    hits(found.map((p) => ({ id: p.hex, p })), ({ p }) => ({ name: planeWords(p).line ? `${planeWords(p).line} ${p.flight.slice(3)}` : p.flight || p.reg, sub: route(p) || planeWords(p).title, val: tr('Follow'), small: '', on: false, dir: undefined, plane: p, face: 65 }), ({ p }) => { tell(''); add(p, ''); h.open(p, true); });
   }
   function tell(text, planes = []) { found = planes; set(msg, text); msg.hidden = !text; h.changed(); }
   function answer(text, planes) { // it has to be seen: the keyboard goes, and the page moves up to it
@@ -114,16 +115,16 @@ export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight,
   }
   // A flight number, a registration, or what the plane calls itself on the radio.
   async function find(text) {
-    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer('A flight number has letters and digits, like RO391. It is on the ticket.'); if (!h.member(s, () => find(text))) return;
-    looking = true; tell(`Looking for ${say}`); form.classList.add('busy');
+    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer(tr('A flight number has letters and digits, like RO391. It is on the ticket.')); if (!h.member(s, () => find(text))) return;
+    looking = true; tell(tr('Looking for {0}', say)); form.classList.add('busy');
     try {
-      const r = await fetch('/now/find?q=' + encodeURIComponent(s)); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now, list = read(j, j.list, lag), like = read(j, j.like, lag), way = j.from && j.to ? `from ${port(j.from)} to ${port(j.to)}` : '';
+      const r = await fetch('/now/find?q=' + encodeURIComponent(s)); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now, list = read(j, j.list, lag), like = read(j, j.like, lag), way = j.from && j.to ? [port(j.from), port(j.to)] : null;
       if (list.length === 1) { tell(''); input.value = ''; input.blur(); add(list[0], say); return h.open(list[0], true); }
-      if (list.length) return answer('Several planes use this number. Which one is yours?', list);
-      if (!j.ok) return answer("That can't be looked up right now. Try again in a minute.");
-      if (like.length) return answer(`No plane calls itself ${say} right now. Airlines often use another number on the radio. ${like.length === 1 ? 'This one flies' : 'These fly'} ${way} at the moment:`, like);
-      answer(way ? `${say} isn't in the air right now. It flies ${way}. Try again when it has taken off.` : `No plane with the number ${say} is in the air right now. Look at the number again, or tap the plane on the map.`);
-    } catch { answer(navigator.onLine === false ? 'You are offline, so nothing can be looked up.' : "That can't be looked up right now. Try again in a minute."); } finally { looking = false; form.classList.remove('busy'); }
+      if (list.length) return answer(tr('Several planes use this number. Which one is yours?'), list);
+      if (!j.ok) return answer(tr("That can't be looked up right now. Try again in a minute."));
+      if (like.length && way) return answer(tr('No plane calls itself {0} right now. Airlines often use another number on the radio. {1?This one flies|These fly} from {2} to {3} at the moment:', say, like.length, ...way), like);
+      answer(way ? tr("{0} isn't in the air right now. It flies from {1} to {2}. Try again when it has taken off.", say, ...way) : tr('No plane with the number {0} is in the air right now. Look at the number again, or tap the plane on the map.', say));
+    } catch { answer(navigator.onLine === false ? tr('You are offline, so nothing can be looked up.') : tr("That can't be looked up right now. Try again in a minute.")); } finally { looking = false; form.classList.remove('busy'); }
   }
   form.onsubmit = (e) => { e.preventDefault(); find(input.value); }; input.oninput = () => { if (!input.value && !looking) tell(''); }; listen();
   return { of, add, drop, take, paint, find, listen, get list() { return mine; }, get stale() { return stale; } };

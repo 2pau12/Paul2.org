@@ -29,7 +29,7 @@ self.onmessage = async (e) => {
       spot = makeSpot(m.lat, m.lon, m.h);
       const list = [], strings = m.rows ? rows() : null;
       for (const i of strings ? strings.map((q) => q.i) : pick(m)) {
-        const ps = passes(recs[i], spot, new Date(m.from), m.hours, m.minAlt || 12, m.bright ? sees(P.name[i]) : null);
+        const ps = passes(recs[i], spot, new Date(m.from), m.hours, 12, m.bright ? sees(P.name[i]) : null, m.high);
         for (const p of ps) if (p.seen) list.push({ i, name: P.name[i], id: P.id[i], start: p.seen.start, end: p.seen.end, top: p.seen.top, rise: p.start.t, path: m.path ? p.path.filter((x, k) => k % 5 === 0) : null });
       }
       self.postMessage({ is: 'passes', key: m.key, list, rows: strings });

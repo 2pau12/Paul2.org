@@ -1,7 +1,7 @@
 // The Earth you can turn and zoom, from space down to your street, with everything that moves above it.
 // The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
 import * as ML from './vendor/map/maplibre-gl.mjs';
-import { loader } from './tiles.mjs';
+import { loader, ODD } from './tiles.mjs';
 import * as S from './vendor/satellite.js';
 import * as A from './vendor/astronomy.js';
 import { RAD, DEG, clamp } from './engine.js';
@@ -35,10 +35,10 @@ bool behind(vec3 p){ // is the Earth in between?
 const FACE_V = `#version 300 es
 in vec2 a_p; uniform mat4 u_inv; out vec4 v_far;
 void main(){ v_far = u_inv * vec4(a_p, 1., 1.); gl_Position = vec4(a_p, 0., 1.); }`;
-// What the Earth looks like at one point. l: how high the Sun stands there, up: how straight one looks down at it, spark: the Sun's reflection on water
+// What the Earth looks like at one point. l: how high the Sun stands there, up: how straight one looks down at it
 const LOOK = `
 uniform float u_a, u_shade, u_light;
-vec4 face(vec3 day, float lights, float l, float up, float spark){
+vec4 face(vec3 day, float lights, float l, float up){
   day *= day;                                                 // work in linear light
   float grey = dot(day, vec3(.3, .59, .11));
   float edge = 1. - up; edge *= edge; edge *= edge;           // air: a thin veil that thickens towards the edge
@@ -53,7 +53,6 @@ vec4 face(vec3 day, float lights, float l, float up, float spark){
     p = mix(p, vec3(1., .78, .36), clamp(g * 1.1 + lights * .12, 0., .85) * night);
     rgb = mix(p, vec3(.56, .68, .82), edge * .6);
   } else {
-    float sea = smoothstep(.0, .05, day.b - day.r * 1.15) * (1. - smoothstep(.3, .6, grey));
     vec3 land = mix(vec3(grey), day, .86) * 1.5;
     // daylight, then the long soft edge of dusk
     float sunlit = smoothstep(-.05, .30, l) * (.42 + .58 * clamp(l, 0., 1.));
@@ -61,7 +60,6 @@ vec4 face(vec3 day, float lights, float l, float up, float spark){
     vec3 c = land * sunlit * 1.55;
     c += (land * vec3(.10, .11, .15) + vec3(.0020, .0030, .0060)) * dusk;
     c += mix(vec3(grey), day, .45) * vec3(.040, .044, .052) + vec3(.0016, .0018, .0023); // the night side is dark, but not a hole
-    c += sea * sunlit * vec3(1., .94, .84) * spark;
     c += vec3(1., .72, .40) * (g * .95 + lights * .10) * night;
     c = mix(c, vec3(.30, .47, .78) * smoothstep(-.12, .35, l), edge * .62 + .05 * smoothstep(0., .4, l));
     rgb = sqrt(c / (1. + c * .22));
@@ -71,9 +69,9 @@ vec4 face(vec3 day, float lights, float l, float up, float spark){
   return vec4(rgb * u_a + (u_light > .5 ? vec3(.36, .42, .58) * s * (1. - u_a) : vec3(0.)), u_a + s * (1. - u_a));
 }`;
 const DISC_F = `#version 300 es
-precision highp float; precision mediump sampler2D; in vec2 v_uv; in vec3 v_l; out vec4 o; uniform sampler2D u_day, u_lights;
+precision highp float; precision mediump sampler2D; in vec2 v_uv; in vec2 v_l; out vec4 o; uniform sampler2D u_day, u_lights;
 ${LOOK}
-void main(){ o = face(texture(u_day, v_uv).rgb, texture(u_lights, v_uv).r, v_l.x, max(0., v_l.y), v_l.z); }`;
+void main(){ o = face(texture(u_day, v_uv).rgb, texture(u_lights, v_uv).r, v_l.x, max(0., v_l.y)); }`;
 const FACE_F = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec4 v_far; out vec4 o;
@@ -91,7 +89,7 @@ void main(){
   float u2 = fract(u + 1.) - .5;                              // the same, with its seam on the other side
   vec2 gx = vec2(abs(dFdx(u)) < abs(dFdx(u2)) ? dFdx(u) : dFdx(u2), dFdx(v)), gy = vec2(abs(dFdy(u)) < abs(dFdy(u2)) ? dFdy(u) : dFdy(u2), dFdy(v));
   vec2 uv = vec2(u + .5, v);
-  vec4 col = face(textureGrad(u_day, uv, gx, gy).rgb, textureGrad(u_lights, uv, gx, gy).r, dot(n, u_sun), max(0., dot(n, -d)), .30 * pow(max(0., dot(n, normalize(u_sun - d))), 260.)) * in_;
+  vec4 col = face(textureGrad(u_day, uv, gx, gy).rgb, textureGrad(u_lights, uv, gx, gy).r, dot(n, u_sun), max(0., dot(n, -d))) * in_;
   // the glow just outside the edge
   float ln = dot(near / max(length(near), 1e-6), u_sun);
   float ring = (1. - in_) * step(0., b) * exp(-max(0., q - 1.) / .011), out_ = ring * smoothstep(-.20, .35, ln);
@@ -110,12 +108,12 @@ precision highp float; out vec4 v_far;
 ${SQUARE}
 void main(){ vec2 p = spot(); v_far = u_inv * vec4(p, 1., 1.); gl_Position = vec4(p, 0., 1.); }`;
 const DISC_V = `#version 300 es
-precision highp float; out vec2 v_uv; out vec3 v_l;
+precision highp float; out vec2 v_uv; out vec2 v_l;
 ${SQUARE}
 void main(){
   vec2 p = spot(); vec3 d = look(p), n = hit(d), m = hit(look(a_q.xy));
   float u = atan(m.x, m.z) / 6.28318530718; u += fract(atan(n.x, n.z) / 6.28318530718 - u + .5) - .5; // no jump inside a square where the picture meets its own other end
-  v_uv = vec2(u + .5, .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265359); v_l = vec3(dot(n, u_sun), dot(n, -d), .30 * pow(max(0., dot(n, normalize(u_sun - d))), 260.)); gl_Position = vec4(p, 0., 1.);
+  v_uv = vec2(u + .5, .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265359); v_l = vec2(dot(n, u_sun), dot(n, -d)); gl_Position = vec4(p, 0., 1.);
 }`;
 // Over the detailed map only the night is laid on, no picture
 const NIGHT_V = `#version 300 es
@@ -310,7 +308,7 @@ const LOOKS = {
 LOOKS.night = { ...LOOKS.dark, ground: '#161a20', green: '#151d1b', built: '#23262c', water: '#0b121c', river: '#0b121c', street: ['#443b2c', '#6b5a3d'], road: ['#55472f', '#8d7143', '#9c7e4c'], motorway: ['#745c34', '#b48a4a', '#c19652'], house: '#2f3238', streetname: '#cfc3ac' }; // the ground under the night sky: the streets have their lamps on
 LOOKS.day = { ...LOOKS.light, ground: '#cbd3a9', green: ['match', ['get', 'class'], 'wood', '#87a675', '#aec68d'], built: '#d3cec3', park: '#a6c388', water: '#6fa5cf', river: '#6fa5cf', runway: '#8f959d', street: ['#e6e2d8', '#f6f4ee'], road: ['#e9e4d8', '#fbf9f4', '#ffffff'], motorway: ['#d9b978', '#efc877', '#f4d084'], house: '#bdb5a8' }; // and by day: fields, woods and water as one sees them from above
 function mapStyle(font, lang, look) {
-  const c = LOOKS[look] || LOOKS.dark, name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
+  const c = LOOKS[look] || LOOKS.dark, own = ['get', 'name:' + lang], home = [['get', 'name:latin'], ['get', 'name']], usual = ['coalesce', own, ...home], name = ODD[lang] ? ['case', ['in', own, ['literal', ODD[lang]]], ['coalesce', ...home], usual] : usual;
   const text = (size, more = {}) => Object.assign({ 'text-field': name, 'text-font': [font], 'text-size': size, 'text-max-width': 8, 'text-letter-spacing': 0 }, more);
   const ink = (color) => ({ 'text-color': color, 'text-halo-color': c.halo, 'text-halo-width': 1.4, 'text-halo-blur': .4 });
   const src = (id, layer, rest) => Object.assign({ id, source: 'osm', 'source-layer': layer }, rest);
@@ -445,7 +443,7 @@ export class Earth {
     return !out.includes(9); // all of it on the wrong side of one edge of the screen: out of sight
   }
   places() { // the towns on the map around you, with their names
-    const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, n = p['name:' + (this.o.lang || 'en')] || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
+    const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, own = p['name:' + (this.o.lang || 'en')], n = (!(ODD[this.o.lang] || []).includes(own) && own) || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
     return [...out.values()];
   }
   // k: pixels for an angle of 57 degrees, measured in the middle of the view. mid: how far down on the screen that middle is, 0 to 1. f: how far the way down from the map to the spot is flown, 0 to 1.

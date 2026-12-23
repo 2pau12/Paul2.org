@@ -2,6 +2,7 @@
 // Left is west, right is east, the dashed line is straight up from you. Everything moves as it really does.
 import { big, inside } from './things.js';
 import * as W from './words.js';
+import { tr } from './tongue.js';
 
 const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -10,13 +11,13 @@ const GAP = 10, WORDS = 52, YOU = 84, MOON = 384400; // pixels above and below a
 const AIR = [[.002, 0], [.33, 60], [.828, 130], [4, 500], [8.849, 760], [12.6, 880], [18, 1080], [25, 1240], [35, 1410], [41.4, 1550], [90, 1810], [100, 1880], [180, 2040], [327, 2240], [650, 2360], [2000, 2520], [6371, 2850], [12742, 3180], [18000, 3480], [26000, 3680], [34500, 4010], [37000, 4110], [41000, 4370], [150000, 5200]];
 const between = (l, v, a = 0, b = 1) => { if (v <= l[0][a]) return l[0][b]; let i = 1; while (i < l.length - 1 && l[i][a] < v) i++; const p = l[i - 1], q = l[i]; return p[b] + (q[b] - p[b]) * clamp((v - p[a]) / (q[a] - p[a] || 1), 0, 1); };
 const NOTES = [
-  [.33, 'The Eiffel Tower ends here', '330 m'], [.828, 'The tallest building ends here', 'Burj Khalifa in Dubai, 828 m'], [4, 'Skydivers jump from here', 'About 4 km'], [8.849, 'The top of Mount Everest', '8,849 m'],
-  [18, 'Concorde flew this high', '18 km, faster than sound'], [25, 'The ozone layer', 'It holds back most of the UV light from the sun'], [35, 'Weather balloons get this high', 'After about two hours. Then they burst.'], [41.4, 'The highest parachute jump', 'Alan Eustace, 2014'],
-  [90, 'Shooting stars light up here', 'Most are no bigger than a grain of sand'], [100, 'Space begins here', '100 km up'], [180, 'The northern lights', 'They glow between 100 and 300 km'], [327, 'The first person in space flew this high', 'Yuri Gagarin, 1961'],
-  [2000, 'The low orbits end here', 'One lap takes about two hours'], [6371, 'Here you would weigh a quarter', 'If you stood on a ladder this high'], [12742, 'The whole Earth would fit below you', '12,742 km'],
+  [.33, tr('The Eiffel Tower ends here'), tr('{0} m', 330)], [.828, tr('The tallest building ends here'), tr('Burj Khalifa in Dubai, {0} m', 828)], [4, tr('Skydivers jump from here'), tr('About {0} km', 4)], [8.849, tr('The top of Mount Everest'), tr('{0} m', 8849)],
+  [18, tr('Concorde flew this high'), tr('{0} km, faster than sound', 18)], [25, tr('The ozone layer'), tr('It holds back most of the UV light from the sun')], [35, tr('Weather balloons get this high'), tr('After about two hours. Then they burst.')], [41.4, tr('The highest parachute jump'), 'Alan Eustace, 2014'],
+  [90, tr('Shooting stars light up here'), tr('Most are no bigger than a grain of sand')], [100, tr('Space begins here'), tr('{0} km up', 100)], [180, tr('The northern lights'), tr('They glow between {0} and {1} km', 100, 300)], [327, tr('The first person in space flew this high'), tr('Yuri Gagarin, 1961')],
+  [2000, tr('The low orbits end here'), tr('One lap takes about two hours')], [6371, tr('Here you would weigh a quarter'), tr('If you stood on a ladder this high')], [12742, tr('The whole Earth would fit below you'), tr('{0} km', 12742)],
 ];
-const ZONES = [[.05, 'On the ground'], [3.5, 'Small planes and helicopters'], [13, 'Where planes fly'], [50, 'Only balloons get here'], [100, 'Shooting stars burn up'], [330, 'Too low for satellites'], [445, 'Space stations'], [600, 'Starlink and small satellites'], [2000, 'Cameras, weather, old rockets'], [18000, 'Almost nothing here'], [26000, 'Navigation satellites'], [34000, 'Almost nothing here'], [1e9, 'Television and weather']];
-const FLOORS = [['You', 0], ['Planes', 10.6], ['Space', 100], ['Station', 420], ['Starlink', 480], ['GPS', 20200], ['TV', 35786]];
+const ZONES = [[.05, tr('On the ground')], [3.5, tr('Small planes and helicopters')], [13, tr('Where planes fly')], [50, tr('Only balloons get here')], [100, tr('Shooting stars burn up')], [330, tr('Too low for satellites')], [445, tr('Space stations')], [600, tr('Starlink and small satellites')], [2000, tr('Cameras, weather, old rockets')], [18000, tr('Almost nothing here')], [26000, tr('Navigation satellites')], [34000, tr('Almost nothing here')], [1e9, tr('Television and weather')]];
+const FLOORS = [[tr('You'), 0], [tr('Planes'), 10.6], [tr('Space'), 100], [tr('Station'), 420], ['Starlink', 480], ['GPS', 20200], [tr('TV'), 35786]];
 const STEPS = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 const PERSON = 'M9.700 3.100C9.500 1.300 10.900 -.1 12.700 -.1C14.500 -.1 15.800 1.300 15.700 3.100C15.600 4.900 14.200 6.200 12.500 6.100C10.900 6.000 9.900 4.800 9.700 3.100ZM8.900 7.300C10.200 6.700 12.200 6.900 13.300 7.600L17.700 5.700L16.200 2.700L17.500 2.000L19.700 6.300L14.300 9.900L14.000 16.500L15.300 26.600L12.900 27.000L10.900 18.300L8.200 27.000L5.900 26.500L7.500 16.500L7.400 11.200L5.600 13.300L6.100 17.300L4.500 17.500L3.500 12.600Z';
 export const highText = (km) => (km < .995 ? W.nf(Math.round(km * 100) * 10) + ' m' : km < 20 ? W.nf(km, 1) + ' km' : W.nf(Math.round(km)) + ' km');
@@ -103,7 +104,7 @@ export function makeUp({ things, count, place, select, closed }) {
   /* ---------- opening and closing ---------- */
   function start(h, now) {
     clock = now; open = true; root.hidden = false; document.documentElement.classList.add('upped'); fit(); list = things(); old = null; ride = null; fingers = 0; for (const n of nodes) n.e.remove(); nodes = []; for (const [k, a, b] of NOTES) note(k, a, b);
-    top = Math.max(41000, ...list.map((o) => o.km * 1.03)); const n = count(); if (n) note(35786, 'One lap takes a whole day here', `So they stay above the same place. ${W.nf(n)} of them stand in your sky, and TV dishes point at some of them.`); note(top, `The Moon is ${Math.round(MOON / top)} times farther away`, 'That was everything above you');
+    top = Math.max(41000, ...list.map((o) => o.km * 1.03)); const n = count(); if (n) note(35786, tr('One lap takes a whole day here'), tr('So they stay above the same place. {0} of them stand in your sky, and TV dishes point at some of them.', n)); note(top, tr('The Moon is {0} times farther away', Math.round(MOON / top)), tr('That was everything above you'));
     set($('#up-w'), place()); settle(true); last = performance.now(); requestAnimationFrame(frame); sc.focus({ preventScroll: true }); if (h) go(h);
   }
   function close() { if (!open) return; open = false; ride = null; root.hidden = true; document.documentElement.classList.remove('upped'); for (const n of nodes) n.e.remove(); nodes = []; closed(); }

@@ -81,13 +81,16 @@ function even() { if (!earth) return; const e = edges(), was = earth.map.getPadd
 function beam() { const s = S.spot; earth.setLine('beam', [0, 150, 400, 800, 1400].map((k) => onGlobe(s.lat, s.lon, k)), { color: [1, .82, .29, .95], width: 1.6, high: true, fade: (f) => 1 - f }); }
 
 /* ---------- your spot ---------- */
+let shown = null, asked = null; // where "You" is drawn, and where planes, passes and clouds were asked for. In a car you are somewhere else every second, but the sky is nearly the same 3 km on
 function setSpot(lat, lon, h, how, acc, town) {
-  const moved = !S.spot || T.toPlace(S.spot, lat, lon).km > .03;
+  const from = (a) => (a ? T.toPlace(a, lat, lon).km : 1e5), moved = from(shown) > .03, far = from(asked) > 3;
+  if (how !== 'gps' && watching !== null) { navigator.geolocation.clearWatch(watching); watching = null; } // another place was picked: the phone must not pull you back when it reports yours again
   S.spot = E.makeSpot(lat, lon, h || 0); S.how = how; S.acc = acc || null; if (town !== undefined) S.town = town;
   if (how === 'gps' || how === 'typed' || how === 'town') keep.set('spot', { lat: +lat.toFixed(5), lon: +lon.toFixed(5), h: Math.round(h || 0), how, town: S.town });
   showSpot(); if (!moved) return;
-  S.passes = {}; S.next = null; S.over = null; if (earth) { earth.setYou(lat, lon); beam(); }
-  paintAll(); getClouds(); getPlanes(); askPasses();
+  shown = S.spot; if (earth) { earth.setYou(lat, lon); beam(); }
+  if (far) { asked = S.spot; S.passes = {}; S.over = null; getClouds(); getPlanes(); askPasses(); }
+  paintAll();
 }
 // the names some browsers still have for time zones that were renamed
 const OLD = { Calcutta: 'Asia/Kolkata', Kiev: 'Europe/Kyiv', Katmandu: 'Asia/Kathmandu', Rangoon: 'Asia/Yangon', Saigon: 'Asia/Ho_Chi_Minh', Asmera: 'Africa/Asmara', Coral_Harbour: 'America/Atikokan', Godthab: 'America/Nuuk', Faeroe: 'Atlantic/Faroe', Enderbury: 'Pacific/Kanton', Ponape: 'Pacific/Pohnpei', Truk: 'Pacific/Chuuk' };
@@ -109,13 +112,13 @@ function exact(quiet, tell) { // tell: who says it when it doesn't work
   if (!quiet) { b.textContent = 'Finding your spot'; b.disabled = true; flown = false; }
   if (watching !== null) navigator.geolocation.clearWatch(watching);
   watching = navigator.geolocation.watchPosition((p) => {
-    const c = p.coords; b.disabled = false; setSpot(c.latitude, c.longitude, Number.isFinite(c.altitude) ? c.altitude : 0, 'gps', c.accuracy, '');
+    const c = p.coords; b.disabled = false; msg.hidden = true; setSpot(c.latitude, c.longitude, Number.isFinite(c.altitude) ? c.altitude : 0, 'gps', c.accuracy, '');
     if (!quiet && !flown) { flown = true; toMe(); }
-  }, (e) => fail(e.code === 1 ? 'Your location is switched off for this site. Allow it in the browser settings, or search for your town.' : "Your location couldn't be found. Try again outside, or search for your town."), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  }, (e) => (S.how === 'gps' && e.code !== 1) || fail(e.code === 1 ? 'Your location is switched off for this site. Allow it in the browser settings, or search for your town.' : "Your location couldn't be found. Try again outside, or search for your town."), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
 }
 function showSpot() {
   const how = S.how, name = S.town || 'your spot', b = $('#exact');
-  set($('#spot-t'), how === 'gps' ? `Your exact spot, within ${W.nf(Math.max(1, Math.round(S.acc)))} m` : how === 'last' ? 'Your last spot' : how === 'guess' ? `Near ${name}` : how === 'any' || how === 'town' ? name : `${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}`);
+  set($('#spot-t'), how === 'gps' ? `Your ${S.acc > 1000 ? 'rough ' : S.acc > 200 ? '' : 'exact '}spot, within ${S.acc > 1000 ? W.nf(Math.round(S.acc / 1000)) + ' km' : W.nf(Math.max(1, Math.round(S.acc))) + ' m'}` : how === 'last' ? 'Your last spot' : how === 'guess' ? `Near ${name}` : how === 'any' || how === 'town' ? name : `${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}`);
   b.textContent = how === 'last' ? 'Update' : 'Use my exact spot'; b.hidden = how === 'gps';
 }
 // How close the map goes to your spot. Planes: about 500 km around you, that is how far they are asked for. Satellites: far enough to have those over your head on it, near enough to draw each right above its place.
@@ -532,7 +535,7 @@ function refreshTags() {
   if (!earth || earth.none || !S.spot) return; const used = new Set(); walls = [...document.querySelectorAll('#brand, #find, #tools, #time button, #credit p')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - 3, r.top - 3, r.right + 3, r.bottom + 3]);
   for (const w of wantTags()) { used.add(w.id); let g = tags.get(w.id); if (!g) { g = { e: el('div', 'tag'), s: el('span'), a: document.createTextNode(''), b: el('small') }; g.s.append(g.a, g.b); g.e.append(g.s); if (w.pic) { g.pic = w.pic(); g.e.prepend(g.pic.el); } box.append(g.e); tags.set(w.id, g); } const c = 'tag ' + w.cls; if (g.cls !== c) { g.cls = c; g.e.className = c; g.flip = undefined; } if (g.a.data !== w.a) { g.a.data = w.a; g.w = 0; } if (g.b.textContent !== w.b) { g.b.textContent = w.b; g.w = 0; } g.v = w.v; g.top = w.top; g.gap = w.gap; g.any = w.any; }
   for (const [k, g] of tags) if (!used.has(k)) { g.e.remove(); tags.delete(k); } else if (g.pic) watch(g);
-  const ports = [...tags.values()].filter((g) => g.any && !g.free).map((g) => ({ lat: g.any.lat, lon: g.any.lon, n: g.a.data, m: g.b.textContent, left: !!g.flip })), mine = [{ lat: S.spot.lat, lon: S.spot.lon, n: 'You' }, ...marks.where(), ...ports], key = JSON.stringify(mine); if (key !== S.mine) { S.mine = key; earth.mine(mine); }
+  const ports = [...tags.values()].filter((g) => g.any && !g.free).map((g) => ({ lat: g.any.lat, lon: g.any.lon, n: g.a.data, m: g.b.textContent, left: !!g.flip })), mine = [{ lat: +S.spot.lat.toFixed(4), lon: +S.spot.lon.toFixed(4), n: 'You' }, ...marks.where(), ...ports], key = JSON.stringify(mine); if (key !== S.mine) { S.mine = key; earth.mine(mine); }
 }
 // A marker looks at the plane that is closest to it, or at the space station.
 function watch(g) {
@@ -699,7 +702,7 @@ const layers = makeLayers({ box: $('#layers'), thingOf: (o) => S.things[o.i], go
 const up = makeUp({
   things: upThings, select: (o) => select(o, true), closed: () => { earth.map.triggerRepaint(); paintAll(); uncover(); },
   count: () => (S.over || []).filter((o) => { const v = earth.satAt(o.i); return v && Math.abs((Math.hypot(...v) - 1) * EARTH_KM - 35786) < 150; }).length, // satellites that stand still above your horizon
-  place: () => (S.how === 'gps' ? 'at your exact spot' : S.how === 'typed' ? `at ${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}` : S.town ? `in ${S.town}` : 'at your spot'),
+  place: () => (S.how === 'gps' && S.acc <= 200 ? 'at your exact spot' : S.how === 'typed' ? `at ${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}` : S.town ? `in ${S.town}` : 'at your spot'),
 });
 const account = makeAccount({ keep, save, changed: (inside) => { marks.changed(inside); paintBell(); }, more: (t) => marks.all(t), leaving: (t) => bell.hush(t) });
 // A view that fills the screen: the page behind it rests, and afterwards the keyboard is back where it was.

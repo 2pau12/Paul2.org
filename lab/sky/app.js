@@ -247,7 +247,7 @@ const planesWanted = () => !resting() && (S.layer === 'planes' || look.isOpen ||
 const listen = () => { clearTimeout(planeTimer); if (yours && !missed) planeNext = Math.min(planeNext, due()); planeTimer = setTimeout(getPlanes, Math.max(0, planeNext - Date.now())); };
 // Your own area is asked for every few seconds while somebody looks at it. While the map shows other places twice a minute is enough, so that more of our few questions are left for those places.
 let yours = null; // the last answer about it
-const lookedAt = () => { if (look.isOpen || up.isOpen || !earth || earth.none) return true; const c = earth.map.getCenter(); return earth.map.getZoom() >= 6 && T.toPlace(S.spot, c.lat, c.lng).km < 600; };
+const lookedAt = () => { if (look.isOpen || up.isOpen || !earth || earth.none) return true; const c = earth.map.getCenter(); return earth.map.getZoom() > across(500) - .7 && T.toPlace(S.spot, c.lat, c.lng).km < 600; };
 const due = () => yours.t + (lookedAt() ? yours.wait : Math.max(yours.wait, 30000));
 async function planesAt(lat, lon) { // only the rough area is sent, never the exact spot
   const r = await fetch(`${PLANES}?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`); if (!r.ok) throw new Error(String(r.status));

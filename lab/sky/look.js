@@ -170,7 +170,10 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   camB.onclick = () => camera(!cam);
   function shut() { open = false; camera(false); sleep(); if (fixing) fixB.onclick(); hold = null; pinch = 0; fingers.clear(); box.hidden = true; listen(false); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }
   close.onclick = shut; card.onclick = () => { const o = got; if (!o) return; shut(); app.select(o.kind === 'plane' ? { kind: 'plane', hex: o.p.hex } : { kind: 'sat', i: o.i }, true); };
-  addEventListener('keydown', (e) => { if (!open) return; if (e.key === 'Escape') shut(); const s = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (s) { az = E.norm360(az + s[0]); alt = E.clamp(alt + s[1], -12, 89.9); } });
+  addEventListener('keydown', (e) => {
+    if (!open) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); return shut(); } // only this closes, not the card behind it
+    const s = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (s) { az = E.norm360(az + s[0]); alt = E.clamp(alt + s[1], -12, 89.9); }
+  });
   // Without sensors it starts at something you can see right now, else at the highest plane or a space station.
   function first(t) {
     if (!app.S.k1) return null; refresh(t); const cl = T.veil(app.cloud(t)), c = [];

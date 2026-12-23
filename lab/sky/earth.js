@@ -311,11 +311,12 @@ export class Earth {
     m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
     m.on('move', () => { this.moved = performance.now(); });
     // A tap, or a long press (on a computer: the right button).
-    let timer = 0, held = -1e4, from = null; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); this.emit('hold', pt); } };
-    m.on('touchstart', (e) => { clearTimeout(timer); if (e.points.length > 1) return; from = e.point; timer = setTimeout(() => press(from), 520); });
-    m.on('touchmove', (e) => { if (!from || Math.hypot(e.point.x - from.x, e.point.y - from.y) > 9) clearTimeout(timer); });
-    m.on('touchend', () => clearTimeout(timer)); m.on('touchcancel', () => clearTimeout(timer)); m.on('contextmenu', (e) => press(e.point));
-    m.on('click', (e) => { if (performance.now() - held > 900) this.emit('tap', e.point); });
+    let timer = 0, held = -1e4, from = null, since = 0, pressed = false; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); pressed = true; this.emit('hold', pt); } }, no = () => { clearTimeout(timer); from = null; };
+    m.on('touchstart', (e) => { no(); pressed = false; if (e.points.length > 1) return; from = e.point; since = e.originalEvent.timeStamp; timer = setTimeout(() => press(from), 520); });
+    m.on('touchmove', (e) => { if (from && Math.hypot(e.point.x - from.x, e.point.y - from.y) > 9) no(); });
+    m.on('touchend', (e) => { if (from && !pressed && e.originalEvent.timeStamp - since > 520) press(from); no(); if (pressed) held = e.originalEvent.timeStamp; }); // a slow phone may have missed the moment; and however long the finger stayed, the click that comes now is no tap
+    m.on('touchcancel', no); m.on('contextmenu', (e) => press(e.point));
+    m.on('click', (e) => { if (e.originalEvent.timeStamp - held > 900) this.emit('tap', e.point); });
     m.on('error', (e) => { this.emit('trouble', e.error); });
   }
   on(k, f) { (this.subs[k] ||= []).push(f); return this; }

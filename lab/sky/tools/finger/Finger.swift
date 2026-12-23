@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// A finger on Oradaro, in the Safari of a simulated iPhone: taps, drags, types, and answers what the iPhone asks.
@@ -12,7 +13,6 @@ final class Finger: XCTestCase {
 
     func testAll() {
         continueAfterFailure = true
-        safari.activate()
         guard find() else { return }
         lookUp()
         map()
@@ -61,6 +61,7 @@ final class Finger: XCTestCase {
 
     /// The page counts from its own corner, the finger from that of the screen. How far apart are they?
     @discardableResult private func find() -> Bool {
+        safari.activate() // safari.py may have started it anew
         let b = safari.webViews.buttons["Look up"].firstMatch
         guard b.waitForExistence(timeout: 90) else {
             say("NOT: the finger finds the page -> " + String(safari.debugDescription.prefix(2500)))

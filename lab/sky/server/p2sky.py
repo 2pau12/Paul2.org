@@ -7,6 +7,7 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/flight?hex=          one plane: from where to where, when it took off, the way it came
   /now/flights?hex=,,       planes somebody follows, wherever they are
   /now/find?q=              a plane in the air by its flight number (RO391) or registration
+  /now/soon?lat=&lon=       somebody opened the page: planes near this rough place are looked for already
   /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
   /now/status               what works at the moment
   /now/remind.ics?t=&e=&a=&b=  a reminder as a calendar file (an iPhone only opens its calendar for one from a server)
@@ -271,14 +272,14 @@ class Source:
         return j
 
 
-SOURCES = [Source("adsb.lol", 20, 10, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250", wide=100, keep=6)]
+SOURCES = [Source("adsb.lol", 20, 10, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250", wide=100, keep=2)]
 
 
 def use_key(key):
     """With a key FlyItalyADSB comes first: 300,000 requests a month instead of 500 a day."""
     if key and not any(s.headers.get("X-Api-Key") == key for s in SOURCES):
         fi = Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": key},
-                    box="https://api.flyitalyadsb.com/v2/box/{:.4f}/{:.4f}/{:.4f}/{:.4f}?fields=light", wide=5000, keep=7)
+                    box="https://api.flyitalyadsb.com/v2/box/{:.4f}/{:.4f}/{:.4f}/{:.4f}?fields=light", wide=5000, keep=5)
         SOURCES[:] = [fi] + [s for s in SOURCES if s.name != fi.name]
         SOURCES[-1].ones = 420  # it is hardly needed for areas any more
         say("a key for FlyItalyADSB is in use")
@@ -424,7 +425,7 @@ SHOWN = 600             # seconds: an older answer isn't passed on. The page its
 cells, cells_new, helpers = {}, threading.Condition(), ThreadPoolExecutor(6)
 usual, seen = {}, {}    # (row, column) -> how many planes are probably there by day: worked out from the world's routes; counted, see Cell.load
 AGAIN, FIRST, REST = 1.2, 1, .5  # how much of a minute's requests for the map may be used: when the source had no time, for the cells with most of the planes somebody misses, and for all others. The rest is kept for somebody who jumps to another continent
-MOSTLY = .8             # so much of the planes in a view is wanted at once
+MOSTLY = .75            # so much of the planes in a view is wanted at once
 
 
 def columns(i):
@@ -571,13 +572,30 @@ def wide(want, ip=""):
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"cells":[' + body + b"]}"
 
 
+visits = {}             # rough place of somebody who opened the page -> when. Forgotten after a minute and a half
+
+
+def visit(lat, lon, ip=""):
+    """Somebody just opened the page. Most look at the planes a little later, so busy cells near them are loaded already, see ahead()."""
+    now = time.time()
+    for k, t in list(visits.items()):
+        if now - t > 90:
+            visits.pop(k, None)
+    if len(visits) < 100 and (not ip or fair_for(ip, 12, 3, "v")()):
+        visits[round(lat), round(lon)] = now
+        helpers.submit(ahead)
+
+
 def ahead():
-    """Somebody opened the planes a moment ago or looks at the map: with the requests that are left, busy cells nobody sees yet are asked for, those near the visitors first. So there are planes at once where they go next."""
+    """Somebody opened the page or the planes a moment ago or looks at the map: with the requests that are left, busy cells nobody sees yet are asked for, those near the visitors first. So there are planes at once where they go next."""
     now, s = time.time(), next((s for s in SOURCES if s.box), None)
     here = [(r.lat, r.lon, r.since) for r in list(regions.values()) if now - r.wanted < 60]
+    new = [(*k, t) for k, t in list(visits.items()) if now - t < 90]
     with cells_new:
-        if not s or not usual or not (any(now - q[2] < 300 for q in here) or any(now - c.wanted < 60 for c in cells.values())) or sum(q[1] == WIDE for q in list(s.asked)) > s.wide / 2:
+        looks = any(now - q[2] < 300 for q in here) or any(now - c.wanted < 60 for c in cells.values())
+        if not s or not usual or not (looks or new) or sum(q[1] == WIDE for q in list(s.asked)) > s.wide / (2 if looks else 4):
             return
+        here += new
         tidy_cells(now)
         rank = {}
         for k in usual:
@@ -1924,6 +1942,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.answer(200, r) if r else self.answer(404, {"error": "gone"})
             if u.path == "/now/find" and method == "GET":
                 return self.answer(200, {**find(q["q"], self.ip()), "now": int(time.time() * 1000)})
+            if u.path == "/now/soon" and method == "GET":
+                lat, lon = float(q["lat"]), float(q["lon"])
+                if not (abs(lat) <= 90 and abs(lon) <= 180):
+                    raise ValueError("place")
+                visit(lat, lon, self.ip())
+                return self.answer(200, {"ok": True})
             if u.path == "/now/clouds" and method == "GET":
                 lat, lon = float(q["lat"]), float(q["lon"])
                 if not (abs(lat) <= 90 and abs(lon) <= 180):

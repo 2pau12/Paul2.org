@@ -12,7 +12,11 @@ concurrency:            # a newer version of the same pull request stops the tes
   cancel-in-progress: true
 jobs:
   safari:
-    runs-on: macos-15
+    strategy:             # a Mac can take long to get: whichever comes first says whether the page works
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26, macos-latest, xcode-27]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5

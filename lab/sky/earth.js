@@ -201,11 +201,12 @@ void main(){
   vec2 d = (B.xy / B.w - A.xy / A.w) / u_px; d = length(d) > 0. ? normalize(d) : vec2(0., 1.);
   gl_Position = vec4(A.xy + (q.x * vec2(d.y, -d.x) + q.y * d) * a_i.y * u_px * A.w, 0., A.w);
   v_uv = (vec2(mod(a_i.x, u_grid.x), floor(a_i.x / u_grid.x)) + vec2(q.x * .5 + .5, .5 - q.y * .5)) / u_grid;
-  v_rim = a_i.z > .5 ? vec4(1., .776, .16, 1.) : a_i.z < -.5 ? (u_light > .5 ? vec4(1.) : vec4(.86, .9, .96, .5)) : u_light > .5 ? vec4(.13, .16, .2, .9) : vec4(.03, .035, .045, .9); v_x = vec2(a_i.w, 1.);
+  bool gold = a_i.z > 1.5 && u_light > .5; // a yellow edge around a white plane is lost on the light map: there the plane itself is yellow
+  v_rim = a_i.z > .5 && !gold ? vec4(1., .776, .16, 1.) : a_i.z < -.5 ? (u_light > .5 ? vec4(1.) : vec4(.86, .9, .96, .5)) : u_light > .5 ? vec4(.13, .16, .2, gold ? 1. : .9) : vec4(.03, .035, .045, .9); v_x = vec2(a_i.w, gold ? -1. : 1.);
 }`;
 const PIC_F = `#version 300 es
 precision mediump float; in vec2 v_uv; flat in vec4 v_rim; flat in vec2 v_x; uniform sampler2D u_t, u_r; out vec4 o;
-void main(){ vec4 t = texture(u_t, v_uv); float r = texture(u_r, v_uv).a * v_rim.a * (1. - t.a); o = vec4(t.rgb * v_x.y + v_rim.rgb * r, t.a + r) * v_x.x; }`;
+void main(){ vec4 t = texture(u_t, v_uv); float r = texture(u_r, v_uv).a * v_rim.a * (1. - t.a); o = vec4(t.rgb * (v_x.y < 0. ? vec3(1., .79, .2) : vec3(v_x.y)) + v_rim.rgb * r, t.a + r) * v_x.x; }`;
 
 function program(gl, v, f) {
   const p = gl.createProgram();
@@ -480,7 +481,7 @@ export class Earth {
           if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, E.pick); gl.bindVertexArray(bv); for (const over of [0, 1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.n); } } // what is over your head comes last
         }
         if (pics && E.ships.length) {
-          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => s.at(t)); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? 1 : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
+          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => s.at(t)); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
           both(HP); sheet(gl, HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0);
           gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length);
         }

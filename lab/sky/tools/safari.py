@@ -3,6 +3,7 @@
 It goes through the pages, says what is wrong and prints small pictures as text (base64 -d makes a picture of a block again).
 The page comes from this folder; satellites, planes and rockets come from the live server. python3 safari.py "iPhone 18 Pro" [27] """
 import glob
+import hashlib
 import http.client
 import itertools
 import json
@@ -272,6 +273,62 @@ def pages():
     crashes()
 
 
+def listen(box, stop):
+    """What the finger wants to know from the page. Its questions and the answers are files."""
+    n = 1
+    while not stop.is_set():
+        if not (box / f"ask-{n}").exists():
+            time.sleep(.1)
+            continue
+        code = (box / f"ask-{n}").read_text()
+        if code.startswith("!again"):
+            ctl("terminate", ID, "com.apple.mobilesafari", must=False)
+            time.sleep(2)
+            if "forget" in code:
+                ctl("privacy", ID, "reset", "location", "com.apple.mobilesafari", must=False)
+            was = newest
+            show(f"http://localhost:{PORT}/?{next(number)}")
+            for _ in range(120):
+                if newest > was:
+                    break
+                time.sleep(1)
+            code = "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(3000); return true;"
+        got = run(code, 110)
+        (box / "answer").write_text(json.dumps(got, ensure_ascii=False))
+        os.rename(box / "answer", box / f"answer-{n}")
+        n += 1
+
+
+def finger():
+    """The same page with a finger instead of scripts, see finger/Finger.swift. Only then does the iPhone ask for the location and the motion."""
+    box, made = WORK / "finger", "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+    box.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(box / "x.zip"), "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"], check=True)
+    if hashlib.sha256((box / "x.zip").read_bytes()).hexdigest() != made:
+        raise SystemExit("this is not the xcodegen that was checked")
+    subprocess.run(["unzip", "-q", "-o", str(box / "x.zip"), "-d", str(box)], check=True)
+    subprocess.run([str(box / "xcodegen/bin/xcodegen"), "--spec", str(PAGE / "tools/finger/project.yml"), "--project", str(box)], check=True)
+    go = ["xcodebuild", "-project", str(box / "Finger.xcodeproj"), "-scheme", "Finger", "-destination", f"id={ID}", "-derivedDataPath", str(box / "build"), "-collect-test-diagnostics", "never", "-parallel-testing-enabled", "NO",
+          "CODE_SIGN_IDENTITY=-", "CODE_SIGNING_REQUIRED=NO", "DEVELOPMENT_TEAM="]
+    r = subprocess.run([*go, "build-for-testing"], capture_output=True, text=True)
+    if r.returncode:
+        bad.append("the finger")
+        return say("NOT: the finger is built ->", "\n".join(q for q in r.stdout.splitlines() if "error:" in q)[:3000] or r.stdout[-2500:])
+    say("the finger is built")
+    ctl("location", ID, "set", "44.42680,26.10250", must=False)
+    stop = threading.Event()
+    threading.Thread(target=listen, args=(box, stop), daemon=True).start()
+    p = subprocess.Popen([*go, "test-without-building"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "TEST_RUNNER_FOLDER": str(WORK)})
+    for line in p.stdout:
+        text = line.split("FINGER ", 1)[1].rstrip() if "FINGER " in line else line.strip() if re.search(r"error: |Test Case.*(passed|failed)|TEST .*(SUCCEEDED|FAILED)", line) else ""
+        if text:
+            say(text[:3000])
+        if text.startswith("NOT:"):
+            bad.append(text)
+    stop.set()
+    check("the finger came to its end", p.wait() == 0, p.returncode)
+
+
 if __name__ == "__main__":
     LIVE = live()
     threading.Thread(target=Server(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
@@ -281,7 +338,12 @@ if __name__ == "__main__":
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    pages()
+    part = os.environ.get("PART") or "all"
+    if part == "finger":
+        step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
+        finger()
+    else:
+        pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)

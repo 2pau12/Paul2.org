@@ -225,6 +225,34 @@ def show(url):
         time.sleep(8)
 
 
+POINT = "window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let k = 0; const f = () => { k += .02; const h = (az + Math.sin(k) * wave + 720) % 360; over.look.feel({ type: 'deviceorientation', alpha: (360 - h) % 360, beta: 90 + alt, gamma: 0, webkitCompassHeading: h, webkitCompassAccuracy: 10 }); }; f(); window.hand = setInterval(f, 16); }; "  # a simulated iPhone can't be held up, so it is told where it points
+
+
+def speed():
+    """How smooth Look up is while one turns around, and what costs most: every line switches one part off."""
+    step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
+    run("""window.work = { n: 0, ms: 0 }; const r = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => r((t) => { const a = performance.now(); f(t); work.ms += performance.now() - a; });
+        window.pace = async (s = 3) => { await nap(1200); let n = 0; const m = over.earth().map, t = performance.now(), c = () => pace.maps++; pace.maps = 0; m.on('render', c); work.ms = 0; await new Promise((done) => { const f = () => { n++; performance.now() - t > s * 1000 ? done() : r(f); }; r(f); }); m.off('render', c); return `${(n / s).toFixed(1)} pictures a second, ${(pace.maps / s).toFixed(1)} of the map, ${(work.ms / n).toFixed(1)} ms of work for each`; };
+        window.shown = (ids, on) => { for (const id of ids) over.earth().map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }; window.flat = () => over.earth().map.getStyle().layers.filter((l) => l.type !== 'custom' && l.type !== 'background').map((l) => l.id);""")
+    say("the globe, painted all the time:", run("const m = over.earth().map, i = setInterval(() => m.triggerRepaint(), 4); const v = await pace(); clearInterval(i); return v;"))
+    say("Look up opens:", run(POINT + "over.look.open(null); point(150, 12, 40); await nap(6000); return [over.look.isOpen, over.earth().map.getPixelRatio(), innerWidth, innerHeight, devicePixelRatio];"))
+    for name, off, on in (
+        ("as it is", "", ""),
+        ("nothing is drawn over the map", "window.C = CanvasRenderingContext2D.prototype; window.old = {}; for (const k of ['drawImage', 'fillText', 'strokeText', 'stroke', 'fill', 'fillRect']) { old[k] = C[k]; C[k] = () => {}; }", "Object.assign(C, old);"),
+        ("the drawing over the map is hidden", "document.querySelector('.look canvas').style.display = 'none';", "document.querySelector('.look canvas').style.display = '';"),
+        ("the map stands still", "window.g = over.earth().gaze; over.earth().gaze = () => {};", "delete over.earth().gaze;"),
+        ("the map with 1.5 points", "over.earth().map.setPixelRatio(1.5);", ""),
+        ("the map with 1 point", "over.earth().map.setPixelRatio(1);", "over.earth().map.setPixelRatio(2.5);"),
+        ("without small streets", "shown(['street'], false);", ""),
+        ("only the sky, no land", "window.f = flat(); shown(f, false);", "shown(f, true);"),
+        ("as it is, once more", "await nap(3000);", ""),
+        ("no sky", "over.earth().map.removeLayer('face');", ""),
+    ):
+        say(f"{name}:", run(f"{off} const v = await pace(); {on} return v;"))
+    picture("90-look-up")
+    say("wrong in the scripts:", run("return wrong;"))
+
+
 def pages():
     step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#head'), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and "over your head" in (x["head"] or ""), 230)
     if bad:
@@ -240,8 +268,7 @@ def pages():
     step("A video of a launch", "const l = over.S.launches.find((q) => (q.vid || []).some((v) => v.yt)); if (!l) return 'no video now'; over.select({ kind: 'rocket', id: l.uid }, true); await nap(2500); const b = document.querySelector('.screen button'); if (!b) return 'no player: ' + l.n; b.scrollIntoView({ block: 'center' }); b.click(); await nap(12000); const f = document.querySelector('.screen iframe'); return { of: l.n, player: f.src, size: [f.clientWidth, f.clientHeight] };", lambda x: isinstance(x, str) or x["size"][0] > 200)
     step("The space station", "over.tab('sats'); await nap(600); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(5000); return { title: words('#card-t'), facts: words('#card-f') };", lambda x: "station" in x["title"])
     step("Scroll up", "over.select(null); await nap(500); document.querySelector('#up-go').click(); await nap(1500); [...document.querySelectorAll('#up-f button')].find((q) => q.textContent === 'Station').click(); await nap(5000); return { km: Math.round(over.up.km), what: words('#up-z') };", lambda x: 380 < x["km"] < 450)
-    # a simulated iPhone can't be held up, so it is told where it points
-    step("Look up", "document.querySelector('#up-x').click(); await nap(700); window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let k = 0; const f = () => { k += .02; const h = (az + Math.sin(k) * wave + 720) % 360; over.look.feel({ type: 'deviceorientation', alpha: (360 - h) % 360, beta: 90 + alt, gamma: 0, webkitCompassHeading: h, webkitCompassAccuracy: 10 }); }; f(); window.hand = setInterval(f, 16); }; over.look.open(null); point(200, 6); await nap(5000); return { open: over.look.isOpen, awake: over.look.awake, can: !!navigator.wakeLock, says: words('.look .low'), seen: over.look.state().seen.length };", lambda x: x["open"] and x["seen"] > 10)
+    step("Look up", "document.querySelector('#up-x').click(); await nap(700); " + POINT + "over.look.open(null); point(200, 6); await nap(5000); return { open: over.look.isOpen, awake: over.look.awake, can: !!navigator.wakeLock, says: words('.look .low'), seen: over.look.state().seen.length };", lambda x: x["open"] and x["seen"] > 10)
     step("Look up, the ground", "point(200, -24); await nap(3000); return words('.look .where');", lambda x: bool(x))
     step("Look up, high", "point(120, 48); await nap(3000); return words('.look .low');", lambda x: bool(x))
     fast = run("point(150, 12, 40); await nap(1500); let n = 0, t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 4000 ? r() : requestAnimationFrame(f); }; f(); }); clearInterval(window.hand); return Math.round(n / 4);")
@@ -359,6 +386,8 @@ if __name__ == "__main__":
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
         finger()
+    elif part == "speed":
+        speed()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

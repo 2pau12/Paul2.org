@@ -95,13 +95,19 @@ void main(){
   o = col;
 }`;
 // For somebody who looks up from their own spot: the sky behind everything, and the haze that swallows the ground in the distance.
+// A tile of soft noise for the clouds that fits to itself on all sides. Worked out once here, so that weak phones needn't do it for every point of every picture.
+function puffs(gl) {
+  const n = 128, a = new Uint8Array(n * n), dice = (i, j, c) => { const v = Math.sin((i % c) * 127.1 + (j % c) * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); }, soft = (f) => f * f * (3 - 2 * f), sum = new Float32Array(n * n);
+  for (const [c, k] of [[8, .5 / .875], [16, .25 / .875], [32, .125 / .875]]) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * c, v = y / n * c, i = Math.floor(u), j = Math.floor(v), f = soft(u - i), g = soft(v - j); sum[y * n + x] += k * ((dice(i, j, c) * (1 - f) + dice(i + 1, j, c) * f) * (1 - g) + (dice(i, j + 1, c) * (1 - f) + dice(i + 1, j + 1, c) * f) * g); }
+  for (let i = 0; i < a.length; i++) a[i] = Math.round(sum[i] * 255); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, n, n, 0, gl.RED, gl.UNSIGNED_BYTE, a); gl.generateMipmap(gl.TEXTURE_2D);
+  for (const [k, v] of [['MIN_FILTER', 'LINEAR_MIPMAP_LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'REPEAT'], ['WRAP_T', 'REPEAT']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]); return t;
+}
 const SKY_F = `#version 300 es
 precision highp float;
 in vec4 v_far; out vec4 o;
-uniform vec3 u_cam, u_sun, u_top, u_low, u_away, u_glow, u_white; uniform mat3 u_me; uniform float u_haze, u_dim, u_cover, u_drift, u_show;
+uniform vec3 u_cam, u_sun, u_top, u_low, u_away, u_glow, u_white; uniform mat3 u_me; uniform float u_haze, u_dim, u_cover, u_drift, u_show; uniform sampler2D u_puffs;
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
-float puffs(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.; a *= .5; } return s; }
+float puffs(vec2 p){ return .875 * texture(u_puffs, p / 8.).r + .115 * texture(u_puffs, mat2(.8, .6, -.6, .8) * p + .37).r; }
 void main(){
   vec3 g = normalize(v_far.xyz / v_far.w - u_cam), d = g * u_me;             // d: how far it points north, east and up
   float up = asin(clamp(d.z, -1., 1.)) * 57.29578, s = max(0., dot(d, u_sun)), side = dot(normalize(d.xy + 1e-6), normalize(u_sun.xy + 1e-6)) * .5 + .5;
@@ -264,6 +270,7 @@ const LOOKS = {
     halo: 'rgba(255,255,255,.92)', city: '#23282f', country: '#14181e', village: '#5a636e', airport: '#66707c', streetname: '#59626d', number: '#7d8691' },
 };
 LOOKS.night = { ...LOOKS.dark, ground: '#161a20', green: '#151d1b', built: '#23262c', water: '#0b121c', river: '#0b121c', street: ['#443b2c', '#6b5a3d'], road: ['#55472f', '#8d7143', '#9c7e4c'], motorway: ['#745c34', '#b48a4a', '#c19652'], house: '#2f3238', streetname: '#cfc3ac' }; // the ground under the night sky: the streets have their lamps on
+LOOKS.day = { ...LOOKS.light, ground: '#cbd3a9', green: ['match', ['get', 'class'], 'wood', '#87a675', '#aec68d'], built: '#d3cec3', park: '#a6c388', water: '#6fa5cf', river: '#6fa5cf', runway: '#8f959d', street: ['#e6e2d8', '#f6f4ee'], road: ['#e9e4d8', '#fbf9f4', '#ffffff'], motorway: ['#d9b978', '#efc877', '#f4d084'], house: '#bdb5a8' }; // and by day: fields, woods and water as one sees them from above
 function mapStyle(font, lang, look) {
   const c = LOOKS[look] || LOOKS.dark, name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
   const text = (size, more = {}) => Object.assign({ 'text-field': name, 'text-font': [font], 'text-size': size, 'text-max-width': 8, 'text-letter-spacing': 0 }, more);
@@ -288,8 +295,8 @@ function mapStyle(font, lang, look) {
       { id: 'face', type: 'custom' },
       src('border', 'boundary', { type: 'line', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': ramp(1, c.borders[0], 3, c.borders[1], 6, c.borders[2]), 'line-width': ramp(1, .5, 6, 1.1) } }),
       src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': c.region, 'line-width': .6 } }),
-      src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: ink(c.streetname) }),
-      src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: ink(c.number) }),
+      src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: Object.assign(ink(c.streetname), { 'text-opacity': 1 }) }),
+      src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: Object.assign(ink(c.number), { 'text-opacity': 1 }) }),
       src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: Object.assign(ink(c.airport), { 'text-opacity': 1 }) }),
       src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: Object.assign(ink(c.village), { 'text-opacity': 1 }) }),
       src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.city), { 'text-opacity': ramp(3.6, 0, 3.7, 1) }) }),
@@ -345,7 +352,7 @@ export class Earth {
   emit(k, v) { for (const f of this.subs[k] || []) f(v); }
 
   setTheme(t) { // the other look: only colours change, nothing is loaded again
-    this.look = t; this.light = t === 'light'; if (!this.styled) { this.later = t; return; } this.later = null;
+    this.look = t; this.light = t === 'light' || t === 'day'; if (!this.styled) { this.later = t; return; } this.later = null;
     for (const l of mapStyle(this.o.font || 'sans-serif', this.o.lang || 'en', t).layers) for (const [k, v] of Object.entries(l.paint || {})) this.map.setPaintProperty(l.id, k, v); if (this.sky) this.hush(); this.map.triggerRepaint();
   }
 
@@ -374,7 +381,7 @@ export class Earth {
     const s = Math.sin(o.lat * RAD), c = Math.cos(o.lat * RAD), a = Math.sin(o.lon * RAD), b = Math.cos(o.lon * RAD); this.sky = { sun: [0, 0, -1], top: [0, 0, 0], low: [0, 0, 0], away: [0, 0, 0], glow: [0, 0, 0], white: [1, 1, 1], haze: 40, dim: 0, cover: 0, drift: 0, f: this.sky ? this.sky.f : 0, up: o.high, ...o, me: [-s * a, c, -s * b, b, 0, -a, c * a, s, c * b] }; // north, east and up in the globe's own directions
     this.hush();
   }
-  hush() { if (this.styled) for (const id of ['airport', 'village', 'city', 'country']) this.map.setPaintProperty(id, 'text-opacity', 0); } // near the horizon the map's own names get too small to read, so look.js writes them
+  hush() { if (this.styled) for (const id of ['streetname', 'number', 'airport', 'village', 'city', 'country']) this.map.setPaintProperty(id, 'text-opacity', 0); } // near the horizon the map's own names get too small to read, so look.js writes them
   places() { // the towns on the map around you, with their names
     const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, n = p['name:' + (this.o.lang || 'en')] || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
     return [...out.values()];
@@ -458,7 +465,7 @@ export class Earth {
     return b;
   }
   faceLayer() {
-    const E = this; let P, Q, vao, day, lights;
+    const E = this; let P, Q, vao, day, lights, soft;
     return {
       id: 'face', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
@@ -469,7 +476,7 @@ export class Earth {
         E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const z = E.map.getZoom(); gl.bindVertexArray(vao);
         const sky = E.sky ? clamp((E.sky.f - .2) / .3, 0, 1) : 0; if (sky < 1) globe(gl, z); if (sky > 0) {
-          const s = E.sky, m = s.me; Q ||= program(gl, FACE_V, SKY_F); gl.useProgram(Q.p); gl.uniformMatrix4fv(Q.u.u_inv, false, E.inv); gl.uniform3fv(Q.u.u_cam, E.cam); gl.uniformMatrix3fv(Q.u.u_me, false, m);
+          const s = E.sky, m = s.me; gl.activeTexture(gl.TEXTURE0); if (!Q) { Q = program(gl, FACE_V, SKY_F); soft = puffs(gl); } gl.bindTexture(gl.TEXTURE_2D, soft); gl.useProgram(Q.p); gl.uniform1i(Q.u.u_puffs, 0); gl.uniformMatrix4fv(Q.u.u_inv, false, E.inv); gl.uniform3fv(Q.u.u_cam, E.cam); gl.uniformMatrix3fv(Q.u.u_me, false, m);
           for (const k of ['sun', 'top', 'low', 'away', 'glow', 'white']) gl.uniform3fv(Q.u['u_' + k], s[k]); for (const k of ['haze', 'dim', 'cover', 'drift']) gl.uniform1f(Q.u['u_' + k], s[k]); gl.uniform1f(Q.u.u_haze, s.haze * Math.max(1, s.up / s.high)); gl.uniform1f(Q.u.u_show, sky);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         }

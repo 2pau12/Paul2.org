@@ -98,7 +98,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   const plate = ([a, c, e, f], r) => { x.beginPath(); x.moveTo(a + r, c); x.arcTo(e, c, e, f, r); x.arcTo(e, f, a, f, r); x.arcTo(a, f, a, c, r); x.arcTo(a, c, e, c, r); x.closePath(); };
   const name = (s, p, gap, yes, rank) => { if (inView(p, 6)) tags.push({ s, p, gap, yes, rank }); };
   function plates() {
-    const done = []; x.font = '640 13px Archivo, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    const done = words2 = []; x.font = '640 13px Archivo, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
     for (const q of tags.sort((a, b) => a.rank - b.rank)) {
       const n = x.measureText(q.s).width + 12, at = (left) => { const a = left ? q.p[0] - q.gap - n : q.p[0] + q.gap; return [a, q.p[1] - 11, a + n, q.p[1] + 11]; }, bad = (b) => b[0] < 4 || b[2] > w - 4 || done.some((r) => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]); let b = at(false); if (bad(b)) b = at(true); if (bad(b)) continue; done.push(b);
       plate(b, 5); x.fillStyle = q.yes ? YELLOW : 'rgba(16,17,20,.82)'; x.fill(); x.fillStyle = q.yes ? '#0f1012' : '#f6f7f8'; x.fillText(q.s, b[0] + 6, q.p[1] + .5);
@@ -107,17 +107,19 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   function backdrop() { // only where there is no map: the sky and a plain ground
     const sk = colours(L.sun.alt, 0), g = x.createLinearGradient(0, 0, 0, h), n = 24, k = far(), at = (y) => altOf(unit([0, 1, 2].map((i) => B.f[i] + B.u[i] * (h * mid() - y) / k))); for (let i = 0; i <= n; i++) { const a = at(h * i / n); g.addColorStop(i / n, rgb(a > 0 ? mix(sk.low, sk.top, E.clamp(a / 62, 0, 1) ** .62) : mix(sk.low, day ? [.80, .83, .82] : [.08, .09, .11], E.clamp(-a / 9, 0, 1) ** .5))); } x.fillStyle = g; x.fillRect(0, 0, w, h);
   }
-  let words2 = [], beyond = [], places = [], placesAt = 0; // places: the towns around you. beyond: cities behind the horizon
-  const spot = (s, p, size, weight, a) => { x.font = `${weight} ${size}px Archivo, sans-serif`; const n = x.measureText(s).width / 2 + 5, b = [p[0] - n, p[1] - size * .7, p[0] + n, p[1] + size * .7]; if (b[0] < 2 || b[2] > w - 2 || words2.some((r) => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1])) return false; words2.push(b); letters(s, p[0], p[1], size, weight, a); return true; };
-  const badge = (s, px, py, size) => { x.font = `720 ${size}px Archivo, sans-serif`; const n = x.measureText(s).width / 2 + 7, m = size * .5 + 5; plate([px - n, py - m, px + n, py + m], 5); x.fillStyle = 'rgba(16,17,20,.86)'; x.fill(); x.fillStyle = '#f6f7f8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, px, py + .5); };
+  let words2 = [], beyond = [], places = [], placesAt = 0, floor = 0; // places: the towns around you. beyond: cities behind the horizon
+  const spot = (s, p, size, weight, a) => { x.font = `${weight} ${size}px Archivo, sans-serif`; const n = x.measureText(s).width / 2 + 5, b = [p[0] - n, p[1] - size * .7, p[0] + n, p[1] + size * .7]; if (b[0] < 2 || b[2] > w - 2 || b[1] < 62 || b[3] > (floor || h) || words2.some((r) => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1])) return false; words2.push(b); letters(s, p[0], p[1], size, weight, a); return true; };
+  const badge = (s, px, py, size) => { x.font = `720 ${size}px Archivo, sans-serif`; const n = x.measureText(s).width / 2 + 7, m = size * .5 + 5, b = [px - n, py - m, px + n, py + m]; if (b[3] > (floor || h) || words2.some((r) => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1])) return; words2.push(b); plate(b, 5); x.fillStyle = 'rgba(16,17,20,.86)'; x.fill(); x.fillStyle = '#f6f7f8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, px, py + .5); };
   function towns() { // near ones and large ones first
-    const G = app.earth(), q = app.S.spot; if (!G.places) return; if (performance.now() - placesAt > 2000) { placesAt = performance.now(); places = G.places().map((o) => { const r = T.toPlace(q, o.lat, o.lon); return { n: o.n, km: r.km, v: E.dirOf(r.az, -Math.atan2(TOWER + r.km * r.km / 12742, r.km) * E.DEG), rank: r.km / [9, 12, 34, 90][o.size] }; }).filter((o) => o.rank < 1 && o.km > .4).sort((a, b) => a.rank - b.rank); }
-    let n = 0; for (const o of places) { if (n > 13) break; const p = project(o.v); if (inView(p) && spot(o.km < 3 ? o.n : `${o.n} ${W.far(o.km)}`, p, 12.5 + 3 * Math.max(0, .6 - o.rank), 580, .9)) n++; }
+    const G = app.earth(), q = app.S.spot; if (!G.places) return; if (performance.now() - placesAt > 2000) { placesAt = performance.now(); places = G.places().map((o) => { const r = T.toPlace(q, o.lat, o.lon); return { n: r.km < 3 ? o.n : `${o.n} ${W.far(r.km)}`, km: r.km, v: E.dirOf(r.az, -Math.atan2(TOWER + r.km * r.km / 12742, r.km) * E.DEG), rank: r.km / [9, 12, 34, 90][o.size] }; }).filter((o) => o.rank < 1 && o.km > .4).sort((a, b) => a.rank - b.rank); }
+    let n = 0; for (const o of places) { if (n > 13) break; const p = project(o.v); if (inView(p) && spot(o.n, p, 12.5 + 3 * Math.max(0, .6 - o.rank), 580, .9)) n++; }
   }
-  function lines() { words2 = []; // the horizon with its directions, and circles at 30 and 60 degrees up, so that you can judge the height
+  function circles() { // at 30 and 60 degrees up, so that you can judge the height
     const a0 = azOf(B.f); x.lineWidth = 1; for (const up of cam ? [0, 30, 60] : [30, 60]) { x.strokeStyle = ink(up ? .14 : .5); x.beginPath(); let was = false; for (let k = -180; k <= 180; k += 4) { const p = project(E.dirOf(a0 + k, up)); if (p && inView(p, 300)) { x[was ? 'lineTo' : 'moveTo'](p[0], p[1]); was = true; } else was = false; } x.stroke(); }
-    if (!cam) towns(); for (const q of beyond) { const p = project(E.dirOf(q.az, 1.1)), b = p && project(E.dirOf(q.az, .1)); if (!b || !inView(p, 60)) continue; x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(p[0], p[1] + 5); x.strokeStyle = ink(.55); x.lineWidth = 1; x.stroke(); spot(`${q.n} ${W.far(q.km)}`, [p[0], p[1] - 4], 12.5, 560, .82); }
-    for (const [k, a] of [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]]) { const p = project(E.dirOf(a, 0)); if (p && inView(p, 20)) badge(k, p[0], p[1] + 16, k.length > 1 ? 12 : 15); }
+  }
+  function ground() { // what lies in which direction. It gives way to the names in the sky
+    for (const [k, a] of [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]]) { const p = project(E.dirOf(a, 0)); if (p && inView(p, 20) && p[1] > 60) badge(k, p[0], p[1] + 16, k.length > 1 ? 12 : 15); }
+    if (!cam) towns(); for (const q of beyond) { const p = project(E.dirOf(q.az, 1.1)), b = p && project(E.dirOf(q.az, .1)); if (!b || !inView(p, 60) || !spot(q.n, [p[0], p[1] - 4], 12.5, 560, .82)) continue; x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(p[0], p[1] + 5); x.strokeStyle = ink(.55); x.lineWidth = 1; x.stroke(); }
     const p = project([0, 0, -1]); if (p && !cam) { disc(p, 9, day ? '#10151e' : '#fff'); disc(p, 7.2, day ? '#fff' : '#10151e'); disc(p, 5.4, YELLOW); } // you
   }
   function lights() { // Sun, Moon and bright planets
@@ -160,14 +162,14 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   function path(o, t) {
     const sat = o.kind === 'sat', key = o.kind + (sat ? o.i : o.hex); if (!way || way.key !== key) way = { key, at: 0, p: [] };
     if (Math.abs(t - way.at) > (sat ? 30000 : 2000)) { way.at = t; if (sat) app.track(o.i, t); else way.p = Array.from({ length: 16 }, (_, i) => { const r = E.planeLook(o.p, new Date(t + i * 8000), app.S.spot); return [t + i * 8000, E.dirOf(r.az, r.alt)]; }); }
-    const yes = sees(o); x.lineWidth = 2; x.lineCap = 'round'; let was = null; for (const [at, v] of way.p) { const p = v[2] > 0 ? project(v) : null, f = (at - t) / (sat ? 24e4 : 12e4); if (p && was && (inView(p, 200) || inView(was, 200))) { x.beginPath(); x.moveTo(was[0], was[1]); x.lineTo(p[0], p[1]); const a = f <= 0 ? .2 : .85 - f * .7; x.strokeStyle = yes ? `rgba(255,198,41,${a})` : ink(a * .7); x.stroke(); } was = p; }
+    const yes = sees(o); x.lineWidth = 2; x.lineCap = 'butt'; let was = null; for (const [at, v] of way.p) { const p = v[2] > 0 ? project(v) : null, f = (at - t) / (sat ? 24e4 : 12e4); if (p && was && (inView(p, 200) || inView(was, 200))) { x.beginPath(); x.moveTo(was[0], was[1]); x.lineTo(p[0], p[1]); const a = f <= 0 ? .2 : .85 - f * .7; x.strokeStyle = yes ? `rgba(255,198,41,${a})` : ink(a * .7); x.stroke(); } was = p; }
   }
   // What does the circle take hold of? The height is right to a degree or two, but left and right is only as good as the compass. So what one can really see is also taken when it is a bit beside. What nobody can see has to be right inside.
   function pick() {
     const wide = E.clamp(unsure() * 1.2, 6, 13), a0 = azOf(B.f), h0 = altOf(B.f), c = [w / 2, h * mid()]; let best = null;
     for (const q of seen) {
       const o = q.o, yes = sees(o), v = where(o, app.now()), dh = (altOf(v) - h0) / 6, da = E.diff180(azOf(v), a0) * Math.cos((altOf(v) + h0) / 2 * E.RAD) / wide, px = Math.max(0, Math.hypot(q.p[0] - c[0], q.p[1] - c[1]) - q.r) / 40;
-      let n = Math.min(dh * dh + da * da, px * px) + (o.kind === 'body' ? .15 : 0); if (!yes) { if (o.kind !== 'plane' && !o.st && !same(o, got) && speed > 14) continue; n = o.kind === 'plane' || o.st ? (dh * dh + da * da * 3) + .25 : px * px + .5 + (o.km > 9000 ? .35 : 0); if (n > 1.5) continue; } else if (n > 1.15) continue;
+      let n = Math.min(dh * dh + da * da, px * px) + (o.kind === 'body' ? .15 : 0); if (!yes) { if (o.kind !== 'plane' && !o.st && !same(o, got) && speed > 14) continue; n = o.kind === 'plane' || o.st ? (dh * dh + da * da * 3) + .25 : px * px + .5 + (o.km > 9000 ? .15 : 0); if (n > 1.5) continue; } else if (n > 1.15) continue;
       if (same(o, got)) n -= .25; if (!best || n < best.n) best = { n, o, p: q.p };
     }
     return best;
@@ -177,15 +179,16 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   function draw(t) {
     x.setTransform(d, 0, 0, d, 0, 0); if (!L || performance.now() - lastList > 1000) { lastList = performance.now(); if (app.S.k1) refresh(t); } if (!L) return; tags = []; seen = []; x.clearRect(0, 0, w, h); const fly = cam ? 1 : down(), a0 = E.clamp((fly - .5) / .4, 0, 1); if (cv.a !== a0) { cv.a = a0; box.style.setProperty('--in', a0); }
     const G = app.earth(); if (!cam) { if (G.sky) { const a = azOf(B.f), b = altOf(B.f), r0 = turn([0, 1, 0], a), u0 = cross(r0, B.f).map((v) => -v); G.gaze(a, b, -Math.atan2(dot(B.r, u0), dot(B.r, r0)) * E.DEG, far(), mid(), down()); } else backdrop(); }
-    lights(); if (app.S.k1) { if (got && got.kind !== 'body') path(got, t); satellites(t); } lines(); if (!app.S.k1) return plates(); planes(t); plates();
+    circles(); lights(); if (app.S.k1) { if (got && got.kind !== 'body') path(got, t); satellites(t); planes(t); } plates(); ground(); if (!app.S.k1) return;
     // the circle: on what somebody asked for, else on what is in the middle
     const c = [w / 2, h * mid()]; let at = null; if (target) { const o = find(target), p = o && project(where(o, t)); got = o; if (inView(p)) at = p; } else { const b = pick(); if (b && !same(b.o, got) && sees(b.o) && navigator.vibrate && sensor) navigator.vibrate(8); got = b ? b.o : null; at = b && b.p; }
     const to = at || c; ring = ring ? [ring[0] + (to[0] - ring[0]) * .3, ring[1] + (to[1] - ring[1]) * .3] : [...to]; x.beginPath(); x.arc(ring[0], ring[1], at ? 27 : 31, 0, 7); if (day && !cam) { x.strokeStyle = 'rgba(16,22,34,.35)'; x.lineWidth = at ? 5 : 3.4; x.stroke(); } x.strokeStyle = at ? YELLOW : '#fff'; x.lineWidth = at ? 2.8 : 1.6; x.stroke();
     if (target && got) aim(where(got, t));
   }
   const angle = (v) => { const p = project(v); return p ? Math.atan2(p[0] - w / 2, h * mid() - p[1]) : Math.atan2(dot(v, B.r), dot(v, B.u)); }; // 0: up, 90 degrees: to the right
-  function aim(v) { // an arrow to the thing you are looking for
-    const p = project(v), c = [w / 2, h * mid()]; if (p && Math.hypot(p[0] - c[0], p[1] - c[1]) < 66) return; const R = 96; x.save(); x.translate(c[0], c[1]); x.rotate(angle(v)); x.beginPath(); x.moveTo(0, -R - 24); x.lineTo(19, -R + 8); x.lineTo(0, -R); x.lineTo(-19, -R + 8); x.closePath(); x.fillStyle = YELLOW; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke(); x.fill(); x.restore();
+  const free = (p) => !!p && p[0] > 8 && p[0] < w - 8 && p[1] > 62 && p[1] < (floor || h) - 6; // where nothing lies over the sky: under the buttons and over the words below
+  function aim(v) { // an arrow to the thing you are looking for, until you see it
+    if (free(project(v))) return; const c = [w / 2, h * mid()], R = 58; x.save(); x.translate(c[0], c[1]); x.rotate(angle(v)); x.beginPath(); x.moveTo(0, -R - 24); x.lineTo(19, -R + 8); x.lineTo(0, -R); x.lineTo(-19, -R + 8); x.closePath(); x.fillStyle = YELLOW; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke(); x.fill(); x.restore();
   }
   const steer = (v) => { const a = E.diff180(azOf(v), azOf(B.f)), up = altOf(v) - altOf(B.f), side = a * Math.cos(Math.max(0, Math.min(altOf(v), 80)) * E.RAD); return Math.abs(a) > 125 && altOf(v) < 70 ? 'Turn around' : Math.abs(side) > 9 && Math.abs(side) > Math.abs(up) * .7 ? (a > 0 ? 'Turn right' : 'Turn left') : Math.abs(up) > 9 ? (up > 0 ? 'Higher' : 'Lower') : ''; };
 
@@ -212,7 +215,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     undo.hidden = !sensor || !turned(); camB.hidden = !sensor || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); const told = now < quiet ? note : '';
     let o = got; if (o) { const k = JSON.stringify([o.kind, o.i, o.hex, o.name]); if (k !== heldKey) { heldKey = k; held = now; } if (now - held > 700) last = { o, t: now }; else if (!sees(o) && !target && now - held < 250) o = null; } // what only flashes by isn't written out
     else if (sensor && last && now - last.t < (al < -6 ? 45000 : 500)) o = find(last.o) || (last.o.kind === 'plane' ? null : last.o); // taken down to read it, it stays
-    const go = target && got ? steer(where(got, t)) : '', m = told || go || (target && !got ? 'It is out of sight now' : !o && al < -6 && sensor ? 'Hold your phone up to the sky' : !o && !sensor ? 'Drag to look around' : !target && o && !got && al < -6 ? 'You pointed at' : ''); set(hint, m); hint.hidden = !m;
+    floor = low.getBoundingClientRect().top; const v = target && got ? where(got, t) : null, go = v && !free(project(v)) ? steer(v) : '', m = told || go || (target && !got ? 'It is out of sight now' : !o && al < -6 && sensor ? 'Hold your phone up to the sky' : !o && !sensor ? 'Drag to look around' : !target && o && !got && al < -6 ? 'You pointed at' : ''); set(hint, m); hint.hidden = !m;
     if (o && app.S.k1 && describe(o, t)) { card.hidden = false; signs.hidden = true; off.hidden = !target; } else { card.hidden = true; signs.hidden = !app.S.k1; if (app.S.k1) sign(t); }
   }
   const arrows = () => { if (!signs.hidden) offers.forEach((q, i) => { const s = rows.children[i] && rows.children[i].querySelector('svg'); if (s) s.style.transform = `rotate(${(angle(where(q.o, app.now())) * E.DEG).toFixed(1)}deg)`; }); };
@@ -222,7 +225,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   /* ---------- every picture ---------- */
   function loop(ts) {
     if (!isOpen) return; requestAnimationFrame(loop); if (ts - frame < 15) return; const dt = Math.min(.1, (ts - frame) / 1000); frame = ts;
-    if (sensor) { const k = swing(), b = sensor.b, N = { r: turn(b.r, k), u: turn(b.u, k), f: turn(b.f, k) }; if (B) { const a = Math.acos(E.clamp(dot(B.f, N.f), -1, 1)) * E.DEG; speed += (a / dt * .25 - speed) * .2; B = steady(B, N, E.clamp(.1 + a * .1, .1, .6)); } else B = N; az = azOf(B.f); alt = altOf(B.f); } // a hand trembles: small moves are smoothed, large ones followed at once
+    if (sensor) { const k = swing(), b = sensor.b, N = { r: turn(b.r, k), u: turn(b.u, k), f: turn(b.f, k) }; if (B) { const a = Math.acos(E.clamp(dot(B.f, N.f), -1, 1)) * E.DEG; speed += (a / dt * .25 - speed) * (1 - Math.exp(-dt * 12)); B = steady(B, N, E.clamp(.1 + a * .1, .1, .6)); } else B = N; az = azOf(B.f); alt = altOf(B.f); } // a hand trembles: small moves are smoothed, large ones followed at once
     else { if (glide) { const a = E.diff180(glide.az, az), b = glide.alt - alt; az = E.norm360(az + a * .14); alt += b * .14; if (Math.abs(a) + Math.abs(b) < .1) glide = null; } B = mapOf(); speed = 0; }
     const t = app.now(); draw(t); if (ts - lastWords > 160) { lastWords = ts; words(t); } arrows();
   }
@@ -264,7 +267,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
 
   return {
     open(o) {
-      target = o ? { kind: o.kind, i: o.i, hex: o.hex } : null; isOpen = true; B = null; ring = null; got = last = way = null; L = null; speed = 0; quiet = 0; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const t = app.now(), s = app.S.spot; beyond = behindHorizon(s); places = []; placesAt = 0;
+      target = o ? { kind: o.kind, i: o.i, hex: o.hex } : null; isOpen = true; B = null; ring = null; got = last = way = null; L = null; speed = 0; quiet = 0; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const t = app.now(), s = app.S.spot; beyond = behindHorizon(s).map((q) => ({ ...q, n: `${q.n} ${W.far(q.km)}` })); places = []; placesAt = 0;
       fix = kept && Date.now() - kept.t < 9e5 && Math.abs(kept.spot.lat - s.lat) < .003 && Math.abs(kept.spot.lon - s.lon) < .004 ? kept.deg : 0; ask(); wake(); if (app.keep.get('cam', false) && navigator.mediaDevices) camera(true); // all of them must be called straight from the tap
       document.documentElement.classList.add('looking'); app.earth().stand({ lat: s.lat, lon: s.lon, high: TOWER }); begun = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now();
       az = s.lat >= 0 ? 180 : 0; alt = 24; if (app.S.k1) { refresh(t); flight = near(t); const q = (target && find(target)) || (offers[0] && offers[0].o); if (q) { const v = where(q, t); az = azOf(v); alt = E.clamp(altOf(v), 5, 85); } } // without sensors it starts at what was asked for, or at the best there is

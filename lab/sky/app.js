@@ -732,7 +732,7 @@ let nextUp = null, homely = false; const look = makeLook({
   S, now, live, keep, overNow, satHere, planesNow, titleOf: satTitle, select, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : `This is the sky at ${W.hm(t)} ${W.day(t)}`), arrow: () => draw(ARROW).s,
   declination: () => { try { return declination(S.spot.lat, S.spot.lon, new Date()); } catch { return 0; } }, track: (i, t) => worker.postMessage({ do: 'track', i, t, from: -1, to: 4, n: 20, key: 'look' }),
   next: () => { if (!live()) return ''; if (!nextUp || Date.now() - nextUp.at > 5000) nextUp = { at: Date.now(), e: events().ev[0] }; const e = nextUp.e; return e ? `Next: ${e.a} ${e.about ? 'about ' : 'at '}${W.hm(e.t)} ${dayWord(e.t).toLowerCase()}` : ''; },
-  earth: () => earth, light: (day) => { const k = day ? 'light' : 'night'; if (earth.look !== k) earth.setTheme(k); }, // the ground is as bright as the sky
+  earth: () => earth, light: (day) => { const k = day ? 'day' : 'night'; if (earth.look !== k) earth.setTheme(k); }, // the ground is as bright as the sky
   closed: () => { earth.setTheme(theme.now); earth.map.triggerRepaint(); uncover(); if (homely && !S.sel && !atHome()) toMe(); },
 });
 const hand = () => matchMedia('(pointer: coarse)').matches; // a phone or a tablet: only those can be held up to the sky

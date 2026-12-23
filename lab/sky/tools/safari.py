@@ -11,6 +11,7 @@ import os
 import pathlib
 import queue
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -299,26 +300,35 @@ def listen(box, stop):
         n += 1
 
 
-def finger():
-    """The same page with a finger instead of scripts, see finger/Finger.swift. Only then does the iPhone ask for the location and the motion."""
+def xcode(what, where):
+    box = WORK / "finger"
+    return ["xcodebuild", what, "-project", str(box / "Finger.xcodeproj"), "-scheme", "Finger", "-destination", where, "-derivedDataPath", str(box / "build"),
+            "CODE_SIGN_IDENTITY=-", "CODE_SIGNING_REQUIRED=NO", "DEVELOPMENT_TEAM="]
+
+
+def build():
+    """Makes the finger from finger/Finger.swift. That comes first: a mistake in it shows after a minute, not after ten."""
     box, made = WORK / "finger", "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
     box.mkdir(parents=True, exist_ok=True)
     subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(box / "x.zip"), "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"], check=True)
     if hashlib.sha256((box / "x.zip").read_bytes()).hexdigest() != made:
         raise SystemExit("this is not the xcodegen that was checked")
     subprocess.run(["unzip", "-q", "-o", str(box / "x.zip"), "-d", str(box)], check=True)
-    subprocess.run([str(box / "xcodegen/bin/xcodegen"), "--spec", str(PAGE / "tools/finger/project.yml"), "--project", str(box)], check=True)
-    go = ["xcodebuild", "-project", str(box / "Finger.xcodeproj"), "-scheme", "Finger", "-destination", f"id={ID}", "-derivedDataPath", str(box / "build"), "-collect-test-diagnostics", "never", "-parallel-testing-enabled", "NO",
-          "CODE_SIGN_IDENTITY=-", "CODE_SIGNING_REQUIRED=NO", "DEVELOPMENT_TEAM="]
-    r = subprocess.run([*go, "build-for-testing"], capture_output=True, text=True)
+    for f in ("project.yml", "Finger.swift"):
+        shutil.copy(PAGE / "tools/finger" / f, box)
+    subprocess.run([str(box / "xcodegen/bin/xcodegen"), "--spec", str(box / "project.yml")], check=True)
+    r = subprocess.run(xcode("build-for-testing", "generic/platform=iOS Simulator"), capture_output=True, text=True)
     if r.returncode:
-        bad.append("the finger")
-        return say("NOT: the finger is built ->", "\n".join(q for q in r.stdout.splitlines() if "error:" in q)[:3000] or r.stdout[-2500:])
+        raise SystemExit("the finger can't be built: " + ("\n".join(dict.fromkeys(q for q in r.stdout.splitlines() if "error:" in q))[:4000] or (r.stdout + r.stderr)[-3000:]))
     say("the finger is built")
+
+
+def finger():
+    """The same page with a finger instead of scripts, see finger/Finger.swift. Only then does the iPhone ask for the location and the motion."""
+    box, stop = WORK / "finger", threading.Event()
     ctl("location", ID, "set", "44.42680,26.10250", must=False)
-    stop = threading.Event()
     threading.Thread(target=listen, args=(box, stop), daemon=True).start()
-    p = subprocess.Popen([*go, "test-without-building"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "TEST_RUNNER_FOLDER": str(WORK)})
+    p = subprocess.Popen([*xcode("test-without-building", f"id={ID}"), "-collect-test-diagnostics", "never", "-parallel-testing-enabled", "NO"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ, "TEST_RUNNER_FOLDER": str(WORK)})
     for line in p.stdout:
         text = line.split("FINGER ", 1)[1].rstrip() if "FINGER " in line else line.strip() if re.search(r"error: |Test Case.*(passed|failed)|TEST .*(SUCCEEDED|FAILED)", line) else ""
         if text:
@@ -330,6 +340,9 @@ def finger():
 
 
 if __name__ == "__main__":
+    part = os.environ.get("PART") or "all"
+    if part == "finger":
+        build()
     LIVE = live()
     threading.Thread(target=Server(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
     system, phone = find(*sys.argv[1:3])
@@ -338,7 +351,6 @@ if __name__ == "__main__":
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    part = os.environ.get("PART") or "all"
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
         finger()

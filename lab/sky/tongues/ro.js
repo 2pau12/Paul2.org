@@ -738,7 +738,6 @@ export default {
   "Too low to see": "Prea jos ca să se vadă",
   "Too faint from here": "Prea slab văzut de aici",
   "Look now: {0}": "Privește acum: {0}",
-  "Too far away": "Prea departe",
   "Above the clouds, so you can only hear it": "Deasupra norilor, deci doar îl poți auzi",
   "Behind the clouds": "În spatele norilor",
   "Too low, behind houses and trees": "Prea jos, în spatele caselor și copacilor",

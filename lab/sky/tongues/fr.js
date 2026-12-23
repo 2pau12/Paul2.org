@@ -738,7 +738,6 @@ export default {
   "Too low to see": "Trop bas pour le voir",
   "Too faint from here": "Trop faible depuis ici",
   "Look now: {0}": "Regarde maintenant : {0}",
-  "Too far away": "Trop loin",
   "Above the clouds, so you can only hear it": "Au-dessus des nuages, tu peux donc seulement l’entendre",
   "Behind the clouds": "Derrière les nuages",
   "Too low, behind houses and trees": "Trop bas, derrière les maisons et les arbres",

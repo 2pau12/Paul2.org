@@ -738,7 +738,6 @@ export default {
   "Too low to see": "Te laag om te zien",
   "Too faint from here": "Te zwak vanaf hier",
   "Look now: {0}": "Kijk nu: {0}",
-  "Too far away": "Te ver weg",
   "Above the clouds, so you can only hear it": "Boven de wolken, dus je kunt het alleen horen",
   "Behind the clouds": "Achter de wolken",
   "Too low, behind houses and trees": "Te laag, achter huizen en bomen",

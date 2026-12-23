@@ -45,8 +45,8 @@ export function seeSat(o, L, v, date, spot) {
 // o: { alt, km, m (height) }
 export function seePlane(o, L, v) {
   const night = L.sun.alt < -5;
+  if (o.km >= (night ? 70 : 45)) return NO(tr('Too far away to see')); // whatever the weather is like
   if (o.alt < 0) return NO(tr('Below your horizon'));
-  if (o.km >= (night ? 70 : 45)) return NO(tr('Too far away')); // whatever the weather is like
   if (v === 'fog') return NO(shut.fog);
   if (v === 'clouds' && o.m > 2500) return NO(o.km < 16 ? tr('Above the clouds, so you can only hear it') : tr('Behind the clouds'));
   if (o.alt < 3) return NO(tr('Too low, behind houses and trees'));

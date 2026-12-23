@@ -6,6 +6,7 @@ import { Earth, onGlobe, offGlobe, EARTH_KM } from './earth.js';
 import { ICONS, COLS, ROWS, big, icons, inside, satThing, planeThing, rocketThing, isLike } from './things.js';
 import * as about from './about.js';
 import * as launch from './launch.js';
+import * as air from './flight.js';
 import { makeLayers } from './layers.js';
 import { makeUp, highText } from './up.js';
 import { KINDS, yearOf } from './pack.js';
@@ -115,7 +116,7 @@ function showSpot() {
   b.textContent = how === 'last' ? 'Update' : 'Use my exact spot'; b.hidden = how === 'gps';
 }
 // How close the map goes to your spot. Planes: about 500 km around you, that is how far they are asked for. Satellites: far enough to have those over your head on it, near enough to draw each right above its place.
-const across = (km) => { const f = free(); return Math.log2(Math.min(f.w, f.h * 1.25) / km * 40075 * Math.cos(S.spot.lat * E.RAD) / 512); };
+const across = (km, lat = S.spot.lat) => { const f = free(); return Math.log2(Math.min(f.w, f.h * 1.25) / km * 40075 * Math.cos(lat * E.RAD) / 512); };
 const nearZoom = () => (S.layer === 'sats' ? Math.max(4.85, across(1250)) : across(500));
 const atHome = () => { const c = earth.map.getCenter(); return T.toPlace(S.spot, c.lat, c.lng).km < 25; };
 function toMe() { // a second tap goes down to your streets
@@ -216,7 +217,12 @@ const listen = () => { clearTimeout(planeTimer); planeTimer = setTimeout(getPlan
 async function planesAt(lat, lon) { // only the rough area is sent, never the exact spot
   const r = await fetch(`${PLANES}?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`); if (!r.ok) throw new Error(String(r.status));
   const j = await r.json(), lag = Date.now() - j.now; if (!j.ok) throw new Error('no signal'); // times count from this phone's clock
-  return { wait: j.wait, src: j.src, list: j.planes.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], at: p[11] + lag + S.skew })) };
+  return { wait: j.wait, src: j.src, list: air.read(j, j.planes, lag + S.skew) };
+}
+// The planes of the areas, and those somebody follows, wherever they are.
+function mix(list) {
+  const own = list.filter((p) => !p.mine), have = new Set(own.map((p) => p.hex)); flights.take(own, Date.now() + S.skew);
+  for (const e of flights.list) if (!have.has(e.hex) && !e.down) { e.p.mine = true; own.push(e.p); } return own;
 }
 async function getPlanes() {
   clearTimeout(planeTimer); if (!S.spot) return;
@@ -225,8 +231,8 @@ async function getPlanes() {
   try {
     const got = (await Promise.all([planesAt(s.lat, s.lon), away ? planesAt(c.lat, c.lng) : null].map((q) => Promise.resolve(q).catch((e) => { if (e) return null; })))).filter(Boolean); if (!got.length) throw new Error('none');
     const all = new Map(); for (const g of got) for (const p of g.list) { const o = all.get(p.hex); if (!o || o.at < p.at) all.set(p.hex, p); }
-    S.planes = { state: 'live', t: Date.now(), src: got[0].src, list: [...all.values()] }; wait = Math.min(...got.map((g) => g.wait || 12000)); trails();
-  } catch { if (Date.now() - S.planes.t > 60000) S.planes = { state: 'off', list: [], t: S.planes.t }; wait = 30000; }
+    S.planes = { state: 'live', t: Date.now(), src: got[0].src, list: mix([...all.values()]) }; wait = Math.min(...got.map((g) => g.wait || 12000)); trails();
+  } catch { if (Date.now() - S.planes.t > 60000) S.planes = { state: 'off', list: mix([]), t: S.planes.t }; wait = 30000; }
   planeNext = Date.now() + wait; ships(); credit(); planeTimer = setTimeout(getPlanes, wait); if (page === 'planes' && !S.sel) paintNow();
 }
 // The tail of a plane: the places it reported in the last minutes. Before the second report it is the way back along its course.
@@ -254,7 +260,7 @@ const planeFade = () => E.clamp((earth.map.getZoom() - 3.9) / .6, 0, 1);
 function ships() {
   if (!earth) return; const list = [], s = S.sel;
   if (live() && (S.layer === 'planes' || (s && s.kind === 'plane'))) for (const p of S.planes.list) {
-    const k = planeThing(p), pick = !!s && s.hex === p.hex, g = (t) => { const q = E.planeNow(p, new Date(t)), n = E.planeNow(p, new Date(t + 20000)); return { a: earth.flat(onGlobe(q.lat, q.lon, q.m / 1000)), b: earth.flat(onGlobe(n.lat, n.lon, n.m / 1000)), alpha: t - p.at > 60000 ? 0 : pick ? 1 : planeFade(), over: S.heads.has(p.hex) }; };
+    const k = planeThing(p), pick = !!s && s.hex === p.hex, g = (t) => { const q = E.planeNow(p, new Date(t)), n = E.planeNow(p, new Date(t + 20000)); return { a: earth.flat(onGlobe(q.lat, q.lon, q.m / 1000)), b: earth.flat(onGlobe(n.lat, n.lon, n.m / 1000)), alpha: t - p.at > (p.mine ? flights.stale : 60000) ? 0 : pick || p.mine ? 1 : planeFade(), over: S.heads.has(p.hex) }; };
     list.push({ id: p.hex, shape: ICONS.indexOf(k), size: big(k), pick, tail: S.trails.get(p.hex), at: g });
   }
   const own = S.stations && S.layer === 'sats' && (S.kind < 0 || KINDS[S.kind] === 'station') ? [...S.stations] : []; if (s && s.kind === 'sat' && !own.includes(s.i)) own.push(s.i); earth.pick = s && s.kind === 'sat' ? s.i : -1;
@@ -305,7 +311,7 @@ function lister(ol) {
       used.add(o.id); let r = rows.get(o.id);
       if (!r) { const li = el('li'), b = el('button'), pic = el('span', 'pic'), a = draw(ARROW), x = el('span'), nm = el('b'), sub = el('span'), val = el('i'), v = el('span'), top = document.createTextNode(''), small = el('small'); b.type = 'button'; x.append(nm, sub); v.append(a.s, top); val.append(v, small); b.append(pic, x, val); li.append(b); r = { li, b, pic, a, nm, sub, val, top, small }; rows.set(o.id, r); }
       r.b.onclick = () => tap(o); const w = words(o); set(r.nm, w.name); set(r.sub, w.sub); if (r.top.data !== w.val) r.top.data = w.val; set(r.small, w.small); r.val.classList.toggle('on', !!w.on); show(r.pic, w.thing, 64, 46, w.face);
-      if (w.dir === null) { if (r.d !== SPOT) r.a.p.setAttribute('d', r.d = SPOT); r.a.s.style.transform = ''; } else { if (r.d !== ARROW) r.a.p.setAttribute('d', r.d = ARROW); r.a.s.style.transform = `rotate(${Math.round(w.dir)}deg)`; }
+      r.a.s.style.display = w.dir === undefined ? 'none' : ''; if (w.dir === null) { if (r.d !== SPOT) r.a.p.setAttribute('d', r.d = SPOT); r.a.s.style.transform = ''; } else { if (r.d !== ARROW) r.a.p.setAttribute('d', r.d = ARROW); r.a.s.style.transform = `rotate(${Math.round(w.dir)}deg)`; }
       const next = prev ? prev.nextSibling : ol.firstChild; if (r.li !== next) ol.insertBefore(r.li, next); prev = r.li;
     }
     for (const [k, r] of rows) if (!used.has(k)) { r.li.remove(); rows.delete(k); }
@@ -335,8 +341,8 @@ function paintPlanes(t) {
   if (h.key !== key) { h.key = key; h.replaceChildren(...(off ? ['No signals from planes'] : wait ? ['Listening for planes'] : n ? [num(n), n === 1 ? ' plane is over your head right now' : ' planes are over your head right now'] : ['No plane is over your head right now'])); }
   const say = off ? 'So none are shown, this page never guesses one. It tries again by itself.' : wait ? '' : n ? `${one.see.why}.` : soonest ? `The next one is over you ${W.inTime(Math.max(6e4, soonest.soon * 1000))}.` : one ? `The closest one is ${W.far(one.r.ground)} away.` : 'And none is near you.', pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
   if (Date.now() - orderAt > 5000 || !order.length) { order = l.map((o) => o.id); orderAt = Date.now(); } else { const at = new Map(order.map((k, i) => [k, i])); l = [...l].sort((a, b) => (at.get(a.id) ?? 999) - (at.get(b.id) ?? 999)); } // not a new order every second
-  planeList(l.slice(0, S.most), (o) => ({ name: W.planeWords(o.p).title, sub: `${highWords(o.r.m / 1000)} high`, val: o.head ? 'over you' : W.far(o.r.ground), small: '', on: o.head, dir: upTo(o.r), thing: planeThing(o.p), face: facing(o.p, o.r) }), (o) => select({ kind: 'plane', hex: o.hex }, true));
-  $('#more').hidden = l.length <= 4;
+  planeList(l.slice(0, S.most), (o) => ({ name: W.planeWords(o.p).title, sub: air.route(o.p) || `${highWords(o.r.m / 1000)} high`, val: o.head ? 'over you' : W.far(o.r.ground), small: '', on: o.head, dir: upTo(o.r), thing: planeThing(o.p), face: facing(o.p, o.r) }), (o) => select({ kind: 'plane', hex: o.hex }, true));
+  $('#more').hidden = l.length <= 4; flights.paint(Date.now() + S.skew);
 }
 /* ---------- the way up: everything above you, by height ---------- */
 const TV = 25; // television satellites stand in the south, seldom higher: they are shown from this height in the sky on
@@ -349,7 +355,7 @@ function upThings() {
   for (const o of tv) { const b = Math.floor((o.r.az - a0) / wide * 6); if (!bins[b] || o.r.alt > bins[b].r.alt) bins[b] = o; } bins.push(south.filter((o) => o.k === 'weather').sort((a, b) => b.r.alt - a.r.alt)[0]);
   for (const o of bins) if (o) sat(o.i, o.r, { sub: `${highText(o.r.high)} high, in the ${E.wind(o.r.az)}, ${Math.round(o.r.alt)}° up` });
   for (const i of [...S.stations, S.hubble]) if (i >= 0 && !had.has(i)) { const r = satHere(i, t); if (r) sat(i, r, { off: true, sub: `Flies here, but it is ${W.far(r.km)} from you now` }); }
-  for (const o of all.planes.filter((q) => q.r.km < 60).slice(0, 12)) { const w = W.planeWords(o.p); out.push({ id: o.id, thing: planeThing(o.p), title: w.title, sub: `${w.flight}, ${highText(o.r.m / 1000)} high, ${o.head ? 'over you' : W.far(o.r.ground) + ' away'}`, km: o.r.m / 1000, on: o.head, go: { kind: 'plane', hex: o.hex }, at: (q) => { const r = E.planeLook(o.p, new Date(q), S.spot); return { ...side(r), deg: facing(o.p, r) }; } }); }
+  for (const o of all.planes.filter((q) => q.r.km < 60).slice(0, 12)) { const w = W.planeWords(o.p); out.push({ id: o.id, thing: planeThing(o.p), title: w.title, sub: `${o.p.to ? `To ${o.p.to.town}` : w.flight}, ${highText(o.r.m / 1000)} high, ${o.head ? 'over you' : W.far(o.r.ground) + ' away'}`, km: o.r.m / 1000, on: o.head, go: { kind: 'plane', hex: o.hex }, at: (q) => { const r = E.planeLook(o.p, new Date(q), S.spot); return { ...side(r), deg: facing(o.p, r) }; } }); }
   return out;
 }
 const MIX = {
@@ -425,18 +431,23 @@ const PAGE = { sat: 'sats', plane: 'planes', rocket: 'rockets', mark: 'places', 
 let cameFrom = null; // where the keyboard was in the lists before a card opened
 export function select(o, fly) {
   const at = document.activeElement; if (o && $('#home').contains(at)) cameFrom = at; const own0 = o && PAGE[o.kind]; if (own0 && own0 !== page) setPage(own0); if (!o && S.ahead) { S.ahead = false; goLive(); }
-  S.sel = o; S.follow = false; if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring']) earth.setLine(k); }
+  S.sel = o; S.follow = false; if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); }
   const own = marks.owns(o), putting = !!o && o.kind === 'put'; $('#home').hidden = !!o; $('#card').hidden = !o || own; $('#mark').hidden = !own || putting; $('#put').hidden = !putting; $('#pin').classList.toggle('on', putting);
   if (document.documentElement.classList.toggle('putting', putting) || putting !== S.putting) { S.putting = putting; pad(); } if (o) $('#scroll').scrollTo({ top: wide() || putting ? 0 : Math.min($('#scroll').scrollTop, innerHeight * .3) });
   launch.clear($('#card-more')); $('#card').classList.toggle('on-air', !!o && o.kind === 'rocket' && launch.onAir(rocketOf(o.id), Date.now())); if (o && o.kind === 'sat') { about.read(() => { if (S.sel && S.sel.kind === 'sat') paintCard(); }); worker.postMessage({ do: 'about', key: 1, ids: [o.i] }); askTrack(); worker.postMessage({ do: 'passes', key: 'sel ' + o.i, ids: [S.sats.ids[o.i]], lat: S.spot.lat, lon: S.spot.lon, h: S.spot.height, from: Date.now() + S.skew, hours: 72 }); }
-  if (o && fly) { const v = placeOf(o, now()); if (v) { const g = offGlobe(v); earth.map.flyTo({ center: [g.lon, g.lat], zoom: o.kind === 'rocket' ? Math.max(earth.map.getZoom(), 5) : o.kind === 'plane' || o.kind === 'mark' ? Math.max(earth.map.getZoom(), 8) : Math.min(seeZoom(g.km, g.lat), Math.max(homeZoom(g.lat), Math.min(earth.map.getZoom(), 3))), duration: 1500 }); } }
+  if (o && fly === 'whole' && wholeWay()) { /* the camera is on its way */ } else if (o && fly) { const v = placeOf(o, now()); if (v) { const g = offGlobe(v); earth.map.flyTo({ center: [g.lon, g.lat], zoom: o.kind === 'rocket' ? Math.max(earth.map.getZoom(), 5) : o.kind === 'plane' || o.kind === 'mark' ? Math.max(earth.map.getZoom(), 8) : Math.min(seeZoom(g.km, g.lat), Math.max(homeZoom(g.lat), Math.min(earth.map.getZoom(), 3))), duration: 1500 }); } }
   ships(); if (own) marks.paint(o, true); else paintCard(); paintFollow(); if (!o) paintAll();
   if (o && cameFrom === at) { const h = [...document.querySelectorAll('#card-t, #mark-t, #put h2')].find((q) => q.offsetParent); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } else if (!o && cameFrom) { const q = cameFrom; cameFrom = null; if (q.isConnected && q.offsetParent) q.focus({ preventScroll: true }); }
 }
-const rocketOf = (id) => S.launches.find((q) => idOf(q) === id);
+const rocketOf = (id) => S.launches.find((q) => idOf(q) === id), planeOf = (hex) => S.planes.list.find((q) => q.hex === hex);
+// From one airport to the other, all of it on the map.
+function wholeWay() {
+  const o = S.sel, p = planeOf(o.hex), f = p && air.flightOf(p, now()); if (!f || !f.to) return false; const w = air.wholeWay(p, f), g = offGlobe(w.mid); S.follow = false; o.whole = true;
+  earth.map.flyTo({ center: [g.lon, g.lat], zoom: Math.min(9, Math.max(homeZoom(g.lat), across(w.km * 1.3, g.lat))), pitch: 0, bearing: 0, duration: 1800 }); return true;
+}
 function placeOf(o, t) {
   if (o.kind === 'sat') return earth.satAt(o.i); if (o.kind === 'place') return onGlobe(o.lat, o.lon); if (o.kind === 'put') return null; if (o.kind === 'mark') { const m = marks.at(o); return m && onGlobe(m.lat, m.lon); } if (o.kind === 'rocket') { const q = rocketOf(o.id); return q && onGlobe(q.lat, q.lon); }
-  const p = S.planes.list.find((q) => q.hex === o.hex); if (!p) return null; const q = E.planeNow(p, new Date(t)); return earth.flat(onGlobe(q.lat, q.lon, q.m / 1000));
+  const p = planeOf(o.hex); if (!p) return null; const q = E.planeNow(p, new Date(t)); return earth.flat(onGlobe(q.lat, q.lon, q.m / 1000));
 }
 let trackAt = 0;
 function askTrack() { trackAt = Date.now(); const a = S.sel.about, m = a ? a.minutes : 95; if (m > 1300) return; worker.postMessage({ do: 'track', i: S.sel.i, t: now(), from: -m * .12, to: m * .95, n: 220, key: 1 }); }
@@ -449,35 +460,44 @@ function around(v) { // the part of the Earth from where it is above the horizon
   for (let i = 0; i <= 96; i++) { const b = i / 96 * Math.PI * 2, c = Math.cos(b) * Math.sin(a), s = Math.sin(b) * Math.sin(a); out.push([0, 1, 2].map((k) => (n[k] * Math.cos(a) + e[k] * c + w[k] * s) * 1.0006)); } return out;
 }
 function paintCard() {
-  const o = S.sel; if (!o) return; if (marks.owns(o)) return marks.paint(o); const t = now(), f = [], go = $('#card-go'), fo = $('#card-follow'), nx = $('#card-next'); let title = '', what = '', tale = '', st = null, see = null, src = '', r = null, pic = null, rocket = null; nx.replaceChildren(); fo.hidden = false;
+  const o = S.sel; if (!o) return; if (marks.owns(o)) return marks.paint(o); const t = now(), f = [], go = $('#card-go'), fo = $('#card-follow'), nx = $('#card-next'); let title = '', what = '', tale = '', st = null, see = null, src = '', r = null, pic = null, rocket = null, trip = null; nx.replaceChildren(); fo.hidden = false;
   if (o.kind === 'sat') {
     if (!S.k1) return; const w = satTitle(o.i), date = new Date(t), a = o.about; r = satHere(o.i, t); if (!r) return select(null); if (!L) gather(t); title = w.title; const name = S.sats.names[o.i], m = about.more(name, KINDS[S.sats.flag[o.i] & 127]), b = about.born(S.sats.ids[o.i], S.sats.cospar[o.i], name), old = !!b && b.dead && KINDS[S.sats.flag[o.i] & 127] !== 'rocket';
     if (old) { st = { head: 'It no longer works.', say: /silent/.test(w.what) ? '' : 'It just keeps circling.' }; what = w.what.replace(/ Your phone may be .*/, ''); } else { what = m && m.what || w.what; tale = m ? m.more : ''; if (visitor(o.i)) st = { head: '', say: moored(o.i) ? 'Right now it is at the space station.' : 'Right now it flies on its own.' }; } what += (a && Math.abs(a.minutes - 1436) < 8 && Math.abs(r.high - 35786) < 300 && a.tilt < 20 ? ` It goes round as fast as the Earth turns, so it always stays above the same ${a.tilt < 2 ? 'place' : 'part of it'}.` : '');
     see = T.seeSat({ name: S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(T.sunFixed(date), r.p), bright: !!(S.sats.flag[o.i] & 128) || S.stations.includes(o.i) }, L, T.veil(cloud(t)), date, S.spot);
-    f.push(['Height', highWords(r.high)], ['Speed', a && a.kms ? W.nf(Math.round(a.kms * 360) * 10) + ' km/h' : ''], ['From you', W.far(r.km)], ['Where to look', r.alt > 0 ? whereWords(r) : ''], ['Once round the Earth', a ? (a.minutes < 1300 ? W.nf(a.minutes) + ' min' : W.nf(a.minutes / 60) + ' hours') : ''], ['Launched', b && b.day || String(yearOf(S.sats.cospar[o.i]) || '')], ['Launched from', b ? b.from : ''], ['Belongs to', b ? b.by : ''], ['Up there now', about.family(name, S.sats.names)]);
+    f.push(['Height', highWords(r.high)], ['Speed', a && a.kms ? W.nf(Math.round(a.kms * 360) * 10) + ' km/h' : ''], ['From you', W.far(r.km)], ['Where to look', r.alt > 0 ? whereWords(r) : ''], ['Once round the Earth', a ? (a.minutes < 200 ? W.nf(a.minutes) + ' min' : W.nf(a.minutes / 60, a.minutes < 1300 ? 1 : 0) + ' hours') : ''], ['Launched', b && b.day || String(yearOf(S.sats.cospar[o.i]) || '')], ['Launched from', b ? b.from : ''], ['Belongs to', b ? b.by : ''], ['Up there now', about.family(name, S.sats.names)]);
     src = (a ? `Worked out from its orbit, measured ${W.nf(Math.max(1, (t - a.epoch) / 36e5))} hours ago.` : '') + (isLike(name) ? ' The picture shows a typical one of its kind, not exactly this one.' : '');
     const p = o.passes && o.passes.find((q) => q.end.t > t); if (o.passes) { const li = el('li'), x = el('div'); if (p) { const tm = el('time', '', W.hm(p.start.t)); tm.append(el('small', '', dayWord(p.start.t))); const b = el('button', 'text', 'Remind me'); b.type = 'button'; b.onclick = () => ics({ t: p.start.t, till: p.end.t, a: title, b: way(p) }); x.append(el('b', '', 'Next time you can see it'), el('span', '', `${way(p)}, ${Math.round(p.top.alt)}° up at most`), b); li.append(tm, x); nx.append(li); } }
     pic = [S.things[o.i]];
     const v = earth.satAt(o.i); if (v) { earth.setLine('ring', around(v), { color: [1, .82, .29, .5], width: 1.2 }); if (r.alt > 0) earth.setLine('sight', [S.spot, null].map((q) => (q ? onGlobe(q.lat, q.lon) : v)), { color: [1, .82, .29, .9], width: 1.3 }); else earth.setLine('sight'); }
   } else if (o.kind === 'plane') {
-    const p = S.planes.list.find((q) => q.hex === o.hex), age = p ? (t - p.at) / 1000 : 99; if (!p || age > 60) { title = o.title || 'Plane'; what = 'Its signal is gone, so it is no longer shown.'; fo.hidden = true; } else {
-      const w = W.planeWords(p); r = E.planeLook(p, new Date(t), S.spot); pic = [planeThing(p), facing(p, r)]; if (!L) gather(t); o.title = w.title; title = w.line || w.title; what = `${w.line ? W.cap(w.what) + '. ' : ''}Flight ${w.flight}${p.reg && p.reg !== w.flight ? ', registration ' + p.reg : ''}.`; see = T.seePlane({ alt: r.alt, km: r.km, m: r.m }, L, T.veil(cloud(t)));
-      f.push(['Height', highWords(r.m / 1000)], ['Speed', W.nf(p.kt * 1.852) + ' km/h'], ['From you', W.far(r.km)], ['Where to look', r.alt > 0 ? whereWords(r) : ''], ['Heading', W.cap(E.wind(p.track || 0))], ['Sound reaches you after', r.alt > 0 && r.km < 25 ? Math.round(r.km / .33) + ' s' : '']); src = `From the plane's own radio signal, ${Math.max(0, Math.round(age))} seconds ago.`; }
+    const p = planeOf(o.hex) || (flights.of(o.hex) || {}).p, own = flights.of(o.hex), age = p ? (t - p.at) / 1000 : 99, lost = age > (own ? flights.stale / 1000 : 60), w = p && W.planeWords(p);
+    if (!p || (lost && !own)) { title = o.title || 'Plane'; what = 'Its signal is gone, so it is no longer shown.'; fo.hidden = true; } else {
+      trip = air.flightOf(p, t); o.trip = trip; o.title = w.title; title = w.line || w.title; what = `${w.line ? W.cap(w.what) + '. ' : ''}Flight ${w.flight}${p.reg && p.reg !== w.flight ? ', registration ' + p.reg : ''}.`; trip.over = own && own.down; r = E.planeLook(p, new Date(t), S.spot); pic = [planeThing(p), facing(p, r)];
+      if (own && own.down) st = { head: 'It has landed.', say: '' };
+      if (lost) { r = null; if (!own.down) { st = { head: '', say: `${own.lost ? `No signal since ${W.hm(p.at)}. Over the sea and in empty regions nobody hears it.` : `Last heard at ${W.hm(p.at)}.`}${trip.to ? ' The times are worked out from its last signal.' : ''}` }; f.push(['Height then', highWords(p.ft * 3.048e-4)], ['Speed then', W.nf(p.kt * 1.852) + ' km/h']); } } else {
+        air.ask(p, () => { if (S.sel && S.sel.hex === o.hex) { paintCard(); refreshTags(); } }); if (!L) gather(t); tale = air.halfWay(trip, t); see = T.seePlane({ alt: r.alt, km: r.km, m: r.m }, L, T.veil(cloud(t))); if (r.alt < 0) see = null;
+        f.push(['Height', highWords(r.m / 1000)], ['Speed', W.nf(p.kt * 1.852) + ' km/h'], ['From you', W.far(r.km)], ['Where to look', r.alt > 0 ? whereWords(r) : ''], ['Heading', trip.to ? '' : W.cap(E.wind(p.track || 0))], ['Sound reaches you after', r.alt > 0 && r.km < 25 ? Math.round(r.km / .33) + ' s' : '']);
+      }
+      src = `${lost ? '' : `From the plane's own radio signal, ${age < 90 ? `${Math.max(0, Math.round(age))} seconds` : `${Math.round(age / 60)} minutes`} ago. `}${trip.to ? 'Where it flies to comes from a public list of flight numbers. When it lands is worked out from distance and speed, not from a timetable. All times are in your own time zone.' : ''}`;
+      const l = air.lines(p, trip, t), c = [1, .82, .29]; earth.setLine('rest', l.rest, { color: [...c, .55], width: 1.2 }); earth.setLine('flown', l.flown, { color: [...c, .95], width: 2, fade: l.fade });
+    }
   } else if (o.kind === 'rocket') {
-    const q = rocketOf(o.id); if (!q) return select(null); const p = T.toPlace(S.spot, q.lat, q.lon), d = q.t - Date.now(), over = launch.isOver(q); rocket = q; pic = [rocketThing(rocketName(q))]; title = rocketName(q); what = `${cargo(q) ? cargo(q) + '. ' : ''}${over || d < -60000 ? 'From' : 'It lifts off from'} ${padName(q)}.`; if (!over) see = T.seeRocket(p.km, p.az, q.t, S.spot); st = launch.status(q, Date.now()); fo.hidden = true;
+    const q = rocketOf(o.id); if (!q) return select(null); const p = T.toPlace(S.spot, q.lat, q.lon), d = q.t - Date.now(), over = launch.isOver(q); rocket = q; pic = [rocketThing(rocketName(q))]; title = rocketName(q); what = `${cargo(q) ? cargo(q) + '. ' : ''}${over || d < -60000 ? 'From' : 'It lifts off from'} ${padName(q)}.`; if (!over) see = T.seeRocket(p.km, p.az, q.t, S.spot); st = launch.status(q, Date.now());
     f.push(timed(q) ? [d > 0 ? 'Lifts off in' : /Flight/i.test(q.state) ? 'Lifted off' : 'Planned lift-off', d > -864e5 && !over ? countdown(d) + (d > 0 ? '' : ' ago') : ''] : ['', ''], [over ? 'Lifted off' : 'Your time', q.exact === 'DAY' ? `${launchDay(q)}, time not set` : `${launchDay(q)} ${launchTime(q)}`], ['From you', W.nf(Math.round(p.km / 10) * 10) + ' km'], ['Direction', W.cap(E.wind(p.az))], ['By', q.by || '']); src = `${over ? '' : 'Launch times change often. '}Data: Launch Library.`;
-    const b = el('button', 'text', 'Remind me'), li = el('li'); b.type = 'button'; b.onclick = () => ics({ t: q.t, a: title + ' lifts off', b: what }); li.append(el('time', '', ''), b); if (d > 0 && timed(q)) nx.append(li);
+    fo.hidden = !(d > 0 && timed(q)); o.remind = { t: q.t, a: title + ' lifts off', b: what };
   } else if (o.kind === 'place') { const n = near(o.lat, o.lon); title = n ? (n.km < 3 ? n.name : `Near ${n.name}`) : 'This place'; what = `${n ? n.country + '. ' : ''}${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}.`; f.push(['From you', W.far(T.toPlace(S.spot, o.lat, o.lon).km)]); }
   const pb = $('#card-pic'); pb.hidden = !pic; if (pic) show(pb, pic[0], Math.round(Math.min(170, $('#sheet').clientWidth * .4)), 112, pic[1]);
   set($('#card-t'), title); set($('#card-w'), what); set($('#card-m'), tale); $('#card-m').hidden = !tale; const h = $('#card-h'); h.hidden = !st || !(st.head || st.say); if (st) { set(h.firstChild, st.head); set(h.lastChild, st.say); } const s = $('#card-s'); set(s, see ? see.why + (see.yes ? '' : '.') : ''); s.classList.toggle('yes', !!(see && see.yes));
   go.textContent = o.kind === 'place' ? 'Put a marker here' : 'Point me to it'; go.disabled = o.kind !== 'place' && !(r && r.alt > 0); go.hidden = o.kind === 'rocket';
+  air.paintTrip($('#card-trip'), trip, t); const cw = $('#card-way'); cw.hidden = $('#card-trip').hidden; if (!cw.hidden) set(cw, o.whole ? 'Back to the plane' : 'Show the whole way');
   const dl = $('#card-f'), rowsF = f.filter((q) => q[1]); if (dl.children.length !== rowsF.length || dl.dataset.k !== rowsF.map((q) => q[0]).join()) { dl.replaceChildren(); dl.dataset.k = rowsF.map((q) => q[0]).join(); for (const [a] of rowsF) { const d = el('div'); d.append(el('dt', '', a), el('dd')); dl.append(d); } }
   rowsF.forEach((q, i) => set(dl.children[i].lastChild, q[1])); set($('#card-src'), src); if (rocket) launch.paint($('#card-more'), rocket, Date.now(), cargo(rocket), title); else launch.clear($('#card-more'));
 }
 // Is this ship at its station? Both orbits are known to a few kilometres.
 function moored(i) { const v = earth.satAt(i); return !!v && S.stations.some((k) => { const q = earth.satAt(k); return !!q && Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]) * EARTH_KM < 30; }); }
 const countdown = (ms) => { const s = Math.abs(Math.round(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, p = (v) => String(v).padStart(2, '0'); return d ? `${d} d ${h} h` : `${h}:${p(m)}:${p(s % 60)}`; };
-function paintFollow() { $('#card-follow').textContent = S.sel && S.sel.kind === 'place' ? "See what's above" : S.follow ? 'Stop following' : 'Follow it'; }
+function paintFollow() { $('#card-follow').textContent = S.sel && S.sel.kind === 'rocket' ? 'Remind me' : S.sel && S.sel.kind === 'place' ? "See what's above" : (S.sel && S.sel.kind === 'plane' ? flights.of(S.sel.hex) : S.follow) ? 'Stop following' : 'Follow it'; }
 
 /* ---------- names on the globe ---------- */
 const tags = new Map(), box = $('#tags'); let walls = []; // walls: the buttons, no name runs under them
@@ -485,12 +505,13 @@ function wantTags() {
   const out = [{ id: 'you', cls: 'you', a: 'You', b: '', v: () => onGlobe(S.spot.lat, S.spot.lon), top: 3 }], s = S.sel;
   if (S.layer === 'sats' && (S.kind < 0 || KINDS[S.kind] === 'station')) for (const i of S.stations || []) out.push({ id: 's' + i, cls: s && s.i === i ? 'ship pick' : 'ship', a: S.sats.ids[i] === 25544 ? 'Space station' : 'Chinese space station', b: '', v: () => { const v = earth.satAt(i); return v && earth.flat(v); }, gap: () => earth.most * big(S.things[i]) * .5 + 4, top: 2 });
   if (s && s.kind === 'sat' && !((S.stations || []).includes(s.i) && S.layer === 'sats')) out.push({ id: 'pick', cls: 'pick', a: satTitle(s.i).title, b: '', v: () => { const v = earth.satAt(s.i); return v && earth.flat(v); }, gap: () => earth.most * big(S.things[s.i]) * .5 + 6, top: 5 });
-  if (s && s.kind === 'plane') out.push({ id: 'pick', cls: 'pick', a: s.title || '', b: '', v: () => placeOf(s, now()), gap: () => earth.plane * .6 + 6, top: 5 });
+  if (s && s.kind === 'plane') out.push({ id: 'pick', cls: 'pick', a: s.title || '', b: '', v: () => placeOf(s, now()), gap: () => Math.max(32, earth.plane) * .6 + 6, top: 5 });
+  if (s && s.kind === 'plane' && s.trip) { const { from, to, up, at, late } = s.trip, near = earth.map.getZoom() > 7.5; for (const [id, q, b] of [['from', from, up ? `took off ${W.hm(up)}` : ''], ['to', to, at && !late ? `about ${W.hm(Math.round(at / 3e5) * 3e5)}` : '']]) if (q) out.push({ id, cls: 'pad', a: air.port(q), b: near ? '' : b, v: () => onGlobe(q.lat, q.lon), top: 3 }); }
   if (s && s.kind === 'place') out.push({ id: 'pick', cls: 'pad pick', a: 'This place', b: '', v: () => placeOf(s), top: 5 });
   out.push(...marks.tags());
   const pads = new Map(); if (S.layer === 'rockets') for (const q of soon()) { const k = q.lat.toFixed(1) + q.lon.toFixed(1); if (!pads.has(k) && pads.size < 5) pads.set(k, q); } if (s && s.kind === 'rocket') { const q = rocketOf(s.id); if (q) pads.set(q.lat.toFixed(1) + q.lon.toFixed(1), q); }
   for (const [k, q] of pads) out.push({ id: 'pad' + k, cls: 'pad' + (s && s.id === idOf(q) ? ' pick' : ''), a: rocketName(q), b: Math.abs(q.t - Date.now()) < 36e5 * 24 && timed(q) ? (q.t > Date.now() ? 'in ' : 'since ') + countdown(q.t - Date.now()) : launchDay(q), v: () => onGlobe(q.lat, q.lon), top: 1 });
-  if (live() && S.layer === 'planes') for (const o of all.planes) if (o.head && !(s && s.hex === o.hex)) out.push({ id: o.id, cls: 'fl near', a: W.planeWords(o.p).title, b: '', v: () => placeOf({ kind: 'plane', hex: o.hex }, now()), gap: () => earth.plane * .5 + 2, top: 1 });
+  if (live() && S.layer === 'planes') for (const o of all.planes) if (o.head && !(s && s.hex === o.hex)) out.push({ id: o.id, cls: 'fl near', a: W.planeWords(o.p).title, b: air.route(o.p), v: () => placeOf({ kind: 'plane', hex: o.hex }, now()), gap: () => earth.plane * .5 + 2, top: 1 });
   return out;
 }
 function refreshTags() {
@@ -583,7 +604,7 @@ function find() {
   const to = (lat, lon, zoom, how, name) => () => { if (only) return void earth.map.flyTo({ center: [lon, lat], zoom, duration: 2200 }); setSpot(lat, lon, 0, how, null, name); select(null); toMe(); };
   const found = search(text, {
     S, only, title: satTitle, skip: visitor,
-    planes: S.planes.list.map((p) => { const w = W.planeWords(p); return { keys: [p.flight, p.reg, w.title, p.hex], row: () => ({ pic: inside(planeThing(p), 60, 40), name: w.title, sub: 'Plane, flight ' + w.flight, go: () => select({ kind: 'plane', hex: p.hex }, true) }) }; }),
+    planes: S.planes.list.map((p) => { const w = W.planeWords(p); return { keys: [p.flight, w.flight, p.reg, w.title, p.hex], way: air.route(p), row: () => ({ pic: inside(planeThing(p), 60, 40), name: w.title, sub: air.route(p) ? `Plane from ${air.route(p)}` : 'Plane, flight ' + w.flight, go: () => select({ kind: 'plane', hex: p.hex }, true) }) }; }),
     rockets: soon().map((l) => ({ keys: [l.n, rocketName(l), l.from], row: () => ({ pic: inside(rocketThing(rocketName(l)), 60, 44), name: rocketName(l), sub: `Rocket, ${launchDay(l).replace(/^T/, 't')}, from ${padName(l)}`, go: () => select({ kind: 'rocket', id: idOf(l) }, true) }) })),
     sat: (i) => { const w = satTitle(i); return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.what, go: () => select({ kind: 'sat', i }, true) }; },
     town: (t, name, land) => ({ pic: pin().el, name, sub: only ? land : `${land}. See what's above it`, go: to(t.lat, t.lon, 12.5, 'town', t.n) }),
@@ -591,7 +612,9 @@ function find() {
   });
   ol.replaceChildren(); if (found.close) ol.append(el('li', 'dim', 'Nothing is called exactly that. These come close:'));
   for (const h of found.list) { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', h.name), el('span', '', h.sub)); b.append(h.pic, x); b.onclick = () => { $('#search').close(); h.go(); }; li.append(b); ol.append(li); }
-  if (!found.list.length && text.trim().length > 1) ol.append(el('li', 'dim', townsReady() ? 'Nothing found.' : 'Looking for it.'));
+  if (!only && W.isFlight(text) && !S.planes.list.some((p) => [p.flight, p.reg, W.planeWords(p).flight].includes(text.toUpperCase().replace(/\s/g, '')))) { // not around here, but maybe somewhere else on Earth
+    const li = el('li'), b = el('button'), x = el('span'), name = text.toUpperCase().trim(); b.type = 'button'; x.append(el('b', '', `Flight ${name}`), el('span', '', 'Look for it everywhere')); b.append(inside(planeThing({ type: 'A320' }), 60, 40), x); b.onclick = () => { $('#search').close(); select(null); tab('planes'); $('#fly-q').value = name; flights.find(name); }; li.append(b); ol.append(li);
+  } else if (!found.list.length && text.trim().length > 1) ol.append(el('li', 'dim', townsReady() ? 'Nothing found.' : 'Looking for it.'));
 }
 
 /* ---------- the pages of the card ---------- */
@@ -615,7 +638,7 @@ function paintTheme() { for (const b of document.querySelectorAll('#themes butto
 /* ---------- buttons ---------- */
 const SIGN = { // the four pages, like the signs in an airport; the first three are drawn upright and turned
   sats: 'M9.300 7.900h5.400v8.200H9.300ZM.700 9h3.200v6H.700ZM4.800 9h3.200v6H4.800ZM16 9h3.200v6H16ZM20.100 9h3.200v6h-3.200ZM8 11.100h1.300v1.800H8ZM14.700 11.100H16v1.800h-1.300ZM8.900 17.300h6.200a3.100 3.100 0 0 1-6.200 0Z',
-  planes: 'M12 .900c1.100 0 1.850 1.300 1.850 3.100v4.500l8.350 5.300v2.500l-8.350-2.550v4.750l2.550 1.950v2L12 21.300l-4.400 1.150v-2l2.550-1.950v-4.750L1.800 16.300v-2.500l8.350-5.300V4c0-1.800.750-3.100 1.850-3.100Z',
+  planes: air.PLANE,
   rockets: 'M12 .600c2.700 2.200 4 5.200 4 8.700v7.500H8V9.300C8 5.800 9.300 2.800 12 .600ZM6.700 11.800v7l-3.600 2v-4.700ZM17.300 11.800v7l3.600 2v-4.700ZM9.500 18.100h5l1 3.900h-7Z',
   more: 'M5 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400ZM12 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400ZM19 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400Z',
 };
@@ -631,7 +654,8 @@ function controls() {
   for (const b of document.querySelectorAll('#tabs [data-tab]')) { b.onclick = () => tab(b.dataset.tab); if (SIGN[b.dataset.tab]) { const a = draw(SIGN[b.dataset.tab]); if (b.dataset.tab !== 'more') a.p.setAttribute('transform', 'rotate(45 12 12)'); b.prepend(a.s); } } $('#go-places').onclick = () => tab('places'); $('#scroll').addEventListener('touchstart', () => { clearTimeout(settle); $('#scroll').style.overflowAnchor = ''; }, { passive: true }); for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
   if (matchMedia('(hover: hover)').matches) set($('#themes [data-theme=auto]'), 'Like my computer'); paintTheme(); addEventListener('theme', (e) => { if (earth) earth.setTheme(e.detail); paintTheme(); });
   $('#exact').onclick = () => exact(); $('#up-go').onclick = () => goUp(0); $('#more').onclick = () => { S.most = S.most > 4 ? 4 : 15; $('#more').textContent = S.most > 4 ? 'Show fewer' : 'Show more'; paintNow(); }; $('#next-more').onclick = () => { S.nextMost = S.nextMost > 3 ? 3 : 8; $('#next-more').textContent = S.nextMost > 3 ? 'Show fewer' : 'Show more'; paintNext(); };
-  $('#card-x').onclick = () => select(null); $('#card-follow').onclick = () => { if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, $('#card-t').textContent); S.follow = !S.follow; paintFollow(); if (S.follow && S.sel.kind === 'sat' && earth.flatness() < 1) { const v = placeOf(S.sel, now()), g = v && offGlobe(v), z = g && seeZoom(g.km, g.lat); if (g && earth.map.getZoom() > z) earth.map.easeTo({ center: [g.lon, g.lat], zoom: z, duration: 1200 }); } };
+  $('#card-x').onclick = () => select(null); $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket') return ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, $('#card-t').textContent); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.of(S.sel.hex); if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return select(null); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow && S.sel.kind === 'sat' && earth.flatness() < 1) { const v = placeOf(S.sel, now()), g = v && offGlobe(v), z = g && seeZoom(g.km, g.lat); if (g && earth.map.getZoom() > z) earth.map.easeTo({ center: [g.lon, g.lat], zoom: z, duration: 1200 }); } };
+  $('#card-way').onclick = () => { if (S.sel.whole) { S.sel.whole = false; const v = placeOf(S.sel, now()), g = v && offGlobe(v); if (g) earth.map.flyTo({ center: [g.lon, g.lat], zoom: 8, duration: 1800 }); } else wholeWay(); paintCard(); };
   $('#card-go').onclick = () => { if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
   $('#credit-b').onclick = () => fold(false); if (innerWidth < 300 || innerHeight < 330) fold(true); else setTimeout(() => fold(true), 8e3);
   $('#live').onclick = () => { if (!live()) goLive(); }; $('#fast').onclick = () => { if (S.speed > 1) { if (Math.abs(now() - Date.now()) < 9e4) goLive(); else goTo(now(), 1); } else goTo(now(), 60); };
@@ -670,6 +694,11 @@ function paintBell() { // the message in the evening: only for people who have a
   const w = bell.words, b = $('#bell-b'); $('#bell').hidden = !account.me || !marks || !marks.M.list.length || w === null; set($('#bell-w'), w || ''); b.hidden = !bell.can; b.setAttribute('aria-checked', String(bell.on)); b.disabled = bell.busy;
 }
 const marks = makeMarks({ S, keep, account, select, near, free, pad, earth: () => earth, tags: () => { refreshTags(); paintBell(); }, exact: (tell) => exact(false, tell), openSearch, stand, tab, wind: E.wind });
+const flights = air.makeFlights({
+  keep, now: () => Date.now() + S.skew, wanted: () => live() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
+  changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(Date.now() + S.skew); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
+  open: (p) => { S.planes.list = mix(S.planes.list); trails(); select({ kind: 'plane', hex: p.hex }, 'whole'); },
+});
 const brand = logo(); $('#brand').append(brand.el); document.title = `${NAME}: what's flying over you`;
 controls();
 await firstSpot();

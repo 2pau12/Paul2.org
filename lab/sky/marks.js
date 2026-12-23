@@ -93,7 +93,7 @@ export function makeMarks(h) {
     const all = (Math.min(Date.now(), from + 864e5) - Math.max(from, m.made)) / 1000, l = [q.planes && many(q.planes, 'plane', 'planes'), q.stations && many(q.stations, 'station pass', 'station passes'), q.sats && many(q.sats, 'satellite', 'satellites') + ' high above it'].filter(Boolean);
     box.append(el('p', 'dim', `${l.join(', ')}.${all > 1800 && q.watched < all * .85 ? ` Planes could be followed for ${hours(q.watched)} of ${hours(all)}.` : ''}`));
   }
-  function planeRow(p) { const w = W.planeWords(p), up = p.m < 1000 ? W.nf(Math.round(p.m / 10) * 10) + ' m' : W.nf(p.m / 1000, 1) + ' km'; return [w.title, `Flight ${w.flight}, ${up} up, ${p.km < .7 ? 'right over it' : W.nf(p.km, p.km < 10 ? 1 : 0) + ' km away'}, flying ${h.wind(p.to)}`]; }
+  function planeRow(p) { const w = W.planeWords(p), up = p.m < 1000 ? W.nf(Math.round(p.m / 10) * 10) + ' m' : W.nf(p.m / 1000, 1) + ' km'; return [w.title, `${p.way ? `${w.flight}, ${p.way.join(' to ')}` : `Flight ${w.flight}`}, ${up} up, ${p.km < .7 ? 'right over it' : W.nf(p.km, p.km < 10 ? 1 : 0) + ' km away'}${p.way ? '' : `, flying ${h.wind(p.to)}`}`]; }
   const stationRow = (p) => [/^ISS/.test(p.name) ? 'Space station' : 'Chinese space station', `${p.up}° up at the highest, ${Math.max(1, Math.round((p.till - p.from) / 60000))} min`];
   function paintMark(whole) {
     const o = M.one; if (!o) return; const m = find(o.id) || o.m; set($('#mark-t'), m.name); const n = h.near(m.lat, m.lon); set($('#mark-w'), n ? `${n.km < 3 ? '' : 'Near '}${n.name}, ${n.country}` : `${m.lat.toFixed(3)}, ${m.lon.toFixed(3)}`); if (!whole) return;

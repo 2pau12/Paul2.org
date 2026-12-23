@@ -57,8 +57,8 @@ export function search(text, { S, title, skip, planes, rockets, sat, town, point
   const look = (raw) => {
     const q = loose(raw), p = plain(raw).trim(), out = []; if (q.length < 2) return out; const short = q.length < 3 ? 1 : 3; // two letters: only beginnings
     if (!only) {
-      const some = (list, most) => list.map((x) => ({ x, r: Math.min(...x.keys.map((k) => { const f = fits(loose(k || ''), q); return f < 0 ? 9 : f; })) })).filter((h) => h.r <= short).sort((a, b) => a.r - b.r).slice(0, most).forEach((h) => out.push({ r: h.r, w: 1, ...h.x.row() }));
-      some(planes, 4); some(rockets, 3);
+      const some = (list, most) => list.map((x) => ({ x, r: Math.min(...x.keys.map((k) => { const f = fits(loose(k || ''), q); return f < 0 ? 9 : f; }), x.way && fits(loose(x.way), q) >= 0 ? 2.5 : 9) })).filter((h) => h.r <= short).sort((a, b) => a.r - b.r).slice(0, most).forEach((h) => out.push({ r: h.r, w: 1, ...h.x.row() }));
+      some(planes, 4); some(rockets, 3); // a plane that flies to Paris comes after Paris
       if (S.sats) findSats(S, /^(international|space st)/.test(q) ? 'space station (iss)' : /^tiangong/.test(q) ? 'chinese space station' : q, title, skip).filter((h) => h.r <= short).slice(0, 6).forEach((h) => out.push({ r: h.r, w: h.first ? 0 : h.big ? 1 : 3, ...sat(h.i) }));
     }
     let n = 0; for (const h of findTowns(p)) { if (h.r > short || n >= (only ? 10 : 6) || (h.r > 1 && n > 3)) break; n++; out.push({ r: h.r, w: h.i < 400 ? 1 : 2, ...town(h.t, h.name, country(h.t.c)) }); }

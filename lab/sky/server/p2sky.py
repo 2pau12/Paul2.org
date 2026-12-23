@@ -4,6 +4,9 @@
 Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it writes.
 
   /now/planes?lat=&lon=     planes with a live signal around a place
+  /now/flight?hex=          one plane: from where to where, when it took off, the way it came
+  /now/flights?hex=,,       planes somebody follows, wherever they are
+  /now/find?q=              a plane in the air by its flight number (RO391) or registration
   /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
   /now/status               what works at the moment
   /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
@@ -123,8 +126,8 @@ def keep_asked():
     for s in list(SOURCES):
         b = out[s.name] = {}
         with s.lock:
-            for t, mark in s.asked:
-                b.setdefault(str(int(t // 20)), [0, 0])[bool(mark)] += 1
+            for t, what in s.asked:
+                b.setdefault(str(int(t // 20)), [0, 0, 0])[what] += 1
     text = json.dumps(out, separators=(",", ":"))
     if text != kept["text"]:
         put(ASKED, text.encode())
@@ -135,9 +138,13 @@ def asked_before(name):
     try:
         with open(ASKED) as f:
             b, now = json.load(f).get(name, {}), time.time()
-        return [(min(now, int(k) * 20 + 19), m) for k, n in sorted(b.items()) for m in (False, True) for _ in range(n[m]) if now - 86400 < int(k) * 20 + 19 < now + 40]
+        return [(min(now, int(k) * 20 + 19), what) for k, n in sorted(b.items()) for what, many in enumerate(n[:3]) for _ in range(many) if now - 86400 < int(k) * 20 + 19 < now + 40]
     except (OSError, ValueError, AttributeError, TypeError, IndexError):
         return []
+
+
+AREA, MARK, ONE = 0, 1, 2  # what a request is for: an area somebody looks at, an area with markers, a single flight
+ONES = 110                 # so many of a day's requests may be about single flights
 
 
 class Source:
@@ -145,26 +152,34 @@ class Source:
 
     def __init__(self, name, gap, minute, day, url, headers=None):
         self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
-        self.asked, self.rest, self.share = asked_before(name), 0, 0  # asked: (when, for a marker?); share: how many of a day's requests belong to the markers
+        self.asked, self.rest = asked_before(name), 0  # asked: (when, what for), what for: AREA, MARK or ONE
+        self.share, self.ones = 0, ONES  # how many of a day's requests belong to the markers, and how many may be about single flights
         self.lock = threading.Lock()
 
-    def may(self, mark=False):
-        """Is there room for one more request? Markers and the people on the page can't use up each other's."""
+    def may(self, what=0):
+        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas."""
         t = time.time()
         with self.lock:
             self.asked = [q for q in self.asked if q[0] > t - 86400]
-            if t < self.rest or len(self.asked) >= self.day or sum(q[0] > t - 60 for q in self.asked) >= self.minute or sum(q[1] == mark for q in self.asked) >= (self.share if mark else self.day - self.share):
+            n = [sum(q[1] == k for q in self.asked) for k in (AREA, MARK, ONE)]
+            full = n[MARK] >= self.share if what == MARK else n[AREA] + n[ONE] >= self.day - self.share or (what == ONE and n[ONE] >= self.ones)
+            if t < self.rest or len(self.asked) >= self.day or sum(q[0] > t - 60 and (q[1] == ONE) == (what == ONE) for q in self.asked) >= self.minute * (2 if what == ONE else 1) or full:
                 return False
-            self.asked.append((t, mark))
+            self.asked.append((t, what))
             return True
 
     def pace(self):
         """Seconds between two looks at the same area: slower when most of today's requests are used, never so slow that planes go missing."""
-        used = sum(not q[1] for q in self.asked) / max(1, self.day - self.share)
+        used = sum(q[1] != MARK for q in self.asked) / max(1, self.day - self.share)
         return self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48)
 
     def ask(self, lat, lon):
-        s, b, h = get(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), self.headers, 12)
+        return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"))
+
+    def fetch(self, url):
+        s, b, h = get(url, self.headers, 12)
+        if s == 404 and "/trace/" in url:
+            return {}  # nothing recorded of this plane
         if s != 200:
             wait = 120
             try:
@@ -184,6 +199,7 @@ def use_key(key):
     if key and not any(s.headers.get("X-Api-Key") == key for s in SOURCES):
         fi = Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": key})
         SOURCES[:] = [fi] + [s for s in SOURCES if s.name != fi.name]
+        SOURCES[-1].ones = 420  # it is hardly needed for areas any more
         say("a key for FlyItalyADSB is in use")
 
 
@@ -223,7 +239,7 @@ class Region:
 
     def __init__(self, lat, lon):
         self.lat, self.lon = lat, lon
-        self.lock, self.planes, self.text, self.t, self.src, self.tried, self.wanted = threading.Lock(), [], b"[]", 0, "", 0, 0
+        self.lock, self.planes, self.ports, self.text, self.t, self.src, self.tried, self.wanted = threading.Lock(), [], {}, b'"planes":[]', 0, "", 0, 0
 
 
 STEP = 3.0
@@ -243,7 +259,7 @@ def region_of(lat, lon):
         return regions[(i, j)]
 
 
-def refresh(r, gap=None, mark=False, fair=None):
+def refresh(r, gap=None, what=AREA, fair=None):
     """Ask for the planes of a region unless what we have is young enough."""
     with r.lock:
         t = time.time()
@@ -252,14 +268,14 @@ def refresh(r, gap=None, mark=False, fair=None):
                 return
             if fair and not fair():
                 return
-            if not s.may(mark):
+            if not s.may(what):
                 continue
             r.tried = t
             try:
                 j = s.ask(r.lat, r.lon)
                 got = time.time()
-                r.planes = [p for p in slim(j, got) if p[0] not in hidden]
-                r.text, r.t, r.src = json.dumps(r.planes, separators=(",", ":")).encode(), got, s.name
+                r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
+                r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
                 watch_planes(r)
                 return
             except Exception as e:  # noqa: BLE001 - the next source may work
@@ -270,15 +286,15 @@ hidden = set()  # planes whose owner asked not to be shown (data/hide.txt of the
 askers, askers_lock = {}, threading.Lock()
 
 
-def fair_for(ip):
+def fair_for(ip, hour=400, minute=14, what=""):
     """One visitor can't use up everybody's requests by turning the Earth all day. Only kept in memory, for an hour."""
     def fair():
-        t = time.time()
+        t, k = time.time(), what + ip
         with askers_lock:
             if len(askers) > 20000:
                 askers.clear()
-            q = askers[ip] = [x for x in askers.get(ip, ()) if x > t - 3600]
-            if len(q) >= 400 or sum(x > t - 60 for x in q) >= 14:
+            q = askers[k] = [x for x in askers.get(k, ()) if x > t - 3600]
+            if len(q) >= hour or sum(x > t - 60 for x in q) >= minute:
                 return False
             q.append(t)
             return True
@@ -294,7 +310,399 @@ def planes(lat, lon, ip=""):
     gap = next((s.pace() for s in SOURCES if s.name == r.src), 20)
     ok = now - r.t < 75
     head = {"now": int(now * 1000), "src": r.src, "ok": ok, "wait": int(max(4, min(60, r.t + gap - now + .5 if ok else 30)) * 1000)}
-    return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"planes":' + (r.text if ok else b"[]") + b"}"
+    return json.dumps(head, separators=(",", ":")).encode()[:-1] + b"," + (r.text if ok else b'"planes":[]') + b"}"
+
+
+# ---------------------------------------------------------------- one flight: from where, to where, since when
+WAYS = os.path.join(DIR, "ways.sqlite")
+# two letters on the ticket : what the airline calls itself on the radio
+LINES = {a: b.split(",") for a, b in (x.split(":") for x in """
+RO:ROT H4:HYS,HYM A2:AWG 5F:FIA FR:RYR,RUK RK:RUK W6:WZZ,WMT,WUK W4:WMT W9:WUK LH:DLH,LHX LX:SWR OS:AUA SN:BEL EW:EWG 4Y:OCN EN:DLA DE:CFG X3:TUI BY:TOM TB:JAF OR:TFL 6B:BLX BA:BAW,SHT,CFE
+U2:EZY,EJU,EZS EC:EJU DS:EZS LS:EXS VS:VIR LM:LOG AF:AFR A5:HOP KL:KLM HV:TRA TO:TVF TX:FWI SS:CRL BF:FBU XK:CCM V7:VOE IB:IBE,IBS I2:IBS YW:ANE VY:VLG UX:AEA NT:IBB TP:TAP S4:RZO AZ:ITY NO:NOS
+EI:EIN,EAI SK:SAS DY:NOZ,NSZ D8:NSZ WF:WIF AY:FIN FI:ICE BT:BTI LO:LOT OK:CSA QS:TVS FB:LZB JU:ASL OU:CTN 4O:MNE A3:AEE OA:OAL GQ:SEH CY:CYP KM:KMM LG:LGL 2L:OAW WK:EDW TK:THY VF:TKJ PC:PGT XQ:SXS
+XC:CAI XR:CXI CD:CND FH:FHY SU:AFL S7:SBI DP:PBD U6:SVR UT:UTA FV:SDM B2:BRU J2:AHY A9:TGZ PS:AUI MS:MSR SM:MSC NP:NIA EK:UAE FZ:FDB EY:ETD G9:ABY 3L:ADY QR:QTR WY:OMA OV:OMS GF:GFA KU:KAC J9:JZR
+SV:SVA XY:KNE F3:FAD RJ:RJA ME:MEA LY:ELY IZ:AIZ 6H:ISR IA:IAW ET:ETH KQ:KQA SA:SAA AT:RAM 3O:MAC TU:TAR BJ:LBT AH:DAH WB:RWD TC:ATC HM:SEY MK:MAU MD:MDG DT:DTA UU:REU AI:AIC 6E:IGO SG:SEJ QP:AKJ
+IX:AXB UL:ALK BG:BBC PK:PIA NH:ANA JL:JAL MM:APJ GK:JJP BC:SKY KE:KAL OZ:AAR 7C:JJA LJ:JNA TW:TWB BX:ABL ZE:ESR RS:ASV YP:APZ CA:CCA MU:CES CZ:CSN HU:CHH 3U:CSC MF:CXA ZH:CSZ FM:CSH 9C:CQH HO:DKH
+SC:CDG JD:CBJ GS:GCR CX:CPA UO:HKE HX:CRK NX:AMU CI:CAL BR:EVA JX:SJX IT:TTW SQ:SIA TR:TGW MH:MAS AK:AXM D7:XAX OD:MXD FD:AIQ XJ:TAX TG:THA PG:BKP DD:NOK SL:TLM VZ:TVJ VN:HVN VJ:VJC QH:BAV PR:PAL
+5J:CEB Z2:APG GA:GIA JT:LNI ID:BTK QG:CTV QZ:AWQ BI:RBA KC:KZR DV:VSV HY:UZB QF:QFA,QLK JQ:JST VA:VOZ NZ:ANZ FJ:FJI AA:AAL,ENY,JIA,PDT,RPA,SKW DL:DAL,EDV,SKW,RPA UA:UAL,SKW,RPA,ASH,GJS,UCA WN:SWA
+B6:JBU AS:ASA,QXE,SKW HA:HAL F9:FFT G4:AAY SY:SCX XP:CXP MX:MXY AC:ACA,JZA,ROU WS:WJA,WEN TS:TSC PD:POE F8:FLE AM:AMX,SLI Y4:VOI VB:VIV LA:LAN,TAM,LPE,LNE,ARE,DSM,LAP JJ:TAM G3:GLO AD:AZU AR:ARG
+FO:FBZ JA:JAT WJ:JES AV:AVA,TAI,LRC CM:CMP H2:SKU OB:BOV CU:CUB FX:FDX 5X:UPS CV:CLX 5Y:GTI QY:BCS""".split())}
+# the towns as people write them, where the list has another name or the wrong one
+TOWNS = {"Roma": "Rome", "Kiev": "Kyiv", "Jebel Ali": "Dubai", "Kerkyra": "Corfu", "Rodes": "Rhodes", "Kefallinia": "Kefalonia", "Jerez de la Forntera": "Jerez de la Frontera", "Denpasar": "Bali", "Ujung Pandang": "Makassar", "Kotamadya Balikpapan": "Balikpapan",
+         "USM": "Ko Samui", "SPC": "La Palma", "RMU": "Murcia", "NAT": "Natal", "RFD": "Rockford", "CTS": "Sapporo", "KOA": "Kona", "LDE": "Lourdes", "GUM": "Guam", "PTP": "Pointe-à-Pitre", "HHN": "Hahn", "FRA": "Frankfurt", "PIE": "St Petersburg", "VPS": "Destin",
+         "EAP": "Basel", "BSL": "Basel", "MLH": "Mulhouse", "JER": "Jersey", "GCI": "Guernsey", "LHW": "Lanzhou", "HET": "Hohhot", "NLU": "Mexico City", "CEB": "Cebu", "KNO": "Medan", "GOI": "Goa", "KHH": "Kaohsiung", "TSA": "Taipei", "KWL": "Guilin", "DVO": "Davao",
+         "DMM": "Dammam", "PQC": "Phu Quoc", "CJU": "Jeju", "SJO": "San José", "CRK": "Clark", "MRV": "Mineralnye Vody",
+         "NAP": "Naples", "VCE": "Venice", "FLR": "Florence", "TRN": "Turin", "GOA": "Genoa", "SVQ": "Seville", "NUE": "Nuremberg", "BEG": "Belgrade", "LCA": "Larnaca", "MLA": "Malta", "CHQ": "Chania", "XIY": "Xi'an", "PTY": "Panama City", "NGO": "Nagoya",
+         "OKA": "Okinawa", "OVD": "Asturias", "BAH": "Bahrain", "TRF": "Sandefjord", "SWA": "Shantou", "MDE": "Medellín", "MFM": "Macau", "SID": "Sal", "OGG": "Maui", "FSC": "Figari", "SAL": "San Salvador", "BOG": "Bogotá"}
+# airports whose official name nobody uses
+CALLED = {"FCO": "Fiumicino", "CRL": "Charleroi", "JFK": "Kennedy", "YUL": "Trudeau", "YMX": "Mirabel", "YYZ": "Pearson", "YTZ": "City", "DME": "Domodedovo", "SVO": "Sheremetyevo", "VKO": "Vnukovo", "KUF": "", "TFN": "North", "TFS": "South", "NYO": "Skavsta", "IAH": "Intercontinental", "DCA": "Reagan", "HOU": "Hobby", "BHD": "City", "CMH": "", "NLU": "Felipe Ángeles", "TSA": "Songshan", "IEV": "Zhuliany", "GDL": ""}
+
+
+def town_of(code, text, land):
+    s = re.split(r"\s*[,/(]", text)[0].strip()
+    if land in ("GR", "ES", "PT", "ID", "IR", "SC", "TC", "HN", "MP", "WF"):  # "Kos Island", "Denpasar-Bali Island"
+        s = re.sub(r"(?:-[A-Z]\w+)? Island$", "", s)
+    return TOWNS.get(code) or TOWNS.get(s) or s.replace(" De ", " de ")
+
+
+def short(name, town):
+    """What tells two airports of one town apart: Heathrow, Luton, Orly."""
+    s = re.sub(r"\([^)]*\)|\b(?:International|Intl|Airport|Aerodrome)\b", " ", name)
+    s = re.sub(r"\b" + re.escape(town) + r"\b[\s\-–/]*", "", s)
+    return " ".join(re.split(r"\s[-–/]\s|/", s.strip(" -–/"))[0].split())
+
+
+def get_ways():
+    """Once a week: the flight numbers of the world with their airports. Kept by the people of Virtual Radar Server (CC0), copied from ADSB.lol. It becomes a small database here."""
+    lists = []
+    for n in ("airports", "routes"):
+        s, b, _ = get(f"https://vrs-standing-data.adsb.lol/{n}.csv.gz", timeout=90)
+        if s != 200:
+            raise RuntimeError(f"the list of {n} answered {s}")
+        lists.append(csv.DictReader(io.TextIOWrapper(io.BytesIO(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b), encoding="utf-8-sig", newline="")))
+    new = WAYS + ".new"
+    if os.path.exists(new):
+        os.remove(new)
+    c = sqlite3.connect(new)
+    try:
+        c.executescript("create table ports(code text primary key, iata text, town text, name text, land text, lat real, lon real, ft integer, used integer, several integer default 0) without rowid; create table ways(call text primary key, way text) without rowid;")
+        used, n = {}, 0  # used: how many flight numbers an airport has
+        for r in lists[1]:
+            if r["Callsign"] and "-" in r["AirportCodes"]:
+                c.execute("insert or replace into ways values(?, ?)", (r["Callsign"], r["AirportCodes"]))
+                for k in set(r["AirportCodes"].split("-")):
+                    used[k] = used.get(k, 0) + 1
+                n += 1
+        for r in lists[0]:
+            town, called = town_of(r["IATA"], r["Location"], r["CountryISO2"]), CALLED.get(r["IATA"])
+            try:
+                c.execute("insert or replace into ports(code, iata, town, name, land, lat, lon, ft, used) values(?, ?, ?, ?, ?, ?, ?, ?, ?)", (r["Code"], r["IATA"], town, short(r["Name"], town) if called is None else called, r["CountryISO2"], float(r["Latitude"]), float(r["Longitude"]), int(float(r["AltitudeFeet"] or 0)), used.get(r["Code"], 0)))
+            except ValueError:
+                continue
+        c.executescript("create index ways_way on ways(way); create index ports_lat on ports(lat); create index ports_town on ports(town, land);"
+                        "update ports set several = 1 where used > 0 and (select count(*) from ports p where p.town = ports.town and p.land = ports.land and p.used > 90) > 1;")
+        c.commit()
+    finally:
+        c.close()
+    if n < 300000 or len(used) < 2000:
+        raise ValueError(f"too few flight numbers: {n}, {len(used)} airports")
+    os.replace(new, WAYS)
+    Ways.ports.clear()
+    say("flight numbers:", n)
+
+
+def ways_job():
+    try:
+        old = time.time() - os.path.getmtime(WAYS)
+    except OSError:
+        old = 1e9
+    if old > 7 * 86400 - 60:
+        get_ways()
+
+
+class Ways:
+    """The list of flight numbers and airports, open for one answer. Without the list it knows nothing, and the page says so."""
+    ports = {}  # airports that were looked up before
+
+    def __enter__(self):
+        self.c = None
+        if os.path.exists(WAYS):
+            self.c = sqlite3.connect(f"file:{WAYS}?mode=ro", uri=True, timeout=5)
+            self.c.row_factory = sqlite3.Row
+        return self
+
+    def __exit__(self, *_):
+        if self.c:
+            self.c.close()
+
+    def rows(self, sql, *v):
+        return self.c.execute(sql, v).fetchall() if self.c else []
+
+    def port(self, code):
+        if code not in self.ports and self.c:
+            self.ports[code] = next(iter(self.rows("select * from ports where code = ?", code)), None)
+        return self.ports.get(code)
+
+    def way(self, call):
+        return next((r["way"].split("-") for r in self.rows("select way from ways where call = ?", call)), []) if call else []
+
+    def near(self, lat, lon, most=9):
+        """The airport at a place: the nearest one with airlines, or an airfield right there."""
+        y, x = most / 111, most / 111 / max(.05, math.cos(math.radians(lat)))
+        l = sorted(((km(lat, lon, r["lat"], r["lon"]), r) for r in self.rows("select * from ports where lat between ? and ? and lon between ? and ?", lat - y, lat + y, lon - x, lon + x)), key=lambda q: q[0])
+        return next((r for d, r in l if d < most and r["iata"]), None) or next((r for d, r in l if d < 3), None)
+
+    def show(self, r):
+        """An airport for the page. name: only where the town has several, they are not easy to tell apart otherwise."""
+        if not r:
+            return None
+        return {"code": r["iata"] or r["code"], "town": r["town"], "name": r["name"] if r["several"] and r["name"] != r["town"] else "", "land": r["land"], "lat": round(r["lat"], 4), "lon": round(r["lon"], 4)}
+
+
+def bearing(a, b, c, d):
+    p, q, w = math.radians(a), math.radians(c), math.radians(d - b)
+    return math.degrees(math.atan2(math.sin(w) * math.cos(q), math.cos(p) * math.sin(q) - math.sin(p) * math.cos(q) * math.cos(w))) % 360
+
+
+def leg_of(ways, p, start=None):
+    """(from, to) for a plane, from the list. Numbers are used again and lists get old, so only when the plane really flies that way:
+    tested with 132 recorded flights, 121 right, 2 wrong, the others not shown. start: the airport it was seen starting from."""
+    call, lat, lon, ft, track, climb = p[1], p[5], p[6], p[7], p[9], p[10]
+    way, best = [ways.port(k) for k in ways.way(call)], None
+    for a, b in zip(way, way[1:]):
+        if not a or not b or a["code"] == b["code"] or (start and km(start["lat"], start["lon"], a["lat"], a["lon"]) > 12):
+            continue
+        whole, done, left = km(a["lat"], a["lon"], b["lat"], b["lon"]), km(a["lat"], a["lon"], lat, lon), km(lat, lon, b["lat"], b["lon"])
+        more, off = done + left - whole, abs((track - bearing(lat, lon, b["lat"], b["lon"]) + 540) % 360 - 180)
+        landing, rising = ft < 9000 and climb < -300 and left > 140, ft < 9000 and climb > 300 and done > 140
+        end = min(90, .4 * whole)  # near an airport planes turn into every direction
+        good = more <= max(min(70, 12 + .35 * whole), .16 * whole) and (off < 70 or left < end or done < end) and not rising
+        if (good or (start and more <= .6 * whole)) and not landing and (not best or more / max(whole, 300) < best[0]):
+            best = (more / max(whole, 300), a, b)
+    return best[1:] if best else (start, None)
+
+
+def with_ways(rows):
+    """The planes, each with the codes of the airports it flies between as far as they are known, and those airports."""
+    ports = {}
+    try:
+        with Ways() as w:
+            for p in rows:
+                del p[12:]
+                a, b = leg_of(w, p)
+                if a and b:
+                    p += [r["iata"] or r["code"] for r in (a, b)]
+                    ports.update({k: w.show(r) for k, r in zip(p[12:], (a, b)) if k not in ports})
+    except sqlite3.Error as e:
+        wrong("flight numbers", e)
+    return rows, ports
+
+
+def last_flight(j):
+    """Out of the track of its last 24 hours: the flight a plane is on now. (points in the air, the point on the ground just before, or None)"""
+    cur, ground, call, t0 = [], None, "", float(j.get("timestamp") or 0)
+    feet = lambda q: q[3] if isinstance(q[3], (int, float)) else 1e9  # noqa: E731
+    for q in j.get("trace") or []:
+        name = str((q[8] or {}).get("flight") or "").strip() if len(q) > 8 and isinstance(q[8], dict) else ""
+        if q[3] == "ground":
+            cur, ground = [], q
+        else:
+            if cur:
+                p, gap = cur[-1], q[0] - cur[-1][0]
+                slow = gap > 1200 and km(p[1], p[2], q[1], q[2]) / gap * 3600 < .6 * 1.852 * max(p[4] or 0, q[4] or 0, 120)  # it could have been on the ground meanwhile
+                if (q[6] or 0) & 2 or slow or (name and call and name != call and (gap > 600 or (feet(p) < 12000 and feet(q) < 12000))):
+                    cur, ground = [], None
+            cur.append(q)
+        call = name or call
+    return [[t0 + q[0], q[1], q[2], q[3] if isinstance(q[3], (int, float)) else None, q[7] or 0] for q in cur], ground and [t0 + ground[0], ground[1], ground[2]]
+
+
+def started(ways, pts, ground, way):
+    """(airport, time, is the time only about right?) of a start, as far as the track tells."""
+    if not pts:
+        return None, None, False
+    t, lat, lon, ft, climb = pts[0]
+    ft = 1e9 if ft is None else ft
+    if ground and t - ground[0] < 300:
+        return ways.near(ground[1], ground[2]), t, False
+    listed = sorted(((km(lat, lon, r["lat"], r["lon"]), r) for r in map(ways.port, way) if r), key=lambda q: q[0])[:1]  # of two airports close together the one on the list
+    a = (listed[0][1] if listed and listed[0][0] < 15 else ways.near(lat, lon, 15)) if ft < 12000 else None
+    if a and ft - (a["ft"] or 0) < 4000:  # the first signal came just after it left the ground
+        return a, t - max(0, ft - (a["ft"] or 0)) / 1800 * 60, False
+    a = ground and ways.near(ground[1], ground[2]) or (listed[0][1] if listed and listed[0][0] < 120 else None)
+    if a and ft < 16000 and climb > 300 and km(lat, lon, a["lat"], a["lon"]) < 120:
+        return a, t - max(0, ft - (a["ft"] or 0)) / 1800 * 60, True
+    return None, None, False
+
+
+def thin(pts, most=130):
+    """The way it came with fewer points: only those where it turns, and both ends of every part where nobody heard it (marked with 1)."""
+    if len(pts) < 2:
+        return [p[1:4] + [0] for p in pts]
+    gaps = {i for i in range(1, len(pts)) if pts[i][0] - pts[i - 1][0] > 900}
+    ends = sorted({0, len(pts) - 1} | gaps | {i - 1 for i in gaps})
+    k = math.cos(math.radians(sum(p[1] for p in pts) / len(pts)))
+
+    def keep(tol):
+        use, todo = set(ends), list(zip(ends, ends[1:]))
+        while todo:
+            a, b = todo.pop()
+            x0, y0 = pts[a][2] * k, pts[a][1]
+            dx, dy = ((pts[b][2] - pts[a][2] + 540) % 360 - 180) * k, pts[b][1] - y0
+            n, far, at = dx * dx + dy * dy, 0, 0
+            for i in range(a + 1, b):
+                px, py = ((pts[i][2] * k - x0 + 180 * k) % (360 * k)) - 180 * k, pts[i][1] - y0
+                f = max(0, min(1, (px * dx + py * dy) / n)) if n else 0
+                d = math.hypot(px - f * dx, py - f * dy)
+                if d > far:
+                    far, at = d, i
+            if far > tol:
+                use.add(at)
+                todo += [(a, at), (at, b)]
+        return sorted(use)
+    tol, use = .006, keep(.006)
+    while len(use) > max(most, 2 * len(ends)):
+        tol *= 1.7
+        use = keep(tol)
+    return [pts[i][1:4] + [int(i in gaps)] for i in use]
+
+
+far_off, far_lock = {}, threading.Lock()  # planes somebody asked for by name or follows: hex -> [row or None, when we asked, when somebody wanted it, is it on the ground?]
+far_ask = threading.Lock()  # held while we ask about them
+tracks, tracks_lock = {}, threading.Lock()  # hex -> [when we asked, flight number, the way with few points, its first point, ground]
+
+
+def newest(hx):
+    """The last thing we heard of a plane, from any area."""
+    best, t = (far_off.get(hx) or [None])[0], time.time()
+    for r in list(regions.values()):
+        if t - r.t < 900:
+            for p in r.planes:
+                if p[0] == hx and (not best or p[11] > best[11]):
+                    best = p
+    return best if best and t - best[11] / 1000 < 900 else None
+
+
+def about_one(path, fair=None):
+    """A question about single planes, wherever they are. None: not now, the requests for that are used up."""
+    s = SOURCES[-1]
+    if time.time() < s.rest or (fair and not fair()) or not s.may(ONE):
+        return None
+    return s.fetch(s.url.split("/v2/")[0] + path)
+
+
+def track_of(p, ip):
+    """The points of the flight a plane is on, asked for once per flight and again after 25 minutes."""
+    if not tracks_lock.acquire(timeout=8):  # one after the other: two people who tap the same plane need it only once
+        return None
+    try:
+        old, t = tracks.get(p[0]), time.time()
+        if old and old[1] == p[1] and t - old[0] < 1500:
+            return old
+        try:
+            j = about_one("/1/trace/full/" + p[0], fair_for(ip, 40, 10, "track ") if ip else None)
+        except Exception as e:  # noqa: BLE001 - then without it
+            wrong("track", e)
+            j = None
+        if j is None:
+            return old if old and old[1] == p[1] else None
+        if len(tracks) > 600:
+            for k in sorted(tracks, key=lambda k: tracks[k][0])[:200]:
+                del tracks[k]
+        pts, ground = last_flight(j)
+        tracks[p[0]] = [t, p[1], thin(pts), pts[:1], ground]
+        return tracks[p[0]]
+    finally:
+        tracks_lock.release()
+
+def flight(hx, ip=""):
+    """From where, to where, since when and the way it came. What isn't known is missing."""
+    if hx in hidden:
+        return None
+    p = newest(hx) or (flights([hx], ip) and newest(hx))
+    if not p:
+        return None
+    q = track_of(p, ip) if not hx.startswith("~") else None
+    with Ways() as w:
+        a, up, about = started(w, q[3], q[4], w.way(p[1])) if q else (None, None, False)
+        a, b = leg_of(w, p, a)
+        return {"now": int(time.time() * 1000), "call": p[1], "from": w.show(a), "to": w.show(b), "up": int(up * 1000) if up else None, "about": about, "later": not q and not hx.startswith("~"), "way": [[round(x[0], 4), round(x[1], 4), x[2], x[3]] for x in q[2]] if q else []}
+
+
+def keep_far(rows, t):
+    with far_lock:
+        if len(far_off) > 3000:
+            for k in sorted(far_off, key=lambda k: far_off[k][2])[:1000]:
+                del far_off[k]
+        for p in rows:
+            far_off[p[0]] = [p, t, t, False]
+
+
+def flights(hexes, ip=""):
+    """The planes somebody follows. Everybody's are asked for in one question: every three minutes, every minute when one is low, less often when most of a day's requests are used."""
+    t, s = time.time(), SOURCES[-1]
+    left = s.ones - sum(q[1] == ONE for q in list(s.asked))
+    slow = 1 if left > s.ones / 2 else 2 if left > s.ones / 5 else 4
+    heard = lambda h: (newest(h) or [0] * 12)[11] / 1000  # noqa: E731
+    pause = lambda h: slow * (60 if (newest(h) or [99999] * 8)[7] < 12000 else 180)  # noqa: E731
+    with far_lock:
+        for h in hexes:
+            far_off.setdefault(h, [None, 0, 0, False])[2] = t
+        old = [h for h in hexes if h not in hidden and max(heard(h), far_off[h][1]) <= t - pause(h) * .8]
+        ask = sorted((h for h, q in far_off.items() if t - q[2] < 400 * slow and h not in hidden), key=lambda h: far_off[h][1])[:150] if old else []
+    if ask and far_ask.acquire(blocking=False):  # while somebody else asks, what we know has to do
+        try:
+            j = about_one("/v2/hex/" + ",".join(ask), fair_for(ip, 90, 4, "far ") if ip else None)
+            if j is not None:
+                rows = {p[0]: p for p in slim(j, time.time())}
+                down = {str(a.get("hex", "")).lower() for a in j.get("ac") or [] if a.get("alt_baro") == "ground"}
+                with far_lock:
+                    for h in ask:
+                        q = far_off.setdefault(h, [None, 0, t, False])
+                        q[0], q[1], q[3] = rows.get(h) or q[0], time.time(), h in down
+        except Exception as e:  # noqa: BLE001 - next time
+            wrong("followed planes", e)
+        finally:
+            far_ask.release()
+    down = [h for h in hexes if (far_off.get(h) or [0] * 4)[3]]
+    lost = [h for h in hexes if h not in down and (far_off.get(h) or [0] * 4)[1] > heard(h) + 90]  # asked, and nobody heard them
+    rows, ports = with_ways([p[:12] for p in (newest(h) for h in hexes if h not in hidden) if p])
+    return {"now": int(time.time() * 1000), "list": rows, "ports": ports, "down": down, "lost": lost, "wait": int(min(map(pause, hexes), default=180) * 1000)}
+
+
+asked_for, REG = {}, re.compile(r"^(?:[A-Z0-9]{1,3}-[A-Z0-9]{2,5}|N[1-9]\d{0,4}[A-Z]{0,2})$")
+
+
+def names_of(s):
+    """What a flight can be called on the radio: RO391 is ROT391 there, U2 8012 is EZY8012, EJU8012 or EZS8012."""
+    m, out = re.match(r"^([A-Z]\d|\d[A-Z]|[A-Z]{2})0*(\d{1,4})([A-Z]?)$", s), [s]
+    return out + [k + m[2] + m[3] for k in LINES.get(m[1], ())] if m else out
+
+
+def find(text, ip=""):
+    """Planes in the air with this flight number or registration. like: others of the same airline on the same way, for airlines that use other numbers on the radio."""
+    s = re.sub(r"[^A-Z0-9\-]", "", text.upper())[:12]
+    s = "".join(s.split("-")) if re.match(r"^([A-Z]\d|\d[A-Z]|[A-Z]{2})-\d{1,4}[A-Z]?$", s) and s[:2] in LINES else s  # RO-391 is a flight, YR-BGA a plane
+    if len(s) < 3 or not re.search(r"[A-Z]", s) or not re.search(r"\d|-", s):
+        raise ValueError("number")
+    t = time.time()
+    old = asked_for.get(s)
+    if old and t - old[0] < 45:
+        return old[1]
+    calls, fair = names_of(s.replace("-", "")), fair_for(ip, 60, 10, "find ") if ip else None
+    out = {"list": [], "like": [], "from": None, "to": None, "ok": True}
+
+    def look(names, path):
+        have = {p[0]: p for r in list(regions.values()) if t - r.t < 45 for p in r.planes if p[1] in names or p[2].upper() == s}
+        if not have:
+            j = about_one(path + ",".join(sorted(names)), fair)
+            if j is None:
+                out["ok"] = False
+                return []
+            have = {p[0]: p for p in slim(j, time.time())}
+            keep_far(have.values(), time.time())
+        return [p for p in have.values() if p[0] not in hidden][:12]
+    try:
+        out["list"] = look({s}, "/v2/reg/") if REG.match(s) else look(set(calls), "/v2/callsign/")
+        if not out["list"] and out["ok"]:
+            with Ways() as w:
+                call = next((k for k in calls if w.way(k)), None)
+                if call:
+                    way = w.way(call)
+                    out["from"], out["to"] = w.show(w.port(way[0])), w.show(w.port(way[-1] if way[-1] != way[0] else way[-2]))
+                    line = set(sum((v for v in LINES.values() if call[:3] in v and len(v) < 4), [])) | {call[:3]}
+                    same = [r["call"] for r in w.rows("select call from ways where way = ?", "-".join(way)) if r["call"][:3] in line and r["call"] not in calls][:120]
+                    out["like"] = [p for p in look(set(same), "/v2/callsign/") if leg_of(w, p)[1]] if same else []  # only those really on that way
+    except (RuntimeError, OSError) as e:
+        wrong("search", e)
+        out["ok"] = False
+    if len(asked_for) > 2000:
+        asked_for.clear()
+    rows, out["ports"] = with_ways([p[:12] for p in out["list"] + out["like"]])
+    out["list"], out["like"] = rows[:len(out["list"])], rows[len(out["list"]):]
+    if out["ok"]:
+        asked_for[s] = (t, out)
+    return out
 
 
 # ---------------------------------------------------------------- clouds
@@ -657,7 +1065,10 @@ def watch_planes(r):
             if d > reach or now - flew.get((m["id"], p[0]), 0) < 1500:
                 continue
             flew[(m["id"], p[0])] = now
-            rows.append((m["id"], int(at * 1000), "plane", p[0], json.dumps({"flight": p[1], "reg": p[2], "type": p[3], "cat": p[4], "m": round(p[7] * .3048), "km": round(d, 1), "to": p[9]}, separators=(",", ":"))))
+            info = {"flight": p[1], "reg": p[2], "type": p[3], "cat": p[4], "m": round(p[7] * .3048), "km": round(d, 1), "to": p[9]}
+            if len(p) > 13:
+                info["way"] = [r.ports[k]["town"] for k in p[12:14]]
+            rows.append((m["id"], int(at * 1000), "plane", p[0], json.dumps(info, ensure_ascii=False, separators=(",", ":"))))
     if rows:
         with db() as c:
             c.executemany("insert into log values(?,?,?,?,?)", rows)
@@ -1142,7 +1553,7 @@ def mark_regions():
     gap = max(170, min(BRIDGE - 40, len(todo) * 86400 / (s.day / 2)))
     s.share = min(s.day // 2, int(len(todo) * 86400 / gap))
     for r in sorted(todo.values(), key=lambda r: r.t):
-        refresh(r, gap=gap, mark=True)
+        refresh(r, gap=gap, what=MARK)
 
 
 def load_old_sats():
@@ -1252,6 +1663,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not (abs(lat) <= 90 and abs(lon) <= 180):
                     raise ValueError("place")
                 return self.answer(200, planes(lat, lon, self.ip()))
+            if u.path in ("/now/flight", "/now/flights") and method == "GET":
+                hexes = q["hex"].lower().split(",")[:12]
+                if not all(HEX.match(h) for h in hexes):
+                    raise ValueError("plane")
+                if u.path == "/now/flights":
+                    return self.answer(200, flights(hexes, self.ip()))
+                r = flight(hexes[0], self.ip())
+                return self.answer(200, r) if r else self.answer(404, {"error": "gone"})
+            if u.path == "/now/find" and method == "GET":
+                return self.answer(200, {**find(q["q"], self.ip()), "now": int(time.time() * 1000)})
             if u.path == "/now/clouds" and method == "GET":
                 lat, lon = float(q["lat"]), float(q["lon"])
                 if not (abs(lat) <= 90 and abs(lon) <= 180):
@@ -1350,6 +1771,7 @@ def main():
     every(600, sats_job, 1)
     every(120, launches_job, 3)
     every(3600, about_job, 45)
+    every(3600, ways_job, 15)
     every(30, mark_regions, 20)
     every(60, keep_asked, 60)
     every(60, evening, 45, 300)

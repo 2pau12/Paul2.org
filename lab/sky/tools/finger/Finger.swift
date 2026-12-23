@@ -13,17 +13,32 @@ final class Finger: XCTestCase {
 
     func testAll() {
         continueAfterFailure = true
-        guard find() else { return }
-        sheet()
-        ways()
-        space()
-        lookUp()
-        map()
-        planes()
-        search()
-        login()
-        remind()
-        no()
+        let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
+        for name in ["A inline", "B download word", "C attachment", "D made in the page", "E https", "F webcal", "G over to Safari", "H new tab", "I no name", "J https with download word"] {
+            calendar.terminate()
+            safari.terminate()
+            pause(1)
+            XCUIDevice.shared.system.open(URL(string: "http://localhost:8141/test/ways.html")!)
+            let link = safari.webViews.links[name].firstMatch
+            guard link.waitForExistence(timeout: 40) else { say("NOT: the page is there for \(name)"); take("nothing"); continue }
+            pause(1)
+            link.tap()
+            pause(7)
+            take(name.replacingOccurrences(of: " ", with: "-"))
+            for (who, app) in [("Safari", safari), ("Calendar", calendar), ("Phone", phone)] where app.state == .runningForeground {
+                say("\(name) | \(who) in front | " + app.buttons.allElementsBoundByIndex.prefix(24).map { $0.label }.filter { !$0.isEmpty }.joined(separator: ", "))
+            }
+            if phone.alerts.firstMatch.exists { say("\(name) | asks: " + phone.alerts.firstMatch.staticTexts.allElementsBoundByIndex.map { $0.label }.joined(separator: " / ")) }
+            for (who, app) in [("Safari", safari), ("Phone", phone)] {
+                guard let b = ["View", "Download", "Open", "Allow", "Continue"].map({ app.buttons[$0].firstMatch }).first(where: { $0.exists }) else { continue }
+                let label = b.label
+                b.tap()
+                pause(6)
+                take(name.replacingOccurrences(of: " ", with: "-") + "-2")
+                say("\(name) | after \(label) in \(who) | " + [safari, calendar].filter { $0.state == .runningForeground }.flatMap { $0.buttons.allElementsBoundByIndex.prefix(24).map { $0.label } }.filter { !$0.isEmpty }.joined(separator: ", "))
+                break
+            }
+        }
         say("END")
     }
 

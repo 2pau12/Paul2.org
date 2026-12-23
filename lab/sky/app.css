@@ -225,6 +225,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 #card-s { margin: 12px 0 0; font-weight: 580; color: var(--dim); }
 .facts { display: grid; grid-template-columns: 1fr 1fr; margin: 22px 0 8px; border-top: 1px solid var(--line); }
 .facts > div { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.facts > :nth-child(odd) { padding-right: 14px; } /* long names on the left must not run into the right column */
 .facts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .facts dt { font-size: 13.5px; color: var(--dim); }
 .facts dd { margin: 1px 0 0; font-size: 18px; font-weight: 640; letter-spacing: -.012em; font-variant-numeric: tabular-nums; }

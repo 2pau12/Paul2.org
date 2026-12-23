@@ -487,13 +487,19 @@ export default {
   "at {0}": "op {0}",
   "{0}: what's flying over you": "{0}: wat vliegt er boven je",
 
-  // confirm.js
+  // calendar.js
+  "Add to my calendar": "In mijn agenda zetten",
+  "{0}. Your calendar reminds you 10 minutes before.": "{0}. Je agenda herinnert je er 10 minuten van tevoren aan.",
+  "A window opens: add it there. After that you can close this page.": "Er gaat een venster open: voeg het daar toe. Daarna kun je deze pagina sluiten.",
+  "That didn't work": "Dat lukte niet",
+  "Go back to the map and press \"Remind me\" once more.": "Ga terug naar de kaart en druk nog een keer op ‘Herinner me’.",
   "To the map": "Naar de kaart",
+
+  // confirm.js
   "This link is too old": "Deze link is te oud",
   "Or it was used before. Open your account on the map and ask for a new one.": "Of hij is al gebruikt. Open je account op de kaart en vraag een nieuwe aan.",
   "Your email is confirmed": "Je e-mailadres is bevestigd",
   "Your markers stay, and you can log in on every device.": "Je markeringen blijven, en je kunt op elk apparaat inloggen.",
-  "That didn't work": "Dat lukte niet",
   "Open the link again in a few minutes.": "Open de link over een paar minuten nog een keer.",
   "Save it": "Opslaan",
   "New password, at least 8 characters": "Nieuw wachtwoord, minstens 8 tekens",

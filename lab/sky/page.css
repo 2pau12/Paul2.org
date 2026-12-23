@@ -28,6 +28,7 @@ button { font: inherit; font-weight: 680; font-size: 16px; color: var(--on-sun);
 button:active, button:hover { filter: brightness(.94); }
 .go { display: inline-block; font-weight: 680; font-size: 16px; line-height: 48px; color: var(--on-sun); background: var(--sun); padding: 0 24px; border-radius: 10px; margin-top: 26px; text-decoration: none; }
 .go:hover { filter: brightness(.94); }
+.small { margin-top: 20px; font-size: 15px; color: var(--dim); max-width: 34em; text-wrap: pretty; }
 .field { display: block; margin-top: 26px; }
 .field span { display: block; font-size: 15px; color: var(--dim); margin-bottom: 7px; }
 .field input { width: 100%; max-width: 420px; height: 50px; border: 1px solid transparent; border-radius: 10px; background: var(--raise); padding: 0 16px; font: inherit; color: var(--ink); -webkit-appearance: none; appearance: none; }

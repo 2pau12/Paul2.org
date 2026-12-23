@@ -15,7 +15,7 @@ import { declination } from './vendor/compass.js';
 import { logo, NAME } from './brand.js';
 import * as moves from './moves.js';
 import { makeAccount } from './account.js';
-import { makeRemind } from './remind.js';
+import { makeRemind, save } from './remind.js';
 import { makeMarks, pin } from './marks.js';
 import { search, loadTowns, townsReady, townAt } from './search.js';
 import { pull } from './pull.js';
@@ -437,7 +437,6 @@ function paintNext() {
   if (!ev.length) { const p = later[0]; ol.append(el('li', '', '')); ol.firstChild.append(el('time', '', p ? dayWord(p.start.t) : ''), el('span', '', p ? tr('The next space station you can see comes at {0}.', W.hm(p.start.t)) : S.passes.stations ? tr('Nothing bright passes over you in the next days.') : S.sats || !satTries ? tr('Working it out.') : tr('Waiting for the satellites.'))); }
 }
 const ics = (e) => reminder.open(e, `${dayWord(e.t)}, ${[].concat(about1(e.t, !!e.about)).join(' ')}`, inside(e.pic, 190, 104));
-function save(blob, name) { const a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); } // an iPhone opens a reminder in its calendar at once: one tap adds it
 
 /* ---------- rockets ---------- */
 const soon = () => S.launches.filter((q) => { const past = real() - q.t; return launchTime(q) !== null && !launch.isOver(q) && (launch.isOff(q) ? launch.isFlying(q, real()) : q.exact === 'DAY' ? Math.floor(q.t / 864e5 + 1) * 864e5 > real() : past < (launch.isHeld(q) ? 12 : 3) * 36e5); });
@@ -774,7 +773,7 @@ const up = makeUp({
   count: () => (S.over || []).filter((o) => { const v = earth.satAt(o.i); return v && Math.abs((Math.hypot(...v) - 1) * EARTH_KM - 35786) < 150; }).length, // satellites that stand still above your horizon
   place: () => (S.how === 'gps' && S.acc <= 200 ? tr('at your exact spot') : S.how === 'typed' ? tr('at {0}', `${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}`) : whereIs(S.town)),
 });
-const reminder = makeRemind({ save }), account = makeAccount({ keep, save, changed: (inside) => marks.changed(inside), more: (t) => marks.all(t) });
+const reminder = makeRemind(), account = makeAccount({ keep, save, changed: (inside) => marks.changed(inside), more: (t) => marks.all(t) });
 // A view that fills the screen: the page behind it rests, and afterwards the keyboard is back where it was.
 let opener = null; const behind = (off) => { for (const k of ['map', 'top', 'find', 'tools', 'time', 'tabs', 'scroll']) $('#' + k).inert = off; };
 function cover(at) { opener = at; behind(true); if (look.isOpen) look.focus(); }

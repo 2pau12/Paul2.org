@@ -487,13 +487,19 @@ export default {
   "at {0}": "la {0}",
   "{0}: what's flying over you": "{0}: ce zboară deasupra ta",
 
-  // confirm.js
+  // calendar.js
+  "Add to my calendar": "Adaugă în calendarul meu",
+  "{0}. Your calendar reminds you 10 minutes before.": "{0}. Calendarul îți amintește cu 10 minute înainte.",
+  "A window opens: add it there. After that you can close this page.": "Se deschide o fereastră: adaugă evenimentul acolo. După aceea poți închide pagina.",
+  "That didn't work": "Nu a mers",
+  "Go back to the map and press \"Remind me\" once more.": "Întoarce-te la hartă și apasă încă o dată pe „Amintește-mi”.",
   "To the map": "La hartă",
+
+  // confirm.js
   "This link is too old": "Linkul e prea vechi",
   "Or it was used before. Open your account on the map and ask for a new one.": "Sau a fost deja folosit. Deschide-ți contul pe hartă și cere unul nou.",
   "Your email is confirmed": "Adresa ta de e-mail e confirmată",
   "Your markers stay, and you can log in on every device.": "Reperele tale rămân și te poți conecta de pe orice dispozitiv.",
-  "That didn't work": "Nu a mers",
   "Open the link again in a few minutes.": "Deschide linkul din nou în câteva minute.",
   "Save it": "Salvează",
   "New password, at least 8 characters": "Parolă nouă, cel puțin 8 caractere",

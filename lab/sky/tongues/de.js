@@ -487,13 +487,19 @@ export default {
   "at {0}": "bei {0}",
   "{0}: what's flying over you": "{0}: was gerade über dich fliegt",
 
-  // confirm.js
+  // calendar.js
+  "Add to my calendar": "In meinen Kalender eintragen",
+  "{0}. Your calendar reminds you 10 minutes before.": "{0}. Dein Kalender erinnert dich 10 Minuten vorher.",
+  "A window opens: add it there. After that you can close this page.": "Es geht ein Fenster auf: Füge den Termin dort hinzu. Danach kannst du diese Seite schließen.",
+  "That didn't work": "Das hat nicht geklappt",
+  "Go back to the map and press \"Remind me\" once more.": "Geh zurück zur Karte und drück noch einmal auf „Erinnere mich“.",
   "To the map": "Zur Karte",
+
+  // confirm.js
   "This link is too old": "Dieser Link ist zu alt",
   "Or it was used before. Open your account on the map and ask for a new one.": "Oder er wurde schon benutzt. Öffne dein Konto auf der Karte und lass dir einen neuen schicken.",
   "Your email is confirmed": "Deine E-Mail-Adresse ist bestätigt",
   "Your markers stay, and you can log in on every device.": "Deine Markierungen bleiben, und du kannst dich auf jedem Gerät anmelden.",
-  "That didn't work": "Das hat nicht geklappt",
   "Open the link again in a few minutes.": "Öffne den Link in ein paar Minuten noch einmal.",
   "Save it": "Speichern",
   "New password, at least 8 characters": "Neues Passwort, mindestens 8 Zeichen",

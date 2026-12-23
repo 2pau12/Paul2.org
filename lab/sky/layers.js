@@ -7,7 +7,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
 const FLOORS = [
   { id: 'far', lo: 30000, hi: 1e9, go: 35786, b: 'TV and weather', t: '36,000 km', pic: 'tv' },
-  { id: 'nav', lo: 2000, hi: 30000, go: 20200, b: 'GPS and others', t: '20,000 km', pic: 'navigation' },
+  { id: 'nav', lo: 2000, hi: 30000, go: 20200, b: 'GPS and others', t: '20,000 km', pic: 'gps3' },
   { id: 'mid', lo: 650, hi: 2000, go: 1200, b: 'OneWeb, weather', t: '650 to 2,000 km', pic: 'oneweb' },
   { id: 'low', lo: 100, hi: 650, go: 480, b: 'Starlink, cameras', t: 'Under 650 km', pic: 'starlink' },
 ];

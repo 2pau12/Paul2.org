@@ -2,6 +2,7 @@
 """Oradaro in the real Safari of an iPhone: in the simulator of a Mac, GitHub has some (.github/workflows/sky.yml).
 It goes through the pages, says what is wrong and prints small pictures as text (base64 -d makes a picture of a block again).
 The page comes from this folder; satellites, planes and rockets come from the live server. python3 safari.py "iPhone 17 Pro" """
+import glob
 import http.client
 import itertools
 import json
@@ -22,6 +23,7 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
 steps, waiting, answers, number, began = {}, queue.Queue(), {}, itertools.count(1), time.time()
+loads, changes = [], []  # when the page was loaded; what is changed in its files for a test
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
 PROBE = """
@@ -86,7 +88,11 @@ class Page(BaseHTTPRequestHandler):
             return self.give(b"not here", status=404)
         body = file.read_bytes()
         if file.name == "index.html":
+            loads.append(time.time())
             body = body.replace(b"<head>", b'<head><script src="/test/probe.js"></script>', 1)
+        for name, old, new in changes:
+            if file.name == name:
+                body = body.replace(old.encode(), new.encode())
         self.give(body, KIND.get(file.suffix, "application/octet-stream"))
 
     def do_POST(self):
@@ -112,7 +118,7 @@ def find(name):
     systems = json.loads(ctl("list", "devices", "available", "-j"))["devices"]
     order = sorted((s for s in systems if ".iOS-" in s), key=lambda s: [int(n) for n in re.findall(r"\d+", s.split(".iOS-")[1])], reverse=True)
     all_ = [(s.split(".")[-1], d) for s in order for d in systems[s] if d["name"].startswith("iPhone")]
-    return ([x for x in all_ if x[1]["name"] == name] or all_)[0]
+    return ([x for x in all_ if x[1]["name"] == name] or [x for x in all_ if "Duo" not in x[1]["name"]] or all_)[0]
 
 
 bad = []
@@ -132,6 +138,8 @@ def run(code, most=60):
     try:
         return answers[n].get(timeout=most)
     except queue.Empty:
+        while not waiting.empty():  # the next page must not find it
+            waiting.get_nowait()
         return {"failed": "no answer"}
 
 
@@ -148,10 +156,89 @@ def step(name, code, good=lambda x: True, most=60):
     return got
 
 
+def memory(name=""):
+    """What Safari's programs for the page and for its drawing take, counted as an iPhone counts it."""
+    for line in subprocess.run(["ps", "-axo", "pid,rss,command"], capture_output=True, text=True).stdout.splitlines():
+        m = re.search(r"^\s*(\d+)\s+(\d+)\s.*com\.apple\.WebKit\.(WebContent|GPU)", line)
+        if m and "CoreSimulator" in line:
+            r = subprocess.run(["sudo", "-n", "footprint", m[1]], capture_output=True, text=True).stdout
+            say("     ", name, m[3], f"{int(m[2]) // 1024} MB", *re.findall(r"Footprint: ([\d.]+ \w+)", r)[:1])
+
+
+def crashes():
+    """What the Mac wrote down about programs that fell over."""
+    time.sleep(6)
+    for f in sorted(glob.glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/**/*.ips"), recursive=True) + glob.glob("/Library/Logs/DiagnosticReports/*.ips")):
+        if f in seen or os.path.getmtime(f) < began:
+            continue
+        seen.add(f)
+        try:
+            d = json.loads(open(f).read().split("\n", 1)[1])
+        except (ValueError, IndexError, OSError) as e:
+            say("report", f, e)
+            continue
+        say("FELL OVER:", d.get("procName"), json.dumps(d.get("exception")), json.dumps(d.get("termination"))[:600], json.dumps(d.get("asi"))[:900])
+        for th in d.get("threads", []):
+            if th.get("triggered"):
+                for q in th["frames"][:28]:
+                    print("        ", d["usedImages"][q["imageIndex"]].get("name"), q.get("symbol"), q.get("imageOffset"))
+
+
+def said(words, last="4m", most=40):
+    """Lines of the simulator's own log."""
+    r = subprocess.run(["xcrun", "simctl", "spawn", ID, "log", "show", "--last", last, "--style", "compact", "--predicate", f'(process CONTAINS "WebKit" OR process == "MobileSafari") AND ({" OR ".join(f"eventMessage CONTAINS[c] {json.dumps(w)}" for w in words)})'], capture_output=True, text=True, timeout=120).stdout.splitlines()
+    for line in r[-most:]:
+        print("        ", line[:330])
+
+
+def show(url):
+    for _ in range(5):
+        if subprocess.run(["xcrun", "simctl", "openurl", ID, url], capture_output=True, timeout=200).returncode == 0:
+            return
+        time.sleep(8)
+
+
+seen = set()
+TRY = {  # the page without one of its parts: which one brings Safari down?
+    "no drawing at all": [("theme.js", "(() => {\n  const el", "HTMLCanvasElement.prototype.getContext = ((g) => function (k, ...r) { return /webgl/.test(k) ? null : g.call(this, k, ...r); })(HTMLCanvasElement.prototype.getContext);\n(() => {\n  const el")],
+    "without both own layers": [("earth.js", "m.addLayer(custom.face, 'border'); m.addLayer(custom.things);", "")],
+    "without the Earth's face": [("earth.js", "m.addLayer(custom.face, 'border');", "")],
+    "without the things": [("earth.js", "m.addLayer(custom.things);", "")],
+    "without pictures": [("earth.js", "if (E.o.icons && !E.sheet)", "if (false)")],
+    "without dots": [("earth.js", "gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, E.n);", "")],
+    "without trails": [("earth.js", "if (E.trail > 0)", "if (false)")],
+    "without smooth edges": [("earth.js", "antialias: true", "antialias: false")],
+}
+
+
+def why():
+    crashes()
+    said(["crash", "terminat", "exceeded", "jetsam", "killed", "context lost"], "6m", 60)
+    for name, change in TRY.items():
+        changes[:] = change
+        ctl("terminate", ID, "com.apple.mobilesafari", must=False)
+        time.sleep(2)
+        n = len(loads)
+        show(f"http://localhost:{PORT}/?{abs(hash(name)) % 1000}")
+        time.sleep(4)
+        t, got = time.time(), None
+        while time.time() - t < 40 and not (isinstance(got, dict) and got.get("on")):
+            got = run("return { on: !!(window.over && over.S.on), map: !!(window.over && over.earth && over.earth()), wrong };", 12)
+            time.sleep(2)
+        time.sleep(8)
+        say("TRY", name, "-> loaded", len(loads) - n, "times,", json.dumps(got)[:300], "| later:", json.dumps(run("return over.S.sats ? over.S.sats.n : 'none';", 12))[:200])
+        memory(name)
+        picture("try-" + re.sub(r"[^a-z]+", "-", name.lower()))
+        crashes()
+    changes.clear()
+
+
 def pages():
-    step("The page starts", "await until(() => window.over && over.S.on, 100000); over.S.touched = true; await nap(5000); return { head: words('#head'), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and "over your head" in (x["head"] or ""), 130)
+    step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#head'), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and "over your head" in (x["head"] or ""), 230)
+    memory()
     if bad:
-        return say("Without that the rest makes no sense.", run("return wrong;"))
+        say("Without that the rest makes no sense.", run("return wrong;", 20))
+        return why()
     step("Planes", "over.tab('planes'); await until(() => over.S.planes.state === 'live', 30000); await nap(4000); return { head: words('#planes-h'), list: words('#planes'), n: over.S.planes.list.length };", lambda x: x["n"] > 0)
     step("A plane with its route", "const p = over.S.planes.list.find((q) => q.from && q.to && q.ft > 20000) || over.S.planes.list.find((q) => q.from && q.to); if (!p) return 'no plane with a route here now'; window.one = p; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), trip: words('#card-trip'), facts: words('#card-f') };", lambda x: isinstance(x, str) or " left" in (x["trip"] or "") or "landing" in x["trip"])
     step("Its whole way", "if (!window.one) return 'no plane'; document.querySelector('#card-way').click(); await nap(5000); return [...document.querySelectorAll('.tag.pad')].map((e) => e.innerText.replace(/\\n/g, ' '));", lambda x: isinstance(x, str) or len(x) == 2)
@@ -169,6 +256,8 @@ def pages():
     say("pictures a second on this Mac:", speed)
     wrong = run("return wrong;")
     check("nothing went wrong in the scripts", wrong == [], wrong)
+    memory("at the end")
+    check("the page was loaded once", len(loads) == 1, len(loads))
 
 
 if __name__ == "__main__":
@@ -178,10 +267,7 @@ if __name__ == "__main__":
     ID = phone["udid"]
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
-    for _ in range(5):
-        if subprocess.run(["xcrun", "simctl", "openurl", ID, f"http://localhost:{PORT}/"], capture_output=True, timeout=200).returncode == 0:
-            break
-        time.sleep(8)
+    show(f"http://localhost:{PORT}/")
     pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"

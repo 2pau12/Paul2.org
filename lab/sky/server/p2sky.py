@@ -446,7 +446,7 @@ def bearing(a, b, c, d):
 
 def leg_of(ways, p, start=None):
     """(from, to) for a plane, from the list. Numbers are used again and lists get old, so only when the plane really flies that way:
-    tested with 132 recorded flights, 121 right, 2 wrong, the others not shown. start: the airport it was seen starting from."""
+    tested with 136 recorded flights, 125 right, 2 wrong, the others not shown. start: the airport it was seen starting from."""
     call, lat, lon, ft, track, climb = p[1], p[5], p[6], p[7], p[9], p[10]
     way, best = [ways.port(k) for k in ways.way(call)], None
     for a, b in zip(way, way[1:]):

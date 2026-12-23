@@ -327,6 +327,11 @@ def remind():
         time.sleep(7)
         picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me-{name.replace(' ', '-')}")
         say("Remind me,", name + ":", run("return [location.href, words('#remind')];", 15))
+    t = int(time.time()) + 7200  # what a browser that can't do it hands over to Safari
+    r = subprocess.run(["xcrun", "simctl", "openurl", ID, f"x-safari-https://{LIVE}/now/remind.ics?t={t}&e={t + 300}&a=From%20another%20browser"], capture_output=True, text=True, timeout=100)
+    check("another browser can hand the file to Safari", r.returncode == 0, r.stderr)
+    time.sleep(9)
+    picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me-from-another-browser")
 
 
 def listen(box, stop):

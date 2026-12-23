@@ -22,19 +22,21 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
     }
     return [...out].sort((a, b) => a[1] - b[1]).slice(0, MOST).map((q) => q[0]);
   }
+  // While the map is being moved ("look") our server only sends what it has anyway. Where it comes to rest the other planes are asked for too: a place somebody only passes isn't worth one of our few questions.
+  const RESTS = 700; let looked = 0, view = '', seen = '', stirred = 0;
   async function ask() {
     clearTimeout(timer); if (busy) { again = true; return; } if (!on()) { timer = setTimeout(ask, 2000); if (list.length && !h.shown()) draw(); return; }
-    const want = cells(); let wait = 6000; if (!want.length) { h.missing(0); timer = setTimeout(ask, wait); return; } const was = self.off; busy = true; again = false; if (want.filter((k) => !got.has(k)).length > want.length * .2) h.missing(null);
+    const want = cells(), look = performance.now() - stirred < RESTS; let wait = 6000; if (!want.length) { h.missing(0); timer = setTimeout(ask, wait); return; } const was = self.off; busy = true; again = false; if (want.filter((k) => !got.has(k)).length > want.length * .2) h.missing(null);
     try {
-      const r = await fetch(`/now/wide?c=${want.map((k) => `${k}.${got.has(k) ? got.get(k).v : 0}`).join(',')}`); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = Date.now() - j.now + h.S.skew; // times count from this device's clock
-      for (const [a, b, v, c] of j.cells) got.set(`${a}.${b}`, { v, t: Date.now(), src: c.src, list: read(c, c.planes, lag) }); wait = clamp(j.wait, 100, 60000); off = j.ok ? 0 : Date.now() + 9e4; if (j.cells.length) gather(); h.missing(j.ok && on() ? j.miss : 0);
+      const r = await fetch(`/now/wide?c=${want.map((k) => `${k}.${got.has(k) ? got.get(k).v : 0}`).join(',')}${look ? '&look=1' : ''}`); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = Date.now() - j.now + h.S.skew; // times count from this device's clock
+      for (const [a, b, v, c] of j.cells) got.set(`${a}.${b}`, { v, t: Date.now(), src: c.src, list: read(c, c.planes, lag) }); wait = look ? Math.max(50, stirred + RESTS - performance.now()) : clamp(j.wait, 100, 60000); off = j.ok ? 0 : Date.now() + 9e4; if (j.cells.length) gather(); h.missing(j.ok && on() ? j.miss : 0);
     } catch { wait = 15000; off = Date.now() + 2e4; h.missing(0); }
     busy = false; timer = setTimeout(ask, again ? 50 : wait); if (self.off && !was) h.broken();
   }
-  // The map was moved or zoomed: cells that nobody has asked for yet are asked for at once. This is done right after a picture was drawn, because what lies under the screen is read from the last picture.
-  let looked = 0, view = ''; function moved() {
-    const t = performance.now(); if (t - looked < 300) return; const m = h.earth().map, c = m.getCenter(), v = [m.getZoom().toFixed(2), c.lat.toFixed(1), c.lng.toFixed(1), Math.round(h.free().low / 40)].join(); if (v === view) return;
-    view = v; looked = t; if (cells().some((k) => !got.has(k))) ask();
+  // The map was moved or zoomed: there may be cells nobody has asked for yet. This is done right after a picture was drawn, because what lies under the screen is read from the last picture.
+  function moved() {
+    const t = performance.now(), m = h.earth().map, c = m.getCenter(), v = [m.getZoom().toFixed(2), c.lat.toFixed(1), c.lng.toFixed(1)].join(); if (v !== view) { view = v; stirred = t; }
+    if (t - looked < 300) return; looked = t; const k = v + Math.round(h.free().low / 40); if (k === seen) return; seen = k; if (cells().some((k) => !got.has(k))) ask();
   }
   function gather() {
     const all = self.all = new Map(), t = Date.now(); for (const [k, c] of got) if (t - c.t > 66e4) got.delete(k); else for (const p of c.list) { const o = all.get(p.hex); if (!o || o.at < p.at) { p.wide = true; all.set(p.hex, p); } }

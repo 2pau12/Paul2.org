@@ -535,17 +535,17 @@ def todo(mine, now):
     return out + [(c, REST) for c in sorted((c for c in mine if c.gap(many) <= now - c.t < SHOWN), key=lambda c: c.t)]
 
 
-def wide(want, ip=""):
-    """The planes of the cells a page shows. want: (row, column, version the page has), the middle of the map first. The answer holds only what is new for this page, and how much of what is probably there is still missing (miss, percent)."""
+def wide(want, ip="", look=False):
+    """The planes of the cells a page shows. want: (row, column, version the page has), the middle of the map first. The answer holds only what is new for this page, and how much of what is probably there is still missing (miss, percent). look: the map is still being moved, so only what is here anyway is wanted. A place somebody only passes isn't worth a request."""
     now = time.time()
     s = next((s for s in SOURCES if s.box), None)
     with cells_new:
         tidy_cells(now)
         mine = [(cells.setdefault((i, j), Cell(i, j)), v) for i, j, v in want]
-        for c, _ in mine:
+        for c, _ in [] if look else mine:
             c.wanted = now
         more, fair = 0, fair_for(ip, 1000, 26, "w") if ip else None
-        for c, room in todo([c for c, _ in mine], now):
+        for c, room in [] if look else todo([c for c, _ in mine], now):
             if c.busy or now - c.tried < 15:
                 continue
             x = None  # who is asked: where many planes are missing also the second source, for a few cells
@@ -560,7 +560,7 @@ def wide(want, ip=""):
                 fair()
             c.ask(x, now)
         fresh = lambda: [c for c, v in mine if c.t and c.v != v and time.time() - c.t < SHOWN]  # noqa: E731
-        while not fresh() and any(c.busy for c, _ in mine) and time.time() < now + 3:
+        while not look and not fresh() and any(c.busy for c, _ in mine) and time.time() < now + 3:
             cells_new.wait(now + 3 - time.time())
         t, new, busy, ok = time.time(), fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and sum(q[1] == WIDE for q in list(s.asked)) < s.wide  # not ok: the page asks for the area in the middle of the map instead
         many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
@@ -1927,11 +1927,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not (abs(lat) <= 90 and abs(lon) <= 180):
                     raise ValueError("place")
                 return self.answer(200, planes(lat, lon, self.ip()))
-            if u.path == "/now/wide" and method == "GET":  # c=row.column.version,...
+            if u.path == "/now/wide" and method == "GET":  # c=row.column.version,...  look=1: the map is still being moved
                 want = [tuple(int(x) for x in k.split(".")) for k in q["c"].split(",")[:90]]
                 if not all(len(k) == 3 and 0 <= k[0] < ROWS and 0 <= k[1] < columns(k[0]) for k in want):
                     raise ValueError("cells")
-                return self.answer(200, wide(want, self.ip()))
+                return self.answer(200, wide(want, self.ip(), "look" in q))
             if u.path in ("/now/flight", "/now/flights") and method == "GET":
                 hexes = q["hex"].lower().split(",")[:12]
                 if not all(HEX.match(h) for h in hexes):

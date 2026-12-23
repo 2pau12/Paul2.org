@@ -224,7 +224,12 @@ async function getClouds() {
 }
 const cloud = (t) => T.cloudAt(S.clouds, t);
 let planeTimer = 0, planeNext = 0, askedAt = null;
-const planesWanted = () => S.layer === 'planes' || look.isOpen || up.isOpen || $('#search').open || (!!S.sel && S.sel.kind === 'plane'); // our source allows only so many questions a day
+// Our source allows only so many questions a day. A page that was left open on some desk must not use them up for everybody: after a quarter of an hour without a touch it rests.
+let touchedAt = Date.now(); const resting = () => !look.isOpen && Date.now() - touchedAt > 15 * 60000;
+function awake() { const was = resting(); touchedAt = Date.now(); if (was) { listen(); if (page === 'planes') paintNow(); } }
+let mouse = ''; addEventListener('pointermove', (e) => { const k = e.screenX + ' ' + e.screenY; if (k !== mouse) { mouse = k; awake(); } }, { passive: true, capture: true }); // it also comes when only the page moved under the mouse
+for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, awake, { passive: true, capture: true });
+const planesWanted = () => !resting() && (S.layer === 'planes' || look.isOpen || up.isOpen || $('#search').open || (!!S.sel && S.sel.kind === 'plane'));
 const listen = () => { clearTimeout(planeTimer); planeTimer = setTimeout(getPlanes, Math.max(0, planeNext - Date.now())); };
 async function planesAt(lat, lon) { // only the rough area is sent, never the exact spot
   const r = await fetch(`${PLANES}?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`); if (!r.ok) throw new Error(String(r.status));
@@ -352,9 +357,9 @@ function paintNow() {
   layers.set(all.sats);
 }
 function paintPlanes(t) {
-  let l = all.planes; const off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), n = l.filter((o) => o.head).length, h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = off ? 'off' : wait ? 'wait' : n;
-  if (h.key !== key) { h.key = key; h.replaceChildren(...(off ? ['No signals from planes'] : wait ? ['Listening for planes'] : n ? [num(n), n === 1 ? ' plane is over your head right now' : ' planes are over your head right now'] : ['No plane is over your head right now'])); }
-  const say = off ? 'So none are shown, this page never guesses one. It tries again by itself.' : wait ? '' : planeFade() < .5 && !earth.none ? 'Zoom in to see planes on the map.' : n ? `${one.see.why}.` : soonest ? `The next one is over you ${W.inTime(Math.max(6e4, soonest.soon * 1000))}.` : one ? `The closest one is ${W.far(one.r.ground)} away.` : 'And none is near you.', pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
+  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), n = l.filter((o) => o.head).length, h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n;
+  if (h.key !== key) { h.key = key; h.replaceChildren(...(rest ? ['The planes are taking a break'] : off ? ['No signals from planes'] : wait ? ['Listening for planes'] : n ? [num(n), n === 1 ? ' plane is over your head right now' : ' planes are over your head right now'] : ['No plane is over your head right now'])); }
+  const say = rest ? 'Nobody has touched this page for a while. Touch or click it anywhere and they come back.' : off ? 'So none are shown, this page never guesses one. It tries again by itself.' : wait ? '' : planeFade() < .5 && !earth.none ? 'Zoom in to see planes on the map.' : n ? `${one.see.why}.` : soonest ? `The next one is over you ${W.inTime(Math.max(6e4, soonest.soon * 1000))}.` : one ? `The closest one is ${W.far(one.r.ground)} away.` : 'And none is near you.', pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
   if (Date.now() - orderAt > 5000 || !order.length) { order = l.map((o) => o.id); orderAt = Date.now(); } else { const at = new Map(order.map((k, i) => [k, i])); l = [...l].sort((a, b) => (at.get(a.id) ?? 999) - (at.get(b.id) ?? 999)); } // not a new order every second
   planeList(l.slice(0, S.most), (o) => ({ name: W.planeWords(o.p).title, sub: air.route(o.p) || `${highWords(o.r.m / 1000)} high`, val: o.head ? 'over you' : W.far(o.r.ground), small: '', on: o.head, dir: upTo(o.r), thing: planeThing(o.p), face: facing(o.p, o.r) }), (o) => select({ kind: 'plane', hex: o.hex }, true));
   $('#more').hidden = l.length <= 4; flights.paint(Date.now() + S.skew);
@@ -694,7 +699,7 @@ function controls() {
   $('#credit-b').onclick = () => fold(false); if (innerWidth < 300 || innerHeight < 330) fold(true); else setTimeout(() => fold(true), 8e3);
   $('#live').onclick = () => { if (!live()) goLive(); }; $('#fast').onclick = () => { if (S.speed > 1) { if (Math.abs(now() - Date.now()) < 9e4) goLive(); else goTo(now(), 1); } else goTo(now(), 60); };
   const d = $('#search'); $('#q').oninput = find; $('#q-x').onclick = () => { $('#q').value = ''; find(); $('#q').focus(); }; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close();
-  addEventListener('resize', () => { if (earth) pad(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (S.sats) { if (live() && S.k1 && now() > S.k1.t) restart(); getPlanes(); } if (Date.now() - (S.sats ? satAt + 3 * 36e5 : 0) > 0) getSats(); if (Date.now() - askedPasses > 15 * 60000) { getLaunches(); getClouds(); askPasses(); } });
+  addEventListener('resize', () => { if (earth) pad(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) return; awake(); if (S.sats) { if (live() && S.k1 && now() > S.k1.t) restart(); getPlanes(); } if (Date.now() - (S.sats ? satAt + 3 * 36e5 : 0) > 0) getSats(); if (Date.now() - askedPasses > 15 * 60000) { getLaunches(); getClouds(); askPasses(); } });
   addEventListener('online', () => { if (!S.sats) getSats(); getPlanes(); }); $('#sats-msg button').onclick = () => { satTries = 0; getSats(); };
   addEventListener('keydown', (e) => { const busy = d.open || account.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (e.key === 'Escape' && up.isOpen) return up.close(); if (e.key === 'Escape' && S.sel && !d.open && !account.open) back(); if (e.key === '/' && !busy && !up.isOpen) { e.preventDefault(); $('#find').click(); } });
 }
@@ -729,7 +734,7 @@ function paintBell() { // the message in the evening: only for people who have a
 }
 const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad, flyTo, earth: () => earth, tags: () => { refreshTags(); paintBell(); }, exact: (tell) => exact(false, tell), openSearch, stand, tab, wind: E.wind });
 const flights = air.makeFlights({
-  keep, now: () => Date.now() + S.skew, wanted: () => live() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
+  keep, now: () => Date.now() + S.skew, wanted: () => live() && !resting() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
   changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(Date.now() + S.skew); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
   open: (p) => { S.planes.list = mix(S.planes.list); trails(); select({ kind: 'plane', hex: p.hex }, 'whole'); },
 });

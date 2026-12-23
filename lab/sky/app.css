@@ -251,12 +251,6 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 #marks-p { color: var(--soft); text-wrap: pretty; margin-top: 10px; }
 #marks .acts, .list .acts { display: flex; align-items: center; gap: 20px; }
 #marks > .acts { margin-top: 18px; }
-#bell:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 10px; padding: 14px 0 15px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-#bell b { display: block; font-weight: 640; } #bell span span { display: block; margin-top: 1px; font-size: 14.5px; line-height: 1.35; color: var(--dim); text-wrap: pretty; }
-#bell-b { flex: none; width: 52px; height: 32px; padding: 3px; border-radius: 16px; background: var(--faint); transition: background .15s; }
-#bell-b i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; }
-#bell-b[aria-checked=true] { background: var(--sun); } #bell-b[aria-checked=true] i { transform: translateX(20px); background: var(--on-sun); }
-#bell-b:disabled { opacity: .5; }
 .list .acts { padding: 0 0 12px 55px; margin-top: -4px; }
 .list .acts button { display: inline; width: auto; padding: 4px 0; }
 .list .pin { width: 30px; height: 41.8px; justify-self: center; }

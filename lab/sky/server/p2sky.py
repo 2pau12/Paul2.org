@@ -163,17 +163,17 @@ ONES = 110                 # so many of a day's requests may be about single fli
 class Source:
     """One provider of live planes, and how often it may be asked."""
 
-    def __init__(self, name, gap, minute, day, url, headers=None, box="", wide=0):
+    def __init__(self, name, gap, minute, day, url, headers=None, box="", wide=0, keep=0):
         self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
         self.asked, self.rest = asked_before(name), 0  # asked: (when, what for), what for: AREA, MARK, ONE or WIDE
-        self.box, self.wide = box, wide  # the address for a piece of the map, and how many of a day's requests may be about those
+        self.box, self.wide, self.keep = box, wide, keep  # the address for a piece of the map (without one: around its middle), how many of a day's requests may be about those, and how many of a minute's they always leave for the areas
         self.share, self.ones = 0, ONES  # how many of a day's requests belong to the markers, and how many may be about single flights
-        self.lock, self.tight = threading.Lock(), 0  # tight: when an area had to wait because the minute was full
+        self.lock, self.tight, self.hungry = threading.Lock(), 0, 0  # tight: when an area had to wait because the minute was full; hungry: when that happened to somebody who missed most of the planes on the map
         self.failed, self.wide_rest = 0, 0           # pieces of the map: how often in a row it didn't work, and until when they are left alone
         self.no_time, self.no = 0, []                # no_time: how often in a row it was too busy for the rest; no: what it said when it sent no planes, see note()
 
-    def may(self, what=0, again=False):
-        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. again: a question it had no time for is asked once more, four places a minute are kept for those."""
+    def may(self, what=0, room=1.0):
+        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. room: how much of a minute's requests for the map this one may use, see FIRST."""
         t = time.time()
         with self.lock:
             self.asked = [q for q in self.asked if q[0] > t - 86400]
@@ -182,8 +182,8 @@ class Source:
             last = [q[1] for q in self.asked if q[0] > t - 60]
             if what == WIDE:  # the areas come first: these get what is left of a minute, and never all of it
                 left = 1 - n[WIDE] / max(1, self.wide)
-                most = min(self.minute - max(8, last.count(AREA) + 3) - last.count(MARK), 99 if left > .4 else 12 if left > .15 else 6)  # little left of the day's: slower, so that it lasts
-                full = full or last.count(WIDE) >= most + 4 * again or t - self.tight < 45 or t < self.wide_rest
+                most = min(self.minute - max(self.keep, last.count(AREA) + 2) - last.count(MARK), 99 if left > .4 else 12 if left > .15 else 6)  # little left of the day's: slower, so that it lasts
+                full = full or last.count(WIDE) >= most * room or t - self.tight < 10 or t < self.wide_rest
             busy = sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1)
             if busy and what in (AREA, MARK):
                 self.tight = t
@@ -193,11 +193,11 @@ class Source:
             return True
 
     def pace(self):
-        """Seconds between two looks at the same area: slower when most of today's requests are used or when many areas are looked at, never so slow that planes go missing."""
+        """Seconds between two looks at the same area: slower when most of today's requests are used, when many areas are looked at or when the map misses planes, never so slow that planes go missing."""
         n, t = [q[1] for q in list(self.asked)], time.time()
         used = (n.count(AREA) + n.count(ONE)) / max(1, self.day - self.share - n.count(WIDE))
         many = sum(t - r.wanted < 60 for r in list(regions.values()))
-        return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - 4)))
+        return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - (14 if t - self.hungry < 45 else 4))))
 
     def ask(self, lat, lon, what=AREA, again=False):
         return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), what, again)
@@ -240,7 +240,7 @@ class Source:
             if s != 503 or after(h) > 8:
                 break
             time.sleep(max(pause, after(h)) + random.random())
-            if not self.may(what, True):
+            if not self.may(what, AGAIN):
                 break
             s, b, h, _ = self.send(url, what)
             no[4] += 1
@@ -271,14 +271,14 @@ class Source:
         return j
 
 
-SOURCES = [Source("adsb.lol", 20, 6, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250")]
+SOURCES = [Source("adsb.lol", 20, 10, 480, "https://api.adsb.lol/v2/point/{lat}/{lon}/250", wide=100, keep=6)]
 
 
 def use_key(key):
     """With a key FlyItalyADSB comes first: 300,000 requests a month instead of 500 a day."""
     if key and not any(s.headers.get("X-Api-Key") == key for s in SOURCES):
         fi = Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": key},
-                    box="https://api.flyitalyadsb.com/v2/box/{:.4f}/{:.4f}/{:.4f}/{:.4f}?fields=light", wide=5000)
+                    box="https://api.flyitalyadsb.com/v2/box/{:.4f}/{:.4f}/{:.4f}/{:.4f}?fields=light", wide=5000, keep=7)
         SOURCES[:] = [fi] + [s for s in SOURCES if s.name != fi.name]
         SOURCES[-1].ones = 420  # it is hardly needed for areas any more
         say("a key for FlyItalyADSB is in use")
@@ -337,7 +337,7 @@ class Region:
 
     def __init__(self, lat, lon):
         self.lat, self.lon = lat, lon
-        self.lock, self.planes, self.ports, self.text, self.t, self.src, self.tried, self.wanted = threading.Lock(), [], {}, b'"planes":[]', 0, "", 0, 0
+        self.lock, self.planes, self.ports, self.text, self.t, self.src, self.tried, self.wanted, self.since = threading.Lock(), [], {}, b'"planes":[]', 0, "", 0, 0, 0
 
 
 STEP = 3.0
@@ -388,7 +388,7 @@ askers, askers_lock = {}, threading.Lock()
 
 def fair_for(ip, hour=400, minute=14, what=""):
     """One visitor can't use up everybody's requests by turning the Earth all day. Only kept in memory, for an hour."""
-    def fair():
+    def fair(look=False):  # look: only see whether there is room for one more
         t, k = time.time(), what + ip
         with askers_lock:
             if len(askers) > 20000:
@@ -396,7 +396,8 @@ def fair_for(ip, hour=400, minute=14, what=""):
             q = askers[k] = [x for x in askers.get(k, ()) if x > t - 3600]
             if len(q) >= hour or sum(x > t - 60 for x in q) >= minute:
                 return False
-            q.append(t)
+            if not look:
+                q.append(t)
             return True
     return fair
 
@@ -404,7 +405,11 @@ def fair_for(ip, hour=400, minute=14, what=""):
 def planes(lat, lon, ip=""):
     """The answer for the page, ready to send. Everybody in the same area gets the same list; the page leaves out signals older than a minute."""
     r = region_of(lat, lon)
+    new = time.time() - r.wanted > 600
     r.wanted = time.time()
+    if new:
+        r.since = r.wanted
+        helpers.submit(ahead)
     refresh(r, fair=fair_for(ip) if ip else None)
     now = time.time()
     gap = next((s.pace() for s in SOURCES if s.name == r.src), 20)
@@ -415,8 +420,11 @@ def planes(lat, lon, ip=""):
 
 # ---------------------------------------------------------------- planes on the whole visible map
 ROWS, WIDEST = 28, 6.2  # the Earth in fixed cells: 28 rows, no cell wider than 6.2 degrees at the equator. So half of its diagonal stays below the 500 km our source allows
-SHOWN = 240             # seconds: older than that no plane is shown there
+SHOWN = 600             # seconds: an older answer isn't passed on. The page itself lets planes go sooner when they climb, sink or are about to land
 cells, cells_new, helpers = {}, threading.Condition(), ThreadPoolExecutor(6)
+usual, seen = {}, {}    # (row, column) -> how many planes are probably there by day: worked out from the world's routes; counted, see Cell.load
+AGAIN, FIRST, REST = 1.2, 1, .5  # how much of a minute's requests for the map may be used: when the source had no time, for the cells with most of the planes somebody misses, and for all others. The rest is kept for somebody who jumps to another continent
+MOSTLY = .8             # so much of the planes in a view is wanted at once
 
 
 def columns(i):
@@ -425,26 +433,83 @@ def columns(i):
     return max(1, math.ceil(360 * math.cos(math.radians(edge)) / WIDEST))
 
 
+def guess_usual():
+    """How many planes are probably over each cell: every flight number we know flies its way once a day, and about 5,000 planes are heard at a time."""
+    c = sqlite3.connect(f"file:{WAYS}?mode=ro", uri=True, timeout=5)
+    try:
+        at, pairs = {}, {}
+        for code, la, lo in c.execute("select code, lat, lon from ports"):
+            la, lo = math.radians(la), math.radians(lo)
+            at[code] = (math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la))
+        for (way,) in c.execute("select way from ways"):
+            for q in zip(way.split("-"), way.split("-")[1:]):
+                pairs[q] = pairs.get(q, 0) + 1
+    finally:
+        c.close()
+    out, row = {}, [columns(i) for i in range(ROWS)]
+    for n, ((a, b), many) in enumerate(pairs.items()):
+        if n % 300 == 0:
+            time.sleep(.002)  # visitors come first
+        p, q = at.get(a), at.get(b)
+        w = math.acos(max(-1, min(1, sum(x * y for x, y in zip(p, q))))) if p and q else 0
+        if not .01 < w < 3.1:
+            continue
+        k = max(2, int(w * EARTH / 150))
+        for f in range(k + 1):  # along the shortest way over the ground
+            u, v = math.sin((1 - f / k) * w), math.sin(f / k * w)
+            x, y, z = (u * p[i] + v * q[i] for i in range(3))
+            i = min(ROWS - 1, int((math.degrees(math.atan2(z, math.hypot(x, y))) + 90) * ROWS / 180))
+            j = int((math.degrees(math.atan2(y, x)) + 180) / 360 * row[i]) % row[i]
+            out[i, j] = out.get((i, j), 0) + many * w / (k + 1)
+    total = sum(out.values()) or 1
+    return {k: v / total * 5000 for k, v in out.items()}
+
+
+def awake(k, now):
+    """Far fewer planes fly at night."""
+    return .4 if (now / 3600 + (k[1] + .5) * 24 / columns(k[0]) - 12) % 24 < 5 else 1
+
+
+def worth(k, now):
+    """How many planes are probably over a cell."""
+    return seen.get(k, (usual.get(k, 0),))[0] * awake(k, now)
+
+
+def expected(mine, now):
+    """How many planes are probably over each of the cells somebody sees. Those we know tell how far off the routes are for the others: another hour, another season, few antennas."""
+    known = [c for c in mine if now - c.t < SHOWN]
+    a, b = sum(c.n for c in known), sum(usual.get(c.key, 0) * awake(c.key, now) for c in known)
+    off = min(3, a / b) if b > 20 else 1
+    return {c.key: c.n if now - c.t < SHOWN else worth(c.key, now) * (1 if c.key in seen else off) for c in mine}
+
+
 class Cell:
     """A piece of the map that somebody sees from farther away. It is asked for less often than an area: the page moves its planes on along their course."""
 
     def __init__(self, i, j):
         w, h = 360 / columns(i), 180 / ROWS
         self.box = (i * h - 90, (i + 1) * h - 90, j * w - 180, (j + 1) * w - 180)
-        self.key, self.text, self.v, self.t, self.n, self.src, self.tried, self.wanted, self.busy = (i, j), b"", 0, 0, -1, "", 0, 0, False
+        self.key, self.text, self.v, self.t, self.n, self.tried, self.wanted, self.busy = (i, j), b"", 0, 0, -1, 0, 0, False
 
     def gap(self, many):
         """Seconds between two looks at it: longer the more cells are wanted, and seldom where nobody flies, over seas and deserts."""
-        g = max(60, min(200, many * 4))
-        return g if self.n > 5 or self.n < 0 else max(g, 150) if self.n else 600
+        g = max(60, min(280, many * 7))
+        return g if self.n > 5 or self.n < 0 else max(g, 150) if self.n else SHOWN
+
+    def ask(self, s, now):
+        self.busy, self.tried = True, now
+        helpers.submit(self.load, s)
 
     def load(self, s):
         try:
-            j = s.fetch(s.box.format(*self.box), WIDE, True)
+            south, north, west, east = self.box
+            j = s.fetch(s.box.format(*self.box) if s.box else s.url.format(lat=f"{(south + north) / 2:.2f}", lon=f"{(west + east) / 2:.2f}"), WIDE, True)
             got = time.time()
-            rows, ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
-            self.text = json.dumps({"planes": rows, "ports": ports}, ensure_ascii=False, separators=(",", ":")).encode()
-            self.n, self.t, self.v, self.src = len(rows), got, int(got) % 99990 + 1, s.name
+            rows, ports = with_ways([p for p in slim(j, got) if p[0] not in hidden and south <= p[5] <= north and west <= p[6] <= east])
+            self.text = json.dumps({"planes": rows, "ports": ports, "src": s.name}, ensure_ascii=False, separators=(",", ":")).encode()
+            self.n, self.t, self.v = len(rows), got, int(got) % 99990 + 1
+            n, t = seen.get(self.key, (0, 0))
+            seen[self.key] = max(self.n / awake(self.key, got), n * .5 ** ((got - t) / 43200)), got  # the most that was counted lately
         except Exception as e:  # noqa: BLE001 - it is asked for again later
             wrong("map", e)
         finally:
@@ -453,33 +518,77 @@ class Cell:
                 cells_new.notify_all()
 
 
+def tidy_cells(now):
+    for k in [k for k, c in cells.items() if now - max(c.wanted, c.t) > 900 and not c.busy]:
+        del cells[k]
+
+
+def todo(mine, now):
+    """Which of the cells somebody sees are asked for, the most important first: those with many planes, above all near the middle, until most of the planes are there. Then the others, then newer planes for those shown."""
+    n, out = expected(mine, now), []
+    total, have = sum(n.values()), sum(n[c.key] for c in mine if now - c.t < SHOWN)
+    for i, c in sorted(((i, c) for i, c in enumerate(mine) if now - c.t >= SHOWN), key=lambda q: -n[q[1].key] * (3 if q[0] < 5 else 1)):
+        out.append((c, FIRST if not usual or have < MOSTLY * total else REST))
+        have += n[c.key]
+    many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
+    return out + [(c, REST) for c in sorted((c for c in mine if c.gap(many) <= now - c.t < SHOWN), key=lambda c: c.t)]
+
+
 def wide(want, ip=""):
-    """The planes of the cells a page shows. want: (row, column, version the page has), the middle of the map first. The answer holds only what is new for this page."""
+    """The planes of the cells a page shows. want: (row, column, version the page has), the middle of the map first. The answer holds only what is new for this page, and how much of what is probably there is still missing (miss, percent)."""
     now = time.time()
     s = next((s for s in SOURCES if s.box), None)
     with cells_new:
-        for k in [k for k, c in cells.items() if now - c.wanted > 900 and not c.busy]:
-            del cells[k]
+        tidy_cells(now)
         mine = [(cells.setdefault((i, j), Cell(i, j)), v) for i, j, v in want]
         for c, _ in mine:
             c.wanted = now
-        many, more, fair = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values()), False, fair_for(ip, 1000, 26, "w") if ip else None
-        for c in sorted((c for c, _ in mine), key=lambda c: c.n >= 0):  # those nobody has looked at yet come first
-            if c.busy or now - c.t < c.gap(many) or now - c.tried < 15:
+        more, fair = 0, fair_for(ip, 1000, 26, "w") if ip else None
+        for c, room in todo([c for c, _ in mine], now):
+            if c.busy or now - c.tried < 15:
                 continue
-            if not s or (fair and not fair()) or not s.may(WIDE):
-                more = True
+            x = None  # who is asked: where many planes are missing also the second source, for a few cells
+            if s and (not fair or fair(True)):
+                x = next((x for x in (SOURCES if room == FIRST else [s]) if x.wide and x.may(WIDE, room)), None)
+            if room == FIRST and s and x is not s:
+                s.hungry = now
+            if not x:
+                more = 4 if room == FIRST else 6 if now - c.t >= SHOWN else 0
                 break
-            c.busy, c.tried = True, now
-            helpers.submit(c.load, s)
+            if fair:
+                fair()
+            c.ask(x, now)
         fresh = lambda: [c for c, v in mine if c.t and c.v != v and time.time() - c.t < SHOWN]  # noqa: E731
         while not fresh() and any(c.busy for c, _ in mine) and time.time() < now + 3:
             cells_new.wait(now + 3 - time.time())
-        new, busy, ok = fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and sum(q[1] == WIDE for q in list(s.asked)) < s.wide  # not ok: the page asks for the area in the middle of the map instead
-        wait = .15 if busy else 30 if not ok else 4 if more else max(5, min([20] + [(c.t + c.gap(many) if c.t >= c.tried else c.tried + 15.2) - time.time() for c, _ in mine if c.t or c.tried]))
-        head = {"now": int(time.time() * 1000), "ok": ok, "src": s.name if s else "", "wait": int(wait * 1000)}
+        t, new, busy, ok = time.time(), fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and sum(q[1] == WIDE for q in list(s.asked)) < s.wide  # not ok: the page asks for the area in the middle of the map instead
+        many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
+        wait = .15 if busy else 30 if not ok else more or max(5, min([20] + [(c.t + c.gap(many) if c.t >= c.tried else c.tried + 15.2) - t for c, _ in mine if c.t or c.tried]))
+        n = expected([c for c, _ in mine], t)
+        total, gone = sum(n.values()), sum(n[c.key] for c, _ in mine if t - c.t >= SHOWN)
+        head = {"now": int(t * 1000), "ok": ok, "src": s.name if s else "", "wait": int(wait * 1000), "miss": round(100 * gone / total) if total > 9 else 0}
         body = b",".join(b"[%d,%d,%d,%s]" % (*c.key, c.v, c.text) for c in new)
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"cells":[' + body + b"]}"
+
+
+def ahead():
+    """Somebody opened the planes a moment ago or looks at the map: with the requests that are left, busy cells nobody sees yet are asked for, those near the visitors first. So there are planes at once where they go next."""
+    now, s = time.time(), next((s for s in SOURCES if s.box), None)
+    here = [(r.lat, r.lon, r.since) for r in list(regions.values()) if now - r.wanted < 60]
+    with cells_new:
+        if not s or not usual or not (any(now - q[2] < 300 for q in here) or any(now - c.wanted < 60 for c in cells.values())) or sum(q[1] == WIDE for q in list(s.asked)) > s.wide / 2:
+            return
+        tidy_cells(now)
+        rank = {}
+        for k in usual:
+            c, n = cells.get(k), worth(k, now)
+            if n >= 8 and not (c and (c.busy or now - c.t < SHOWN - 150 or now - c.tried < 60)):
+                la, lo = (k[0] + .5) * 180 / ROWS - 90, (k[1] + .5) * 360 / columns(k[0]) - 180
+                rank[k] = n * max([1] + [5 * math.exp(-km(la, lo, q[0], q[1]) / 1500) for q in here])
+        for k in sorted(rank, key=lambda k: -rank[k])[:12]:
+            if not s.may(WIDE, REST):
+                break
+            cells.setdefault(k, Cell(*k)).ask(s, now)
 
 
 # ---------------------------------------------------------------- one flight: from where, to where, since when
@@ -567,6 +676,9 @@ def ways_job():
         old = 1e9
     if old > 7 * 86400 - 60:
         get_ways()
+        usual.clear()
+    if not usual:
+        usual.update(guess_usual())
 
 
 class Ways:
@@ -1717,7 +1829,7 @@ def status():
     """What works at the moment. Open to everybody, so no places and no names in it."""
     t = time.time()
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"]}
+            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked)), sum(t - c.t < SHOWN for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[-1].asked))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"]}
 
 
 def launches_job():
@@ -1798,7 +1910,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("place")
                 return self.answer(200, planes(lat, lon, self.ip()))
             if u.path == "/now/wide" and method == "GET":  # c=row.column.version,...
-                want = [tuple(int(x) for x in k.split(".")) for k in q["c"].split(",")[:48]]
+                want = [tuple(int(x) for x in k.split(".")) for k in q["c"].split(",")[:90]]
                 if not all(len(k) == 3 and 0 <= k[0] < ROWS and 0 <= k[1] < columns(k[0]) for k in want):
                     raise ValueError("cells")
                 return self.answer(200, wide(want, self.ip()))
@@ -1897,6 +2009,7 @@ def main():
     every(3600, about_job, 45)
     every(3600, ways_job, 15)
     every(30, mark_regions, 20)
+    every(4, ahead, 25)
     every(60, keep_asked, 60)
     every(86400, tidy, 300)
     read_hidden()

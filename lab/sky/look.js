@@ -262,8 +262,8 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     isOpen = false; if (sensor && turned() && app.S.spot) kept = { deg: sensor.own && lined !== null ? E.diff180(lined, (north.off ?? 0) + decl) : fix, t: Date.now(), spot: app.S.spot }; else kept = null;
     camera(false); sleep(); hold = glide = null; pinch = 0; fingers.clear(); box.hidden = true; listen(false); sensor = own = whole = null; since = 0; north.reset(); lined = null; lost = false; removeEventListener('resize', fit); document.documentElement.classList.remove('looking'); app.earth().stand(null); app.closed();
   }
-  close.onclick = shut; off.onclick = letGo; open.onclick = () => { const o = got || (last && last.o); if (!o || o.kind === 'body') return; shut(); app.select(o.kind === 'plane' ? { kind: 'plane', hex: o.hex } : { kind: 'sat', i: o.i }, true); };
-  addEventListener('keydown', (e) => { if (isOpen && e.key === 'Escape') { e.stopImmediatePropagation(); shut(); } }); // only this closes, not the card behind it
+  close.onclick = shut; off.onclick = letGo; open.onclick = () => { const o = got || (last && last.o); if (!o || o.kind === 'body') return; app.select(o.kind === 'plane' ? { kind: 'plane', hex: o.hex } : { kind: 'sat', i: o.i }, shut); };
+  addEventListener('keydown', (e) => { if (isOpen && e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.stopImmediatePropagation(); shut(); } }); // only this closes, not the card behind it
 
   return {
     open(o) {

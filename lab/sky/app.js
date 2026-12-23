@@ -424,7 +424,7 @@ function timeRow(cls, time, day, name, lines, thing, h, tap) {
   show(pc, thing, 64, h); b.append(t, x, pc); b.onclick = tap; li.append(b); return li;
 }
 const remind = (e) => { const b = el('button', 'text', 'Remind me'); b.type = 'button'; b.onclick = () => ics(e); return b; };
-function ahead(e) { leave(); S.touched = true; S.ahead = true; goTo(e.t + (e.till - e.t) / 2, 1); select({ kind: 'sat', i: e.i }, false); S.follow = true; paintFollow(); } // the map jumps to that moment; closing the card comes back to now
+function ahead(e) { if (!may({ kind: 'sat', i: e.i }, () => ahead(e))) return; leave(); S.touched = true; S.ahead = true; goTo(e.t + (e.till - e.t) / 2, 1); select({ kind: 'sat', i: e.i }, false); S.follow = true; paintFollow(); } // the map jumps to that moment; closing the card comes back to now
 function paintNext() {
   if (!S.spot || page !== 'sats') return; const { ev, later } = events(), ol = $('#next'); ol.replaceChildren(); $('#next-more').hidden = ev.length <= 3;
   for (const e of ev.slice(0, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', e.about + W.hm(e.t), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => ahead(e)); if (e === ev[0]) li.append(remind({ ...e, b: `${e.b}, ${e.top}` })); ol.append(li); }
@@ -462,7 +462,20 @@ function paintRockets() {
 /* ---------- one thing up close ---------- */
 const PAGE = { sat: 'sats', plane: 'planes', rocket: 'rockets', mark: 'places', put: 'places' }; // the page a thing belongs to
 let cameFrom = null; // where the keyboard was in the lists before a card opened
+// Three planes, satellites or rockets open just like that. After those the page offers a free account, and what was tapped opens as soon as there is one. What was open before stays free.
+const FREE = 3;
+function may(o, then) {
+  if (account.me || !['sat', 'plane', 'rocket'].includes(o.kind) || (o.kind === 'plane' && flights.of(o.hex))) return true;
+  const k = `${o.kind} ${o.kind === 'sat' ? S.sats.ids[o.i] : o.hex || o.id}`, was = keep.get('opened', []), l = Array.isArray(was) ? was : []; if (l.includes(k)) return true; if (l.length < FREE) { keep.set('opened', [...l, k]); return true; }
+  const p = o.kind === 'plane' && planeOf(o.hex), q = o.kind === 'rocket' && rocketOf(o.id), w = p && W.planeWords(p), n = w ? (w.line ? w.title : w.what) : q ? rocketName(q) : satTitle(o.i).title, thing = p ? planeThing(p) : q ? rocketThing(rocketName(q)) : S.things[o.i];
+  account.join({ then, pic: () => inside(thing, 190, 104), text: p ? (air.route(p) ? `This ${n} flies from ${air.route(p)}. See when it lands and how far it still has to go.` : `See how high and how fast this ${n} is flying right now, and which way.`) : q ? `See what ${n} carries, when it lifts off and where to watch it live.` : `See what ${n} does, how fast it flies and when you can see it.` }); return false;
+}
+function member(name, then) { // following a flight needs an account
+  if (account.me) return true; account.join({ then, pic: () => inside(planeThing({ type: 'A320' }), 190, 104), text: `Then you can follow ${name} all the way to its landing.` }); return false;
+}
+const openThing = (o, close) => { const go = () => { close(); select(o, true); }; if (may(o, go)) go(); }; // from a view that fills the screen: it stays until the thing really opens
 export function select(o, fly) {
+  if (o && !may(o, () => select(o, fly))) return;
   if (o && fly) leave(); else if (!o) left = null;
   const at = document.activeElement; if (o && $('#home').contains(at)) cameFrom = at; const own0 = o && PAGE[o.kind]; if (own0 && own0 !== page) setPage(own0); if (!o && S.ahead) { S.ahead = false; goLive(); }
   S.sel = o; S.follow = false; if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); }
@@ -709,7 +722,7 @@ function controls() {
   if (matchMedia('(hover: hover)').matches) set($('#themes [data-theme=auto]'), 'Like my computer'); paintTheme(); addEventListener('theme', (e) => { if (earth) earth.setTheme(e.detail); paintTheme(); });
   $('#exact').onclick = () => exact(); $('#up-go').onclick = () => goUp(0); $('#more').onclick = () => { S.most = S.most > 4 ? 4 : 15; $('#more').textContent = S.most > 4 ? 'Show fewer' : 'Show more'; paintNow(); }; $('#next-more').onclick = () => { S.nextMost = S.nextMost > 3 ? 3 : 8; $('#next-more').textContent = S.nextMost > 3 ? 'Show fewer' : 'Show more'; paintNext(); };
   const toMap = () => { if (!wide()) $('#scroll').scrollTo({ top: 0, behavior: 'smooth' }); }; // on a phone the card may lie over what the button changes
-  $('#card-x').onclick = back; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket') return ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, $('#card-t').textContent); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.of(S.sel.hex); if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
+  $('#card-x').onclick = back; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket') return ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, $('#card-t').textContent); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.of(S.sel.hex); if (on && !member($('#card-t').textContent, () => { if (S.sel && S.sel.kind === 'plane' && !flights.of(S.sel.hex)) $('#card-follow').click(); })) return; if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
   $('#card-way').onclick = () => { if (S.sel.whole) { S.sel.whole = false; const v = placeOf(S.sel, now()), g = v && offGlobe(v); if (g) flyTo({ center: [g.lon, g.lat], zoom: 8, duration: 1800 }); } else wholeWay(); paintCard(); toMap(); };
   $('#card-go').onclick = () => { if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
   for (const k of ['touchstart', 'wheel']) $('#scroll').addEventListener(k, calm, { passive: true }); // now somebody scrolls by hand
@@ -729,7 +742,7 @@ function controls() {
   addEventListener('keydown', (e) => { const busy = d.open || account.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (look.isOpen) return; if (e.key === 'Escape' && up.isOpen) return up.close(); if (e.key === 'Escape' && S.sel && !d.open && !account.open) back(); if (e.key === '/' && !busy && !up.isOpen) { e.preventDefault(); $('#find').click(); } });
 }
 let nextUp = null, homely = false; const look = makeLook({
-  S, now, live, keep, overNow, satHere, planesNow, titleOf: satTitle, select, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : `This is the sky at ${W.hm(t)} ${W.day(t)}`), arrow: () => draw(ARROW).s,
+  S, now, live, keep, overNow, satHere, planesNow, titleOf: satTitle, select: openThing, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : `This is the sky at ${W.hm(t)} ${W.day(t)}`), arrow: () => draw(ARROW).s,
   declination: () => { try { return declination(S.spot.lat, S.spot.lon, new Date()); } catch { return 0; } }, track: (i, t) => worker.postMessage({ do: 'track', i, t, from: -1, to: 4, n: 20, key: 'look' }),
   next: () => { if (!live()) return ''; if (!nextUp || Date.now() - nextUp.at > 5000) nextUp = { at: Date.now(), e: events().ev[0] }; const e = nextUp.e; return e ? `Next: ${e.a} ${e.about ? 'about ' : 'at '}${W.hm(e.t)} ${dayWord(e.t).toLowerCase()}` : ''; },
   earth: () => earth, light: (day) => { const k = day ? 'day' : 'night'; if (earth.look !== k) earth.setTheme(k); }, // the ground is as bright as the sky
@@ -745,7 +758,7 @@ let upWanted = null; const goUp = (km) => { if (S.on) { const at = document.acti
 const whereIs = (n) => (!n ? 'at your spot' : /^Near /.test(n) ? 'near' + n.slice(4) : n === 'This place' ? 'at this place' : `in ${n}`);
 const layers = makeLayers({ box: $('#layers'), thingOf: (o) => S.things[o.i], go: goUp });
 const up = makeUp({
-  things: upThings, select: (o) => select(o, true), closed: () => { earth.map.triggerRepaint(); paintAll(); uncover(); },
+  things: upThings, select: openThing, closed: () => { earth.map.triggerRepaint(); paintAll(); uncover(); },
   count: () => (S.over || []).filter((o) => { const v = earth.satAt(o.i); return v && Math.abs((Math.hypot(...v) - 1) * EARTH_KM - 35786) < 150; }).length, // satellites that stand still above your horizon
   place: () => (S.how === 'gps' && S.acc <= 200 ? 'at your exact spot' : S.how === 'typed' ? `at ${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}` : whereIs(S.town)),
 });
@@ -758,7 +771,7 @@ function uncover() { behind(false); if (opener && opener.isConnected && opener.o
 let going = false; const step = () => !!(history.state && history.state.open);
 function backStep() { if (going) return; const open = look.isOpen || up.isOpen || $('#search').open || account.open || !!S.sel; if (open && !step()) history.pushState({ open: true }, ''); else if (!open && step()) { going = true; history.back(); } }
 function backPressed() {
-  const own = going; going = false; if (!own && !step()) { if (look.isOpen) look.close(); else if (up.isOpen) up.close(); else if ($('#search').open) $('#search').close(); else if (account.open) account.close(); else if (S.sel) $(S.sel.kind === 'put' ? '#put-x' : marks.owns(S.sel) ? '#mark-x' : '#card-x').click(); }
+  const own = going; going = false; if (!own && !step()) { if (account.open) account.close(); else if (look.isOpen) look.close(); else if (up.isOpen) up.close(); else if ($('#search').open) $('#search').close(); else if (S.sel) $(S.sel.kind === 'put' ? '#put-x' : marks.owns(S.sel) ? '#mark-x' : '#card-x').click(); }
   backStep();
 }
 const bell = makeBell({ account, keep, changed: () => paintBell() });
@@ -769,7 +782,7 @@ const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad
 const flights = air.makeFlights({
   keep, now: () => real(), wanted: () => live() && !resting() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
   inSight, changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(real()); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
-  open: (p) => { S.planes.list = mix(S.planes.list); trails(); select({ kind: 'plane', hex: p.hex }, 'whole'); },
+  open: (p) => { S.planes.list = mix(S.planes.list); trails(); select({ kind: 'plane', hex: p.hex }, 'whole'); }, member,
 });
 const brand = logo(); $('#brand').append(brand.el); document.title = `${NAME}: what's flying over you`;
 controls();

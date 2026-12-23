@@ -353,6 +353,8 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 #account .close { display: block; margin: 0 0 18px auto; font-size: 15px; }
 #account h1 { font-size: 29px; outline: none; }
 #account .lead { margin-top: 10px; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; }
+#account .thing { display: grid; place-items: center; height: 104px; margin: 0 0 14px; border-radius: 12px; background: var(--raise); overflow: hidden; }
+#account .perks { display: grid; gap: 8px; margin-top: 16px; font-weight: 560; } #account .perks li { position: relative; padding-left: 28px; } #account .perks li::before { content: ''; position: absolute; left: 4px; top: .26em; width: 7px; height: 13px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(42deg) scale(.86); }
 #account .warn { margin-top: 14px; }
 #account .field:first-of-type { margin-top: 24px; }
 #account .main { width: 100%; margin-top: 20px; }

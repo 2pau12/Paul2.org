@@ -60,7 +60,7 @@ export function makeMarks(h) {
   }
   async function put() {
     const c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng), d = { name: $('#put-n').value.trim() || (n ? n.name : 'My marker'), lat: +c.lat.toFixed(5), lon: +(((c.lng + 540) % 360) - 180).toFixed(5) };
-    $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); h.back(); h.tab('places'); paintList(); h.tags(); return account.join(d.name); }
+    $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); h.back(); h.tab('places'); paintList(); h.tags(); return account.join({ name: d.name }); }
     const b = $('#put-go'); b.disabled = true; await plant(d); b.disabled = false;
   }
   async function plant(d) { const r = await ask('', { body: d }); if (!r) return; M.draft = null; keep.set('draft', null); const m = r.marks[r.marks.length - 1]; select({ kind: 'mark', id: m.id }, true); paintList(); }
@@ -71,7 +71,7 @@ export function makeMarks(h) {
     const me = account.me, ol = $('#marks-l'), d = M.draft; ol.replaceChildren(); set($('#marks-h'), M.list.length || d ? 'Your markers' : 'Mark a place');
     const p = $('#marks-p'); p.hidden = !!(M.list.length || d); set(p, me && M.state === 'off' ? "Your markers can't be reached right now." : 'Put a marker on your home, your school or anywhere else on Earth. It keeps watching while you are away. When you come back, you see what flew over, and in the evening you can get a message about it.');
     const row = (name, sub, yes) => { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', name), el('span', yes ? 'yes' : '', sub)); b.append(pin().el, x); li.append(b); ol.append(li); return [li, b]; };
-    if (d) { const [li, b] = row(d.name, me ? 'Not saved yet.' : 'Make a free account to keep it.', true), k = el('button', 'text', 'Keep it'), x = el('button', 'text', 'Drop it'), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1600 }); k.onclick = () => (account.me ? plant(d) : account.join(d.name)); x.onclick = drop; box.append(k, x); li.append(box); }
+    if (d) { const [li, b] = row(d.name, me ? 'Not saved yet.' : 'Create a free account to keep it.', true), k = el('button', 'text', 'Keep it'), x = el('button', 'text', 'Drop it'), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1600 }); k.onclick = () => (account.me ? plant(d) : account.join({ name: d.name })); x.onclick = drop; box.append(k, x); li.append(box); }
     for (const m of M.list) { const w = words(m.new), [, b] = row(m.name, w ? `${W.cap(w)} since ${since(Math.max(m.seen, m.made))}` : `Watching since ${since(m.made)}`, !!w); b.onclick = () => select({ kind: 'mark', id: m.id }, true); }
     const nb = $('#marks-new'); set(nb, M.list.length || d ? 'Put another marker' : 'Put a marker'); nb.hidden = !!me && M.list.length >= M.most; $('#marks-in').hidden = !!me || !!d;
     for (const b of document.querySelectorAll('.acc')) set(b, me ? 'Account' : 'Log in'); paintNews();

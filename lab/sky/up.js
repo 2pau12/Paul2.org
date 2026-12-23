@@ -54,7 +54,7 @@ export function makeUp({ things, count, place, select, closed }) {
   function node(o) {
     const e = el('button', 'it'), t = el('b'), s = el('span'), w = el('span', 'w'), k = o.off ? .62 : 1, big2 = /^(iss|tiangong)$/.test(o.thing) ? 1.9 : 1; e.type = 'button';
     const pic = inside(o.thing, clamp(Math.min(wide * .43, 250) * big(o.thing) * k, 56, wide * .74), (wide > 600 ? 185 : 128) * big2 * k); w.append(t, s); e.append(pic, w); box.append(e); pic.style.left = -pic.w / 2 + 'px'; pic.style.top = -pic.h / 2 + 'px'; w.style.top = pic.h / 2 + 6 + 'px';
-    const n = { id: o.id, e, t, s, w, pic, off: !!o.off, km: o.km, up: pic.h / 2 + GAP, dn: pic.h / 2 + WORDS + GAP, born: performance.now() }; e.onclick = () => { const q = n.o; close(); select(q.go); }; size(n); say(n, o); return n;
+    const n = { id: o.id, e, t, s, w, pic, off: !!o.off, km: o.km, up: pic.h / 2 + GAP, dn: pic.h / 2 + WORDS + GAP, born: performance.now() }; e.onclick = () => select(n.o.go, close); size(n); say(n, o); return n;
   }
   function say(n, o) { n.o = o; n.km = o.km; set(n.t, o.title); if (n.sub !== o.sub) { n.sub = o.sub; n.s.textContent = o.sub; n.lw = 0; } n.e.classList.toggle('on', !!o.on); n.e.classList.toggle('off', !!o.off); }
   function refresh() { // once a second

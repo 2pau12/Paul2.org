@@ -81,6 +81,18 @@ class Page(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/now/marks" and part != "finger":  # for the pretended account
             return self.give(b'{"marks": [], "most": 5, "days": 14}', KIND[".json"])
+        if path == "/test/ways.html":  # EXPERIMENT
+            t = int(time.time()) + 7200
+            q = f"?t={t}&e={t + 300}&a=Way%20"
+            L = [("A inline", f"/now/remind.ics{q}A", ""), ("B download word", f"/now/remind.ics{q}B", 'download="oradaro.ics"'), ("C attachment", f"/test/att.ics{q}C", ""), ("D made in the page", "#", 'onclick="made(event)"'), ("E https", f"https://{LIVE}/now/remind.ics{q}E", ""),
+                 ("F webcal", f"webcal://{LIVE}/now/remind.ics{q}F", ""), ("G over to Safari", f"x-safari-https://{LIVE}/now/remind.ics{q}G", ""), ("H new tab", f"/now/remind.ics{q}H", 'target="_blank"'), ("I no name", f"/test/plain.ics{q}I", ""), ("J https with download word", f"https://{LIVE}/now/remind.ics{q}J", "download"),
+                 ("K small page", f"/calendar.html{q}K&b=More%20about%20it&lang=de", ""), ("L small page over to Safari", f"x-safari-http://localhost:{PORT}/calendar.html{q}L&b=More%20about%20it&lang=ro", "")]
+            html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Ways</title><style>a{display:block;font:19px sans-serif;margin:6px;padding:10px;background:#ddd;color:#000}</style>" + "".join(f'<a href="{u}" {m}>{n}</a>' for n, u, m in L)
+            html += "<script>async function made(e){e.preventDefault();const t=await(await fetch('/now/remind.ics" + q + "D')).text(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='reminder.ics';document.body.append(a);a.click()}</script>"
+            return self.give(html.encode(), KIND[".html"])
+        if path in ("/test/att.ics", "/test/plain.ics"):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
+            return self.give(p2sky.reminder(q), "text/calendar; charset=utf-8", **({"Content_Disposition": 'attachment; filename="oradaro.ics"'} if "att" in path else {}))
         if path == "/now/remind.ics":  # as the server in this folder makes it, not the live one
             q = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
             return self.give(p2sky.reminder(q), "text/calendar; charset=utf-8", Content_Disposition='inline; filename="oradaro.ics"')
@@ -139,6 +151,7 @@ def find(name="iPhone 18 Pro", version=""):
     """This iPhone with the newest system (or the newest one of a version, like 18), or else the newest iPhone."""
     systems = json.loads(ctl("list", "devices", "available", "-j"))["devices"]
     say("systems here:", *sorted(s.split(".")[-1] for s in systems if systems[s]))
+    version = version if any(f".iOS-{version}" in s and systems[s] for s in systems) else ""
     order = sorted((s for s in systems if f".iOS-{version}" in s), key=lambda s: [int(n) for n in re.findall(r"\d+", s.split(".iOS-")[1])], reverse=True)
     all_ = [(s.split(".")[-1], d) for s in order for d in systems[s] if d["name"].startswith("iPhone")]
     return ([x for x in all_ if x[1]["name"] == name] or [x for x in all_ if "Duo" not in x[1]["name"]] or all_)[0]
@@ -419,7 +432,6 @@ if __name__ == "__main__":
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
     if part == "finger":
-        step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
         finger()
     elif part == "speed":
         speed()

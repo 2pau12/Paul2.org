@@ -1,4 +1,4 @@
-// Accounts, kept on our own server. Nobody needs one to look around, only markers do.
+// Accounts, kept on our own server. Nobody needs one to look around. Markers, following a flight, and opening more than a few planes and satellites do (may() in app.js).
 const USERS = '/api/collections/users/';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 
@@ -14,17 +14,17 @@ const isMail = (s) => /^\S+@\S+\.\S+$/.test(s);
 
 // keep: storage on this device. changed(): somebody logged in or out. more(): what else belongs into a download.
 export function makeAccount({ keep, changed, save, more, leaving }) { // leaving(token): the last chance to use this login
-  let me = keep.get('login', null), box = null, typed = '';
+  let me = keep.get('login', null), box = null, typed = '', asked = null; // asked: why somebody sees this window. { name } of a marker, or { pic, text, then }: what they wanted to open, which happens as soon as they are in
   const store = (a) => { me = a ? { token: a.token, id: a.record.id, email: a.record.email, name: a.record.username, verified: !!a.record.verified, at: Date.now() } : null; keep.set('login', me); };
-  const welcome = (a) => { store(a); box.close(); changed(true); };
+  const welcome = (a) => { const then = asked && asked.then; store(a); box.close(); changed(true); if (then) then(); };
   const out = () => { const t = me && me.token; store(null); if (t && leaving) leaving(t); changed(false); };
 
   /* ----- the window ----- */
-  function show({ title, text, warn, fields = [], tick, go, run, links = [], soft = [] }) {
-    if (!box) { box = el('dialog'); box.id = 'account'; box.addEventListener('click', (e) => { if (e.target === box) box.close(); }); document.body.append(box); }
+  function show({ title, pic, text, list = [], warn, fields = [], tick, go, run, links = [], soft = [] }) {
+    if (!box) { box = el('dialog'); box.id = 'account'; box.addEventListener('click', (e) => { if (e.target === box) box.close(); }); box.addEventListener('close', () => { if (!box.open) asked = null; }); document.body.append(box); }
     const f = el('form'), x = el('button', 'text close', 'Close'), bad = el('p', 'warn'), b = el('button', 'main', go), inputs = {}; let check = null;
-    f.noValidate = true; x.type = 'button'; x.onclick = () => box.close(); bad.setAttribute('role', 'alert'); bad.hidden = true; const h = el('h1', '', title); h.id = 'account-h'; h.tabIndex = -1; h.autofocus = true; box.setAttribute('aria-labelledby', h.id); f.append(x, h);
-    for (const t of [].concat(text || [])) f.append(el('p', 'lead', t)); if (warn) f.append(el('p', 'warn', warn));
+    f.noValidate = true; x.type = 'button'; x.onclick = () => box.close(); bad.setAttribute('role', 'alert'); bad.hidden = true; const h = el('h1', '', title); h.id = 'account-h'; h.tabIndex = -1; h.autofocus = true; box.setAttribute('aria-labelledby', h.id); f.append(x); if (pic) { const s = el('div', 'thing'); s.append(pic()); f.append(s); } f.append(h);
+    for (const t of [].concat(text || [])) f.append(el('p', 'lead', t)); if (list.length) { const l = el('ul', 'perks'); for (const t of list) l.append(el('li', '', t)); f.append(l); } if (warn) f.append(el('p', 'warn', warn));
     for (const q of fields) {
       const l = el('label', 'field'), i = el('input'); Object.assign(i, { name: q.name, type: q.type || 'text', autocomplete: q.auto || 'off', value: q.name === 'email' || q.name === 'who' ? typed : '' }); i.setAttribute('autocapitalize', 'off'); i.setAttribute('spellcheck', 'false'); if (q.mode) i.inputMode = q.mode; if (q.max) i.maxLength = q.max;
       l.append(el('span', '', q.label), i); if (q.hint) l.append(el('small', '', q.hint)); f.append(l); inputs[q.name] = i;
@@ -44,10 +44,11 @@ export function makeAccount({ keep, changed, save, more, leaving }) { // leaving
   const MAIL = { name: 'email', label: 'Email', type: 'email', auto: 'email', mode: 'email' }, PASS = { name: 'pass', label: 'Password', type: 'password', auto: 'current-password' };
 
   /* ----- a new account ----- */
-  function join(name) {
+  function join(why) {
+    if (why) asked = why; const { name, pic, text } = asked || {};
     show({
-      title: name ? `Keep ${name}` : 'Make an account', text: name ? 'Your marker is ready. With a free account it stays, and from now on we write down what flies over it.' : 'It is free, and it is for your markers: put them anywhere on Earth and see what flew over while you were away.',
-      fields: [MAIL, { ...PASS, auto: 'new-password', hint: 'At least 8 characters.' }], tick: ["I'm 13 or older, I accept the ", link('rules.html', 'rules'), ' and have read what happens with ', link('privacy.html', 'my data'), '.'], go: 'Make my account',
+      title: name ? `Keep ${name}` : 'Create a free account', pic, text: name ? 'Your marker is ready. With a free account it stays, and from now on we write down what flies over it.' : text, list: name ? [] : ['Open every plane, satellite and rocket', 'Follow flights until they land', 'Mark places and see what flew over them'],
+      fields: [MAIL, { ...PASS, auto: 'new-password', hint: 'At least 8 characters.' }], tick: ["I'm 13 or older, I accept the ", link('rules.html', 'rules'), ' and have read what happens with ', link('privacy.html', 'my data'), '.'], go: 'Create my account',
       links: [['I already have an account', () => login()]],
       async run({ email, pass, ok }) {
         if (!isMail(email)) return "That email doesn't look right."; if (pass.length < 8) return 'Your password needs at least 8 characters.'; if (!ok) return 'Please tick the box first.';
@@ -72,7 +73,7 @@ export function makeAccount({ keep, changed, save, more, leaving }) { // leaving
   function login() {
     show({
       title: 'Log in', fields: [{ name: 'who', label: 'Email or username', auto: 'username', mode: 'email' }, PASS], go: 'Log in',
-      links: [['Email me a code instead', () => mail()], ['Forgot your password?', forgot], ['New here? Make an account', () => join()]],
+      links: [['Email me a code instead', () => mail()], ['Forgot your password?', forgot], ['New here? Create a free account', () => join()]],
       run: ({ who, pass }) => (who && pass ? enter(isMail(who) ? who : who.replace(/^@/, '').toLowerCase(), pass) : 'Fill in both fields.'),
     });
   }

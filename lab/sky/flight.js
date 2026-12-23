@@ -11,7 +11,7 @@ const apart = (a, b, c, d) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((
 export const port = (a) => (a.name ? `${a.town} ${a.name}` : a.town);
 export const route = ({ from, to }) => (from && to ? (from.town === to.town ? `${port(from)} to ${port(to)}` : `${from.town} to ${to.town}`) : '');
 // The planes in an answer of our server. lag: how far this device's clock is ahead of the server's.
-export const read = (j, list, lag) => list.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
+export const read = (j, list, lag) => list.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], turn: (j.turns && j.turns[p[0]]) || 0, at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
 
 /* ---------- when does it land? ---------- */
 // Tried with 629 moments of recorded flights that it was not made with: 4 minutes off on average, 8 of 10 within 6 minutes, more on long flights. So the page says "about" and rounds.
@@ -72,7 +72,7 @@ export function wholeWay(p, f) {
 }
 
 /* ---------- flights somebody follows ---------- */
-export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight, changed }
+export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight, changed, member }
   const q = (s) => document.querySelector(s), form = q('#fly-f'), input = q('#fly-q'), msg = q('#fly-m'), hits = h.rows(q('#fly-h')), list = h.rows(q('#fly-l'));
   const over = (e, t) => (e.down ? t - e.down > 3 * 36e5 : t - e.p.at > 2 * 36e5 && (!e.at || t - e.at > 3 * 36e5)); // landed three hours ago, or lost
   let mine = [], timer = 0, next = 0, looking = false, found = [], stale = 27e4; // stale: so long after its last signal a plane that is followed is still shown on the map
@@ -114,7 +114,7 @@ export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight,
   }
   // A flight number, a registration, or what the plane calls itself on the radio.
   async function find(text) {
-    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer('A flight number has letters and digits, like RO391. It is on the ticket.');
+    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer('A flight number has letters and digits, like RO391. It is on the ticket.'); if (!h.member(s, () => find(text))) return;
     looking = true; tell(`Looking for ${say}`); form.classList.add('busy');
     try {
       const r = await fetch('/now/find?q=' + encodeURIComponent(s)); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now, list = read(j, j.list, lag), like = read(j, j.like, lag), way = j.from && j.to ? `from ${port(j.from)} to ${port(j.to)}` : '';

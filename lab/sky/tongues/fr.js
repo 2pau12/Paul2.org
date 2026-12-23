@@ -577,6 +577,7 @@ export default {
   "Not confirmed yet": "Pas encore confirmé",
   "It was first planned for {0}.": "Prévu d’abord : {0}.",
   "We don't know the reason.": "Nous n’en connaissons pas la raison.",
+  "The last reason given: {0}.": "Dernière raison donnée : {0}.",
   "On time so far.": "À l’heure jusqu’ici.",
   "No delay is known. The exact time is not fixed yet.": "Aucun retard connu. L’heure exacte n’est pas encore fixée.",
   "The day is not fixed yet.": "Le jour n’est pas encore fixé.",

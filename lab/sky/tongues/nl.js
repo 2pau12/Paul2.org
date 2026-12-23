@@ -577,6 +577,7 @@ export default {
   "Not confirmed yet": "Nog niet bevestigd",
   "It was first planned for {0}.": "Eerst was {0} gepland.",
   "We don't know the reason.": "We weten de reden niet.",
+  "The last reason given: {0}.": "De laatst genoemde reden: {0}.",
   "On time so far.": "Tot nu toe op tijd.",
   "No delay is known. The exact time is not fixed yet.": "Er is geen vertraging bekend. De precieze tijd staat nog niet vast.",
   "The day is not fixed yet.": "De dag staat nog niet vast.",

@@ -577,6 +577,7 @@ export default {
   "Not confirmed yet": "Încă neconfirmat",
   "It was first planned for {0}.": "Planificată la început: {0}.",
   "We don't know the reason.": "Nu știm motivul.",
+  "The last reason given: {0}.": "Ultimul motiv anunțat: {0}.",
   "On time so far.": "La timp până acum.",
   "No delay is known. The exact time is not fixed yet.": "Nu se știe de nicio întârziere. Ora exactă nu e încă stabilită.",
   "The day is not fixed yet.": "Ziua nu e încă stabilită.",

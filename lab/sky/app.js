@@ -430,7 +430,7 @@ function ics(e) {
 function save(blob, name) { const a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); } // an iPhone opens a reminder in its calendar at once: one tap adds it
 
 /* ---------- rockets ---------- */
-const soon = () => S.launches.filter((q) => { const past = real() - q.t; return launchTime(q) !== null && !launch.isOver(q) && (launch.isOff(q) ? launch.isFlying(q, real()) : q.exact === 'DAY' ? Math.floor(q.t / 864e5 + 1) * 864e5 > real() : past < (/Hold/i.test(q.state) ? 12 : 3) * 36e5); });
+const soon = () => S.launches.filter((q) => { const past = real() - q.t; return launchTime(q) !== null && !launch.isOver(q) && (launch.isOff(q) ? launch.isFlying(q, real()) : q.exact === 'DAY' ? Math.floor(q.t / 864e5 + 1) * 864e5 > real() : past < (launch.isHeld(q) ? 12 : 3) * 36e5); });
 const lately = () => S.launches.filter((q) => (launch.isOver(q) || (launch.isOff(q) && !launch.isFlying(q, real()))) && real() - q.t < 3 * 864e5 && q.t < real()).sort((a, b) => b.t - a.t).slice(0, 3);
 const idOf = (q) => q.uid || q.n;
 const timed = launch.isTimed, gone = (q) => launch.isOver(q) || real() - q.t > 15 * 60000; // by then nobody sees it any more
@@ -446,8 +446,8 @@ function padShort(l) {
   const c = land || ALONE[b]; return c ? `${b}, ${c}` : b;
 }
 function paintRockets() {
-  if (!S.spot || page !== 'rockets') return; const t = real(), l = soon().slice(0, 6), off = l.find((q) => launch.isFlying(q, t)), q0 = l.find((q) => !timed(q) || q.t > t - 25 * 60000), past = lately();
-  set($('#rockets-h'), off ? 'A rocket is flying right now' : !q0 ? (S.launches.length ? 'No rocket is planned for the next days' : 'Looking for the next rockets') : timed(q0) && q0.t < t ? 'A rocket lifts off about now' : `The next rocket lifts off ${timed(q0) ? W.inTime(q0.t - t) : /day|row|night|\d/i.test(launchDay(q0)) ? launchDay(q0).replace(/^(To|\w+day)/, (m) => (m === 'To' ? 'to' : 'on ' + m)).replace(/^\d/, 'on $&') : 'soon'}`);
+  if (!S.spot || page !== 'rockets') return; const t = real(), l = soon().slice(0, 6), off = l.find((q) => launch.isFlying(q, t)), q0 = l.find((q) => !timed(q) || q.t > t - 25 * 60000 || launch.isHeld(q)), past = lately();
+  set($('#rockets-h'), off ? 'A rocket is flying right now' : !q0 ? (S.launches.length ? 'No rocket is planned for the next days' : 'Looking for the next rockets') : launch.isHeld(q0) ? 'The countdown of the next rocket is stopped' : timed(q0) && q0.t < t ? 'A rocket lifts off about now' : `The next rocket lifts off ${timed(q0) ? W.inTime(q0.t - t) : /day|row|night|\d/i.test(launchDay(q0)) ? launchDay(q0).replace(/^(To|\w+day)/, (m) => (m === 'To' ? 'to' : 'on ' + m)).replace(/^\d/, 'on $&') : 'soon'}`);
   const row = (q) => { const p = T.toPlace(S.spot, q.lat, q.lon), see = gone(q) ? {} : T.seeRocket(p.km, p.az, q.t, S.spot), st = launch.status(q, t).short; return timeRow('tap', launchTime(q) || launchDay(q), launchTime(q) ? launchDay(q) : 'time not set', rocketName(q), ['From ' + padShort(q), st, see.yes ? el('span', 'yes', see.why) : ''], rocketThing(rocketName(q)), 64, () => select({ kind: 'rocket', id: idOf(q) }, true)); };
   $('#rockets').replaceChildren(...l.map(row)); $('#flown-h').hidden = !past.length; $('#flown').replaceChildren(...past.map(row));
 }
@@ -514,8 +514,8 @@ function paintCard() {
     }
   } else if (o.kind === 'rocket') {
     const q = rocketOf(o.id); if (!q) return select(null); const p = T.toPlace(S.spot, q.lat, q.lon), d = q.t - real(), over = launch.isOver(q); rocket = q; pic = [rocketThing(rocketName(q))]; title = rocketName(q); what = `${cargo(q) ? cargo(q) + '. ' : ''}${over || d < -60000 ? 'From' : 'It lifts off from'} ${padName(q)}.`; if (!gone(q)) see = T.seeRocket(p.km, p.az, q.t, S.spot); st = launch.status(q, real());
-    f.push(timed(q) ? [d > 0 ? 'Lifts off in' : launch.isOff(q) ? 'Lifted off' : 'Planned lift-off', d > -864e5 && !over ? countdown(d) + (d > 0 ? '' : ' ago') : ''] : ['', ''], [over ? 'Lifted off' : 'Your time', q.exact === 'DAY' ? `${launchDay(q)}, time not set` : `${launchDay(q)} ${launchTime(q)}`], ['From you', W.nf(Math.round(p.km / 10) * 10) + ' km'], ['Direction', W.cap(E.wind(p.az))], ['By', q.by || '']); src = `${over ? '' : 'Launch times change often. '}Data: Launch Library.`;
-    fo.hidden = !(d > 0 && timed(q)); o.remind = { t: q.t, a: title + ' lifts off', b: what };
+    const held = launch.isHeld(q); f.push(timed(q) && !held ? [d > 0 ? 'Lifts off in' : launch.isOff(q) ? 'Lifted off' : 'Planned lift-off', d > -864e5 && !over ? countdown(d) + (d > 0 ? '' : ' ago') : ''] : ['', ''], [over ? 'Lifted off' : held ? 'Was planned for' : 'Your time', q.exact === 'DAY' ? `${launchDay(q)}, time not set` : `${launchDay(q)} ${launchTime(q)}`], ['From you', W.nf(Math.round(p.km / 10) * 10) + ' km'], ['Direction', W.cap(E.wind(p.az))], ['By', q.by || '']); src = `${over ? '' : 'Launch times change often. '}Data: Launch Library.`;
+    fo.hidden = !(d > 0 && timed(q)) || held; o.remind = { t: q.t, a: title + ' lifts off', b: what };
   } else if (o.kind === 'place') { const n = near(o.lat, o.lon); title = n ? (n.km < 3 ? n.name : `Near ${n.name}`) : 'This place'; what = `${n ? n.country + '. ' : ''}${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}.`; f.push(['From you', W.far(T.toPlace(S.spot, o.lat, o.lon).km)]); }
   const pb = $('#card-pic'); pb.hidden = !pic; if (pic) show(pb, pic[0], Math.round(Math.min(170, $('#sheet').clientWidth * .4)), 112, pic[1]);
   set($('#card-t'), title); set($('#card-w'), what); set($('#card-m'), tale); $('#card-m').hidden = !tale; const h = $('#card-h'); h.hidden = !st || !(st.head || st.say); if (st) { set(h.firstChild, st.head); set(h.lastChild, st.say); } const s = $('#card-s'); set(s, see ? see.why + (see.yes ? '' : '.') : ''); s.classList.toggle('yes', !!(see && see.yes));
@@ -545,7 +545,7 @@ function wantTags() {
   if (s && s.kind === 'place') out.push({ id: 'pick', cls: 'pad pick', a: 'This place', b: '', v: () => placeOf(s), top: 5 });
   out.push(...marks.tags());
   const pads = new Map(); if (S.layer === 'rockets') for (const q of soon()) { const k = q.lat.toFixed(1) + q.lon.toFixed(1); if (!pads.has(k) && pads.size < 5) pads.set(k, q); } if (s && s.kind === 'rocket') { const q = rocketOf(s.id); if (q) pads.set(q.lat.toFixed(1) + q.lon.toFixed(1), q); }
-  for (const [k, q] of pads) out.push({ id: 'pad' + k, cls: 'pad' + (s && s.id === idOf(q) ? ' pick' : ''), a: rocketName(q), b: Math.abs(q.t - real()) < 36e5 * 24 && timed(q) ? (q.t > real() ? 'in ' : 'since ') + countdown(q.t - real()) : launchDay(q), v: () => onGlobe(q.lat, q.lon), top: 1 });
+  for (const [k, q] of pads) out.push({ id: 'pad' + k, cls: 'pad' + (s && s.id === idOf(q) ? ' pick' : ''), a: rocketName(q), b: launch.isHeld(q) ? 'countdown stopped' : Math.abs(q.t - real()) < 36e5 * 24 && timed(q) ? (q.t > real() ? 'in ' : 'since ') + countdown(q.t - real()) : launchDay(q), v: () => onGlobe(q.lat, q.lon), top: 1 });
   if (live() && S.layer === 'planes' && planeFade() > .5) for (const o of all.planes) if (o.head && !(s && s.hex === o.hex)) out.push({ id: o.id, cls: 'fl near', a: W.planeWords(o.p).title, b: air.route(o.p), v: () => placeOf({ kind: 'plane', hex: o.hex }, now()), gap: () => earth.plane * .5 + 2, top: 1 });
   return out;
 }
@@ -665,6 +665,10 @@ function setPage(k) {
   if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer();
 }
 function calm() { clearTimeout(settle); $('#scroll').style.overflowAnchor = ''; } // nothing more to look after
+function inSight(...l) { // an answer has to be seen: on a phone the card comes up as far as that needs, and the first of them stays in sight
+  l = l.filter((e) => e.offsetHeight); if (!l.length) return; const sc = $('#scroll'), box = sc.getBoundingClientRect(), r = l.map((e) => e.getBoundingClientRect()), up = Math.max(...r.map((q) => q.bottom)) + 18 - box.bottom, most = r[0].top - box.top - 12; if (up <= 0 && most >= 0) return;
+  calm(); sc.scrollTo({ top: sc.scrollTop + Math.min(most, wide() ? up : Math.max(up, innerHeight * .4 - sc.scrollTop)), behavior: 'smooth' });
+}
 function tab(k) {
   const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (S.on && !same) { S.touched = true; goLayer(was); }
   if (wide()) sc.scrollTop = 0; else { // on a phone these come up over the map; a second tap puts them down again
@@ -741,10 +745,10 @@ const bell = makeBell({ account, keep, changed: () => paintBell() });
 function paintBell() { // the message in the evening: only for people who have a marker
   const w = bell.words, b = $('#bell-b'); $('#bell').hidden = !account.me || !marks || !marks.M.list.length || w === null; set($('#bell-w'), w || ''); b.hidden = !bell.can; b.setAttribute('aria-checked', String(bell.on)); b.disabled = bell.busy;
 }
-const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad, flyTo, earth: () => earth, tags: () => { refreshTags(); paintBell(); }, exact: (tell) => exact(false, tell), openSearch, stand, tab, wind: E.wind });
+const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad, flyTo, earth: () => earth, tags: () => { refreshTags(); paintBell(); }, exact: (tell) => exact(false, tell), openSearch, stand, tab, inSight, wind: E.wind });
 const flights = air.makeFlights({
   keep, now: () => real(), wanted: () => live() && !resting() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
-  changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(real()); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
+  inSight, changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(real()); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
   open: (p) => { S.planes.list = mix(S.planes.list); trails(); select({ kind: 'plane', hex: p.hex }, 'whole'); },
 });
 const brand = logo(); $('#brand').append(brand.el); document.title = `${NAME}: what's flying over you`;

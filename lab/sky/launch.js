@@ -11,6 +11,7 @@ export const isOver = (l) => /Success|Deployed|Fail/i.test(l.state);
 // It has lifted off. The source leaves this standing for hours, until somebody writes down how the flight ended. So "it is flying" only counts in the first hour.
 export const isOff = (l) => /Flight/i.test(l.state || '') && !isOver(l);
 export const isFlying = (l, now) => isOff(l) && now - l.t < 36e5;
+export const isHeld = (l) => /Hold/i.test(l.state || '') && !isOver(l); // then nothing counts down
 
 // Where the launch stands. head: what counts, in yellow. say: the rest of the story. short: for the list.
 export function status(l, now) {
@@ -20,7 +21,7 @@ export function status(l, now) {
   if (/Fail/i.test(st)) return { head: 'The flight failed.', say: l.fail || '', short: 'Failed' };
   if (isFlying(l, now)) return { head: 'It is flying right now.', say: '', short: 'Flying right now' };
   if (isOff(l)) return { head: '', say: `It lifted off ${long(past / 1000)} ago. How the flight ended has not been published yet.`, short: 'No result yet' };
-  if (/Hold/i.test(st)) return { head: 'The countdown is stopped.', say: l.hold || 'No reason has been published yet.', short: 'Countdown stopped' };
+  if (isHeld(l)) return { head: 'The countdown is stopped.', say: l.hold || 'No reason has been published yet.', short: 'Countdown stopped' };
   if (isTimed(l) && past > 60000) return { head: '', say: `It should have lifted off ${long(past / 1000)} ago. Nobody has confirmed yet that it did.`, short: past > 6e5 ? 'Not confirmed yet' : '' };
   if (l.late) return { head: `Delayed by ${long(l.late)}.`, say: `It was first planned for ${l.sharp && l.late < 72000 ? hm(l.first) : dayOf(l.t - l.late * 1000)}. ${l.why ? `The reason: ${l.why}.` : 'No reason has been published.'}`, short: `Delayed by ${long(l.late)}` };
   return { head: '', say: isTimed(l) ? 'On time so far.' : /^(DAY|HR)$/.test(l.exact) ? 'No delay is known. The exact time is not fixed yet.' : 'The day is not fixed yet.', short: '' };

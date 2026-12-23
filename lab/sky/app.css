@@ -127,7 +127,7 @@ h2 { font-weight: 690; font-stretch: 104%; font-size: 18px; letter-spacing: -.01
 p.warn:not([hidden]) { display: block !important; padding: 8px 11px; border-radius: 8px; }
 .warn .text { color: inherit; font-weight: 700; }
 .row-btn:not(:has(> :not([hidden]))) { display: none !important; }
-.row-btn { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 9px; margin: 18px 0 0; }
+.row-btn { display: flex; flex-wrap: wrap; gap: 9px; margin: 18px 0 0; } .row-btn > * { flex: 1 1 0; min-width: fit-content; } /* the same width, but never so narrow that the words break */
 .main, .soft { height: 48px; border-radius: 10px; font-weight: 680; font-size: 16px; text-align: center; padding: 0 20px; }
 .main:disabled { background: var(--raise); color: var(--faint); cursor: default; filter: none; }
 .soft { background: var(--raise); font-weight: 620; }
@@ -417,7 +417,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 @media (max-width: 300px) {
   #tabs { padding: 0 2px var(--safe-b); grid-template-columns: 1.2fr 1fr 46px 1fr 1fr; } #tabs button { font-size: 10px; letter-spacing: -.02em; } #tabs .go { font-size: 0; gap: 0; }
   #tools { right: 6px; bottom: calc(var(--bar) + var(--peek) + 8px); } #find { right: 6px; }
-  .row-btn { grid-auto-flow: row; } .list .pic, .list .thing, .got .pic { display: none; } .got:not([hidden]) { grid-template-columns: 1fr; }
+  .list .pic, .list .thing, .got .pic { display: none; } .got:not([hidden]) { grid-template-columns: 1fr; }
   .list li > button, #now li > button, #tab-planes li > button, #hits li > button { grid-template-columns: 1fr auto; } .list .acts { padding-left: 0; } .times li, .row, .sign .row { grid-template-columns: 1fr; } .row .pic { display: none; } .tap > .text, .sign.tap > .text { margin-left: 0; }
   .lay { grid-template-columns: minmax(0, 1fr) 30px; } .lay .pics { display: none; }
   #up-z { display: none; } #up-f { padding: 0 2px var(--safe-b); } #up-f button { font-size: 12px; letter-spacing: -.02em; } #up-f button:nth-child(n+4):nth-child(-n+6) { display: none; }

@@ -256,7 +256,7 @@ function mix(list) {
 async function getPlanes() {
   clearTimeout(planeTimer); if (!S.spot) return;
   if (document.hidden || !live() || !planesWanted()) { planeTimer = setTimeout(getPlanes, 2000); return; }
-  const s = S.spot, c = earth && earth.map.getZoom() > 4.3 ? earth.map.getCenter() : null, away = c && T.toPlace(s, c.lat, c.lng).km > 200; let wait = 12000; askedAt = c;
+  const s = S.spot, c = earth && planeFade() > 0 ? earth.map.getCenter() : null, away = c && T.toPlace(s, c.lat, c.lng).km > 200; let wait = 12000; askedAt = c;
   try {
     const got = (await Promise.all([planesAt(s.lat, s.lon), away ? planesAt(c.lat, c.lng) : null].map((q) => Promise.resolve(q).catch((e) => { if (e) return null; })))).filter(Boolean); if (!got.length) throw new Error('none');
     const all = new Map(); for (const g of got) for (const p of g.list) { const o = all.get(p.hex); if (!o || o.at < p.at) all.set(p.hex, p); }
@@ -273,7 +273,7 @@ function trails() {
   }
 }
 // Somebody turns the Earth to another place: its planes are asked for too.
-function movedMap() { const c = earth.map.getCenter(); if (live() && earth.map.getZoom() > 4.3 && (!askedAt || T.toPlace({ lat: askedAt.lat, lon: askedAt.lng }, c.lat, c.lng).km > 200)) { clearTimeout(planeTimer); planeTimer = setTimeout(getPlanes, 500); } }
+function movedMap() { const c = earth.map.getCenter(); if (live() && planeFade() > 0 && (!askedAt || T.toPlace({ lat: askedAt.lat, lon: askedAt.lng }, c.lat, c.lng).km > 200)) { clearTimeout(planeTimer); planeTimer = setTimeout(getPlanes, 500); } }
 const LICENCE = { 'adsb.lol': tr('Planes: {0}', 'ADSB.lol (ODbL)'), FlyItalyADSB: 'Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0' };
 function credit() { set($('#credit-p'), S.planes.src ? '. ' + (LICENCE[S.planes.src] || tr('Planes: {0}', S.planes.src)) : ''); }
 const fold = (on) => { const c = $('#credit'); if (c.classList.contains('folded') === on) return; c.classList.toggle('folded', on); $('#credit-b').setAttribute('aria-expanded', String(!on)); }; // phones: a tap on the © writes it out again

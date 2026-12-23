@@ -3,11 +3,12 @@
   python -m venv v && v/bin/pip install bpy pillow      (Blender as a Python module, needs Python 3.13)
   v/bin/python build.py render WORK [name ...]          draws; several of these can run side by side with different names
   v/bin/python build.py icons WORK [name ...]           only the small ones for the map
+  v/bin/python build.py under WORK [name ...]           planes from straight below, goes right to the website
   v/bin/python build.py pack WORK                       puts the drawings together for the website
 
 A satellite or rocket is one picture. A plane is a row of nine: flying away from you, then turning by 22.5 degrees
 to the right each time until it comes towards you; the other half is the mirror image. icons.webp has everything
-small and from above, for the map, in the order of ICONS."""
+small and from above, for the map, in the order of ICONS. under-<plane>.webp is what you see when it flies over you."""
 import json
 import math
 import os
@@ -25,7 +26,7 @@ import space
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'art', 'things')
-FRAME, TURNS, CELL = (400, 216), 9, 144
+FRAME, TURNS, CELL, BELLY = (400, 216), 9, 144, 384
 # from where a satellite is drawn for the map: straight onto its wings, except for these
 FACE = dict(dove=(0, -4), glonassm=(0, -24), bluebird=(0, 90), hubble=(90, 90), stage=(90, 90), stub=(90, 90), cube=(0, 6), iss=(0, 4), tiangong=(0, 14), ball=(-20, 16), sphere=(-20, 16), gonets=(0, -62), msg=(0, 12), grace=(0, 62), cryosat=(0, 62), sentinel6=(0, 62), swarm=(0, 62),
             nisar=(52, 8), smap=(-30, 10), swot=(0, 50), sentinel1=(0, 60), tdrs=(0, -84), bigdish=(0, -52), iceye=(0, -46), lemur=(0, -20), starlink1=(90, 6), dragon=(90, 64), cygnus=(90, -74))
@@ -104,18 +105,40 @@ def render(work, names, small=False):
             print(n, flush=True)
 
 
+def under(work, names):
+    """Planes from straight below, the nose points up."""
+    from PIL import Image
+    os.makedirs(work, exist_ok=True)
+    for n in names or air.MODELS:
+        kit.reset()
+        air.MODELS[n]()
+        kit.studio(sun=(102, 0, -48))
+        im = trim(Image.open(kit.shoot(os.path.join(work, n + '-under.png'), -90, -89.8, size=BELLY * 2, samples=48, ortho=True)).convert('RGBA'))
+        k = (BELLY - 8) / max(im.size)
+        im = tone(im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS), .74, .7)
+        o = Image.new('RGBA', (BELLY, BELLY))
+        o.paste(im, ((BELLY - im.width) // 2, (BELLY - im.height) // 2))
+        o.save(os.path.join(OUT, 'under-' + n + '.webp'), 'WEBP', quality=82, alpha_quality=92, method=6)
+        print(n, flush=True)
+
+
+def trim(im):
+    return im.crop(im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox())
+
+
+def tone(im, gamma, colour, light=1):
+    """Shadows a little brighter, colours weaker or stronger: small pictures need more contrast to their surroundings."""
+    from PIL import ImageEnhance
+    c = ImageEnhance.Color(im.convert('RGB')).enhance(colour).point([min(255, round(255 * (v / 255) ** gamma * light)) for v in range(256)] * 3)
+    c.putalpha(im.getchannel('A'))
+    return c
+
+
 def pack(work):
-    from PIL import Image, ImageEnhance
+    from PIL import Image
     os.makedirs(OUT, exist_ok=True)
     book = {'icons': ICONS, 'cell': CELL, 'frame': FRAME, 'turns': TURNS, 'size': {}}
     put = lambda im, name, q=84: im.save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=q, alpha_quality=92, method=6)
-    trim = lambda im: im.crop(im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox())
-
-    def tone(im, gamma, colour, light=1):
-        """Shadows a little brighter, colours weaker or stronger: small pictures need more contrast to their surroundings."""
-        c = ImageEnhance.Color(im.convert('RGB')).enhance(colour).point([min(255, round(255 * (v / 255) ** gamma * light)) for v in range(256)] * 3)
-        c.putalpha(im.getchannel('A'))
-        return c
     for n in list(SATS) + list(rockets.MODELS):
         im = trim(Image.open(os.path.join(work, n + '.png')).convert('RGBA'))
         if n in rockets.MODELS:
@@ -142,5 +165,7 @@ def pack(work):
 if __name__ == '__main__':
     if sys.argv[1] in ('render', 'icons'):
         render(sys.argv[2], sys.argv[3:], sys.argv[1] == 'icons')
+    elif sys.argv[1] == 'under':
+        under(sys.argv[2], sys.argv[3:])
     else:
         pack(sys.argv[2])

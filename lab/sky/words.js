@@ -39,6 +39,9 @@ const FLEET = [
   [/^(FLOCK|SKYSAT|PELICAN)/, 'It photographs the Earth, every day.'], [/^SENTINEL/, 'A European satellite that watches land, sea and air.'], [/^IRIDIUM/, 'It carries satellite phone calls.'], [/^ENVISAT/, 'A European satellite as big as a bus. It went silent in 2012 and nobody can steer it any more.'], [/^ACS3/, 'A NASA test of a solar sail: a sail pushed by sunlight.'],
 ];
 const KIND_WORDS = { station: 'Part of a space station, or a ship visiting one.', internet: 'An internet satellite.', navigation: 'A navigation satellite.', weather: 'A weather satellite.', photos: 'It takes pictures of the Earth.', phone: 'It carries calls and messages.', tv: 'A television satellite. It stands still in the sky, always above the same place.', military: 'A government or military satellite. Not much is said about what it does.', science: 'A science satellite.', rocket: 'A used rocket stage that never came down.', other: 'A satellite.' };
+// The catalogue writes everything in capitals. Words become words again, short codes like USA or MSG stay.
+const CODES = /^(AEHF|ASBM|GOES|NOAA|IRNSS|SOHO|WGS|SBIRS|GSAT|INSAT|GISAT|SMAP|GRACE|COSMO|CBERS|AMOS|QZS|KOMPSAT|EWS|XMM|TESS|CXO)$/, SHORT = /^(SAT|SUN|SKY|AIR|ICE|ION|RED|DOT|BOB|CAN|THE|OF|EL|LA|DE|AL|AM|AT|DAS|EYE|FOX|ONE|SEA|STAR|SES)$/;
+const readable = (s) => s.replace(/[A-Z]+/g, (w) => (CODES.test(w) || w === 'SES' || (w.length < 4 && !SHORT.test(w)) || !/[AEIOUY]/.test(w) ? w : cap(w.toLowerCase())));
 export function satWords(name, kind, year) {
   const n = name.replace(/\s+/g, ' ').trim();
   if (/^ISS/.test(n)) return { title: 'Space station (ISS)', what: FLEET.find((f) => f[0].test('ISS'))[1] };
@@ -49,7 +52,7 @@ export function satWords(name, kind, year) {
   if (/^\d{4}-\d{3}[A-Z]*$/.test(n)) return { title: 'Satellite without a name', what: `It has been up there since ${n.slice(0, 4)}, and nobody has published what it is.` };
   const dtc = /\[DTC\]/.test(n), ob = n.match(/^(.*?) OBJECT ([A-Z]+)$/); if (ob) return { title: `New satellite ${ob[2]}`, what: `It came up with ${cap(ob[1].toLowerCase())} and has no public name yet.` };
   const nice = n.replace(/\s*\[(DTC|\+|-|P|S|B|D)\]/g, '').replace(/^STARLINK-/, 'Starlink ').replace(/^HULIANWANG DIGUI-/, 'Guowang ').replace(/^HULIANWANG JISHU SHIYAN /, 'Guowang test ').replace(/^ONEWEB-/, 'OneWeb ').replace(/^KUIPER-/, 'Kuiper ').replace(/^NAVSTAR (\d+).*/, 'GPS satellite $1').replace(/^COSMOS/, 'Kosmos').replace(/^SPACEMOBILE-/, 'BlueBird ');
-  return { title: (/[a-z]/.test(nice) ? nice : cap(nice.toLowerCase()).replace(/\b([a-z])/g, (m, a, i) => (i ? a.toUpperCase() : a))).replace(/\(([A-Z]{4,})(?=[ )-])/g, (m, a) => '(' + cap(a.toLowerCase())), what: dtc ? "One of SpaceX's satellites that reach ordinary phones, where there is no mast." : f ? f[1] : KIND_WORDS[kind] || KIND_WORDS.other };
+  return { title: /[a-z]/.test(nice) ? nice.replace(/\(([A-Z]{4,})(?=[ )-])/g, (m, a) => '(' + readable(a)) : readable(nice), what: dtc ? "One of SpaceX's satellites that reach ordinary phones, where there is no mast." : f ? f[1] : KIND_WORDS[kind] || KIND_WORDS.other };
 }
 export const FLEETS = [[/^STARLINK/, 'Starlink'], [/^ONEWEB/, 'OneWeb'], [/^(KUIPER|LEO-|AMAZON)/, 'Amazon'], [/^QIANFAN/, 'Qianfan'], [/^HULIANWANG/, 'Guowang'], [/^(NAVSTAR|GPS|GSAT0|BEIDOU|IRNSS|NVS|QZS)|GLONASS|GALILEO|COSMOS \d+ \(7/, 'navigation'], [/ R\/B/, 'old rocket stages']];
 // Rough brightness 1000 km away and half lit; smaller is brighter. Used only to say bright, average or faint.
@@ -69,9 +72,4 @@ export function planeWords(p) {
   const kind = { A7: 'helicopter', B1: 'glider', B2: 'balloon', A1: 'small plane' }[p.cat] || 'plane';
   const what = t ? t[1] : kind;
   return { title: l ? `${l} ${/^[a-z]/.test(what) ? what : what}` : cap(what), line: l || '', what, flight: (p.flight || p.reg || p.hex).trim() };
-}
-export function planeShape(p) {
-  const t = p.type || '';
-  if (p.cat === 'A7' || /^(EC|H1[2-7]|R44|R22|B06|A139|S76|S92)/.test(t)) return 'heli'; if (p.cat === 'B1') return 'glider'; if (p.cat === 'B2') return 'balloon';
-  if (/^(A34|A38|B74|A124|C17|B52)/.test(t)) return 'jumbo'; if (/^(AT[47]|DH8|C130|C30J|SF34|JS|E120|SB20|A400|AN)/.test(t)) return 'prop'; if (p.cat === 'A1' || /^(C1[2-9]\d|P28|PA|SR2|DA4|DR4)/.test(t)) return 'light'; return 'jet';
 }

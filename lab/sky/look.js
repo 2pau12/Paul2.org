@@ -2,11 +2,10 @@
 import * as E from './engine.js';
 import * as W from './words.js';
 import * as T from './truth.js';
-import { SHAPES } from './shapes.js';
+import { big, drawAbove, drawPlane, inside, planeThing } from './things.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
-const PATH = {}; const path = (k) => (PATH[k] ||= new Path2D(SHAPES[k]));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f), rgb = (c, a = 1) => `rgba(${c.map(Math.round).join(',')},${a})`;
 
@@ -35,8 +34,8 @@ const SKY = [[-18, [6, 9, 17], [27, 32, 45]], [-12, [8, 12, 24], [34, 41, 58]], 
 function skyFor(alt) { let i = 0; while (i < SKY.length - 2 && alt > SKY[i + 1][0]) i++; const f = E.clamp((alt - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]), 0, 1); return { top: mix(SKY[i][1], SKY[i + 1][1], f), low: mix(SKY[i][2], SKY[i + 1][2], f) }; }
 
 export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, titleOf, select, stations, cloud, live }
-  const box = el('div', 'look'), cv = el('canvas'), x = cv.getContext('2d'), close = el('button', 'pill', 'Close'), dir = el('p', 'where'), card = el('button', 'got'), t1 = el('b'), t2 = el('span'), t3 = el('em'), hint = el('p', 'hint'), fixB = el('button', 'pill fix', 'Line it up'), camB = el('button', 'pill cam', 'Camera'), video = el('video');
-  box.hidden = true; close.type = card.type = fixB.type = 'button'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Look up'); card.append(t1, t2, t3); video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.hidden = true; camB.type = 'button'; const tools = el('div', 'tools'); tools.append(camB, fixB); box.append(video, cv, close, tools, dir, hint, card); document.body.append(box);
+  const box = el('div', 'look'), cv = el('canvas'), x = cv.getContext('2d'), close = el('button', 'pill', 'Close'), dir = el('p', 'where'), card = el('button', 'got'), t1 = el('b'), t2 = el('span'), t3 = el('em'), pic = el('span', 'pic'), hint = el('p', 'hint'), fixB = el('button', 'pill fix', 'Line it up'), camB = el('button', 'pill cam', 'Camera'), video = el('video');
+  box.hidden = true; close.type = card.type = fixB.type = 'button'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Look up'); card.append(t1, t2, t3, pic); video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.hidden = true; camB.type = 'button'; const tools = el('div', 'tools'); tools.append(camB, fixB); box.append(video, cv, close, tools, dir, hint, card); document.body.append(box);
   let w = 0, h = 0, d = 1, fov = 62, B = null, az = 180, alt = 38, open = false, target = null, sensor = null, north = null, lost = false, fix = 0, abs = false, acc = null, decl = 0, frame = 0, hold = null, got = null, lock = null, moon = null, flight = null, lastList = 0, list = [], L = null, sun = null;
   const mapOf = () => { const r = turn([0, 1, 0], az), f = E.dirOf(az, alt), u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]; return { r, u: u[2] < 0 ? u.map((v) => -v) : u, f }; };
   // Drawn sky: a gentle fisheye. Over the camera: straight lines, as the lens sees them.
@@ -80,7 +79,6 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     x.font = `${o.w || 600} ${o.size || 14}px Archivo, sans-serif`; const n = x.measureText(s).width, left = p[0] + gap + n > w - 8 && p[0] - gap - n > 8, a = left ? p[0] - gap - n : p[0] + gap, b = [a - 3, p[1] - 9, a + n + 3, p[1] + 9];
     if (names.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; names.push(b); label(s, a, p[1], o);
   };
-  const shape = (k, px, py, size, a, color) => { x.save(); x.translate(px, py); x.rotate(a); x.scale(size, size); const p = path(k); x.lineWidth = .07; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineJoin = 'round'; x.stroke(p); x.fillStyle = color; x.fill(p); x.restore(); };
   function draw() {
     const S = app.S, t = app.now(); x.setTransform(d, 0, 0, d, 0, 0); if (!L || performance.now() - lastList > 1000) { lastList = performance.now(); if (S.k1) refresh(t); } if (!L) return;
     const sk = skyFor(L.sun.alt), n = 26, g = x.createLinearGradient(0, 0, 0, h), ground = [6, 6, 7];
@@ -102,10 +100,14 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     for (const [from, to, dim] of [[4200, 2100, .3], [2100, 0, .75]]) { // short fading tails, so that you see where they fly
       x.beginPath(); for (const o of list) { if (o.bright) continue; const v = vecSat(o.i, t - from); if (v[2] < 0) continue; const p = project(v), q = p && project(vecSat(o.i, t - to)); if (!q || q[0] < -30 || q[1] < -30 || q[0] > w + 30 || q[1] > h + 30) continue; const l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l > .5 && l < 90) { x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); } } x.lineWidth = 1.2; x.strokeStyle = `rgba(222,227,238,${.55 * dim})`; x.stroke();
     }
-    x.beginPath(); for (const o of list) { if (o.bright) continue; const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p || p[0] < -9 || p[1] < -9 || p[0] > w + 9 || p[1] > h + 9) continue; x.moveTo(p[0] + 1.5, p[1]); x.arc(p[0], p[1], 1.5, 0, 7); near(p, o, 0); } x.fillStyle = day ? 'rgba(255,255,255,.7)' : 'rgba(214,220,232,.5)'; x.fill();
-    for (const o of list) if (o.bright) { const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p) continue; const yes = o.see && o.see.yes, col = yes ? '#ffc629' : '#fff', q = project(vecSat(o.i, t + 6000)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0;
-      if (o.st) shape(S.sats.ids[o.i] === 25544 ? 'station' : 'tiangong', p[0], p[1], 40, a, col); else { x.beginPath(); x.arc(p[0], p[1], yes ? 4 : 2.4, 0, 7); x.fillStyle = yes ? col : 'rgba(255,255,255,.85)'; x.fill(); } if (o.st || yes) beside(app.titleOf(o.i).title, p, o.st ? 31 : 12, { color: col }); near(p, o, o.st ? 30 : yes ? 16 : 4, o.st ? 50 : yes ? 30 : 8); }
-    flight = app.planesNow(t); const cl = T.veil(app.cloud(t)); for (const o of flight) { const p = project(E.dirOf(o.r.az, o.r.alt)); if (!p) continue; const n2 = E.planeLook(o.p, new Date(t + 5000), S.spot), q = project(E.dirOf(n2.az, n2.alt)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0, see = T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, cl); o.see = see; o.kind = 'plane'; shape(W.planeShape(o.p), p[0], p[1], E.clamp(46 - o.r.km * .3, 20, 46), a, see.yes ? '#ffc629' : '#fff'); if (o.r.km < 60) beside(W.planeWords(o.p).flight, p, 31, { color: see.yes ? '#ffc629' : '#fff' }); near(p, o, 26, 50); }
+    // Far down in the sky they are dots. What is over your head, or bright, is drawn as what it is.
+    const turnOf = (i, p) => { const q = project(vecSat(i, t + 6000)); return q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0; }, over = [];
+    x.beginPath(); for (const o of list) { if (o.bright) continue; const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p || p[0] < -20 || p[1] < -20 || p[0] > w + 20 || p[1] > h + 20) continue; if (v[2] >= Math.SQRT1_2) { over.push([o, p]); near(p, o, 8, 6); continue; } x.moveTo(p[0] + 1.5, p[1]); x.arc(p[0], p[1], 1.5, 0, 7); near(p, o, 0); } x.fillStyle = day ? 'rgba(255,255,255,.7)' : 'rgba(214,220,232,.5)'; x.fill(); for (const [o, p] of over) if (!drawAbove(x, S.things[o.i], p[0], p[1], 30 * big(S.things[o.i]), turnOf(o.i, p))) { x.beginPath(); x.arc(p[0], p[1], 1.8, 0, 7); x.fill(); }
+    for (const o of list) if (o.bright) { const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (!p) continue; const yes = o.see && o.see.yes, col = yes ? '#ffc629' : '#fff', k = S.things[o.i], size = (o.st || yes || v[2] >= Math.SQRT1_2 ? 34 : 0) * big(k);
+      if (!size || !drawAbove(x, k, p[0], p[1], size, turnOf(o.i, p))) { x.beginPath(); x.arc(p[0], p[1], yes ? 4 : 2.4, 0, 7); x.fillStyle = yes ? col : 'rgba(255,255,255,.85)'; x.fill(); } if (o.st || yes) beside(app.titleOf(o.i).title, p, size / 2 + 5, { color: col }); near(p, o, o.st ? 30 : yes ? 16 : 4, o.st ? 50 : yes ? 30 : 8); }
+    flight = app.planesNow(t); const cl = T.veil(app.cloud(t)); for (const o of flight) { const p = project(E.dirOf(o.r.az, o.r.alt)); if (!p) continue; const n2 = E.planeLook(o.p, new Date(t + 5000), S.spot), q = project(E.dirOf(n2.az, n2.alt)), a = q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0, see = T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, cl); o.see = see; o.kind = 'plane'; const k = planeThing(o.p), size = E.clamp(74 - o.r.km * .5, 26, 74), top = project(E.dirOf(o.r.az, Math.min(89, o.r.alt + 2)));
+      // low in the sky one sees it from the side, high up from below
+      if (!(o.r.alt < 38 ? drawPlane(x, k, p[0], p[1], size, (o.p.track || 0) - o.r.az, top ? Math.atan2(top[0] - p[0], p[1] - top[1]) : 0) : drawAbove(x, k, p[0], p[1], size * .8, a))) { x.beginPath(); x.arc(p[0], p[1], 2.4, 0, 7); x.fillStyle = '#fff'; x.fill(); } if (o.r.km < 60) beside(W.planeWords(o.p).flight, p, size / 2 + 5, { color: see.yes ? '#ffc629' : '#fff' }); near(p, o, 26, 50); }
     // the circle in the middle takes hold of what is closest
     const to = best ? best.p : c0; lock = lock ? [lock[0] + (to[0] - lock[0]) * .3, lock[1] + (to[1] - lock[1]) * .3] : [...to]; x.beginPath(); x.arc(lock[0], lock[1], best ? 25 : 31, 0, 7); x.strokeStyle = best ? '#ffc629' : 'rgba(255,255,255,.75)'; x.lineWidth = best ? 2 : 1.4; x.stroke(); got = best ? best.o : null;
     if (target) aim(t);
@@ -114,14 +116,15 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     let v = null; if (target.kind === 'sat') v = vecSat(target.i, t); else if (target.kind === 'plane') { const o = flight.find((q) => q.p.hex === target.hex); v = o && E.dirOf(o.r.az, o.r.alt); } if (!v) return; const p = project(v), c = [w / 2, mid()]; if (p && Math.hypot(p[0] - c[0], p[1] - c[1]) < 60) return;
     let a; if (p) a = Math.atan2(p[1] - c[1], p[0] - c[0]); else a = Math.atan2(-dot(v, B.u), dot(v, B.r)); const R = 92; x.save(); x.translate(c[0] + Math.cos(a) * R, c[1] + Math.sin(a) * R); x.rotate(a); x.beginPath(); x.moveTo(20, 0); x.lineTo(-9, -13); x.lineTo(-3, 0); x.lineTo(-9, 13); x.closePath(); x.fillStyle = '#ffc629'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke(); x.fill(); x.restore();
   }
+  const show = (k, deg) => { if (pic.k !== k) { pic.k = k; pic.replaceChildren(inside(k, 104, 76)); } if (pic.firstChild.face) pic.firstChild.face(deg); };
   function words(t) {
     if (performance.now() < quiet) return;
     const f = B.f, az0 = E.norm360(Math.atan2(f[1], f[0]) * E.DEG), al = Math.asin(E.clamp(f[2], -1, 1)) * E.DEG; set(dir, al > 80 ? 'Straight up' : `${W.cap(E.wind(az0))}, ${al < 0 ? 'below the horizon' : Math.round(al) + '° up'}`);
     if (got && app.S.k1) {
-      if (got.kind === 'plane') { const q = W.planeWords(got.p); set(t1, q.title); set(t2, `Flight ${q.flight}, ${app.highWords(got.r.m / 1000)} high, ${W.far(got.r.km)} from you`); set(t3, got.see.why); t3.className = got.see.yes ? 'yes' : ''; }
-      else { const r = app.satHere(got.i, t); if (r) { const q = app.titleOf(got.i), date = new Date(t), s = T.seeSat({ name: app.S.sats.names[got.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: got.bright }, L, T.veil(app.cloud(t)), date, app.S.spot); set(t1, q.title); set(t2, `${q.what} ${app.highWords(r.high)} high, ${W.far(r.km)} from you.`); set(t3, s.why); t3.className = s.yes ? 'yes' : ''; } }
+      if (got.kind === 'plane') { const q = W.planeWords(got.p); set(t1, q.title); set(t2, `Flight ${q.flight}, ${app.highWords(got.r.m / 1000)} high, ${W.far(got.r.km)} from you`); set(t3, got.see.why); t3.className = got.see.yes ? 'yes' : ''; show(planeThing(got.p), (got.p.track || 0) - got.r.az); }
+      else { const r = app.satHere(got.i, t); if (r) { const q = app.titleOf(got.i), date = new Date(t), s = T.seeSat({ name: app.S.sats.names[got.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: got.bright }, L, T.veil(app.cloud(t)), date, app.S.spot); set(t1, q.title); set(t2, `${q.what} ${app.highWords(r.high)} high, ${W.far(r.km)} from you.`); set(t3, s.why); t3.className = s.yes ? 'yes' : ''; show(app.S.things[got.i]); } }
       card.hidden = false; hint.hidden = true;
-    } else { card.hidden = true; hint.hidden = false; set(hint, target ? 'Follow the arrow' : sensor ? (acc > 30 ? 'The compass is unsure. Move your phone in a figure of eight.' : lost ? "Your phone doesn't say where north is. Tap Line it up." : 'Move the circle onto a dot') : matchMedia('(pointer: coarse)').matches ? 'Drag to look around' : 'Drag to look around, scroll to zoom'); }
+    } else { card.hidden = true; hint.hidden = false; set(hint, target ? 'Follow the arrow' : sensor ? (acc > 30 ? 'The compass is unsure. Move your phone in a figure of eight.' : lost ? "Your phone doesn't say where north is. Tap Line it up." : 'Move the circle onto one of them') : matchMedia('(pointer: coarse)').matches ? 'Drag to look around' : 'Drag to look around, scroll to zoom'); }
     fixB.hidden = !sensor; camB.hidden = !sensor || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
   let lastWords = 0;

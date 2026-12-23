@@ -36,7 +36,8 @@ PROBE = """
 window.wrong = [];
 addEventListener('error', (e) => wrong.push('error: ' + (e.message || (e.target && (e.target.src || e.target.href)) || '?') + ' ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '')), true);
 addEventListener('unhandledrejection', (e) => wrong.push('promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
-addEventListener('securitypolicyviolation', (e) => wrong.push('refused: ' + e.violatedDirective + ' ' + e.blockedURI));
+window.own = 0; // Safari writes styles into its own menus and refuses them itself. That does no harm, so it is only counted
+addEventListener('securitypolicyviolation', (e) => { const t = e.target && e.target.nodeName; if (t === 'SELECT' && e.blockedURI === 'inline') own++; else wrong.push('refused: ' + e.violatedDirective + ' ' + e.blockedURI + ' at ' + t); });
 if ('LOGIN') localStorage.setItem('sky-login', JSON.stringify({ token: 'pretended', id: 'pretended', email: 'somebody@example.com', name: 'somebody', verified: true, at: Date.now() })); // after three opened things the page asks for an account
 window.nap = (n) => new Promise((r) => setTimeout(r, n));
 window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
@@ -234,6 +235,16 @@ def show(url):
         time.sleep(8)
 
 
+def fresh(path):
+    """Opens the start page again and waits for it. Otherwise the page before gets the next step, and is gone before it can answer."""
+    was = newest
+    show(f"http://localhost:{PORT}{path}")
+    for _ in range(60):
+        if newest > was:
+            break
+        time.sleep(1)
+
+
 POINT = "window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let k = 0; const f = () => { k += .02; const h = (az + Math.sin(k) * wave + 720) % 360; over.look.feel({ type: 'deviceorientation', alpha: (360 - h) % 360, beta: 90 + alt, gamma: 0, webkitCompassHeading: h, webkitCompassAccuracy: 10 }); }; f(); window.hand = setInterval(f, 16); }; "  # a simulated iPhone can't be held up, so it is told where it points
 
 
@@ -272,7 +283,8 @@ def pages():
     step("A plane with its route", "const p = over.S.planes.list.find((q) => q.from && q.to && q.ft > 20000) || over.S.planes.list.find((q) => q.from && q.to); if (!p) return 'no plane with a route here now'; window.one = p; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), trip: words('#card-trip'), facts: words('#card-f') };", lambda x: isinstance(x, str) or " left" in (x["trip"] or "") or "landing" in x["trip"])
     step("Its whole way", "if (!window.one) return 'no plane'; document.querySelector('#card-way').click(); await nap(5000); return [...document.querySelectorAll('.tag.pad')].map((e) => e.innerText.replace(/\\n/g, ' '));", lambda x: isinstance(x, str) or len(x) == 2)
     step("Following a flight by its number", "if (!window.one) return 'no plane'; document.querySelector('#card-x').click(); await nap(900); const f = document.querySelector('#fly-q'); f.value = one.flight; document.querySelector('#fly-f').requestSubmit(); await until(() => words('#card-follow') === 'Stop following', 20000); await nap(3500); document.querySelector('#card-x').click(); await nap(1500); return words('#fly-l');", lambda x: bool(x))
-    step("Rockets", "over.tab('rockets'); await nap(2500); return words('#tab-rockets');", lambda x: "lifts off" in x or "|" in x)
+    step("Planes on the whole map", "over.tab('planes'); const m = over.earth().map, c = m.getCenter(), z = m.getZoom(); window.home = () => m.jumpTo({ center: c, zoom: z }); m.easeTo({ center: [10.2, 51.1], zoom: 4.7, duration: 900 }, { originalEvent: {} }); try { await until(() => over.wide().count() > 60 || over.wide().off, 15000); } catch { /* it says so below */ } await nap(3500); let n = 0; const t = performance.now(); m.panBy([120, 60], { duration: 3000 }); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return { far: over.wide().count(), near: over.S.planes.list.length, off: over.wide().off, size: Math.round(over.earth().plane), pictures: Math.round(n / 3) };", lambda x: x["far"] + x["near"] > 60)
+    step("Rockets", "home(); over.tab('rockets'); await nap(2500); return words('#tab-rockets');", lambda x: "lifts off" in x or "|" in x)
     step("A rocket", "const l = over.S.launches.filter((q) => q.t > Date.now()).sort((a, b) => a.t - b.t)[0], b = document.querySelector('#tab-rockets li button'); b.click(); await nap(4500); return { title: words('#card-t'), text: (words('#card') || '').slice(0, 300) };", lambda x: x["title"])
     step("A video of a launch", "const l = over.S.launches.find((q) => (q.vid || []).some((v) => v.yt)); if (!l) return 'no video now'; over.select({ kind: 'rocket', id: l.uid }, true); await nap(2500); const b = document.querySelector('.screen button'); if (!b) return 'no player: ' + l.n; b.scrollIntoView({ block: 'center' }); b.click(); await nap(12000); const f = document.querySelector('.screen iframe'); return { of: l.n, player: f.src, size: [f.clientWidth, f.clientHeight] };", lambda x: isinstance(x, str) or x["size"][0] > 200)
     step("The space station", "over.tab('sats'); await nap(600); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(5000); return { title: words('#card-t'), facts: words('#card-f') };", lambda x: "station" in x["title"])
@@ -285,14 +297,15 @@ def pages():
     step("Search", "over.look.close(); await nap(700); document.querySelector('#find').click(); const q = document.querySelector('#q'); q.value = 'paris'; q.dispatchEvent(new Event('input', { bubbles: true })); await nap(2500); return words('#hits');", lambda x: (x or "").startswith("Paris"))
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
     step("The window for the account", "over.account.out(); await nap(500); over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
-    step("The offer after three things", "document.querySelector('#account').close(); await nap(400); localStorage.setItem('sky-opened', JSON.stringify(['a', 'b', 'c'])); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(2500); return words('#account');", lambda x: "See what" in (x or ""))
+    step("The offer after three things", "document.querySelector('#account').close(); await nap(400); localStorage.setItem('sky-opened', JSON.stringify(['a', 'b', 'c'])); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(2500); return words('#account');", lambda x: "see what" in (x or "").lower())
     step("More, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
     check("the strip behind the clock is light too", strip() > 200, strip())
     step("Start page in light", "over.tab('sats'); await nap(3500); return { head: words('#head'), wide: document.documentElement.scrollWidth - innerWidth };", lambda x: x["wide"] <= 0)
     speed = run("let n = 0, t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return Math.round(n / 3);")
     say("pictures a second on this Mac:", speed)
-    wrong = run("return wrong;")
+    wrong, own = run("return [wrong, own];")
     check("nothing went wrong in the scripts", wrong == [], wrong)
+    say("styles in Safari's own menus that it refused:", own)
     for n in (20, 40, 60, 80):
         time.sleep(20)
         memory(f"start page after {n} s", n == 80)
@@ -313,12 +326,7 @@ def pages():
         check(f"the page {name}", given.count("page.js") > was, given[-5:])
         time.sleep(4)
         picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{name}")
-    was = newest
-    show(f"http://localhost:{PORT}/?lang=ro")
-    for _ in range(60):
-        if newest > was:
-            break
-        time.sleep(1)
+    fresh("/?lang=ro")
     step("In Romanian", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(4000); return { lang: document.documentElement.lang, head: words('#head'), bar: words('#tabs'), wide: document.documentElement.scrollWidth - innerWidth, wrong };", lambda x: x["lang"] == "ro" and "Avioane" in x["bar"] and x["wide"] <= 0 and x["wrong"] == [])
     remind()
     crashes()
@@ -326,7 +334,7 @@ def pages():
 
 def remind():
     """The calendar opens over the page and nobody here can close it again, so this comes last. The finger looks if it is really saved."""
-    show(f"http://localhost:{PORT}/?remind")
+    fresh("/?remind&lang=en")
     step("Remind me", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(2000); const q = over.S.launches.filter((q) => q.t > Date.now()).sort((a, b) => a.t - b.t)[0]; over.select({ kind: 'rocket', id: q.uid }, true); await nap(3000); document.querySelector('#card-follow').click(); await nap(900); return words('#remind');",
          lambda x: "Which calendar" in (x or ""), 130)
     run("setTimeout(() => document.querySelector('#remind .softs > *').click(), 100);", 5)

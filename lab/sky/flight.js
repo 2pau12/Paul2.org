@@ -37,7 +37,7 @@ export function ask(p, done) { // once per flight, and again every five minutes 
 }
 export function flightOf(p, now) {
   const k = known.get(p.hex), own = k && k.ok && k.call === p.flight ? k : null, f = { from: own ? own.from : p.from, to: own ? own.to : p.to, up: own && own.up, about: own && own.about, way: (own && own.way) || [], busy: !own && !!k && k.busy }; if (!f.to) return f;
-  const t = Math.min(now, p.at + (p.mine ? 3e5 : 12e4)), q = planeNow(p, new Date(t)), km = f.km = apart(q.lat, q.lon, f.to.lat, f.to.lon), gone = f.from ? apart(f.from.lat, f.from.lon, q.lat, q.lon) : km; f.done = clamp(gone / Math.max(1, gone + km), 0, 1);
+  const t = Math.min(now, p.at + (p.mine || p.wide ? 3e5 : 12e4)), q = planeNow(p, new Date(t)), km = f.km = apart(q.lat, q.lon, f.to.lat, f.to.lon), gone = f.from ? apart(f.from.lat, f.from.lon, q.lat, q.lon) : km; f.done = clamp(gone / Math.max(1, gone + km), 0, 1);
   const m = minutes(p, km), at = t + m * 6e4, old = lands.get(p.hex); f.at = old && old.to === f.to.code && Math.abs(old.at - at) < Math.min(4, 1 + m * .1) * 6e4 ? old.at : at; lands.set(p.hex, { to: f.to.code, at: f.at }); // it only changes when it is clearly another time
   f.landing = now - p.at < 18e4 && (km < 8 || (km < 40 && p.ft < 4500 && p.fpm < 200)); f.late = now > f.at + 6e5; return f;
 }

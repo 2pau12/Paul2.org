@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="sats">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -40,7 +40,6 @@
 <body>
 <div id="map"></div>
 <div id="tags" aria-hidden="true"></div>
-<p id="dots"><b>Every dot is a real satellite</b><span><i class="c-over"></i>over your head</span><span><i></i>in sunlight</span><span><i class="c-dark"></i>in the dark</span></p>
 <div id="pin" aria-hidden="true"></div>
 
 <header id="top">
@@ -54,17 +53,17 @@
   <button id="t-out" type="button" class="pc" aria-label="Farther"></button>
   <button id="t-me" type="button" aria-label="Go to my spot"></button>
   <button id="t-far" type="button" aria-label="See the whole Earth"></button>
-  <button id="t-mark" type="button" aria-label="Put a marker"></button>
 </div>
 <div id="time"><button id="live" type="button"><i></i><b id="clock">Live</b></button><button id="fast" type="button">60× faster</button>
   <div id="credit"><button id="credit-b" type="button" class="phone" aria-label="Where the map and the data come from" aria-expanded="true">©</button><p id="credit-t"><span><a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>.</span> <span>Earth: NASA<span id="credit-p"></span></span></p></div></div>
 
 <nav id="tabs" aria-label="Pages">
-  <button type="button" data-tab="now" aria-current="page">Now</button>
-  <button type="button" data-tab="next">Next</button>
+  <button type="button" data-tab="sats" aria-current="page"><span>Satellites</span></button>
+  <button type="button" data-tab="planes"><span>Planes</span></button>
   <button type="button" id="look-1" class="go phone">Look up</button>
-  <button type="button" data-tab="places">Places</button>
-  <button type="button" data-tab="more" class="phone">More</button>
+  <button type="button" data-tab="rockets"><span>Rockets</span></button>
+  <button type="button" data-tab="places" class="pc"><span>Places</span></button>
+  <button type="button" data-tab="more" class="phone"><span>More</span></button>
 </nav>
 
 <div id="scroll">
@@ -72,34 +71,38 @@
 <main id="sheet">
   <section id="home">
     <p id="news" hidden><span id="news-t"></span> <button id="news-b" class="text" type="button">Show me</button></p>
+    <p id="spot"><i></i><span id="spot-t"></span><button id="exact" class="text" type="button">Use my exact spot</button></p>
+    <p id="spot-msg" class="warn" hidden></p>
 
-    <div id="tab-now">
+    <div id="tab-sats">
       <h1 id="head"><span id="head-t">Finding out what is over your head</span></h1>
-      <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
-      <p id="spot-msg" class="warn" hidden></p>
       <p id="sats-msg" class="warn" role="status" hidden><span></span> <button class="text" type="button">Try again</button></p>
+      <p id="see" class="sub"></p>
       <div class="go-up"><button id="look" class="main pc" type="button">Look up</button><button id="up-go" class="soft" type="button">Scroll up to space</button></div>
-      <p id="see"></p>
 
       <div id="now-box" hidden><h2 id="now-h">Look now</h2><ol id="now" class="list"></ol></div>
 
-      <div id="planes-box" hidden><h2>Planes near you</h2><ol id="planes" class="list"></ol>
-      <button id="more" class="text" type="button">Show more</button>
-      <p id="planes-note" class="dim"></p></div>
+      <h2>You can see these next</h2>
+      <ol id="next" class="times"></ol>
+      <button id="next-more" class="text" type="button" hidden>Show more</button>
 
       <h2>Over your head, layer by layer</h2>
       <div id="layers"></div>
 
-      <div id="mix-box" hidden><h2>In your whole sky</h2>
-      <p id="mix-p" class="dim"></p>
+      <div id="mix-box" hidden><h2>Show only one kind</h2>
       <ul id="mix"></ul>
       <p id="mix-w" class="dim" hidden></p></div>
     </div>
 
-    <div id="tab-next" hidden>
-      <h1>What you can see next</h1>
-      <ol id="next" class="times"></ol>
-      <h2>Next rockets</h2>
+    <div id="tab-planes" hidden>
+      <h1 id="planes-h">Listening for planes</h1>
+      <p id="planes-note" class="sub"></p>
+      <ol id="planes" class="list"></ol>
+      <button id="more" class="text" type="button" hidden>Show more</button>
+    </div>
+
+    <div id="tab-rockets" hidden>
+      <h1 id="rockets-h">Next rockets</h1>
       <ol id="rockets" class="times"></ol>
     </div>
 
@@ -116,13 +119,14 @@
 
     <div id="tab-more" hidden>
       <h1>More</h1>
-      <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
       <ul class="menu">
+        <li><button id="go-places" type="button">Your places<span>See what flew over them while you were away</span></button></li>
         <li><button class="acc" type="button">Log in</button></li>
         <li><a href="privacy.html">Your data</a></li>
         <li><a href="rules.html">Rules</a></li>
         <li><a href="credits.html">Sources and licences</a></li>
       </ul>
+      <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
     </div>
 
     <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a></footer>

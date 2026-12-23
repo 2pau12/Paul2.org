@@ -129,7 +129,7 @@ export function makeMarks(h) {
     if (o.kind === 'put') return paintPut(); if (!M.one || M.one.id !== o.id || shown) { $('#mark-i').hidden = true; $('#mark-t').hidden = false; $('#mark-name').textContent = 'Rename'; return void open(o.id); }
     paintMark(); if (M.one.at && Date.now() - M.one.at > 60000 && !document.hidden) { M.one.at = Date.now(); if (M.one.log.length <= 200) fetchLog(o.id); }
   }
-  $('#marks-new').onclick = () => begin(); $('#marks-in').onclick = () => account.login(); $('#t-mark').append(pin().el); $('#t-mark').onclick = () => begin();
+  $('#marks-new').onclick = () => begin(); $('#marks-in').onclick = () => account.login();
   $('#put-x').onclick = () => select(null); $('#put-go').onclick = put; $('#put-n').onkeydown = (e) => { if (e.key === 'Enter') put(); }; $('#put-me').onclick = () => { say(''); h.exact(say); }; $('#put-find').onclick = h.openSearch;
   $('#mark-x').onclick = () => select(null); $('#mark-name').onclick = rename; $('#mark-i').onkeydown = (e) => { if (e.key === 'Enter') rename(); }; $('#mark-del').onclick = remove; $('#mark-more').onclick = async (e) => { e.target.disabled = true; await fetchLog(M.one.id, M.one.log[M.one.log.length - 1].t); e.target.disabled = false; };
   $('#mark-go').onclick = () => { const m = find(M.one.id); h.stand(m.lat, m.lon, m.name); };

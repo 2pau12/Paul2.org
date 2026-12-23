@@ -1060,6 +1060,7 @@ def launches_job():
 
 class Handler(BaseHTTPRequestHandler):
     server_version, sys_version, protocol_version = "p2sky", "", "HTTP/1.1"
+    disable_nagle_algorithm = True  # an answer goes out at once, not 40 ms later
 
     def log_message(self, *a):
         pass

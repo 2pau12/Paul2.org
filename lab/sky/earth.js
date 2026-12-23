@@ -110,7 +110,13 @@ bool dark(vec3 p){ float s = dot(p, u_sun); return s < 0. && length(p - s * u_su
 // How wide a satellite is drawn, in pixels: as wide as the room it has among the others at its height, up to u_most. Below 13 pixels it turns into a dot.
 const WIDE = `
 uniform float u_km, u_most; // pixels for a kilometre
-float wide(float r){ return min(u_most, u_km * (r < 1.32 ? 112. : r < 5.6 ? 3000. : 300.)); }`;
+float wide(float r){ return min(u_most, u_km * (r < 1.32 ? 112. : r < 5.6 ? 3000. : 300.)); }
+// What is over your head is a picture, and so is every satellite of a kind that somebody picked. The others: only the high ones seen from far away, where they have room,
+// and all of them close to the ground. In between they stay dots, and next to a single one that somebody picked (u_al goes down) they all do.
+float pic(float r, bool over, float only, float flat_, float al){
+  float w = wide(r) * smoothstep(.6, .95, al); if (over || only >= 0.) return w; float near = smoothstep(1., 1.5, u_km);
+  return w * (r < 1.32 ? near : max(near, 1. - step(.5, flat_)));
+}`;
 const SAT_V = `#version 300 es
 precision highp float;
 in vec3 a_a, a_b; in float a_k; in vec2 a_s; uniform mat4 u_m; uniform float u_dpr, u_size, u_only, u_light, u_al, u_pics; out vec4 v_c; out float v_r;
@@ -126,7 +132,7 @@ void main(){
   float al = u_light > .5 ? (night ? .42 : .56) : night ? .36 : .62, s = u_size; v_r = 0.;
   if (h >= 1.) { c = vec3(1., .776, .16); al = 1.; s = s * 1.9 + 2.2; v_r = 1.; }
   al *= h >= 1. ? max(u_al, .7) : u_al; if (u_only >= 0. && kind != u_only) { al = 0.; }
-  al *= 1. - u_pics * smoothstep(8., 13., wide(length(mix(a_a, a_b, u_f))));
+  al *= 1. - u_pics * smoothstep(8., 13., pic(length(mix(a_a, a_b, u_f)), h >= 1., u_only, u_flat, u_al));
   v_c = vec4(c, al); gl_PointSize = max(1.6, s) * u_dpr;
   if (al == 0. || gl_Position.w <= 0. || behind(p)) gl_Position = vec4(9., 9., 0., 1.);
 }`;
@@ -137,8 +143,8 @@ in vec3 a_a, a_b; in float a_k; in vec2 a_s; uniform mat4 u_m; uniform vec2 u_px
 ${HID}${MOVE}${WIDE}
 void main(){
   gl_Position = vec4(9., 9., 0., 1.); if (dot(a_a, a_a) < .5 || a_s.y == 0. || gl_InstanceID == u_pick || (u_only >= 0. && mod(a_k, 16.) != u_only)) return;
-  vec3 e = mix(a_a, a_b, u_f); float w = wide(length(e)); if (w < 8.) return;
-  bool over = head(e) >= 1.; if (over != (u_over > .5)) return;
+  vec3 e = mix(a_a, a_b, u_f); bool over = head(e) >= 1.; if (over != (u_over > .5)) return;
+  float w = pic(length(e), over, u_only, u_flat, u_al); if (w < 8.) return;
   vec3 p = where(a_a, a_b); vec4 A = u_m * vec4(p, 1.); if (A.w <= 0. || behind(p)) return;
   vec3 v = a_b - a_a; v -= p * dot(p, v) / dot(p, p); vec4 B = u_m * vec4(p + v / max(length(v), 1e-9) * length(p) * .004, 1.);
   vec2 d = (B.xy / B.w - A.xy / A.w) / u_px, q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.; d = length(d) > 1e-5 ? normalize(d) : vec2(0., 1.);
@@ -157,7 +163,7 @@ void main(){
   float kind = mod(a_k, 16.);
   float h = head(mix(a_a, a_b, u_f)); bool night = dark(p);
   float al = (night ? .16 : .34) * (1. - e) * u_al; vec3 c = u_light > .5 ? (h >= 1. ? vec3(.10, .11, .13) : vec3(.30, .35, .44)) : h >= 1. ? vec3(1., .776, .16) : night ? vec3(.5, .56, .66) : vec3(1., .97, .90);
-  if (h >= 1.) al = .8 * (1. - e) * u_al; else if (u_flat > .5) al = .5 * (1. - e) * u_al;
+  if (h >= 1.) al = .7 * (1. - e) * u_al; else if (u_flat > .5) al = .3 * (1. - e) * u_al;
   if (u_only >= 0. && kind != u_only) al = 0.;
   v_c = vec4(c, al); v_p = p; gl_Position = u_m * vec4(p, 1.); gl_Position.z = 0.;
   if (al * (1. - e) + al == 0. && e == 0. || dot(a_a, a_a) < .5 || gl_Position.w <= 0.) gl_Position = vec4(9., 9., 0., 1.);
@@ -347,7 +353,7 @@ export class Earth {
   // From far away satellites hang at their real height. Close to the ground they are drawn on the map, right above the place they are over.
   flatness() { return clamp((this.map.getZoom() - 3.4) / 1.4, 0, 1); }
   // how wide the pictures are, in pixels, before their own size: satellites at most, planes always
-  get most() { return clamp(22 + this.map.getZoom() * 3.6, 18, 46); }
+  get most() { const z = this.map.getZoom(); return clamp(z < 5 ? 22 + z * 2 : 32 + (z - 5) * 5, 18, 46); }
   get plane() { return clamp(15 + this.map.getZoom() * 3, 14, 42); }
   wide(i) { const v = this.satAt(i), r = v ? Math.hypot(...v) : 1; return Math.min(this.most, this.perKm() * (r < 1.32 ? 112 : r < 5.6 ? 3000 : 300)) * (this.pics ? this.pics[i * 2 + 1] : 1); }
   nearest(pt, reach = 22) {

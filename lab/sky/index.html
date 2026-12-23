@@ -100,7 +100,7 @@
     <div id="tab-planes" hidden>
       <h1 id="planes-h">Listening for planes</h1>
       <p id="planes-note" class="sub"></p>
-      <form id="fly-f"><input id="fly-q" type="text" maxlength="12" placeholder="Flight number, like RO391" aria-label="Follow a flight: its number" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="soft" type="submit">Follow</button></form>
+      <form id="fly-f"><input id="fly-q" type="text" maxlength="12" placeholder="Flight number, like RO391" aria-label="Follow a flight: its number" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="soft" type="submit">Follow</button></form>
       <p id="fly-m" class="sub" role="status" hidden></p>
       <ol id="fly-h" class="list"></ol>
       <ol id="fly-l" class="list"></ol>
@@ -188,7 +188,7 @@
 
 <dialog id="search">
   <label for="q">Search a satellite, plane, rocket or place</label>
-  <div class="q"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="text close" type="button">Close</button></div>
+  <div class="q"><input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="q-x" type="button" aria-label="Clear" hidden></button><button class="text close" type="button">Close</button></div>
   <ol id="hits" class="list"></ol>
 </dialog>
 <noscript>This page needs JavaScript to work out what is above you.</noscript>

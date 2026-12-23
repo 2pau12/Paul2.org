@@ -4,7 +4,8 @@ import { rocketStory } from './about.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const dayOf = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-const long = (s) => { const d = Math.round(s / 86400), h = Math.round(s / 3600), m = Math.round(s / 60); return s >= 1.5 * 86400 ? `${d} days` : s >= 20 * 3600 ? 'a day' : m >= 100 ? `${h} hours` : m >= 50 ? 'an hour' : `${m} minutes`; };
+const long = (s) => { const d = Math.round(s / 86400), h = Math.round(s / 3600), m = Math.round(s / 60); return s >= 1.5 * 86400 ? `${d} days` : s >= 20 * 3600 ? 'a day' : m >= 100 ? `${h} hours` : m >= 50 ? 'an hour' : m === 1 ? '1 minute' : `${m} minutes`; };
+const times = (n) => (n === 0 ? 'never' : n === 1 ? 'once' : `${nf(n)} times`);
 export const isTimed = (l) => /^(SEC|MIN)$/.test(l.exact);
 export const isOver = (l) => /Success|Deployed|Fail/i.test(l.state);
 
@@ -39,7 +40,7 @@ const tons = (kg) => (kg >= 1000 ? `${nf(kg / 1000, kg < 1e4 ? 1 : 0)} tonnes` :
 function films(l, now) {
   const over = isOver(l) || now - l.t > 3 * 36e5, all = l.vid || [], vid = all.filter((v) => !v.at || l.t - v.at < 12 * 36e5), own = vid.find((v) => v.own), show = vid.find((v) => v.own && v.yt) || vid.find((v) => v.yt), at = (show && show.at) || (own && own.at) || 0, say = [];
   if (!vid.length) return { over, vid, say: over || !/^(SEC|MIN|HR|DAY)$/.test(l.exact) ? '' : all.length ? 'The video was announced for the earlier date. There is none for the new date yet.' : 'No live video has been announced yet.' };
-  if (!over && at > now) say.push(`The video starts ${dayOf(at) === dayOf(now) ? '' : `on ${dayOf(at)} `}at ${hm(at)}.`);
+  if (!over && at > now) say.push(`The video starts ${dayOf(at) === dayOf(now) ? '' : `on ${dayOf(at)} `}at ${hm(at)}.`); else if (!over && show && show.live) say.push('It is on air now.');
   if (show && !show.own) say.push(`${own ? `${/^X$/i.test(own.who) ? l.by : own.who} shows it only on ${site(own.u)}, which can't play here. ` : ''}The video here is passed on by ${show.who ? `the channel ${show.who}` : 'another channel'}.`); else if (!show && own) say.push("It can't play inside this page.");
   return { over, vid, own, show, say: say.join(' ') };
 }
@@ -55,8 +56,8 @@ function load(l, cargo) {
 }
 function rocket(l, name) {
   const k = l.rk || {}, c = l.core, dl = el('dl', 'facts'), fact = (a, b) => { if (!b) return; const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); dl.append(d); }, ship = c && /^(Of Course|Just Read|A Shortfall|Jacklyn)/i.test(c.at || ''), done = isOver(l);
-  fact('Height', k.tall && nf(Math.round(k.tall)) + ' m'); fact('Can carry', k.kg && tons(k.kg)); fact('Flown so far', k.done && (k.done === 1 ? 'once' : `${nf(k.done)} times`)); fact('Went well', k.done && (k.good === k.done ? 'every time' : `${nf(k.good || 0)} times`));
-  const again = !c ? '' : c.flight === 1 ? 'Its first stage is new.' : `Its first stage ${done ? 'had' : 'has'} flown ${c.flight === 2 ? 'once' : `${c.flight - 1} times`} before.`, land = !c || !c.land ? '' : done ? (c.ok === true ? ` It landed ${ship ? `on the ship "${c.at}"` : 'safely'} afterwards.` : c.ok === false ? ' Its landing afterwards did not work.' : '') : ` Afterwards it is meant to land ${ship ? `on the ship "${c.at}"` : 'again'} and to be used once more.`;
+  fact('Height', k.tall && nf(Math.round(k.tall)) + ' m'); fact('Can carry', k.kg && tons(k.kg)); fact('Flown so far', k.done && times(k.done)); fact('Went well', k.done && (k.good === k.done ? 'every time' : times(k.good || 0)));
+  const again = !c ? '' : c.flight === 1 ? 'Its first stage is new.' : `Its first stage ${done ? 'had' : 'has'} flown ${times(c.flight - 1)} before.`, land = !c || !c.land ? '' : done ? (c.ok === true ? ` It landed ${ship ? `on the ship "${c.at}"` : 'safely'} afterwards.` : c.ok === false ? ' Its landing afterwards did not work.' : '') : ` Afterwards it is meant to land ${ship ? `on the ship "${c.at}"` : 'again'} and to be used once more.`;
   const s = part(`The rocket: ${name}`, p(rocketStory(name) || rocketStory(l.rocket || '')), p(again + land), dl.children.length ? dl : null); return s.children.length > 1 ? s : null;
 }
 

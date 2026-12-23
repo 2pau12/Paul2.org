@@ -25,7 +25,7 @@ export function roughly(ms) {
   const m = ms / 6e4, k = m < 15 ? 1 : m < 150 ? 5 : 10, r = Math.max(1, Math.round(m / k) * k), h = Math.floor(r / 60); return h ? `${h} h${r % 60 ? ` ${r % 60} min` : ''}` : `${r} min`;
 }
 const other = (t, now) => { const d = (x) => new Date(x).toDateString(); return d(t) === d(now) ? '' : d(t) === d(now + 864e5) ? ', tomorrow' : d(t) === d(now - 864e5) ? ', yesterday' : new Date(t).toLocaleDateString('en-GB', { weekday: 'long' }).replace(/^/, ', '); };
-const clock = (t, now, fine) => { const k = t - now > 9e6 ? 6e5 : 3e5, r = fine ? t : Math.round(t / k) * k; return hm(r) + other(r, now); };
+export const clock = (t, now, fine) => { const k = t - now > 9e6 ? 6e5 : 3e5, r = fine ? t : Math.round(t / k) * k; return hm(r) + other(r, now); };
 
 /* ---------- what is known of a plane's flight ---------- */
 const known = new Map(), lands = new Map(); // by the number of the plane

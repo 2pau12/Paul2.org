@@ -153,7 +153,8 @@ p.warn:not([hidden]) { display: block !important; padding: 8px 11px; border-radi
 .list i > span { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
 .list i svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
 .list i.on > span { background: var(--sun); color: var(--on-sun); border-radius: 5px; padding: 1px 6px; margin: 0 -1px 2px 0; }
-.times li { display: grid; grid-template-columns: 78px 1fr auto; column-gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; }
+html { --when: 78px; } .twelve { --when: 84px; } /* 7:16 PM needs more room than 19:16 */
+.times li { display: grid; grid-template-columns: var(--when) 1fr auto; column-gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .times li:first-child { border-top: 0; }
 .times time { font-weight: 690; font-variant-numeric: tabular-nums; font-size: 18px; line-height: 1.2; letter-spacing: -.01em; }
 .times time small { display: block; font-weight: 460; font-size: 13px; color: var(--dim); letter-spacing: 0; margin-top: 2px; }
@@ -161,13 +162,13 @@ p.warn:not([hidden]) { display: block !important; padding: 8px 11px; border-radi
 .times div > span { display: block; color: var(--dim); font-size: 14px; line-height: 1.45; }
 .times .text { font-size: 14px; margin-top: 3px; margin-right: 16px; }
 .times .tap { display: block; padding: 0; }
-.row { display: grid; grid-template-columns: 78px 1fr auto; column-gap: 12px; width: 100%; padding: 13px 0; align-items: start; }
+.row { display: grid; grid-template-columns: var(--when) 1fr auto; column-gap: 12px; width: 100%; padding: 13px 0; align-items: start; }
 .row > span > span { display: block; color: var(--dim); font-size: 14px; line-height: 1.45; } .row > span > .yes { color: var(--on-sun); }
-.tap > .text { display: block; margin: -8px 0 9px 90px; }
-.times .sign { background: var(--sun); color: var(--on-sun); border-radius: 12px; padding: 14px 14px 13px; margin: 14px 0 4px; grid-template-columns: 74px 1fr auto; border: 0; }
+.tap > .text { display: block; margin: -8px 0 9px calc(var(--when) + 12px); }
+.times .sign { background: var(--sun); color: var(--on-sun); border-radius: 12px; padding: 14px 14px 13px; margin: 14px 0 4px; grid-template-columns: calc(var(--when) - 4px) 1fr auto; border: 0; }
 .times .pic { width: 64px; align-self: center; }
-.times .sign.tap { padding: 0 14px; } .sign .row { grid-template-columns: 74px 1fr auto; } .sign.tap > .text { margin-left: 86px; }
-.times .sign time { font-size: 22px; } .times .sign time small, .times .sign div > span, .sign .row > span > span { color: inherit; }
+.times .sign.tap { padding: 0 14px; } .sign .row { grid-template-columns: calc(var(--when) - 4px) 1fr auto; } .sign.tap > .text { margin-left: calc(var(--when) + 8px); }
+.times .sign time { font-size: 22px; } .twelve .times .sign time { font-size: 19px; } .times .sign time small, .times .sign div > span, .sign .row > span > span { color: inherit; }
 .times .sign b { font-size: 17.5px; font-weight: 700; } .times .sign + li { border-top: 0; }
 
 /* what is over your head, floor by floor */
@@ -269,6 +270,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .putting { --peek: 326px; --bar: 0px; }
 .putting #tabs, .putting #time { display: none; }
 .news { --peek: 318px; }
+.flight { --peek: 284px; }
 .putting .tag.you span { visibility: hidden !important; }
 
 /* looking up */
@@ -323,10 +325,11 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--panel); }
 dialog::backdrop { background: rgba(6,8,12,.55); }
 #search { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: calc(18px + var(--safe-t)) 18px 20px; overflow-y: auto; }
 #search label { display: block; font-size: 14px; color: var(--dim); margin-bottom: 8px; }
-.q { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+.q { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; } #q { grid-area: 1 / 1; padding-right: 44px; } .q .close { grid-area: 1 / 2; }
+#q-x { grid-area: 1 / 1; justify-self: end; width: 44px; height: 50px; } #q-x::before { content: ''; display: block; width: 13px; height: 13px; margin: auto; background: var(--dim); clip-path: polygon(0 14%, 14% 0, 50% 36%, 86% 0, 100% 14%, 64% 50%, 100% 86%, 86% 100%, 50% 64%, 14% 100%, 0 86%, 36% 50%); }
+#q::-webkit-search-cancel-button { display: none; } /* Safari puts its own one too high */
 #hits { margin-top: 12px; }
 #hits svg, #hits .thing { fill: var(--ink); justify-self: center; } #hits .pin { height: 34px; }
-#q::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin: 0 4px; background: var(--dim); clip-path: polygon(0 14%, 14% 0, 50% 36%, 86% 0, 100% 14%, 64% 50%, 100% 86%, 86% 100%, 50% 64%, 14% 100%, 0 86%, 36% 50%); cursor: pointer; }
 #hits .dim { padding: 14px 0; }
 
 /* account */
@@ -385,7 +388,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   [data-page=sats] #fast { display: flex !important; }
   #credit { position: fixed; left: calc(var(--L) + var(--card) + 24px); right: var(--R); bottom: 9px; text-align: right; font-size: 10.5px; }
   .list li > button:hover b, .text:hover, .menu a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .putting, .news { --peek: 0px; }
+  .putting, .news, .flight { --peek: 0px; }
   .putting #tabs { display: flex; }
   #account { width: 460px; height: auto; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
   #account form { max-width: none; }
@@ -403,7 +406,8 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #fast { display: none !important; } #tools .pc { display: none !important; }
   #tools { bottom: 62px; } #credit { font-size: 9.5px; }
 }
-@media (max-height: 700px) and (max-width: 859px) and (orientation: portrait) { :root { --peek: 208px; } }
+@media (max-height: 700px) and (max-width: 859px) and (orientation: portrait) { :root { --peek: 208px; } .flight { --peek: 270px; } }
+@media (max-height: 590px) and (max-width: 859px) and (orientation: portrait) { .flight { --peek: 238px; } }
 @media (max-width: 359px) { #tabs { padding: 0 4px var(--safe-b); grid-template-columns: 1.15fr 1fr 1.75fr 1fr .9fr; } #tabs button { font-size: 11px; } #tabs .go { font-size: 14.5px; gap: 5px; } }
 /* very small, or zoomed in very far by somebody who needs large letters */
 @media (max-height: 460px) and (max-width: 559px) { :root { --peek: min(208px, 38dvh); } }

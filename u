@@ -1,5 +1,6 @@
 #!/bin/bash
 # Nefima server update. Run on the server as root:  p2update   (first time: wget https://raw.githubusercontent.com/2pau12/paul2.org/main/u && bash u)
+# (the line above must stay: the p2update command on the server looks for it)
 set -euo pipefail
 D=/root/paul2-server
 rm -rf "$D.new" && mkdir -p "$D.new"
@@ -8,12 +9,12 @@ got=""
 for B in https://raw.githubusercontent.com/2pau12/paul2.org/main https://github.com/2pau12/paul2.org/raw/main; do
   if wget -q -O /tmp/p2server.tgz "$B/p2server.tgz?t=$(date +%s)" && tar -tzf /tmp/p2server.tgz setup.sh >/dev/null 2>&1; then got=1; break; fi
 done
-[ -n "$got" ] || { echo "NEFIMA UPDATE FAILED - could not download the server files"; exit 1; }
+[ -n "$got" ] || { echo "ORADARO UPDATE FAILED - could not download the server files"; exit 1; }
 tar -xzf /tmp/p2server.tgz -C "$D.new"
 rm -rf "$D" && mv "$D.new" "$D"
 echo "Updating, this takes a few minutes..."
 if bash "$D/setup.sh" > /var/log/paul2-update.log 2>&1 && curl -fsS -m 10 http://127.0.0.1:8090/api/health >/dev/null; then
-  echo "NEFIMA UPDATE OK"
+  echo "ORADARO UPDATE OK"
 else
-  echo "NEFIMA UPDATE FAILED - open https://api.paul2.org/p2diag/log.txt"; tail -n 15 /var/log/paul2-update.log
+  echo "ORADARO UPDATE FAILED - open https://api.paul2.org/p2diag/log.txt"; tail -n 15 /var/log/paul2-update.log
 fi

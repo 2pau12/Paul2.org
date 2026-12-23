@@ -71,10 +71,14 @@ ol, ul { list-style: none; padding: 0; }
 .bare { height: 38px; padding: 0 12px; border-radius: 9px; font-weight: 600; font-size: 15px; }
 .bare:active { background: var(--press); }
 .bare svg, .go svg { display: block; fill: currentColor; }
-#find, #tools, #time button { background: var(--panel); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
+#find, #load, #tools, #time button { background: var(--panel); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
 #find { position: fixed; z-index: 1; top: calc(10px + var(--safe-t)); right: 12px; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
 #find svg, #tools svg { width: 20px; height: 20px; fill: var(--ink); }
 #find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* the planes of the places on the map are still on their way */
+#load { position: fixed; z-index: 1; left: 50%; top: calc(64px + var(--safe-t)); transform: translateX(-50%); height: 38px; padding: 0 16px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+#load[hidden] { display: none; }
+#load i { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--sun); transform-origin: 0 0; transform: scaleX(var(--part, .05)); transition: transform .5s; }
 #tools { position: fixed; z-index: 1; right: 12px; bottom: calc(var(--bar) + var(--peek) + 12px); border-radius: 12px; overflow: hidden; }
 #tools button { width: 44px; height: 46px; display: grid; place-items: center; }
 #tools button + button { border-top: 1px solid var(--line); }
@@ -283,7 +287,7 @@ footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::
 .putting .tag.you span { visibility: hidden !important; }
 
 /* looking up: the map stays as the ground, everything else of the page is away */
-.looking :is(#top, #find, #tools, #time, #tabs, #scroll, #space, #tags, #pin) { visibility: hidden; }
+.looking :is(#top, #find, #load, #tools, #time, #tabs, #scroll, #space, #tags, #pin) { visibility: hidden; }
 .look { position: fixed; inset: 0; z-index: 10; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .look canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .look canvas, .look .low, .where, .then { opacity: var(--in, 1); } /* they come when the map has tilted up */
@@ -401,6 +405,8 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #up-f { left: auto; right: 24px; bottom: auto; top: calc(50% + var(--head) / 2); transform: translateY(-50%); height: auto; padding: 0; border: 0; flex-direction: column-reverse; align-items: stretch; background: none; } #up-f button { height: 40px; padding: 0 14px; font-size: 15.5px; text-align: right; border-right: 3px solid var(--line); } #up-f [aria-current] { border-color: var(--sun); } #up-f button:hover { color: var(--ink); }
   #find { left: calc(var(--L) + var(--card) + 12px); right: auto; top: 12px; width: min(380px, calc(100vw - 660px)); min-width: 190px; height: 48px; border-radius: 12px; padding: 0 16px; display: flex; align-items: center; gap: 11px; font-size: 15.5px; color: var(--dim); }
   #find span { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; text-overflow: ellipsis; }
+  #load { left: calc(var(--L) + var(--card) + 24px + clamp(190px, 100vw - 660px, 380px)); top: 12px; transform: none; height: 48px; border-radius: 12px; font-size: 15px; } /* right of the search */
+  @media (max-width: 1199px) { #load { left: calc(var(--L) + var(--card) + 12px); top: 70px; height: 42px; } } /* no room there: below it */
   #tools { right: var(--R); bottom: 34px; }
   #tools .pc { display: grid !important; }
   #time { left: auto; right: var(--R); top: 12px; bottom: auto; }
@@ -426,6 +432,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #top { padding: 0 8px 0 20px; } .logo { height: 24px; } #look-2 { flex: none; } #top .acc { white-space: nowrap; } #sheet { padding: 18px 20px 22px; }
   #tabs, #tabs:lang(nl) { padding: 0 14px 0 20px; gap: 8px; justify-content: space-between; } #tabs [data-tab] { font-size: 15px; } #tabs:lang(nl) [data-tab] { font-size: 14.5px; }
   #find { width: 48px; min-width: 0; padding: 0; justify-content: center; } #find span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  #load { left: calc(var(--L) + var(--card) + 72px); top: 12px; height: 48px; }
   #fast { display: none !important; } #tools .pc { display: none !important; }
   #tools { bottom: 62px; } #credit { font-size: 9.5px; }
 }

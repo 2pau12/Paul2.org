@@ -8,7 +8,7 @@ import { onGlobe } from './earth.js';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
 export const PLANE = 'M12 .900c1.100 0 1.850 1.300 1.850 3.100v4.500l8.350 5.300v2.500l-8.350-2.550v4.750l2.550 1.950v2L12 21.300l-4.400 1.150v-2l2.550-1.950v-4.750L1.800 16.300v-2.500l8.350-5.300V4c0-1.800.750-3.100 1.850-3.100Z'; // nose up
-const apart = (a, b, c, d) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2))); // km over the ground
+export const apart = (a, b, c, d) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2))); // km over the ground
 export const townOf = (a) => town(a.town, a.land), port = (a) => (a.name ? `${townOf(a)} ${a.name}` : townOf(a));
 export const route = ({ from, to }) => (from && to ? (from.town === to.town ? tr('{0} to {1}', port(from), port(to)) : tr('{0} to {1}', townOf(from), townOf(to))) : '');
 // The planes in an answer of our server. lag: how far this device's clock is ahead of the server's.

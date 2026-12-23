@@ -926,6 +926,7 @@ export default {
 
   // index.html
   "Search a plane, satellite, rocket or place": "Caută un avion, satelit, rachetă sau loc",
+  "Loading planes": "Se încarcă avioanele",
   "Live": "În direct",
   "OpenFreeMap": "OpenFreeMap",
   "© OpenMapTiles": "© OpenMapTiles",

@@ -341,7 +341,7 @@ export class Earth {
     m.on('move', () => { this.moved = performance.now(); });
     // A tap, or a long press (on a computer: the right button).
     let timer = 0, held = -1e4, from = null, since = 0, pressed = false; const press = (pt) => { if (performance.now() - held > 1200) { held = performance.now(); pressed = true; this.emit('hold', pt); } }, no = () => { clearTimeout(timer); from = null; };
-    m.on('touchstart', (e) => { no(); pressed = false; if (e.points.length > 1) return; from = e.point; since = e.originalEvent.timeStamp; timer = setTimeout(() => press(from), 520); });
+    m.on('touchstart', (e) => { no(); pressed = false; if (e.points.length > 1) return; from = e.point; since = e.originalEvent.timeStamp; timer = setTimeout(() => { timer = setTimeout(() => press(from), 30); }, 490); }); // in two steps: on a busy phone the end of a short tap may still be waiting behind the first
     m.on('touchmove', (e) => { if (from && Math.hypot(e.point.x - from.x, e.point.y - from.y) > 9) no(); });
     m.on('touchend', (e) => { if (from && !pressed && e.originalEvent.timeStamp - since > 520) press(from); no(); if (pressed) held = e.originalEvent.timeStamp; }); // a slow phone may have missed the moment; and however long the finger stayed, the click that comes now is no tap
     m.on('touchcancel', no); m.on('contextmenu', (e) => press(e.point));

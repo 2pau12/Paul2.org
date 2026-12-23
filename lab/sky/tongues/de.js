@@ -926,6 +926,7 @@ export default {
 
   // index.html
   "Search a plane, satellite, rocket or place": "Flugzeug, Satellit, Rakete oder Ort suchen",
+  "Loading planes": "Flugzeuge werden geladen",
   "Live": "Live",
   "OpenFreeMap": "OpenFreeMap",
   "© OpenMapTiles": "© OpenMapTiles",

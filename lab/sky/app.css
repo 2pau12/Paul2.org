@@ -276,7 +276,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .putting .tag.you span { visibility: hidden !important; }
 
 /* looking up */
-.look { position: fixed; inset: 0; z-index: 10; background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; color: #fff; }
+.look { position: fixed; inset: 0; z-index: 10; background: #000; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; color: #fff; }
 .look canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .look canvas:active { cursor: grabbing; }
 .pill { position: absolute; top: calc(10px + var(--safe-t)); left: 12px; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--panel); color: var(--ink); font-weight: 620; font-size: 15px; box-shadow: 0 0 0 1px var(--edge); }

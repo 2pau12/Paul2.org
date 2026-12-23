@@ -17,7 +17,6 @@ import * as moves from './moves.js';
 import { makeAccount } from './account.js';
 import { makeMarks, pin } from './marks.js';
 import { search, loadTowns, townsReady, townAt } from './search.js';
-import { makeBell } from './bell.js';
 import { pull } from './pull.js';
 
 const $ = (s) => document.querySelector(s);
@@ -653,7 +652,7 @@ function loop(ts) {
   earth.map.triggerRepaint();
 }
 setInterval(() => {
-  if (document.hidden || !S.spot) return; paintTime(); if (!S.on && page !== 'planes') return; if (up.isOpen) { all = gather(now()); return up.refresh(); } openWanted(); refreshTags(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat' && Date.now() - trackAt > 30000) askTrack(); } else paintNow();
+  if (document.hidden || !S.spot) return; paintTime(); if (!S.on && page !== 'planes') return; if (up.isOpen) { all = gather(now()); return up.refresh(); } refreshTags(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat' && Date.now() - trackAt > 30000) askTrack(); } else paintNow();
   if (Date.now() - lastSlow > 20000) { lastSlow = Date.now(); if (!S.sel) { paintMix(); paintNext(); paintRockets(); } }
 }, 1000);
 function paintAll() { if (!S.spot) return; paintTime(); if (S.on) { refreshTags(); if (!S.sel) { paintNow(); paintMix(); } } paintNext(); paintRockets(); }
@@ -771,7 +770,7 @@ const up = makeUp({
   count: () => (S.over || []).filter((o) => { const v = earth.satAt(o.i); return v && Math.abs((Math.hypot(...v) - 1) * EARTH_KM - 35786) < 150; }).length, // satellites that stand still above your horizon
   place: () => (S.how === 'gps' && S.acc <= 200 ? 'at your exact spot' : S.how === 'typed' ? `at ${S.spot.lat.toFixed(3)}, ${S.spot.lon.toFixed(3)}` : whereIs(S.town)),
 });
-const account = makeAccount({ keep, save, changed: (inside) => { marks.changed(inside); paintBell(); }, more: (t) => marks.all(t), leaving: (t) => bell.hush(t) });
+const account = makeAccount({ keep, save, changed: (inside) => marks.changed(inside), more: (t) => marks.all(t) });
 // A view that fills the screen: the page behind it rests, and afterwards the keyboard is back where it was.
 let opener = null; const behind = (off) => { for (const k of ['map', 'top', 'find', 'tools', 'time', 'tabs', 'scroll']) $('#' + k).inert = off; };
 function cover(at) { opener = at; behind(true); if (look.isOpen) look.focus(); }
@@ -783,11 +782,7 @@ function backPressed() {
   const own = going; going = false; if (!own && !step()) { if (account.open) account.close(); else if (look.isOpen) look.close(); else if (up.isOpen) up.close(); else if ($('#search').open) $('#search').close(); else if (S.sel) $(S.sel.kind === 'put' ? '#put-x' : marks.owns(S.sel) ? '#mark-x' : '#card-x').click(); }
   backStep();
 }
-const bell = makeBell({ account, keep, changed: () => paintBell() });
-function paintBell() { // the message in the evening: only for people who have a marker
-  const w = bell.words, b = $('#bell-b'); $('#bell').hidden = !account.me || !marks || !marks.M.list.length || w === null; set($('#bell-w'), w || ''); b.hidden = !bell.can; b.setAttribute('aria-checked', String(bell.on)); b.disabled = bell.busy;
-}
-const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad, flyTo, earth: () => earth, tags: () => { refreshTags(); paintBell(); }, exact: (tell) => exact(false, tell), openSearch, stand, tab, inSight, wind: E.wind });
+const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad, flyTo, earth: () => earth, tags: () => refreshTags(), exact: (tell) => exact(false, tell), openSearch, stand, tab, inSight, wind: E.wind });
 const flights = air.makeFlights({
   keep, now: () => real(), wanted: () => live() && !resting() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
   inSight, changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(real()); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
@@ -798,16 +793,10 @@ controls();
 await firstSpot();
 openEarth();
 getSats(); getLaunches(); clockCheck(); requestAnimationFrame(loop);
-// A link or a message can ask for a page: #login, #places or one marker. It opens as soon as it is there.
-let wanted = 0;
-const openWanted = () => { if (wanted && S.on && earth && !earth.back && marks.M.list.some((m) => m.id === wanted)) { const id = wanted; wanted = 0; leave(); S.touched = true; select({ kind: 'mark', id }, true); } };
-function follow(h) {
-  const m = /^#mark-(\d{1,12})$/.exec(h || ''); if (m) { wanted = +m[1]; select(null); tab('places'); openWanted(); } else if (h === '#places') { select(null); tab('places'); } else if (h === '#login') { if (!account.me) account.login(); } else return;
-  if (location.hash) history.replaceState(null, '', location.pathname);
-}
+function follow(h) { if (h !== '#login') return; if (!account.me) account.login(); history.replaceState(null, '', location.pathname); } // from the page where one chose a new password
 addEventListener('popstate', backPressed); new MutationObserver(backStep).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); backStep();
-follow(location.hash); addEventListener('hashchange', () => follow(location.hash)); if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => follow(e.data && e.data.to));
-$('#bell-b').onclick = () => (bell.on ? bell.hush() : bell.ring()); bell.check();
+follow(location.hash); addEventListener('hashchange', () => follow(location.hash));
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((l) => { for (const r of l) r.unregister(); for (const k of ['sky-bell', 'sky-bell-at']) localStorage.removeItem(k); }).catch(() => {}); // there was a message in the evening once: its helper leaves every device that comes back
 marks.load(); account.fresh(); setInterval(() => { if (!document.hidden && account.me) { account.fresh(); if (Date.now() - marks.M.at > 240000) marks.load(); } }, 60000);
 setInterval(getClouds, 30 * 60000); setInterval(() => { if (!document.hidden) askPasses(); }, 30 * 60000);
 // Launch times: every ten minutes, every two around a launch.

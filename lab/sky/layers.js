@@ -2,14 +2,15 @@
 // A tap rides up to it (up.js).
 import { inside } from './things.js';
 import * as W from './words.js';
+import { tr } from './tongue.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
 const FLOORS = [
-  { id: 'far', lo: 30000, hi: 1e9, go: 35786, b: 'TV and weather', t: '36,000 km', pic: 'tv' },
-  { id: 'nav', lo: 2000, hi: 30000, go: 20200, b: 'GPS and others', t: '20,000 km', pic: 'gps3' },
-  { id: 'mid', lo: 650, hi: 2000, go: 1200, b: 'OneWeb, weather', t: '650 to 2,000 km', pic: 'oneweb' },
-  { id: 'low', lo: 100, hi: 650, go: 480, b: 'Starlink, cameras', t: 'Under 650 km', pic: 'starlink' },
+  { id: 'far', lo: 30000, hi: 1e9, go: 35786, b: tr('TV and weather'), t: tr('{0} km', 36000), pic: 'tv' },
+  { id: 'nav', lo: 2000, hi: 30000, go: 20200, b: tr('GPS and others'), t: tr('{0} km', 20000), pic: 'gps3' },
+  { id: 'mid', lo: 650, hi: 2000, go: 1200, b: tr('OneWeb, weather'), t: tr('{0} to {1} km', 650, 2000), pic: 'oneweb' },
+  { id: 'low', lo: 100, hi: 650, go: 480, b: tr('Starlink, cameras'), t: tr('Under {0} km', 650), pic: 'starlink' },
 ];
 const MOST = 3;
 

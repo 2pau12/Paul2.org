@@ -1,7 +1,7 @@
 // The Earth you can turn and zoom, from space down to your street, with everything that moves above it.
 // The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
 import * as ML from './vendor/map/maplibre-gl.mjs';
-import { loader } from './tiles.mjs';
+import { loader, ODD } from './tiles.mjs';
 import * as S from './vendor/satellite.js';
 import * as A from './vendor/astronomy.js';
 import { RAD, DEG, clamp } from './engine.js';
@@ -310,7 +310,7 @@ const LOOKS = {
 LOOKS.night = { ...LOOKS.dark, ground: '#161a20', green: '#151d1b', built: '#23262c', water: '#0b121c', river: '#0b121c', street: ['#443b2c', '#6b5a3d'], road: ['#55472f', '#8d7143', '#9c7e4c'], motorway: ['#745c34', '#b48a4a', '#c19652'], house: '#2f3238', streetname: '#cfc3ac' }; // the ground under the night sky: the streets have their lamps on
 LOOKS.day = { ...LOOKS.light, ground: '#cbd3a9', green: ['match', ['get', 'class'], 'wood', '#87a675', '#aec68d'], built: '#d3cec3', park: '#a6c388', water: '#6fa5cf', river: '#6fa5cf', runway: '#8f959d', street: ['#e6e2d8', '#f6f4ee'], road: ['#e9e4d8', '#fbf9f4', '#ffffff'], motorway: ['#d9b978', '#efc877', '#f4d084'], house: '#bdb5a8' }; // and by day: fields, woods and water as one sees them from above
 function mapStyle(font, lang, look) {
-  const c = LOOKS[look] || LOOKS.dark, name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
+  const c = LOOKS[look] || LOOKS.dark, own = ['get', 'name:' + lang], home = [['get', 'name:latin'], ['get', 'name']], usual = ['coalesce', own, ...home], name = ODD[lang] ? ['case', ['in', own, ['literal', ODD[lang]]], ['coalesce', ...home], usual] : usual;
   const text = (size, more = {}) => Object.assign({ 'text-field': name, 'text-font': [font], 'text-size': size, 'text-max-width': 8, 'text-letter-spacing': 0 }, more);
   const ink = (color) => ({ 'text-color': color, 'text-halo-color': c.halo, 'text-halo-width': 1.4, 'text-halo-blur': .4 });
   const src = (id, layer, rest) => Object.assign({ id, source: 'osm', 'source-layer': layer }, rest);
@@ -445,7 +445,7 @@ export class Earth {
     return !out.includes(9); // all of it on the wrong side of one edge of the screen: out of sight
   }
   places() { // the towns on the map around you, with their names
-    const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, n = p['name:' + (this.o.lang || 'en')] || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
+    const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, own = p['name:' + (this.o.lang || 'en')], n = (!(ODD[this.o.lang] || []).includes(own) && own) || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
     return [...out.values()];
   }
   // k: pixels for an angle of 57 degrees, measured in the middle of the view. mid: how far down on the screen that middle is, 0 to 1. f: how far the way down from the map to the spot is flown, 0 to 1.

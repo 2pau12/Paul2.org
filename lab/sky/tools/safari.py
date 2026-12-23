@@ -313,6 +313,13 @@ def pages():
         check(f"the page {name}", given.count("page.js") > was, given[-5:])
         time.sleep(4)
         picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{name}")
+    was = newest
+    show(f"http://localhost:{PORT}/?lang=ro")
+    for _ in range(60):
+        if newest > was:
+            break
+        time.sleep(1)
+    step("In Romanian", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(4000); return { lang: document.documentElement.lang, head: words('#head'), bar: words('#tabs'), wide: document.documentElement.scrollWidth - innerWidth, wrong };", lambda x: x["lang"] == "ro" and "Avioane" in x["bar"] and x["wide"] <= 0 and x["wrong"] == [])
     remind()
     crashes()
 

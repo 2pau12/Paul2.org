@@ -1,9 +1,10 @@
 // Makes art/world: the map of the whole Earth from far away (zoom 0 to 4), with nothing in it but what earth.js draws there: borders, seas, ice, and the
-// names of countries and cities in English. 341 small files instead of OpenFreeMap's, which have up to 700 KB each, because of the names in 80 languages.
+// names of countries and cities in the page's languages. 341 small files instead of OpenFreeMap's, which have up to 700 KB each, because of the names in 80 languages.
 // So somebody on a phone who looks at the whole Earth waits for 50 KB and not for 4 MB.
 // node lab/sky/tools/world.mjs     Needed again only when mapStyle() in earth.js shows something new from far away; then raise WORLD in tiles.mjs.
 // Data: OpenStreetMap, put into tiles by OpenFreeMap and OpenMapTiles, under the Open Database License. The files made here are under it too.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { ODD } from '../tiles.mjs';
 
 const OUT = new URL('../art/world/', import.meta.url), MOST = 4, SHOWN = { // from which zoom on, which things, and what is said about them: the same as in mapStyle()
   boundary: [0, (q) => q.admin_level === 2 && q.maritime !== 1, ['admin_level']],
@@ -11,6 +12,8 @@ const OUT = new URL('../art/world/', import.meta.url), MOST = 4, SHOWN = { // fr
   water: [3, (q) => q.brunnel !== 'tunnel', []],
   landcover: [4, (q) => q.class === 'ice', ['class']],
 };
+const SPEAKS = ['en', 'de', 'nl', 'fr', 'ro']; // the languages of the page; a name that is the same in several of them is only stored once
+const called = (q, l) => { const n = q['name:' + l], home = q['name:latin'] || q.name; return !n || (ODD[l] || []).includes(n) ? home : l === 'en' ? n : n.replace(/(;|, | \().*/, ''); }; // "Cuenca, Ecuador": the comma is only for encyclopedias
 const text = new TextDecoder(), join = (l) => Buffer.concat(l);
 const num = (x) => { const o = []; while (x > 127) { o.push((x & 127) | 128); x = Math.floor(x / 128); } o.push(x); return Buffer.from(o); };
 const field = (n, b) => join([num(n * 8 + 2), num(b.length), b]);
@@ -29,7 +32,7 @@ function small(tile, z) {
     const K = all.filter((f) => f[0] === 3).map((f) => text.decode(f[1])), V = all.filter((f) => f[0] === 4).map((f) => value(f[1])), mine = [], values = new Map(), things = [];
     for (const [, b] of all.filter((f) => f[0] === 2)) {
       const F = [...fields(b)], q = {}, t = list((F.find((f) => f[0] === 2) || [0, []])[1]); for (let i = 0; i < t.length; i += 2) q[K[t[i]]] = V[t[i + 1]]; if (!shown(q, z)) continue;
-      const say = Object.fromEntries(keys.filter((k) => q[k] !== undefined).map((k) => [k, q[k]])); if (name === 'place') say['name:en'] = q['name:en'] || q['name:latin'] || q.name;
+      const say = Object.fromEntries(keys.filter((k) => q[k] !== undefined).map((k) => [k, q[k]])); if (name === 'place') for (const l of SPEAKS) say['name:' + l] = called(q, l);
       const pairs = Object.entries(say).flatMap(([k, v]) => { if (!mine.includes(k)) mine.push(k); if (!values.has(v)) values.set(v, values.size); return [num(mine.indexOf(k)), num(values.get(v))]; });
       things.push(field(2, join([...(pairs.length ? [field(2, join(pairs))] : []), ...F.filter((f) => f[0] === 3 || f[0] === 4).map((f) => f[2])])));
     }

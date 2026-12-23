@@ -2,6 +2,7 @@
 import * as S from './vendor/satellite.js';
 import { body, faintest, dimmed, satMag, sunAlt, moonLook, clamp, RAD, DEG, norm360 } from './engine.js';
 import { satStd, howBright } from './words.js';
+import { tr } from './tongue.js';
 
 /* ---------- the light at your spot ---------- */
 export function light(date, spot, place) {
@@ -16,7 +17,7 @@ export function cloudAt(list, t) {
 }
 // '' = open sky or nothing known, 'some' = gaps, 'clouds' or 'fog' = closed
 export const veil = (c) => (!c ? '' : c.fog ? 'fog' : c.c >= 88 ? 'clouds' : c.c >= 55 ? 'some' : '');
-export const cloudWords = (c) => (!c ? '' : c.fog ? 'Fog expected' : c.c < 25 ? 'Clear sky expected' : c.c < 60 ? 'Some clouds expected' : c.c < 88 ? 'Mostly cloudy' : 'Cloudy, so probably hidden');
+export const cloudWords = (c) => (!c ? '' : c.fog ? tr('Fog expected') : c.c < 25 ? tr('Clear sky expected') : c.c < 60 ? tr('Some clouds expected') : c.c < 88 ? tr('Mostly cloudy') : tr('Cloudy, so probably hidden'));
 
 /* ---------- sunlight on a satellite, on the turning Earth's axes ---------- */
 export function sunFixed(date) { // where the Sun is, in the form the shadow formula wants
@@ -28,35 +29,35 @@ export const lit = (sun, p) => S.shadowFraction(sun, { x: p[0], y: p[1], z: p[2]
 
 /* ---------- the answers: { yes, why } ---------- */
 const NO = (why) => ({ yes: false, why }), YES = (why) => ({ yes: true, why });
-const gap = (v) => (v === 'some' ? ', when a gap in the clouds opens' : '');
-const shut = { fog: 'Fog is in the way', clouds: 'Clouds are in the way' };
+const gap = (v) => (v === 'some' ? tr(', when a gap in the clouds opens') : '');
+const shut = { fog: tr('Fog is in the way'), clouds: tr('Clouds are in the way') };
 // o: { name, alt, km, lit, bright (one of the bright ones) }   L: light()   v: veil()
 export function seeSat(o, L, v, date, spot) {
-  if (o.alt < 0) return NO('Below your horizon');
-  if (!o.lit) return NO("Dark: it's in the Earth's shadow");
-  if (L.sun.alt > -4) return NO('The sky is too bright to see it');
-  if (!o.bright) return NO(o.km > 9000 ? 'Too far away to see' : 'Too small to see with your eyes');
+  if (o.alt < 0) return NO(tr('Below your horizon'));
+  if (!o.lit) return NO(tr("Dark: it's in the Earth's shadow"));
+  if (L.sun.alt > -4) return NO(tr('The sky is too bright to see it'));
+  if (!o.bright) return NO(o.km > 9000 ? tr('Too far away to see') : tr('Too small to see with your eyes'));
   const mag = satMag(satStd(o.name), o, date, spot, L.sun);
-  if (mag + dimmed(o.alt) > L.limit + .15) return NO(o.alt < 9 ? 'Too low to see' : 'Too faint from here');
+  if (mag + dimmed(o.alt) > L.limit + .15) return NO(o.alt < 9 ? tr('Too low to see') : tr('Too faint from here'));
   if (v === 'fog' || v === 'clouds') return Object.assign(NO(shut[v]), { mag });
-  return Object.assign(YES(`Look now: ${howBright(mag)}${gap(v)}`), { mag });
+  const how = howBright(mag) + gap(v); return Object.assign(YES(tr('Look now: {0}', how)), { mag, how });
 }
 // o: { alt, km, m (height) }
 export function seePlane(o, L, v) {
   const night = L.sun.alt < -5;
-  if (o.alt < 0) return NO('Below your horizon');
-  if (o.km >= (night ? 70 : 45)) return NO('Too far away'); // whatever the weather is like
+  if (o.alt < 0) return NO(tr('Below your horizon'));
+  if (o.km >= (night ? 70 : 45)) return NO(tr('Too far away')); // whatever the weather is like
   if (v === 'fog') return NO(shut.fog);
-  if (v === 'clouds' && o.m > 2500) return NO(o.km < 16 ? 'Above the clouds, so you can only hear it' : 'Behind the clouds');
-  if (o.alt < 3) return NO('Too low, behind houses and trees');
-  return YES((night ? 'Look for its blinking lights' : 'You can see it now') + gap(v));
+  if (v === 'clouds' && o.m > 2500) return NO(o.km < 16 ? tr('Above the clouds, so you can only hear it') : tr('Behind the clouds'));
+  if (o.alt < 3) return NO(tr('Too low, behind houses and trees'));
+  return YES((night ? tr('Look for its blinking lights') : tr('You can see it now')) + gap(v));
 }
 /* ---------- rockets: could you see it climb from here? ---------- */
 export function seeRocket(km, az, t, spot) {
-  if (km > 1300) return NO('Too far away to see from here');
+  if (km > 1300) return NO(tr('Too far away to see from here'));
   const night = sunAlt(new Date(t), spot) < -4;
-  if (km > 350 && !night) return NO('Too far to see by day');
-  return YES(`You may see it climb, low in the sky, ${km > 500 ? '2 to 4 minutes' : 'half a minute'} after it lifts off`);
+  if (km > 350 && !night) return NO(tr('Too far to see by day'));
+  return YES(km > 500 ? tr('You may see it climb, low in the sky, 2 to 4 minutes after it lifts off') : tr('You may see it climb, low in the sky, half a minute after it lifts off'));
 }
 export function toPlace(spot, lat, lon) { // distance over the ground and direction
   const d = (lon - spot.lon) * RAD, y = Math.sin(d) * Math.cos(lat * RAD), x = spot.c * Math.sin(lat * RAD) - spot.s * Math.cos(lat * RAD) * Math.cos(d);

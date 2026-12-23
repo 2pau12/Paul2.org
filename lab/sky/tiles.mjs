@@ -56,8 +56,16 @@ export function thin(data, zoom, wish) {
   return out.b.slice(0, out.n).buffer;
 }
 
+// Many people write the names in the map's data. These are old or clumsy, nobody says them today: such a place keeps the name it has at home (Craiova, not Krajowa).
+export const ODD = {
+  de: 'Laibach,Kischinau,Klausenburg,Kronstadt,Temeswar,Hermannstadt,Großwardein,Krajowa,Barchau,Neumarkt am Mieresch,Reschitza,Sathmar,Frauenbach,Karlsburg,Diemrich,Jassy,Suczawa,Fünfkirchen,Raab,Marburg,Altsohl,Kaschau,Eperies,Sillein,Iglau,Pardubitz,Ostrau,Bromberg,Gdingen,Gleiwitz,Resche,Grünberg in Schlesien,Graudenz,Lyck,Mitau,Skutari,Stadt San Marino,Stadt Vigo,Pamplona-Stadt,Burgos Stadt,Neufreiburg,Zona Metropolitana de Monterrey,Heroica Matamoros'.split(','),
+  nl: 'Riemen,Kales,Daveren,Iraklion,Kalamáta,Bozen,Bollnäs (stad),Kingston upon Hull,Stoke-upon-Trent,Santiago de Compostella,Buitenzorg,Pasoeroean,Djember,Tjirebon,Modjokerto,Banjoewangi,Koepang,Bandar Maharani,Kaysone Phomvihane,Agglomeratie Monterrey'.split(','),
+  fr: 'Cos,Résovie,Ville de Burgos,Ville de Saint-Marin,Hof-sur-Saale,Ioánnina,Pýrgos,Sitía,Calarasi,Stoke-upon-Trent,Alexandrette,Juárezville,Érié,villa Mercedes'.split(','),
+  ro: 'Tunisia,Comuna Stavanger,Comuna Alta,Provincia Mardin,Provincia Amasya,Cașovia,Solnoca,Pola,Bazargic,Barysaŭ,Orașul San Marino,Klagenfurt am Wörthersee,Kingston upon Hull,Tōkyō'.split(','),
+};
+
 // From far away the tiles come from our own server, made small beforehand (tools/world.mjs). get: how the map itself would fetch a tile.
-const FAR = 4, WORLD = 1; // up to this zoom; goes up by one when they change, because browsers keep them for a week
+const FAR = 4, WORLD = 2; // up to this zoom; goes up by one when they change, because browsers keep them for a week
 export const loader = (get) => async (request, abort) => {
   const [address, q] = request.url.split('?'), url = address.replace(/^thin:/, 'https:'), [, z, x, y] = /(\d+)\/(\d+)\/(\d+)\.\w+$/.exec(url);
   if (z <= FAR) try { return await get({ ...request, url: new URL(`art/world/${z}/${x}/${y}.pbf?${WORLD}`, import.meta.url).href }, abort); } catch (e) { if (abort && abort.signal.aborted) throw e; } // not there: then the large one

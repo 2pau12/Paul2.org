@@ -162,13 +162,13 @@ export function satLit(eci, date) {
   return S.shadowFraction(sunCache.v, eci) < 0.5;
 }
 // How bright: smaller is brighter. std is the brightness at 1000 km with half of it lit.
-export function satMag(std, r, date, spot) {
-  const s = body('Sun', date, spot), a = Math.PI - apart(s, r) * RAD; // angle Sun - satellite - you, the Sun is far away
+export function satMag(std, r, date, spot, s = body('Sun', date, spot)) {
+  const a = Math.PI - apart(s, r) * RAD; // angle Sun - satellite - you, the Sun is far away
   const f = Math.sin(a) + (Math.PI - a) * Math.cos(a);
   return std - 15 + 5 * Math.log10(r.km) - 2.5 * Math.log10(Math.max(f, 1e-4));
 }
 // All passes of a satellite over the spot that you can really see: it is in sunlight while you stand in the dark.
-export function passes(rec, spot, from, hours, minAlt = 10) {
+export function passes(rec, spot, from, hours, minAlt = 10, sees = null) { // sees: is it bright enough at this point?
   const out = [], step = 20000, end = +from + hours * 3600000;
   let cur = null;
   for (let t = +from; t <= end; t += step) {
@@ -192,7 +192,7 @@ export function passes(rec, spot, from, hours, minAlt = 10) {
     if (!fine.length) continue;
     const top = fine.reduce((a, b) => (b.alt > a.alt ? b : a));
     const dark = sunAlt(new Date(top.t), spot) < -5;
-    const lit = fine.filter((x) => x.lit);
+    const lit = dark ? fine.filter((x) => x.lit && (!sees || sees(x))) : [];
     const o = { start: fine[0], end: fine[fine.length - 1], top, dark, seen: null, path: fine };
     if (dark && lit.length > 5) {
       const best = lit.reduce((a, b) => (b.alt > a.alt ? b : a));

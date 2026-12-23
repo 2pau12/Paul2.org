@@ -17,6 +17,7 @@ import { makeAccount } from './account.js';
 import { makeMarks, pin } from './marks.js';
 import { search, loadTowns, townsReady, townAt } from './search.js';
 import { makeBell } from './bell.js';
+import { pull } from './pull.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -38,6 +39,12 @@ const real = () => Date.now() + S.skew; // the right time, also on a phone whose
 
 /* ---------- the globe ---------- */
 const WIDE = matchMedia('(min-width: 860px), (min-width: 560px) and (max-height: 500px)'), wide = () => WIDE.matches;
+// Some browsers on the iPhone, like DuckDuckGo, ask for room for the clock and for the edge below, although their own bars are there already. Then that room is only lost.
+function bars() {
+  if (!/iPhone|iPod/.test(navigator.userAgent)) return; const r = document.documentElement, all = ['--safe-t', '--safe-b']; for (const k of all) r.style.removeProperty(k);
+  const room = all.reduce((n, k) => n + (parseFloat(getComputedStyle(r).getPropertyValue(k)) || 0), 0); if (room && innerHeight > innerWidth && screen.height - innerHeight > room + 50) for (const k of all) r.style.setProperty(k, '0px');
+}
+bars(); addEventListener('resize', bars);
 let cardOf = '', cardTo = 0; const card = () => { const k = innerWidth + 'x' + innerHeight; if (k !== cardOf) { cardOf = k; cardTo = wide() ? Math.round($('#scroll').getBoundingClientRect().right) + 12 : 0; } return cardTo; }; // on a computer a card stands on the left: the map starts here
 const free = () => { const side = card(), top = wide() ? 0 : 56, low = wide() ? 0 : Math.min(innerHeight - $('#space').offsetHeight, Math.max(0, innerHeight - top - 90)); // on a tiny screen the card may cover it all: the map still needs a size
   return { side, low, top, w: innerWidth - side, h: innerHeight - low - top }; };
@@ -519,7 +526,7 @@ function paintCard() {
   } else if (o.kind === 'place') { const n = near(o.lat, o.lon); title = n ? (n.km < 3 ? n.name : `Near ${n.name}`) : 'This place'; what = `${n ? n.country + '. ' : ''}${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}.`; f.push(['From you', W.far(T.toPlace(S.spot, o.lat, o.lon).km)]); }
   const pb = $('#card-pic'); pb.hidden = !pic; if (pic) show(pb, pic[0], Math.round(Math.min(170, $('#sheet').clientWidth * .4)), 112, pic[1]);
   set($('#card-t'), title); set($('#card-w'), what); set($('#card-m'), tale); $('#card-m').hidden = !tale; const h = $('#card-h'); h.hidden = !st || !(st.head || st.say); if (st) { set(h.firstChild, st.head); set(h.lastChild, st.say); } const s = $('#card-s'); set(s, see ? see.why + (see.yes ? '' : '.') : ''); s.classList.toggle('yes', !!(see && see.yes));
-  go.textContent = o.kind === 'place' ? 'Put a marker here' : 'Point me to it'; go.disabled = o.kind !== 'place' && !(r && r.alt > 0); go.hidden = o.kind === 'rocket';
+  go.textContent = o.kind === 'place' ? 'Put a marker here' : 'Point me to it'; go.disabled = o.kind !== 'place' && !(r && r.alt > 0); go.hidden = o.kind === 'rocket' || (o.kind !== 'place' && !hand());
   air.paintTrip($('#card-trip'), trip, t); tall($('#card-trip')); const cw = $('#card-way'); cw.hidden = $('#card-trip').hidden; if (!cw.hidden) set(cw, o.whole ? 'Back to the plane' : 'Show the whole way');
   const dl = $('#card-f'), rowsF = f.filter((q) => q[1]); if (dl.children.length !== rowsF.length || dl.dataset.k !== rowsF.map((q) => q[0]).join()) { dl.replaceChildren(); dl.dataset.k = rowsF.map((q) => q[0]).join(); for (const [a] of rowsF) { const d = el('div'); d.append(el('dt', '', a), el('dd')); dl.append(d); } }
   rowsF.forEach((q, i) => set(dl.children[i].lastChild, q[1])); set($('#card-src'), src); if (rocket) launch.paint($('#card-more'), rocket, real(), cargo(rocket), title); else launch.clear($('#card-more'));
@@ -593,7 +600,7 @@ function under(pt, reach) {
 }
 function tap(pt) {
   if (S.sel && S.sel.kind === 'put') { const g = earth.ground(pt); if (g) earth.map.easeTo({ center: [g.lon, g.lat], duration: 500 }); return; }
-  const o = under(pt, matchMedia('(pointer: coarse)').matches ? 24 : 14); if (o && o.kind === 'draft') select(null); else if (o) select(o, false); else if (S.sel) select(null);
+  const o = under(pt, hand() ? 24 : 14); if (o && o.kind === 'draft') select(null); else if (o) select(o, false); else if (S.sel) select(null);
 }
 function hold(pt) { const g = earth.ground(pt); if (!g) return; if (S.sel && S.sel.kind === 'put') return tap(pt); if (navigator.vibrate) navigator.vibrate(12); select({ kind: 'place', ...g }); }
 let tip = null;
@@ -670,7 +677,7 @@ function inSight(...l) { // an answer has to be seen: on a phone the card comes 
   calm(); sc.scrollTo({ top: sc.scrollTop + Math.min(most, wide() ? up : Math.max(up, innerHeight * .4 - sc.scrollTop)), behavior: 'smooth' });
 }
 function tab(k) {
-  const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (S.on && !same) { S.touched = true; goLayer(was); }
+  const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (k === 'planes') flights.listen(); if (S.on && !same) { S.touched = true; goLayer(was); }
   if (wide()) sc.scrollTop = 0; else { // on a phone these come up over the map; a second tap puts them down again
     const top = !/places|more/.test(k) || (same && sc.scrollTop > 40) ? 0 : Math.round(innerHeight * .4), go = () => sc.scrollTo({ top, behavior: 'smooth' });
     // Two quick taps, or a slow phone: the browser can still be on the way to the first page and forget the second. So look again, a few times.
@@ -706,9 +713,17 @@ function controls() {
   $('#card-way').onclick = () => { if (S.sel.whole) { S.sel.whole = false; const v = placeOf(S.sel, now()), g = v && offGlobe(v); if (g) flyTo({ center: [g.lon, g.lat], zoom: 8, duration: 1800 }); } else wholeWay(); paintCard(); toMap(); };
   $('#card-go').onclick = () => { if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
   for (const k of ['touchstart', 'wheel']) $('#scroll').addEventListener(k, calm, { passive: true }); // now somebody scrolls by hand
+  pull($('#scroll'), $('#sheet'), { active: () => !wide(), rests: () => [0, $('#space').offsetHeight] });
   $('#credit-b').onclick = () => fold(false); if (innerWidth < 300 || innerHeight < 330) fold(true); else setTimeout(() => fold(true), 8e3);
   $('#live').onclick = () => { if (!live()) goLive(); }; $('#fast').onclick = () => { if (S.speed > 1) { if (Math.abs(now() - Date.now()) < 9e4) goLive(); else goTo(now(), 1); } else goTo(now(), 60); };
   const d = $('#search'); $('#q').oninput = find; $('#q-x').onclick = () => { $('#q').value = ''; find(); $('#q').focus(); }; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close();
+  // Enter takes the first hit, the arrows walk through the list. On a phone the key only puts the keyboard away, so that one sees the whole list.
+  d.addEventListener('keydown', (e) => {
+    const q = $('#q'), l = [...$('#hits').querySelectorAll('button')], i = l.indexOf(e.target), text = q.value; if (W.typing(e) || (e.target !== q && i < 0)) return;
+    const first = () => { const b = $('#hits').querySelectorAll('button'); if (b.length === 1 || (b.length && !hand())) b[0].click(); };
+    if (e.key === 'Enter' && i < 0) { e.preventDefault(); if (hand()) q.blur(); if (townsReady()) first(); else loadTowns().then(() => { if (d.open && q.value === text) { find(); first(); } }); }
+    if (e.key === 'ArrowDown' || (e.key === 'ArrowUp' && i >= 0)) { e.preventDefault(); (e.key === 'ArrowDown' ? l[i + 1] : l[i - 1] || q)?.focus(); }
+  });
   addEventListener('resize', () => { if (earth) pad(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) return; awake(); if (S.sats) { if (live() && S.k1 && now() > S.k1.t) restart(); getPlanes(); } if (Date.now() - (S.sats ? satAt + 3 * 36e5 : 0) > 0) getSats(); if (Date.now() - askedPasses > 15 * 60000) { getLaunches(); getClouds(); askPasses(); } });
   addEventListener('online', () => { if (!S.sats) getSats(); getPlanes(); }); $('#sats-msg button').onclick = () => { satTries = 0; getSats(); };
   addEventListener('keydown', (e) => { const busy = d.open || account.open || /^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (look.isOpen) return; if (e.key === 'Escape' && up.isOpen) return up.close(); if (e.key === 'Escape' && S.sel && !d.open && !account.open) back(); if (e.key === '/' && !busy && !up.isOpen) { e.preventDefault(); $('#find').click(); } });
@@ -717,7 +732,9 @@ const look = makeLook({
   S, now, overNow, satHere, planesNow, titleOf: satTitle, select, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : `This is the sky at ${W.hm(t)} ${W.day(t)}`),
   declination: () => { try { return declination(S.spot.lat, S.spot.lon, new Date()); } catch { return 0; } }, closed: () => { earth.map.triggerRepaint(); uncover(); },
 });
+const hand = () => matchMedia('(pointer: coarse)').matches; // a phone or a tablet: only those can be held up to the sky
 function lookUp(target) { // straight from the tap, or an iPhone won't ask
+  if (!hand()) return;
   if (!live() && !target) { S.ahead = false; goLive(); } if (/^(guess|any|last)$/.test(S.how)) exact(true); const at = document.activeElement; look.open(target); if (S.speed > 1) goTo(now(), 1); cover(at); listen();
 }
 

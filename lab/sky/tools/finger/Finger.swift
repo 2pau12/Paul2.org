@@ -50,6 +50,14 @@ final class Finger: XCTestCase {
         say(got == "true" ? "OK:  " + what : "NOT: " + what + " -> " + got)
     }
 
+    /// Types as soon as something takes the keys. Without that the whole run would end here.
+    private func type(_ s: String) {
+        let ready = safari.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        if ready.waitForExistence(timeout: 8) { return safari.typeText(s) }
+        say("NOT: the keyboard is there for \"\(s)\" -> " + ask("return [document.activeElement.tagName, document.activeElement.id, document.querySelector('#search').open, over.up.isOpen];"))
+        take("no-keyboard")
+    }
+
     private func take(_ name: String) {
         shots += 1
         let file = String(format: "%02d-%@.png", 50 + shots, name)
@@ -256,7 +264,7 @@ final class Finger: XCTestCase {
         pause(1)
         tap("#find")
         pause(1.5)
-        safari.typeText("a")
+        type("a")
         pause(2)
         drag(point(180, 330), point(180, 140))
         check("a finger moves the list of the search", "const s = [document.querySelector('#search'), document.querySelector('#hits')].map((e) => e.scrollTop); return Math.max(...s) > 60 || s;")
@@ -267,7 +275,7 @@ final class Finger: XCTestCase {
     private func search() {
         tap("#find")
         pause(1.5)
-        safari.typeText("paris")
+        type("paris")
         pause(3)
         take("search")
         check("typing finds Paris, and the page doesn't zoom", "return /^Paris/.test(words('#hits') || '') && visualViewport.scale === 1 || { hits: (words('#hits') || '').slice(0, 80), typed: document.querySelector('#q').value, zoom: visualViewport.scale };")
@@ -283,7 +291,7 @@ final class Finger: XCTestCase {
         tap("#tab-more .acc")
         pause(1.5)
         tap("#account input")
-        safari.typeText("somebody")
+        type("somebody")
         pause(1)
         take("log-in")
         check("typing a name, and the page doesn't zoom", "const i = document.querySelector('#account input'); return i.value === 'somebody' && visualViewport.scale === 1 || { value: i.value, zoom: visualViewport.scale };")

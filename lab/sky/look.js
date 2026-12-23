@@ -64,7 +64,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   async function ask() { // iPhones ask first, and only right after a tap
     const D = window.DeviceOrientationEvent; if (!D) return false;
     listen(true); if (typeof D.requestPermission !== 'function') return true;
-    let said; try { said = await D.requestPermission(); } catch { return false; } if (!open) return false;
+    let said; try { said = await D.requestPermission(true); } catch { return false; } if (!open) return false;
     if (said === 'granted') { listen(false); listen(true); return true; } // from here on some browsers send something, but only to those who begin to listen now
     if (said === 'denied' && matchMedia('(pointer: coarse)').matches) say(W.apple ? 'You said no to motion, so drag to look around. To be asked again, close your browser completely and open this page anew.' : 'Your browser keeps motion switched off for this page, so drag to look around. You can allow it in its settings for this page.', 8000);
     return false;
@@ -157,7 +157,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (!hold || !fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2) { const [a, b] = [...fingers.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (cam) zoom = E.clamp(zoom * q / pinch, .6, 1.8); else fov = E.clamp(fov * pinch / q, 14, 110); } pinch = q; return; }
     const k = cam ? E.DEG / lens() : fov / h, dx = (e.clientX - hold.x) * k, dy = (e.clientY - hold.y) * k; if (sensor) { if (fixing) fix = hold.fix - dx / Math.max(.25, Math.cos(alt * E.RAD)); } else { az = E.norm360(hold.az - dx / Math.max(.2, Math.cos(E.clamp(alt, -80, 80) * E.RAD))); alt = E.clamp(hold.alt + dy, -12, 89.9); }
   });
-  const up = (e) => { fingers.delete(e.pointerId); pinch = 0; const [q] = fingers.values(); hold = q ? { x: q[0], y: q[1], az, alt, fix } : null; wake(); }; // after two fingers the one that stays goes on from where it is cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const up = (e) => { fingers.delete(e.pointerId); pinch = 0; const [q] = fingers.values(); hold = q ? { x: q[0], y: q[1], az, alt, fix } : null; wake(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); // after two fingers the one that stays goes on from where it is
   cv.addEventListener('wheel', (e) => { e.preventDefault(); fov = E.clamp(fov * Math.exp(e.deltaY * .0012), 14, 110); }, { passive: false });
   fixB.onclick = () => { fixing = !fixing; fixB.textContent = fixing ? 'Done' : 'Line it up'; box.classList.toggle('fixing', fixing); lastWords = 0; };
   let films = 0;

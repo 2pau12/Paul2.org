@@ -27,9 +27,9 @@ export function status(l, now) {
   if (/Fail/i.test(st)) return { head: tr('The flight failed.'), say: l.fail ? theirs(l.fail) : '', short: tr('Failed') };
   if (isFlying(l, now)) return { head: tr('It is flying right now.'), say: '', short: tr('Flying right now') };
   if (isOff(l)) return { head: '', say: tr('It lifted off {0}. How the flight ended has not been published yet.', ago(past / 1000)), short: tr('No result yet') };
-  if (isHeld(l)) return { head: tr('The countdown is stopped.'), say: l.hold ? theirs(l.hold) : tr('No reason has been published yet.'), short: tr('Countdown stopped') };
+  if (isHeld(l)) return { head: tr('The countdown is stopped.'), say: l.stop ? tr('The reason: {0}.', l.stop) : tr("We don't know the reason yet."), short: tr('Countdown stopped') };
   if (isTimed(l) && past > 60000) return { head: '', say: tr('It should have lifted off {0}. Nobody has confirmed yet that it did.', ago(past / 1000)), short: past > 6e5 ? tr('Not confirmed yet') : '' };
-  if (l.late) return { head: late(l.late) + '.', say: `${l.sharp && l.late < 72000 ? tr('It was first planned for {0}.', hm(l.first)) : tr('It was first planned for {0}.', dayOf(l.t - l.late * 1000))} ${l.why ? tr('The reason: {0}.', l.why) : tr('No reason has been published.')}`, short: late(l.late) };
+  if (l.late) return { head: late(l.late) + '.', say: `${l.sharp && l.late < 72000 ? tr('It was first planned for {0}.', hm(l.first)) : tr('It was first planned for {0}.', dayOf(l.t - l.late * 1000))} ${l.why ? tr('The reason: {0}.', l.why) : tr("We don't know the reason.")}`, short: late(l.late) };
   return { head: '', say: isTimed(l) ? tr('On time so far.') : /^(DAY|HR)$/.test(l.exact) ? tr('No delay is known. The exact time is not fixed yet.') : tr('The day is not fixed yet.'), short: '' };
 }
 

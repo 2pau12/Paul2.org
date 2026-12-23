@@ -1191,7 +1191,7 @@ def planned(comment, made):
 
 
 def story(r, log):
-    """What happened to the date of a launch: the first day it was planned for, and the last reason given for a delay. log: (seen, date, exact) as this helper saw it."""
+    """What happened to the date of a launch: the first day it was planned for, and the last reason given for a delay (part: which only explains the smaller part of it). log: (seen, date, exact) as this helper saw it."""
     net, day = datetime.fromisoformat(r["net"].replace("Z", "+00:00")).timestamp(), 86400
     old, why = [], None
     for u in sorted((u for u in r.get("updates") or [] if u.get("comment") and u.get("created_on")), key=lambda u: u["created_on"]):
@@ -1211,6 +1211,9 @@ def story(r, log):
         out["late"] = int(late)
         if why and why["told"] / 1000 > first[0]:
             out.update(why)
+            was = max((o for o in old if o[0] < why["told"] / 1000 - 1800), default=first)  # what was planned just before this reason came up
+            if (net - was[1] if was[2] else (net // day - was[1] // day) * day) < late / 2:
+                out["part"] = True  # most of the delay was there already, so this is only the last of the reasons
     return out
 
 

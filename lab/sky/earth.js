@@ -335,7 +335,7 @@ export class Earth {
     });
     const m = this.map;
     let first = true;
-    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
     // Phones take the graphics card away from pages in the background. When it comes back, the style loads once more and everything is drawn again.
     m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
     m.on('move', () => { this.moved = performance.now(); });
@@ -376,25 +376,45 @@ export class Earth {
   /* ----- looking up ----- */
   // The same map is the ground then: it lies around you as if you stood on a tower, with everything in its real direction.
   stand(o) { // { lat, lon, high: of the tower in km }, null: back to the map as it was
-    const m = this.map; if (!o) { const w = this.was; this.sky = null; if (!w) return; this.was = null; m.setVerticalFieldOfView(w.fov); m.jumpTo({ ...w.view, roll: 0, elevation: 0 }); m.setCenterClampedToGround(true); m.setMaxPitch(75); return; } // its names come back with setTheme()
+    const m = this.map; if (!o) { const w = this.was; this.sky = null; if (!w) return; this.was = null; this.lean(false); m.setVerticalFieldOfView(w.fov); m.jumpTo({ ...w.view, roll: 0, elevation: 0 }); m.setCenterClampedToGround(true); m.setMaxPitch(75); return; } // its names come back with setTheme()
     if (!this.was) { m.stop(); this.was = { fov: m.getVerticalFieldOfView(), view: { center: m.getCenter(), zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding() } }; m.setMaxPitch(180); m.setCenterClampedToGround(false); }
     const s = Math.sin(o.lat * RAD), c = Math.cos(o.lat * RAD), a = Math.sin(o.lon * RAD), b = Math.cos(o.lon * RAD); this.sky = { sun: [0, 0, -1], top: [0, 0, 0], low: [0, 0, 0], away: [0, 0, 0], glow: [0, 0, 0], white: [1, 1, 1], haze: 40, dim: 0, cover: 0, drift: 0, f: this.sky ? this.sky.f : 0, up: o.high, ...o, me: [-s * a, c, -s * b, b, 0, -a, c * a, s, c * b] }; // north, east and up in the globe's own directions
     this.hush();
   }
-  hush() { if (this.styled) for (const id of ['streetname', 'number', 'airport', 'village', 'city', 'country']) this.map.setPaintProperty(id, 'text-opacity', 0); } // near the horizon the map's own names get too small to read, so look.js writes them
+  hush() { // near the horizon the map's own names get too small to read, so look.js writes them. And there are no lines between countries on the ground, nor around parks
+    if (this.styled) for (const [k, l] of [['text', ['streetname', 'number', 'airport', 'village', 'city', 'country']], ['line', ['border', 'region']], ['fill', ['park']]]) for (const id of l) this.map.setPaintProperty(id, k + '-opacity', 0); if (this.leaning) this.el.style.background = LOOKS[this.look].ground;
+  }
+  // While somebody turns around, the land is drawn anew for every picture, and every piece of every layer costs a phone some time. So here it is drawn in a third of the pieces.
+  lean(on) {
+    if (!this.styled || !!this.leaning === on) return; this.leaning = on; const m = this.map, s = m.getSource('osm');
+    m.setLayoutProperty('ground', 'visibility', on ? 'none' : 'visible'); this.el.style.background = on ? LOOKS[this.look].ground : ''; // one colour behind the map, instead of a floor in every piece
+    for (const id of ['green', 'ice', 'built', 'water', 'house']) m.setPaintProperty(id, 'fill-antialias', !on); // an extra line around every area. The whole picture is smoothed anyway
+    if (on) { m.setSourceTileLodParams(9.314, 3, 'osm'); const f = s.calculateTileZoom; s.calculateTileZoom = (z, side, down, mid, fov) => f(z, side, down, mid, fov) - clamp(Math.hypot(side, down) / mid - 1, 0, 1); s.hasTile = (t) => this.inView(t.canonical); } // farther than 3 km larger pieces are fine
+    else { s.calculateTileZoom = undefined; delete s.hasTile; }
+  }
+  // Whether a piece of the map is in sight. The map itself also takes those that lie right under you: it thinks that they reach up to the point in the air that it looks at.
+  inView({ x, y, z }) {
+    const q = this.sky, v = q && q.view; if (!v || z < 6) return true; const n = 2 ** z, M = q.me, h = 1 + q.high / EARTH_KM, out = [0, 0, 0, 0, 0];
+    for (const i of [0, .5, 1]) for (const j of [0, .5, 1]) {
+      const g = onGlobe(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + j) / n))) * DEG, (x + i) / n * 360 - 180), d = [0, 3, 6].map((k) => g[0] * M[k] + g[1] * M[k + 1] + g[2] * M[k + 2]); d[2] -= h; const [r, u, f] = [v.B.r, v.B.u, v.B.f].map((a) => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]);
+      if (f < 0) out[0]++; if (r * v.k > f * (v.w / 2 + 60)) out[1]++; if (-r * v.k > f * (v.w / 2 + 60)) out[2]++; if (u * v.k > f * (v.h * v.mid + 60)) out[3]++; if (-u * v.k > f * (v.h * (1 - v.mid) + 60)) out[4]++;
+    }
+    return !out.includes(9); // all of it on the wrong side of one edge of the screen: out of sight
+  }
   places() { // the towns on the map around you, with their names
     const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, n = p['name:' + (this.o.lang || 'en')] || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
     return [...out.values()];
   }
   // k: pixels for an angle of 57 degrees, measured in the middle of the view. mid: how far down on the screen that middle is, 0 to 1. f: how far the way down from the map to the spot is flown, 0 to 1.
-  gaze(az, alt, roll, k, mid, f = 1) {
+  gaze(az, alt, roll, k, mid, f = 1, B) {
     const m = this.map, q = this.sky, h = this.el.clientHeight, slow = (x) => { const v = clamp(x, 0, 1); return v * v * (3 - 2 * v); }, low = slow(f / .75), up = slow((f - .3) / .7), to = (a, b, x) => a + (b - a) * x, far = (z, lat, k) => k * 2 * Math.PI * EARTH_KM * Math.cos(lat * RAD) / 512 / 2 ** z, side = (km, a, lat) => [km * Math.cos(a) / EARTH_KM * DEG, km * Math.sin(a) / EARTH_KM / Math.cos(lat * RAD) * DEG];
     let fov = 2 * Math.atan(h / 2 / k) * DEG, D = 3, H = q.high, lat = q.lat, lon = q.lon, pitch = 90 + alt, turn = az, pad = { top: Math.max(0, 2 * mid - 1) * h, bottom: Math.max(0, 1 - 2 * mid) * h, left: 0, right: 0 }; // the map wants to know a point ahead: 3 km away, in the air or under the ground
     if (f < 1) { // first down, then the eyes go up
       const { view: v, fov: w } = this.was, d = far(v.zoom, v.center.lat, h / 2 / Math.tan(w / 2 * RAD)), b = v.bearing * RAD, [n, e] = side(-d * Math.sin(v.pitch * RAD), b, v.center.lat), way = 1 - (H / Math.max(H, d)) ** low * (1 - low);
       fov = to(w, fov, low); D = d ** (1 - low) * 3 ** low; H = (d * Math.cos(v.pitch * RAD)) ** (1 - low) * H ** low; lat = to(v.center.lat + n, lat, way); lon += ((v.center.lng + e - lon + 540) % 360 - 180) * (1 - way); pitch = to(v.pitch, pitch, up); turn = v.bearing + ((az - v.bearing + 540) % 360 - 180) * up; roll *= up; for (const s in pad) pad[s] = to(v.padding[s] || 0, pad[s], low);
     }
-    q.f = f; q.up = H; const [n, e] = side(D * Math.sin(pitch * RAD), turn * RAD, lat); if (Math.abs(fov - m.getVerticalFieldOfView()) > .01) m.setVerticalFieldOfView(fov);
+    q.f = f; q.up = H; q.view = f === 1 && B ? { B, k, mid, w: this.el.clientWidth, h } : null; this.lean(f > .55); // by then the sky covers everything above the horizon
+    const [n, e] = side(D * Math.sin(pitch * RAD), turn * RAD, lat); if (Math.abs(fov - m.getVerticalFieldOfView()) > .01) m.setVerticalFieldOfView(fov);
     m.jumpTo({ center: [lon + e, clamp(lat + n, -85, 85)], elevation: (H - D * Math.cos(pitch * RAD)) * 1000, zoom: Math.log2(h / 2 / Math.tan(fov / 2 * RAD) * 2 * Math.PI * EARTH_KM * Math.cos((lat + n) * RAD) / 512 / D), bearing: turn, pitch, roll, padding: pad }); m.redraw();
   }
 

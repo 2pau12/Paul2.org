@@ -178,7 +178,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   const FLIGHT = 1500, down = () => (begun ? Math.min(1, (performance.now() - begun) / FLIGHT) : 1);
   function draw(t) {
     x.setTransform(d, 0, 0, d, 0, 0); if (!L || performance.now() - lastList > 1000) { lastList = performance.now(); if (app.S.k1) refresh(t); } if (!L) return; tags = []; seen = []; x.clearRect(0, 0, w, h); const fly = cam ? 1 : down(), a0 = E.clamp((fly - .5) / .4, 0, 1); if (cv.a !== a0) { cv.a = a0; box.style.setProperty('--in', a0); }
-    const G = app.earth(); if (!cam) { if (G.sky) { const a = azOf(B.f), b = altOf(B.f), r0 = turn([0, 1, 0], a), u0 = cross(r0, B.f).map((v) => -v); G.gaze(a, b, -Math.atan2(dot(B.r, u0), dot(B.r, r0)) * E.DEG, far(), mid(), down()); } else backdrop(); }
+    const G = app.earth(); if (!cam) { if (G.sky) { const a = azOf(B.f), b = altOf(B.f), r0 = turn([0, 1, 0], a), u0 = cross(r0, B.f).map((v) => -v); G.gaze(a, b, -Math.atan2(dot(B.r, u0), dot(B.r, r0)) * E.DEG, far(), mid(), down(), B); } else backdrop(); }
     circles(); lights(); if (app.S.k1) { if (got && got.kind !== 'body') path(got, t); satellites(t); planes(t); } plates(); ground(); if (!app.S.k1) return;
     // the circle: on what somebody asked for, else on what is in the middle
     const c = [w / 2, h * mid()]; let at = null; if (target) { const o = find(target), p = o && project(where(o, t)); got = o; if (inView(p)) at = p; } else { const b = pick(); if (b && !same(b.o, got) && sees(b.o) && navigator.vibrate && sensor) navigator.vibrate(8); got = b ? b.o : null; at = b && b.p; }

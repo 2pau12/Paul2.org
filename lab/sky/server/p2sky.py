@@ -234,6 +234,23 @@ def slim(j, got):
     return out
 
 
+
+def turns(j):
+    """How fast planes turn, in degrees a second (more than 0: to the right), only for those that do. With it the page goes on along the curve until the next signal."""
+    out = {}
+    for a in j.get("ac") or j.get("aircraft") or []:
+        try:
+            roll, rate, gs = a.get("roll"), a.get("track_rate"), float(a.get("gs") or 0)
+            if gs < 60 or float(a.get("seen_pos", 999)) > 45:
+                continue
+            w = math.degrees(9.81 * math.tan(math.radians(float(roll))) / (gs * .514444)) if roll is not None and abs(float(roll)) < 60 else float(rate or 0)
+            if .15 <= abs(w) <= 5:
+                out[str(a.get("hex", "")).lower()] = round(w, 2)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
 class Region:
     """An area of 463 km around the middle of a fixed cell; everybody in the cell shares it."""
 
@@ -275,7 +292,7 @@ def refresh(r, gap=None, what=AREA, fair=None):
                 j = s.ask(r.lat, r.lon)
                 got = time.time()
                 r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
-                r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
+                r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": {k: w for k, w in turns(j).items() if k not in hidden}}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
                 watch_planes(r)
                 return
             except Exception as e:  # noqa: BLE001 - the next source may work

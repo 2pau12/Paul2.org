@@ -94,6 +94,27 @@ void main(){
   if (u_light > .5) { ring *= u_a * .8; col += vec4(ring); } else { col.rgb += vec3(.36, .55, .92) * out_ * .85; col.a += out_ * .55; }
   o = col;
 }`;
+// For somebody who looks up from their own spot: the sky behind everything, and the haze that swallows the ground in the distance.
+const SKY_F = `#version 300 es
+precision highp float;
+in vec4 v_far; out vec4 o;
+uniform vec3 u_cam, u_sun, u_top, u_low, u_away, u_glow, u_white; uniform mat3 u_me; uniform float u_haze, u_dim, u_cover, u_drift, u_show;
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+float puffs(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.; a *= .5; } return s; }
+void main(){
+  vec3 g = normalize(v_far.xyz / v_far.w - u_cam), d = g * u_me;             // d: how far it points north, east and up
+  float up = asin(clamp(d.z, -1., 1.)) * 57.29578, s = max(0., dot(d, u_sun)), side = dot(normalize(d.xy + 1e-6), normalize(u_sun.xy + 1e-6)) * .5 + .5;
+  vec3 low = mix(u_away, u_low, side * side), c = mix(low, u_top, pow(clamp(up / 62., 0., 1.), .62)), glow = u_glow * (.34 * pow(s, 12.) + .66 * pow(s, 160.)); c += glow;
+  // Clouds: as many as the forecast says, not where they really are.
+  if (up > 0. && u_cover > .04) {
+    vec2 p = d.xy / (d.z + .16) * 1.5 + u_drift; float n = puffs(p), k = smoothstep(.80 - u_cover * .74, 1.02 - u_cover * .74, n) * smoothstep(1., 13., up), thick = puffs(p * 1.7 + 3.);
+    c = mix(c, (u_white + glow * .5) * (.80 + .34 * thick), k * (.62 + .33 * u_cover));
+  }
+  float b = -dot(u_cam, g), cc = dot(u_cam, u_cam) - 1., q = b * b - cc, a;
+  c += (hash(gl_FragCoord.xy) - .5) / 255.;                                   // a little noise, or a dark sky shows steps
+  if (q > 0. && b > 0.) { a = (1. - exp(-cc / (b + sqrt(q)) * 6371. / u_haze)) * .94; o = vec4(low * a, a + (1. - a) * u_dim); } else o = vec4(c, 1.); o *= u_show; // the ground: the farther away, the less of it; when the Sun goes down it gets darker
+}`;
 const DOT_F = `#version 300 es
 precision mediump float; in vec4 v_c; in float v_r; out vec4 o;
 void main(){ float r = length(gl_PointCoord - .5) * 2.; float a = v_c.a * (1. - smoothstep(mix(.55, .84, v_r), 1., r)); o = vec4(mix(v_c.rgb, vec3(.05, .055, .07), v_r * smoothstep(.54, .70, r)) * a, a); }`;
@@ -242,6 +263,7 @@ const LOOKS = {
   light: { ground: '#f4f4f1', green: '#e2ebdb', ice: '#ffffff', built: '#e9e9e8', park: '#d5e5cd', water: '#bcd2e4', river: '#a9c4da', runway: '#b9bec7', street: ['#ffffff', '#ffffff'], road: ['#dcdfe4', '#ffffff', '#ffffff'], motorway: ['#c9ced6', '#c3c9d3', '#ccd1da'], house: '#dbdde1', border: '#4d5866', borders: [.34, .5, .62], region: .16,
     halo: 'rgba(255,255,255,.92)', city: '#23282f', country: '#14181e', village: '#5a636e', airport: '#66707c', streetname: '#59626d', number: '#7d8691' },
 };
+LOOKS.night = { ...LOOKS.dark, ground: '#161a20', green: '#151d1b', built: '#23262c', water: '#0b121c', river: '#0b121c', street: ['#443b2c', '#6b5a3d'], road: ['#55472f', '#8d7143', '#9c7e4c'], motorway: ['#745c34', '#b48a4a', '#c19652'], house: '#2f3238', streetname: '#cfc3ac' }; // the ground under the night sky: the streets have their lamps on
 function mapStyle(font, lang, look) {
   const c = LOOKS[look] || LOOKS.dark, name = ['coalesce', ['get', 'name:' + lang], ['get', 'name:latin'], ['get', 'name']];
   const text = (size, more = {}) => Object.assign({ 'text-field': name, 'text-font': [font], 'text-size': size, 'text-max-width': 8, 'text-letter-spacing': 0 }, more);
@@ -268,8 +290,8 @@ function mapStyle(font, lang, look) {
       src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': c.region, 'line-width': .6 } }),
       src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: ink(c.streetname) }),
       src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: ink(c.number) }),
-      src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: ink(c.airport) }),
-      src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: ink(c.village) }),
+      src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: Object.assign(ink(c.airport), { 'text-opacity': 1 }) }),
+      src('village', 'place', { type: 'symbol', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['town', 'village', 'suburb']]], layout: text(ramp(9, 11, 14, 14)), paint: Object.assign(ink(c.village), { 'text-opacity': 1 }) }),
       src('city', 'place', { type: 'symbol', minzoom: 3.6, filter: ['==', ['get', 'class'], 'city'], layout: text(ramp(4, 11.5, 9, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.city), { 'text-opacity': ramp(3.6, 0, 3.7, 1) }) }),
       src('country', 'place', { type: 'symbol', minzoom: 2.3, maxzoom: 7, filter: ['all', ['==', ['get', 'class'], 'country'], ['<=', ['coalesce', ['get', 'rank'], 9], ['step', ['zoom'], 1, 2.7, 2, 3.3, 3, 4, 9]]], layout: text(ramp(2, 11, 6, 17), { 'symbol-sort-key': ['get', 'rank'] }), paint: Object.assign(ink(c.country), { 'text-opacity': ramp(2.3, 0, 2.4, .85) }) }),
       // nothing to see here: it keeps the names of towns away from the page's own names (you, your markers)
@@ -294,7 +316,7 @@ export class Earth {
   constructor(el, o = {}) {
     this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
     this.now = o.now || Date.now; this.speed = 1; this.clip = { t: 0, step: 1 }; this.subs = {}; this.labels = new Map();
-    this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
+    this.look = o.theme; this.light = o.theme === 'light'; const style = mapStyle(o.font || 'sans-serif', o.lang || 'en', o.theme);
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
     const custom = { face: this.faceLayer(), things: this.thingsLayer() };
     style.layers = style.layers.filter((l) => l.type !== 'custom');
@@ -323,8 +345,8 @@ export class Earth {
   emit(k, v) { for (const f of this.subs[k] || []) f(v); }
 
   setTheme(t) { // the other look: only colours change, nothing is loaded again
-    this.light = t === 'light'; if (!this.styled) { this.later = t; return; } this.later = null;
-    for (const l of mapStyle(this.o.font || 'sans-serif', this.o.lang || 'en', t).layers) for (const [k, v] of Object.entries(l.paint || {})) this.map.setPaintProperty(l.id, k, v); this.map.triggerRepaint();
+    this.look = t; this.light = t === 'light'; if (!this.styled) { this.later = t; return; } this.later = null;
+    for (const l of mapStyle(this.o.font || 'sans-serif', this.o.lang || 'en', t).layers) for (const [k, v] of Object.entries(l.paint || {})) this.map.setPaintProperty(l.id, k, v); if (this.sky) this.hush(); this.map.triggerRepaint();
   }
 
   /* ----- what to show ----- */
@@ -342,6 +364,31 @@ export class Earth {
   setLine(id, pts, o) { // a line that only moves keeps its place in the graphics card
     const old = this.lines.find((l) => l.id === id), { v, b } = old || {}; this.lines = this.lines.filter((l) => l !== old);
     if (pts && pts.length > 1) this.lines.push(Object.assign({ id, pts, v, b, fresh: true }, o)); else if (v) this.gone.push({ v, b });
+  }
+
+  /* ----- looking up ----- */
+  // The same map is the ground then: it lies around you as if you stood on a tower, with everything in its real direction.
+  stand(o) { // { lat, lon, high: of the tower in km }, null: back to the map as it was
+    const m = this.map; if (!o) { const w = this.was; this.sky = null; if (!w) return; this.was = null; m.setVerticalFieldOfView(w.fov); m.jumpTo({ ...w.view, roll: 0, elevation: 0 }); m.setCenterClampedToGround(true); m.setMaxPitch(75); return; } // its names come back with setTheme()
+    if (!this.was) { m.stop(); this.was = { fov: m.getVerticalFieldOfView(), view: { center: m.getCenter(), zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding() } }; m.setMaxPitch(180); m.setCenterClampedToGround(false); }
+    const s = Math.sin(o.lat * RAD), c = Math.cos(o.lat * RAD), a = Math.sin(o.lon * RAD), b = Math.cos(o.lon * RAD); this.sky = { sun: [0, 0, -1], top: [0, 0, 0], low: [0, 0, 0], away: [0, 0, 0], glow: [0, 0, 0], white: [1, 1, 1], haze: 40, dim: 0, cover: 0, drift: 0, f: this.sky ? this.sky.f : 0, up: o.high, ...o, me: [-s * a, c, -s * b, b, 0, -a, c * a, s, c * b] }; // north, east and up in the globe's own directions
+    this.hush();
+  }
+  hush() { if (this.styled) for (const id of ['airport', 'village', 'city', 'country']) this.map.setPaintProperty(id, 'text-opacity', 0); } // near the horizon the map's own names get too small to read, so look.js writes them
+  places() { // the towns on the map around you, with their names
+    const out = new Map(); if (this.styled) for (const f of this.map.querySourceFeatures('osm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]] })) { const p = f.properties, n = p['name:' + (this.o.lang || 'en')] || p['name:latin'] || p.name, [lon, lat] = f.geometry.coordinates; if (n && n.length < 24) out.set(n, { n, lat, lon, size: { city: 3, town: 2, village: 1, suburb: 0 }[p.class] }); }
+    return [...out.values()];
+  }
+  // k: pixels for an angle of 57 degrees, measured in the middle of the view. mid: how far down on the screen that middle is, 0 to 1. f: how far the way down from the map to the spot is flown, 0 to 1.
+  gaze(az, alt, roll, k, mid, f = 1) {
+    const m = this.map, q = this.sky, h = this.el.clientHeight, slow = (x) => { const v = clamp(x, 0, 1); return v * v * (3 - 2 * v); }, low = slow(f / .75), up = slow((f - .3) / .7), to = (a, b, x) => a + (b - a) * x, far = (z, lat, k) => k * 2 * Math.PI * EARTH_KM * Math.cos(lat * RAD) / 512 / 2 ** z, side = (km, a, lat) => [km * Math.cos(a) / EARTH_KM * DEG, km * Math.sin(a) / EARTH_KM / Math.cos(lat * RAD) * DEG];
+    let fov = 2 * Math.atan(h / 2 / k) * DEG, D = 3, H = q.high, lat = q.lat, lon = q.lon, pitch = 90 + alt, turn = az, pad = { top: Math.max(0, 2 * mid - 1) * h, bottom: Math.max(0, 1 - 2 * mid) * h, left: 0, right: 0 }; // the map wants to know a point ahead: 3 km away, in the air or under the ground
+    if (f < 1) { // first down, then the eyes go up
+      const { view: v, fov: w } = this.was, d = far(v.zoom, v.center.lat, h / 2 / Math.tan(w / 2 * RAD)), b = v.bearing * RAD, [n, e] = side(-d * Math.sin(v.pitch * RAD), b, v.center.lat), way = 1 - (H / Math.max(H, d)) ** low * (1 - low);
+      fov = to(w, fov, low); D = d ** (1 - low) * 3 ** low; H = (d * Math.cos(v.pitch * RAD)) ** (1 - low) * H ** low; lat = to(v.center.lat + n, lat, way); lon += ((v.center.lng + e - lon + 540) % 360 - 180) * (1 - way); pitch = to(v.pitch, pitch, up); turn = v.bearing + ((az - v.bearing + 540) % 360 - 180) * up; roll *= up; for (const s in pad) pad[s] = to(v.padding[s] || 0, pad[s], low);
+    }
+    q.f = f; q.up = H; const [n, e] = side(D * Math.sin(pitch * RAD), turn * RAD, lat); if (Math.abs(fov - m.getVerticalFieldOfView()) > .01) m.setVerticalFieldOfView(fov);
+    m.jumpTo({ center: [lon + e, clamp(lat + n, -85, 85)], elevation: (H - D * Math.cos(pitch * RAD)) * 1000, zoom: Math.log2(h / 2 / Math.tan(fov / 2 * RAD) * 2 * Math.PI * EARTH_KM * Math.cos((lat + n) * RAD) / 512 / D), bearing: turn, pitch, roll, padding: pad }); m.redraw();
   }
 
   /* ----- where things are on the screen ----- */
@@ -411,24 +458,32 @@ export class Earth {
     return b;
   }
   faceLayer() {
-    const E = this; let P, vao, day, lights;
+    const E = this; let P, Q, vao, day, lights;
     return {
       id: 'face', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        P = program(gl, FACE_V, FACE_F); vao = gl.createVertexArray(); gl.bindVertexArray(vao); E.buf(gl, P.a.a_p, 2, new Float32Array([-1, -1, 3, -1, -1, 3]));
+        P = program(gl, FACE_V, FACE_F); Q = null; vao = gl.createVertexArray(); gl.bindVertexArray(vao); E.buf(gl, P.a.a_p, 2, new Float32Array([-1, -1, 3, -1, -1, 3]));
         day = E.tex(gl, E.o.day || 'art/earth-day.webp', 0, false); lights = E.tex(gl, E.o.lights || 'art/earth-lights.webp', 1, true); gl.bindVertexArray(null);
       },
       render(gl, args) {
         E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        const z = E.map.getZoom();
-        gl.useProgram(P.p); gl.bindVertexArray(vao);
-        gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
-        gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, (E.light ? .10 : .34) * (1 - clamp((z - 6) / 3, 0, 1))); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); // close to the ground the streets must be readable at night too
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
-        gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
-        gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
+        const z = E.map.getZoom(); gl.bindVertexArray(vao);
+        const sky = E.sky ? clamp((E.sky.f - .2) / .3, 0, 1) : 0; if (sky < 1) globe(gl, z); if (sky > 0) {
+          const s = E.sky, m = s.me; Q ||= program(gl, FACE_V, SKY_F); gl.useProgram(Q.p); gl.uniformMatrix4fv(Q.u.u_inv, false, E.inv); gl.uniform3fv(Q.u.u_cam, E.cam); gl.uniformMatrix3fv(Q.u.u_me, false, m);
+          for (const k of ['sun', 'top', 'low', 'away', 'glow', 'white']) gl.uniform3fv(Q.u['u_' + k], s[k]); for (const k of ['haze', 'dim', 'cover', 'drift']) gl.uniform1f(Q.u['u_' + k], s[k]); gl.uniform1f(Q.u.u_haze, s.haze * Math.max(1, s.up / s.high)); gl.uniform1f(Q.u.u_show, sky);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
       },
     };
+    function globe(gl, z) {
+      gl.useProgram(P.p);
+      gl.uniformMatrix4fv(P.u.u_inv, false, E.inv); gl.uniform3fv(P.u.u_cam, E.cam); gl.uniform3fv(P.u.u_sun, E.sun);
+      gl.uniform1f(P.u.u_a, 1 - clamp((z - 3.7) / 1.3, 0, 1)); gl.uniform1f(P.u.u_shade, (E.light ? .10 : .34) * (1 - clamp((z - 6) / 3, 0, 1))); gl.uniform1f(P.u.u_light, E.light ? 1 : 0); // close to the ground the streets must be readable at night too
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, day); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lights);
+      gl.uniform1i(P.u.u_day, 0); gl.uniform1i(P.u.u_lights, 1);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
   }
   thingsLayer() {
     const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, pics = null;
@@ -466,6 +521,7 @@ export class Earth {
         if (E.o.icons && !E.sheet) E.o.icons.then((s) => { E.sheet = s; map.triggerRepaint(); }).catch((e) => E.emit('trouble', e));
       },
       render(gl, args) {
+        if (E.sky && E.sky.f > .3) return; // whoever looks up sees them in the sky, not on the map
         E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const px = [2 / E.w, 2 / E.h], z = E.map.getZoom(), t = E.now(), flat = E.flatness();
         const both = (P) => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.u_m, false, E.m); gl.uniform3fv(P.u.u_cam, E.cam); };

@@ -281,23 +281,28 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 :root.flight { --peek: max(var(--flight, 284px), min(var(--tall, 0px), 50dvh)); }
 .putting .tag.you span { visibility: hidden !important; }
 
-/* looking up */
-.look { position: fixed; inset: 0; z-index: 10; background: #000; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; color: #fff; }
-.look canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-.look canvas:active { cursor: grabbing; }
+/* looking up: the map stays as the ground, everything else of the page is away */
+.looking :is(#top, #find, #tools, #time, #tabs, #scroll, #space, #tags, #pin) { visibility: hidden; }
+.look { position: fixed; inset: 0; z-index: 10; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.look canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.look canvas, .look .low, .where, .then { opacity: var(--in, 1); } /* they come when the map has tilted up */
+.look video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 .pill { position: absolute; top: calc(10px + var(--safe-t)); left: 12px; height: 44px; padding: 0 16px; border-radius: 12px; background: var(--panel); color: var(--ink); font-weight: 620; font-size: 15px; box-shadow: 0 0 0 1px var(--edge); }
-.look video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.look .tools { position: absolute; top: calc(10px + var(--safe-t)); right: 12px; display: flex; gap: 8px; }
-.look .tools .pill { position: static; }
-.fixing .pill.fix { background: var(--sun); color: var(--on-sun); }
-.where { position: absolute; top: calc(68px + var(--safe-t)); left: 0; right: 0; text-align: center; font-weight: 690; font-stretch: 105%; font-size: 19px; text-shadow: 0 0 4px rgba(0,0,0,.7); pointer-events: none; }
-.then { position: absolute; top: calc(98px + var(--safe-t)); left: 0; right: 0; text-align: center; font-size: 15px; pointer-events: none; }
-.hint { position: absolute; left: 20px; right: 20px; bottom: calc(44px + var(--safe-b)); text-align: center; font-size: 16px; font-weight: 560; text-shadow: 0 0 4px #000; pointer-events: none; }
-.got { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-b)); max-width: 520px; margin: 0 auto; padding: 15px 18px 16px; border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
-.got:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 12px; align-content: start; } .got > * { grid-column: 1; } .got .pic { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; }
+.look .bar { position: absolute; top: calc(10px + var(--safe-t)); left: 12px; right: 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; pointer-events: none; } .look .bar button { pointer-events: auto; }
+.look .bar .pill { position: static; white-space: nowrap; justify-self: start; } .look .tools { justify-self: end; display: flex; flex-flow: column; align-items: flex-end; gap: 8px; }
+.where { min-height: 44px; padding: 4px 13px; border-radius: 12px; display: flex; align-items: center; text-align: center; font-weight: 640; font-size: 15px; line-height: 1.15; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); font-variant-numeric: tabular-nums; }
+.then { position: absolute; top: calc(64px + var(--safe-t)); left: 12px; right: 12px; text-align: center; font-size: 15px; pointer-events: none; }
+.look .low { position: absolute; left: 12px; right: 12px; bottom: calc(14px + var(--safe-b)); max-width: 520px; margin: 0 auto; pointer-events: none; } .look .low > * { pointer-events: auto; }
+.hint { width: max-content; max-width: 100%; margin: 0 auto 10px; padding: 6px 13px; border-radius: 8px; background: var(--sun); color: var(--on-sun); text-align: center; font-size: 16px; font-weight: 640; }
+.got, .signs { position: relative; border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
+.got .open { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 12px; align-content: start; width: 100%; padding: 15px 18px 16px; } .got .open > * { grid-column: 1; } .got .open .pic { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; } .got.plain .open { grid-template-columns: 1fr; cursor: default; }
 .got b { display: block; font-weight: 690; font-stretch: 105%; font-size: 21px; line-height: 1.2; letter-spacing: -.015em; }
-.got > span { display: block; margin-top: 4px; color: var(--soft); font-size: 15px; }
+.got .open > span:not(.pic) { display: block; margin-top: 4px; color: var(--soft); font-size: 15px; }
 .got em { justify-self: start; margin-top: 9px; font-style: normal; font-weight: 600; font-size: 15px; color: var(--dim); }
+.signs { padding: 14px 8px 6px; } .signs h2 { margin: 0; padding: 0 10px; font-weight: 690; font-size: 18px; letter-spacing: -.01em; } .signs p { padding: 3px 10px 9px; color: var(--soft); font-size: 15px; }
+.signs ol { margin-top: 5px; } .signs button { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; padding: 7px 10px; border-radius: 9px; } .signs button:active { background: var(--press); }
+.signs .to { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--sun); color: var(--on-sun); } .signs .no .to { background: var(--raise); color: var(--ink); } .signs .to svg { width: 24px; height: 24px; }
+.signs b { display: block; font-weight: 640; font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .signs span span { display: block; color: var(--dim); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .signs .val { color: var(--soft); font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* the way up: a long page that starts at the ground (up.js) */
 #up { --head: 64px; position: fixed; inset: 0; z-index: 10; background: var(--panel); }

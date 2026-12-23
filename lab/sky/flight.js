@@ -11,7 +11,7 @@ const apart = (a, b, c, d) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((
 export const port = (a) => (a.name ? `${a.town} ${a.name}` : a.town);
 export const route = ({ from, to }) => (from && to ? (from.town === to.town ? `${port(from)} to ${port(to)}` : `${from.town} to ${to.town}`) : '');
 // The planes in an answer of our server. lag: how far this device's clock is ahead of the server's.
-export const read = (j, list, lag) => list.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
+export const read = (j, list, lag) => list.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], turn: (j.turns && j.turns[p[0]]) || 0, at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
 
 /* ---------- when does it land? ---------- */
 // Tried with 629 moments of recorded flights that it was not made with: 4 minutes off on average, 8 of 10 within 6 minutes, more on long flights. So the page says "about" and rounds.

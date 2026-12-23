@@ -288,6 +288,7 @@ function needed(style) {
   return new URLSearchParams(Object.entries(o).map(([k, w]) => [k, [w.from, ...w.keys].join()]));
 }
 
+const LEAN = false; // tiles.mjs, and one worker instead of three: not before it has been through the Safari of an iPhone
 async function getTile({ url }, abort) { const r = await fetch(url, { signal: abort && abort.signal }); if (!r.ok) throw new ML.AJAXError(r.status, r.statusText, url, new Blob()); return { data: await r.arrayBuffer() }; }
 
 export class Earth {
@@ -298,10 +299,10 @@ export class Earth {
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
     const custom = { face: this.faceLayer(), things: this.thingsLayer() };
     style.layers = style.layers.filter((l) => l.type !== 'custom');
-    ML.setWorkerCount(1); // Safari would start up to three, each with its own memory
-    ML.addProtocol('thin', loader(getTile)); ML.importScriptInWorkers(new URL('./tiles.mjs', import.meta.url).href).catch(() => { /* then the page does it itself, with getTile */ }); const need = needed(style);
+    if (LEAN) ML.setWorkerCount(1); // Safari would start up to three, each with its own memory
+    if (LEAN) ML.addProtocol('thin', loader(getTile)), ML.importScriptInWorkers(new URL('./tiles.mjs', import.meta.url).href).catch(() => { /* then the page does it itself, with getTile */ }); const need = needed(style);
     this.map = new ML.Map({
-      container: el, style, transformRequest: (url, type) => (type === 'Tile' ? { url: `${url.replace(/^https:/, 'thin:')}?${need}` } : undefined), center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1, minZoom: -2, maxZoom: 17, maxPitch: 75, attributionControl: false,
+      container: el, style, transformRequest: (url, type) => (LEAN && type === 'Tile' ? { url: `${url.replace(/^https:/, 'thin:')}?${need}` } : undefined), center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1, minZoom: -2, maxZoom: 17, maxPitch: 75, attributionControl: false,
       fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
     });
     const m = this.map;

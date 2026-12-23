@@ -189,50 +189,6 @@ def crashes():
                     print("        ", d["usedImages"][q["imageIndex"]].get("name"), q.get("symbol"), q.get("imageOffset"))
 
 
-def strip():
-    """How bright the strip behind the clock is, 0 to 255. Safari colours it, not the page."""
-    box = WORK / "strip"
-    box.mkdir(parents=True, exist_ok=True)
-    ctl("io", ID, "screenshot", str(box / "a.png"), must=False)
-    subprocess.run(["sips", "-s", "format", "bmp", "-Z", "400", str(box / "a.png"), "--out", str(box / "a.bmp")], capture_output=True, timeout=60)
-    d = (box / "a.bmp").read_bytes()
-    n = lambda at, size, **more: int.from_bytes(d[at:at + size], "little", **more)
-    wide, high, deep = n(18, 4), n(22, 4, signed=True), n(28, 2) // 8
-    at = n(10, 4) + (3 if high < 0 else high - 4) * ((wide * deep + 3) // 4 * 4) + 3 * deep  # the fourth point of the fourth line
-    return round(sum(sorted(d[at:at + deep])[:3]) / 3)
-
-
-def try_strip():
-    """Which trick makes Safari colour the strip behind the clock again, after the look was switched by hand?"""
-    tricks = {
-        "nothing": "await nap(6000);",
-        "a new theme-color": "const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); m.remove(); await nap(80); document.head.append(n);",
-        "the map leaves its place": "const m = document.querySelector('#map'); m.style.position = 'absolute'; await nap(80); m.style.position = '';",
-        "a bar at the top for a moment": "const d = document.createElement('div'); d.style.cssText = 'position:fixed;z-index:99;top:0;left:0;right:0;height:14px;background:' + (theme.now === 'light' ? '#ffffff' : '#0b0c0e'); document.body.append(d); await nap(400); d.remove();",
-        "a bar at the top that stays": "const d = document.createElement('div'); d.id = 'bar-test'; d.style.cssText = 'position:fixed;z-index:99;top:0;left:0;right:0;height:14px;background:' + (theme.now === 'light' ? '#ffffff' : '#0b0c0e'); document.body.append(d);",
-        "everything away for a moment": "document.querySelector('#bar-test')?.remove(); const e = document.documentElement; e.style.display = 'none'; await nap(60); e.style.display = '';",
-        "another address": "history.replaceState(null, '', location.pathname + '#a'); await nap(100); history.replaceState(null, '', location.pathname);",
-        "scrolled by a point": "document.body.style.cssText = 'height:101%;overflow:visible'; document.documentElement.style.overflow = 'visible'; await nap(60); window.scrollTo(0, 2); await nap(200); window.scrollTo(0, 0); document.body.style.cssText = document.documentElement.style.cssText = '';",
-        "both backgrounds written down": "const c = getComputedStyle(document.querySelector('#map')).backgroundColor; for (const e of [document.documentElement, document.body, document.querySelector('#map')]) e.style.background = c; await nap(300); for (const e of [document.documentElement, document.body, document.querySelector('#map')]) e.style.background = '';",
-    }
-    if (strip() > 128) != (run("return theme.now;", 20) == "light"):  # begin with a look that fits the strip
-        run("theme.set(theme.now === 'light' ? 'dark' : 'light'); await nap(1500);", 20)
-    for name, code in tricks.items():
-        was, before = run("return theme.now;", 20), strip()
-        to = "light" if was == "dark" else "dark"
-        run(f"theme.set('{to}'); await nap(1500);", 20)
-        switched = strip()
-        got, after = run(code + " await nap(1500);", 30), strip()
-        if got:
-            say("STRIP", name, got)
-        works = after > 200 if to == "light" else after < 60
-        say("STRIP", "WORKS" if works else "no   ", name, f"| {was}: {before}, switched to {to}: {switched}, then: {after}")
-        if works and switched != after:
-            picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-strip-{re.sub(r'[^a-z]+', '-', name)}")
-        if not works:  # back to the look that the strip still has
-            run(f"theme.set('{was}'); await nap(800);", 20)
-
-
 def show(url):
     for _ in range(5):
         if subprocess.run(["xcrun", "simctl", "openurl", ID, url], capture_output=True, timeout=200).returncode == 0:
@@ -284,11 +240,7 @@ if __name__ == "__main__":
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    if os.environ.get("PART") == "strip":
-        step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
-        try_strip()
-    else:
-        pages()
+    pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)
@@ -296,5 +248,4 @@ if __name__ == "__main__":
         print(subprocess.run(["base64", "-i", str(small)], capture_output=True, text=True).stdout.strip())
         print("END", flush=True)
     say(len(bad), "wrong")
-    ctl("shutdown", ID, must=False)  # a phone that still runs can keep GitHub's machine from ending
     sys.exit(1 if bad else 0)

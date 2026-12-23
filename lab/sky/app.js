@@ -249,8 +249,9 @@ const listen = () => { clearTimeout(planeTimer); if (yours && !missed) planeNext
 let yours = null; // the last answer about it
 const lookedAt = () => { if (look.isOpen || up.isOpen || !earth || earth.none) return true; const c = earth.map.getCenter(); return earth.map.getZoom() > across(500) - .7 && T.toPlace(S.spot, c.lat, c.lng).km < 600; };
 const due = () => yours.t + (lookedAt() ? yours.wait : Math.max(yours.wait, 30000));
-async function planesAt(lat, lon) { // only the rough area is sent, never the exact spot
-  const r = await fetch(`${PLANES}?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`); if (!r.ok) throw new Error(String(r.status));
+const rough = (lat, lon) => `?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`; // only the rough area is sent, never the exact spot
+async function planesAt(lat, lon) {
+  const r = await fetch(PLANES + rough(lat, lon)); if (!r.ok) throw new Error(String(r.status));
   const j = await r.json(), lag = Date.now() - j.now; if (!j.ok) throw new Error('no signal'); // times count from this phone's clock
   return { t: Date.now(), wait: j.wait || 12000, src: j.src, mid: j.mid && { lat: j.mid[0], lon: j.mid[1], t: Date.now() }, list: air.read(j, j.planes, lag + S.skew) };
 }
@@ -289,7 +290,7 @@ function credit() { set($('#credit-p'), [...new Set([...(S.planes.src || []), ..
 // The planes of the places on the screen are still on their way: the page says so when it takes longer than a moment. n: how many percent of them, null: just asked for.
 let noted = false, noteTimer = 0;
 function missing(n) {
-  const on = n === null || n > 20; if (!on && !noted) return; const e = $('#load'); if (n > 20) e.style.setProperty('--part', (1 - n / 100).toFixed(2)); if (on === noted) return;
+  const on = n === null || n > 25; if (!on && !noted) return; const e = $('#load'); if (n > 25) e.style.setProperty('--part', (1 - n / 100).toFixed(2)); if (on === noted) return;
   noted = on; clearTimeout(noteTimer); noteTimer = setTimeout(() => { e.hidden = !noted; if (!noted) e.style.removeProperty('--part'); }, on ? 1200 : 200);
 }
 const fold = (on) => { const c = $('#credit'); if (c.classList.contains('folded') === on) return; c.classList.toggle('folded', on); $('#credit-b').setAttribute('aria-expanded', String(!on)); }; // phones: a tap on the © writes it out again
@@ -812,7 +813,7 @@ const flights = air.makeFlights({
 const brand = logo(); $('#brand').append(brand.el); $('#brand').onclick = () => brand.roll(); document.title = tr("{0}: what's flying over you", NAME);
 controls();
 await firstSpot();
-openEarth();
+openEarth(); if (S.spot && !document.hidden) fetch('/now/soon' + rough(S.spot.lat, S.spot.lon)).catch(() => {}); // our server starts looking for planes, so that they are there when you open their page
 getSats(); getLaunches(); clockCheck(); requestAnimationFrame(loop);
 function follow(h) { if (h !== '#login') return; if (!account.me) account.login(); history.replaceState(null, '', location.pathname); } // from the page where one chose a new password
 addEventListener('popstate', backPressed); new MutationObserver(backStep).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); backStep();

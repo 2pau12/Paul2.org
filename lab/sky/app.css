@@ -109,6 +109,12 @@ body:not(.away) #live { display: none; }
 #space { height: calc(100dvh - var(--bar) - var(--peek)); scroll-snap-align: start; }
 #sheet { pointer-events: auto; position: relative; min-height: calc(100dvh - var(--bar)); background: var(--panel); border-radius: 18px 18px 0 0; padding: 24px 18px 34px; scroll-snap-align: start; box-shadow: 0 0 0 1px var(--edge), var(--lift); }
 #sheet::before { content: ''; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--press); }
+/* #scroll lets every touch through to the map, and on an iPhone it then can't be moved by a finger on the card either (WebKit bug 183870, open since 2018).
+   It can when the card itself has something to scroll, so it is one pixel too wide there. */
+@supports (-webkit-touch-callout: none) {
+  #sheet { overflow: scroll hidden; overscroll-behavior-x: none; scrollbar-width: none; } #sheet::-webkit-scrollbar { display: none; }
+  #sheet::after { content: ''; position: absolute; left: 0; bottom: 0; width: calc(100% + 1px); height: 1px; pointer-events: none; }
+}
 h1 { font-weight: 690; font-stretch: 106%; font-size: clamp(22px, 6.9vw, 27px); line-height: 1.2; letter-spacing: -.022em; text-wrap: balance; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
 h1 .n { display: inline-block; background: var(--sun); color: var(--on-sun); padding: 0 .24em; border-radius: 6px; line-height: 1.12; letter-spacing: -.01em; }
 h2 { font-weight: 690; font-stretch: 104%; font-size: 18px; letter-spacing: -.012em; margin: 32px 0 6px; }
@@ -371,8 +377,8 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #scroll { inset: 126px auto 12px var(--L); width: var(--card); background: var(--panel); pointer-events: auto; scroll-snap-type: none; scrollbar-width: thin; scrollbar-color: var(--press) transparent; border-radius: 0 0 14px 14px; }
   #scroll::-webkit-scrollbar { display: block; width: 8px; }
   #space { display: none; }
-  #sheet { min-height: 100%; border-radius: 0; padding: 24px 24px 26px; box-shadow: none; }
-  #sheet::before { display: none; }
+  #sheet { min-height: 100%; border-radius: 0; padding: 24px 24px 26px; box-shadow: none; overflow: visible; }
+  #sheet::before, #sheet::after { display: none; }
   h1, #card h1 { font-size: 29px; }
   .go-up { grid-template-columns: 1fr 1.35fr; gap: 9px; margin-top: 18px; } .go-up button { padding: 0 8px; }
   #look { display: flex !important; }

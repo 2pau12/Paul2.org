@@ -157,15 +157,16 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (!hold || !fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2) { const [a, b] = [...fingers.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (cam) zoom = E.clamp(zoom * q / pinch, .6, 1.8); else fov = E.clamp(fov * pinch / q, 14, 110); } pinch = q; return; }
     const k = cam ? E.DEG / lens() : fov / h, dx = (e.clientX - hold.x) * k, dy = (e.clientY - hold.y) * k; if (sensor) { if (fixing) fix = hold.fix - dx / Math.max(.25, Math.cos(alt * E.RAD)); } else { az = E.norm360(hold.az - dx / Math.max(.2, Math.cos(E.clamp(alt, -80, 80) * E.RAD))); alt = E.clamp(hold.alt + dy, -12, 89.9); }
   });
-  const up = (e) => { fingers.delete(e.pointerId); pinch = 0; if (!fingers.size) hold = null; wake(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const up = (e) => { fingers.delete(e.pointerId); pinch = 0; const [q] = fingers.values(); hold = q ? { x: q[0], y: q[1], az, alt, fix } : null; wake(); }; // after two fingers the one that stays goes on from where it is cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', (e) => { e.preventDefault(); fov = E.clamp(fov * Math.exp(e.deltaY * .0012), 14, 110); }, { passive: false });
   fixB.onclick = () => { fixing = !fixing; fixB.textContent = fixing ? 'Done' : 'Line it up'; box.classList.toggle('fixing', fixing); lastWords = 0; };
+  let films = 0;
   async function camera(on) {
-    if (cam) { for (const q of cam.getTracks()) q.stop(); cam = null; video.srcObject = null; } video.hidden = true; box.classList.remove('live'); camB.textContent = 'Camera'; if (!on) return;
+    const mine = ++films; if (cam) { for (const q of cam.getTracks()) q.stop(); cam = null; video.srcObject = null; } video.hidden = true; box.classList.remove('live'); camB.textContent = 'Camera'; if (!on) return;
     try {
-      const c = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (!open) { for (const q of c.getTracks()) q.stop(); return; }
+      const c = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); if (!open || mine !== films) { for (const q of c.getTracks()) q.stop(); return; } // closed, or tapped twice, while the browser asked
       cam = c; video.srcObject = c; video.hidden = false; await video.play().catch(() => {}); box.classList.add('live'); camB.textContent = 'Camera off';
-    } catch { say('The camera is switched off for this site.', 4000); }
+    } catch { if (open && mine === films) say('The camera is switched off for this site.', 4000); }
   }
   camB.onclick = () => camera(!cam);
   function shut() { open = false; camera(false); sleep(); if (fixing) fixB.onclick(); hold = null; pinch = 0; fingers.clear(); box.hidden = true; listen(false); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }

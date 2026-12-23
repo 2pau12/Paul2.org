@@ -14,10 +14,12 @@ final class Finger: XCTestCase {
     func testAll() {
         continueAfterFailure = true
         guard find() else { return }
+        sheet()
+        ways()
+        space()
         lookUp()
         map()
         planes()
-        sheet()
         search()
         login()
         remind()
@@ -170,14 +172,81 @@ final class Finger: XCTestCase {
         take("after-back")
     }
 
+    /// Takes something on the card with the finger, pulls it that far, and gives back how far up the card is then.
+    private func pull(_ q: String, _ by: CGFloat) -> Double {
+        let r = numbers(ask("const e = [...document.querySelectorAll('\(q)')].find((b) => b.checkVisibility()); if (!e) return []; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, Math.max(r.top, 0) + Math.min(r.height / 2, 24)];"))
+        guard r.count == 2 else { return -1 }
+        drag(point(r[0], r[1]), point(r[0], r[1] + by))
+        return Double(ask("return document.querySelector('#scroll').scrollTop;")) ?? -1
+    }
+
+    private func rest() { ask("const s = document.querySelector('#scroll'); s.scrollTop = 0; await nap(500); return s.scrollTop;") }
+
+    /// The card over the map: it comes up with a finger, wherever that takes it, and goes down again.
     private func sheet() {
         tap("#tabs [data-tab=sats]")
         pause(2)
-        drag(point(200, 600), point(200, 230))
-        check("a finger pulls the page up", "const y = document.querySelector('#scroll').scrollTop; return y > 120 || y;")
+        for q in ["#head", "#up-go", "#see"] {
+            rest()
+            let y = pull(q, -330)
+            say((y > 200 ? "OK:  " : "NOT: ") + "a finger on \(q) pulls the card up -> \(y)")
+        }
         take("pulled-up")
-        drag(point(200, 230), point(200, 630))
-        check("and down again", "const y = document.querySelector('#scroll').scrollTop; return y < 80 || y;")
+        let y = pull("#head", 420)
+        say((y >= 0 && y < 80 ? "OK:  " : "NOT: ") + "and down again -> \(y)")
+        rest()
+        safari.webViews.firstMatch.swipeUp(velocity: .fast)
+        pause(2)
+        say("after a quick swipe: " + ask("const s = document.querySelector('#scroll'); return [s.scrollTop, document.querySelector('#space').offsetHeight, s.scrollHeight - s.clientHeight];"))
+        rest()
+        ask("const s = document.querySelector('#sheet'); window.far = [0, 0]; const f = () => { far = [Math.max(far[0], s.scrollLeft), Math.min(far[1], s.scrollLeft)]; requestAnimationFrame(f); }; f(); return true;")
+        drag(point(330, 500), point(60, 505))
+        drag(point(60, 500), point(330, 505))
+        check("sideways it stays where it is", "return far[0] <= 1 && far[1] >= 0 && document.querySelector('#scroll').scrollTop < 40 || [far, document.querySelector('#scroll').scrollTop];")
+        rest()
+    }
+
+    /// The same with other rules, to know why it works, and what else would.
+    private func ways() {
+        let all = [
+            ("without the pixel", "sheet.style.overflow = 'visible';"),
+            ("the pixel, open up and down too", "sheet.style.overflowY = 'auto';"),
+            ("no touch goes through to the map", "sheet.style.overflow = 'visible'; sc.style.pointerEvents = 'auto';"),
+            ("cut off above the card", "sheet.style.overflow = 'visible'; sc.style.pointerEvents = 'auto'; sc.style.clipPath = 'inset(' + (document.querySelector('#space').offsetHeight - 14) + 'px 0 0 0)';"),
+        ]
+        for (name, css) in all {
+            ask("const sc = document.querySelector('#scroll'), sheet = document.querySelector('#sheet'); sc.removeAttribute('style'); sheet.removeAttribute('style'); \(css) sc.scrollTop = 0; await nap(600); window.was = over.earth().map.getCenter().lng; return true;")
+            say("\(name): by the headline \(pull("#head", -330))")
+            rest()
+            say("\(name): by the button \(pull("#up-go", -330))")
+            rest()
+            drag(point(260, 150), point(110, 200))
+            say("\(name): a finger on the map moves it by " + ask("return [over.earth().map.getCenter().lng - was, document.querySelector('#scroll').scrollTop];"))
+        }
+        ask("for (const q of ['#scroll', '#sheet']) document.querySelector(q).removeAttribute('style'); over.select(null); return true;")
+        rest()
+        tap("#t-me")
+        pause(3)
+    }
+
+    /// The other things that move under a finger: the way up to space, and the list of the search.
+    private func space() {
+        tap("#up-go")
+        pause(2)
+        let was = ask("return words('#up-n');")
+        drag(point(200, 250), point(200, 600))
+        check("a finger pulls the way up to space", "return over.up.isOpen && words('#up-n') !== \(was) || words('#up-n');")
+        take("space")
+        tap("#up-x")
+        pause(1)
+        tap("#find")
+        pause(1.5)
+        safari.typeText("a")
+        pause(2)
+        drag(point(180, 330), point(180, 140))
+        check("a finger moves the list of the search", "const s = [document.querySelector('#search'), document.querySelector('#hits')].map((e) => e.scrollTop); return Math.max(...s) > 60 || s;")
+        ask("document.querySelector('#search').close(); return true;")
+        pause(1)
     }
 
     private func search() {

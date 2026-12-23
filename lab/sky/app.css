@@ -343,20 +343,21 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 #hits svg, #hits .thing { fill: var(--ink); justify-self: center; } #hits .pin { height: 34px; }
 #hits .dim { padding: 14px 0; }
 
-/* account */
-#account { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: calc(20px + var(--safe-t)) 20px calc(28px + var(--safe-b)); overflow-y: auto; }
+/* account, and the window with the calendars */
+:is(#account, #remind) { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: calc(20px + var(--safe-t)) 20px calc(28px + var(--safe-b)); overflow-y: auto; }
 #account form { max-width: 420px; margin: 0 auto; }
-#account .close { display: block; margin: 0 0 18px auto; font-size: 15px; }
-#account h1 { font-size: 29px; outline: none; }
-#account .lead { margin-top: 10px; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; }
-#account .thing { display: grid; place-items: center; height: 104px; margin: 0 0 14px; border-radius: 12px; background: var(--raise); overflow: hidden; }
+:is(#account, #remind) .close { display: block; margin: 0 0 18px auto; font-size: 15px; }
+:is(#account, #remind) h1 { font-size: 29px; outline: none; }
+:is(#account, #remind) .lead { margin-top: 10px; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; }
+:is(#account, #remind) .thing { display: grid; place-items: center; height: 104px; margin: 0 0 14px; border-radius: 12px; background: var(--raise); overflow: hidden; }
 #account .perks { display: grid; gap: 8px; margin-top: 16px; font-weight: 560; } #account .perks li { position: relative; padding-left: 28px; } #account .perks li::before { content: ''; position: absolute; left: 4px; top: .26em; width: 7px; height: 13px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(42deg) scale(.86); }
 #account .warn { margin-top: 14px; }
 #account .field:first-of-type { margin-top: 24px; }
-#account .main { width: 100%; margin-top: 20px; }
+:is(#account, #remind) .main { width: 100%; margin-top: 20px; }
 #account .texts { display: grid; justify-items: start; gap: 6px; margin-top: 20px; }
-#account .softs { display: grid; gap: 9px; margin-top: 24px; }
+:is(#account, #remind) .softs { display: grid; gap: 9px; margin-top: 24px; }
 #account .soft:disabled { color: var(--dim); cursor: default; }
+#remind { height: fit-content; margin: auto 0 0; padding-top: 18px; border-radius: 18px 18px 0 0; } #remind .close { margin-bottom: 12px; } #remind .soft { display: grid; place-items: center; text-decoration: none; }
 .tick { display: grid; grid-template-columns: 26px 1fr; gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.45; color: var(--soft); cursor: pointer; }
 .tick input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 6px; background: var(--raise); box-shadow: inset 0 0 0 1.5px var(--faint); cursor: pointer; display: grid; place-items: center; }
 .tick input:checked { background: var(--sun); box-shadow: none; }
@@ -403,7 +404,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   .list li > button:hover b, .text:hover, .menu a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .putting, .news, :root.flight { --peek: 0px; }
   .putting #tabs { display: flex; }
-  #account { width: 460px; height: auto; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
+  :is(#account, #remind) { width: 460px; height: fit-content; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
   #account form { max-width: none; }
   .soft:hover, .bare:hover, #tools button:hover, #find:hover, #time button:hover, #mix li:not(.on) button:hover { background: var(--press); }
   .main:hover, .go:hover { filter: brightness(.95); }

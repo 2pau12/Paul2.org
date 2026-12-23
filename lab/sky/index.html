@@ -22,7 +22,8 @@
 <link rel="modulepreload" href="words.js">
 <link rel="modulepreload" href="truth.js">
 <link rel="modulepreload" href="earth.js">
-<link rel="modulepreload" href="shapes.js">
+<link rel="modulepreload" href="things.js">
+<link rel="modulepreload" href="up.js">
 <link rel="modulepreload" href="pack.js">
 <link rel="modulepreload" href="look.js">
 <link rel="modulepreload" href="brand.js">
@@ -74,7 +75,7 @@
       <h1 id="head"><span id="head-t">Finding out what is over your head</span></h1>
       <p id="spot"><span id="spot-t"></span> <button id="exact" class="text" type="button">Use my exact spot</button></p>
       <p id="spot-msg" class="warn" hidden></p>
-      <button id="look" class="main pc" type="button">Look up</button>
+      <div class="go-up"><button id="look" class="main pc" type="button">Look up</button><button id="up-go" class="soft" type="button">Scroll up to space</button></div>
       <p id="see"></p>
 
       <div id="now-box"><h2 id="now-h">Look now</h2><ol id="now" class="list"></ol></div>
@@ -85,7 +86,6 @@
 
       <h2>Over your head, layer by layer</h2>
       <div id="layers"></div>
-      <p id="layers-p" class="dim"></p>
 
       <h2>In your whole sky</h2>
       <p id="mix-p" class="dim"></p>
@@ -156,6 +156,14 @@
   </section>
 </main>
 </div>
+
+<section id="up" role="dialog" aria-label="Everything above you, by height" hidden>
+  <canvas id="up-r"></canvas>
+  <div id="up-s" tabindex="-1"><div id="up-c"><div id="up-g"><b>You</b><span id="up-w"></span><button id="up-b" class="main" type="button">Scroll up</button></div></div></div>
+  <div id="up-t"><b id="up-n"></b><span id="up-z"></span></div>
+  <button id="up-x" class="pill" type="button">Close</button>
+  <nav id="up-f" aria-label="Heights"></nav>
+</section>
 
 <dialog id="search">
   <label for="q">Search a satellite, plane, rocket or place</label>

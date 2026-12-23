@@ -36,6 +36,7 @@ import io
 import json
 import math
 import os
+import random
 import re
 import shutil
 import signal
@@ -50,6 +51,7 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -94,7 +96,13 @@ def get(url, headers=None, timeout=25, limit=40_000_000):
                 b = gzip.decompress(b)
             return r.status, b, r.headers
     except urllib.error.HTTPError as e:
-        return e.code, e.read(2000) if e.code != 304 else b"", e.headers
+        b = e.read(2000) if e.code != 304 else b""
+        if e.headers.get("Content-Encoding") == "gzip":
+            try:
+                b = zlib.decompressobj(31).decompress(b)
+            except zlib.error:
+                b = b""
+        return e.code, b, e.headers
 
 
 def put(path, data):
@@ -154,6 +162,7 @@ class Source:
         self.share, self.ones = 0, ONES  # how many of a day's requests belong to the markers, and how many may be about single flights
         self.lock, self.tight = threading.Lock(), 0  # tight: when an area had to wait because the minute was full
         self.failed, self.wide_rest = 0, 0           # pieces of the map: how often in a row it didn't work, and until when they are left alone
+        self.no_time, self.no = 0, []                # no_time: how often in a row it was too busy for the rest; no: what it said when it sent no planes, see note()
 
     def may(self, what=0):
         """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas."""
@@ -182,24 +191,48 @@ class Source:
         many = sum(t - r.wanted < 60 for r in list(regions.values()))
         return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - 4)))
 
-    def ask(self, lat, lon):
-        return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"))
+    def ask(self, lat, lon, what=AREA, twice=False):
+        return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), what, twice)
 
     def leave(self, seconds, what=AREA):
-        """Something went wrong: nothing is asked for a while. Trouble with a piece of the map only stops those, never the areas around people; it is tried again soon, then more and more seldom."""
+        """Something went wrong: nothing is asked for a while. Trouble with a piece of the map only stops those, never the areas around people. The first time hardly, then more and more seldom."""
         t = time.time()
         if what != WIDE:
-            self.rest = t + seconds
+            self.rest = max(self.rest, t + seconds)
         elif t >= self.wide_rest:  # several at the same time count once
             self.failed += 1
-            self.wide_rest = t + min(900, 15 * 2 ** min(self.failed - 1, 6))
+            self.wide_rest = t + (3 if self.failed == 1 else min(900, 15 * 2 ** min(self.failed - 2, 6)))
 
-    def fetch(self, url, what=AREA):
+    def note(self, what, said):
+        """Remembers for a day what came instead of planes and how many questions there were just before, so that the reason can be found. The last field: did it work a moment later?"""
+        t = time.time()
+        with self.lock:
+            e = [int(t), what, " ".join(re.sub(r"<[^>]*>|fia_\w+|[^\w .,:'-]", " ", said).split())[:90], [sum(q[0] > t - k for q in self.asked) for k in (1, 10, 60)], False]
+            self.no = [x for x in self.no if x[0] > t - 86400][-1999:] + [e]
+        return e
+
+    def refused(self):
+        """For the status page: how often no planes came today (for areas, single flights, pieces of the map), how often they did a moment later, and the last few with what was said."""
+        no = [x for x in list(self.no) if x[0] > time.time() - 86400]
+        return {"times": [sum(x[1] in k for x in no) for k in ((AREA, MARK), (ONE,), (WIDE,))], "then_it_worked": sum(x[4] for x in no), "last": no[-6:]}
+
+    def send(self, url, what):
         try:
             s, b, h = get(url, self.headers, 12)
-        except Exception:  # nobody answered: leave it alone for a while, so that not everybody has to wait for it
+        except Exception as e:  # nobody answered: leave it alone for a while, so that not everybody has to wait for it
+            self.note(what, type(e).__name__)
             self.leave(60, what)
             raise
+        return s, b, h, self.note(what, f"{s} {b[:400].decode('utf-8', 'replace')}") if s != 200 and not (s == 404 and "/trace/" in url) else None
+
+    def fetch(self, url, what=AREA, twice=False):
+        """The answer as an object. twice: when the source has no time right now (503), it is asked once more a moment later."""
+        s, b, h, no = self.send(url, what)
+        if s == 503 and twice and not h.get("Retry-After"):
+            time.sleep(1 + random.random())
+            if self.may(what):
+                s, b, h, _ = self.send(url, what)
+                no[4] = s == 200
         if s == 404 and "/trace/" in url:
             return {}  # nothing recorded of this plane
         if s != 200:
@@ -208,15 +241,21 @@ class Source:
                 wait = max(30, min(3600, int(h.get("Retry-After") or 120)))
             except ValueError:
                 pass
+            if s == 503 and what != WIDE and not h.get("Retry-After"):  # often only for a moment: soon again, then more and more seldom
+                self.no_time += 1
+                wait = min(120, 10 * 3 ** min(self.no_time - 1, 3))
             self.leave(wait if s in (429, 503) else 600 if s in (401, 403) else 60, AREA if s in (401, 429) else what)  # a wrong key and too many requests concern everything
             raise RuntimeError(f"{self.name} answered {s}")
         try:
             j = json.loads(b)
         except ValueError:  # a page for people instead of numbers
+            self.note(what, "no numbers: " + b[:400].decode("utf-8", "replace"))
             self.leave(60, what)
             raise
         if what == WIDE:
             self.failed = 0
+        else:
+            self.no_time = 0
         return j
 
 
@@ -321,7 +360,7 @@ def refresh(r, gap=None, what=AREA, fair=None):
                 continue
             r.tried, fair = t, None  # the second source doesn't count as one more wish of this visitor
             try:
-                j = s.ask(r.lat, r.lon)
+                j = s.ask(r.lat, r.lon, what, t - r.t < 60 or s is SOURCES[-1])  # twice when there is something to show meanwhile, or nobody else to ask
                 got = time.time()
                 r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
                 r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": {k: w for k, w in turns(j).items() if k not in hidden}}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
@@ -389,7 +428,7 @@ class Cell:
 
     def load(self, s):
         try:
-            j = s.fetch(s.box.format(*self.box), WIDE)
+            j = s.fetch(s.box.format(*self.box), WIDE, True)
             got = time.time()
             rows, ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
             self.text = json.dumps({"planes": rows, "ports": ports}, ensure_ascii=False, separators=(",", ":")).encode()
@@ -425,7 +464,7 @@ def wide(want, ip=""):
         while not fresh() and any(c.busy for c, _ in mine) and time.time() < now + 3:
             cells_new.wait(now + 3 - time.time())
         new, busy, ok = fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and sum(q[1] == WIDE for q in list(s.asked)) < s.wide  # not ok: the page asks for the area in the middle of the map instead
-        wait = .15 if busy else 30 if not ok else 4 if more else max(5, min([20] + [c.t + c.gap(many) - time.time() for c, _ in mine if c.t]))
+        wait = .15 if busy else 30 if not ok else 4 if more else max(5, min([20] + [(c.t + c.gap(many) if c.t >= c.tried else c.tried + 15.2) - time.time() for c, _ in mine if c.t or c.tried]))
         head = {"now": int(time.time() * 1000), "ok": ok, "src": s.name if s else "", "wait": int(wait * 1000)}
         body = b",".join(b"[%d,%d,%d,%s]" % (*c.key, c.v, c.text) for c in new)
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"cells":[' + body + b"]}"
@@ -696,7 +735,7 @@ def about_one(path, fair=None):
     s = SOURCES[-1]
     if time.time() < s.rest or (fair and not fair()) or not s.may(ONE):
         return None
-    return s.fetch(s.url.split("/v2/")[0] + path)
+    return s.fetch(s.url.split("/v2/")[0] + path, ONE, True)
 
 
 def track_of(p, ip):
@@ -1666,7 +1705,7 @@ def status():
     """What works at the moment. Open to everybody, so no places and no names in it."""
     t = time.time()
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked))], "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"]}
+            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"]}
 
 
 def launches_job():

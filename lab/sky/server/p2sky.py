@@ -1449,7 +1449,7 @@ def unpack(sha, to):
             f, b = os.path.join(to, p), t.extractfile(m).read()
             os.makedirs(os.path.dirname(f), exist_ok=True)
             put(f, b)
-            if len(b) > 900 and p.endswith((".js", ".mjs", ".css", ".html", ".json", ".txt", ".svg", ".webmanifest")):
+            if len(b) > 900 and p.endswith((".js", ".mjs", ".css", ".html", ".json", ".txt", ".svg", ".webmanifest", ".pbf")):
                 put(f + ".gz", gzip.compress(b, 9, mtime=0))  # Caddy sends this one, so nothing is packed again for every visitor
     for d, _, _ in os.walk(to):
         os.chmod(d, 0o755)

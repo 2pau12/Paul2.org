@@ -1,6 +1,7 @@
 // The Earth you can turn and zoom, from space down to your street, with everything that moves above it.
 // The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
 import * as ML from './vendor/map/maplibre-gl.mjs';
+import { loader } from './tiles.mjs';
 import * as S from './vendor/satellite.js';
 import * as A from './vendor/astronomy.js';
 import { RAD, DEG, clamp } from './engine.js';
@@ -278,6 +279,17 @@ function mapStyle(font, lang, look) {
   };
 }
 
+// What the style reads from the tiles, for tiles.mjs: from which zoom on a layer is drawn, and which keys it asks for. The tiles of zoom 14 are the last ones, they serve all the closer ones too.
+function needed(style) {
+  const o = {}; for (const l of style.layers) {
+    const k = l['source-layer']; if (!k) continue; const w = o[k] ||= { from: 14, keys: new Set() }; w.from = Math.min(w.from, Math.floor(l.minzoom || 0));
+    JSON.stringify(l, (_, v) => { if (Array.isArray(v) && (v[0] === 'get' || v[0] === 'has')) w.keys.add(v[1]); return v; });
+  }
+  return new URLSearchParams(Object.entries(o).map(([k, w]) => [k, [w.from, ...w.keys].join()]));
+}
+
+async function getTile({ url }, abort) { const r = await fetch(url, { signal: abort && abort.signal }); if (!r.ok) throw new ML.AJAXError(r.status, r.statusText, url, new Blob()); return { data: await r.arrayBuffer() }; }
+
 export class Earth {
   constructor(el, o = {}) {
     this.el = el; this.o = o; this.sats = null; this.n = 0; this.lines = []; this.gone = []; this.ships = []; this.you = null; this.only = this.pick = -1; this.back = 0; this.calm = this.calmTo = 1; this.trail = o.trail ?? 45; // calm: the others step back while you look at one satellite
@@ -286,8 +298,10 @@ export class Earth {
     if (o.fontUrl) style['font-faces'] = { [o.font]: o.fontUrl };
     const custom = { face: this.faceLayer(), things: this.thingsLayer() };
     style.layers = style.layers.filter((l) => l.type !== 'custom');
+    ML.setWorkerCount(1); // Safari would start up to three, each with its own memory
+    ML.addProtocol('thin', loader(getTile)); ML.importScriptInWorkers(new URL('./tiles.mjs', import.meta.url).href).catch(() => { /* then the page does it itself, with getTile */ }); const need = needed(style);
     this.map = new ML.Map({
-      container: el, style, center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1, minZoom: -2, maxZoom: 17, maxPitch: 75, attributionControl: false,
+      container: el, style, transformRequest: (url, type) => (type === 'Tile' ? { url: `${url.replace(/^https:/, 'thin:')}?${need}` } : undefined), center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1, minZoom: -2, maxZoom: 17, maxPitch: 75, attributionControl: false,
       fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
     });
     const m = this.map;

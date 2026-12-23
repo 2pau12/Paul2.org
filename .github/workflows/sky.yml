@@ -12,13 +12,7 @@ concurrency:            # a newer version of the same pull request stops the tes
   cancel-in-progress: true
 jobs:
   safari:
-    strategy:             # xcode-27 has the newest iPhones. macos-26 and macos-latest are no use: their graphics driver can't draw the map
-      fail-fast: false
-      matrix:
-        include:
-          - { mac: xcode-27, phone: iPhone 18 Pro, system: '' }
-          - { mac: macos-15, phone: iPhone 16 Pro, system: '18' }
-    runs-on: ${{ matrix.mac }}
+    runs-on: xcode-27     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -29,4 +23,4 @@ jobs:
           sudo systemsetup -settimezone Europe/Bucharest > /dev/null 2>&1 || true
           date
       - name: Go through the page
-        run: python3 lab/sky/tools/safari.py "${{ matrix.phone }}" ${{ matrix.system }}
+        run: python3 lab/sky/tools/safari.py "iPhone 18 Pro"

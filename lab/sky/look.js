@@ -63,10 +63,13 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   let quiet = 0; const say = (m, ms) => { set(hint, m); card.hidden = true; hint.hidden = false; quiet = performance.now() + ms; };
   async function ask() { // iPhones ask first, and only right after a tap
     const D = window.DeviceOrientationEvent; if (!D) return false;
-    addEventListener('deviceorientationabsolute', feel); addEventListener('deviceorientation', feel);
-    if (typeof D.requestPermission === 'function') { try { if (await D.requestPermission() === 'denied') { if (matchMedia('(pointer: coarse)').matches) say("Motion is switched off for this site, so drag to look around.", 5000); return false; } } catch { return false; } }
-    return true;
+    listen(true); if (typeof D.requestPermission !== 'function') return true;
+    let said; try { said = await D.requestPermission(); } catch { return false; } if (!open) return false;
+    if (said === 'granted') { listen(false); listen(true); return true; } // from here on some browsers send something, but only to those who begin to listen now
+    if (said === 'denied' && matchMedia('(pointer: coarse)').matches) say(W.apple ? 'You said no to motion, so drag to look around. To be asked again, close your browser completely and open this page anew.' : 'Your browser keeps motion switched off for this page, so drag to look around. You can allow it in its settings for this page.', 8000);
+    return false;
   }
+  const listen = (on) => { for (const k of ['deviceorientationabsolute', 'deviceorientation']) window[on ? 'addEventListener' : 'removeEventListener'](k, feel); };
 
   // Nobody touches a phone that points at the sky, and after half a minute it would go dark. So the screen stays on while this is open.
   let awake = null, asking = false; const sleep = () => { if (awake) awake.release(); awake = null; };
@@ -130,14 +133,14 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   }
   const show = (k, deg) => { if (pic.k !== k) { pic.k = k; pic.replaceChildren(inside(k, 104, 76)); } if (pic.firstChild.face) pic.firstChild.face(deg); };
   function words(t) {
-    if (performance.now() < quiet) return;
     const f = B.f, az0 = E.norm360(Math.atan2(f[1], f[0]) * E.DEG), al = Math.asin(E.clamp(f[2], -1, 1)) * E.DEG; set(dir, al > 80 ? 'Straight up' : `${W.cap(E.wind(az0))}, ${al < 0 ? 'below the horizon' : Math.round(al) + '° up'}`);
+    fixB.hidden = !sensor; camB.hidden = !sensor || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); if (performance.now() < quiet) return;
+    if (fixing) { card.hidden = true; hint.hidden = false; set(hint, 'Drag sideways until the Sun, the Moon or a plane is where you really see it'); return; }
     if (got && app.S.k1) {
       if (got.kind === 'plane') { const q = W.planeWords(got.p); set(t1, q.title); set(t2, `${route(got.p) || `Flight ${q.flight}`}, ${app.highWords(got.r.m / 1000)} high, ${W.far(got.r.km)} from you`); set(t3, got.see.why); t3.className = got.see.yes ? 'yes' : ''; show(planeThing(got.p), (got.p.track || 0) - got.r.az); }
       else { const r = app.satHere(got.i, t); if (r) { const q = app.titleOf(got.i), date = new Date(t), s = T.seeSat({ name: app.S.sats.names[got.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: got.bright }, L, T.veil(app.cloud(t)), date, app.S.spot); set(t1, q.title); set(t2, `${q.what} ${app.highWords(r.high)} high, ${W.far(r.km)} from you.`); set(t3, s.why); t3.className = s.yes ? 'yes' : ''; show(app.S.things[got.i]); } }
       card.hidden = false; hint.hidden = true;
     } else { card.hidden = true; hint.hidden = false; set(hint, target ? 'Follow the arrow' : sensor ? (acc > 30 ? 'The compass is unsure. Move your phone in a figure of eight.' : lost ? "Your phone doesn't say where north is. Tap Line it up." : 'Move the circle onto one of them') : matchMedia('(pointer: coarse)').matches ? 'Drag to look around' : 'Drag to look around, scroll to zoom'); }
-    fixB.hidden = !sensor; camB.hidden = !sensor || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
   let lastWords = 0;
   function loop(ts) {
@@ -152,11 +155,11 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); hold = { x: e.clientX, y: e.clientY, az, alt, fix }; });
   cv.addEventListener('pointermove', (e) => {
     if (!hold || !fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2) { const [a, b] = [...fingers.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (cam) zoom = E.clamp(zoom * q / pinch, .6, 1.8); else fov = E.clamp(fov * pinch / q, 14, 110); } pinch = q; return; }
-    const k = fov / h, dx = (e.clientX - hold.x) * k, dy = (e.clientY - hold.y) * k; if (sensor) { if (fixing) fix = hold.fix - dx / Math.max(.25, Math.cos(alt * E.RAD)); } else { az = E.norm360(hold.az - dx / Math.max(.2, Math.cos(E.clamp(alt, -80, 80) * E.RAD))); alt = E.clamp(hold.alt + dy, -12, 89.9); }
+    const k = cam ? E.DEG / lens() : fov / h, dx = (e.clientX - hold.x) * k, dy = (e.clientY - hold.y) * k; if (sensor) { if (fixing) fix = hold.fix - dx / Math.max(.25, Math.cos(alt * E.RAD)); } else { az = E.norm360(hold.az - dx / Math.max(.2, Math.cos(E.clamp(alt, -80, 80) * E.RAD))); alt = E.clamp(hold.alt + dy, -12, 89.9); }
   });
   const up = (e) => { fingers.delete(e.pointerId); pinch = 0; if (!fingers.size) hold = null; wake(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', (e) => { e.preventDefault(); fov = E.clamp(fov * Math.exp(e.deltaY * .0012), 14, 110); }, { passive: false });
-  fixB.onclick = () => { fixing = !fixing; fixB.textContent = fixing ? 'Done' : 'Line it up'; box.classList.toggle('fixing', fixing); if (fixing) { set(hint, 'Drag until the picture matches the real sky'); } };
+  fixB.onclick = () => { fixing = !fixing; fixB.textContent = fixing ? 'Done' : 'Line it up'; box.classList.toggle('fixing', fixing); lastWords = 0; };
   async function camera(on) {
     if (cam) { for (const q of cam.getTracks()) q.stop(); cam = null; video.srcObject = null; } video.hidden = true; box.classList.remove('live'); camB.textContent = 'Camera'; if (!on) return;
     try {
@@ -165,7 +168,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     } catch { say('The camera is switched off for this site.', 4000); }
   }
   camB.onclick = () => camera(!cam);
-  function shut() { open = false; camera(false); sleep(); box.hidden = true; removeEventListener('deviceorientation', feel); removeEventListener('deviceorientationabsolute', feel); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }
+  function shut() { open = false; camera(false); sleep(); if (fixing) fixB.onclick(); hold = null; pinch = 0; fingers.clear(); box.hidden = true; listen(false); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }
   close.onclick = shut; card.onclick = () => { const o = got; if (!o) return; shut(); app.select(o.kind === 'plane' ? { kind: 'plane', hex: o.p.hex } : { kind: 'sat', i: o.i }, true); };
   addEventListener('keydown', (e) => { if (!open) return; if (e.key === 'Escape') shut(); const s = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (s) { az = E.norm360(az + s[0]); alt = E.clamp(alt + s[1], -12, 89.9); } });
   // Without sensors it starts at something you can see right now, else at the highest plane or a space station.
@@ -181,6 +184,6 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
       if (o && o.kind === 'sat') { const r = app.satHere(o.i, t); if (r) { az = r.az; alt = E.clamp(r.alt, 5, 85); } } else if (o && o.kind === 'plane') { const q = app.planesNow(t).find((p) => p.p.hex === o.hex); if (q) { az = q.r.az; alt = E.clamp(q.r.alt, 5, 85); } } else { const b = first(t); az = b ? b.az : app.S.spot.lat >= 0 ? 180 : 0; alt = b ? E.clamp(b.alt, 8, 85) : 38; }
       requestAnimationFrame(loop);
     },
-    aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, get awake() { return !!awake && !awake.released; }, close: shut, focus() { close.focus({ preventScroll: true }); }, feel, camera,
+    aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, view: () => ({ az, alt, fov }), get awake() { return !!awake && !awake.released; }, close: shut, focus() { close.focus({ preventScroll: true }); }, feel, camera,
   };
 }

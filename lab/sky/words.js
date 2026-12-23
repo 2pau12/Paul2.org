@@ -1,6 +1,8 @@
 // Everything the page says about a thing in the sky. Facts only, in plain words.
 import { wind, howHigh, norm360 } from './engine.js';
 
+export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 export const nf = (n, d = 0) => n.toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 export const many = (n, one) => `${nf(n)} ${one}${n === 1 ? '' : 's'}`; // 1 hour, 2 hours
 export const TWELVE = /^h1/.test(new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle || ''); // 7:16 PM or 19:16, as the device has it

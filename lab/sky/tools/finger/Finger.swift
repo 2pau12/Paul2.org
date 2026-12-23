@@ -13,57 +13,18 @@ final class Finger: XCTestCase {
 
     func testAll() {
         continueAfterFailure = true
-        let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
-        for name in ["D made in the page", "K small page", "A inline", "L small page over to Safari", "F webcal", "G over to Safari", "C attachment", "B download word", "E https", "H new tab", "I no name", "J https with download word"] {
-            let short = name.replacingOccurrences(of: " ", with: "-")
-            calendar.terminate()
-            safari.terminate()
-            pause(1)
-            XCUIDevice.shared.system.open(URL(string: "http://localhost:8141/test/ways.html")!)
-            let link = safari.webViews.links[name].firstMatch
-            guard link.waitForExistence(timeout: 40) else { say("NOT: the page is there for \(name)"); take("nothing"); continue }
-            pause(1)
-            link.tap()
-            pause(8)
-            take(short)
-            look(name, calendar)
-            for (who, app) in [("Safari", safari), ("Phone", phone)] {
-                guard let b = ["View", "Download", "Open", "Allow", "Continue"].map({ app.buttons[$0].firstMatch }).first(where: { $0.exists }) else { continue }
-                let label = b.label
-                b.tap()
-                pause(6)
-                take(short + "-2")
-                say("\(name) | after \(label) in \(who)")
-                look(name, calendar)
-                break
-            }
-            for app in [safari, calendar, phone] {
-                let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Add' OR label BEGINSWITH[c] 'Subscribe'")).firstMatch
-                guard app.state == .runningForeground, add.exists, add.isHittable else { continue }
-                let label = add.label
-                add.tap()
-                pause(5)
-                take(short + "-3")
-                say("\(name) | after \(label)")
-                look(name, calendar)
-                break
-            }
-        }
-        safari.terminate()
-        calendar.activate()
-        pause(6)
-        take("calendar")
-        for _ in 0..<3 { if let b = ["Continue", "Allow", "Not Now", "Don’t Allow"].map({ calendar.buttons[$0].firstMatch.exists ? calendar.buttons[$0].firstMatch : phone.buttons[$0].firstMatch }).first(where: { $0.exists }) { b.tap(); pause(3) } }
-        take("calendar-2")
-        say("in the calendar: " + calendar.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Way '")).allElementsBoundByIndex.prefix(20).map { $0.label }.joined(separator: " | "))
+        guard find() else { return }
+        sheet()
+        ways()
+        space()
+        lookUp()
+        map()
+        planes()
+        search()
+        login()
+        remind()
+        no()
         say("END")
-    }
-
-    private func look(_ name: String, _ calendar: XCUIApplication) {
-        for (who, app) in [("Safari", safari), ("Calendar", calendar), ("Phone", phone)] where app.state == .runningForeground {
-            say("\(name) | \(who) in front | " + app.buttons.allElementsBoundByIndex.prefix(24).map { $0.label }.filter { !$0.isEmpty }.joined(separator: ", "))
-        }
-        if phone.alerts.firstMatch.exists { say("\(name) | asks: " + phone.alerts.firstMatch.staticTexts.allElementsBoundByIndex.map { $0.label }.joined(separator: " / ")) }
     }
 
     // MARK: what it can do

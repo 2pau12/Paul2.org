@@ -1,5 +1,6 @@
 // "Remind me": into which calendar? A file alone isn't enough: on a computer it only lands among the downloads, and nobody notices.
-// An iPhone does the same with a file that the page makes itself. It opens its calendar only for a file that comes from a server, see reminder() in server/p2sky.py.
+// An iPhone does the same with a file that the page makes itself. It opens its calendar only for a file that comes from a server (reminder() in server/p2sky.py), and only Safari and Chrome do that.
+// DuckDuckGo, Firefox, the browsers inside other apps and pages on the Home Screen hand the file on to Safari.
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const till = (e) => e.till || e.t + 6e5, short = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''), long = (t) => new Date(t).toISOString().replace(/\.\d+/, ''), home = location.origin + '/';
 const link = (to, o) => to + '?' + Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'); // with %20 for a space: Outlook shows a plus as a plus
@@ -8,6 +9,9 @@ const link = (to, o) => to + '?' + Object.entries(o).map(([k, v]) => `${k}=${enc
 export const google = (e) => link('https://calendar.google.com/calendar/render', { action: 'TEMPLATE', text: e.a, dates: `${short(e.t)}/${short(till(e))}`, details: `${e.b}\n\n${home}` });
 export const outlook = (e) => link('https://outlook.live.com/calendar/deeplink/compose', { path: '/calendar/action/compose', rru: 'addevent', subject: e.a, startdt: long(e.t), enddt: long(till(e)), body: `${e.b}\n\n${home}` });
 export const served = (e) => link('/now/remind.ics', { t: Math.round(e.t / 1000), e: Math.round(till(e) / 1000), a: e.a, b: e.b });
+export function toSafari() {
+  const u = navigator.userAgent; return !(/CriOS\//.test(u) || (/Version\/.+ Safari\//.test(u) && !/FxiOS|EdgiOS|OPiOS|OPT\/|OPX\/|DuckDuckGo|Ddg\/|GSA\/|YaBrowser/.test(u) && !navigator.brave && !navigator.standalone));
+}
 export function file(e) {
   const x = (s) => s.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
   return new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//over//EN', 'BEGIN:VEVENT', `UID:${short(e.t)}-${Math.random().toString(36).slice(2)}`, `DTSTAMP:${short(Date.now())}`, `DTSTART:${short(e.t)}`, `DTEND:${short(till(e))}`, `SUMMARY:${x(e.a)}`, `DESCRIPTION:${x(`${e.b}\n\n${home}`)}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${x(e.a)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' });
@@ -22,7 +26,7 @@ export function makeRemind({ save }) {
     const then = (text, ...more) => { const b = el('button', 'main', 'Done'); b.type = 'button'; b.onclick = close; p.textContent = text; ways.replaceChildren(...more, b); b.focus({ preventScroll: true }); }; // what is left to do
     const page = (name, to) => { const a = el('a', 'soft', name); a.href = to; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = () => setTimeout(() => then(`Now press Save in ${name}. Everything is filled in, and it reminds you in time.`), 60); return a; };
     const own = el(ios ? 'a' : 'button', 'soft', ios || mac ? 'Apple Calendar' : 'Another calendar');
-    if (ios) { own.href = served(e); own.onclick = () => setTimeout(() => { const a = el('a', 'soft', 'Open the Calendar app'); a.href = 'webcal://' + location.host + served(e); then('Your calendar asks if it should add it. If nothing opened, try it with this button:', a); }, 600); } // the second way opens the app itself, from every browser
+    if (ios) { own.href = (toSafari() ? `x-safari-${location.origin}` : '') + served(e); own.onclick = () => setTimeout(() => { const a = el('a', 'soft', 'Open the Calendar app'); a.href = 'webcal://' + location.host + served(e); then('Your calendar asks if it should add it. If nothing opened, try it with this button:', a); }, 600); } // the second way opens the app itself, from every browser
     else { own.type = 'button'; own.onclick = () => { save(file(e), 'reminder.ics'); then('Your calendar asks if it should add it. If nothing opened, open the file reminder.ics in your downloads.'); }; }
     const list = [page('Google Calendar', google(e)), page('Outlook', outlook(e))]; if (ios || mac) list.unshift(own); else list.push(own); ways.append(...list);
     const s = el('div', 'thing'); s.append(pic); box.replaceChildren(x, s, h, p, ways); if (!box.open) box.showModal(); box.scrollTop = 0; h.focus();

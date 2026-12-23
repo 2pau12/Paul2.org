@@ -68,5 +68,5 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
   self.under = (pt, reach) => { // the plane under a finger or the mouse
     const e = h.earth(), t = h.now(); let b = null; if (e && h.shown() > 0) for (let i = 0; i < Math.min(list.length, e.fleetShow); i++) { const v = e.inFleet(i, t), p = v && e.at(v); if (!p || p.hidden) continue; const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < reach && (!b || d < b.d)) b = { d, hex: list[i].id }; } return b;
   };
-  self.from = () => new Set([...got.values()].map((c) => c.src)); self.count = () => list.length; timer = setTimeout(ask, 1500); return self;
+  self.from = () => new Set([...got.values()].map((c) => c.src).filter(Boolean)); self.count = () => list.length; timer = setTimeout(ask, 1500); return self;
 }

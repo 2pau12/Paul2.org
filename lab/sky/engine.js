@@ -204,13 +204,13 @@ export function passes(rec, spot, from, hours, minAlt = 10) {
 }
 
 /* ---------- planes ---------- */
-// p: lat, lon, ft (height), kt (speed over the ground), track (degrees), fpm (climb), at (ms, when that was true)
+// p: lat, lon, ft (height), kt (speed over the ground), track (degrees), fpm (climb), at (ms, when that was true), mine (somebody follows it: it is asked about every few minutes and carried on longer)
 export function planeNow(p, date) {
-  const dt = clamp((+date - p.at) / 1000, -120, 120), km = (p.kt || 0) * 1.852 / 3600 * dt;
+  const dt = clamp((+date - p.at) / 1000, -120, p.mine ? 300 : 120), km = (p.kt || 0) * 1.852 / 3600 * dt;
   const d = km / 6371, b = (p.track || 0) * RAD, la = p.lat * RAD;
   const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
   const lo2 = p.lon * RAD + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
-  return { lat: la2 * DEG, lon: lo2 * DEG, m: Math.max(0, (p.ft + (p.fpm || 0) * dt / 60) * 0.3048) };
+  return { lat: la2 * DEG, lon: lo2 * DEG, m: Math.max(0, (p.ft + (p.fpm || 0) * Math.min(dt, 60) / 60) * 0.3048) };
 }
 export function planeLook(p, date, spot) {
   const n = planeNow(p, date), r = lookAt(spot, ecefOf(n.lat, n.lon, n.m / 1000));

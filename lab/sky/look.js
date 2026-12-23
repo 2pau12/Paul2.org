@@ -3,6 +3,7 @@ import * as E from './engine.js';
 import * as W from './words.js';
 import * as T from './truth.js';
 import { big, drawAbove, drawPlane, inside, planeThing } from './things.js';
+import { route } from './flight.js';
 
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
@@ -121,7 +122,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (performance.now() < quiet) return;
     const f = B.f, az0 = E.norm360(Math.atan2(f[1], f[0]) * E.DEG), al = Math.asin(E.clamp(f[2], -1, 1)) * E.DEG; set(dir, al > 80 ? 'Straight up' : `${W.cap(E.wind(az0))}, ${al < 0 ? 'below the horizon' : Math.round(al) + '° up'}`);
     if (got && app.S.k1) {
-      if (got.kind === 'plane') { const q = W.planeWords(got.p); set(t1, q.title); set(t2, `Flight ${q.flight}, ${app.highWords(got.r.m / 1000)} high, ${W.far(got.r.km)} from you`); set(t3, got.see.why); t3.className = got.see.yes ? 'yes' : ''; show(planeThing(got.p), (got.p.track || 0) - got.r.az); }
+      if (got.kind === 'plane') { const q = W.planeWords(got.p); set(t1, q.title); set(t2, `${route(got.p) || `Flight ${q.flight}`}, ${app.highWords(got.r.m / 1000)} high, ${W.far(got.r.km)} from you`); set(t3, got.see.why); t3.className = got.see.yes ? 'yes' : ''; show(planeThing(got.p), (got.p.track || 0) - got.r.az); }
       else { const r = app.satHere(got.i, t); if (r) { const q = app.titleOf(got.i), date = new Date(t), s = T.seeSat({ name: app.S.sats.names[got.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: got.bright }, L, T.veil(app.cloud(t)), date, app.S.spot); set(t1, q.title); set(t2, `${q.what} ${app.highWords(r.high)} high, ${W.far(r.km)} from you.`); set(t3, s.why); t3.className = s.yes ? 'yes' : ''; show(app.S.things[got.i]); } }
       card.hidden = false; hint.hidden = true;
     } else { card.hidden = true; hint.hidden = false; set(hint, target ? 'Follow the arrow' : sensor ? (acc > 30 ? 'The compass is unsure. Move your phone in a figure of eight.' : lost ? "Your phone doesn't say where north is. Tap Line it up." : 'Move the circle onto one of them') : matchMedia('(pointer: coarse)').matches ? 'Drag to look around' : 'Drag to look around, scroll to zoom'); }

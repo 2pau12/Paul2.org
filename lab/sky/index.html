@@ -25,6 +25,7 @@
 <link rel="modulepreload" href="things.js">
 <link rel="modulepreload" href="about.js">
 <link rel="modulepreload" href="launch.js">
+<link rel="modulepreload" href="flight.js">
 <link rel="modulepreload" href="up.js">
 <link rel="modulepreload" href="pack.js">
 <link rel="modulepreload" href="look.js">
@@ -99,6 +100,10 @@
     <div id="tab-planes" hidden>
       <h1 id="planes-h">Listening for planes</h1>
       <p id="planes-note" class="sub"></p>
+      <form id="fly-f"><input id="fly-q" type="text" maxlength="12" placeholder="Flight number, like RO391" aria-label="Follow a flight: its number" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="soft" type="submit">Follow</button></form>
+      <p id="fly-m" class="sub" role="status" hidden></p>
+      <ol id="fly-h" class="list"></ol>
+      <ol id="fly-l" class="list"></ol>
       <ol id="planes" class="list"></ol>
       <button id="more" class="text" type="button" hidden>Show more</button>
     </div>
@@ -159,6 +164,8 @@
     <div id="card-pic"></div>
     <h1 id="card-t"></h1>
     <p id="card-w"></p>
+    <div id="card-trip" class="trip" role="group" hidden></div>
+    <button id="card-way" class="text" type="button" hidden>Show the whole way</button>
     <p id="card-m" hidden></p>
     <p id="card-h" hidden><b></b> <span></span></p>
     <p id="card-s"></p>

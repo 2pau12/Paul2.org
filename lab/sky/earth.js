@@ -322,7 +322,7 @@ export class Earth {
   setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
   // planes and stations: { id, shape: which picture, size, sat: hangs in space, pick, tail, at(t) -> { a, b: where it is and where it flies, alpha, over } }
   setShips(list) { this.ships = list; }
-  half(s) { return (s.sat ? this.most : this.plane) * (s.size || 1) * .5; } // half its width in pixels
+  half(s) { return (s.sat ? this.most : s.pick ? Math.max(this.plane, 32) : this.plane) * (s.size || 1) * .5; } // half its width in pixels
   setLine(id, pts, o) { // a line that only moves keeps its place in the graphics card
     const old = this.lines.find((l) => l.id === id), { v, b } = old || {}; this.lines = this.lines.filter((l) => l !== old);
     if (pts && pts.length > 1) this.lines.push(Object.assign({ id, pts, v, b, fresh: true }, o)); else if (v) this.gone.push({ v, b });

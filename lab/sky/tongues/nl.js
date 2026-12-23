@@ -395,7 +395,7 @@ export default {
   "This {0} flies from {1}. See when it lands and how far it still has to go.": "{0} vliegt van {1}. Zie wanneer hij landt en hoe ver het nog is.",
   "See how high and how fast this {0} is flying right now, and which way.": "{0}: zie hoe hoog, hoe snel en waarheen dit vliegtuig nu vliegt.",
   "See what {0} carries, when it lifts off and where to watch it live.": "{0}: zie wat er aan boord is, wanneer hij vertrekt en waar je live kunt kijken.",
-  "See what {0} does, how fast it flies and when you can see it.": "{0}: zie waar het voor dient, hoe snel het vliegt en wanneer je het kunt zien.",
+  "{0}: see what it does, how fast it flies and when you can see it.": "{0}: zie waar het voor dient, hoe snel het vliegt en wanneer je het kunt zien.",
   "Then you can follow {0} all the way to its landing.": "Dan kun je {0} volgen tot de landing.",
   "It no longer works.": "Werkt niet meer.",
   "It just keeps circling.": "Draait gewoon door.",
@@ -420,7 +420,6 @@ export default {
   "Plane": "Vliegtuig",
   "Its signal is gone, so it is no longer shown.": "Het signaal is weg, dus het wordt niet meer getoond.",
   "Flight {0}, registration {1}.": "Vlucht {0}, registratie {1}.",
-  "Flight {0}.": "Vlucht {0}.",
   "It has landed.": "Het is geland.",
   "No signal since {0}. Over the sea and in empty regions nobody hears it.": "Geen signaal sinds {0}. Boven zee en in lege gebieden hoort niemand het.",
   "Last heard at {0}.": "Laatst gehoord om {0}.",
@@ -464,7 +463,6 @@ export default {
   "Normal speed": "Normale snelheid",
   "60× faster": "60× sneller",
   "Plane from {0}": "Vliegtuig van {0}",
-  "Plane, flight {0}": "Vliegtuig, vlucht {0}",
   "Rocket, {0}, from {1}": "Raket, {0}, vanaf {1}",
   "{0}. See what's above it": "{0}. Zie wat erboven is",
   "This exact point": "Precies dit punt",
@@ -473,7 +471,7 @@ export default {
   "Look for it everywhere": "Overal zoeken",
   "Nothing found.": "Niets gevonden.",
   "Looking for it.": "Zoeken.",
-  "Like my computer": "Zoals mijn computer",
+  "Like my computer": "Automatisch",
   "Show fewer": "Minder tonen",
   "Show more": "Meer tonen",
   "This is the sky at {0} {1}": "Zo is de hemel om {0}, {1}",
@@ -487,13 +485,19 @@ export default {
   "at {0}": "op {0}",
   "{0}: what's flying over you": "{0}: wat vliegt er boven je",
 
-  // confirm.js
+  // calendar.js
+  "Add to my calendar": "In mijn agenda zetten",
+  "{0}. Your calendar reminds you 10 minutes before.": "{0}. Je agenda herinnert je er 10 minuten van tevoren aan.",
+  "A window opens: add it there. After that you can close this page.": "Er gaat een venster open: voeg het daar toe. Daarna kun je deze pagina sluiten.",
+  "That didn't work": "Dat lukte niet",
+  "Go back to the map and press \"Remind me\" once more.": "Ga terug naar de kaart en druk nog een keer op ‘Herinner me’.",
   "To the map": "Naar de kaart",
+
+  // confirm.js
   "This link is too old": "Deze link is te oud",
   "Or it was used before. Open your account on the map and ask for a new one.": "Of hij is al gebruikt. Open je account op de kaart en vraag een nieuwe aan.",
   "Your email is confirmed": "Je e-mailadres is bevestigd",
   "Your markers stay, and you can log in on every device.": "Je markeringen blijven, en je kunt op elk apparaat inloggen.",
-  "That didn't work": "Dat lukte niet",
   "Open the link again in a few minutes.": "Open de link over een paar minuten nog een keer.",
   "Save it": "Opslaan",
   "New password, at least 8 characters": "Nieuw wachtwoord, minstens 8 tekens",
@@ -911,6 +915,8 @@ export default {
   "plane": "vliegtuig",
   "{0} {1}": "{0} {1}",
   "{0} {1}#a plane, a helicopter": "{1} ({0})",
+  "Registration {0}": "Registratie {0}",
+  "Unknown flight": "Onbekende vlucht",
 
   // index.html
   "Search a plane, satellite, rocket or place": "Zoek een vliegtuig, satelliet, raket of plaats",
@@ -941,7 +947,7 @@ export default {
   "Rules": "Regels",
   "Sources and licences": "Bronnen en licenties",
   "Colours": "Kleuren",
-  "Like my phone": "Zoals mijn telefoon",
+  "Like my phone": "Automatisch",
   "Light": "Licht",
   "Dark": "Donker",
   "Language": "Taal",

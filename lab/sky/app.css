@@ -204,7 +204,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .language { display: block; position: relative; } .language select { font: inherit; color: inherit; -webkit-appearance: none; appearance: none; border: 0; background: none; cursor: pointer; }
 .language::after { content: ''; position: absolute; right: 18px; bottom: 21px; width: 8px; height: 8px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .set select { display: block; width: 100%; height: 48px; border-radius: 11px; padding: 0 40px 0 16px; background: var(--raise); font-weight: 580; font-size: 16px; }
-footer .language { margin-left: auto; } footer select { padding: 0 16px 0 0; } footer .language::after { right: 2px; bottom: 7px; width: 6px; height: 6px; border-width: 0 1.5px 1.5px 0; } .language option { color: #0f1115; background: #fff; }
+footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::after { right: 2px; bottom: 7px; width: 6px; height: 6px; border-width: 0 1.5px 1.5px 0; } .language option { color: #0f1115; background: #fff; }
 #themes { display: grid; grid-template-columns: 1.35fr 1fr 1fr; background: var(--raise); border-radius: 11px; padding: 3px; }
 #themes button { height: 42px; border-radius: 8px; text-align: center; font-weight: 580; font-size: 15px; }
 #themes [aria-checked=true] { background: var(--on); font-weight: 690; box-shadow: 0 1px 3px rgba(0,0,0,.18); }

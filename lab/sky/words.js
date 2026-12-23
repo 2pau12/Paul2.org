@@ -93,5 +93,6 @@ const CAT = { A7: tr('helicopter'), B1: tr('glider'), B2: tr('balloon'), A1: tr(
 export function planeWords(p) {
   const t = TYPE.find((q) => q[0].test(p.type || '')), line = LINE[(p.flight || '').slice(0, 3)] || '', what = t ? t[1] : CAT[p.cat] || tr('plane');
   const both = !line ? '' : t && !t[2] ? tr('{0} {1}', line, what) : tr('{0} {1}#a plane, a helicopter', line, what); // easyJet begins with a small letter
-  return { title: !line ? cap(what) : both.startsWith(line) ? both : cap(both), line, what, flight: onTicket(p.flight) || (p.flight || p.reg || p.hex).trim() };
+  const says = (p.flight || '').trim(), bare = (x) => (x || '').replace(/[^a-z\d]/gi, '').toUpperCase(), number = onTicket(says) || (bare(says) === bare(p.reg) ? '' : says); // small planes only say their registration
+  return { title: !line ? cap(what) : both.startsWith(line) ? both : cap(both), line, what, flight: number || says || p.reg || p.hex, number, id: number ? tr('Flight {0}', number) : p.reg ? tr('Registration {0}', p.reg) : tr('Unknown flight') };
 }

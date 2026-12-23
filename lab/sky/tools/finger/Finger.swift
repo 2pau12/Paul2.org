@@ -300,6 +300,7 @@ final class Finger: XCTestCase {
         check("Close closes it", "return !document.querySelector('#account').open;")
     }
 
+    /// "Remind me" has to open the calendar: in Safari itself, and when another browser hands over to it.
     private func remind() {
         tap("#tabs [data-tab=sats]")
         pause(1)
@@ -307,22 +308,24 @@ final class Finger: XCTestCase {
         tap("#finger-r")
         take("remind-me")
         check("it asks which calendar", "const w = words('#remind') || ''; return w.includes('Apple Calendar') || w;")
-        let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
-        let add = NSPredicate(format: "label BEGINSWITH[c] 'add' OR label BEGINSWITH[c] 'subscribe'")
-        for name in ["file", "app"] { // first the file from our server, then the way through the Calendar app
-            tap("#remind .softs a")
-            pause(6)
-            take("remind-me-\(name)")
-            let found = [safari, calendar, phone].filter { $0.state == .runningForeground }.flatMap { $0.buttons.matching(add).allElementsBoundByIndex }
-            say((found.isEmpty ? "NOT: " : "OK:  ") + "the \(name) opens a calendar, buttons: " + found.map { $0.label }.joined(separator: ", ") + ", the Calendar app is in front: \(calendar.state == .runningForeground)")
-            found.first?.tap()
-            answer(true, "calendar-\(name)", 6)
-            pause(2)
-            take("remind-me-\(name)-saved")
-            safari.activate()
-            pause(2)
-        }
-        tap("#remind .main")
+        tap("#remind .softs > :first-child")
+        saved("in Safari")
+        let t = Int(Date().timeIntervalSince1970) + 7200
+        XCUIDevice.shared.system.open(URL(string: "x-safari-http://localhost:8141/calendar.html?t=\(t)&e=\(t + 300)&a=From%20another%20browser&lang=ro")!)
+        saved("from another browser")
+    }
+
+    private func saved(_ way: String) {
+        let add = safari.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add'")).firstMatch
+        let there = add.waitForExistence(timeout: 45)
+        let name = "remind-me-" + way.replacingOccurrences(of: " ", with: "-")
+        pause(2)
+        take(name)
+        say((there ? "OK:  " : "NOT: ") + "the calendar opens \(way)")
+        guard there else { return }
+        add.tap()
+        pause(4)
+        take(name + "-saved")
     }
 
     /// Somebody says no to everything. Can they still look around, and are they asked again?

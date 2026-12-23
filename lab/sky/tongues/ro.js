@@ -395,7 +395,7 @@ export default {
   "This {0} flies from {1}. See when it lands and how far it still has to go.": "{0} zboară pe ruta {1}. Vezi când aterizează și cât mai are de mers.",
   "See how high and how fast this {0} is flying right now, and which way.": "{0}: vezi cât de sus, cât de repede și încotro zboară acum acest avion.",
   "See what {0} carries, when it lifts off and where to watch it live.": "{0}: vezi ce duce, când decolează și unde o poți privi în direct.",
-  "See what {0} does, how fast it flies and when you can see it.": "{0}: vezi la ce folosește, cât de repede zboară și când se poate vedea.",
+  "{0}: see what it does, how fast it flies and when you can see it.": "{0}: vezi la ce folosește, cât de repede zboară și când se poate vedea.",
   "Then you can follow {0} all the way to its landing.": "Apoi poți urmări {0} până la aterizare.",
   "It no longer works.": "Nu mai funcționează.",
   "It just keeps circling.": "Doar se rotește mai departe.",
@@ -420,7 +420,6 @@ export default {
   "Plane": "Avion",
   "Its signal is gone, so it is no longer shown.": "Semnalul lui s-a pierdut, așa că nu mai apare.",
   "Flight {0}, registration {1}.": "Zborul {0}, înmatriculare {1}.",
-  "Flight {0}.": "Zborul {0}.",
   "It has landed.": "A aterizat.",
   "No signal since {0}. Over the sea and in empty regions nobody hears it.": "Niciun semnal de la {0}. Deasupra mării și în zone pustii nu-l aude nimeni.",
   "Last heard at {0}.": "Auzit ultima dată la {0}.",
@@ -464,7 +463,6 @@ export default {
   "Normal speed": "Viteză normală",
   "60× faster": "60× mai repede",
   "Plane from {0}": "Avion pe ruta {0}",
-  "Plane, flight {0}": "Avion, zborul {0}",
   "Rocket, {0}, from {1}": "Rachetă, {0}, din {1}",
   "{0}. See what's above it": "{0}. Vezi ce e deasupra",
   "This exact point": "Exact acest punct",
@@ -473,7 +471,7 @@ export default {
   "Look for it everywhere": "Caută-l peste tot",
   "Nothing found.": "Nu s-a găsit nimic.",
   "Looking for it.": "Se caută.",
-  "Like my computer": "Ca pe computerul meu",
+  "Like my computer": "Automat",
   "Show fewer": "Arată mai puțin",
   "Show more": "Arată mai mult",
   "This is the sky at {0} {1}": "Așa e cerul la {0}, {1}",
@@ -487,13 +485,19 @@ export default {
   "at {0}": "la {0}",
   "{0}: what's flying over you": "{0}: ce zboară deasupra ta",
 
-  // confirm.js
+  // calendar.js
+  "Add to my calendar": "Adaugă în calendarul meu",
+  "{0}. Your calendar reminds you 10 minutes before.": "{0}. Calendarul îți amintește cu 10 minute înainte.",
+  "A window opens: add it there. After that you can close this page.": "Se deschide o fereastră: adaugă evenimentul acolo. După aceea poți închide pagina.",
+  "That didn't work": "Nu a mers",
+  "Go back to the map and press \"Remind me\" once more.": "Întoarce-te la hartă și apasă încă o dată pe „Amintește-mi”.",
   "To the map": "La hartă",
+
+  // confirm.js
   "This link is too old": "Linkul e prea vechi",
   "Or it was used before. Open your account on the map and ask for a new one.": "Sau a fost deja folosit. Deschide-ți contul pe hartă și cere unul nou.",
   "Your email is confirmed": "Adresa ta de e-mail e confirmată",
   "Your markers stay, and you can log in on every device.": "Reperele tale rămân și te poți conecta de pe orice dispozitiv.",
-  "That didn't work": "Nu a mers",
   "Open the link again in a few minutes.": "Deschide linkul din nou în câteva minute.",
   "Save it": "Salvează",
   "New password, at least 8 characters": "Parolă nouă, cel puțin 8 caractere",
@@ -911,6 +915,8 @@ export default {
   "plane": "avion",
   "{0} {1}": "{1} {0}",
   "{0} {1}#a plane, a helicopter": "{1} ({0})",
+  "Registration {0}": "Înmatriculare {0}",
+  "Unknown flight": "Zbor necunoscut",
 
   // index.html
   "Search a plane, satellite, rocket or place": "Caută un avion, satelit, rachetă sau loc",
@@ -941,7 +947,7 @@ export default {
   "Rules": "Reguli",
   "Sources and licences": "Surse și licențe",
   "Colours": "Culori",
-  "Like my phone": "Ca pe telefonul meu",
+  "Like my phone": "Automat",
   "Light": "Luminos",
   "Dark": "Întunecat",
   "Language": "Limbă",

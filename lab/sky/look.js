@@ -198,7 +198,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   let quiet = 0, note = '', held = 0, heldKey = ''; const say = (m, ms) => { note = m; quiet = performance.now() + ms; lastWords = 0; };
   const show = (k, deg) => { if (pic.k !== k) { pic.k = k; pic.replaceChildren(...(k ? [inside(k, 104, 76)] : [])); } if (k && pic.firstChild.face) pic.firstChild.face(deg); };
   function describe(o, t) { // the card for one of them
-    if (o.kind === 'plane') { const q = W.planeWords(o.p); set(t1, q.title); set(t2, tr('{0}, {1} high, {2} from you', route(o.p) || tr('Flight {0}', q.flight), app.highWords(o.r.m / 1000), W.far(o.r.km))); set(t3, o.see.why); show(planeThing(o.p), o.r.track - o.r.az); }
+    if (o.kind === 'plane') { const q = W.planeWords(o.p); set(t1, q.title); set(t2, tr('{0}, {1} high, {2} from you', route(o.p) || q.id, app.highWords(o.r.m / 1000), W.far(o.r.km))); set(t3, o.see.why); show(planeThing(o.p), o.r.track - o.r.az); }
     else if (o.kind === 'body') { set(t1, o.planet ? NAMES[o.name] : o.name === 'Sun' ? tr('The Sun') : tr('The Moon')); set(t2, o.planet ? tr('A planet, not a satellite. {0} from you.', W.far(o.r.km)) : tr('{0} from you.', W.far(o.r.km))); set(t3, o.name === 'Sun' ? tr('Never look into it') : o.yes ? tr('You can see it now') : tr('Clouds are in the way')); show(null); }
     else { const r = app.satHere(o.i, t); if (!r) return false; const q = app.titleOf(o.i), s = T.seeSat({ name: app.S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: o.bright }, L, T.veil(app.cloud(t)), new Date(t), app.S.spot); o.see = s; set(t1, q.title); set(t2, `${q.what} ${tr('{0} high, {1} from you.', app.highWords(r.high), W.far(r.km))}`); set(t3, app.said(s, t)); show(app.S.things[o.i]); }
     t3.className = sees(o) && o.name !== 'Sun' ? 'yes' : ''; open.disabled = o.kind === 'body'; card.classList.toggle('plain', o.kind === 'body'); return true;
@@ -208,7 +208,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     while (rows.children.length > offers.length) rows.lastChild.remove(); while (rows.children.length < offers.length) { const li = el('li'), b = el('button'), a = el('span', 'to'), m = el('span'), v = el('span', 'val'); a.append(app.arrow()); m.append(el('b'), el('span')); b.append(a, m, v); li.append(b); rows.append(li); }
     offers.forEach((q, i) => {
       const b = rows.children[i].firstChild, o = q.o, plane = o.kind === 'plane'; b.onclick = () => take(o); b.classList.toggle('no', !q.yes); set(b.children[1].firstChild, plane ? W.planeWords(o.p).title : app.titleOf(o.i).title);
-      set(b.children[1].lastChild, !q.yes ? o.see.why : plane ? route(o.p) || tr('Flight {0}', W.planeWords(o.p).flight) : W.cap(o.see.how)); set(b.children[2], W.far(o.r.km));
+      set(b.children[1].lastChild, !q.yes ? o.see.why : plane ? route(o.p) || W.planeWords(o.p).id : W.cap(o.see.how)); set(b.children[2], W.far(o.r.km));
     });
   }
   function words(t) {

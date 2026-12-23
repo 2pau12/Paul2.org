@@ -101,7 +101,7 @@ export function makeMarks(h) {
   }
   function planeRow(p) {
     const w = W.planeWords(p), up = p.m < 1000 ? W.nf(Math.round(p.m / 10) * 10) + ' m' : W.nf(p.m / 1000, 1) + ' km';
-    return [w.title, [...(p.way ? [w.flight, tr('{0} to {1}', ...p.way.map(town))] : [tr('Flight {0}', w.flight)]), tr('{0} up', up), p.km < .7 ? tr('right over it') : tr('{0} km away', W.nf(p.km, p.km < 10 ? 1 : 0)), ...(p.way ? [] : [tr('flying {0.to}', W.wind(p.to))])].join(', ')];
+    return [w.title, [...(p.way ? [w.flight, tr('{0} to {1}', ...p.way.map(town))] : [w.id]), tr('{0} up', up), p.km < .7 ? tr('right over it') : tr('{0} km away', W.nf(p.km, p.km < 10 ? 1 : 0)), ...(p.way ? [] : [tr('flying {0.to}', W.wind(p.to))])].join(', ')];
   }
   const stationRow = (p) => [/^ISS/.test(p.name) ? tr('Space station') : tr('Chinese space station'), tr('{0}° up at the highest, {1} min', p.up, Math.max(1, Math.round((p.till - p.from) / 60000)))];
   function paintMark(whole) {

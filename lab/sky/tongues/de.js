@@ -395,7 +395,7 @@ export default {
   "This {0} flies from {1}. See when it lands and how far it still has to go.": "{0} fliegt von {1}. Sieh, wann die Landung ist und wie weit es noch ist.",
   "See how high and how fast this {0} is flying right now, and which way.": "{0}: Sieh, wie hoch, wie schnell und wohin dieses Flugzeug gerade fliegt.",
   "See what {0} carries, when it lifts off and where to watch it live.": "{0}: Sieh, was an Bord ist, wann der Start ist und wo du ihn live anschauen kannst.",
-  "See what {0} does, how fast it flies and when you can see it.": "{0}: Sieh, was dahintersteckt, wie schnell der Flug ist und wann du etwas davon sehen kannst.",
+  "{0}: see what it does, how fast it flies and when you can see it.": "{0}: Sieh, was dahintersteckt, wie schnell der Flug ist und wann du etwas davon sehen kannst.",
   "Then you can follow {0} all the way to its landing.": "Dann kannst du {0} bis zur Landung verfolgen.",
   "It no longer works.": "Funktioniert nicht mehr.",
   "It just keeps circling.": "Kreist einfach weiter.",
@@ -420,7 +420,6 @@ export default {
   "Plane": "Flugzeug",
   "Its signal is gone, so it is no longer shown.": "Sein Signal ist weg, deshalb wird es nicht mehr gezeigt.",
   "Flight {0}, registration {1}.": "Flug {0}, Kennzeichen {1}.",
-  "Flight {0}.": "Flug {0}.",
   "It has landed.": "Es ist gelandet.",
   "No signal since {0}. Over the sea and in empty regions nobody hears it.": "Kein Signal seit {0}. Über dem Meer und in leeren Gegenden hört es niemand.",
   "Last heard at {0}.": "Zuletzt gehört um {0}.",
@@ -464,7 +463,6 @@ export default {
   "Normal speed": "Normales Tempo",
   "60× faster": "60× schneller",
   "Plane from {0}": "Flugzeug von {0}",
-  "Plane, flight {0}": "Flugzeug, Flug {0}",
   "Rocket, {0}, from {1}": "Rakete, {0}, ab {1}",
   "{0}. See what's above it": "{0}. Sieh, was darüber ist",
   "This exact point": "Genau dieser Punkt",
@@ -473,7 +471,7 @@ export default {
   "Look for it everywhere": "Überall danach suchen",
   "Nothing found.": "Nichts gefunden.",
   "Looking for it.": "Wird gesucht.",
-  "Like my computer": "Wie mein Computer",
+  "Like my computer": "Automatisch",
   "Show fewer": "Weniger zeigen",
   "Show more": "Mehr zeigen",
   "This is the sky at {0} {1}": "So ist der Himmel um {0}, {1}",
@@ -487,13 +485,19 @@ export default {
   "at {0}": "bei {0}",
   "{0}: what's flying over you": "{0}: was gerade über dich fliegt",
 
-  // confirm.js
+  // calendar.js
+  "Add to my calendar": "In meinen Kalender eintragen",
+  "{0}. Your calendar reminds you 10 minutes before.": "{0}. Dein Kalender erinnert dich 10 Minuten vorher.",
+  "A window opens: add it there. After that you can close this page.": "Es geht ein Fenster auf: Füge den Termin dort hinzu. Danach kannst du diese Seite schließen.",
+  "That didn't work": "Das hat nicht geklappt",
+  "Go back to the map and press \"Remind me\" once more.": "Geh zurück zur Karte und drück noch einmal auf „Erinnere mich“.",
   "To the map": "Zur Karte",
+
+  // confirm.js
   "This link is too old": "Dieser Link ist zu alt",
   "Or it was used before. Open your account on the map and ask for a new one.": "Oder er wurde schon benutzt. Öffne dein Konto auf der Karte und lass dir einen neuen schicken.",
   "Your email is confirmed": "Deine E-Mail-Adresse ist bestätigt",
   "Your markers stay, and you can log in on every device.": "Deine Markierungen bleiben, und du kannst dich auf jedem Gerät anmelden.",
-  "That didn't work": "Das hat nicht geklappt",
   "Open the link again in a few minutes.": "Öffne den Link in ein paar Minuten noch einmal.",
   "Save it": "Speichern",
   "New password, at least 8 characters": "Neues Passwort, mindestens 8 Zeichen",
@@ -911,6 +915,8 @@ export default {
   "plane": "Flugzeug",
   "{0} {1}": "{0} {1}",
   "{0} {1}#a plane, a helicopter": "{1} ({0})",
+  "Registration {0}": "Kennzeichen {0}",
+  "Unknown flight": "Unbekannter Flug",
 
   // index.html
   "Search a plane, satellite, rocket or place": "Flugzeug, Satellit, Rakete oder Ort suchen",
@@ -941,7 +947,7 @@ export default {
   "Rules": "Regeln",
   "Sources and licences": "Quellen und Lizenzen",
   "Colours": "Farben",
-  "Like my phone": "Wie mein Handy",
+  "Like my phone": "Automatisch",
   "Light": "Hell",
   "Dark": "Dunkel",
   "Language": "Sprache",

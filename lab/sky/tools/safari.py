@@ -325,19 +325,17 @@ def pages():
 
 
 def remind():
-    """The calendar opens over the page and nobody here can close it again, so this comes last."""
+    """The calendar opens over the page and nobody here can close it again, so this comes last. The finger looks if it is really saved."""
     show(f"http://localhost:{PORT}/?remind")
     step("Remind me", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(2000); const q = over.S.launches.filter((q) => q.t > Date.now()).sort((a, b) => a.t - b.t)[0]; over.select({ kind: 'rocket', id: q.uid }, true); await nap(3000); document.querySelector('#card-follow').click(); await nap(900); return words('#remind');",
          lambda x: "Which calendar" in (x or ""), 130)
-    for name in ("the file", "the app"):
-        run("setTimeout(() => document.querySelector('#remind .softs a').click(), 100);", 5)
-        time.sleep(7)
-        picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me-{name.replace(' ', '-')}")
-        say("Remind me,", name + ":", run("return [location.href, words('#remind')];", 15))
-    t = int(time.time()) + 7200  # what a browser that can't do it hands over to Safari
-    r = subprocess.run(["xcrun", "simctl", "openurl", ID, f"x-safari-https://{LIVE}/now/remind.ics?t={t}&e={t + 300}&a=From%20another%20browser"], capture_output=True, text=True, timeout=100)
-    check("another browser can hand the file to Safari", r.returncode == 0, r.stderr)
-    time.sleep(9)
+    run("setTimeout(() => document.querySelector('#remind .softs > *').click(), 100);", 5)
+    time.sleep(16)
+    picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me")
+    t = int(time.time()) + 7200  # what another browser hands over to Safari
+    r = subprocess.run(["xcrun", "simctl", "openurl", ID, f"x-safari-http://localhost:{PORT}/calendar.html?t={t}&e={t + 300}&a=From%20another%20browser&lang=ro"], capture_output=True, text=True, timeout=100)
+    check("another browser can hand a reminder over to Safari", r.returncode == 0, r.stderr)
+    time.sleep(16)
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me-from-another-browser")
 
 

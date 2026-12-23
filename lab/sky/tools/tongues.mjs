@@ -12,7 +12,7 @@ for (const f of readdirSync(HERE).filter((f) => f.endsWith('.js') && !['tongue.j
   for (const m of s.matchAll(OTHER)) wrong(`${f}: a text that is not written right there: ${s.slice(m.index, m.index + 60).split('\n')[0]}`);
 }
 const plain = (x) => x.replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00a0').replace(/&quot;/g, '"');
-for (const f of ['index.html', 'confirm.html', 'lost.html']) {
+for (const f of ['index.html', 'confirm.html', 'calendar.html', 'lost.html']) {
   const all = read(f), title = f !== 'index.html' && /<title>([^<]+)/.exec(all), s = all.slice(all.indexOf('<body')).replace(/<(script|noscript|option)\b[\s\S]*?<\/\1>/g, '');
   if (title) add(plain(title[1]), f); for (const m of s.matchAll(/>([^<]+)</g)) { const x = plain(m[1]).trim(); if (/[a-z]{2}/i.test(x)) add(x, f); } for (const m of s.matchAll(/ (?:aria-label|placeholder)="([^"]+)"/g)) add(plain(m[1]), f);
 }

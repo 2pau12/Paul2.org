@@ -311,7 +311,7 @@ final class Finger: XCTestCase {
         tap("#remind .softs > :first-child")
         saved("in Safari")
         let t = Int(Date().timeIntervalSince1970) + 7200
-        XCUIDevice.shared.system.open(URL(string: "x-safari-http://localhost:8141/calendar.html?t=\(t)&e=\(t + 300)&a=From%20another%20browser&lang=ro")!)
+        XCUIDevice.shared.system.open(URL(string: "x-safari-https://oradaro.com/calendar.html?t=\(t)&e=\(t + 300)&a=From%20another%20browser&lang=ro")!)
         saved("from another browser")
     }
 

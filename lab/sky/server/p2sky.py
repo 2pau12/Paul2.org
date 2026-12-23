@@ -105,6 +105,14 @@ def get(url, headers=None, timeout=25, limit=40_000_000):
         return e.code, b, e.headers
 
 
+def after(h):
+    """How many seconds later a source wants to be asked again. 0: it doesn't say."""
+    try:
+        return max(0, min(3600, int(h.get("Retry-After") or 0)))
+    except ValueError:
+        return 0
+
+
 def put(path, data):
     """Write a file in one go, so that nobody reads half of it."""
     t = path + ".new"
@@ -191,30 +199,30 @@ class Source:
         many = sum(t - r.wanted < 60 for r in list(regions.values()))
         return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - 4)))
 
-    def ask(self, lat, lon, what=AREA, twice=False):
-        return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), what, twice)
+    def ask(self, lat, lon, what=AREA, again=False):
+        return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), what, again)
 
-    def leave(self, seconds, what=AREA):
-        """Something went wrong: nothing is asked for a while. Trouble with a piece of the map only stops those, never the areas around people. The first time hardly, then more and more seldom."""
+    def leave(self, seconds, what=AREA, wish=0):
+        """Something went wrong: nothing is asked for a while. Trouble with a piece of the map only stops those, never the areas around people: hardly the first time, then more and more seldom. wish: the seconds the source itself named."""
         t = time.time()
         if what != WIDE:
             self.rest = max(self.rest, t + seconds)
         elif t >= self.wide_rest:  # several at the same time count once
             self.failed += 1
-            self.wide_rest = t + (3 if self.failed == 1 else min(900, 15 * 2 ** min(self.failed - 2, 6)))
+            self.wide_rest = t + max(wish, 3 if self.failed == 1 else min(900, 15 * 2 ** min(self.failed - 2, 6)))
 
     def note(self, what, said):
-        """Remembers for a day what came instead of planes and how many questions there were just before, so that the reason can be found. The last field: did it work a moment later?"""
+        """Remembers for a day what came instead of planes and how many questions there were just before, so that the reason can be found. The last two: how often the same was asked again, and did that work?"""
         t = time.time()
         with self.lock:
-            e = [int(t), what, " ".join(re.sub(r"<[^>]*>|fia_\w+|[^\w .,:'-]", " ", said).split())[:90], [sum(q[0] > t - k for q in self.asked) for k in (1, 10, 60)], False]
+            e = [int(t), what, " ".join(re.sub(r"<[^>]*>|fia_\w+|[^\w .,:'-]", " ", said).split())[:140], [sum(q[0] > t - k for q in self.asked) for k in (1, 10, 60)], 0, False]
             self.no = [x for x in self.no if x[0] > t - 86400][-1999:] + [e]
         return e
 
     def refused(self):
         """For the status page: how often no planes came today (for areas, single flights, pieces of the map), how often they did a moment later, and the last few with what was said."""
         no = [x for x in list(self.no) if x[0] > time.time() - 86400]
-        return {"times": [sum(x[1] in k for x in no) for k in ((AREA, MARK), (ONE,), (WIDE,))], "then_it_worked": sum(x[4] for x in no), "last": no[-6:]}
+        return {"times": [sum(x[1] in k for x in no) for k in ((AREA, MARK), (ONE,), (WIDE,))], "then_it_worked": sum(x[5] for x in no), "last": no[-6:]}
 
     def send(self, url, what):
         try:
@@ -223,28 +231,32 @@ class Source:
             self.note(what, type(e).__name__)
             self.leave(60, what)
             raise
-        return s, b, h, self.note(what, f"{s} {b[:400].decode('utf-8', 'replace')}") if s != 200 and not (s == 404 and "/trace/" in url) else None
+        return s, b, h, self.note(what, f"{s} after {after(h)} s: {b[:400].decode('utf-8', 'replace')}") if s != 200 and not (s == 404 and "/trace/" in url) else None
 
-    def fetch(self, url, what=AREA, twice=False):
-        """The answer as an object. twice: when the source has no time right now (503), it is asked once more a moment later."""
+    def fetch(self, url, what=AREA, again=False):
+        """The answer as an object. again: when the source has no time right now (503), the same is asked up to two more times. FlyItalyADSB serves paying customers first and wants those who don't pay to come back a few seconds later."""
         s, b, h, no = self.send(url, what)
-        if s == 503 and twice and not h.get("Retry-After"):
-            time.sleep(1 + random.random())
-            if self.may(what):
-                s, b, h, _ = self.send(url, what)
-                no[4] = s == 200
+        for pause in (1, 3) if again else ():
+            if s != 503 or after(h) > 8:
+                break
+            time.sleep(max(pause, after(h)) + random.random())
+            if not self.may(what):
+                break
+            s, b, h, _ = self.send(url, what)
+            no[4] += 1
+            no[5] = s == 200
         if s == 404 and "/trace/" in url:
             return {}  # nothing recorded of this plane
         if s != 200:
-            wait = 120
-            try:
-                wait = max(30, min(3600, int(h.get("Retry-After") or 120)))
-            except ValueError:
-                pass
-            if s == 503 and what != WIDE and not h.get("Retry-After"):  # often only for a moment: soon again, then more and more seldom
+            wait = 60
+            if s == 429:
+                wait = max(30, after(h) or 120)
+            elif s in (401, 403):
+                wait = 600
+            elif s == 503 and what != WIDE:  # often only for a moment: soon again, then more and more seldom
+                wait = max(after(h), (2, 10, 30, 90, 120)[min(self.no_time, 4)])
                 self.no_time += 1
-                wait = min(120, 10 * 3 ** min(self.no_time - 1, 3))
-            self.leave(wait if s in (429, 503) else 600 if s in (401, 403) else 60, AREA if s in (401, 429) else what)  # a wrong key and too many requests concern everything
+            self.leave(wait, AREA if s in (401, 429) else what, after(h))  # a wrong key and too many requests concern everything
             raise RuntimeError(f"{self.name} answered {s}")
         try:
             j = json.loads(b)
@@ -360,7 +372,7 @@ def refresh(r, gap=None, what=AREA, fair=None):
                 continue
             r.tried, fair = t, None  # the second source doesn't count as one more wish of this visitor
             try:
-                j = s.ask(r.lat, r.lon, what, t - r.t < 60 or s is SOURCES[-1])  # twice when there is something to show meanwhile, or nobody else to ask
+                j = s.ask(r.lat, r.lon, what, t - r.t < 60 or s is SOURCES[-1])  # again when there is something to show meanwhile, or nobody else to ask
                 got = time.time()
                 r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
                 r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": {k: w for k, w in turns(j).items() if k not in hidden}}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name

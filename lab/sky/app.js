@@ -416,7 +416,7 @@ function ics(e) {
   const f = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ''), x = (s) => s.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
   save(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//over//EN', 'BEGIN:VEVENT', `UID:${f(e.t)}-${Math.random().toString(36).slice(2)}`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(e.t)}`, `DTEND:${f(e.till || e.t + 6e5)}`, `SUMMARY:${x(e.a)}`, `DESCRIPTION:${x(e.b)}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${x(e.a)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' }), 'reminder.ics');
 }
-function save(blob, name) { const a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+function save(blob, name) { const a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); } // an iPhone opens a reminder in its calendar at once: one tap adds it
 
 /* ---------- rockets ---------- */
 const soon = () => S.launches.filter((q) => { const past = Date.now() - q.t; return launchTime(q) !== null && !launch.isOver(q) && (launch.isOff(q) ? launch.isFlying(q, Date.now()) : q.exact === 'DAY' ? Math.floor(q.t / 864e5 + 1) * 864e5 > Date.now() : past < (/Hold/i.test(q.state) ? 12 : 3) * 36e5); });

@@ -78,10 +78,6 @@ class Page(BaseHTTPRequestHandler):
         if path == "/test/probe.js":
             newest = next(opened)
             return self.give(PROBE.replace("PAGE", str(newest)).encode(), KIND[".js"])
-        if path == "/test/reminder.html":
-            return self.give(b'<!doctype html><title>Reminder</title><meta name="viewport" content="width=device-width"><script src="/test/probe.js"></script><body style="background:#0b0c0e;color:#fff;font:20px sans-serif;padding:70px 20px">The page behind', KIND[".html"])
-        if path == "/test/reminder.ics":
-            return self.give(REMINDER.encode(), "text/calendar; charset=utf-8", **({"Content_Disposition": 'attachment; filename="reminder.ics"'} if "file" in self.path else {}))
         if path == "/test/next":
             for _ in range(60):
                 if not self.path.endswith(f"={newest}"):
@@ -220,61 +216,6 @@ def strip():
     return round(sum(sorted(d[at:at + deep])[:3]) / 3)
 
 
-def try_strip():
-    """Which trick makes Safari colour the strip behind the clock again, after the look was switched by hand?"""
-    tricks = {
-        "nothing": "await nap(6000);",
-        "a new theme-color": "const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); m.remove(); await nap(80); document.head.append(n);",
-        "the map leaves its place": "const m = document.querySelector('#map'); m.style.position = 'absolute'; await nap(80); m.style.position = '';",
-        "a bar at the top for a moment": "const d = document.createElement('div'); d.style.cssText = 'position:fixed;z-index:99;top:0;left:0;right:0;height:14px;background:' + (theme.now === 'light' ? '#ffffff' : '#0b0c0e'); document.body.append(d); await nap(400); d.remove();",
-        "a bar at the top that stays": "const d = document.createElement('div'); d.id = 'bar-test'; d.style.cssText = 'position:fixed;z-index:99;top:0;left:0;right:0;height:14px;background:' + (theme.now === 'light' ? '#ffffff' : '#0b0c0e'); document.body.append(d);",
-        "everything away for a moment": "document.querySelector('#bar-test')?.remove(); const e = document.documentElement; e.style.display = 'none'; await nap(60); e.style.display = '';",
-        "another address": "history.replaceState(null, '', location.pathname + '#a'); await nap(100); history.replaceState(null, '', location.pathname);",
-        "scrolled by a point": "document.body.style.cssText = 'height:101%;overflow:visible'; document.documentElement.style.overflow = 'visible'; await nap(60); window.scrollTo(0, 2); await nap(200); window.scrollTo(0, 0); document.body.style.cssText = document.documentElement.style.cssText = '';",
-        "both backgrounds written down": "const c = getComputedStyle(document.querySelector('#map')).backgroundColor; for (const e of [document.documentElement, document.body, document.querySelector('#map')]) e.style.background = c; await nap(300); for (const e of [document.documentElement, document.body, document.querySelector('#map')]) e.style.background = '';",
-    }
-    if (strip() > 128) != (run("return theme.now;", 20) == "light"):  # begin with a look that fits the strip
-        run("theme.set(theme.now === 'light' ? 'dark' : 'light'); await nap(1500);", 20)
-    for name, code in tricks.items():
-        was, before = run("return theme.now;", 20), strip()
-        to = "light" if was == "dark" else "dark"
-        run(f"theme.set('{to}'); await nap(1500);", 20)
-        switched = strip()
-        got, after = run(code + " await nap(1500);", 30), strip()
-        if got:
-            say("STRIP", name, got)
-        works = after > 200 if to == "light" else after < 60
-        say("STRIP", "WORKS" if works else "no   ", name, f"| {was}: {before}, switched to {to}: {switched}, then: {after}")
-        if works and switched != after:
-            picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-strip-{re.sub(r'[^a-z]+', '-', name)}")
-        if not works:  # back to the look that the strip still has
-            run(f"theme.set('{was}'); await nap(800);", 20)
-
-
-REMINDER = "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//over//EN", "BEGIN:VEVENT", "UID:20270104T161100Z-test", "DTSTAMP:20261223T080000Z", "DTSTART:20270104T161100Z", "DTEND:20270104T161600Z", "SUMMARY:Space station",
-                         "DESCRIPTION:West to east\\, 5 min\\, 71° up at most", "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:Space station", "END:VALARM", "END:VEVENT", "END:VCALENDAR"])
-
-
-def try_reminder():
-    """Which way does a pass get into the calendar of an iPhone with the fewest taps? The pictures say it."""
-    blob = f"const u = URL.createObjectURL(new Blob([{json.dumps(REMINDER)}], {{ type: 'text/calendar' }})), a = document.createElement('a'); a.href = u; document.body.append(a); "
-    ways = {"as it is now": blob + "a.download = 'reminder.ics'; a.click();", "not called a download": blob + "a.click();", "the page goes there": blob + "location.href = u;", "a new window": blob + "a.target = '_blank'; a.click();",
-            "from the server": "location.href = '/test/reminder.ics';", "from the server as a file": "location.href = '/test/reminder.ics?file';"}
-    for name, code in ways.items():
-        ctl("terminate", ID, "com.apple.mobilesafari", must=False)
-        time.sleep(3)
-        was = newest
-        show(f"http://localhost:{PORT}/test/reminder.html?{next(number)}")
-        for _ in range(60):
-            if newest > was:
-                break
-            time.sleep(1)
-        time.sleep(3)
-        say("REMINDER", name, "|", run(f"setTimeout(() => {{ {code} }}, 300); return document.title;", 40))
-        time.sleep(6)
-        picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-reminder-{re.sub(r'[^a-z]+', '-', name)}")
-
-
 def show(url):
     for _ in range(5):
         if subprocess.run(["xcrun", "simctl", "openurl", ID, url], capture_output=True, timeout=200).returncode == 0:
@@ -302,6 +243,7 @@ def pages():
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
     step("The window for the account", "over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
     step("More, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
+    check("the strip behind the clock is light too", strip() > 200, strip())
     step("Start page in light", "over.tab('sats'); await nap(3500); return { head: words('#head'), wide: document.documentElement.scrollWidth - innerWidth };", lambda x: x["wide"] <= 0)
     speed = run("let n = 0, t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return Math.round(n / 3);")
     say("pictures a second on this Mac:", speed)
@@ -310,6 +252,12 @@ def pages():
     for n in (20, 40, 60, 80):
         time.sleep(20)
         memory(f"start page after {n} s", n == 80)
+    for name, code, look in (("dark again, like the phone", "theme.set('auto');", ""), ("light, because the phone is", "", "light")):
+        if look:
+            ctl("ui", ID, "appearance", look, must=False)
+        now = run(code + " await nap(2500); return theme.now;")
+        bright = strip()
+        check(f"the page and the strip behind the clock are {name}", (now, bright > 200) == (("light", True) if look else ("dark", False)), (now, bright))
     check("Safari never loaded the page again", len(loads) == first, [round(t - began) for t in loads])
     for name in ("rules", "privacy", "credits"):
         was = given.count("page.js")  # the last file of such a page
@@ -333,12 +281,7 @@ if __name__ == "__main__":
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    if os.environ.get("PART") == "tries":
-        step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
-        try_strip()
-        try_reminder()
-    else:
-        pages()
+    pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)

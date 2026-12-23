@@ -5,8 +5,6 @@ on:
   pull_request:
     paths: ['lab/sky/tools/safari.py', '.github/workflows/sky.yml']
   workflow_dispatch:
-    inputs:
-      part: { description: 'pages: everything. tries: what is still being tried out', type: choice, options: [pages, tries], default: pages }
 permissions:
   contents: read
 concurrency:            # a newer version of the same pull request stops the test of the older one
@@ -16,8 +14,6 @@ jobs:
   safari:
     runs-on: xcode-27     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 30
-    env:
-      PART: ${{ inputs.part || 'pages' }}
     steps:
       - uses: actions/checkout@v5
       - name: Newest Xcode, and the clock of Bucharest

@@ -440,6 +440,7 @@ export function select(o, fly) {
   S.sel = o; S.follow = false; if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); }
   const own = marks.owns(o), putting = !!o && o.kind === 'put'; $('#home').hidden = !!o; $('#card').hidden = !o || own; $('#mark').hidden = !own || putting; $('#put').hidden = !putting; $('#pin').classList.toggle('on', putting);
   const html = document.documentElement.classList, shape = putting ? 'put' : o && o.kind === 'plane' ? 'plane' : ''; html.toggle('putting', putting); html.toggle('flight', shape === 'plane'); if (shape !== S.shape) { S.shape = shape; if (shape !== 'plane') even(); } // a plane's card stands a little higher, so that both airports are seen
+  if (shape === 'plane') paintCard(); // first, because the map wants to know how high it gets
   if (o) calm(), $('#scroll').scrollTo({ top: wide() || putting ? 0 : Math.min($('#scroll').scrollTop, innerHeight * .3) });
   launch.clear($('#card-more')); $('#card').classList.toggle('on-air', !!o && o.kind === 'rocket' && launch.onAir(rocketOf(o.id), Date.now())); if (o && o.kind === 'sat') { about.read(() => { if (S.sel && S.sel.kind === 'sat') paintCard(); }); worker.postMessage({ do: 'about', key: 1, ids: [o.i] }); askTrack(); if (shines(o.i)) worker.postMessage({ do: 'passes', bright: true, key: 'sel ' + o.i, ids: [S.sats.ids[o.i]], lat: S.spot.lat, lon: S.spot.lon, h: S.spot.height, from: Date.now() + S.skew, hours: 72 }); }
   if (o && fly === 'whole' && wholeWay()) { /* the camera is on its way */ } else if (o && fly) { const v = placeOf(o, now()); if (v) { const g = offGlobe(v); flyTo({ center: [g.lon, g.lat], zoom: o.kind === 'rocket' ? Math.max(earth.map.getZoom(), 5) : o.kind === 'plane' || o.kind === 'mark' ? Math.max(earth.map.getZoom(), 8) : Math.min(seeZoom(g.km, g.lat), Math.max(homeZoom(g.lat), Math.min(earth.map.getZoom(), 3))), duration: 1500 }); } }
@@ -498,9 +499,14 @@ function paintCard() {
   const pb = $('#card-pic'); pb.hidden = !pic; if (pic) show(pb, pic[0], Math.round(Math.min(170, $('#sheet').clientWidth * .4)), 112, pic[1]);
   set($('#card-t'), title); set($('#card-w'), what); set($('#card-m'), tale); $('#card-m').hidden = !tale; const h = $('#card-h'); h.hidden = !st || !(st.head || st.say); if (st) { set(h.firstChild, st.head); set(h.lastChild, st.say); } const s = $('#card-s'); set(s, see ? see.why + (see.yes ? '' : '.') : ''); s.classList.toggle('yes', !!(see && see.yes));
   go.textContent = o.kind === 'place' ? 'Put a marker here' : 'Point me to it'; go.disabled = o.kind !== 'place' && !(r && r.alt > 0); go.hidden = o.kind === 'rocket';
-  air.paintTrip($('#card-trip'), trip, t); const cw = $('#card-way'); cw.hidden = $('#card-trip').hidden; if (!cw.hidden) set(cw, o.whole ? 'Back to the plane' : 'Show the whole way');
+  air.paintTrip($('#card-trip'), trip, t); tall($('#card-trip')); const cw = $('#card-way'); cw.hidden = $('#card-trip').hidden; if (!cw.hidden) set(cw, o.whole ? 'Back to the plane' : 'Show the whole way');
   const dl = $('#card-f'), rowsF = f.filter((q) => q[1]); if (dl.children.length !== rowsF.length || dl.dataset.k !== rowsF.map((q) => q[0]).join()) { dl.replaceChildren(); dl.dataset.k = rowsF.map((q) => q[0]).join(); for (const [a] of rowsF) { const d = el('div'); d.append(el('dt', '', a), el('dd')); dl.append(d); } }
   rowsF.forEach((q, i) => set(dl.children[i].lastChild, q[1])); set($('#card-src'), src); if (rocket) launch.paint($('#card-more'), rocket, Date.now(), cargo(rocket), title); else launch.clear($('#card-more'));
+}
+// On a phone the card of a plane stands so high that the time of the landing is in sight, however long the names are.
+let tallest = 0; function tall(trip) {
+  if (wide() || $('#scroll').scrollTop > 40) return; const h = trip.hidden ? 0 : Math.ceil(trip.getBoundingClientRect().bottom - $('#sheet').getBoundingClientRect().top) + 11;
+  if (h !== tallest) document.documentElement.style.setProperty('--tall', (tallest = h) + 'px');
 }
 // Is this ship at its station? Both orbits are known to a few kilometres.
 function moored(i) { const v = earth.satAt(i); return !!v && S.stations.some((k) => { const q = earth.satAt(k); return !!q && Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]) * EARTH_KM < 30; }); }
@@ -573,8 +579,9 @@ let tip = null;
 function hover(pt) {
   const o = pt && S.k1 ? under(pt, 9) : null; $('#map').classList.toggle('over', !!o);
   if (!o || o.kind === 'mark' || o.kind === 'draft') { if (tip) { tip.remove(); tip = null; } return; }
-  if (!tip) { tip = el('div', 'tag'); tip.append(el('span')); box.append(tip); }
-  tip.firstChild.textContent = o.kind === 'sat' ? satTitle(o.i).title : o.kind === 'rocket' ? rocketName(rocketOf(o.id)) : W.planeWords(S.planes.list.find((q) => q.hex === o.hex) || {}).title; tip.style.transform = `translate(${pt.x}px,${pt.y + 16}px)`;
+  if (!tip) { tip = el('div', 'tag'); const s = el('span'); s.append(document.createTextNode(''), el('small')); tip.append(s); box.append(tip); }
+  const p = o.kind === 'plane' && S.planes.list.find((q) => q.hex === o.hex), s = tip.firstChild; s.firstChild.data = o.kind === 'sat' ? satTitle(o.i).title : o.kind === 'rocket' ? rocketName(rocketOf(o.id)) : W.planeWords(p || {}).title; s.lastChild.textContent = p ? air.route(p) : '';
+  tip.classList.toggle('flip', pt.x + s.offsetWidth + 24 > innerWidth); tip.style.transform = `translate(${pt.x}px,${pt.y + 16}px)`;
 }
 
 /* ---------- time ---------- */
@@ -596,7 +603,7 @@ function loop(ts) {
     if (!S.k2 && t > S.k0.t + len * .35) ask(S.k1.t + stepNow());
   } else if (S.layer !== 'planes') return; // without satellites only planes move
   const px = 7.6 * S.speed * 512 * 2 ** earth.map.getZoom() / 40075, gap = E.clamp(300 / px, 30, 1000); if (ts - lastTick < gap || look.isOpen || up.isOpen) return; lastTick = ts;
-  if (S.follow && S.sel && ts > gliding) { const v = placeOf(S.sel, t); if (v && !earth.map.isZooming()) { const g = offGlobe(v); earth.map.setCenter([g.lon, E.clamp(g.lat, -85, 85)]); } }
+  if (S.follow && S.sel && ts > gliding + (earth.map.isMoving() ? 400 : 0)) { const v = placeOf(S.sel, t); if (v && !earth.map.isZooming()) { const g = offGlobe(v); earth.map.setCenter([g.lon, E.clamp(g.lat, -85, 85)]); } } // a slow phone may need a little longer to arrive
   earth.map.triggerRepaint();
 }
 setInterval(() => {

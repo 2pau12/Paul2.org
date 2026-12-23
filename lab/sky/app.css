@@ -216,6 +216,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .trip b { font-size: 29px; line-height: 1; font-weight: 720; letter-spacing: -.01em; }
 .trip .town { margin-top: 6px; font-size: 15px; font-weight: 580; line-height: 1.25; }
 .trip .town + span:not(:empty) { margin-top: 2px; font-size: 14px; color: var(--dim); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.trip div:first-child .town + span { margin-right: -36px; } .trip div:last-child .town + span { margin-left: -36px; } /* below the time left there is room, so "lands about 11:50 AM" stays on one line */
 .trip i { position: relative; height: 29px; --p: 0; }
 .trip i::before, .trip s { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 3px; border-radius: 2px; background: var(--line); }
 .trip s { right: auto; width: calc(var(--p) * 100%); background: var(--sun); }
@@ -271,7 +272,7 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .putting { --peek: 326px; --bar: 0px; }
 .putting #tabs, .putting #time { display: none; }
 .news { --peek: 318px; }
-.flight { --peek: 284px; }
+:root.flight { --peek: max(var(--flight, 284px), min(var(--tall, 0px), 50dvh)); }
 .putting .tag.you span { visibility: hidden !important; }
 
 /* looking up */
@@ -389,7 +390,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   [data-page=sats] #fast { display: flex !important; }
   #credit { position: fixed; left: calc(var(--L) + var(--card) + 24px); right: var(--R); bottom: 9px; text-align: right; font-size: 10.5px; }
   .list li > button:hover b, .text:hover, .menu a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .putting, .news, .flight { --peek: 0px; }
+  .putting, .news, :root.flight { --peek: 0px; }
   .putting #tabs { display: flex; }
   #account { width: 460px; height: auto; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
   #account form { max-width: none; }
@@ -407,11 +408,11 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #fast { display: none !important; } #tools .pc { display: none !important; }
   #tools { bottom: 62px; } #credit { font-size: 9.5px; }
 }
-@media (max-height: 700px) and (max-width: 859px) and (orientation: portrait) { :root { --peek: 208px; } .flight { --peek: 270px; } }
-@media (max-height: 590px) and (max-width: 859px) and (orientation: portrait) { .flight { --peek: 238px; } }
+@media (max-height: 700px) and (max-width: 859px) and (orientation: portrait) { :root { --peek: 208px; --flight: 270px; } }
+@media (max-height: 590px) and (max-width: 859px) and (orientation: portrait) { :root { --flight: 238px; } }
 @media (max-width: 359px) { #tabs { padding: 0 4px var(--safe-b); grid-template-columns: 1.15fr 1fr 1.75fr 1fr .9fr; } #tabs button { font-size: 11px; } #tabs .go { font-size: 14.5px; gap: 5px; } }
 /* very small, or zoomed in very far by somebody who needs large letters */
-@media (max-height: 460px) and (max-width: 559px) { :root { --peek: min(208px, 38dvh); } }
+@media (max-height: 460px) and (max-width: 559px) { :root, :root.flight { --peek: min(208px, 38dvh); } }
 @media (max-width: 300px) {
   #tabs { padding: 0 2px var(--safe-b); grid-template-columns: 1.2fr 1fr 46px 1fr 1fr; } #tabs button { font-size: 10px; letter-spacing: -.02em; } #tabs .go { font-size: 0; gap: 0; }
   #tools { right: 6px; bottom: calc(var(--bar) + var(--peek) + 8px); } #find { right: 6px; }

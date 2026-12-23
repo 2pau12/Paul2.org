@@ -23,7 +23,7 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
 steps, waiting, answers, number, began = {}, queue.Queue(), {}, itertools.count(1), time.time()
-loads, seen = [], set()  # when the page was loaded; crash reports that were printed
+loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
 PROBE = """
@@ -87,6 +87,7 @@ class Page(BaseHTTPRequestHandler):
         if PAGE not in file.parents or not file.is_file():
             return self.give(b"not here", status=404)
         body = file.read_bytes()
+        given.append(file.name)
         if file.name == "index.html":
             loads.append(time.time())
             body = body.replace(b"<head>", b'<head><script src="/test/probe.js"></script>', 1)
@@ -254,7 +255,7 @@ def pages():
     step("A video of a launch", "const l = over.S.launches.find((q) => (q.vid || []).some((v) => v.yt)); if (!l) return 'no video now'; over.select({ kind: 'rocket', id: l.uid }, true); await nap(2500); const b = document.querySelector('.screen button'); if (!b) return 'no player: ' + l.n; b.scrollIntoView({ block: 'center' }); b.click(); await nap(12000); const f = document.querySelector('.screen iframe'); return { of: l.n, player: f.src, size: [f.clientWidth, f.clientHeight] };", lambda x: isinstance(x, str) or x["size"][0] > 200)
     step("The space station", "over.tab('sats'); await nap(600); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(5000); return { title: words('#card-t'), facts: words('#card-f') };", lambda x: "station" in x["title"])
     step("Scroll up", "over.select(null); await nap(500); document.querySelector('#up-go').click(); await nap(1500); [...document.querySelectorAll('#up-f button')].find((q) => q.textContent === 'Station').click(); await nap(5000); return { km: Math.round(over.up.km), what: words('#up-z') };", lambda x: 380 < x["km"] < 450)
-    step("Look up", "document.querySelector('#up-x').click(); await nap(700); await over.look.open(null); await nap(4000); over.look.aimAt(180, 40, 62); await nap(2500); return { open: over.look.isOpen };", lambda x: x["open"])
+    step("Look up", "document.querySelector('#up-x').click(); await nap(700); await over.look.open(null); await nap(4000); over.look.aimAt(180, 40, 62); await nap(2500); return { open: over.look.isOpen, awake: over.look.awake, can: !!navigator.wakeLock };", lambda x: x["open"])
     step("Search", "over.look.close(); await nap(700); document.querySelector('#find').click(); const q = document.querySelector('#q'); q.value = 'paris'; q.dispatchEvent(new Event('input', { bubbles: true })); await nap(2500); return words('#hits');", lambda x: (x or "").startswith("Paris"))
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
     step("The window for the account", "over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
@@ -269,8 +270,14 @@ def pages():
         memory(f"start page after {n} s", n == 80)
     check("the page was loaded once", len(loads) == 1, len(loads))
     for name in ("rules", "privacy", "credits"):
+        was = given.count("page.js")  # the last file of such a page
         run(f"setTimeout(() => {{ location.href = '{name}.html'; }}, 100);", 5) if name == "rules" else show(f"http://localhost:{PORT}/{name}.html")
-        time.sleep(5)
+        for _ in range(60):
+            if given.count("page.js") > was:
+                break
+            time.sleep(1)
+        check(f"the page {name}", given.count("page.js") > was, given[-5:])
+        time.sleep(4)
         picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{name}")
     crashes()
 

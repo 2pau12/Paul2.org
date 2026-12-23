@@ -78,6 +78,9 @@ function loaded(name) { let im = kept.get(name); if (!im) { im = new Image(); im
 export function drawAbove(x, name, px, py, w, turn) { // from above or below, turned the way it flies
   const im = loaded('icons'), i = ICONS.indexOf(name), c = im && im.naturalWidth / COLS; if (!im) return false; x.save(); x.translate(px, py); x.rotate(turn); x.drawImage(im, i % COLS * c, Math.floor(i / COLS) * c, c, c, -w / 2, -w / 2, w, w); x.restore(); return true;
 }
+export function drawBelow(x, name, px, py, w, turn) { // a plane high over you, seen from below
+  const im = loaded('under-' + name); if (!im) return drawAbove(x, name, px, py, w, turn); x.save(); x.translate(px, py); x.rotate(turn); x.drawImage(im, -w / 2, -w / 2, w, w); x.restore(); return true;
+}
 export function drawPlane(x, name, px, py, w, deg, tilt) { // from the side, the way it is turned to you
   const im = loaded(name); if (!im) return false; const d = ((deg + 540) % 360 + 360) % 360 - 180, k = Math.round(Math.abs(d) / (180 / (TURNS - 1))), a = im.naturalWidth / TURNS, h = w * SHAPE; x.save(); x.translate(px, py); x.rotate(tilt); if (d < 0) x.scale(-1, 1); x.drawImage(im, k * a, 0, a, im.naturalHeight, -w / 2, -h / 2, w, h); x.restore(); return true;
 }

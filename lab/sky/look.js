@@ -5,7 +5,7 @@ import * as W from './words.js';
 import * as T from './truth.js';
 import { behindHorizon } from './horizon.js';
 import { basisOf, turn, makeNorth } from './north.js';
-import { big, drawAbove, drawPlane, inside, planeThing } from './things.js';
+import { big, drawAbove, drawBelow, drawPlane, inside, planeThing } from './things.js';
 import { route } from './flight.js';
 import { tr, town } from './tongue.js';
 
@@ -27,9 +27,15 @@ function colours(alt, cover) {
 export function makeLook(app) { // app: { S, now, live, keep, earth, light, next, track, overNow, satHere, planesNow, titleOf, select, stations, cloud, highWords, said, later, declination, closed, arrow }
   /* ---------- what it is made of ---------- */
   const box = el('div', 'look'), cv = el('canvas'), x = cv.getContext('2d'), video = el('video'), close = el('button', 'pill', tr('Close')), bar = el('div', 'bar'), tools = el('div', 'tools'), camB = el('button', 'pill cam', tr('Camera')), undo = el('button', 'pill', tr('Undo turn'));
-  const dir = el('p', 'where'), then = el('p', 'then'), low = el('div', 'low'), hint = el('p', 'hint'), card = el('div', 'got'), open = el('button', 'open'), t1 = el('b'), t2 = el('span'), t3 = el('em'), pic = el('span', 'pic'), off = el('button', 'x'), signs = el('div', 'signs'), head = el('h2'), text = el('p'), rows = el('ol');
+  const dir = el('p', 'where'), then = el('p', 'then'), low = el('div', 'low'), hint = el('p', 'hint'), card = el('div', 'got'), open = el('button', 'open'), t1 = el('b'), t2 = el('span'), t3 = el('em'), pic = el('span', 'pic'), off = el('button', 'x'), signs = el('div', 'signs'), head = el('h2'), text = el('p'), rows = el('ol'), which = el('div', 'which');
   box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', tr('Look up')); hint.setAttribute('role', 'status'); off.setAttribute('aria-label', tr('Let go of it')); video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.hidden = true;
-  tools.append(undo, camB); then.append(el('span', 'yes')); open.append(t1, t2, t3, pic); card.append(open, off); signs.append(head, text, rows); low.append(hint, card, signs); bar.append(close, dir, tools); box.append(video, cv, bar, then, low); document.body.append(box);
+  tools.append(undo, camB); then.append(el('span', 'yes')); open.append(t1, t2, t3, pic); card.append(open, off); signs.append(head, text, rows); low.append(hint, card, signs, which); bar.append(close, dir, tools); box.append(video, cv, bar, then, low); document.body.append(box);
+
+  // Only planes, only satellites with the space stations, or both. Sun and Moon stay, they are where you can check the direction.
+  let only = ''; const shows = (kind) => !only || kind === only || kind === 'body';
+  which.setAttribute('role', 'radiogroup'); which.setAttribute('aria-label', tr('What you want to see'));
+  for (const [k, s] of [['plane', tr('Planes')], ['', tr('Both')], ['sat', tr('Satellites')]]) { const b = el('button', '', s); b.setAttribute('role', 'radio'); b.kind = k; b.onclick = () => { app.keep.set('look-only', k); choose(k); }; which.append(b); }
+  function choose(k) { only = k; for (const b of which.children) b.setAttribute('aria-checked', b.kind === k); if ([target, got, last && last.o].some((o) => o && !shows(o.kind))) letGo(); lastList = lastWords = planetsAt = 0; }
 
   let w = 0, h = 0, d = 1, fov = 66, B = null, az = 180, alt = 38, isOpen = false, frame = 0, hold = null, glide = null, begun = 0;
   let target = null, got = null, last = null, ring = null, snap = 0, speed = 0; // snap: when the circle closed around something. target: what somebody asked for. got: what the circle has hold of. last: what it had before the phone was taken down
@@ -71,38 +77,39 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   const PLANETS = ['Venus', 'Jupiter', 'Mars', 'Saturn']; let planets = [], planetsAt = 0; // no stars, but these four get mistaken for satellites
   function refresh(t) {
     const S = app.S, date = new Date(t); L = T.light(date, S.spot, 'town'); sun = T.sunFixed(date); const c = app.cloud(t), v = T.veil(c), open = v !== 'clouds' && v !== 'fog', out = [];
-    for (const o of app.overNow(t)) {
+    if (shows('sat')) for (const o of app.overNow(t)) {
       const fl = S.sats.flag[o.i], st = app.stations().includes(o.i), bright = !!(fl & 128) || st || S.rows.some((q) => q.i === o.i); if ((fl & 127) === 1 && !st) continue; const r = bright || (target && target.i === o.i) ? app.satHere(o.i, t) : null;
       out.push({ kind: 'sat', i: o.i, st, bright, r, km: o.km, see: r ? T.seeSat({ name: S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright }, L, v, date, S.spot) : null });
     }
     list = out.sort((a, b) => b.km - a.km); // the near ones lie on top
     const G = app.earth(); if (G.sky && (G.sky.lat !== S.spot.lat || G.sky.lon !== S.spot.lon)) G.stand({ lat: S.spot.lat, lon: S.spot.lon, high: TOWER }); // on a walk the ground comes along
-    if (Math.abs(t - planetsAt) > 2e4) { planetsAt = t; planets = L.sun.alt > -2 ? [] : PLANETS.map((n) => ({ ...E.body(n, date, S.spot), mag: E.brightness(n, date).mag })).filter((q) => q.alt > 5 && q.mag + E.dimmed(q.alt) < L.limit - .5); }
+    if (Math.abs(t - planetsAt) > 2e4) { planetsAt = t; planets = L.sun.alt > -2 || !shows('sat') ? [] : PLANETS.map((n) => ({ ...E.body(n, date, S.spot), mag: E.brightness(n, date).mag })).filter((q) => q.alt > 5 && q.mag + E.dimmed(q.alt) < L.limit - .5); }
     const dark = L.sun.alt < -2; bodies = [{ name: 'Sun', r: L.sun, yes: L.sun.alt > 0 && open }, { name: 'Moon', r: L.moon, yes: L.moon.alt > 1 && open && L.moon.lit > (dark ? .03 : .3) }, ...planets.map((q) => ({ name: q.name, r: q, yes: open, planet: true }))].filter((q) => q.r.alt > -1).map((q) => ({ kind: 'body', ...q, v: E.dirOf(q.r.az, q.r.alt) }));
     // The signs: what is worth turning to, the best first. Only when nothing can be seen, what is hidden comes.
     const all = []; for (const o of list) if (o.see && (o.see.yes || o.st)) all.push({ o, yes: o.see.yes, rank: o.see.yes ? (o.st ? 0 : 30 + o.see.mag * 4) : 160 });
     for (const o of near(t)) if (o.r.alt > 4 && (o.see.yes || o.r.km < 60)) all.push({ o, yes: o.see.yes, rank: o.see.yes ? 5 + o.r.km : 100 + o.r.km });
-    all.sort((a, b) => a.rank - b.rank); offers = (all.some((q) => q.yes) ? all.filter((q) => q.yes) : all).slice(0, 3); paint(t, c);
+    all.sort((a, b) => a.rank - b.rank); offers = (all.some((q) => q.yes) ? all.filter((q) => q.yes) : all).slice(0, h < 620 ? 2 : 3); paint(t, c);
   }
   function paint(t, c) { // sky and ground take the light of this moment
     const G = app.earth(), cover = c ? (c.fog ? 1 : c.c / 100) : 0, s = L.sun; day = s.alt > -1.5; if (!G.sky) return; Object.assign(G.sky, colours(s.alt, cover), { sun: E.dirOf(s.az, s.alt), cover: E.clamp(cover, 0, 1), haze: c && c.fog ? 6 : day ? 34 : 40, dim: day ? E.clamp((9 - s.alt) / 18, 0, .5) : 0, drift: t / 4e5 % 100 }); app.light(day);
   }
-  const near = (t) => { const v = T.veil(app.cloud(t)); return app.planesNow(t).filter((o) => o.r.km < 110 || (target && target.hex === o.p.hex)).map((o) => ({ kind: 'plane', hex: o.p.hex, p: o.p, r: o.r, v: E.dirOf(o.r.az, o.r.alt), see: T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, v) })); };
+  const near = (t) => { if (!shows('plane')) return []; const v = T.veil(app.cloud(t)); return app.planesNow(t).filter((o) => o.r.km < 110 || (target && target.hex === o.p.hex)).map((o) => ({ kind: 'plane', hex: o.p.hex, p: o.p, r: o.r, v: E.dirOf(o.r.az, o.r.alt), see: T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, v) })); };
   const same = (a, b) => !!a && !!b && a.kind === b.kind && a.i === b.i && a.hex === b.hex && a.name === b.name;
   const find = (q) => (q.kind === 'plane' ? flight : q.kind === 'body' ? bodies : list).find((o) => same(o, q)) || null;
   const where = (o, t) => (o.kind === 'sat' ? vecSat(o.i, t) : o.v), sees = (o) => (o.kind === 'body' ? o.yes : !!o.see && o.see.yes);
 
   /* ---------- drawing ---------- */
-  const disc = (p, r, color) => { x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fillStyle = color; x.fill(); }, mark = (o, p, r) => { if (inView(p, r)) seen.push({ o, p, r }); };
+  const disc = (p, r, color) => { x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fillStyle = color; x.fill(); }, mark = (o, p, r, size = r * 2) => { if (inView(p, r)) seen.push({ o, p, r, size }); };
   const ink = (a) => (day && !cam ? `rgba(16,22,34,${a})` : `rgba(255,255,255,${a})`), under = (a) => (day && !cam ? `rgba(255,255,255,${a})` : `rgba(4,6,10,${a})`);
   const letters = (s, px, py, size, weight, a = 1) => { x.font = `${weight} ${size}px Archivo, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 3; x.lineJoin = 'round'; x.strokeStyle = under(.7); x.strokeText(s, px, py); x.fillStyle = ink(a); x.fillText(s, px, py); };
   // A name stands on a small plate, like a sign: yellow for what your eyes can see now. On the other side of its thing when the edge is close, and never over another name.
   const plate = ([a, c, e, f], r) => { x.beginPath(); x.moveTo(a + r, c); x.arcTo(e, c, e, f, r); x.arcTo(e, f, a, f, r); x.arcTo(a, f, a, c, r); x.arcTo(a, c, e, c, r); x.closePath(); };
-  const name = (s, p, gap, yes, rank) => { if (inView(p, 6)) tags.push({ s, p, gap, yes, rank }); };
+  const beside = (o, r) => (ring && same(o, got) ? Math.max(r, ring[2] + 2) : r) + 5; // the name of the one in the circle stands next to the circle
+  const name = (s, p, gap, yes, rank, size = 13) => { if (inView(p, 6)) tags.push({ s, p, gap, yes, rank, size }); };
   function plates() {
-    const done = words2 = []; x.font = '640 13px Archivo, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    const done = words2 = []; x.textAlign = 'left'; x.textBaseline = 'middle';
     for (const q of tags.sort((a, b) => a.rank - b.rank)) {
-      const n = x.measureText(q.s).width + 12, at = (left) => { const a = left ? q.p[0] - q.gap - n : q.p[0] + q.gap; return [a, q.p[1] - 11, a + n, q.p[1] + 11]; }, bad = (b) => b[0] < 4 || b[2] > w - 4 || done.some((r) => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]); let b = at(false); if (bad(b)) b = at(true); if (bad(b)) continue; done.push(b);
+      x.font = `640 ${q.size}px Archivo, sans-serif`; const n = x.measureText(q.s).width + 12, m = q.size * .85, at = (left) => { const a = left ? q.p[0] - q.gap - n : q.p[0] + q.gap; return [a, q.p[1] - m, a + n, q.p[1] + m]; }, bad = (b) => b[0] < 4 || b[2] > w - 4 || done.some((r) => b[0] < r[2] && b[2] > r[0] && b[1] < r[3] && b[3] > r[1]); let b = at(false); if (bad(b)) b = at(true); if (bad(b)) continue; done.push(b);
       plate(b, 5); x.fillStyle = q.yes ? YELLOW : 'rgba(16,17,20,.82)'; x.fill(); x.fillStyle = q.yes ? '#0f1012' : '#f6f7f8'; x.fillText(q.s, b[0] + 6, q.p[1] + .5);
     }
   }
@@ -128,21 +135,23 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     for (const o of bodies) {
       const p = project(o.v); if (!p || !inView(p, 40)) continue; const r = o.name === 'Sun' ? 13 : o.name === 'Moon' ? 11 : 3;
       if (cam) { x.beginPath(); x.arc(p[0], p[1], r + 6, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke(); } else if (o.name === 'Moon') moon(o, p, r); else disc(p, r, o.planet ? '#fff3cf' : '#fffdf4');
-      name(NAMES[o.name], p, r + 7, false, o.planet ? 40 : 90); mark(o, p, r);
+      name(NAMES[o.name], p, beside(o, r + 2), false, o.planet ? 40 : 90); mark(o, p, r);
     }
   }
   function moon(o, p, r) { // the part of it that shines, on its real side
     const s = E.dirOf(L.sun.az, L.sun.alt), q = project(unit(mix(o.v, s, .03))), k = o.r.lit; if (!q) return; x.save(); x.translate(p[0], p[1]); x.rotate(Math.atan2(q[1] - p[1], q[0] - p[0])); if (!day) { x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = 'rgba(150,156,170,.22)'; x.fill(); }
     x.beginPath(); x.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); x.ellipse(0, 0, Math.abs(1 - 2 * k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k < .5); x.fillStyle = day ? 'rgba(255,255,255,.85)' : '#f1f0ea'; x.fill(); x.restore();
   }
-  // Every satellite is drawn as what it is, the farther away the smaller, with a short tail so that you see where it flies.
+  // Near is large and far away is small. A plane twice as far away is a little more than half as large, almost as for your eyes. On a large screen everything is larger, and two fingers bring it closer.
+  const scale = (most) => E.clamp(Math.max(w, h) / 844, .8, 1.35) * E.clamp(cam ? zoom : Math.tan(33 * E.RAD) / Math.tan(fov * E.RAD / 2), .75, most), planeSize = (km) => E.clamp(112 * (7 / km) ** .85, 12, 150) * scale(2.2);
+  // Every satellite is drawn as what it is, with a short tail so that you see where it flies.
   const sized = (km) => E.clamp(36 * (650 / km) ** .72, 9, 40);
   function satellites(t) {
     const there = []; for (const o of list) { const v = vecSat(o.i, t); if (v[2] < 0) continue; const p = project(v); if (p && inView(p, 30)) there.push([o, p, v]); }
     x.lineWidth = 1.3; x.lineCap = 'round'; for (const [from, to, a] of [[5200, 2600, .16], [2600, 0, .4]]) { x.beginPath(); for (const [o] of there) { const p = project(vecSat(o.i, t - from)), q = p && project(vecSat(o.i, t - to)); if (q && Math.hypot(p[0] - q[0], p[1] - q[1]) > .6) { x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); } } x.strokeStyle = ink(a); x.stroke(); }
     for (const [o, p, v] of there) {
-      const k = app.S.things[o.i], yes = sees(o), q = project(vecSat(o.i, t + 4000)), size = Math.max(sized(v[3]), o.st || yes ? 34 : 0) * big(k); x.globalAlpha = yes || o.st || same(o, got) ? 1 : E.clamp(1.2 - v[3] / 2900, .5, 1) * (day ? .7 : 1);
-      if (!drawAbove(x, k, p[0], p[1], size, q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0)) disc(p, 2, ink(.7)); x.globalAlpha = 1; if (o.st || yes) name(app.titleOf(o.i).title, p, size / 2 + 5, yes, o.st ? 0 : 20); mark(o, p, size * .4);
+      const k = app.S.things[o.i], yes = sees(o), q = project(vecSat(o.i, t + 4000)), size = Math.max(sized(v[3]), o.st || yes ? 34 : 0) * big(k) * scale(1.5); x.globalAlpha = yes || o.st || same(o, got) ? 1 : E.clamp(1.2 - v[3] / 2900, .5, 1) * (day ? .7 : 1);
+      if (!drawAbove(x, k, p[0], p[1], size, q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0)) disc(p, 2, ink(.7)); x.globalAlpha = 1; if (o.st || yes) name(app.titleOf(o.i).title, p, beside(o, size / 2), yes, o.st ? 0 : 20); mark(o, p, size * .4, size);
     }
   }
   function planes(t) {
@@ -151,10 +160,11 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
       if (cam || o.r.km > 60 || o.r.alt < 1) continue; const a = project(o.v), b = project(E.dirOf(o.r.az, low(o))); if (!a || !b || (!inView(a, 40) && !inView(b, 40))) continue; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.strokeStyle = ink(.34); x.lineWidth = 1; x.stroke(); x.beginPath(); x.ellipse(b[0], b[1], 5, 2.2, 0, 0, 7); x.fillStyle = ink(.5); x.fill();
     }
     for (const o of flight.sort((a, b) => b.r.km - a.r.km)) {
-      const p = project(o.v); if (!p) continue; const n = E.planeLook(o.p, new Date(t + 3000), app.S.spot), q = project(E.dirOf(n.az, n.alt)), k = planeThing(o.p), size = E.clamp(82 - o.r.km * .6, 26, 82), top = project(E.dirOf(o.r.az, Math.min(89, o.r.alt + 2)));
+      const p = project(o.v); if (!p) continue; const n = E.planeLook(o.p, new Date(t + 3000), app.S.spot), q = project(E.dirOf(n.az, n.alt)), k = planeThing(o.p), size = planeSize(o.r.km), top = project(E.dirOf(o.r.az, Math.min(89, o.r.alt + 2)));
       // low in the sky one sees it from the side, high up from below
-      if (inView(p, 60) && !(o.r.alt < 38 ? drawPlane(x, k, p[0], p[1], size, o.r.track - o.r.az, top ? Math.atan2(top[0] - p[0], p[1] - top[1]) : 0) : drawAbove(x, k, p[0], p[1], size * .8, q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0))) disc(p, 2.4, ink(.9));
-      const s = W.planeWords(o.p); if (o.r.km < 80) name(s.line || s.flight, p, size / 2 + 5, o.see.yes, 5 + o.r.km / 20); mark(o, p, size * .3);
+      x.globalAlpha = same(o, got) ? 1 : E.clamp(1.25 - o.r.km / 200, .7, 1); // the air in between
+      if (inView(p, 100) && !(o.r.alt < 38 ? drawPlane(x, k, p[0], p[1], size, o.r.track - o.r.az, top ? Math.atan2(top[0] - p[0], p[1] - top[1]) : 0) : drawBelow(x, k, p[0], p[1], size * .92, q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0))) disc(p, 2.4, ink(.9)); x.globalAlpha = 1;
+      const s = W.planeWords(o.p); if (o.r.km < (only ? 110 : 80)) name(s.line || s.flight, p, beside(o, size / 2), o.see.yes, 5 + o.r.km / 20, E.clamp(14.4 - o.r.km / 20, 10.5, 14)); mark(o, p, size * .3, size);
     }
   }
   // Where the one in the circle flies in the next minutes.
@@ -184,7 +194,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     circles(); lights(); if (app.S.k1) { if (got && got.kind !== 'body') path(got, t); satellites(t); planes(t); } plates(); ground(); if (!app.S.k1) return;
     // the circle: on what somebody asked for, else on what is in the middle
     const c = [w / 2, h * mid()]; let at = null; if (target) { const o = find(target), p = o && project(where(o, t)); got = o; if (inView(p)) at = p; } else { const b = pick(); if (b && !same(b.o, got)) { snap = performance.now(); if (sees(b.o) && navigator.vibrate && sensor) navigator.vibrate(8); } got = b ? b.o : null; at = b && b.p; }
-    const to = at || c; ring = ring ? [ring[0] + (to[0] - ring[0]) * .3, ring[1] + (to[1] - ring[1]) * .3] : [...to]; x.beginPath(); x.arc(ring[0], ring[1], at ? 27 + 13 * Math.exp((snap - performance.now()) / 75) : 31, 0, 7); if (day && !cam) { x.strokeStyle = 'rgba(16,22,34,.35)'; x.lineWidth = at ? 5 : 3.4; x.stroke(); } x.strokeStyle = at ? YELLOW : '#fff'; x.lineWidth = at ? 2.8 : 1.6; x.stroke();
+    const it = at && seen.find((q) => same(q.o, got)), [x1, y1] = at || c, to = [x1, y1, at ? E.clamp((it ? it.size : 40) * .56 + 4, 24, 80) : 31]; ring = ring ? ring.map((v, i) => v + (to[i] - v) * .3) : to; x.beginPath(); x.arc(ring[0], ring[1], ring[2] + (at ? 13 * Math.exp((snap - performance.now()) / 75) : 0), 0, 7); if (day && !cam) { x.strokeStyle = 'rgba(16,22,34,.35)'; x.lineWidth = at ? 5 : 3.4; x.stroke(); } x.strokeStyle = at ? YELLOW : '#fff'; x.lineWidth = at ? 2.8 : 1.6; x.stroke();
     if (target && got) aim(where(got, t));
   }
   const angle = (v) => { const p = project(v); return p ? Math.atan2(p[0] - w / 2, h * mid() - p[1]) : Math.atan2(dot(v, B.r), dot(v, B.u)); }; // 0: up, 90 degrees: to the right
@@ -203,8 +213,13 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
     else { const r = app.satHere(o.i, t); if (!r) return false; const q = app.titleOf(o.i), s = T.seeSat({ name: app.S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright: o.bright }, L, T.veil(app.cloud(t)), new Date(t), app.S.spot); o.see = s; set(t1, q.title); set(t2, `${q.what} ${tr('{0} high, {1} from you.', app.highWords(r.high), W.far(r.km))}`); set(t3, app.said(s, t)); show(app.S.things[o.i]); }
     t3.className = sees(o) && o.name !== 'Sun' ? 'yes' : ''; open.disabled = o.kind === 'body'; card.classList.toggle('plain', o.kind === 'body'); return true;
   }
+  function nothing(t) { // no plane near you, nothing to be seen: what to say then
+    const s = app.S.planes, sats = () => app.next(t) || tr('Point at a satellite and you see what it is.'); if (only === 'sat') return [app.live() ? tr('No satellite can be seen right now') : tr('No satellite can be seen then'), sats()]; if (!app.live()) return only ? [tr('Planes are only shown live'), ''] : [tr('No satellite can be seen then'), sats()];
+    if (s.state === 'off') return [tr('No signals from planes'), only ? tr('So none are shown, this page never guesses one. It tries again by itself.') : sats()]; if (s.state === 'wait' || Date.now() - s.t > 60000) return [tr('Listening for planes'), only ? '' : sats()];
+    const one = only && app.planesNow(t)[0]; return [tr('No plane is near you right now'), only ? (one ? tr('The closest one is {0} away.', W.far(one.r.km)) : '') : sats()];
+  }
   function sign(t) { // arrows to what can be seen now, like in an airport
-    const yes = offers.some((q) => q.yes), n = offers.length ? '' : app.next(t); set(head, offers.length ? (yes ? (app.live() ? tr('You can see now') : tr('You can see then')) : tr('Near you, but hidden')) : tr('No plane is near you right now')); set(text, n || (offers.length ? '' : tr('Point at a satellite and you see what it is.'))); text.hidden = !!offers.length;
+    const yes = offers.some((q) => q.yes), [a, b] = offers.length ? [yes ? (app.live() ? tr('You can see now') : tr('You can see then')) : tr('Near you, but hidden'), ''] : nothing(t); set(head, a); set(text, b); text.hidden = !b;
     while (rows.children.length > offers.length) rows.lastChild.remove(); while (rows.children.length < offers.length) { const li = el('li'), b = el('button'), a = el('span', 'to'), m = el('span'), v = el('span', 'val'); a.append(app.arrow()); m.append(el('b'), el('span')); b.append(a, m, v); li.append(b); rows.append(li); }
     offers.forEach((q, i) => {
       const b = rows.children[i].firstChild, o = q.o, plane = o.kind === 'plane'; b.onclick = () => take(o); b.classList.toggle('no', !q.yes); set(b.children[1].firstChild, plane ? W.planeWords(o.p).title : app.titleOf(o.i).title);
@@ -269,13 +284,13 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
 
   return {
     open(o) {
-      target = o ? { kind: o.kind, i: o.i, hex: o.hex } : null; isOpen = true; B = null; ring = null; got = last = way = null; L = null; speed = 0; quiet = 0; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const t = app.now(), s = app.S.spot; beyond = behindHorizon(s).map((q) => ({ ...q, n: `${town(q.n)} ${W.far(q.km)}` })); places = []; placesAt = 0;
+      const k = app.keep.get('look-only', ''); choose((k === 'plane' || k === 'sat') && (!o || o.kind === k) ? k : ''); target = o ? { kind: o.kind, i: o.i, hex: o.hex } : null; isOpen = true; B = null; ring = null; got = last = way = null; L = null; speed = 0; quiet = 0; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const t = app.now(), s = app.S.spot; beyond = behindHorizon(s).map((q) => ({ ...q, n: `${town(q.n)} ${W.far(q.km)}` })); places = []; placesAt = 0;
       fix = kept && Date.now() - kept.t < 9e5 && Math.abs(kept.spot.lat - s.lat) < .003 && Math.abs(kept.spot.lon - s.lon) < .004 ? kept.deg : 0; ask(); wake(); if (app.keep.get('cam', false) && navigator.mediaDevices) camera(true); // all of them must be called straight from the tap
       document.documentElement.classList.add('looking'); app.earth().stand({ lat: s.lat, lon: s.lon, high: TOWER }); begun = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : performance.now();
       az = s.lat >= 0 ? 180 : 0; alt = 24; if (app.S.k1) { refresh(t); flight = near(t); const q = (target && find(target)) || (offers[0] && offers[0].o); if (q) { const v = where(q, t); az = azOf(v); alt = E.clamp(altOf(v), 5, 85); } } // without sensors it starts at what was asked for, or at the best there is
       requestAnimationFrame(loop);
     },
     flown, get isOpen() { return isOpen; }, get awake() { return !!awake && !awake.released; }, close: shut, focus() { close.focus({ preventScroll: true }); }, feel, camera, view: () => ({ az, alt, fov }), aimAt(a, b, f) { glide = null; az = a; alt = b; if (f) fov = f; },
-    state: () => ({ got: got && { kind: got.kind, i: got.i, hex: got.hex, name: got.name }, target, lined, fix, off: north.off, acc: north.acc, seen: seen.map((q) => ({ kind: q.o.kind, i: q.o.i, hex: q.o.hex, name: q.o.name, x: q.p[0], y: q.p[1], yes: sees(q.o) })), offers: offers.map((q) => ({ kind: q.o.kind, i: q.o.i, hex: q.o.hex, yes: q.yes })), cam: !!cam }), spotOf: (a, b) => project(E.dirOf(a, b)),
+    state: () => ({ only, got: got && { kind: got.kind, i: got.i, hex: got.hex, name: got.name }, target, lined, fix, off: north.off, acc: north.acc, seen: seen.map((q) => ({ kind: q.o.kind, i: q.o.i, hex: q.o.hex, name: q.o.name, x: q.p[0], y: q.p[1], size: q.size, yes: sees(q.o) })), offers: offers.map((q) => ({ kind: q.o.kind, i: q.o.i, hex: q.o.hex, yes: q.yes })), cam: !!cam }), spotOf: (a, b) => project(E.dirOf(a, b)),
   };
 }

@@ -22,7 +22,8 @@ WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
-steps, waiting, answers, number, began = {}, queue.Queue(), {}, itertools.count(1), time.time()
+steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
+newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
@@ -35,7 +36,7 @@ window.nap = (n) => new Promise((r) => setTimeout(r, n));
 window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
 window.said = (n, x) => fetch('/test/done/' + n, { method: 'POST', body: JSON.stringify(x === undefined ? null : x) });
 window.words = (q) => { const e = document.querySelector(q); return e && e.checkVisibility() ? e.innerText.replace(/\\s*\\n\\s*/g, ' | ') : null; };
-(async () => { for (;;) { try { const r = await fetch('/test/next', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
+(async () => { for (;;) { try { const r = await fetch('/test/next?page=PAGE', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
 """
 
 
@@ -70,16 +71,23 @@ class Page(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
+        global newest
         path = self.path.split("?")[0]
         if path.startswith(("/live/", "/now/", "/api/")):
             return self.pass_on()
         if path == "/test/probe.js":
-            return self.give(PROBE.encode(), KIND[".js"])
+            newest = next(opened)
+            return self.give(PROBE.replace("PAGE", str(newest)).encode(), KIND[".js"])
         if path == "/test/next":
-            try:
-                return self.give(str(waiting.get(timeout=20)).encode())
-            except queue.Empty:
-                return self.give(b"", status=204)
+            for _ in range(60):
+                if not self.path.endswith(f"={newest}"):
+                    time.sleep(.3)
+                    continue
+                try:
+                    return self.give(str(waiting.get(timeout=.3)).encode())
+                except queue.Empty:
+                    pass
+            return self.give(b"", status=204)
         if path.startswith("/test/step/"):
             n = int(re.search(r"\d+", path)[0])
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
@@ -98,6 +106,11 @@ class Page(BaseHTTPRequestHandler):
         if self.path.startswith("/test/done/"):
             answers[int(self.path.rsplit("/", 1)[1])].put(json.loads(body))
         self.give(b"")
+
+
+class Server(ThreadingHTTPServer):
+    def handle_error(self, *_):  # Safari hangs up when it has changed its mind
+        pass
 
 
 def say(*what):
@@ -203,37 +216,6 @@ def strip():
     return round(sum(sorted(d[at:at + deep])[:3]) / 3)
 
 
-def try_strip():
-    """Which trick makes Safari colour the strip behind the clock again, after the look was switched by hand?"""
-    tricks = {
-        "nothing": "await nap(6000);",
-        "a new theme-color": "const m = document.querySelector('meta[name=theme-color]'), n = m.cloneNode(); m.remove(); await nap(80); document.head.append(n);",
-        "the map leaves its place": "const m = document.querySelector('#map'); m.style.position = 'absolute'; await nap(80); m.style.position = '';",
-        "a bar at the top for a moment": "const d = document.createElement('div'); d.style.cssText = 'position:fixed;z-index:99;top:0;left:0;right:0;height:14px;background:' + (theme.now === 'light' ? '#ffffff' : '#0b0c0e'); document.body.append(d); await nap(400); d.remove();",
-        "a bar at the top that stays": "const d = document.createElement('div'); d.id = 'bar-test'; d.style.cssText = 'position:fixed;z-index:99;top:0;left:0;right:0;height:14px;background:' + (theme.now === 'light' ? '#ffffff' : '#0b0c0e'); document.body.append(d);",
-        "everything away for a moment": "document.querySelector('#bar-test')?.remove(); const e = document.documentElement; e.style.display = 'none'; await nap(60); e.style.display = '';",
-        "another address": "history.replaceState(null, '', location.pathname + '#a'); await nap(100); history.replaceState(null, '', location.pathname);",
-        "scrolled by a point": "document.body.style.cssText = 'height:101%;overflow:visible'; document.documentElement.style.overflow = 'visible'; await nap(60); window.scrollTo(0, 2); await nap(200); window.scrollTo(0, 0); document.body.style.cssText = document.documentElement.style.cssText = '';",
-        "both backgrounds written down": "const c = getComputedStyle(document.querySelector('#map')).backgroundColor; for (const e of [document.documentElement, document.body, document.querySelector('#map')]) e.style.background = c; await nap(300); for (const e of [document.documentElement, document.body, document.querySelector('#map')]) e.style.background = '';",
-    }
-    if (strip() > 128) != (run("return theme.now;", 20) == "light"):  # begin with a look that fits the strip
-        run("theme.set(theme.now === 'light' ? 'dark' : 'light'); await nap(1500);", 20)
-    for name, code in tricks.items():
-        was, before = run("return theme.now;", 20), strip()
-        to = "light" if was == "dark" else "dark"
-        run(f"theme.set('{to}'); await nap(1500);", 20)
-        switched = strip()
-        got, after = run(code + " await nap(1500);", 30), strip()
-        if got:
-            say("STRIP", name, got)
-        works = after > 200 if to == "light" else after < 60
-        say("STRIP", "WORKS" if works else "no   ", name, f"| {was}: {before}, switched to {to}: {switched}, then: {after}")
-        if works and switched != after:
-            picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-strip-{re.sub(r'[^a-z]+', '-', name)}")
-        if not works:  # back to the look that the strip still has
-            run(f"theme.set('{was}'); await nap(800);", 20)
-
-
 def show(url):
     for _ in range(5):
         if subprocess.run(["xcrun", "simctl", "openurl", ID, url], capture_output=True, timeout=200).returncode == 0:
@@ -246,6 +228,7 @@ def pages():
     if bad:
         say("Without that the rest makes no sense.", run("return wrong;", 20))
         return crashes()
+    first = len(loads)
     step("Planes", "over.tab('planes'); await until(() => over.S.planes.state === 'live', 30000); await nap(4000); return { head: words('#planes-h'), list: words('#planes'), n: over.S.planes.list.length };", lambda x: x["n"] > 0)
     step("A plane with its route", "const p = over.S.planes.list.find((q) => q.from && q.to && q.ft > 20000) || over.S.planes.list.find((q) => q.from && q.to); if (!p) return 'no plane with a route here now'; window.one = p; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), trip: words('#card-trip'), facts: words('#card-f') };", lambda x: isinstance(x, str) or " left" in (x["trip"] or "") or "landing" in x["trip"])
     step("Its whole way", "if (!window.one) return 'no plane'; document.querySelector('#card-way').click(); await nap(5000); return [...document.querySelectorAll('.tag.pad')].map((e) => e.innerText.replace(/\\n/g, ' '));", lambda x: isinstance(x, str) or len(x) == 2)
@@ -260,6 +243,7 @@ def pages():
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
     step("The window for the account", "over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
     step("More, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
+    check("the strip behind the clock is light too", strip() > 200, strip())
     step("Start page in light", "over.tab('sats'); await nap(3500); return { head: words('#head'), wide: document.documentElement.scrollWidth - innerWidth };", lambda x: x["wide"] <= 0)
     speed = run("let n = 0, t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return Math.round(n / 3);")
     say("pictures a second on this Mac:", speed)
@@ -268,7 +252,13 @@ def pages():
     for n in (20, 40, 60, 80):
         time.sleep(20)
         memory(f"start page after {n} s", n == 80)
-    check("the page was loaded once", len(loads) == 1, len(loads))
+    for name, code, look in (("dark again, like the phone", "theme.set('auto');", ""), ("light, because the phone is", "", "light")):
+        if look:
+            ctl("ui", ID, "appearance", look, must=False)
+        now = run(code + " await nap(2500); return theme.now;")
+        bright = strip()
+        check(f"the page and the strip behind the clock are {name}", (now, bright > 200) == (("light", True) if look else ("dark", False)), (now, bright))
+    check("Safari never loaded the page again", len(loads) == first, [round(t - began) for t in loads])
     for name in ("rules", "privacy", "credits"):
         was = given.count("page.js")  # the last file of such a page
         run(f"setTimeout(() => {{ location.href = '{name}.html'; }}, 100);", 5) if name == "rules" else show(f"http://localhost:{PORT}/{name}.html")
@@ -284,18 +274,14 @@ def pages():
 
 if __name__ == "__main__":
     LIVE = live()
-    threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
+    threading.Thread(target=Server(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
     system, phone = find(*sys.argv[1:3])
     ID = phone["udid"]
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    if os.environ.get("PART") == "strip":
-        step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
-        try_strip()
-    else:
-        pages()
+    pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)

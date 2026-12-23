@@ -48,7 +48,7 @@ export function makeMarks(h) {
   const big = pin(); big.el.classList.add('big'); $('#pin').append(big.el);
   function begin(at) {
     say(''); if (account.me && M.list.length >= M.most) { select(null); h.tab('places'); return say(`You already have ${M.most} markers. Remove one first.`); }
-    $('#put-n').value = ''; select({ kind: 'put' }); const z = h.earth().map.getZoom();
+    $('#put-n').value = ''; h.leave(); select({ kind: 'put' }); const z = h.earth().map.getZoom();
     if (at) h.flyTo({ center: [at.lon, at.lat], zoom: Math.max(z, 13), pitch: 0, duration: 1600 }); else if (z < 9) h.flyTo({ center: [S.spot.lon, S.spot.lat], zoom: S.how === 'gps' ? 14 : 10, pitch: 0, bearing: 0, duration: 2000 });
   }
   function paintPut() {
@@ -57,7 +57,7 @@ export function makeMarks(h) {
   }
   async function put() {
     const c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng), d = { name: $('#put-n').value.trim() || (n ? n.name : 'My marker'), lat: +c.lat.toFixed(5), lon: +(((c.lng + 540) % 360) - 180).toFixed(5) };
-    $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); select(null); h.tab('places'); paintList(); h.tags(); return account.join(d.name); }
+    $('#put-n').blur(); if (!account.me) { M.draft = d; keep.set('draft', d); h.back(); h.tab('places'); paintList(); h.tags(); return account.join(d.name); }
     const b = $('#put-go'); b.disabled = true; await plant(d); b.disabled = false;
   }
   async function plant(d) { const r = await ask('', { body: d }); if (!r) return; M.draft = null; keep.set('draft', null); const m = r.marks[r.marks.length - 1]; select({ kind: 'mark', id: m.id }, true); paintList(); }
@@ -114,7 +114,7 @@ export function makeMarks(h) {
   let sure = 0;
   async function remove() {
     const b = $('#mark-del'), o = M.one; if (Date.now() - sure > 5000) { sure = Date.now(); b.textContent = 'Tap again: it goes, with everything it has seen'; setTimeout(() => { b.textContent = 'Remove this marker'; }, 5000); return; }
-    sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }); b.disabled = false; b.textContent = 'Remove this marker'; if (r) select(null);
+    sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }); b.disabled = false; b.textContent = 'Remove this marker'; if (r) h.back();
   }
 
   /* ----- for the map ----- */
@@ -130,8 +130,8 @@ export function makeMarks(h) {
     paintMark(); if (M.one.at && Date.now() - M.one.at > 60000 && !document.hidden) { M.one.at = Date.now(); if (M.one.log.length <= 200) fetchLog(o.id); }
   }
   $('#marks-new').onclick = () => begin(); $('#marks-in').onclick = () => account.login();
-  $('#put-x').onclick = () => select(null); $('#put-go').onclick = put; $('#put-n').onkeydown = (e) => { if (e.key === 'Enter') put(); }; $('#put-me').onclick = () => { say(''); h.exact(say); }; $('#put-find').onclick = h.openSearch;
-  $('#mark-x').onclick = () => select(null); $('#mark-name').onclick = rename; $('#mark-i').onkeydown = (e) => { if (e.key === 'Enter') rename(); }; $('#mark-del').onclick = remove; $('#mark-more').onclick = async (e) => { e.target.disabled = true; await fetchLog(M.one.id, M.one.log[M.one.log.length - 1].t); e.target.disabled = false; };
+  $('#put-x').onclick = h.back; $('#put-go').onclick = put; $('#put-n').onkeydown = (e) => { if (e.key === 'Enter') put(); }; $('#put-me').onclick = () => { say(''); h.exact(say); }; $('#put-find').onclick = h.openSearch;
+  $('#mark-x').onclick = h.back; $('#mark-name').onclick = rename; $('#mark-i').onkeydown = (e) => { if (e.key === 'Enter') rename(); }; $('#mark-del').onclick = remove; $('#mark-more').onclick = async (e) => { e.target.disabled = true; await fetchLog(M.one.id, M.one.log[M.one.log.length - 1].t); e.target.disabled = false; };
   $('#mark-go').onclick = () => { const m = find(M.one.id); h.stand(m.lat, m.lon, m.name); };
   for (const b of document.querySelectorAll('.acc')) b.onclick = () => (account.me ? account.mine() : account.login());
   return {

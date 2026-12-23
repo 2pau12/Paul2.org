@@ -13,18 +13,60 @@ final class Finger: XCTestCase {
 
     func testAll() {
         continueAfterFailure = true
-        guard find() else { return }
-        sheet()
-        ways()
-        space()
-        lookUp()
-        map()
-        planes()
-        search()
-        login()
-        remind()
-        no()
+        for name in ["L small page over to Safari", "D made in the page", "K small page", "E https", "G over to Safari", "F webcal"] {
+            let short = name.replacingOccurrences(of: " ", with: "-")
+            calendar.terminate()
+            safari.terminate()
+            pause(1)
+            XCUIDevice.shared.system.open(URL(string: "http://localhost:8141/test/ways.html")!)
+            let link = safari.webViews.links[name].firstMatch
+            guard link.waitForExistence(timeout: 60) else { say("NOT: the page is there for \(name): " + labels().joined(separator: ", ")); take("nothing"); continue }
+            pause(1)
+            link.tap()
+            for round in 1...3 {
+                let began = Date()
+                var hit = ""
+                while hit.isEmpty && Date().timeIntervalSince(began) < 30 {
+                    pause(1)
+                    hit = labels().first(where: { l in ["View", "Download", "Open", "Allow", "Continue"].contains(l) || l.hasPrefix("Add") || l.hasPrefix("Subscribe") }) ?? ""
+                }
+                let time = Int(Date().timeIntervalSince(began))
+                let result: String = hit.isEmpty ? "NOTHING in 30 s" : "\(hit) after \(time) s"
+                let all: String = labels().joined(separator: ", ")
+                say("\(name) | \(round) | \(result) | \(all)")
+                take(short + (round == 1 ? "" : "-\(round)"))
+                guard !hit.isEmpty, let b = [safari, calendar, phone].filter({ $0.state == .runningForeground }).map({ $0.buttons[hit].firstMatch }).first(where: { $0.exists }) else { break }
+                b.tap()
+                pause(3)
+                if hit.hasPrefix("Add") { say("\(name) | after \(hit) | " + labels().joined(separator: ", ")); take(short + "-added"); break }
+            }
+        }
+        safari.terminate()
+        calendar.activate()
+        pause(6)
+        for _ in 0..<3 { if let b = ["Continue", "Allow", "Not Now", "Don’t Allow", "OK"].flatMap({ [calendar.buttons[$0].firstMatch, phone.buttons[$0].firstMatch] }).first(where: { $0.exists }) { b.tap(); pause(3) } }
+        take("calendar")
+        say("in the calendar: " + words(calendar).filter { $0.contains("Way ") }.joined(separator: " | "))
         say("END")
+    }
+
+    private let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
+
+    /// Everything that can be read in an app right now, from one picture of it, so that nothing can vanish in between.
+    private func words(_ app: XCUIApplication, _ kinds: Set<XCUIElement.ElementType>? = nil) -> [String] {
+        guard app.state == .runningForeground, let top = try? app.snapshot() else { return [] }
+        var out: [String] = []
+        var todo: [XCUIElementSnapshot] = [top]
+        while let e = todo.popLast() {
+            if !e.label.isEmpty && (kinds == nil || kinds!.contains(e.elementType)) { out.append(e.label) }
+            todo.append(contentsOf: e.children)
+        }
+        return out
+    }
+
+    private func labels() -> [String] {
+        let kinds = Set<XCUIElement.ElementType>([.button, .alert])
+        return words(safari, kinds) + words(calendar, kinds) + Array(words(phone, kinds).prefix(12))
     }
 
     // MARK: what it can do

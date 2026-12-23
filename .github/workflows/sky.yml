@@ -14,6 +14,12 @@ jobs:
   safari:
     runs-on: xcode-27     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, strip]
+    env:
+      PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v5
       - name: Newest Xcode, and the clock of Bucharest

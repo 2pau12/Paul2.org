@@ -268,7 +268,6 @@ def pages():
         time.sleep(20)
         memory(f"start page after {n} s", n == 80)
     check("the page was loaded once", len(loads) == 1, len(loads))
-    try_strip()
     for name in ("rules", "privacy", "credits"):
         run(f"setTimeout(() => {{ location.href = '{name}.html'; }}, 100);", 5) if name == "rules" else show(f"http://localhost:{PORT}/{name}.html")
         time.sleep(5)
@@ -285,7 +284,11 @@ if __name__ == "__main__":
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
     show(f"http://localhost:{PORT}/")
-    pages()
+    if os.environ.get("PART") == "strip":
+        step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
+        try_strip()
+    else:
+        pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"
         subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)
@@ -293,4 +296,5 @@ if __name__ == "__main__":
         print(subprocess.run(["base64", "-i", str(small)], capture_output=True, text=True).stdout.strip())
         print("END", flush=True)
     say(len(bad), "wrong")
+    ctl("shutdown", ID, must=False)  # a phone that still runs can keep GitHub's machine from ending
     sys.exit(1 if bad else 0)

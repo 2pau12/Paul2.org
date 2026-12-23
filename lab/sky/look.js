@@ -29,6 +29,12 @@ export function northOf(old, heading, { u, f }) { // old: { off, n } or null
   if (d > 70 && u[2] > .2 && u[2] < .9 && f[2] < 0) return (old.far = (old.far || 0) + 1) > 40 ? { off: top, n: 1 } : old; // it was wrong from the start: begin again
   return { off: E.norm360(old.off + E.diff180(w, old.off) * Math.max(.008, 1 / (old.n + 1)) * k), n: old.n + 1 };
 }
+// Until the compass has found itself it says nothing but zeros, or it says that it only guesses (an accuracy below 0). The first good answer replaces all guesses.
+export function hear(old, heading, accuracy, turned) { // old: what northOf said last, and if that was good
+  if (!heading && !accuracy) return old; const good = !(accuracy < 0); if (old && old.good && !good) return old;
+  if (old && !old.good && good) old = turned.f[2] > 0 ? { off: old.off, n: 0 } : null; // held up already: then the guess still helps to tell the top from the back
+  return Object.assign(northOf(old, heading, turned), { good });
+}
 
 /* ---------- the colour of the sky for the height of the Sun ---------- */
 const SKY = [[-18, [6, 9, 17], [27, 32, 45]], [-12, [8, 12, 24], [34, 41, 58]], [-7, [13, 21, 42], [70, 74, 96]], [-3, [29, 50, 92], [186, 142, 112]], [0, [48, 86, 142], [226, 176, 132]], [6, [56, 112, 182], [190, 205, 214]], [20, [44, 110, 190], [168, 203, 230]], [90, [36, 100, 184], [160, 200, 232]]];
@@ -50,7 +56,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (e.alpha === null || e.beta === null) return; if (e.type === 'deviceorientation' && abs) return; if (e.type === 'deviceorientationabsolute') abs = true;
     const s = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0, b = basisOf(e.alpha, e.beta, e.gamma, s), flat = basisOf(e.alpha, e.beta, e.gamma);
     if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) { // iPhone: angles start anywhere, the compass says where north is
-      acc = e.webkitCompassAccuracy; if (acc < 0) acc = 99; north = northOf(north, e.webkitCompassHeading, flat);
+      const h = e.webkitCompassHeading, q = e.webkitCompassAccuracy; acc = q < 0 || (!h && !q) ? 99 : q; north = hear(north, h, q, flat);
     } else { north ||= { off: 0, n: 1 }; lost = !(abs || e.absolute); }
     sensor = { b, t: performance.now() };
   }
@@ -61,6 +67,11 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (typeof D.requestPermission === 'function') { try { if (await D.requestPermission() === 'denied') { if (matchMedia('(pointer: coarse)').matches) say("Motion is switched off for this site, so drag to look around.", 5000); return false; } } catch { return false; } }
     return true;
   }
+
+  // Nobody touches a phone that points at the sky, and after half a minute it would go dark. So the screen stays on while this is open.
+  let awake = null, asking = false; const sleep = () => { if (awake) awake.release(); awake = null; };
+  async function wake() { if (!open || asking || document.hidden || !navigator.wakeLock || (awake && !awake.released)) return; asking = true; try { awake = await navigator.wakeLock.request('screen'); if (!open) sleep(); } catch { /* the phone saves its power */ } asking = false; }
+  document.addEventListener('visibilitychange', wake); // it is taken back whenever the page is out of sight
 
   /* ----- everything there is to draw ----- */
   function refresh(t) {
@@ -143,7 +154,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     if (!hold || !fingers.has(e.pointerId)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 2) { const [a, b] = [...fingers.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (cam) zoom = E.clamp(zoom * q / pinch, .6, 1.8); else fov = E.clamp(fov * pinch / q, 14, 110); } pinch = q; return; }
     const k = fov / h, dx = (e.clientX - hold.x) * k, dy = (e.clientY - hold.y) * k; if (sensor) { if (fixing) fix = hold.fix - dx / Math.max(.25, Math.cos(alt * E.RAD)); } else { az = E.norm360(hold.az - dx / Math.max(.2, Math.cos(E.clamp(alt, -80, 80) * E.RAD))); alt = E.clamp(hold.alt + dy, -12, 89.9); }
   });
-  const up = (e) => { fingers.delete(e.pointerId); pinch = 0; if (!fingers.size) hold = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const up = (e) => { fingers.delete(e.pointerId); pinch = 0; if (!fingers.size) hold = null; wake(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('wheel', (e) => { e.preventDefault(); fov = E.clamp(fov * Math.exp(e.deltaY * .0012), 14, 110); }, { passive: false });
   fixB.onclick = () => { fixing = !fixing; fixB.textContent = fixing ? 'Done' : 'Line it up'; box.classList.toggle('fixing', fixing); if (fixing) { set(hint, 'Drag until the picture matches the real sky'); } };
   async function camera(on) {
@@ -154,7 +165,7 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
     } catch { say('The camera is switched off for this site.', 4000); }
   }
   camB.onclick = () => camera(!cam);
-  function shut() { open = false; camera(false); box.hidden = true; removeEventListener('deviceorientation', feel); removeEventListener('deviceorientationabsolute', feel); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }
+  function shut() { open = false; camera(false); sleep(); box.hidden = true; removeEventListener('deviceorientation', feel); removeEventListener('deviceorientationabsolute', feel); sensor = null; north = null; lost = false; abs = false; removeEventListener('resize', fit); app.closed(); }
   close.onclick = shut; card.onclick = () => { const o = got; if (!o) return; shut(); app.select(o.kind === 'plane' ? { kind: 'plane', hex: o.p.hex } : { kind: 'sat', i: o.i }, true); };
   addEventListener('keydown', (e) => { if (!open) return; if (e.key === 'Escape') shut(); const s = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (s) { az = E.norm360(az + s[0]); alt = E.clamp(alt + s[1], -12, 89.9); } });
   // Without sensors it starts at something you can see right now, else at the highest plane or a space station.
@@ -166,10 +177,10 @@ export function makeLook(app) { // app: { S, now, overNow, satHere, planesNow, t
   }
   return {
     open(o) {
-      target = o || null; open = true; B = null; lock = null; got = null; fix = 0; L = null; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); const ok = ask(); void ok; const t = app.now(); // must be called straight from the tap
+      target = o || null; open = true; B = null; lock = null; got = null; fix = 0; L = null; box.hidden = false; fit(); addEventListener('resize', fit); decl = app.declination(); ask(); wake(); const t = app.now(); // both must be called straight from the tap
       if (o && o.kind === 'sat') { const r = app.satHere(o.i, t); if (r) { az = r.az; alt = E.clamp(r.alt, 5, 85); } } else if (o && o.kind === 'plane') { const q = app.planesNow(t).find((p) => p.p.hex === o.hex); if (q) { az = q.r.az; alt = E.clamp(q.r.alt, 5, 85); } } else { const b = first(t); az = b ? b.az : app.S.spot.lat >= 0 ? 180 : 0; alt = b ? E.clamp(b.alt, 8, 85) : 38; }
       requestAnimationFrame(loop);
     },
-    aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, close: shut, focus() { close.focus({ preventScroll: true }); }, feel, camera,
+    aimAt(a, b, f) { az = a; alt = b; if (f) fov = f; }, get isOpen() { return open; }, get awake() { return !!awake && !awake.released; }, close: shut, focus() { close.focus({ preventScroll: true }); }, feel, camera,
   };
 }

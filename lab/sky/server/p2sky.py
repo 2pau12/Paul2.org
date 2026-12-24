@@ -193,6 +193,10 @@ class Source:
             self.asked.append((t, what))
             return True
 
+    def left(self):
+        """How much of a day's requests for the map is still there, 0 to 1."""
+        return 1 - sum(q[1] == WIDE for q in list(self.asked)) / max(1, self.wide)
+
     def pace(self):
         """Seconds between two looks at the same area: slower when most of today's requests are used, when many areas are looked at or when the map misses planes, never so slow that planes go missing."""
         n, t = [q[1] for q in list(self.asked)], time.time()
@@ -544,13 +548,13 @@ def wide(want, ip="", look=False):
         mine = [(cells.setdefault((i, j), Cell(i, j)), v) for i, j, v in want]
         for c, _ in [] if look else mine:
             c.wanted = now
-        more, fair = 0, fair_for(ip, 1000, 26, "w") if ip else None
+        more, fair = 0, fair_for(ip, 1000, 30, "w") if ip else None
         for c, room in [] if look else todo([c for c, _ in mine], now):
             if c.busy or now - c.tried < 15:
                 continue
-            x = None  # who is asked: where many planes are missing also the second source, for a few cells
+            x = None  # who is asked: where many planes are missing also the second source, for a few cells. For the last empty ones only while more than half of its day is left
             if s and (not fair or fair(True)):
-                x = next((x for x in (SOURCES if room == FIRST else [s]) if x.wide and x.may(WIDE, room)), None)
+                x = next((x for x in SOURCES if x.wide and (x is s or room == FIRST or now - c.t >= SHOWN and x.left() > .5) and x.may(WIDE, room)), None)
             if room == FIRST and s and x is not s:
                 s.hungry = now
             if not x:

@@ -65,7 +65,7 @@ a:focus, input:focus, button:focus { outline: 3px solid var(--ink); outline-offs
 @media (max-width: 480px) { #town { grid-template-columns: 1fr; } #town-l:not(:empty) { margin-bottom: .3em; } .card { padding: 1.1em 1.15em; margin-top: 8px; margin-bottom: 8px; } }
 @media (max-aspect-ratio: 1/1) and (max-height: 640px) { .demo #pic { display: none; } .demo main { padding-top: calc(2.5 * var(--u)); } }
 @media (max-width: 480px) { #links { font-size: .95em; margin: 0 -1px; } #links a { padding: .4em 2px; margin: 0 3px; } }
-@media (max-width: 480px) { #links a[href="board/"] { display: none; } } /* six links are one too many for a phone */
+@media (max-width: 720px) { #links a:nth-child(2) { display: none; } } /* six links are one too many for a phone or a small tablet: there without the one to the other screen */
 @media (max-width: 360px) { #links { font-size: .87em; margin: 0 -2px; } #links a { padding: .55em 2px; } }
 /* the keyboard of a phone covers half of it: only what one needs for typing stays */
 .typing #bar, .typing #set h2, .typing #set > p:not(#town-m) { display: none; } .typing #town { margin-top: 0; }

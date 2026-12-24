@@ -150,9 +150,10 @@ function flying(t, dt) {
 
 /* ---------- names ---------- */
 // Next to its thing, on the side where there is room, and never over another one. Whoever finds no room stays without a name until there is some.
-let words = [], taken = []; const tags = new Map(), boxes = []; // taken: where the page itself has something
-const look = () => { taken = ['#brand svg', '#clock', '#say', '#quiet', '#credit', '#set', '#ask', '#bar'].map($).filter((e) => e && !e.hidden && (e.id !== 'say' && e.id !== 'quiet' || e.textContent) && (e.id !== 'bar' || demo || document.body.classList.contains('moved'))).map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height).map((b) => [b.left, b.top, b.right, b.bottom]); };
+let words = [], taken = []; const tags = new Map(), boxes = [], signs = []; // taken: where the page itself has something. signs: the letters of the winds
+const look = () => { taken = ['#brand svg', '#clock', '#say', '#quiet', '#credit', '#set', '#ask', '#bar'].map($).filter((e) => e && !e.hidden && (e.id !== 'say' && e.id !== 'quiet' || e.textContent) && (e.id !== 'bar' || demo || document.body.classList.contains('moved'))).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, e.className === 'card']; }).filter((b) => b[2] > b[0] && b[3] > b[1]); };
 function label(o, first) {
+  if (taken.some((b) => b[4] && o.p[0] > b[0] && o.p[0] < b[2] && o.p[1] > b[1] && o.p[1] < b[3])) return; // it is under a card
   const p = o.s.p, way = goes(p), z = clamp(Math.pow(o.size / (128 * u), .6), .6, 1.25) * (first ? 1.22 : .86), q = planeWords(p);
   words.push({ id: p.hex, p: o.p, gap: o.size * .5 + 8 * u, go: o.turn, rank: o.rank, a: o.a, z, gold: o.over, small: way ? way[0] : '', name: way ? way[1] : q.line || lineOf(p), more: !first || demo ? '' : !q.line ? (way ? lineOf(p) : '') : (way || !q.number ? lineOf(p) : q.number) + ', ' + q.what });
 }
@@ -164,7 +165,7 @@ function write(g, q, z) {
   for (const [s, px, bold, color] of rows) { c.font = `${bold} ${px}px ${font}`; c.lineWidth = Math.max(2.5, px * .16); y += px * .58; c.strokeText(s, a, y); c.fillStyle = color; c.fillText(s, a, y); y += px * .58; }
 }
 function names(t, dt) {
-  boxes.length = 0; boxes.push(...taken); for (const q of words) if (q.disc || q.go !== undefined) { const m = q.disc || (q.gap - 8 * u) * .62; boxes.push(Object.assign([q.p[0] - m, q.p[1] - m, q.p[0] + m, q.p[1] + m], { id: q.id })); }
+  boxes.length = 0; boxes.push(...taken, ...signs); for (const q of words) if (q.disc || q.go !== undefined) { const m = q.disc || (q.gap - 8 * u) * .62; boxes.push(Object.assign([q.p[0] - m, q.p[1] - m, q.p[0] + m, q.p[1] + m], { id: q.id })); }
   words.sort((a, b) => b.rank - a.rank); const said = new Set(), m = 7 * u;
   for (const q of words) {
     let g = tags.get(q.id); if (!g) { g = { a: 0, side: 0 }; tags.set(q.id, g); } said.add(q.id); const z = (q.z || .8) * u, says = [q.small, q.name, q.more, q.gold].join('|'); if (g.says !== says || Math.abs(z / g.z - 1) > .1) { g.says = says; g.of = g.side; write(g, q, z); }
@@ -180,7 +181,7 @@ function names(t, dt) {
 const WINDS = tr('N NE E SE S SW W NW').split(' ').filter((_, i) => i % 2 === 0);
 function winds(t) { // at the horizon, or where the picture ends
   const bright = t < turning; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${Math.max(13, 24 * u)}px ${font}`; x.fillStyle = bright ? YELLOW : 'rgba(164,169,177,.6)';
-  WINDS.forEach((s, i) => { const p = at(i * 90, 0), v = [p[0] - mid[0], p[1] - mid[1]], m = Math.max(16, 27 * u), f = Math.min(1, (v[0] > 0 ? w - m - mid[0] : mid[0] - m) / Math.max(1, Math.abs(v[0])), (v[1] > 0 ? h - m - mid[1] : mid[1] - m) / Math.max(1, Math.abs(v[1]))); x.fillText(s, mid[0] + v[0] * f, mid[1] + v[1] * f); });
+  WINDS.forEach((s, i) => { const p = at(i * 90, 0), v = [p[0] - mid[0], p[1] - mid[1]], m = Math.max(16, 27 * u), f = Math.min(1, (v[0] > 0 ? w - m - mid[0] : mid[0] - m) / Math.max(1, Math.abs(v[0])), (v[1] > 0 ? h - m - mid[1] : mid[1] - m) / Math.max(1, Math.abs(v[1]))); const a = mid[0] + v[0] * f, b = mid[1] + v[1] * f, r = Math.max(8, 15 * u); x.fillText(s, a, b); signs[i] = [a - r, b - r, a + r, b + r]; });
 }
 
 /* ---------- the picture, thirty times a second ---------- */

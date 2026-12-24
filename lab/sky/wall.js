@@ -68,7 +68,7 @@ async function load() {
   tried = true; clearTimeout(timer); timer = setTimeout(load, wait); face.news();
 }
 export const fresh = (p) => now() - p.at < Math.min(life(p), 3e5), goes = (p) => (p.from && p.to ? [townOf(p.from), townOf(p.to)] : null);
-export const lineOf = (p) => { const w = planeWords(p); return w.number ? `${w.line || cap(w.what)} ${w.number}` : w.title; };
+export const lineOf = (p) => { const w = planeWords(p), line = w.line || cap(w.what); return !w.number ? w.title : w.number.indexOf(line.toUpperCase()) ? `${line} ${w.number}` : w.number; }; // not "TAP TAP232Y"
 
 /* ---------- a screen that stays on ---------- */
 const awake = () => { if (navigator.wakeLock && spot && !demo && !document.hidden) navigator.wakeLock.request('screen').catch(() => {}); };

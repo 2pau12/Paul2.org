@@ -1001,7 +1001,11 @@ export default {
 
   // index.html, the board
   "Your planes on a TV or an old tablet: oradaro.com/board": "Avioanele tale pe televizor sau pe o tabletă veche: oradaro.com/board",
-  "Put your planes on a TV or an old tablet": "Avioanele tale pe televizor sau pe o tabletă veche",
+  "This sky in your room": "Cerul acesta în camera ta",
+  "On your TV": "Pe televizorul tău",
+  "Always the plane over you": "Mereu avionul de deasupra ta",
+  "On your ceiling": "Pe tavanul tău",
+  "Planes over your bed": "Avioane deasupra patului tău",
   "On TV": "La TV",
   "Oradaro board": "Panoul Oradaro",
   // board/index.html
@@ -1039,6 +1043,7 @@ export default {
   "Turn the sky": "Rotește cerul",
   "Help": "Ajutor",
   "Board": "Panou",
+  "Ceiling": "Tavan",
   "This browser is too old for the sky. Try another device.": "Browserul acesta e prea vechi pentru cer. Încearcă un alt dispozitiv.",
   "Turn it until N points north": "Rotește până când N arată spre nord",
   "No plane over you right now.": "Niciun avion deasupra ta acum.",

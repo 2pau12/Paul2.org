@@ -1001,7 +1001,11 @@ export default {
 
   // index.html, the board
   "Your planes on a TV or an old tablet: oradaro.com/board": "Deine Flugzeuge auf dem Fernseher oder einem alten Tablet: oradaro.com/board",
-  "Put your planes on a TV or an old tablet": "Deine Flugzeuge auf dem Fernseher oder einem alten Tablet",
+  "This sky in your room": "Dieser Himmel in deinem Zimmer",
+  "On your TV": "Auf deinem Fernseher",
+  "Always the plane over you": "Immer das Flugzeug über dir",
+  "On your ceiling": "An deiner Decke",
+  "Planes over your bed": "Flugzeuge über deinem Bett",
   "On TV": "Am TV",
   "Oradaro board": "Oradaro-Tafel",
   // board/index.html
@@ -1039,6 +1043,7 @@ export default {
   "Turn the sky": "Himmel drehen",
   "Help": "Hilfe",
   "Board": "Tafel",
+  "Ceiling": "Decke",
   "This browser is too old for the sky. Try another device.": "Dieser Browser ist zu alt für den Himmel. Versuch es mit einem anderen Gerät.",
   "Turn it until N points north": "Dreh, bis N nach Norden zeigt",
   "No plane over you right now.": "Gerade kein Flugzeug über dir.",

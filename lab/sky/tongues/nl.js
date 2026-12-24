@@ -1001,7 +1001,11 @@ export default {
 
   // index.html, the board
   "Your planes on a TV or an old tablet: oradaro.com/board": "Jouw vliegtuigen op je tv of een oude tablet: oradaro.com/board",
-  "Put your planes on a TV or an old tablet": "Jouw vliegtuigen op je tv of een oude tablet",
+  "This sky in your room": "Deze hemel in je kamer",
+  "On your TV": "Op je tv",
+  "Always the plane over you": "Altijd het vliegtuig boven je",
+  "On your ceiling": "Op je plafond",
+  "Planes over your bed": "Vliegtuigen boven je bed",
   "On TV": "Op tv",
   "Oradaro board": "Oradaro-bord",
   // board/index.html
@@ -1039,6 +1043,7 @@ export default {
   "Turn the sky": "Hemel draaien",
   "Help": "Hulp",
   "Board": "Bord",
+  "Ceiling": "Plafond",
   "This browser is too old for the sky. Try another device.": "Deze browser is te oud voor de hemel. Probeer een ander apparaat.",
   "Turn it until N points north": "Draai tot N naar het noorden wijst",
   "No plane over you right now.": "Nu geen vliegtuig boven je.",

@@ -33,7 +33,7 @@ for (const l of ['de', 'nl', 'fr', 'ro']) {
 }
 // The text pages have a file of their own in each language: the same headings, paragraphs and links in the same order, and the same day at the top.
 const DAY = /(\d{1,2})\.? (?:de )?(\p{L}+) (\d{4})/u, MONTH = { January: 'Januar januari janvier ianuarie', February: 'Februar februari février februarie', March: 'März maart mars martie', April: 'April april avril aprilie', May: 'Mai mei mai mai', June: 'Juni juni juin iunie', July: 'Juli juli juillet iulie', August: 'August augustus août august', September: 'September september septembre septembrie', October: 'Oktober oktober octobre octombrie', November: 'November november novembre noiembrie', December: 'Dezember december décembre decembrie' };
-for (const f of ['privacy', 'rules', 'credits']) {
+for (const f of ['privacy', 'rules', 'credits', 'tv']) {
   const shape = (s) => [...s.slice(s.indexOf('<main>'), s.indexOf('<nav')).matchAll(/<(h1|h2|p|li|b|button|a|nav)\b/g)].map((m) => m[1]).join(' '), en = read(f + '.html'), day = DAY.exec(en);
   for (const [i, l] of ['de', 'nl', 'fr', 'ro'].entries()) {
     if (ask.length && !ask.includes(l)) continue; const at = `${l}/${f}.html`; if (!existsSync(new URL(at, HERE))) { wrong(`${at} is missing`); continue; }

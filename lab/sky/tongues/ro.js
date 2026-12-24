@@ -1002,6 +1002,7 @@ export default {
   // index.html, the board
   "Your planes on a TV or an old tablet: oradaro.com/board": "Avioanele tale pe televizor sau pe o tabletă veche: oradaro.com/board",
   "Put your planes on a TV or an old tablet": "Avioanele tale pe televizor sau pe o tabletă veche",
+  "On TV": "La TV",
   "Oradaro board": "Panoul Oradaro",
   // board/index.html
   "This browser is too old for the board. Try another device.": "Browserul acesta e prea vechi pentru panou. Încearcă un alt dispozitiv.",

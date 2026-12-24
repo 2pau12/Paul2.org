@@ -1002,6 +1002,7 @@ export default {
   // index.html, the board
   "Your planes on a TV or an old tablet: oradaro.com/board": "Jouw vliegtuigen op je tv of een oude tablet: oradaro.com/board",
   "Put your planes on a TV or an old tablet": "Jouw vliegtuigen op je tv of een oude tablet",
+  "On TV": "Op tv",
   "Oradaro board": "Oradaro-bord",
   // board/index.html
   "This browser is too old for the board. Try another device.": "Deze browser is te oud voor het bord. Probeer een ander apparaat.",

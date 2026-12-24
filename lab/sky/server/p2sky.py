@@ -19,8 +19,8 @@ the new page online and starts the new version of itself (server/start.sh goes b
 
 Rules it follows: a plane is only passed on with a signal of the last minute; every source is asked
 less often than it allows; exact places of visitors never reach it (the page rounds them), and
-nothing about visitors is written down. It runs as its own user and can't open the account database:
-PocketBase tells it who a login belongs to.
+nothing about visitors is written down, only how many new accounts there are in an hour. It runs
+as its own user and can't open the account database: PocketBase tells it who a login belongs to.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
@@ -1573,19 +1573,79 @@ def who(token, ip=""):
         hit = who_cache.get(k)
         if hit and hit[1] > t:
             return hit[0]
+    as_them = {"Authorization": token, **({"X-Forwarded-For": ip} if ip else {})}
     try:
-        user = ask_pb("/api/p2/sky/who", headers={"Authorization": token, **({"X-Forwarded-For": ip} if ip else {})})["id"]
+        user = ask_pb("/api/p2/sky/who", headers=as_them)["id"]
     except urllib.error.HTTPError as e:
         if e.code not in (401, 403, 404):
             raise Busy from None
         user = None
     except OSError:
         raise Busy from None
+    if user:
+        newcomer(user, as_them)
     with who_lock:
         if len(who_cache) > 5000:
             who_cache.clear()
         who_cache[k] = (user, t + (300 if user else 20))
     return user
+
+
+# ---------------------------------------------------------------- new accounts
+# How many there are in each hour, so that one sees whether a post or a video brought somebody. Only the numbers are kept, never who it was.
+# The page asks for the markers right after somebody signed up, so nothing has to be sent for this.
+# The number is nobody else's business, but the status page is open to everybody. So there it is locked, always equally long and new every
+# ten minutes, whether something happened or not. Only who has the other half of READER can read it: tools/joined.py.
+JOINED, HOURS = os.path.join(DIR, "joined.json"), 336
+READER = (
+    "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl6Vyv1LxCxXYAVyO40F5KWURODNGSrf33NZR6wr+r87BPPdLLXEjId8outixjmqMnnxNWe13kXj1UvAwJGNQOy"
+    "ppfuYgkZDvi8O1/WVwSTG+MTNxJh01bC+Wc0n4kqHDKUxyLvDDcgTJlWQYJc45vtAwPsgLoNiEcT5IjtRTGHqnlP541LGIiwWTQyoVV8UT2IRYkjN3HbBxfezWcYVzHXwR"
+    "L1UgLeVXxy/txbv9mhFcLf5OI6C0TqZlFAReoTfKAM0sRpQctsywPxiOaak/7hMBHYB1KhmnN6CnM2rEB22PM/t/xCgMnIXTyUyFLvd1OeGv/GYUlmDlxuzvX3udRwIDAQ"
+    "AB"
+)
+joined, joined_lock = {"hours": {}, "newest": 0}, threading.Lock()  # hour since 1970 -> new accounts, and when the newest one was made (milliseconds)
+known, news = set(), {"before": 0, "locked": ""}  # known: accounts that were looked at since this program started. before: those made until then were counted earlier
+
+
+def load_joined():
+    try:
+        with open(JOINED) as f:
+            joined.update(json.load(f))
+    except FileNotFoundError:
+        pass
+    news["before"] = joined["newest"]
+
+
+def newcomer(user, headers):
+    """Somebody's login is seen for the first time. An account made in the last day counts, once, in the hour it was made."""
+    with joined_lock:
+        if user in known:
+            return
+        if len(known) > 20000:
+            known.clear()
+            news["before"] = joined["newest"]
+        known.add(user)
+    try:
+        said = ask_pb(f"/api/collections/users/records/{user}?fields=created", headers=headers)["created"]
+        made = round(datetime.fromisoformat(said.replace(" ", "T").replace("Z", "+00:00")).timestamp() * 1000)
+        with joined_lock:
+            if made > max(news["before"], time.time() * 1000 - 86400000):
+                h = str(made // 3600000)
+                joined["hours"][h], joined["newest"] = joined["hours"].get(h, 0) + 1, max(joined["newest"], made)
+                put(JOINED, json.dumps(joined).encode())
+                os.chmod(JOINED, 0o600)
+    except Exception as e:  # noqa: BLE001 - nobody's login may fail because of this. It is tried again in five minutes
+        known.discard(user)
+        wrong("joined", e)
+
+
+def lock_joined():
+    """The numbers of the last two weeks and of all time, for /now/status."""
+    with joined_lock:
+        n, first = {int(k): v for k, v in joined["hours"].items()}, int(time.time() // 3600) - HOURS + 1
+    raw, half = struct.pack(f">II{HOURS}H", first, sum(n.values()), *(min(65535, n.get(first + i, 0)) for i in range(HOURS))), os.path.join(DIR, "reader.der")
+    put(half, base64.b64decode(READER))
+    news["locked"] = base64.b64encode(b"".join(openssl("pkeyutl", "-encrypt", "-pubin", "-keyform", "DER", "-inkey", half, *OAEP, data=raw[i:i + 170]) for i in range(0, len(raw), 170))).decode()
 
 
 def clean_name(s):
@@ -1858,6 +1918,7 @@ def sats_job():
 
 def stop(*_):
     """The last things to write down before this program ends."""
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # systemd says it to everybody and start.sh once more: the second time would wait for ever for a lock that the first time holds
     for what in (keep_asked, write_watched):
         try:
             what()
@@ -1878,7 +1939,7 @@ def status():
     """What works at the moment. Open to everybody, so no places and no names in it."""
     t = time.time()
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked)), sum(t - c.t < SHOWN for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[-1].asked))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"]}
+            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked)), sum(t - c.t < SHOWN for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[-1].asked))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"]}
 
 
 def launches_job():
@@ -2051,6 +2112,10 @@ def main():
     make_db()
     marks.load()
     try:
+        load_joined()
+    except Exception as e:  # noqa: BLE001 - then counting starts again
+        wrong("load_joined", e)
+    try:
         load_old_sats()
     except Exception as e:  # noqa: BLE001 - then the next download brings them
         say("old satellites:", e)
@@ -2067,6 +2132,7 @@ def main():
     every(4, ahead, 25)
     every(60, keep_asked, 60)
     every(86400, tidy, 300)
+    every(600, lock_joined, 8)
     read_hidden()
     read_keys()
     if os.environ.get("P2SKY_SITE", "1") == "1":

@@ -592,6 +592,8 @@ def ahead():
     here = [(r.lat, r.lon, r.since) for r in list(regions.values()) if now - r.wanted < 60]
     new = [(*k, t) for k, t in list(visits.items()) if now - t < 90]
     with cells_new:
+        if any(now - c.wanted < 30 and now - c.t >= SHOWN and worth(c.key, now) >= 5 for c in cells.values()):
+            return  # somebody still sees empty cells: those come first
         looks = any(now - q[2] < 300 for q in here) or any(now - c.wanted < 60 for c in cells.values())
         if not s or not usual or not (looks or new) or sum(q[1] == WIDE for q in list(s.asked)) > s.wide / (2 if looks else 4):
             return

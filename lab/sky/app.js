@@ -291,7 +291,7 @@ function credit() { set($('#credit-p'), [...new Set([...(S.planes.src || []), ..
 // The planes of the places on the screen are still on their way: the page says so when it takes longer than a moment. n: how many percent of them, null: just asked for.
 let noted = false, noteTimer = 0;
 function missing(n) {
-  const on = n === null || n > 25; if (!on && !noted) return; const e = $('#load'); if (n > 25) e.style.setProperty('--part', (1 - n / 100).toFixed(2)); if (on === noted) return;
+  const on = n === null || n > 8; if (!on && !noted) return; const e = $('#load'); if (n > 8) e.style.setProperty('--part', (1 - n / 100).toFixed(2)); if (on === noted) return;
   noted = on; clearTimeout(noteTimer); noteTimer = setTimeout(() => { e.hidden = !noted; if (!noted) e.style.removeProperty('--part'); }, on ? 1200 : 200);
 }
 const fold = (on) => { const c = $('#credit'); if (c.classList.contains('folded') === on) return; c.classList.toggle('folded', on); $('#credit-b').setAttribute('aria-expanded', String(!on)); }; // phones: a tap on the © writes it out again

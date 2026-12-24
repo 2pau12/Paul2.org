@@ -37,7 +37,7 @@ for (const f of ['privacy', 'rules', 'credits', 'tv']) {
   const shape = (s) => [...s.slice(s.indexOf('<main>'), s.indexOf('<nav')).matchAll(/<(h1|h2|p|li|b|button|a|nav)\b/g)].map((m) => m[1]).join(' '), en = read(f + '.html'), day = DAY.exec(en);
   for (const [i, l] of ['de', 'nl', 'fr', 'ro'].entries()) {
     if (ask.length && !ask.includes(l)) continue; const at = `${l}/${f}.html`; if (!existsSync(new URL(at, HERE))) { wrong(`${at} is missing`); continue; }
-    const s = read(at), d = DAY.exec(s); if (!s.includes(`<html lang="${l}">`) || !s.includes(`<b lang="${l}">`)) wrong(`${at}: its language`);
+    const s = read(at), d = DAY.exec(s); if (!s.includes(`<html lang="${l}"`) || !s.includes(`<b lang="${l}">`)) wrong(`${at}: its language`);
     const own = l === 'ro' && f === 'privacy' ? 2 : 0; // the Romanian one names the authority of Romania, too
     if (own ? shape(s).length !== shape(en).length + own : shape(s) !== shape(en)) wrong(`${at}: not built like the English page`);
     if (day && !(d && d[1] === day[1] && d[3] === day[3] && MONTH[day[2]].split(' ')[i] === d[2])) wrong(`${at}: another day than the English page`);

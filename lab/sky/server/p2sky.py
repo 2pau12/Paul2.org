@@ -425,7 +425,7 @@ SHOWN = 600             # seconds: an older answer isn't passed on. The page its
 cells, cells_new, helpers = {}, threading.Condition(), ThreadPoolExecutor(6)
 usual, seen = {}, {}    # (row, column) -> how many planes are probably there by day: worked out from the world's routes; counted, see Cell.load
 AGAIN, FIRST, REST = 1.2, 1, .5  # how much of a minute's requests for the map may be used: when the source had no time, for the cells with most of the planes somebody misses, and for all others. The rest is kept for somebody who jumps to another continent
-MOSTLY = .75            # so much of the planes in a view is wanted at once
+MOSTLY, FEW = .75, 18   # so much of the planes in a view is wanted at once, or all of them when it has no more than so many cells: there an empty one catches the eye
 
 
 def columns(i):
@@ -529,7 +529,7 @@ def todo(mine, now):
     n, out = expected(mine, now), []
     total, have = sum(n.values()), sum(n[c.key] for c in mine if now - c.t < SHOWN)
     for i, c in sorted(((i, c) for i, c in enumerate(mine) if now - c.t >= SHOWN), key=lambda q: -n[q[1].key] * (3 if q[0] < 5 else 1)):
-        out.append((c, FIRST if not usual or have < MOSTLY * total else REST))
+        out.append((c, FIRST if not usual or have < MOSTLY * total or len(mine) <= FEW and n[c.key] >= 1 else REST))
         have += n[c.key]
     many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
     return out + [(c, REST) for c in sorted((c for c in mine if c.gap(many) <= now - c.t < SHOWN), key=lambda c: c.t)]

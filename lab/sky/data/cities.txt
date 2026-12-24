@@ -16255,7 +16255,7 @@ Mangotsfield|GB|51.49|-2.50
 Maia|PT|41.24|-8.62|Majja
 Folweni|ZA|-30.00|30.81
 Bocaranga|CF|6.99|15.64|Bugarnga,Bokaranga
-Östermalm|se|59.34|18.08|OEstermalm,Stockholm kerületei
+Östermalm|se|59.34|18.08|OEstermalm
 Estahbān|IR|29.13|54.04|استهبان,Savānāt
 Los Realejos|ES|28.38|-16.58|Los-Realekhos
 Letlhakane|BW|-21.41|25.59|Lethakane

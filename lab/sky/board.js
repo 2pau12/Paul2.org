@@ -7,6 +7,7 @@ import { tr, town, locale } from './tongue.js';
 import { logo } from './brand.js';
 import { planeThing, inside } from './things.js';
 import { search, loadTowns, townsReady } from './search.js';
+import { zoneCity } from './zone.js';
 import { count } from './count.js';
 
 const VERSION = 1; // goes up together with board/version.txt when boards that are on already have to start again, see the end
@@ -27,9 +28,10 @@ const settle = (lat, lon) => { keep.set('board', { lat: +lat.toFixed(5), lon: +l
 function start() {
   const at = /^(-?[\d.]+),(-?[\d.]+)$/.exec(new URLSearchParams(location.search).get('at') || ''), good = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon), own = keep.get('board'), map = keep.get('spot');
   if (at && Math.abs(at[1]) <= 90 && Math.abs(at[2]) <= 180) return place(+at[1], +at[2]); if (good(own)) return place(own.lat, own.lon); if (good(map)) return settle(map.lat, map.lon); // from the map one comes with a place
-  // Nobody knows this board yet: it shows what it does, where there is always something to see, and asks for a town.
-  const h = new Date().getUTCHours(); if (h > 5 && h < 22) place(51.5, -.12, town('London', 'GB')); else place(40.72, -73.95, town('New York', 'US'));
+  // Nobody knows this board yet: it shows what it does over the city of its time zone, and asks for a town.
+  body.classList.add('demo'); $('#set').hidden = false; zoneCity().then((z) => { if (spot) return; if (z) place(z.lat, z.lon, town(z.town)); else busiest(); });
 }
+let last = false; const busiest = () => { last = true; const h = new Date().getUTCHours(); if (h > 5 && h < 22) place(51.5, -.12, town('London', 'GB')); else place(40.72, -73.95, town('New York', 'US')); }; // there is always something to see
 const q = $('#town-q');
 function find() {
   const x = q.value.trim(), list = $('#town-l'); set($('#town-m'), ''); if (x.length < 2) return fill(list);
@@ -63,10 +65,11 @@ async function load() {
   tried = true; clearTimeout(timer); timer = setTimeout(load, wait); paint();
 }
 const fresh = (p) => now() - p.at < Math.min(life(p), 3e5), lineOf = (p) => { const w = planeWords(p); return w.number ? `${w.line || cap(w.what)} ${w.number}` : w.title; }, goes = (p) => (p.from && p.to ? [townOf(p.from), townOf(p.to)] : null);
+const reach = () => (demo ? 30 : NEAR), rank = (o) => o.r.alt + (demo && goes(o.p) ? 100 : 0); // the highest in the sky first. For somebody who sees the board for the first time one with a known route
 function choose(d) {
-  const all = planes.filter(fresh).map((p) => ({ p, r: planeLook(p, d, spot) })).filter((o) => o.r.alt > 3 && o.r.km < NEAR).sort((a, b) => b.r.alt - a.r.alt); // the highest in the sky first
+  const all = planes.filter(fresh).map((p) => ({ p, r: planeLook(p, d, spot) })).filter((o) => o.r.alt > 3 && o.r.km < reach()).sort((a, b) => rank(b) - rank(a));
   const old = on && all.find((o) => o.p.hex === on), best = all[0]; if (!best) { on = null; return null; }
-  if (old && old !== best && (Date.now() - since < STAY || best.r.alt < old.r.alt + 12)) return old; // it doesn't jump to and fro between two
+  if (old && old !== best && (Date.now() - since < STAY || rank(best) < rank(old) + 12)) return old; // it doesn't jump to and fro between two
   if (best.p.hex !== on) { on = best.p.hex; since = Date.now(); } return best;
 }
 
@@ -86,7 +89,7 @@ function paintPlane({ p, r }, d) {
   set($('#say'), demo ? tr('Over {0} right now', demo) : overhead(p, d, spot) ? tr('Over your head now') : tr('Look {0}', wind(r.az).to));
   if (key !== shown) {
     shown = key; const box = $('#way'); if (way) fill(box, el('small', '', way[0]), way[1]); else fill(box, w.line || cap(w.what));
-    const n = Math.max(way ? way[1].length : 0, way ? way[0].length * .42 : (w.line || w.what).length); box.style.setProperty('--big', n > 13 ? 6.2 : n > 9 ? 7.4 : 9.4);
+    const n = Math.max(way ? way[1].length : 0, way ? way[0].length * .42 : (w.line || w.what).length); box.style.setProperty('--big', /\S{16}/.test(box.lastChild.data) ? 5 : n > 13 ? 6.2 : n > 9 ? 7.4 : 9.4); // Thiruvananthapuram
     const wide = innerWidth > innerHeight; pic = inside(planeThing(p), innerWidth * (wide ? .4 : .62), innerHeight * (demo ? wide ? .2 : .13 : .34)); fill($('#pic'), pic);
   }
   if (pic.face) pic.face(norm360(r.track - r.az)); set($('#who'), (!way && w.line && w.number ? w.number : lineOf(p)) + (w.line ? ', ' + w.what : ''));
@@ -99,8 +102,9 @@ function paintNext(d) {
   const key = out.join('|'); if (key === next) return; next = key; fill($('#next'), ...out.map(([a, b, c]) => { const e = el('li', c); e.append(el('b', '', a), el('span', '', b)); return e; }));
 }
 function paint() {
-  const d = new Date(now()), deaf = Date.now() - heard > 32e4; set($('#clock'), hm(d)); if (!spot) return; const best = deaf ? null : choose(d); $('#now').hidden = !best; $('#calm').hidden = !!best;
-  if (best) { paintPlane(best, d); if (!demo && !document.hidden) seen++; } else { shown = ''; set($('#calm-t'), !tried ? tr('Listening for planes') : deaf ? tr('No connection to the planes') : tr('Quiet sky')); set($('#calm-s'), !tried ? '' : deaf ? tr('It tries again by itself.') : tr('No plane within {0} km right now.', NEAR)); }
+  const d = new Date(now()), deaf = Date.now() - heard > 32e4; set($('#clock'), hm(d)); if (!spot) return; const best = deaf ? null : choose(d); if (demo && tried && !best && !last) return busiest(); // nothing over the city of the time zone: then where there is more
+  $('#now').hidden = !best; $('#calm').hidden = !!best;
+  if (best) { paintPlane(best, d); if (!demo && !document.hidden) seen++; } else { shown = ''; set($('#calm-t'), !tried ? tr('Listening for planes') : deaf ? tr('No connection to the planes') : tr('Quiet sky')); set($('#calm-s'), !tried ? '' : deaf ? tr('It tries again by itself.') : tr('No plane within {0} km right now.', reach())); }
   if (!demo) paintNext(d);
 }
 setInterval(paint, 1000); addEventListener('resize', () => { shown = ''; paint(); });

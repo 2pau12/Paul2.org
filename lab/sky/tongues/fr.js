@@ -486,7 +486,7 @@ export default {
   "{0}: what's flying over you": "{0} : ce qui vole au-dessus de toi",
 
   // board.js
-  "Over {0} right now": "En ce moment au-dessus de {0}",
+  "Over {0} right now": "En ce moment à {0}",
   "The towns didn't load. Try again in a moment.": "Les villes n’ont pas été chargées. Réessaie dans un instant.",
   "No town with this name. Try a larger one nearby.": "Aucune ville de ce nom. Essaie une plus grande à proximité.",
   "Asking your device": "On demande à ton appareil",

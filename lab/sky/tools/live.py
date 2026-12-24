@@ -62,7 +62,7 @@ def wide(name, *place, seconds=8):
         time.sleep(j["wait"] / 1000)
 
 
-for p in ("/", "/app.js", "/app.css", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
+for p in ("/", "/app.js", "/app.css", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
     ask(p)
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
 wide("a phone over Germany", 51.1, 10.2, 4, 5.5)

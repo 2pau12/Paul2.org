@@ -15,7 +15,7 @@ import unicodedata
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'cities.txt')
 ODD = set("'’‘ʻʼ`ĉĝĥĵŝŭ")  # other alphabets written with our letters, and Esperanto
-NICK = re.compile(r'\b(of the|city of|kota|lungsod|municipium|commune|gorod|comune|science city|heaven|valley)\b| hill$', re.I)  # nicknames, and "the town of" in other languages
+NICK = re.compile(r'\b(of the|city of|kota|lungsod|municipium|commune|gorod|comune|kerületei|science city|heaven|valley)\b| hill$', re.I)  # nicknames, and "the town of" in other languages
 # Names in another alphabet than ours: only in the alphabets of the country itself.
 OWN = collections.defaultdict(set)
 for alphabet, countries in {

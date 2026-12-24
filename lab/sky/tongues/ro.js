@@ -379,7 +379,6 @@ export default {
   "about": "pe la",
   "Remind me": "Amintește-mi",
   "Look up: {0}": "Privește sus: {0}",
-  "The next space station you can see comes at {0}.": "Următoarea stație spațială vizibilă trece la {0}.",
   "Nothing bright passes over you in the next days.": "În zilele următoare nu trece nimic strălucitor deasupra ta.",
   "Working it out.": "Se calculează.",
   "Waiting for the satellites.": "Așteptăm sateliții.",

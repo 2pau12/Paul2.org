@@ -104,6 +104,8 @@ class Page(BaseHTTPRequestHandler):
             n = int(re.search(r"\d+", path)[0])
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
         file = (PAGE / (path.strip("/") or "index.html")).resolve()
+        if path.endswith("/") and file.is_dir():
+            file = file / "index.html"
         if PAGE not in file.parents or not file.is_file():
             return self.give(b"not here", status=404)
         body = file.read_bytes()
@@ -137,11 +139,11 @@ def ctl(*what, most=300, must=True):
 
 
 def find(name="iPhone 18 Pro", version=""):
-    """This iPhone with the newest system (or the newest one of a version, like 18), or else the newest iPhone."""
+    """This iPhone or iPad with the newest system (or the newest one of a version, like 18), or else the newest iPhone or iPad."""
     systems = json.loads(ctl("list", "devices", "available", "-j"))["devices"]
     say("systems here:", *sorted(s.split(".")[-1] for s in systems if systems[s]))
     order = sorted((s for s in systems if f".iOS-{version}" in s), key=lambda s: [int(n) for n in re.findall(r"\d+", s.split(".iOS-")[1])], reverse=True)
-    all_ = [(s.split(".")[-1], d) for s in order for d in systems[s] if d["name"].startswith("iPhone")]
+    all_ = [(s.split(".")[-1], d) for s in order for d in systems[s] if d["name"].startswith(name.split()[0])]
     return ([x for x in all_ if x[1]["name"] == name] or [x for x in all_ if "Duo" not in x[1]["name"]] or all_)[0]
 
 
@@ -348,6 +350,28 @@ def remind():
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-remind-me-from-another-browser")
 
 
+def board():
+    """The board (oradaro.com/board) on an iPhone and on an iPad: what one sees first, a town, the question and the thanks for an answer."""
+    global ID
+    for name in ("iPhone", "iPad"):
+        if name == "iPad":
+            ctl("shutdown", ID, must=False)
+            system, pad = find("iPad mini")
+            ID = pad["udid"]
+            say(pad["name"], system)
+            ctl("bootstatus", ID, "-b", most=600)
+        fresh("/board/?lang=en")
+        step(f"{name}: the first view", "await until(() => words('#way') || (words('#calm-t') && words('#calm-t') !== 'Listening for planes'), 90000); await nap(6000); return { say: words('#say'), way: words('#way'), calm: words('#calm'), set: words('#set'), bar: words('#bar'), size: [innerWidth, innerHeight], wide: document.documentElement.scrollWidth - innerWidth, font: getComputedStyle(document.body).fontFamily };",
+             lambda x: "right now" in (x["say"] or x["calm"]) and "Which planes fly over your home?" in x["set"] and x["wide"] <= 0, 120)
+        step(f"{name}: a town", "const q = document.querySelector('#town-q'); q.focus(); q.value = 'Gent'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); const list = words('#town-l'); b.click(); await nap(9000); return { list, say: words('#say'), way: words('#way'), calm: words('#calm'), next: words('#next'), set: words('#set'), kept: localStorage.getItem('sky-board'), wide: document.documentElement.scrollWidth - innerWidth };",
+             lambda x: x["list"].startswith("Gent") and "51.05" in x["kept"] and not x["set"] and (x["way"] or x["calm"]) and x["wide"] <= 0)
+        step(f"{name}: the question", "document.querySelector('#buy').click(); await nap(1200); return words('#ask');", lambda x: "19 euros a year" in x)
+        step(f"{name}: an answer", "document.querySelector('[data-say=no]').click(); await nap(1200); return words('#ask');", lambda x: x.startswith("Thank you"))
+        step(f"{name}: afterwards", "await nap(7000); return { ask: words('#ask'), told: localStorage.getItem('sky-board-told'), station: !!document.querySelector('#next .sky'), next: words('#next'), full: !document.querySelector('#full').hidden, lit: !document.querySelector('#lit').hidden, wrong };",
+             lambda x: not x["ask"] and '"no":1' in x["told"] and x["wrong"] == [])
+    crashes()
+
+
 def listen(box, stop):
     """What the finger wants to know from the page. Its questions and the answers are files."""
     n = 1
@@ -424,12 +448,14 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    show(f"http://localhost:{PORT}/")
+    show(f"http://localhost:{PORT}/{'board/' if part == 'board' else ''}")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
         finger()
     elif part == "speed":
         speed()
+    elif part == "board":
+        board()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

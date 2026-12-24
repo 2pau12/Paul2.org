@@ -13,7 +13,7 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
     dispatchEvent(new CustomEvent('theme', { detail: t })); if (was && matchMedia('(hover: none)').matches) strip();
   };
   window.theme = { get choice() { return kept(); }, get now() { return el.dataset.theme; }, set(v) { try { if (v === 'auto') localStorage.removeItem('sky-theme'); else localStorage.setItem('sky-theme', JSON.stringify(v)); } catch { /* private window */ } use(); } };
-  use(); dark.addEventListener('change', use);
+  use(); if (dark.addEventListener) dark.addEventListener('change', use); // old iPads can't
   // The language: only on pages whose texts are translated here, see start.js. The rules and so on have their own page for each language.
   if (!el.hasAttribute('data-tongues')) return; const SPEAKS = ['en', 'de', 'nl', 'fr', 'ro']; let l = new URLSearchParams(location.search).get('lang');
   try { if (SPEAKS.includes(l)) localStorage.setItem('sky-lang', JSON.stringify(l)); else l = JSON.parse(localStorage.getItem('sky-lang')); } catch { /* private window */ }

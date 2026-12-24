@@ -7,8 +7,11 @@ export function count(page, event) {
   if (!on || (!event && page === last)) return;
   const q = new URLSearchParams({ p: event ? page : '/' + page, t: page, s: [screen.width, screen.height, devicePixelRatio || 1], rnd: Math.random().toString(36).slice(2, 8) });
   if (event) q.set('e', '1'); else last = page;
-  // where somebody came from, and ?ref= or ?utm_ from an advert: only with the first page
-  if (first) { let r = ''; try { r = new URL(document.referrer).host; } catch { /* opened directly */ } if (r && r !== location.host) q.set('r', document.referrer); if (location.search) q.set('q', location.search); first = false; }
+  // where somebody came from, and ?ref= or ?utm_ from an advert: only with the first page. Nothing else of the address: a board's can say where it stands (?at=)
+  if (first && !event) {
+    first = false; let r = ''; try { r = new URL(document.referrer).host; } catch { /* opened directly */ } if (r && r !== location.host) q.set('r', document.referrer);
+    const ad = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => /^(ref|utm_\w+)$/.test(k))).toString(); if (ad) q.set('q', '?' + ad);
+  }
   new Image().src = `${HOME}?${q}`;
 }
 

@@ -1,8 +1,14 @@
 // The picture that a shared link shows (share.jpg, 1200 x 630), taken from the page itself: node tools/share.mjs http://127.0.0.1:8141/ share.jpg
+// The one of the board shows a real plane over a real place: node tools/share.mjs 'http://127.0.0.1:8141/board/?at=50.03,8.55' board/share.jpg
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright'), [, , page = 'http://127.0.0.1:8141/', to = 'share.jpg'] = process.argv, W = 1200, H = 630, TEXT = 604; // the satellites begin to the right of the words
 const b = await chromium.launch(), c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, bypassCSP: true, colorScheme: 'dark' }), p = await c.newPage();
+const write = async () => { // drawn at twice the size, then made smaller: finer letters
+  const png = await p.screenshot(), q = await c.newPage(); await q.goto('about:blank');
+  writeFileSync(to, Buffer.from(await q.evaluate(async ([u, w, h]) => { const i = new Image(); i.src = u; await i.decode(); const k = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = k.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); return k.toDataURL('image/jpeg', .87).split(',')[1]; }, ['data:image/png;base64,' + png.toString('base64'), W, H]), 'base64'));
+};
+if (/\/board\//.test(page)) { await p.goto(page); await p.waitForSelector('#way small', { timeout: 60000 }); await p.waitForTimeout(6500); await write(); await b.close(); process.exit(0); }
 await p.goto(page); await p.waitForFunction(() => window.over && over.S.on, null, { timeout: 60000 }); await p.waitForTimeout(6500);
 await p.addStyleTag({ content: `
   body > :not(#map, #share) { display: none !important; } #map { clip-path: inset(0 0 0 ${TEXT}px); }
@@ -17,6 +23,4 @@ await p.evaluate(async (left) => {
   over.S.touched = true; const t = new Date(); t.setUTCHours(15, 20, 0, 0); over.goTo(+t, 1); // evening over Europe: day on one side, the lights of the towns on the other
   m.jumpTo({ center: [22, 24], zoom: 2, padding: { left, top: 0, right: 0, bottom: 0 } });
 }, TEXT);
-await p.waitForTimeout(5000); const png = await p.screenshot(), q = await c.newPage(); await q.goto('about:blank');
-writeFileSync(to, Buffer.from(await q.evaluate(async ([u, w, h]) => { const i = new Image(); i.src = u; await i.decode(); const k = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = k.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); return k.toDataURL('image/jpeg', .87).split(',')[1]; }, ['data:image/png;base64,' + png.toString('base64'), W, H]), 'base64'));
-await b.close();
+await p.waitForTimeout(5000); await write(); await b.close();

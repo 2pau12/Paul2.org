@@ -48,7 +48,7 @@ export function paintTrip(box, f, now) {
   const both = f && f.from && f.to; box.hidden = !both; if (!both) return; const key = f.from.code + f.to.code;
   if (box.key !== key) {
     box.key = key; const a = el('div'), z = el('div'), mid = el('div'), line = el('i'); line.append(el('s'), svg(PLANE)); mid.append(line); box.at = line; box.a = el('span'); box.z = el('span'); box.left = el('span', 'left'); mid.append(box.left);
-    a.append(el('b', '', f.from.code), el('span', 'town', port(f.from)), box.a); z.append(el('b', '', f.to.code), el('span', 'town', port(f.to)), box.z); box.replaceChildren(a, mid, z); box.setAttribute('aria-label', tr('From {0} to {1}', port(f.from), port(f.to)));
+    a.append(el('b', '', f.from.code), el('span', 'town', port(f.from)), box.a); z.append(el('b', '', f.to.code), el('span', 'town', port(f.to)), box.z); box.textContent = ''; box.append(a, mid, z); box.setAttribute('aria-label', tr('From {0} to {1}', port(f.from), port(f.to)));
   }
   const left = f.over ? tr('landed') : f.late ? '' : f.landing ? tr('landing now') : f.at - now < 9e4 ? tr('about to land') : tr('{0} left', roughly(f.at - now)); set(box.left, left); box.left.hidden = !left; box.at.style.setProperty('--p', f.over ? 1 : f.done.toFixed(3)); set(box.a, !f.up ? '' : f.about ? tr('took off about {0}', clock(f.up, now)) : tr('took off {0}', clock(f.up, now, true))); set(box.z, f.over ? tr('landed about {0}', clock(f.over, now)) : f.late ? '' : tr('lands about {0}', clock(f.at, now, f.at - now < 9e5)));
 }

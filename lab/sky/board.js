@@ -112,9 +112,11 @@ setInterval(() => { const m = Math.floor(Date.now() / 6e4) % 4; $('#all').style.
 const show = (card, x) => { $(card).hidden = !x; }, close = () => { show('#ask', false); if (!demo) show('#set', false); };
 let quiet = 0; const busy = () => { touched = Date.now(); body.classList.add('moved'); clearTimeout(quiet); quiet = setTimeout(() => body.classList.remove('moved'), 5000); };
 for (const k of ['pointermove', 'pointerdown', 'touchstart', 'keydown']) addEventListener(k, busy, { passive: true }); busy();
-addEventListener('click', (e) => { if (!low.contains(e.target)) close(); }); addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-if (!document.fullscreenEnabled) $('#full').hidden = true; // an iPhone has no such thing: there the page goes on the Home Screen
-$('#full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+addEventListener('click', (e) => { if (e.target.isConnected && !low.contains(e.target)) close(); }); // an answer that was tapped is gone from the page already, and its thanks stay
+addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+const root = document.documentElement, whole = root.requestFullscreen || root.webkitRequestFullscreen, leave = document.exitFullscreen || document.webkitExitFullscreen; // TVs from 2020 and old iPads know only the second name
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || !whole) $('#full').hidden = true; // an iPhone has no such thing: there the page goes on the Home Screen
+$('#full').onclick = () => { const p = document.fullscreenElement || document.webkitFullscreenElement ? leave.call(document) : whole.call(root); if (p) p.catch(() => {}); };
 
 /* ---------- the test: is it worth something to people? ---------- */
 // Only counts, see count.js: how many pick a place, leave the board on for an hour, still use it after a week, and would pay.

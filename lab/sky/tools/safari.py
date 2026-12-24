@@ -27,6 +27,7 @@ WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
+QUESTIONS = ("plane", "helicopter", "station", "starlink", "light")  # the pages that answer one question
 steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
@@ -112,6 +113,7 @@ class Page(BaseHTTPRequestHandler):
         given.append(file.name)
         if file.name == "index.html":
             loads.append(time.time())
+        if file.name == "index.html" or file.stem in QUESTIONS:
             body = body.replace(b"<head>", b'<head><script src="/test/probe.js"></script>', 1)
         self.give(body, KIND.get(file.suffix, "application/octet-stream"))
 
@@ -390,6 +392,21 @@ def board():
     crashes()
 
 
+def questions():
+    """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
+    look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
+    fresh("/plane.html", 300)
+    for name, lang in zip(QUESTIONS, ("en", "de", "nl", "fr", "ro")):
+        if name != "plane":
+            there(f"/{lang}/{name}.html")
+        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+    there("/station.html")
+    step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
+         lambda x: x["place"].startswith("Quito") and x["other"] and "-0.2" in x["kept"] and x["wrong"] == [])
+    step("The reminder", "const b = document.querySelector('#remind-b'); if (b.hidden) return 'nothing to see for days'; b.scrollIntoView({ block: 'center' }); b.click(); await nap(1500); return words('#remind');", lambda x: "Which calendar" in x or "for days" in x)
+    crashes()
+
+
 def listen(box, stop):
     """What the finger wants to know from the page. Its questions and the answers are files."""
     n = 1
@@ -466,7 +483,7 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    if part != "board":
+    if part not in ("board", "questions"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
@@ -475,6 +492,8 @@ if __name__ == "__main__":
         speed()
     elif part == "board":
         board()
+    elif part == "questions":
+        questions()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

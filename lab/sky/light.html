@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-page="light">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/light.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/light.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/light.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/light.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/light.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/light.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/light.html">
+<meta name="theme-color" content="#000000">
+<title>What was that light in the sky?</title>
+<meta name="description" content="You saw something bright in the sky? See which satellites flew over you in the last two hours, which planets shine right now, and how to tell a plane from a satellite.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/light.html">
+<meta property="og:title" content="What was that light in the sky?">
+<meta property="og:description" content="You saw something bright in the sky? See which satellites flew over you in the last two hours, which planets shine right now, and how to tell a plane from a satellite.">
+<meta property="og:image" content="https://oradaro.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Back to the map</a></header>
+<main>
+<h1>What was that light in the sky?</h1>
+<p class="lead">These satellites flew over you in the last two hours and were bright enough to see. Compare the time and the direction.</p>
+<section id="live">
+<p id="near"><i></i><span id="near-t">Finding your area</span><button id="here" type="button">Use my exact spot</button></p>
+<p id="near-m" role="status"></p>
+<h2 id="live-h">Working it out.</h2>
+<p id="live-s"></p>
+<ol id="live-l"></ol>
+<button id="more-b" type="button" hidden>Show all</button>
+<div id="still" hidden><h2>These don't move</h2><p>They are planets, and they shine right now.</p><ol id="still-l"></ol></div>
+<form id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<noscript><p>The live list needs JavaScript.</p></noscript>
+<p id="from">Satellites: CelesTrak</p>
+</section>
+<a class="go" href="./">See the sky live on the map</a>
+
+<h2>How to tell what it was</h2>
+<ul>
+<li><b>It blinked</b>A plane: a white flash about every second, with a red light on its left wing and a green one on its right. <a href="plane.html">What plane is flying over me right now?</a></li>
+<li><b>It glided along and didn't blink</b>A satellite. It crosses the sky in two to six minutes. If it was brighter than every star, it was probably the space station. <a href="station.html">When can I see the space station tonight?</a></li>
+<li><b>Many, one behind the other</b>New Starlink satellites. <a href="starlink.html">A row of lights in the sky: was that Starlink?</a></li>
+<li><b>It didn't move</b>A planet. Venus and Jupiter are brighter than every star and can look like a lamp over the houses. A bright star that is low in the sky, like Sirius, can flicker in all colours.</li>
+<li><b>It was gone after a second or two</b>A shooting star: a grain of dust that burns up about 100 km above you.</li>
+<li><b>It broke into glowing pieces</b>Space junk or an old satellite that burns up. That is rare and can take a minute or longer. Often it is in the news the next day.</li>
+<li><b>It stood still and then flew off</b>A helicopter or a drone. <a href="helicopter.html">What helicopter is flying over me right now?</a></li>
+<li><b>It flashed again and again</b>An old rocket stage that turns over and over. Each time it catches the sunlight, it flashes.</li>
+</ul>
+
+<h2>How do we know?</h2>
+<p>Nearly every large object up there is followed with radar, and its orbit is public. Your own device works out which of them were over you, in the sunlight and bright enough.</p>
+
+<h2>The sky in your room</h2>
+<p>With a projector, the stars, the space station and the planes fly over your bed, as they really are at that moment. On a TV or an old tablet, Oradaro shows the planes over you and tells you when the space station comes next. Both are free while we test them.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>On your TV</b>Always the plane over you</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>On your ceiling</b>Planes over your bed</a>
+</div>
+
+<h2>More questions</h2>
+<ul class="asks">
+<li><a href="plane.html">What plane is flying over me right now?</a></li>
+<li><a href="helicopter.html">What helicopter is flying over me right now?</a></li>
+<li><a href="station.html">When can I see the space station tonight?</a></li>
+<li><a href="starlink.html">A row of lights in the sky: was that Starlink?</a></li>
+</ul>
+
+<h2>Good to know</h2>
+<p>Your place stays on this device, and your device works out by itself what flew over you. <a href="privacy.html">Your data</a></p>
+</main>
+<footer><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><b lang="en">English</b><a href="de/light.html" lang="de" hreflang="de">Deutsch</a><a href="nl/light.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/light.html" lang="fr" hreflang="fr">Français</a><a href="ro/light.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="tonight.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de" data-page="plane">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/de/plane.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/plane.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/plane.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/plane.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/plane.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/plane.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/plane.html">
+<meta name="theme-color" content="#000000">
+<title>Welches Flugzeug fliegt gerade über mir?</title>
+<meta name="description" content="Sieh live, welche Flugzeuge gerade über dir sind: Airline, woher jedes kommt und wohin es fliegt, wie hoch es ist und wohin du schauen musst. Ohne App, ohne Konto.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/de/plane.html">
+<meta property="og:title" content="Welches Flugzeug fliegt gerade über mir?">
+<meta property="og:description" content="Sieh live, welche Flugzeuge gerade über dir sind: Airline, woher jedes kommt und wohin es fliegt, wie hoch es ist und wohin du schauen musst. Ohne App, ohne Konto.">
+<meta property="og:image" content="https://oradaro.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Zurück zur Karte</a></header>
+<main>
+<h1>Welches Flugzeug fliegt gerade über mir?</h1>
+<p class="lead">Diese Flugzeuge sind in diesem Moment in deiner Nähe. Die Liste ist live und sagt dir, wohin du schauen musst.</p>
+<section id="live">
+<p id="near"><i></i><span id="near-t">Wir suchen deine Gegend</span><button id="here" type="button">Genauer Standort</button></p>
+<p id="near-m" role="status"></p>
+<h2 id="live-h">Suche nach Flugzeugen</h2>
+<p id="live-s"></p>
+<ol id="live-l"></ol>
+<form id="town"><input id="town-q" type="text" placeholder="Dein Ort" aria-label="Dein Ort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<noscript><p>Die Live-Liste braucht JavaScript.</p></noscript>
+<p id="from">Flugdaten: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL</p>
+</section>
+<a class="go" href="./">Auf der Karte ansehen</a>
+
+<h2>So findest du es am Himmel</h2>
+<p>Schau in die Richtung, die in der Liste steht. 0° ist der Horizont und 90° ist genau über dir, 45° ist also auf halber Höhe. Verkehrsflugzeuge fliegen 10 bis 12 km hoch, und bei klarer Luft siehst du sie noch, wenn sie 50 km weit weg sind.</p>
+<p>Deine Ohren sind zu spät dran. Aus 10 km Höhe braucht der Schall eine halbe Minute bis zu dir, und dann ist das Flugzeug schon etwa 7 km weiter. Such es also vor dem Geräusch, nicht dort, wo das Geräusch herkommt.</p>
+
+<h2>Woher die Antwort kommt</h2>
+<p>Fast jedes Verkehrsflugzeug funkt etwa zweimal pro Sekunde, wo es ist, wie hoch und wie schnell. Menschen auf der ganzen Welt empfangen das mit kleinen Antennen und teilen es. Die Strecke kommt aus einer öffentlichen Liste von Flügen, und wir zeigen sie nur, wenn das Flugzeug wirklich so fliegt.</p>
+
+<h2>Warum ein Flugzeug fehlen kann</h2>
+<p>Manche Flugzeuge von Militär und Behörden senden ihre Position nicht. Kleine und alte haben oft kein Gerät dafür. Und niedrige Flugzeuge fehlen dort, wo niemand in der Nähe eine Antenne hat, genau wie die meisten weit draußen über dem Meer.</p>
+
+<h2>Ein Licht, aber kein Flugzeug?</h2>
+<p>Ein Flugzeug blinkt. Ein heller Punkt, der in ein paar Minuten über den ganzen Himmel zieht, ohne zu blinken, ist ein Satellit, oft die Raumstation. Eine Reihe von Lichtern hintereinander ist eine Gruppe neuer Starlink-Satelliten. <a href="de/light.html">Was war das für ein Licht am Himmel?</a> zeigt die Satelliten, die gerade über dich geflogen sind.</p>
+
+<h2>Jedes Mal Bescheid wissen</h2>
+<p>Wohnst du unter einer Flugroute? Oradaro zeigt das Flugzeug über dir den ganzen Tag auf einem Fernseher oder einem alten Tablet, und mit einem Beamer an deiner Decke. Beides ist kostenlos, solange wir es testen.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>Auf deinem Fernseher</b>Immer das Flugzeug über dir</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>An deiner Decke</b>Flugzeuge über deinem Bett</a>
+</div>
+
+<h2>Weitere Fragen</h2>
+<ul class="asks">
+<li><a href="de/helicopter.html">Welcher Hubschrauber fliegt gerade über mir?</a></li>
+<li><a href="de/station.html">Wann ist die ISS heute am Himmel zu sehen?</a></li>
+<li><a href="de/starlink.html">Eine Lichterkette am Himmel: War das Starlink?</a></li>
+<li><a href="de/light.html">Was war das für ein Licht am Himmel?</a></li>
+</ul>
+
+<h2>Gut zu wissen</h2>
+<p>Dein Ort bleibt auf diesem Gerät. Nur die ungefähre Gegend geht an unseren Server, damit er die Flugzeuge von dort schicken kann. <a href="de/privacy.html">Deine Daten</a></p>
+</main>
+<footer><a href="./">Karte</a><a href="de/privacy.html">Deine Daten</a><a href="de/rules.html">Regeln</a><a href="de/credits.html">Quellen und Lizenzen</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="plane.html" lang="en" hreflang="en">English</a><b lang="de">Deutsch</b><a href="nl/plane.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/plane.html" lang="fr" hreflang="fr">Français</a><a href="ro/plane.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="above.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

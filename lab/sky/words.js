@@ -33,6 +33,8 @@ export const cap = (x) => { const s = String(x); return s.charAt(0).toUpperCase(
 // Where something is: 'south-west', and how it stands in a sentence
 const WIND = [word('north|in the north|north|north'), word('north-east|in the north-east|north-east|north-east'), word('east|in the east|east|east'), word('south-east|in the south-east|south-east|south-east'), word('south|in the south|south|south'), word('south-west|in the south-west|south-west|south-west'), word('west|in the west|west|west'), word('north-west|in the north-west|north-west|north-west')];
 export const wind = (az) => WIND[Math.round(norm360(az) / 45) % 8];
+export const whereWords = (r) => (r.alt >= 80 ? tr('Straight up') : r.alt < 1.5 ? tr('{0}, at the horizon', cap(wind(r.az))) : tr('{0}, {1}° up', cap(wind(r.az)), Math.round(r.alt)));
+export const way = (p) => { const a = wind(p.start.az), b = wind(p.end.az); return cap(a === b ? a.in : tr('{0.from} to {1.to}', a, b)); }; // from where to where a satellite moves across your sky
 
 /* ---------- satellites ---------- */
 const STAGE = [[/^SL-16/, 'Zenit'], [/^SL-14/, 'Tsyklon'], [/^SL-8/, 'Kosmos'], [/^SL-3/, 'Vostok'], [/^SL-4/, 'Soyuz'], [/^SL-6/, 'Molniya'], [/^SL-12/, 'Proton'], [/^CZ-/, 'Long March'], [/^H-2A/, 'H-IIA'], [/^ARIANE/, 'Ariane'], [/^DELTA/, 'Delta'], [/^ATLAS|CENTAUR/, 'Atlas'], [/^TITAN/, 'Titan'], [/^THOR/, 'Thor'], [/^GSLV/, 'GSLV'], [/^FALCON/, 'Falcon 9']];

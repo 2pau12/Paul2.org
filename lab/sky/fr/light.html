@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr" data-page="light">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/fr/light.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/light.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/light.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/light.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/light.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/light.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/light.html">
+<meta name="theme-color" content="#000000">
+<title>C’était quoi, cette lumière dans le ciel ?</title>
+<meta name="description" content="Tu as vu quelque chose de brillant dans le ciel ? Vois quels satellites sont passés au-dessus de toi ces deux dernières heures, quelles planètes brillent en ce moment et comment reconnaître un avion.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/fr/light.html">
+<meta property="og:title" content="C’était quoi, cette lumière dans le ciel ?">
+<meta property="og:description" content="Tu as vu quelque chose de brillant dans le ciel ? Vois quels satellites sont passés au-dessus de toi ces deux dernières heures, quelles planètes brillent en ce moment et comment reconnaître un avion.">
+<meta property="og:image" content="https://oradaro.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Retour à la carte</a></header>
+<main>
+<h1>C’était quoi, cette lumière dans le ciel ?</h1>
+<p class="lead">Ces satellites sont passés au-dessus de toi ces deux dernières heures et étaient assez brillants. Compare l’heure et la direction.</p>
+<section id="live">
+<p id="near"><i></i><span id="near-t">Nous cherchons ta région</span><button id="here" type="button">Ma position exacte</button></p>
+<p id="near-m" role="status"></p>
+<h2 id="live-h">Calcul en cours.</h2>
+<p id="live-s"></p>
+<ol id="live-l"></ol>
+<button id="more-b" type="button" hidden>Tout afficher</button>
+<div id="still" hidden><h2>Celles-ci ne bougent pas</h2><p>Ce sont des planètes, et elles brillent en ce moment.</p><ol id="still-l"></ol></div>
+<form id="town"><input id="town-q" type="text" placeholder="Ta ville" aria-label="Ta ville" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<noscript><p>La liste en direct a besoin de JavaScript.</p></noscript>
+<p id="from">Satellites : CelesTrak</p>
+</section>
+<a class="go" href="./">Voir le ciel en direct sur la carte</a>
+
+<h2>Comment savoir ce que c’était</h2>
+<ul>
+<li><b>Elle clignotait</b>Un avion : un éclair blanc environ chaque seconde, avec une lumière rouge à l’aile gauche et une verte à l’aile droite. <a href="fr/plane.html">Quel avion passe au-dessus de moi en ce moment ?</a></li>
+<li><b>Elle glissait sans clignoter</b>Un satellite. Il traverse le ciel en deux à six minutes. S’il était plus brillant que toutes les étoiles, c’était sans doute la station spatiale. <a href="fr/station.html">Quand voir l’ISS dans le ciel ce soir ?</a></li>
+<li><b>Beaucoup, l’une derrière l’autre</b>De nouveaux satellites Starlink. <a href="fr/starlink.html">Une file de lumières dans le ciel : c’était Starlink ?</a></li>
+<li><b>Elle ne bougeait pas</b>Une planète. Vénus et Jupiter sont plus brillantes que toutes les étoiles et peuvent ressembler à une lampe au-dessus des maisons. Une étoile brillante très basse, comme Sirius, peut scintiller de toutes les couleurs.</li>
+<li><b>Elle a disparu après une ou deux secondes</b>Une étoile filante : un grain de poussière qui brûle à environ 100 km au-dessus de toi.</li>
+<li><b>Elle s’est brisée en morceaux lumineux</b>Un débris spatial ou un vieux satellite qui brûle. C’est rare et cela peut durer une minute ou plus. Souvent, on en parle aux informations le lendemain.</li>
+<li><b>Elle restait sur place, puis elle est partie</b>Un hélicoptère ou un drone. <a href="fr/helicopter.html">Quel hélicoptère passe au-dessus de moi en ce moment ?</a></li>
+<li><b>Elle lançait des éclairs, encore et encore</b>Un vieil étage de fusée qui tourne sur lui-même. Chaque fois qu’il attrape la lumière du Soleil, il lance un éclair.</li>
+</ul>
+
+<h2>Comment le savons-nous ?</h2>
+<p>Presque chaque objet assez grand là-haut est suivi au radar, et son orbite est publique. Ton propre appareil calcule lesquels étaient au-dessus de toi, au soleil et assez brillants.</p>
+
+<h2>Le ciel dans ta chambre</h2>
+<p>Avec un projecteur, les étoiles, la station spatiale et les avions passent au-dessus de ton lit, tels qu’ils sont vraiment à ce moment-là. Sur une télé ou une vieille tablette, Oradaro montre les avions au-dessus de toi et te dit quand la station spatiale revient. Les deux sont gratuits pendant le test.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>Sur ta télé</b>Toujours l’avion au-dessus de toi</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Sur ton plafond</b>Des avions au-dessus de ton lit</a>
+</div>
+
+<h2>D’autres questions</h2>
+<ul class="asks">
+<li><a href="fr/plane.html">Quel avion passe au-dessus de moi en ce moment ?</a></li>
+<li><a href="fr/helicopter.html">Quel hélicoptère passe au-dessus de moi en ce moment ?</a></li>
+<li><a href="fr/station.html">Quand voir l’ISS dans le ciel ce soir ?</a></li>
+<li><a href="fr/starlink.html">Une file de lumières dans le ciel : c’était Starlink ?</a></li>
+</ul>
+
+<h2>Bon à savoir</h2>
+<p>Ton lieu reste sur cet appareil, et ton appareil calcule lui-même ce qui est passé au-dessus de toi. <a href="fr/privacy.html">Tes données</a></p>
+</main>
+<footer><a href="./">Carte</a><a href="fr/privacy.html">Tes données</a><a href="fr/rules.html">Règles</a><a href="fr/credits.html">Sources et licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="light.html" lang="en" hreflang="en">English</a><a href="de/light.html" lang="de" hreflang="de">Deutsch</a><a href="nl/light.html" lang="nl" hreflang="nl">Nederlands</a><b lang="fr">Français</b><a href="ro/light.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="tonight.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

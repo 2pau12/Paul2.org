@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ro" data-page="light">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/ro/light.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/light.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/light.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/light.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/light.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/light.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/light.html">
+<meta name="theme-color" content="#000000">
+<title>Ce a fost lumina aceea de pe cer?</title>
+<meta name="description" content="Ai văzut ceva luminos pe cer? Vezi ce sateliți au trecut deasupra ta în ultimele două ore, ce planete strălucesc acum și cum recunoști un avion.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/ro/light.html">
+<meta property="og:title" content="Ce a fost lumina aceea de pe cer?">
+<meta property="og:description" content="Ai văzut ceva luminos pe cer? Vezi ce sateliți au trecut deasupra ta în ultimele două ore, ce planete strălucesc acum și cum recunoști un avion.">
+<meta property="og:image" content="https://oradaro.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Înapoi la hartă</a></header>
+<main>
+<h1>Ce a fost lumina aceea de pe cer?</h1>
+<p class="lead">Acești sateliți au trecut deasupra ta în ultimele două ore și au fost destul de luminoși. Compară ora și direcția.</p>
+<section id="live">
+<p id="near"><i></i><span id="near-t">Căutăm zona ta</span><button id="here" type="button">Locul meu exact</button></p>
+<p id="near-m" role="status"></p>
+<h2 id="live-h">Se calculează.</h2>
+<p id="live-s"></p>
+<ol id="live-l"></ol>
+<button id="more-b" type="button" hidden>Arată tot</button>
+<div id="still" hidden><h2>Acestea nu se mișcă</h2><p>Sunt planete și strălucesc chiar acum.</p><ol id="still-l"></ol></div>
+<form id="town"><input id="town-q" type="text" placeholder="Orașul tău" aria-label="Orașul tău" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<noscript><p>Lista live are nevoie de JavaScript.</p></noscript>
+<p id="from">Sateliți: CelesTrak</p>
+</section>
+<a class="go" href="./">Vezi cerul live pe hartă</a>
+
+<h2>Așa îți dai seama ce a fost</h2>
+<ul>
+<li><b>Clipea</b>Un avion: cam la fiecare secundă un fulger alb, cu o lumină roșie pe aripa stângă și una verde pe cea dreaptă. <a href="ro/plane.html">Ce avion zboară acum deasupra mea?</a></li>
+<li><b>Aluneca lin și nu clipea</b>Un satelit. Traversează cerul în două până la șase minute. Dacă era mai strălucitor decât orice stea, a fost probabil stația spațială. <a href="ro/station.html">Când se vede Stația Spațială Internațională diseară?</a></li>
+<li><b>Multe, una în spatele celeilalte</b>Sateliți Starlink noi. <a href="ro/starlink.html">Un șir de lumini pe cer: a fost Starlink?</a></li>
+<li><b>Nu se mișca</b>O planetă. Venus și Jupiter sunt mai strălucitoare decât orice stea și pot arăta ca o lampă deasupra caselor. O stea strălucitoare aflată jos pe cer, ca Sirius, poate licări în toate culorile.</li>
+<li><b>A dispărut după o secundă sau două</b>O stea căzătoare: un fir de praf care arde la vreo 100 km deasupra ta.</li>
+<li><b>S-a rupt în bucăți luminoase</b>Un deșeu spațial sau un satelit vechi care arde. E rar și poate dura un minut sau mai mult. Adesea apare a doua zi la știri.</li>
+<li><b>Stătea pe loc și apoi a plecat</b>Un elicopter sau o dronă. <a href="ro/helicopter.html">Ce elicopter zboară acum deasupra mea?</a></li>
+<li><b>Fulgera iar și iar</b>O treaptă veche de rachetă care se rostogolește. De fiecare dată când prinde lumina Soarelui, fulgeră.</li>
+</ul>
+
+<h2>De unde știm?</h2>
+<p>Aproape fiecare obiect mai mare de acolo sus e urmărit cu radarul, iar orbita lui e publică. Dispozitivul tău calculează care dintre ele au fost deasupra ta, în lumina Soarelui și destul de luminoase.</p>
+
+<h2>Cerul în camera ta</h2>
+<p>Cu un proiector, stelele, stația spațială și avioanele trec peste patul tău, așa cum sunt cu adevărat în acel moment. Pe un televizor sau pe o tabletă veche, Oradaro arată avioanele de deasupra ta și îți spune când vine din nou stația spațială. Amândouă sunt gratuite cât timp le testăm.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>Pe televizorul tău</b>Mereu avionul de deasupra ta</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Pe tavanul tău</b>Avioane deasupra patului tău</a>
+</div>
+
+<h2>Alte întrebări</h2>
+<ul class="asks">
+<li><a href="ro/plane.html">Ce avion zboară acum deasupra mea?</a></li>
+<li><a href="ro/helicopter.html">Ce elicopter zboară acum deasupra mea?</a></li>
+<li><a href="ro/station.html">Când se vede Stația Spațială Internațională diseară?</a></li>
+<li><a href="ro/starlink.html">Un șir de lumini pe cer: a fost Starlink?</a></li>
+</ul>
+
+<h2>Bine de știut</h2>
+<p>Locul tău rămâne pe acest dispozitiv, iar dispozitivul tău calculează singur ce a trecut deasupra ta. <a href="ro/privacy.html">Datele tale</a></p>
+</main>
+<footer><a href="./">Hartă</a><a href="ro/privacy.html">Datele tale</a><a href="ro/rules.html">Reguli</a><a href="ro/credits.html">Surse și licențe</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="light.html" lang="en" hreflang="en">English</a><a href="de/light.html" lang="de" hreflang="de">Deutsch</a><a href="nl/light.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/light.html" lang="fr" hreflang="fr">Français</a><b lang="ro">Română</b></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="tonight.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

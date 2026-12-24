@@ -2,7 +2,8 @@
 import * as E from './engine.js';
 import * as W from './words.js';
 import * as T from './truth.js';
-import { Earth, onGlobe, offGlobe, EARTH_KM } from './earth.js';
+import { Earth } from './earth.js';
+import { onGlobe, offGlobe, EARTH_KM } from './ground.js';
 import { ICONS, COLS, ROWS, big, icons, inside, satThing, planeThing, rocketThing, isLike } from './things.js';
 import * as about from './about.js';
 import * as launch from './launch.js';
@@ -19,6 +20,7 @@ import { makeAccount } from './account.js';
 import { makeRemind, save } from './remind.js';
 import { makeMarks, pin } from './marks.js';
 import { search, loadTowns, townsReady, townAt } from './search.js';
+import { zoneCity } from './zone.js';
 import { pull } from './pull.js';
 import { tr, town, named, lang, locale } from './tongue.js';
 
@@ -111,16 +113,9 @@ function setSpot(lat, lon, h, how, acc, town) {
   if (far) { asked = S.spot; S.passes = {}; S.over = null; getClouds(); getPlanes(); askPasses(); }
   paintAll();
 }
-// the names some browsers still have for time zones that were renamed
-const OLD = { Calcutta: 'Asia/Kolkata', Kiev: 'Europe/Kyiv', Katmandu: 'Asia/Kathmandu', Rangoon: 'Asia/Yangon', Saigon: 'Asia/Ho_Chi_Minh', Asmera: 'Africa/Asmara', Coral_Harbour: 'America/Atikokan', Godthab: 'America/Nuuk', Faeroe: 'Atlantic/Faroe', Enderbury: 'Pacific/Kanton', Ponape: 'Pacific/Pohnpei', Truk: 'Pacific/Chuuk' };
 async function firstSpot() {
   const last = keep.get('spot', null);
-  if (last) { setSpot(last.lat, last.lon, last.h, last.how === 'gps' ? 'last' : last.how, null, last.town); } else {
-    let z = 'Europe/Brussels'; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* keep the default */ }
-    const zones = await fetch('data/zones.json').then((r) => r.json()).catch(() => ({})), last = z.split('/').pop();
-    z = OLD[last] || [z, 'America/Argentina/' + last, 'America/Indiana/' + last, 'America/Kentucky/' + last].find((k) => zones[k]); const p = zones[z];
-    if (p) setSpot(p[0], p[1], 0, 'guess', null, z.split('/').pop().replace(/_/g, ' ')); else setSpot(50.8467, 4.3525, 0, 'any', null, 'Brussels');
-  }
+  if (last) setSpot(last.lat, last.lon, last.h, last.how === 'gps' ? 'last' : last.how, null, last.town); else { const z = await zoneCity(); if (z) setSpot(z.lat, z.lon, 0, 'guess', null, z.town); else setSpot(50.8467, 4.3525, 0, 'any', null, 'Brussels'); }
   if (navigator.permissions && last && last.how === 'gps') navigator.permissions.query({ name: 'geolocation' }).then((q) => { if (q.state === 'granted') exact(true); }).catch(() => {});
 }
 let watching = null, flown = false, silent = 0; // silent: some of the browsers inside other apps neither ask nor answer

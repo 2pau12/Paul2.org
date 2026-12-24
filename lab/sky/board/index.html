@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-tongues data-page="board" data-only="dark">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://oradaro.goatcounter.com; manifest-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://oradaro.com/board/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0c0e">
+<title>Oradaro board: the planes over your home</title>
+<meta name="description" content="Put it on a TV, an old tablet or a phone: it shows where the plane over your home comes from and where it flies to, live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/board/">
+<meta property="og:title" content="Oradaro board: the planes over your home">
+<meta property="og:description" content="Put it on a TV, an old tablet or a phone: it shows where the plane over your home comes from and where it flies to, live.">
+<meta property="og:image" content="https://oradaro.com/board/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dark screen that shows in large letters where a plane comes from and where it flies to">
+<meta name="twitter:card" content="summary_large_image">
+<script src="theme.js"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="board/board.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Oradaro board">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div id="all">
+  <header><h1 id="brand"></h1><p id="clock"></p></header>
+  <main id="now" hidden>
+    <p id="say"></p>
+    <div id="way"></div>
+    <div id="pic"></div>
+    <p id="who"></p>
+    <dl id="facts"></dl>
+  </main>
+  <main id="calm" hidden><p id="calm-t"></p><p id="calm-s"></p></main>
+  <footer>
+    <ol id="next"></ol>
+    <p id="credit">Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak</p>
+  </footer>
+</div>
+<div id="low">
+  <form id="set" class="card" hidden>
+    <h2>Which planes fly over your home?</h2>
+    <p>Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.</p>
+    <p id="lit" hidden>Set this device so that its screen stays on.</p>
+    <div id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="here" type="button">Use my exact spot</button></div>
+    <p id="town-m" role="status"></p>
+    <ol id="town-l"></ol>
+  </form>
+  <div id="ask" class="card" role="dialog" aria-labelledby="ask-t" hidden>
+    <h2 id="ask-t">Would you pay for this?</h2>
+    <p>The board is free while we test it. Later it would cost 19 euros a year.</p>
+    <div class="row"><button type="button" data-say="yes">Yes, I would</button><button type="button" data-say="gift">I'd rather donate</button><button type="button" data-say="no">No</button></div>
+    <p class="dim">You pay nothing now. We only count the answers, not who gave them.</p>
+  </div>
+  <div id="bar"><button id="full" type="button">Full screen</button><button id="move" type="button">Another place</button><button id="buy" type="button">Would you pay for this?</button><span id="links"><a href="tv.html">On TV</a><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources</a></span></div>
+</div>
+<p id="old">This browser is too old for the board. Try another device.</p>
+<noscript><p>The board needs JavaScript.</p></noscript>
+<script type="module" src="start.js" data-run="board.js"></script>
+</body>
+</html>

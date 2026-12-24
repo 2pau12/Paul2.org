@@ -26,6 +26,7 @@ a:hover { text-decoration-thickness: 2px; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; font-weight: 680; font-size: 16px; color: var(--on-sun); background: var(--sun); border: 0; height: 48px; padding: 0 22px; border-radius: 10px; cursor: pointer; margin-top: 14px; }
 button:active, button:hover { filter: brightness(.94); }
+.shot { display: block; width: 100%; height: auto; margin-top: 26px; border: 1px solid var(--line); border-radius: 14px; }
 .go { display: inline-block; font-weight: 680; font-size: 16px; line-height: 48px; color: var(--on-sun); background: var(--sun); padding: 0 24px; border-radius: 10px; margin-top: 26px; text-decoration: none; }
 .go:hover { filter: brightness(.94); }
 .small { margin-top: 20px; font-size: 15px; color: var(--dim); max-width: 34em; text-wrap: pretty; }

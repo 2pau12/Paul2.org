@@ -4,19 +4,8 @@ import * as ML from './vendor/map/maplibre-gl.mjs';
 import { loader, ODD } from './tiles.mjs';
 import * as S from './vendor/satellite.js';
 import * as A from './vendor/astronomy.js';
-import { RAD, DEG, clamp } from './engine.js';
+import { RAD, DEG, EARTH_KM, clamp, onGlobe, offGlobe } from './ground.js';
 
-export const EARTH_KM = 6371.0088;
-/* ---------- the globe's own directions ----------
-   x = towards 90 degrees east, y = towards the north pole, z = towards 0 north 0 east; length 1 = sea level */
-export function onGlobe(lat, lon, km = 0) {
-  const c = Math.cos(lat * RAD), r = 1 + km / EARTH_KM;
-  return [Math.sin(lon * RAD) * c * r, Math.sin(lat * RAD) * r, Math.cos(lon * RAD) * c * r];
-}
-export function offGlobe(v) {
-  const r = Math.hypot(v[0], v[1], v[2]);
-  return { lat: Math.asin(clamp(v[1] / r, -1, 1)) * DEG, lon: Math.atan2(v[0], v[2]) * DEG, km: (r - 1) * EARTH_KM };
-}
 const gst = (date) => S.gstime(date) * DEG; // how far the Earth has turned
 const STEP = 8000; // ms: so long the graphics card moves the many planes on by itself
 // The point of the Earth right under the Sun, Moon or a planet, and how far away it is.

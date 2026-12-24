@@ -3,6 +3,7 @@ import * as S from './vendor/satellite.js';
 import { makeSpot, satLook, satLit, passes, sunAlt } from './engine.js';
 import { unzip, readPack, recOf, epochOf } from './pack.js';
 import { light, seeSat } from './truth.js';
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { return this[i < 0 ? this.length + i : i]; } }); // satellite.js uses it; TVs from 2022 (the board) don't have it yet
 
 let P = null, recs = null, spot = null;
 const jdOf = (ms) => ms / 86400000 + 2440587.5;

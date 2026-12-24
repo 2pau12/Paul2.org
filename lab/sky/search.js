@@ -10,7 +10,7 @@ let towns = null, coming = null, failed = 0;
 export const townsReady = () => !!towns;
 export function loadTowns() {
   if (Date.now() - failed < 15000) return Promise.resolve();
-  return coming ||= fetch('data/cities.txt').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then((text) => {
+  return coming = coming || fetch('data/cities.txt').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then((text) => {
     const keys = plain(text).split('\n'), all = [];
     text.split('\n').forEach((l, i) => { const c = l.split('|'), k = keys[i].split('|'); if (c.length > 3) { const land = c[1].toUpperCase(), n = own(c[0], land); all.push({ n, en: `${c[0]}|${land}`, c: land, part: c[1] >= 'a', lat: +c[2], lon: +c[3], k: k[0], own: n === c[0] ? '' : plain(n), more: c[4] || '', also: k[4] ? ',' + k[4] : '' }); } }); towns = all;
   }).catch(() => { coming = null; failed = Date.now(); }); // a little later it tries again

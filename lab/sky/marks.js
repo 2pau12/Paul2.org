@@ -1,6 +1,6 @@
 // Markers: places anywhere on Earth. Our server watches the sky over them while their owner is away (server/p2sky.py).
 import * as W from './words.js';
-import { onGlobe } from './earth.js';
+import { onGlobe } from './ground.js';
 import { call, trouble } from './account.js';
 import { tr, town, locale } from './tongue.js';
 

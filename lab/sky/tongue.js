@@ -1,14 +1,15 @@
 // The page speaks five languages. Its English text stands in the code and is the key to the others, which come from tongues/de.js and so on.
 // tools/tongues.mjs says which texts are missing there. theme.js picks the language, start.js fetches it.
+// The board runs on old TVs and tablets, so this file and all others it loads do without the newest words of JavaScript: tools/tv.mjs says where one slipped in.
 const LOCALE = { en: 'en-GB', de: 'de-DE', nl: 'nl-NL', fr: 'fr-FR', ro: 'ro-RO' }, home = typeof document === 'undefined' ? 'en' : document.documentElement.lang; // the satellites' worker has no page
 export const lang = LOCALE[home] ? home : 'en', locale = LOCALE[lang];
-const book = (lang !== 'en' && globalThis.book) || {}, rule = new Intl.PluralRules(lang), WHICH = { one: 0, few: 1 };
+const book = (lang !== 'en' && globalThis.book) || {}, rule = Intl.PluralRules ? new Intl.PluralRules(lang) : { select: (n) => (n === 1 ? 'one' : 'other') }, WHICH = { one: 0, few: 1 };
 // What stands behind a # is for the translators only: the same English words can need others elsewhere
 const find = (x) => { const y = book[x]; if (y !== undefined) return y; if (lang !== 'en' && globalThis.untold) globalThis.untold.add(x); return x.replace(/#.*/, ''); }; // untold: for the tests
 export const number = (n, d = 0) => n.toLocaleString(locale, { maximumFractionDigits: d, minimumFractionDigits: 0 }).replace(/\u202f/g, '\u00a0');
 // tr('{0} {0?plane is|planes are} over {1}', 3, 'you'): {0} is the first value. {0?one|more} goes by its number; in Romanian it has a third part, for 20 and more.
 export const tr = (text, ...v) => find(text).replace(/\{(\d)(?:\?([^}]*)|\.(\w+))?\}/g, (_, i, choice, form) => {
-  const x = v[i]; if (choice !== undefined) { const c = choice.split('|'); return c[Math.min(WHICH[rule.select(Math.abs(x))] ?? 2, c.length - 1)]; }
+  const x = v[i]; if (choice !== undefined) { const c = choice.split('|'), k = WHICH[rule.select(Math.abs(x))]; return c[Math.min(k === undefined ? 2 : k, c.length - 1)]; }
   return form ? x[form] : typeof x === 'number' ? number(x, x % 1 ? 1 : 0) : x;
 });
 // A word that changes with the sentence around it: 'south|in the south|from the south|to the south'. {0} in a text is the plain word, {0.in} the second form and so on

@@ -485,6 +485,23 @@ export default {
   "at {0}": "op {0}",
   "{0}: what's flying over you": "{0}: wat vliegt er boven je",
 
+  // board.js
+  "Over {0} right now": "Nu boven {0}",
+  "The towns didn't load. Try again in a moment.": "De plaatsen zijn niet geladen. Probeer het zo nog eens.",
+  "No town with this name. Try a larger one nearby.": "Geen plaats met deze naam. Probeer een grotere in de buurt.",
+  "Asking your device": "We vragen het je apparaat",
+  "Over your head now": "Nu boven je hoofd",
+  "Look {0}": "Kijk naar {0}",
+  "Distance": "Afstand",
+  "Over you in {0} min": "Over {0} min boven je",
+  "Space station, if it's clear": "Ruimtestation, als het helder is",
+  "No connection to the planes": "Geen verbinding met de vliegtuigen",
+  "Quiet sky": "Rustige lucht",
+  "It tries again by itself.": "Het probeert het vanzelf opnieuw.",
+  "No plane within {0} km right now.": "Nu geen vliegtuig binnen {0} km.",
+  "Thank you": "Bedankt",
+  "Enjoy the board while the test runs.": "Veel plezier met het bord zolang de test loopt.",
+  "As soon as that is possible, this board tells you. Until then it stays free.": "Zodra dat kan, laat dit bord het je weten. Tot dan blijft het gratis.",
   // calendar.js
   "Add to my calendar": "In mijn agenda zetten",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Je agenda herinnert je er 10 minuten van tevoren aan.",
@@ -982,6 +999,28 @@ export default {
   "Heights": "Hoogtes",
   "Clear": "Wissen",
 
+  // index.html, the board
+  "Your planes on a TV or an old tablet: oradaro.com/board": "Jouw vliegtuigen op je tv of een oude tablet: oradaro.com/board",
+  "Put your planes on a TV or an old tablet": "Jouw vliegtuigen op je tv of een oude tablet",
+  "On TV": "Op tv",
+  "Oradaro board": "Oradaro-bord",
+  // board/index.html
+  "This browser is too old for the board. Try another device.": "Deze browser is te oud voor het bord. Probeer een ander apparaat.",
+  "Sources": "Bronnen",
+  "I'd rather donate": "Ik doneer liever",
+  "Set this device so that its screen stays on.": "Stel dit apparaat zo in dat het scherm aan blijft.",
+  "Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.": "Open oradaro.com/board op een tv, een oude tablet of een telefoon en laat het scherm aan. Het bord toont ze een voor een, helemaal vanzelf.",
+  "Oradaro board: the planes over your home": "Oradaro-bord: de vliegtuigen boven je huis",
+  "Which planes fly over your home?": "Welke vliegtuigen vliegen over je huis?",
+  "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak": "Vluchtgegevens: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellieten: CelesTrak",
+  "Full screen": "Volledig scherm",
+  "Another place": "Andere plaats",
+  "Would you pay for this?": "Zou je hiervoor betalen?",
+  "The board is free while we test it. Later it would cost 19 euros a year.": "Het bord is gratis zolang we het testen. Later zou het 19 euro per jaar kosten.",
+  "Yes, I would": "Ja, dat zou ik doen",
+  "No": "Nee",
+  "You pay nothing now. We only count the answers, not who gave them.": "Je betaalt nu niets. We tellen alleen de antwoorden, niet wie ze gaf.",
+  "Your town": "Je woonplaats",
   // confirm.html
   "Back to the map": "Terug naar de kaart",
 

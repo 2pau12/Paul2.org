@@ -485,6 +485,23 @@ export default {
   "at {0}": "la {0}",
   "{0}: what's flying over you": "{0}: ce zboară deasupra ta",
 
+  // board.js
+  "Over {0} right now": "Acum pe cer, la {0}",
+  "The towns didn't load. Try again in a moment.": "Orașele nu s-au încărcat. Încearcă din nou imediat.",
+  "No town with this name. Try a larger one nearby.": "Niciun oraș cu acest nume. Încearcă unul mai mare din apropiere.",
+  "Asking your device": "Întrebăm dispozitivul tău",
+  "Over your head now": "Acum deasupra capului tău",
+  "Look {0}": "Privește {0}",
+  "Distance": "Distanță",
+  "Over you in {0} min": "Deasupra ta în {0} min",
+  "Space station, if it's clear": "Stația spațială, dacă e senin",
+  "No connection to the planes": "Nu există legătură cu avioanele",
+  "Quiet sky": "Cer liniștit",
+  "It tries again by itself.": "Încearcă din nou singur.",
+  "No plane within {0} km right now.": "Niciun avion pe o rază de {0} km acum.",
+  "Thank you": "Mulțumim",
+  "Enjoy the board while the test runs.": "Bucură-te de panou cât ține testul.",
+  "As soon as that is possible, this board tells you. Until then it stays free.": "Când va fi posibil, panoul acesta îți spune. Până atunci rămâne gratuit.",
   // calendar.js
   "Add to my calendar": "Adaugă în calendarul meu",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Calendarul îți amintește cu 10 minute înainte.",
@@ -982,6 +999,28 @@ export default {
   "Heights": "Înălțimi",
   "Clear": "Golește",
 
+  // index.html, the board
+  "Your planes on a TV or an old tablet: oradaro.com/board": "Avioanele tale pe televizor sau pe o tabletă veche: oradaro.com/board",
+  "Put your planes on a TV or an old tablet": "Avioanele tale pe televizor sau pe o tabletă veche",
+  "On TV": "La TV",
+  "Oradaro board": "Panoul Oradaro",
+  // board/index.html
+  "This browser is too old for the board. Try another device.": "Browserul acesta e prea vechi pentru panou. Încearcă un alt dispozitiv.",
+  "Sources": "Surse",
+  "I'd rather donate": "Prefer să donez",
+  "Set this device so that its screen stays on.": "Setează dispozitivul astfel încât ecranul să rămână aprins.",
+  "Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.": "Deschide oradaro.com/board pe un televizor, o tabletă veche sau un telefon și lasă ecranul aprins. Panoul le arată pe rând, singur.",
+  "Oradaro board: the planes over your home": "Panoul Oradaro: avioanele de deasupra casei tale",
+  "Which planes fly over your home?": "Ce avioane zboară deasupra casei tale?",
+  "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak": "Date de zbor: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Sateliți: CelesTrak",
+  "Full screen": "Ecran complet",
+  "Another place": "Alt loc",
+  "Would you pay for this?": "Ai plăti pentru asta?",
+  "The board is free while we test it. Later it would cost 19 euros a year.": "Panoul e gratuit cât îl testăm. Mai târziu ar costa 19 euro pe an.",
+  "Yes, I would": "Da, aș plăti",
+  "No": "Nu",
+  "You pay nothing now. We only count the answers, not who gave them.": "Acum nu plătești nimic. Numărăm doar răspunsurile, nu și cine le-a dat.",
+  "Your town": "Orașul tău",
   // confirm.html
   "Back to the map": "Înapoi la hartă",
 

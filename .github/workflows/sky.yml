@@ -6,7 +6,7 @@ on:
     paths: ['lab/sky/tools/safari.py', '.github/workflows/sky.yml']
   workflow_dispatch:
     inputs:
-      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. live: asks the live site what a page asks, without an iPhone', type: choice, options: [pages, finger, speed, live], default: pages }
+      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. board: the board on an iPhone and an iPad. live: asks the live site what a page asks, without an iPhone', type: choice, options: [pages, finger, speed, board, live], default: pages }
 permissions:
   contents: read
 concurrency:            # a newer version of the same pull request stops the test of the older one

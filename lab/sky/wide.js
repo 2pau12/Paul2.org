@@ -1,7 +1,6 @@
 // The planes of the whole visible map, not only those around you. The Earth is divided into fixed cells. The page names the cells it shows, never the exact spot, and our server sends what flies there.
 // From so far away a plane doesn't have to be looked up every few seconds: it is moved on along its course until the next answer. Some minutes without a signal and it is gone.
-import { RAD, clamp, planeNow } from './engine.js';
-import { onGlobe } from './earth.js';
+import { RAD, clamp, planeNow, onGlobe, life } from './ground.js';
 import { apart, read } from './flight.js';
 
 const ROWS = 28, WIDEST = 6.2, MOST = 80, NEAR = 440; // the first two as in our server (columns in p2sky.py). NEAR: km around the middle of an area whose planes the page has anyway
@@ -44,8 +43,6 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
     const all = self.all = new Map(), t = Date.now(); for (const [k, c] of got) if (t - c.t > 66e4) got.delete(k); else for (const p of c.list) { const o = all.get(p.hex); if (!o || o.at < p.at) { p.wide = true; all.set(p.hex, p); } }
     draw(); h.changed();
   }
-  // How long a plane is flown on without a new signal: ten minutes high up on its way, much shorter when it is about to land.
-  const life = (p) => (p.fpm < -200 ? clamp((p.ft - 1000) / -p.fpm * 6e4, 7e4, 3e5) : p.ft > 24000 && p.fpm < 500 ? 6e5 : p.ft < 1e4 && p.fpm < 300 ? 15e4 : 3e5);
   // Too long without a signal. Or it is missing in an area that was just looked up, although it should be there: then it has landed.
   self.gone = (p) => { const t = h.now(); if (t - p.at > life(p)) return true; const q = planeNow(p, new Date(t)); return inside(q.lat, q.lon); };
   // Those the page doesn't have more exactly.

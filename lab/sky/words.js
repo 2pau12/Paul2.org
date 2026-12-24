@@ -3,6 +3,8 @@ import { norm360 } from './engine.js';
 import { tr, word, number, locale } from './tongue.js';
 
 export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Links in TikTok, Instagram, X or Facebook open in a small browser inside that app. The iPhone's real browsers all have Safari in their name and this one hasn't, on Android it says wv. A page on the Home Screen has no Safari in its name either.
+const UA = navigator.userAgent; export const inApp = !navigator.standalone && !/DuckDuckGo|Ddg\//.test(UA) && ((apple && !/Safari\//.test(UA)) || /; wv\)|BytedanceWebview|Instagram|FBA[NV]\/|Twitter|Snapchat/.test(UA));
 export const typing = (e) => e.isComposing || e.keyCode === 229; // a word in Japanese or Chinese isn't finished yet: Enter only picks its characters
 
 export const nf = number;

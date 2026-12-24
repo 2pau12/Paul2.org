@@ -52,7 +52,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   const north = makeNorth(); let sensor = null, own = null, whole = null, since = 0, decl = 0, fix = 0, lined = null, lost = false, kept = null;
   // lined: somebody slid the sky with a finger until it fitted. From then on the gyroscope alone keeps the direction, the compass has no say any more. kept: what the compass was wrong by, for the next minutes at the same place.
   function feel(e) {
-    if (e.alpha === null || e.beta === null) return; const t = performance.now(), s = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0, flat = basisOf(e.alpha, e.beta, e.gamma), b = s ? basisOf(e.alpha, e.beta, e.gamma, s) : flat; since ||= t;
+    if (e.alpha === null || e.beta === null) return; const t = performance.now(), s = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0, flat = basisOf(e.alpha, e.beta, e.gamma), b = s ? basisOf(e.alpha, e.beta, e.gamma, s) : flat; if (!since) { since = t; if (note === drag) quiet = 0; }
     if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) { north.phone(flat, e.webkitCompassHeading, e.webkitCompassAccuracy, t); if (north.off !== null || t - since > 1200) sensor = { b, own: true }; } // iPhone
     else if (e.type === 'deviceorientationabsolute') { whole = { b: flat, t }; if (own && t - own.t < 70) north.pair(flat, own.b, t); if (!own || t - own.t > 500 || north.off === null) sensor = { b, own: false }; } // Android with its compass
     else { own = { b: flat, t }; if (north.off !== null && whole && t - whole.t < 3000) sensor = { b, own: true }; else if (!whole || t - whole.t > 3000) { sensor = { b, own: false }; lost = !e.absolute; } } // only the gyroscope; some send both together
@@ -61,11 +61,13 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   const swing = () => (sensor.own && lined !== null ? lined : (sensor.own ? north.off ?? 0 : 0) + decl + fix), shift = (deg) => { if (sensor.own) lined = E.norm360(swing() + deg); else fix += deg; }; // how far the phone's own directions have to be turned
   const turned = () => lined !== null || fix !== 0, unsure = () => (turned() ? 5 : north.acc ? E.clamp(north.acc, 8, 20) : 12); // degrees the direction may be wrong by
   const listen = (on) => { for (const k of ['deviceorientationabsolute', 'deviceorientation']) window[on ? 'addEventListener' : 'removeEventListener'](k, feel); };
+  // What it says when the phone doesn't tell how it is held. Nobody would think of dragging.
+  const drag = W.inApp ? tr("Inside this app Oradaro can't feel how you move your phone, so drag to look around. Open it in {0} (often under •••), then the picture turns with you.", W.apple ? 'Safari' : 'Chrome') : tr('Drag to look around'); let mute = 0;
   async function ask() { // iPhones ask first, and only right after a tap
-    const D = window.DeviceOrientationEvent; if (!D) return; listen(true); if (typeof D.requestPermission !== 'function') return;
+    const D = window.DeviceOrientationEvent; clearTimeout(mute); mute = setTimeout(() => { if (isOpen && !since && performance.now() > quiet) say(drag, 8000); }, 5000); if (!D) return; listen(true); if (typeof D.requestPermission !== 'function') return;
     let said; try { said = await D.requestPermission(true); } catch { return; } if (!isOpen) return; // true: with the compass
     if (said === 'granted') { listen(false); listen(true); } // from here on some browsers send something, but only to those who begin to listen now
-    else say(W.apple ? tr('You said no to motion, so drag to look around. To be asked again, close your browser completely and open this page anew.') : tr('Your browser keeps motion switched off for this page, so drag to look around. You can allow it in its settings for this page.'), 8000);
+    else say(W.inApp ? drag : W.apple ? tr('You said no to motion, so drag to look around. To be asked again, close your browser completely and open this page anew.') : tr('Your browser keeps motion switched off for this page, so drag to look around. You can allow it in its settings for this page.'), 8000);
   }
   // Nobody touches a phone that points at the sky, and after half a minute it would go dark. So the screen stays on while this is open.
   let awake = null, asking = false; const sleep = () => { if (awake) awake.release(); awake = null; };
@@ -264,7 +266,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   const fit = () => { d = Math.min(3, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; };
   cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); hold = { x: e.clientX, y: e.clientY, az, alt }; glide = null; tapped = fingers.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
   cv.addEventListener('pointermove', (e) => {
-    if (!hold || !fingers.has(e.pointerId)) return; const was = fingers.get(e.pointerId); if (tapped && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 14) return; tapped = null; fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!hold || !fingers.has(e.pointerId)) return; const was = fingers.get(e.pointerId); if (tapped && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 14) return; tapped = null; if (!W.inApp) clearTimeout(mute); fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (cam) zoom = E.clamp(zoom * q / pinch, .6, 1.8); else fov = E.clamp(fov * pinch / q, 20, 96); } pinch = q; return; }
     const k = E.DEG / far(), dx = e.clientX - was[0]; if (sensor) shift(-dx * k / Math.max(.25, Math.cos(alt * E.RAD))); // the phone holds the view. A finger can only turn it, for a compass that is wrong
     else { az = E.norm360(az - dx * k / Math.max(.2, Math.cos(E.clamp(alt, -80, 80) * E.RAD))); alt = E.clamp(alt + (e.clientY - was[1]) * k, -89, 89.9); }

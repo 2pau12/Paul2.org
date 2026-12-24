@@ -1916,9 +1916,14 @@ def sats_job():
         get_sats()
 
 
+stopping = threading.Event()
+
+
 def stop(*_):
     """The last things to write down before this program ends."""
-    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # systemd says it to everybody and start.sh once more: the second time would wait for ever for a lock that the first time holds
+    if stopping.is_set():
+        return  # systemd says it to everybody and start.sh once more: the second time would wait for ever for a lock that the first time holds
+    stopping.set()
     for what in (keep_asked, write_watched):
         try:
             what()

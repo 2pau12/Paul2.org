@@ -312,6 +312,7 @@ def pages():
     for name, code, look in (("dark again, like the phone", "theme.set('auto');", ""), ("light, because the phone is", "", "light")):
         if look:
             ctl("ui", ID, "appearance", look, must=False)
+            run(f"await until(() => matchMedia('(prefers-color-scheme: {look})').matches, 45000);")  # on a busy Mac the phone itself needs a while
         now = run(code + " await nap(2500); return theme.now;")
         bright = strip()
         check(f"the page and the strip behind the clock are {name}", (now, bright > 200) == (("light", True) if look else ("dark", False)), (now, bright))

@@ -22,6 +22,9 @@ less often than it allows; exact places of visitors never reach it (the page rou
 nothing about visitors is written down, only how many new accounts there are in an hour. It runs
 as its own user and can't open the account database: PocketBase tells it who a login belongs to.
 
+Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
+itself any more would have to be repaired on the server by hand.
+
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
   P2SKY_FI_KEY   key of FlyItalyADSB (free, commercial use allowed). Without it: adsb.lol, 500 requests a day.
@@ -1603,8 +1606,13 @@ READER = (
     "L1UgLeVXxy/txbv9mhFcLf5OI6C0TqZlFAReoTfKAM0sRpQctsywPxiOaak/7hMBHYB1KhmnN6CnM2rEB22PM/t/xCgMnIXTyUyFLvd1OeGv/GYUlmDlxuzvX3udRwIDAQ"
     "AB"
 )
-joined, joined_lock = {"hours": {}, "newest": 0}, threading.Lock()  # hour since 1970 -> new accounts, and when the newest one was made (milliseconds)
+joined, joined_lock = {"since": 0, "newest": 0, "hours": {}}, threading.Lock()  # since: when counting began. newest: when the newest account was made (milliseconds). hours: hour since 1970 -> new accounts
 known, news = set(), {"before": 0, "locked": ""}  # known: accounts that were looked at since this program started. before: those made until then were counted earlier
+
+
+def keep_joined():
+    put(JOINED, json.dumps(joined).encode())
+    os.chmod(JOINED, 0o600)
 
 
 def load_joined():
@@ -1614,6 +1622,9 @@ def load_joined():
     except FileNotFoundError:
         pass
     news["before"] = joined["newest"]
+    if not joined["since"]:
+        joined["since"] = int(time.time())
+        keep_joined()
 
 
 def newcomer(user, headers):
@@ -1632,8 +1643,7 @@ def newcomer(user, headers):
             if made > max(news["before"], time.time() * 1000 - 86400000):
                 h = str(made // 3600000)
                 joined["hours"][h], joined["newest"] = joined["hours"].get(h, 0) + 1, max(joined["newest"], made)
-                put(JOINED, json.dumps(joined).encode())
-                os.chmod(JOINED, 0o600)
+                keep_joined()
     except Exception as e:  # noqa: BLE001 - nobody's login may fail because of this. It is tried again in five minutes
         known.discard(user)
         wrong("joined", e)
@@ -1643,9 +1653,9 @@ def lock_joined():
     """The numbers of the last two weeks and of all time, for /now/status."""
     with joined_lock:
         n, first = {int(k): v for k, v in joined["hours"].items()}, int(time.time() // 3600) - HOURS + 1
-    raw, half = struct.pack(f">II{HOURS}H", first, sum(n.values()), *(min(65535, n.get(first + i, 0)) for i in range(HOURS))), os.path.join(DIR, "reader.der")
+    raw, half = struct.pack(f">III{HOURS}H", joined["since"], first, sum(n.values()), *(min(65535, n.get(first + i, 0)) for i in range(HOURS))), os.path.join(DIR, "reader.der")
     put(half, base64.b64decode(READER))
-    news["locked"] = base64.b64encode(b"".join(openssl("pkeyutl", "-encrypt", "-pubin", "-keyform", "DER", "-inkey", half, *OAEP, data=raw[i:i + 170]) for i in range(0, len(raw), 170))).decode()
+    news["locked"] = base64.b64encode(b"".join(openssl("pkeyutl", "-encrypt", "-pubin", "-keyform", "DER", "-inkey", half, *OAEP, data=raw[i:i + 171]) for i in range(0, len(raw), 171))).decode()
 
 
 def clean_name(s):

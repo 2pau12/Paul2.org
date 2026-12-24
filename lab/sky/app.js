@@ -123,17 +123,18 @@ async function firstSpot() {
   }
   if (navigator.permissions && last && last.how === 'gps') navigator.permissions.query({ name: 'geolocation' }).then((q) => { if (q.state === 'granted') exact(true); }).catch(() => {});
 }
-let watching = null, flown = false;
+let watching = null, flown = false, silent = 0; // silent: some of the browsers inside other apps neither ask nor answer
 function exact(quiet, tell) { // tell: who says it when it doesn't work
-  const b = $('#exact'), msg = $('#spot-msg'); msg.hidden = true; if (tell && S.how === 'gps') return toMe();
-  const fail = (x) => { b.disabled = false; showSpot(); if (tell) tell(x); else if (!quiet) { msg.textContent = x; msg.hidden = false; } };
+  const b = $('#exact'), msg = $('#spot-msg'); msg.hidden = true; if (!quiet) clearTimeout(silent); if (tell && S.how === 'gps') return toMe();
+  let told = false; const fail = (x) => { clearTimeout(silent); b.disabled = false; showSpot(); told = true; if (tell) tell(x); else if (!quiet) { msg.textContent = x; msg.hidden = false; } };
   if (!navigator.geolocation) return fail(tr("This browser can't share your location. Search for your town instead."));
-  if (!quiet) { b.textContent = tr('Finding your spot'); b.disabled = true; flown = false; }
+  const inside = tr("Inside this app Oradaro can't get your location. Open it in {0} (often under •••), or search for your town.", W.apple ? 'Safari' : 'Chrome'), lost = tr("Your location couldn't be found. Try again outside, or search for your town.");
+  if (!quiet) { b.textContent = tr('Finding your spot'); b.disabled = true; flown = false; silent = setTimeout(() => fail(W.inApp ? inside : lost), W.inApp ? 12000 : 30000); }
   if (watching !== null) navigator.geolocation.clearWatch(watching);
   watching = navigator.geolocation.watchPosition((p) => {
-    const c = p.coords, was = !!earth && atHome() && !S.sel; b.disabled = false; msg.hidden = true; setSpot(c.latitude, c.longitude, Number.isFinite(c.altitude) ? c.altitude : 0, 'gps', c.accuracy, '');
+    const c = p.coords, was = !!earth && atHome() && !S.sel; clearTimeout(silent); b.disabled = false; msg.hidden = true; if (told && tell) tell(''); told = false; setSpot(c.latitude, c.longitude, Number.isFinite(c.altitude) ? c.altitude : 0, 'gps', c.accuracy, '');
     if (!flown && (!quiet || (was && !atHome()))) { flown = true; toMe(); } // somebody comes back in another country: the map comes along
-  }, (e) => (S.how === 'gps' && e.code !== 1) || fail(e.code === 1 ? tr('Your location is switched off for this site. Allow it in the browser settings, or search for your town.') : tr("Your location couldn't be found. Try again outside, or search for your town.")), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  }, (e) => (S.how === 'gps' && e.code !== 1) || fail(e.code !== 1 ? lost : W.inApp ? inside : tr('Your location is switched off for this site. Allow it in the browser settings, or search for your town.')), { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
 }
 function showSpot() {
   const how = S.how, name = /^Near /.test(S.town) ? tr('Near {0}', town(S.town.slice(5))) : S.town === 'This place' ? tr('This place') : town(S.town), b = $('#exact'), off = S.acc > 1000 ? W.nf(Math.round(S.acc / 1000)) + ' km' : W.nf(Math.max(1, Math.round(S.acc))) + ' m';

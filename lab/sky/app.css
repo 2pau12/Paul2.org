@@ -125,6 +125,7 @@ h1 { font-weight: 690; font-stretch: 106%; font-size: clamp(22px, 6.9vw, 27px); 
 h1 .n { position: relative; font-variant-numeric: tabular-nums; display: inline-block; background: var(--sun); color: var(--on-sun); padding: 0 .24em; border-radius: 6px; line-height: 1.12; letter-spacing: -.01em; }
 h2 { font-weight: 690; font-stretch: 104%; font-size: 18px; letter-spacing: -.012em; margin: 32px 0 6px; }
 #spot { display: flex; align-items: center; margin: -4px 0 6px; color: var(--dim); font-size: 14.5px; }
+#spot-msg { margin-bottom: 14px; }
 #spot i { flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #2fb457; } .away #spot i { background: var(--sun); }
 #spot-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #spot .text { flex: none; margin-left: 12px; color: var(--ink); font-size: 14.5px; }

@@ -1,14 +1,23 @@
 // The picture that a shared link shows (share.jpg, 1200 x 630), taken from the page itself: node tools/share.mjs http://127.0.0.1:8141/ share.jpg
 // The one of the board shows a real plane over a real place: node tools/share.mjs 'http://127.0.0.1:8141/board/?at=50.03,8.55' board/share.jpg
+// The one of the ceiling, with the clock of that place: node tools/share.mjs 'http://127.0.0.1:8141/ceiling/?at=40.64,-73.78' ceiling/share.jpg America/New_York
+// A number behind it takes that many, one every 5 seconds, to choose the best one from: share-1.jpg, share-2.jpg
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
-const { chromium } = createRequire(import.meta.url)('playwright'), [, , page = 'http://127.0.0.1:8141/', to = 'share.jpg'] = process.argv, W = 1200, H = 630, TEXT = 604; // the satellites begin to the right of the words
-const b = await chromium.launch(), c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, bypassCSP: true, colorScheme: 'dark' }), p = await c.newPage();
-const write = async () => { // drawn at twice the size, then made smaller: finer letters
+const { chromium } = createRequire(import.meta.url)('playwright'), [, , page = 'http://127.0.0.1:8141/', to = 'share.jpg', zone, many = 1] = process.argv, W = 1200, H = 630, TEXT = 604; // the satellites begin to the right of the words
+const near = /\/ceiling\//.test(page) ? 1.5 : 1; // on a smaller screen its names are larger: they have to be read in a small preview
+const b = await chromium.launch(), c = await b.newContext({ viewport: { width: W / near, height: H / near }, deviceScaleFactor: 2 * near, bypassCSP: true, colorScheme: 'dark', timezoneId: zone }), p = await c.newPage();
+const write = async (name = to) => { // drawn at twice the size, then made smaller: finer letters
   const png = await p.screenshot(), q = await c.newPage(); await q.goto('about:blank');
-  writeFileSync(to, Buffer.from(await q.evaluate(async ([u, w, h]) => { const i = new Image(); i.src = u; await i.decode(); const k = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = k.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); return k.toDataURL('image/jpeg', .87).split(',')[1]; }, ['data:image/png;base64,' + png.toString('base64'), W, H]), 'base64'));
+  writeFileSync(name, Buffer.from(await q.evaluate(async ([u, w, h]) => { const i = new Image(); i.src = u; await i.decode(); const k = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = k.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); return k.toDataURL('image/jpeg', .87).split(',')[1]; }, ['data:image/png;base64,' + png.toString('base64'), W, H]), 'base64'));
+  await q.close();
 };
 if (/\/board\//.test(page)) { await p.goto(page); await p.waitForSelector('#way small', { timeout: 60000 }); await p.waitForTimeout(6500); await write(); await b.close(); process.exit(0); }
+if (/\/ceiling\//.test(page)) { // the trails need half a minute
+  await p.goto(page); await p.waitForTimeout(40000);
+  for (let i = 1; i <= many; i++) { await p.bringToFront(); await p.waitForTimeout(i > 1 ? 4000 : 1000); await write(many > 1 ? to.replace('.jpg', `-${i}.jpg`) : to); }
+  await b.close(); process.exit(0);
+}
 await p.goto(page); await p.waitForFunction(() => window.over && over.S.on, null, { timeout: 60000 }); await p.waitForTimeout(6500);
 await p.addStyleTag({ content: `
   body > :not(#map, #share) { display: none !important; } #map { clip-path: inset(0 0 0 ${TEXT}px); }

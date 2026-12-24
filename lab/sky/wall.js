@@ -15,8 +15,8 @@ export const $ = (s) => document.querySelector(s), el = (tag, cls, text) => { co
 export const set = (e, x) => { if (e.textContent !== x) e.textContent = x; }, fill = (e, ...x) => { e.textContent = ''; e.append(...x); };
 export const keep = { get: (k) => { try { return JSON.parse(localStorage.getItem('sky-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch { /* private window */ } } };
 const ALONE = 6e5; // ms without a touch after which nobody seems to stand in front of it
-export let spot = null, demo = '', planes = [], heard = 0, tried = false; // demo: the town it shows to somebody who hasn't picked one. heard: when the last answer about planes came. tried: whether one came or failed since the place is known
-let face = null, lag = 0, touched = Date.now(), seen = 0; // face: what the page itself does: { name, late (somebody looks at it at midnight, too), busy(hour): where there is a lot to see at this hour of the day in London, moved(): another place, news(): newer planes, paint(): every second }. seen: seconds in which there was something to see over the own place
+export let spot = null, demo = '', planes = [], heard = 0, tried = false; // demo: the town it shows to somebody who hasn't picked one. guest: the place stands in the address (?at=), as in a link that somebody shares. heard: when the last answer about planes came. tried: whether one came or failed since the place is known
+let face = null, guest = false, lag = 0, touched = Date.now(), seen = 0; // face: what the page itself does: { name, late (somebody looks at it at midnight, too), busy(hour): where there is a lot to see at this hour of the day in London, moved(): another place, news(): newer planes, paint(): every second }. seen: seconds in which there was something to see over the own place
 export const now = () => Date.now() + lag, watched = () => { if (!demo && !document.hidden) seen++; };
 const body = document.body; document.documentElement.classList.add('up'); $('#brand').append(logo().el);
 const tick = () => { set($('#clock'), hm(new Date(now()))); face.paint(); };
@@ -27,10 +27,10 @@ export function begin(f) { face = f; start(); tick(); setInterval(tick, 1000); }
 function place(lat, lon, show = '') {
   demo = show; spot = makeSpot(lat, lon); planes = []; heard = 0; tried = false; body.classList.toggle('demo', !!show); $('#set').hidden = !show; load(); face.moved(); face.paint(); if (!show) awake();
 }
-const settle = (lat, lon) => { keep.set('board', { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }); place(lat, lon); once('place'); };
+const settle = (lat, lon) => { guest = false; keep.set('board', { lat: +lat.toFixed(5), lon: +lon.toFixed(5) }); place(lat, lon); once('place'); };
 function start() {
   const at = /^(-?[\d.]+),(-?[\d.]+)$/.exec(new URLSearchParams(location.search).get('at') || ''), good = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon), own = keep.get('board'), map = keep.get('spot');
-  if (at && Math.abs(at[1]) <= 90 && Math.abs(at[2]) <= 180) return place(+at[1], +at[2]); if (good(own)) return place(own.lat, own.lon); if (good(map)) return settle(map.lat, map.lon); // from the map one comes with a place
+  if (at && Math.abs(at[1]) <= 90 && Math.abs(at[2]) <= 180) { guest = true; return place(+at[1], +at[2]); } if (good(own)) return place(own.lat, own.lon); if (good(map)) return settle(map.lat, map.lon); // from the map one comes with a place
   // Nobody has used it on this device yet: it shows what it does over the city of the time zone, and asks for a town.
   body.classList.add('demo'); $('#set').hidden = false; zoneCity().then((z) => { if (spot) return; if (z) place(z.lat, z.lon, town(z.town)); else busiest(); });
 }
@@ -95,7 +95,7 @@ ask.onclick = (e) => {
 };
 // By itself it asks only twice: when somebody has watched it for a minute, and one evening after a week. Without an answer the question goes away again.
 const opened = Date.now(); setInterval(() => {
-  if (demo || document.hidden) return; const t = Date.now(), h = new Date().getHours(), times = told.asked || 0; if (t - opened > 36e5) once('hour'); if (t - first > WEEK && seen > 60) once('week');
+  if (demo || guest || document.hidden) return; const t = Date.now(), h = new Date().getHours(), times = told.asked || 0; if (t - opened > 36e5) once('hour'); if (t - first > WEEK && seen > 60) once('week');
   if (told.answer || !$('#set').hidden || seen < 60 || !(times === 0 || (times === 1 && t - first > WEEK && h > 16 && h < 22))) return; note('asked', times + 1); show('#ask', true); setTimeout(() => { if (!told.answer) show('#ask', false); }, times ? 18e5 : 9e4);
 }, 5000);
 

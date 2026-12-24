@@ -103,7 +103,7 @@ function lights() {
       x.save(); x.translate(p[0], p[1]); x.rotate(Math.atan2(mid[1] - p[1], mid[0] - p[0]) + o.tilt * RAD); x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = '#23262e'; x.fill();
       x.beginPath(); x.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); x.ellipse(0, 0, Math.abs(1 - 2 * o.lit) * r, r, 0, Math.PI / 2, -Math.PI / 2, o.lit < .5); x.fillStyle = '#f3f1ea'; x.fill(); x.restore();
     } else { x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fillStyle = o.name === 'Sun' ? '#fff4d6' : o.name === 'Mars' ? '#ffc3a0' : '#fff8e6'; x.fill(); }
-    words.push({ id: o.name, p, gap: r + 9 * u, small: NAMES[o.name], rank: -20 });
+    words.push({ id: o.name, p, gap: r + 9 * u, disc: r, small: NAMES[o.name], rank: -20 });
   }
 }
 
@@ -164,7 +164,7 @@ function write(g, q, z) {
   for (const [s, px, bold, color] of rows) { c.font = `${bold} ${px}px ${font}`; c.lineWidth = Math.max(2.5, px * .16); y += px * .58; c.strokeText(s, a, y); c.fillStyle = color; c.fillText(s, a, y); y += px * .58; }
 }
 function names(t, dt) {
-  boxes.length = 0; boxes.push(...taken); for (const q of words) if (q.go !== undefined) { const m = (q.gap - 8 * u) * .62; boxes.push(Object.assign([q.p[0] - m, q.p[1] - m, q.p[0] + m, q.p[1] + m], { id: q.id })); }
+  boxes.length = 0; boxes.push(...taken); for (const q of words) if (q.disc || q.go !== undefined) { const m = q.disc || (q.gap - 8 * u) * .62; boxes.push(Object.assign([q.p[0] - m, q.p[1] - m, q.p[0] + m, q.p[1] + m], { id: q.id })); }
   words.sort((a, b) => b.rank - a.rank); const said = new Set(), m = 7 * u;
   for (const q of words) {
     let g = tags.get(q.id); if (!g) { g = { a: 0, side: 0 }; tags.set(q.id, g); } said.add(q.id); const z = (q.z || .8) * u, says = [q.small, q.name, q.more, q.gold].join('|'); if (g.says !== says || Math.abs(z / g.z - 1) > .1) { g.says = says; g.of = g.side; write(g, q, z); }

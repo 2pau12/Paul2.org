@@ -2,9 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://oradaro.com/</loc></url>
 <url><loc>https://oradaro.com/board/</loc></url>
+<url><loc>https://oradaro.com/ceiling/</loc></url>
 <url><loc>https://oradaro.com/tv.html</loc></url>
 <url><loc>https://oradaro.com/de/tv.html</loc></url>
 <url><loc>https://oradaro.com/nl/tv.html</loc></url>
 <url><loc>https://oradaro.com/fr/tv.html</loc></url>
 <url><loc>https://oradaro.com/ro/tv.html</loc></url>
+<url><loc>https://oradaro.com/projector.html</loc></url>
+<url><loc>https://oradaro.com/de/projector.html</loc></url>
+<url><loc>https://oradaro.com/nl/projector.html</loc></url>
+<url><loc>https://oradaro.com/fr/projector.html</loc></url>
+<url><loc>https://oradaro.com/ro/projector.html</loc></url>
 </urlset>

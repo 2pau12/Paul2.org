@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-tongues data-page="ceiling" data-only="dark">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://oradaro.goatcounter.com; manifest-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://oradaro.com/ceiling/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>The sky over your home, on your ceiling</title>
+<meta name="description" content="Point a projector at the ceiling: the real planes over your home glide over your bed, between the real stars and satellites, live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/ceiling/">
+<meta property="og:title" content="The sky over your home, on your ceiling">
+<meta property="og:description" content="Point a projector at the ceiling: the real planes over your home glide over your bed, between the real stars and satellites, live.">
+<meta property="og:image" content="https://oradaro.com/ceiling/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Planes seen from below glide between the stars, each with the city it flies to">
+<meta name="twitter:card" content="summary_large_image">
+<script src="theme.js"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="ceiling/ceiling.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Oradaro ceiling">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<canvas id="sky" role="img" aria-label="The sky over you: planes, stars and satellites"></canvas>
+<div id="all">
+  <header><h1 id="brand"></h1><p id="clock"></p></header>
+  <p id="say"></p>
+  <footer>
+    <p id="quiet"></p>
+    <p id="credit">Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak</p>
+  </footer>
+</div>
+<div id="low">
+  <form id="set" class="card" hidden>
+    <h2>The sky over your home, on your ceiling</h2>
+    <p>Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.</p>
+    <p id="lit" hidden>Set this device so that its screen stays on.</p>
+    <div id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="here" type="button">Use my exact spot</button></div>
+    <p id="town-m" role="status"></p>
+    <ol id="town-l"></ol>
+  </form>
+  <div id="ask" class="card" role="dialog" aria-labelledby="ask-t" hidden>
+    <h2 id="ask-t">Would you pay for this?</h2>
+    <p>It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.</p>
+    <div class="row"><button type="button" data-say="yes">Yes, I would</button><button type="button" data-say="gift">I'd rather donate</button><button type="button" data-say="no">No</button></div>
+    <p class="dim">You pay nothing now. We only count the answers, not who gave them.</p>
+  </div>
+  <div id="bar"><button id="full" type="button">Full screen</button><button id="move" type="button">Another place</button><button id="turn" type="button">Turn the sky</button><button id="buy" type="button">Would you pay for this?</button><span id="links"><a href="tv.html">Help</a><a href="board/">Board</a><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources</a></span></div>
+</div>
+<p id="old">This browser is too old for the sky. Try another device.</p>
+<noscript><p>The sky needs JavaScript.</p></noscript>
+<script type="module" src="start.js" data-run="ceiling.js"></script>
+</body>
+</html>

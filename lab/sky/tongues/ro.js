@@ -500,8 +500,8 @@ export default {
   "It tries again by itself.": "Încearcă din nou singur.",
   "No plane within {0} km right now.": "Niciun avion pe o rază de {0} km acum.",
   "Thank you": "Mulțumim",
-  "Enjoy the board while the test runs.": "Bucură-te de panou cât ține testul.",
-  "As soon as that is possible, this board tells you. Until then it stays free.": "Când va fi posibil, panoul acesta îți spune. Până atunci rămâne gratuit.",
+  "Enjoy it while the test runs.": "Bucură-te de el cât ține testul.",
+  "As soon as that is possible, this page tells you. Until then it stays free.": "Când va fi posibil, pagina aceasta îți spune. Până atunci rămâne gratuit.",
   // calendar.js
   "Add to my calendar": "Adaugă în calendarul meu",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Calendarul îți amintește cu 10 minute înainte.",
@@ -1030,6 +1030,21 @@ export default {
   "Go to the map.": "Mergi la hartă.",
   "Map": "Hartă",
   "contact@paul2.org": "contact@paul2.org",
+
+  // ceiling/index.html and ceiling.js
+  "The sky over your home, on your ceiling": "Cerul de deasupra casei tale, pe tavanul tău",
+  "The sky over you: planes, stars and satellites": "Cerul de deasupra ta: avioane, stele și sateliți",
+  "Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.": "Îndreaptă un proiector spre tavan și deschide oradaro.com/ceiling. Avioane, stele și sateliți alunecă pe deasupra patului tău, toate chiar acolo unde sunt acum cu adevărat.",
+  "It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.": "E gratuit cât îl testăm. Mai târziu ar costa 19 euro pe an, împreună cu panoul pentru perete.",
+  "Turn the sky": "Rotește cerul",
+  "Help": "Ajutor",
+  "Board": "Panou",
+  "This browser is too old for the sky. Try another device.": "Browserul acesta e prea vechi pentru cer. Încearcă un alt dispozitiv.",
+  "Turn it until N points north": "Rotește până când N arată spre nord",
+  "No plane over you right now.": "Niciun avion deasupra ta acum.",
+  "The dots that move are satellites.": "Punctele care se mișcă sunt sateliți.",
+  "The sky on your ceiling": "Cerul pe tavanul tău",
+  "Planes, stars and satellites over your bed, with a projector: oradaro.com/ceiling": "Avioane, stele și sateliți deasupra patului tău, cu un proiector: oradaro.com/ceiling",
 
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Addis Ababa": "Addis Abeba|ET",

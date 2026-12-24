@@ -1,6 +1,6 @@
 // Moves every satellite, away from the page so that nothing stutters.
 import * as S from './vendor/satellite.js';
-import { makeSpot, satLook, satLit, passes, sunAlt } from './engine.js';
+import { makeSpot, satLook, satLit, passes, sunAlt, body, moonLook } from './engine.js';
 import { unzip, readPack, recOf, epochOf } from './pack.js';
 import { light, seeSat } from './truth.js';
 if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { return this[i < 0 ? this.length + i : i]; } }); // satellite.js uses it; TVs from 2022 (the board) don't have it yet
@@ -26,6 +26,8 @@ self.onmessage = async (e) => {
       self.postMessage(track(m));
     } else if (m.do === 'about') {
       self.postMessage({ is: 'about', key: m.key, list: m.ids.map(about) });
+    } else if (m.do === 'bodies') {
+      const d = new Date(m.t), q = makeSpot(m.lat, m.lon, 0); self.postMessage({ is: 'bodies', key: m.key, list: [moonLook(d, q), ...['Sun', 'Venus', 'Jupiter', 'Mars', 'Saturn'].map((n) => body(n, d, q))] });
     } else if (m.do === 'passes') {
       spot = makeSpot(m.lat, m.lon, m.h);
       const list = [], strings = m.rows ? rows() : null;

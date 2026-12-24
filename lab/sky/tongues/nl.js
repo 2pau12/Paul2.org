@@ -500,8 +500,8 @@ export default {
   "It tries again by itself.": "Het probeert het vanzelf opnieuw.",
   "No plane within {0} km right now.": "Nu geen vliegtuig binnen {0} km.",
   "Thank you": "Bedankt",
-  "Enjoy the board while the test runs.": "Veel plezier met het bord zolang de test loopt.",
-  "As soon as that is possible, this board tells you. Until then it stays free.": "Zodra dat kan, laat dit bord het je weten. Tot dan blijft het gratis.",
+  "Enjoy it while the test runs.": "Veel plezier ermee zolang de test loopt.",
+  "As soon as that is possible, this page tells you. Until then it stays free.": "Zodra dat kan, laat deze pagina het je weten. Tot dan blijft het gratis.",
   // calendar.js
   "Add to my calendar": "In mijn agenda zetten",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Je agenda herinnert je er 10 minuten van tevoren aan.",
@@ -1030,6 +1030,21 @@ export default {
   "Go to the map.": "Naar de kaart.",
   "Map": "Kaart",
   "contact@paul2.org": "contact@paul2.org",
+
+  // ceiling/index.html and ceiling.js
+  "The sky over your home, on your ceiling": "De hemel boven je huis, op je plafond",
+  "The sky over you: planes, stars and satellites": "De hemel boven je: vliegtuigen, sterren en satellieten",
+  "Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.": "Richt een beamer op het plafond en open oradaro.com/ceiling. Vliegtuigen, sterren en satellieten glijden over je bed, allemaal precies waar ze nu echt zijn.",
+  "It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.": "Dit is gratis zolang we het testen. Later zou het 19 euro per jaar kosten, samen met het bord voor de muur.",
+  "Turn the sky": "Hemel draaien",
+  "Help": "Hulp",
+  "Board": "Bord",
+  "This browser is too old for the sky. Try another device.": "Deze browser is te oud voor de hemel. Probeer een ander apparaat.",
+  "Turn it until N points north": "Draai tot N naar het noorden wijst",
+  "No plane over you right now.": "Nu geen vliegtuig boven je.",
+  "The dots that move are satellites.": "De punten die bewegen, zijn satellieten.",
+  "The sky on your ceiling": "De hemel op je plafond",
+  "Planes, stars and satellites over your bed, with a projector: oradaro.com/ceiling": "Vliegtuigen, sterren en satellieten boven je bed, met een beamer: oradaro.com/ceiling",
 
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Addis Ababa": "Addis Abeba|ET",

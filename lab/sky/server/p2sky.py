@@ -1926,14 +1926,14 @@ def sats_job():
         get_sats()
 
 
-stopping = threading.Event()
+ending = []
 
 
 def stop(*_):
     """The last things to write down before this program ends."""
-    if stopping.is_set():
+    if ending:
         return  # systemd says it to everybody and start.sh once more: the second time would wait for ever for a lock that the first time holds
-    stopping.set()
+    ending.append(True)  # a plain list, because threading.Event has a lock of its own
     for what in (keep_asked, write_watched):
         try:
             what()

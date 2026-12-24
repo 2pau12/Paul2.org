@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-tongues data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06070a">
+<title>Oradaro board</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="board.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div id="all">
+  <header><h1 id="brand"></h1><p id="where"></p><p id="clock"></p></header>
+  <main id="now" hidden>
+    <p id="say"></p>
+    <div id="way"></div>
+    <div id="pic"></div>
+    <p id="who"></p>
+    <dl id="facts"></dl>
+  </main>
+  <main id="calm"><p id="calm-t">Listening for planes</p><p id="calm-s"></p><button id="ask" type="button" hidden>Use my exact spot</button></main>
+  <footer>
+    <ol id="next"></ol>
+    <p id="credit">Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak</p>
+  </footer>
+</div>
+<button id="full" type="button">Full screen</button>
+<script type="module" src="start.js" data-run="board.js"></script>
+</body>
+</html>

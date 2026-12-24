@@ -1,5 +1,5 @@
 // Everything the page says about a thing in the sky. Facts only, in plain words.
-import { norm360 } from './engine.js';
+import { norm360 } from './ground.js';
 import { tr, word, number, locale } from './tongue.js';
 
 export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

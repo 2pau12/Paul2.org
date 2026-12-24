@@ -1,9 +1,8 @@
 // One flight: from where to where, since when, and about when it lands. And the flights somebody follows.
 // Our server knows the route (a public list, used only when the plane really flies that way) and the track of the last hours. The landing is worked out here from distance and speed.
-import { RAD, clamp, planeNow } from './engine.js';
+import { RAD, clamp, planeNow, onGlobe } from './ground.js';
 import { hm, planeWords } from './words.js';
 import { tr, town, locale } from './tongue.js';
-import { onGlobe } from './earth.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };

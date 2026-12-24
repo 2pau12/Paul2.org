@@ -1,7 +1,8 @@
-// Light or dark, and the language, before anything is drawn. Without a choice both follow the device.
+// Light or dark, and the language, before anything is drawn. Without a choice both follow the device. The board (data-only) is always dark.
+if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2020
 (() => {
-  const el = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)'), bars = { light: '#ffffff', dark: '#0b0c0e' };
-  const kept = () => { try { const v = JSON.parse(localStorage.getItem('sky-theme')); return v === 'light' || v === 'dark' ? v : 'auto'; } catch { return 'auto'; } };
+  const el = document.documentElement, only = el.dataset.only, dark = matchMedia('(prefers-color-scheme: dark)'), bars = { light: '#ffffff', dark: '#0b0c0e' };
+  const kept = () => { if (only) return only; try { const v = JSON.parse(localStorage.getItem('sky-theme')); return v === 'light' || v === 'dark' ? v : 'auto'; } catch { return 'auto'; } };
   // An iPhone colours the strip behind its clock like the top of the page, but it only looks again when something new is there. So for a moment there is.
   // It has the new colour at once: the page itself is still on its way from the old one to the new one.
   const strip = () => { const d = document.createElement('div'), css = getComputedStyle(el); d.style.cssText = `position:fixed;z-index:99;top:0;left:0;right:0;height:14px;pointer-events:none;background:${css.getPropertyValue('--space') || css.getPropertyValue('--back')}`; document.body.append(d); setTimeout(() => d.remove(), 400); };

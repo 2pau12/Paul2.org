@@ -15,5 +15,5 @@ export function count(page, event) {
 const page = () => count(document.documentElement.dataset.page || 'sats');
 setTimeout(page, 2500); // the map comes first
 new MutationObserver(page).observe(document.documentElement, { attributes: true, attributeFilter: ['data-page'] });
-for (const id of ['look', 'look-1']) document.getElementById(id)?.addEventListener('click', () => count('look-up', true));
+for (const id of ['look', 'look-1']) { const b = document.getElementById(id); if (b) b.addEventListener('click', () => count('look-up', true)); }
 addEventListener('joined', () => count('new-account', true));

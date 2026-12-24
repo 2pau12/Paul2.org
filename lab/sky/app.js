@@ -2,7 +2,8 @@
 import * as E from './engine.js';
 import * as W from './words.js';
 import * as T from './truth.js';
-import { Earth, onGlobe, offGlobe, EARTH_KM } from './earth.js';
+import { Earth } from './earth.js';
+import { onGlobe, offGlobe, EARTH_KM } from './ground.js';
 import { ICONS, COLS, ROWS, big, icons, inside, satThing, planeThing, rocketThing, isLike } from './things.js';
 import * as about from './about.js';
 import * as launch from './launch.js';

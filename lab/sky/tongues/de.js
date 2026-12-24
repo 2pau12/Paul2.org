@@ -485,6 +485,23 @@ export default {
   "at {0}": "bei {0}",
   "{0}: what's flying over you": "{0}: was gerade über dich fliegt",
 
+  // board.js
+  "Over {0} right now": "Gerade über {0}",
+  "The towns didn't load. Try again in a moment.": "Die Orte wurden nicht geladen. Versuch es gleich noch einmal.",
+  "No town with this name. Try a larger one nearby.": "Kein Ort mit diesem Namen. Versuch es mit einem größeren in der Nähe.",
+  "Asking your device": "Dein Gerät wird gefragt",
+  "Over your head now": "Jetzt über deinem Kopf",
+  "Look {0}": "Schau nach {0}",
+  "Distance": "Entfernung",
+  "Over you in {0} min": "In {0} Min. über dir",
+  "Space station, if it's clear": "Raumstation, wenn es klar ist",
+  "No connection to the planes": "Keine Verbindung zu den Flugzeugen",
+  "Quiet sky": "Ruhiger Himmel",
+  "It tries again by itself.": "Es versucht es von selbst noch einmal.",
+  "No plane within {0} km right now.": "Gerade kein Flugzeug im Umkreis von {0} km.",
+  "Thank you": "Danke",
+  "Enjoy the board while the test runs.": "Viel Freude mit der Tafel, solange der Test läuft.",
+  "As soon as that is possible, this board tells you. Until then it stays free.": "Sobald das möglich ist, sagt es dir diese Tafel. Bis dahin bleibt sie kostenlos.",
   // calendar.js
   "Add to my calendar": "In meinen Kalender eintragen",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Dein Kalender erinnert dich 10 Minuten vorher.",
@@ -982,6 +999,27 @@ export default {
   "Heights": "Höhen",
   "Clear": "Leeren",
 
+  // index.html, the board
+  "Your planes on a TV or an old tablet: oradaro.com/board": "Deine Flugzeuge auf dem Fernseher oder einem alten Tablet: oradaro.com/board",
+  "Put your planes on a TV or an old tablet": "Deine Flugzeuge auf dem Fernseher oder einem alten Tablet",
+  "Oradaro board": "Oradaro-Tafel",
+  // board/index.html
+  "This browser is too old for the board. Try another device.": "Dieser Browser ist zu alt für die Tafel. Versuch es mit einem anderen Gerät.",
+  "Sources": "Quellen",
+  "I'd rather donate": "Ich würde lieber spenden",
+  "Set this device so that its screen stays on.": "Stell dieses Gerät so ein, dass sein Bildschirm an bleibt.",
+  "Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.": "Öffne oradaro.com/board auf einem Fernseher, einem alten Tablet oder einem Handy und lass den Bildschirm an. Die Tafel zeigt sie nacheinander, ganz von selbst.",
+  "Oradaro board: the planes over your home": "Oradaro-Tafel: die Flugzeuge über deinem Zuhause",
+  "Which planes fly over your home?": "Welche Flugzeuge fliegen über dein Zuhause?",
+  "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak": "Flugdaten: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satelliten: CelesTrak",
+  "Full screen": "Vollbild",
+  "Another place": "Anderer Ort",
+  "Would you pay for this?": "Würdest du dafür bezahlen?",
+  "The board is free while we test it. Later it would cost 19 euros a year.": "Die Tafel ist kostenlos, solange wir sie testen. Später würde sie 19 Euro im Jahr kosten.",
+  "Yes, I would": "Ja, würde ich",
+  "No": "Nein",
+  "You pay nothing now. We only count the answers, not who gave them.": "Du bezahlst jetzt nichts. Wir zählen nur die Antworten, nicht, von wem sie kommen.",
+  "Your town": "Dein Ort",
   // confirm.html
   "Back to the map": "Zurück zur Karte",
 

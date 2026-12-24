@@ -436,11 +436,12 @@ const way = (p) => { const a = W.wind(p.start.az), b = W.wind(p.end.az); return 
 function events() {
   const t0 = real(), end = t0 + 36 * 36e5, ev = [], P = S.passes;
   const pass = (p, name, big, about) => ev.push({ about, t: p.start.t, till: p.end.t, a: name, b: `${way(p)}, ${Math.max(1, Math.round((p.end.t - p.start.t) / 60000))}\u00a0min`, top: p.top.alt > 75 ? tr('right over you') : tr('{0}° up at most', Math.round(p.top.alt)), c: T.cloudWords(cloud(p.top.t)), big, i: p.i });
-  const st = (P.stations || []).filter((p) => p.start.t > t0); for (const p of st) if (p.start.t < end) pass(p, /^ISS/.test(p.name) ? tr('Space station') : tr('Chinese space station'), true);
+  const st = (P.stations || []).filter((p) => p.start.t > t0), near = st.filter((p) => p.start.t < end); for (const p of near.length ? near : st.slice(0, 1)) pass(p, /^ISS/.test(p.name) ? tr('Space station') : tr('Chinese space station'), true); // the next station is always told, even when it takes days
   for (const p of (P.rows || []).filter((q) => q.start.t > t0 && q.start.t < end).sort((a, b) => a.start.t - b.start.t).slice(0, 4)) pass(p, ROW, true, true); // they are still on their way up, so the time is never exact
   for (const p of (P.bright || []).filter((q) => q.start.t > t0 && q.start.t < end && !/^(ISS|CSS)/.test(q.name)).map((q) => ({ ...q, m: W.satStd(q.name) + 5 * Math.log10(q.top.km / 1000) })).sort((a, b) => a.m - b.m).slice(0, 5)) pass(p, W.satWords(p.name, '', '').title, false);
-  ev.sort((a, b) => a.t - b.t); return { ev, later: st.filter((p) => p.start.t >= end) };
+  return ev.sort((a, b) => a.t - b.t);
 }
+const firstOf = (ev, n) => { const a = ev.slice(0, n), s = ev.find((e) => S.stations.includes(e.i)); return !s || a.includes(s) ? a : [...a.slice(0, n - 1), s]; }; // most people come for the space station, so it never hides behind "Show more"
 const dayWord = (t) => W.cap(W.day(t, Date.now(), true));
 // A row with a time that can be tapped, for passes and for rockets. time: a text, or ['about', a text]
 const about1 = (t, yes = true) => (yes ? [tr('about'), W.hm(t)] : W.hm(t));
@@ -451,9 +452,9 @@ function timeRow(cls, time, day, name, lines, thing, h, tap) {
 const remind = (e) => { const b = el('button', 'text', tr('Remind me')); b.type = 'button'; b.onclick = () => ics(e); return b; };
 function ahead(e) { if (!may({ kind: 'sat', i: e.i }, () => ahead(e))) return; leave(); S.touched = true; S.ahead = true; goTo(e.t + (e.till - e.t) / 2, 1); select({ kind: 'sat', i: e.i }, false); S.follow = true; paintFollow(); } // the map jumps to that moment; closing the card comes back to now
 function paintNext() {
-  if (!S.spot || page !== 'sats') return; const { ev, later } = events(), ol = $('#next'); ol.replaceChildren(); $('#next-more').hidden = ev.length <= 3;
-  for (const e of ev.slice(0, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', about1(e.t, !!e.about), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => ahead(e)); if (e === ev[0]) li.append(remind({ ...e, a: tr('Look up: {0}', e.a), b: `${e.b}, ${e.top}`, pic: S.things[e.i] })); ol.append(li); }
-  if (!ev.length) { const p = later[0]; ol.append(el('li', '', '')); ol.firstChild.append(el('time', '', p ? dayWord(p.start.t) : ''), el('span', '', p ? tr('The next space station you can see comes at {0}.', W.hm(p.start.t)) : S.passes.stations ? tr('Nothing bright passes over you in the next days.') : S.sats || !satTries ? tr('Working it out.') : tr('Waiting for the satellites.'))); }
+  if (!S.spot || page !== 'sats') return; const ev = events(), ol = $('#next'); ol.replaceChildren(); $('#next-more').hidden = ev.length <= 3;
+  for (const e of firstOf(ev, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', about1(e.t, !!e.about), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => ahead(e)); if (e === ev[0]) li.append(remind({ ...e, a: tr('Look up: {0}', e.a), b: `${e.b}, ${e.top}`, pic: S.things[e.i] })); ol.append(li); }
+  if (!ev.length) { ol.append(el('li', '', '')); ol.firstChild.append(el('time'), el('span', '', S.passes.stations ? tr('Nothing bright passes over you in the next days.') : S.sats || !satTries ? tr('Working it out.') : tr('Waiting for the satellites.'))); }
 }
 const ics = (e) => reminder.open(e, `${dayWord(e.t)}, ${[].concat(about1(e.t, !!e.about)).join(' ')}`, inside(e.pic, 190, 104));
 
@@ -775,7 +776,7 @@ function controls() {
 let nextUp = null, homely = false; const look = makeLook({
   S, now, live, keep, overNow, satHere, planesNow, titleOf: satTitle, select: openThing, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : tr('This is the sky at {0} {1}', W.hm(t), W.day(t))), arrow: () => draw(ARROW).s,
   declination: () => { try { return declination(S.spot.lat, S.spot.lon, new Date()); } catch { return 0; } }, track: (i, t) => worker.postMessage({ do: 'track', i, t, from: -1, to: 4, n: 20, key: 'look' }),
-  next: () => { if (!live()) return ''; if (!nextUp || Date.now() - nextUp.at > 5000) nextUp = { at: Date.now(), e: events().ev[0] }; const e = nextUp.e; return !e ? '' : e.about ? tr('Next: {0} about {1} {2}', e.a, W.hm(e.t), W.day(e.t, Date.now(), true)) : tr('Next: {0} at {1} {2}', e.a, W.hm(e.t), W.day(e.t, Date.now(), true)); },
+  next: () => { if (!live()) return ''; if (!nextUp || Date.now() - nextUp.at > 5000) nextUp = { at: Date.now(), e: events().find((e) => e.t < real() + 36 * 36e5) }; const e = nextUp.e; return !e ? '' : e.about ? tr('Next: {0} about {1} {2}', e.a, W.hm(e.t), W.day(e.t, Date.now(), true)) : tr('Next: {0} at {1} {2}', e.a, W.hm(e.t), W.day(e.t, Date.now(), true)); },
   earth: () => earth, light: (day) => { const k = day ? 'day' : 'night'; if (earth.look !== k) earth.setTheme(k); }, // the ground is as bright as the sky
   closed: () => { earth.setTheme(theme.now); earth.map.triggerRepaint(); uncover(); if (homely && !S.sel && !atHome()) toMe(); },
 });

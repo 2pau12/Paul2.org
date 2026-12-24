@@ -379,7 +379,6 @@ export default {
   "about": "rond",
   "Remind me": "Herinner me",
   "Look up: {0}": "Kijk omhoog: {0}",
-  "The next space station you can see comes at {0}.": "Het volgende ruimtestation dat je kunt zien, komt om {0}.",
   "Nothing bright passes over you in the next days.": "De komende dagen vliegt er niets helders over je heen.",
   "Working it out.": "Wordt berekend.",
   "Waiting for the satellites.": "Wachten op de satellieten.",

@@ -10,11 +10,11 @@ export const typing = (e) => e.isComposing || e.keyCode === 229; // a word in Ja
 export const nf = number;
 export const TWELVE = /^h1/.test(new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle || ''); // 7:16 PM or 19:16, as the device has it
 export const hm = (t) => new Date(t).toLocaleTimeString([], { hour: TWELVE ? 'numeric' : '2-digit', minute: '2-digit' }).replace(/\s/g, '\u00a0');
-export const day = (t, now = Date.now(), short) => { // short: only the name of the day, for the lists
+export const day = (t, now = Date.now(), short) => { // short: only the name of the day, for the lists. A week away and more the name alone would be read as this week's
   const a = new Date(t), b = new Date(now), k = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
   if (k === 0) return a.getHours() >= 17 ? tr('tonight') : tr('today');
   if (k === 1) return tr('tomorrow'); if (k === -1) return tr('yesterday');
-  return a.toLocaleDateString(locale, short ? { weekday: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' });
+  return a.toLocaleDateString(locale, !short ? { weekday: 'long', day: 'numeric', month: 'long' } : Math.abs(k) < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short' });
 };
 export const onDay = (t, now = Date.now()) => { const a = new Date(t), n = new Date(now), k = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); return Math.abs(k) < 2 ? day(t, now) : tr('on {0}', day(t, now, true)); }; // on Saturday
 export function far(km) {

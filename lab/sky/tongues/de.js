@@ -379,7 +379,6 @@ export default {
   "about": "gegen",
   "Remind me": "Erinnere mich",
   "Look up: {0}": "Schau hoch: {0}",
-  "The next space station you can see comes at {0}.": "Die nächste Raumstation, die du sehen kannst, kommt um {0}.",
   "Nothing bright passes over you in the next days.": "In den nächsten Tagen fliegt nichts Helles über dich.",
   "Working it out.": "Wird berechnet.",
   "Waiting for the satellites.": "Warten auf die Satelliten.",

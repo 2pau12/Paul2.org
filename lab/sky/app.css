@@ -213,7 +213,8 @@ footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::
 #themes { display: grid; grid-template-columns: 1.35fr 1fr 1fr; background: var(--raise); border-radius: 11px; padding: 3px; }
 #themes button { height: 42px; border-radius: 8px; text-align: center; font-weight: 580; font-size: 15px; }
 #themes [aria-checked=true] { background: var(--on); font-weight: 690; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
-.wall { margin-top: 26px; font-weight: 600; }
+#rooms { display: none; grid-template-columns: 1fr 1fr; gap: 4px 14px; } :is(#tab-sats, #tab-planes):not([hidden]) ~ #rooms { display: grid; }
+#rooms h2 { grid-column: 1 / -1; } #rooms a { color: var(--dim); font-size: 14px; line-height: 1.35; text-decoration: none; } #rooms b { display: block; margin-top: 8px; color: var(--ink); font-weight: 640; font-size: 16px; line-height: 1.25; } #rooms img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .menu { margin-top: 22px; }
 .menu li { border-top: 1px solid var(--line); }
 .menu a, .menu button { position: relative; display: block; width: 100%; padding: 15px 28px 15px 0; font-weight: 600; font-size: 16.5px; text-decoration: none; }

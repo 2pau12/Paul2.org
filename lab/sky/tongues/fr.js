@@ -500,8 +500,8 @@ export default {
   "It tries again by itself.": "Un nouvel essai se fait tout seul.",
   "No plane within {0} km right now.": "Aucun avion à moins de {0} km en ce moment.",
   "Thank you": "Merci",
-  "Enjoy the board while the test runs.": "Profite du tableau pendant le test.",
-  "As soon as that is possible, this board tells you. Until then it stays free.": "Dès que ce sera possible, ce tableau te le dira. D’ici là, il reste gratuit.",
+  "Enjoy it while the test runs.": "Profites-en pendant le test.",
+  "As soon as that is possible, this page tells you. Until then it stays free.": "Dès que ce sera possible, cette page te le dira. D’ici là, c’est gratuit.",
   // calendar.js
   "Add to my calendar": "Ajouter à mon calendrier",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Ton calendrier te le rappelle 10 minutes avant.",
@@ -1001,7 +1001,11 @@ export default {
 
   // index.html, the board
   "Your planes on a TV or an old tablet: oradaro.com/board": "Tes avions sur la télé ou une vieille tablette : oradaro.com/board",
-  "Put your planes on a TV or an old tablet": "Tes avions sur la télé ou une vieille tablette",
+  "This sky in your room": "Ce ciel dans ta chambre",
+  "On your TV": "Sur ta télé",
+  "Always the plane over you": "Toujours l’avion au-dessus de toi",
+  "On your ceiling": "Sur ton plafond",
+  "Planes over your bed": "Des avions au-dessus de ton lit",
   "On TV": "Télé",
   "Oradaro board": "Tableau Oradaro",
   // board/index.html
@@ -1030,6 +1034,22 @@ export default {
   "Go to the map.": "Vers la carte.",
   "Map": "Carte",
   "contact@paul2.org": "contact@paul2.org",
+
+  // ceiling/index.html and ceiling.js
+  "The sky over your home, on your ceiling": "Le ciel au-dessus de chez toi, sur ton plafond",
+  "The sky over you: planes, stars and satellites": "Le ciel au-dessus de toi : avions, étoiles et satellites",
+  "Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.": "Pointe un projecteur vers le plafond et ouvre oradaro.com/ceiling. Avions, étoiles et satellites glissent au-dessus de ton lit, tous là où ils sont vraiment en ce moment.",
+  "It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.": "C’est gratuit pendant le test. Plus tard, cela coûterait 19 euros par an, avec le tableau pour le mur.",
+  "Turn the sky": "Tourner le ciel",
+  "Help": "Aide",
+  "Board": "Tableau",
+  "Ceiling": "Plafond",
+  "This browser is too old for the sky. Try another device.": "Ce navigateur est trop ancien pour le ciel. Essaie un autre appareil.",
+  "Turn it until N points north": "Tourne jusqu’à ce que N pointe vers le nord",
+  "No plane over you right now.": "Aucun avion au-dessus de toi en ce moment.",
+  "The dots that move are satellites.": "Les points qui bougent sont des satellites.",
+  "The sky on your ceiling": "Le ciel sur ton plafond",
+  "Planes, stars and satellites over your bed, with a projector: oradaro.com/ceiling": "Avions, étoiles et satellites au-dessus de ton lit, avec un projecteur : oradaro.com/ceiling",
 
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@A Coruña": "La Corogne|ES",

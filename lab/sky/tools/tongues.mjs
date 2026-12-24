@@ -12,7 +12,7 @@ for (const f of readdirSync(HERE).filter((f) => f.endsWith('.js') && !['tongue.j
   for (const m of s.matchAll(OTHER)) wrong(`${f}: a text that is not written right there: ${s.slice(m.index, m.index + 60).split('\n')[0]}`);
 }
 const plain = (x) => x.replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00a0').replace(/&quot;/g, '"');
-for (const f of ['index.html', 'confirm.html', 'calendar.html', 'lost.html', 'board/index.html']) {
+for (const f of ['index.html', 'confirm.html', 'calendar.html', 'lost.html', 'board/index.html', 'ceiling/index.html']) {
   const all = read(f), title = f !== 'index.html' && /<title>([^<]+)/.exec(all), s = all.slice(all.indexOf('<body')).replace(/<(script|noscript|option)\b[\s\S]*?<\/\1>/g, '');
   if (title) add(plain(title[1]), f); for (const m of s.matchAll(/>([^<]+)</g)) { const x = plain(m[1]).trim(); if (/[a-z]{2}/i.test(x)) add(x, f); } for (const m of s.matchAll(/ (?:aria-label|placeholder)="([^"]+)"/g)) add(plain(m[1]), f);
 }
@@ -33,7 +33,7 @@ for (const l of ['de', 'nl', 'fr', 'ro']) {
 }
 // The text pages have a file of their own in each language: the same headings, paragraphs and links in the same order, and the same day at the top.
 const DAY = /(\d{1,2})\.? (?:de )?(\p{L}+) (\d{4})/u, MONTH = { January: 'Januar januari janvier ianuarie', February: 'Februar februari février februarie', March: 'März maart mars martie', April: 'April april avril aprilie', May: 'Mai mei mai mai', June: 'Juni juni juin iunie', July: 'Juli juli juillet iulie', August: 'August augustus août august', September: 'September september septembre septembrie', October: 'Oktober oktober octobre octombrie', November: 'November november novembre noiembrie', December: 'Dezember december décembre decembrie' };
-for (const f of ['privacy', 'rules', 'credits', 'tv']) {
+for (const f of ['privacy', 'rules', 'credits', 'tv', 'projector']) {
   const shape = (s) => [...s.slice(s.indexOf('<main>'), s.indexOf('<nav')).matchAll(/<(h1|h2|p|li|b|button|a|nav)\b/g)].map((m) => m[1]).join(' '), en = read(f + '.html'), day = DAY.exec(en);
   for (const [i, l] of ['de', 'nl', 'fr', 'ro'].entries()) {
     if (ask.length && !ask.includes(l)) continue; const at = `${l}/${f}.html`; if (!existsSync(new URL(at, HERE))) { wrong(`${at} is missing`); continue; }

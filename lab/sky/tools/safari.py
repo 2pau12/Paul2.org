@@ -247,6 +247,16 @@ def fresh(path, most=60):
         time.sleep(1)
 
 
+def there(path):
+    """The same tab goes to another page."""
+    was = newest
+    run(f"setTimeout(() => {{ location.href = '{path}'; }}, 100);", 10)
+    for _ in range(60):
+        if newest > was:
+            break
+        time.sleep(1)
+
+
 POINT = "window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let k = 0; const f = () => { k += .02; const h = (az + Math.sin(k) * wave + 720) % 360; over.look.feel({ type: 'deviceorientation', alpha: (360 - h) % 360, beta: 90 + alt, gamma: 0, webkitCompassHeading: h, webkitCompassAccuracy: 10 }); }; f(); window.hand = setInterval(f, 16); }; "  # a simulated iPhone can't be held up, so it is told where it points
 
 
@@ -351,7 +361,7 @@ def remind():
 
 
 def board():
-    """The board (oradaro.com/board) on an iPhone and on an iPad: what one sees first, a town, the question and the thanks for an answer."""
+    """The board (oradaro.com/board) on an iPhone and on an iPad: what one sees first, a town, the question and the thanks for an answer. Then the sky on the ceiling (oradaro.com/ceiling)."""
     global ID
     for name in ("iPhone", "iPad"):
         if name == "iPad":
@@ -369,6 +379,14 @@ def board():
         step(f"{name}: an answer", "document.querySelector('[data-say=no]').click(); await nap(1200); return words('#ask');", lambda x: x.startswith("Thank you"))
         step(f"{name}: afterwards", "await nap(7000); return { ask: words('#ask'), told: localStorage.getItem('sky-board-told'), station: !!document.querySelector('#next .sky'), next: words('#next'), full: !document.querySelector('#full').hidden, lit: !document.querySelector('#lit').hidden, wrong };",
              lambda x: not x["ask"] and '"no":1' in x["told"] and x["wrong"] == [])
+        # The ceiling is one picture. So what is on it is counted: which part of its points is not black. Over the middle of the Pacific there are only stars and satellites, and it says so.
+        sky = "const c = document.querySelector('#sky'), g = c.getContext('2d'), light = () => { const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 90) n++; return +(n / d.length * 400).toFixed(2); }, pace = async () => { let n = 0; const t = performance.now(); while (performance.now() - t < 3000) { await new Promise(requestAnimationFrame); n++; } return Math.round(n / 3); }; "
+        there("/ceiling/?lang=en&at=10,-140")
+        step(f"{name}: the ceiling over the sea", sky + "await until(() => (words('#quiet') || '').includes('satellites'), 60000); await nap(3000); return { quiet: words('#quiet'), light: light(), pace: await pace(), size: [c.width, c.height, innerWidth, innerHeight], wide: document.documentElement.scrollWidth - innerWidth, wrong };",
+             lambda x: x["quiet"].startswith("No plane over you") and x["light"] > .3 and x["wide"] <= 0 and x["wrong"] == [], 100)
+        there(f"/ceiling/?lang=en&at={'50.03,8.57' if 5 <= time.gmtime().tm_hour < 20 else '40.66,-73.85'}")
+        step(f"{name}: the ceiling over a large airport", sky + "await nap(45000); return { say: words('#say'), quiet: words('#quiet'), light: light(), pace: await pace(), wrong };", lambda x: not x["quiet"] and x["light"] > .3 and x["wrong"] == [], 100)
+        step(f"{name}: the ceiling is turned", "document.querySelector('#turn').click(); await nap(1500); return { say: words('#say'), kept: localStorage.getItem('sky-ceiling-turn'), bar: words('#bar'), wrong };", lambda x: "N points north" in x["say"] and x["kept"] == "15" and x["wrong"] == [])
     crashes()
 
 
@@ -461,7 +479,11 @@ if __name__ == "__main__":
         pages()
     for f in sorted(WORK.glob("*.png")):
         small = WORK / "small.jpg"
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)
+        try:
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "58", "-Z", "1000", str(f), "--out", str(small)], capture_output=True, timeout=60)
+        except subprocess.TimeoutExpired:  # once in a while GitHub's Mac hangs here, and then the result of the whole test was gone
+            say("no small picture of", f.stem)
+            continue
         print("PICTURE", f.stem)
         print(subprocess.run(["base64", "-i", str(small)], capture_output=True, text=True).stdout.strip())
         print("END", flush=True)

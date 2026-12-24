@@ -237,11 +237,11 @@ def show(url):
         time.sleep(8)
 
 
-def fresh(path):
+def fresh(path, most=60):
     """Opens the start page again and waits for it. Otherwise the page before gets the next step, and is gone before it can answer."""
     was = newest
     show(f"http://localhost:{PORT}{path}")
-    for _ in range(60):
+    for _ in range(most):
         if newest > was:
             break
         time.sleep(1)
@@ -360,7 +360,7 @@ def board():
             ID = pad["udid"]
             say(pad["name"], system)
             ctl("bootstatus", ID, "-b", most=600)
-        fresh("/board/?lang=en")
+        fresh("/board/?lang=en", 300)  # the first page of this phone, so there is no other one in front of it that hides it
         step(f"{name}: the first view", "await until(() => words('#way') || (words('#calm-t') && words('#calm-t') !== 'Listening for planes'), 90000); await nap(6000); return { say: words('#say'), way: words('#way'), calm: words('#calm'), set: words('#set'), bar: words('#bar'), size: [innerWidth, innerHeight], wide: document.documentElement.scrollWidth - innerWidth, font: getComputedStyle(document.body).fontFamily };",
              lambda x: "right now" in (x["say"] or x["calm"]) and "Which planes fly over your home?" in x["set"] and x["wide"] <= 0, 120)
         step(f"{name}: a town", "const q = document.querySelector('#town-q'); q.focus(); q.value = 'Gent'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); const list = words('#town-l'); b.click(); await nap(9000); return { list, say: words('#say'), way: words('#way'), calm: words('#calm'), next: words('#next'), set: words('#set'), kept: localStorage.getItem('sky-board'), wide: document.documentElement.scrollWidth - innerWidth };",
@@ -448,7 +448,8 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    show(f"http://localhost:{PORT}/{'board/' if part == 'board' else ''}")
+    if part != "board":
+        show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
         finger()

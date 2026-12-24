@@ -1,0 +1,75 @@
+"""Asks the live site what a visitor's page asks, from outside, and says what came back: code, time, size. Also the map with few and with many pieces.
+
+    python3 lab/sky/tools/live.py [https://oradaro.com]
+
+By hand on one of GitHub's computers: Actions > Oradaro on an iPhone > Run workflow > part: live."""
+import json
+import math
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server"))
+from p2sky import ROWS, columns  # noqa: E402 - the pieces of the map, as the server counts them
+
+SITE = sys.argv[1] if len(sys.argv) > 1 else "https://oradaro.com"
+wrong = 0
+
+
+def ask(path, name="", fits=lambda code, body: code == 200):
+    """One question. Prints one line and gives back the text."""
+    global wrong
+    t = time.time()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (check)"}), timeout=30) as r:
+            code, body, kind = r.status, r.read(), r.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as e:
+        code, body, kind = e.code, e.read(), e.headers.get("Content-Type", "")
+    except OSError as e:
+        code, body, kind = 0, str(e).encode(), ""
+    ok = fits(code, body)
+    wrong += not ok
+    print(f"{'ok   ' if ok else 'WRONG'} {code} {time.time() - t:5.2f} s {len(body):8} bytes  {name or path}  {kind if ok else body[:200]}", flush=True)
+    return body if code == 200 else b""
+
+
+def view(lat, lon, up, side):
+    """The pieces of the map between lat - up and lat + up and so on, the middle first."""
+    out = {}
+    for y in range(-20, 21):
+        for x in range(-20, 21):
+            a, b = lat + up * y / 20, lon + side * x / 20
+            i = min(ROWS - 1, max(0, int((a + 90) * ROWS / 180)))
+            k = i, int((b + 180) / 360 * columns(i)) % columns(i)
+            out[k] = min(math.hypot(x, y), out.get(k, 99))
+    return sorted(out, key=out.get)[:80]
+
+
+def wide(name, *place, seconds=8):
+    """The planes on a part of the map, asked for again and again like the page does it."""
+    want, have, t = view(*place), {}, time.time()
+    while True:
+        b = ask("/now/wide?c=" + ",".join(f"{i}.{j}.{have.get((i, j), 0)}" for i, j in want), f"{name}: {len(want)} pieces")
+        if not b:
+            return
+        j = json.loads(b)
+        have.update({(c[0], c[1]): c[2] for c in j["cells"]})
+        print(f"      {len(have)} of {len(want)} there, {j['miss']} % of the planes still missing, ask again in {j['wait'] / 1000} s, {sum(len(c[3]['planes']) for c in j['cells'])} planes in this answer")
+        if time.time() - t + j["wait"] / 1000 > seconds:
+            return
+        time.sleep(j["wait"] / 1000)
+
+
+for p in ("/", "/app.js", "/app.css", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
+    ask(p)
+ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
+wide("a phone over Germany", 51.1, 10.2, 4, 5.5)
+wide("a computer over Germany", 51.1, 10.2, 5, 11)
+wide("a computer with all of Europe", 50, 10, 12, 25)
+wide("a computer with the USA", 39, -96, 14, 28)
+s = json.loads(ask("/now/status", "how the server is") or b"{}")
+print({k: s.get(k) for k in ("page", "up", "asked_today", "areas_watched", "wide", "refused", "trouble")})
+print(wrong, "wrong")
+sys.exit(wrong > 0)

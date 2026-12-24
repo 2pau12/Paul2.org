@@ -6,14 +6,22 @@ on:
     paths: ['lab/sky/tools/safari.py', '.github/workflows/sky.yml']
   workflow_dispatch:
     inputs:
-      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up', type: choice, options: [pages, finger, speed], default: pages }
+      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. live: asks the live site what a page asks, without an iPhone', type: choice, options: [pages, finger, speed, live], default: pages }
 permissions:
   contents: read
 concurrency:            # a newer version of the same pull request stops the test of the older one
   group: ${{ github.workflow }} ${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  live:
+    if: inputs.part == 'live'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 lab/sky/tools/live.py
   safari:
+    if: inputs.part != 'live'
     runs-on: xcode-27     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 45
     env:

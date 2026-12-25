@@ -44,7 +44,7 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
 })();
 
 // A tab can stay open for days, and a phone shows its page again just as it was. So whoever comes back after a minute or more gets the newest version: the map page asks our
-// server where its programs lie now and loads itself again if that is another place (own_address in server/p2sky.py). A page that the browser had put aside asks at once.
+// server where its programs lie now and loads itself again if that is another place (own_address in server/p2sky.py). A page that comes out of the browser's own memory asks at once.
 // Never while somebody is doing something: the page itself can say no to "fresh" (app.js does). Then it tries again the next time.
 (() => {
   const place = /\/art\/p\/(\w+)\/theme\.js/, mine = (place.exec(document.currentScript.src) || [])[1]; let gone = 0, touched = 0, newer = '', asking = false; if (!mine) return;
@@ -63,7 +63,9 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   };
   for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) gone = Date.now(); else if (newer || Date.now() - gone > 6e4) ask(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) ask(); }); const n = performance.navigation; if (n && n.type === 2) ask();
+  addEventListener('pageshow', (e) => { if (e.persisted) ask(); }); // the page itself was put aside. A tab that comes back with its app is loaded again from what the browser has kept:
+  const kept = () => { const n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; return !!n && n.transferSize === 0; }; // older iPhones only show it by this
+  if (performance.navigation && performance.navigation.type === 2) ask(); else document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive' && kept()) ask(); });
 })();
 
 // Light or dark. Without a choice both follow the device. The board (data-only) is always dark.

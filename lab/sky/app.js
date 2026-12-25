@@ -860,7 +860,7 @@ function controls() {
   pull($('#scroll'), $('#sheet'), { active: () => !wide(), rests: () => [0, $('#space').offsetHeight] });
   $('#credit-b').onclick = () => fold(false); if (innerWidth < 300 || innerHeight < 330) fold(true); else setTimeout(() => fold(true), 8e3);
   $('#live').onclick = () => { if (!live()) goLive(); }; $('#fast').onclick = () => { if (S.speed > 1) { if (Math.abs(now() - Date.now()) < 9e4) goLive(); else goTo(now(), 1); } else goTo(now(), 60); };
-  const d = $('#search'); $('#q').oninput = find; $('#q-x').onclick = () => { $('#q').value = ''; find(); $('#q').focus(); }; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close();
+  const d = $('#search'); $('#q').oninput = find; $('#q-x').onclick = () => { $('#q').value = ''; find(); $('#q').focus(); }; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close(); d.addEventListener('close', () => { if (hand()) $('#find').blur(); }); // a phone would draw a ring around the button
   // Enter takes the first hit, the arrows walk through the list. On a phone the key only puts the keyboard away, so that one sees the whole list.
   d.addEventListener('keydown', (e) => {
     const q = $('#q'), l = [...$('#hits').querySelectorAll('button, a')], i = l.indexOf(e.target), text = q.value; if (W.typing(e) || (e.target !== q && i < 0)) return;

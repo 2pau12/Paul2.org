@@ -44,7 +44,7 @@ ol, ul { list-style: none; padding: 0; }
 .tag.you span { left: 17px; } .tag.you.flip span { left: auto; right: 17px; }
 .tag.pad::before { content: ''; position: absolute; width: 9px; height: 9px; left: -4.5px; top: -4.5px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--panel); }
 .tag.pick span { background: var(--sun); color: var(--on-sun); padding: 3px 7px; margin-top: -3px; border-radius: 5px; text-shadow: none; }
-.tag.pick small { color: inherit; }
+.tag.pick small, .tag.fl.near small { color: inherit; } /* on yellow */
 .pin { display: block; width: 28px; height: 39px; overflow: visible; }
 .pin .body { fill: var(--ink); stroke: var(--panel); stroke-width: 2.4; paint-order: stroke; }
 .pin .pupil { fill: var(--panel); transition: transform .9s cubic-bezier(.3, 0, .2, 1); }

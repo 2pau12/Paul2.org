@@ -27,12 +27,13 @@ export function satellites(heard, failed = () => {}) {
   start(); ask(); setInterval(() => { if (!document.hidden && got && Date.now() - got > 432e5) { got = 0; ask(); } }, 6e4); return (m) => worker.postMessage(m);
 }
 
-// The place the map knows, or the large city of the time zone. moved(spot): now, and whenever somebody picks another one. From then on the map and the board know it, too.
+// The place the map knows, or the large city of the time zone. moved(spot, town): now, and whenever somebody picks another one. From then on the map and the board know it, too.
+// town: its name, as long as only that is known and not the exact spot
 export async function place(moved) {
   const [{ makeSpot }, { nf }, { tr, town }, { search, loadTowns, townsReady }, { zoneCity }] = await Promise.all(['ground', 'words', 'tongue', 'search', 'zone'].map((n) => import(`./${n}.js`)));
   let known = false; const say = (id, x) => set($(id), x);
-  const go = (lat, lon, name) => { known = true; say('#near-t', name); $('#here').hidden = name === tr('Your exact spot'); moved(makeSpot(lat, lon)); };
-  const own = (lat, lon, how, name) => { keep.set('spot', { lat: +lat.toFixed(5), lon: +lon.toFixed(5), h: 0, how, town: how === 'gps' ? '' : name }); say('#near-m', ''); go(lat, lon, how === 'gps' ? tr('Your exact spot') : name); };
+  const go = (lat, lon, name, only = '') => { known = true; say('#near-t', name); $('#here').hidden = name === tr('Your exact spot'); moved(makeSpot(lat, lon), only); };
+  const own = (lat, lon, how, name) => { keep.set('spot', { lat: +lat.toFixed(5), lon: +lon.toFixed(5), h: 0, how, town: how === 'gps' ? '' : name }); say('#near-m', ''); go(lat, lon, how === 'gps' ? tr('Your exact spot') : name, how === 'gps' ? '' : name); };
   $('#here').onclick = () => {
     const no = () => say('#near-m', tr("This browser can't share your location. Search for your town instead.")); if (!navigator.geolocation) return no(); say('#near-m', tr('Finding your spot'));
     navigator.geolocation.getCurrentPosition((p) => own(p.coords.latitude, p.coords.longitude, 'gps'), no, { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
@@ -47,6 +48,6 @@ export async function place(moved) {
     });
   };
   $('#town').onsubmit = (e) => { e.preventDefault(); const b = list.querySelector('button'); if (b) b.click(); };
-  const last = keep.get('spot'); if (last && Number.isFinite(last.lat) && Number.isFinite(last.lon)) return go(last.lat, last.lon, last.how === 'gps' ? tr('Your last spot') : town(last.town || '') || `${nf(last.lat, 2)}, ${nf(last.lon, 2)}`);
-  let z = null; try { z = await zoneCity(); } catch { /* then a place that stands for all */ } if (known) return; if (z) go(z.lat, z.lon, tr('Near {0}', town(z.town))); else go(50.8467, 4.3525, town('Brussels'));
+  const last = keep.get('spot'); if (last && Number.isFinite(last.lat) && Number.isFinite(last.lon)) return go(last.lat, last.lon, last.how === 'gps' ? tr('Your last spot') : town(last.town || '') || `${nf(last.lat, 2)}, ${nf(last.lon, 2)}`, last.how === 'town' ? town(last.town || '') : '');
+  let z = null; try { z = await zoneCity(); } catch { /* then a place that stands for all */ } if (known) return; if (z) go(z.lat, z.lon, tr('Near {0}', town(z.town)), town(z.town)); else go(50.8467, 4.3525, town('Brussels'), town('Brussels'));
 }

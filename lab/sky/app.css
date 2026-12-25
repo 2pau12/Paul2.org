@@ -228,6 +228,7 @@ footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::
 #card > * { grid-column: 1 / -1; } #card > .back { grid-area: 1 / 1; justify-self: start; } #card > h1 { grid-area: 2 / 1; align-self: center; }
 #card.sent > .back { grid-area: 1 / 1 / 2 / 3; } #card.sent > #card-pic { grid-row: 2; } /* a friend sent the link: the way to one's own sky is longer than "Back" */
 #card-pic { grid-area: 1 / 2 / 3 / 3; min-width: 88px; min-height: 76px; display: grid; place-items: center; align-self: center; }
+.film { display: block; width: 132px; height: 112px; border-radius: 12px; } /* a station crosses the Moon (moonpic.js) */
 #card-w, #mark-w, #card-m { margin: 8px 0 0; color: var(--soft); text-wrap: pretty; }
 /* from one airport to the other, with the plane where it is now */
 .trip { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(48px, 1fr) minmax(0, 1.2fr); column-gap: 10px; margin-top: 18px; }

@@ -1270,7 +1270,7 @@ def our_name():
 
 
 def clouds(lat, lon):
-    """[[time, clouds %, fog %, high clouds %], ...] by the hour. Asked here and not by the visitor's own device, so that MET Norway doesn't get to know visitors."""
+    """t: [[time, clouds %, fog %, high clouds %], ...] by the hour, h: how high the land lies there, in metres. Asked here and not by the visitor's own device, so that MET Norway doesn't get to know visitors."""
     k, t = (round(lat, 1) + 0., round(lon, 1) + 0.), time.time()
     with sky_over_lock:
         old = sky_over.get(k)
@@ -1282,11 +1282,13 @@ def clouds(lat, lon):
         text = old[2]
     elif s == 200:
         rows = []
-        for q in json.loads(b)["properties"]["timeseries"][:72]:
+        said = json.loads(b)
+        for q in said["properties"]["timeseries"][:72]:
             d = q["data"]["instant"]["details"]
             if "cloud_area_fraction" in d:
                 rows.append([int(datetime.fromisoformat(q["time"].replace("Z", "+00:00")).timestamp() * 1000), round(d["cloud_area_fraction"]), round(d.get("fog_area_fraction") or 0), round(d.get("cloud_area_fraction_high") or 0)])
-        text = json.dumps({"t": rows}, separators=(",", ":")).encode()
+        height = (said.get("geometry") or {}).get("coordinates") or []  # longitude, latitude, metres above the sea
+        text = json.dumps({"t": rows, "h": round(height[2]) if len(height) > 2 else 0}, separators=(",", ":")).encode()
     else:
         raise RuntimeError(f"MET Norway answered {s}")
     try:

@@ -3,6 +3,7 @@ import * as S from './lib/satellite.js';
 import { makeSpot, satLook, satLit, passes, sunAlt, body, moonLook } from './engine.js';
 import { unzip, readPack, recOf, epochOf } from './pack.js';
 import { light, seeSat } from './truth.js';
+import { crossings, towns } from './moon.js';
 if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { value(i) { return this[i < 0 ? this.length + i : i]; } }); // satellite.js uses it; TVs from 2022 (the board) don't have it yet
 
 let P = null, recs = null, spot = null;
@@ -36,6 +37,9 @@ self.onmessage = async (e) => {
         for (const p of ps) if (p.seen) list.push({ i, name: P.name[i], id: P.id[i], start: p.seen.start, end: p.seen.end, top: p.seen.top, rise: p.start.t, path: m.path ? p.path.filter((x, k) => k % 5 === 0) : null });
       }
       self.postMessage({ is: 'passes', key: m.key, list, rows: strings });
+    } else if (m.do === 'moon') { // when does one of these fly in front of the Moon, as seen from close by? With towns: from which of these places?
+      const own = makeSpot(m.lat, m.lon, m.h), list = []; for (const i of pick(m)) for (const c of m.towns ? towns(recs[i], m.towns, new Date(m.from), m) : crossings(recs[i], own, new Date(m.from), m)) list.push({ ...c, id: P.id[i], name: P.name[i] });
+      self.postMessage({ is: 'moon', key: m.key, list: list.sort((a, b) => a.t - b.t) });
     }
   } catch (err) { self.postMessage({ is: 'error', of: m.do, key: m.key, text: String(err && err.message || err) }); }
 };

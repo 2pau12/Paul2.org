@@ -1,5 +1,5 @@
 // Moves every satellite, away from the page so that nothing stutters.
-import * as S from './vendor/satellite.js';
+import * as S from './vendor/satellite-2.js';
 import { makeSpot, satLook, satLit, passes, sunAlt, body, moonLook } from './engine.js';
 import { unzip, readPack, recOf, epochOf } from './pack.js';
 import { light, seeSat } from './truth.js';

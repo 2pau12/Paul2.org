@@ -2,7 +2,7 @@
 // The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
 import * as ML from './vendor/map/maplibre-gl.mjs';
 import { loader, ODD } from './tiles.mjs';
-import * as S from './vendor/satellite.js';
+import * as S from './vendor/satellite-2.js';
 import * as A from './vendor/astronomy.js';
 import { RAD, DEG, EARTH_KM, clamp, onGlobe, offGlobe } from './ground.js';
 import { insist } from './things.js';

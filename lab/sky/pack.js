@@ -1,5 +1,5 @@
 // Reads the satellite pack made by tools/pack-live.mjs (columns of numbers, then names).
-import * as S from './vendor/satellite.js';
+import * as S from './vendor/satellite-2.js';
 
 export const KINDS = ['other', 'station', 'internet', 'navigation', 'weather', 'photos', 'phone', 'tv', 'military', 'science', 'rocket'];
 

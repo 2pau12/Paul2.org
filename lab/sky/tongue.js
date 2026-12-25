@@ -19,4 +19,6 @@ export const mixed = (text, ...v) => find(text).split(/\{(\d)\}/).map((x, i) => 
 export const page = (name) => `${lang === 'en' ? '' : lang + '/'}${name}.html`; // the rules, the privacy page and the credits have a folder for each language
 // Warsaw is Warschau in German. Names that are missing stay as they are. land: Naples is Neapel in Italy, but not in Florida; it can also come with the name, 'Naples|US'
 export const town = (x, land) => { if (!x) return x; const [name, at = land] = x.split('|'), [own, of] = (book['@' + name] || '').split('|'); return own && (!at || !of || of === at) ? own : name; };
+// 'over Rotterdam', but in French "d'Amsterdam" and 'du Havre'. l: the language, when it isn't that of the page
+export const de = (x, l = lang) => (l !== 'fr' ? x : /^Le /.test(x) ? 'du ' + x.slice(3) : /^Les /.test(x) ? 'des ' + x.slice(4) : /^[aeiouàâäæéèêëîïôöœùûüı]/i.test(x) ? 'd’' + x : 'de ' + x);
 export const named = (x) => String(x || '').split(', ').map((n) => town(n)).join(', '); // 'Jiuquan, China'

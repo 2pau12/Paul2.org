@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-page="embed">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/embed.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/embed.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/embed.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/embed.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/embed.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/embed.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/embed.html">
+<meta name="theme-color" content="#000000">
+<title>A live flight map for your website</title>
+<meta name="description" content="A small live map of the planes over your town or airport, for your own website. Pick the place, copy one line of code, done. It needs no account and costs nothing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/embed.html">
+<meta property="og:title" content="A live flight map for your website">
+<meta property="og:description" content="A small live map of the planes over your town or airport, for your own website. Pick the place, copy one line of code, done. It needs no account and costs nothing.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<header><a href="./">Back to the map</a></header>
+<main>
+<h1>A live flight map for your website</h1>
+<p class="lead">It shows what is flying over your town or your airport right now, with planes that really move. Pick a place, copy one line of code and paste it into your page. It needs no account and costs nothing.</p>
+
+<form id="town" autocomplete="off"><label for="town-q">Which town or airport?</label><input id="town-q" type="text" placeholder="Your town or airport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<div id="how">
+<label class="pick"><span>Language</span><select id="tongue"><option value="en" selected>English</option><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="fr">Français</option><option value="ro">Română</option></select></label>
+<label class="pick"><span>Colours</span><select id="look"><option value="dark" selected>Dark</option><option value="light">Light</option><option value="auto">Like the visitor's device</option></select></label>
+<label class="pick"><span>Height</span><select id="high"><option value="320">Low</option><option value="420" selected>Medium</option><option value="560">High</option></select></label>
+</div>
+<div id="show"></div>
+
+<label id="line"><span>Your line of code</span><textarea id="code" rows="4" readonly spellcheck="false" wrap="soft"></textarea></label>
+<button id="copy" type="button">Copy the code</button>
+<p id="done" role="status"></p>
+
+<h2>Where does the line go?</h2>
+<p>In WordPress into a block called “Custom HTML”. Wix, Squarespace, Jimdo and Google Sites have the same thing under “Embed” or “HTML”. On a page you wrote yourself, put it where the map should be. The map always takes the whole width it gets.</p>
+
+<h2>Who is it for?</h2>
+<p>For everybody with a website: hotels near an airport, schools, flying clubs, plane spotters, blogs, towns and newspapers. Put it on as many pages as you like, also when you earn money with them. Please leave our name and the sources on it. What else counts is in our <a href="rules.html">rules</a>.</p>
+
+<h2>How live is it?</h2>
+<p>Planes say by radio where they are, and volunteers with small receivers pass it on. Our server looks about once a minute, and in between the planes fly on along their course. Some are missing: a few military ones say nothing, and some owners don’t want to be shown. Where no receivers are nearby, there can be gaps. The map is made for curiosity, not for flying.</p>
+
+<h2>What about the data of my visitors?</h2>
+<p>The map comes from our server in Finland and from nowhere else. It sets no cookies, stores nothing on the device and never asks where somebody is. As with every website, our server sees the internet address that asks. It keeps it in its memory for about an hour, so that everybody gets their share of the planes, and doesn’t write it down. We count how many maps are opened in a day and on how many websites, nothing else.</p>
+<p>You can use this for your own privacy page:</p>
+<blockquote>“This page shows a live map by Oradaro (oradaro.com). Your browser loads it from their server in Finland, which sees your internet address for that. The map sets no cookies and stores nothing on your device. More: https://oradaro.com/privacy.html”</blockquote>
+
+<h2>And for a screen on the wall?</h2>
+<p>For a TV in a lobby, a classroom or a waiting room there is the <a href="tv.html">Oradaro board</a>. It fills the whole screen and stays on all day.</p>
+
+<h2>Is something missing?</h2>
+<p>Another language, another size, something that doesn’t work on your page: write to <a href="mailto:contact@paul2.org">contact@paul2.org</a>.</p>
+</main>
+<footer><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><b lang="en">English</b><a href="de/embed.html" lang="de" hreflang="de">Deutsch</a><a href="nl/embed.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/embed.html" lang="fr" hreflang="fr">Français</a><a href="ro/embed.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="embed.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -10,9 +10,10 @@ let bad = 0; const wrong = (...x) => { bad++; console.log(...x); }, lineOf = (s,
 const LATE = /\.(at|flat|flatMap|replaceAll|matchAll|findLast|findLastIndex|toSorted|toReversed|toSpliced|replaceChildren|allSettled|any|hasOwn|fromEntries|randomUUID|checkVisibility)\s*\(|\b(structuredClone|queueMicrotask|OffscreenCanvas|DecompressionStream|ResizeObserver)\b/g;
 const seen = new Map(), todo = []; for (const f of ['board/index.html', 'ceiling/index.html']) for (const m of [...read(f).matchAll(/<script[^>]*\bsrc="([^"]+)"/g), ...read(f).matchAll(/data-run="([^"]+)"/g)]) todo.push([m[1], f]);
 for (const l of ['de', 'nl', 'fr', 'ro']) todo.push([`tongues/${l}.js`, 'start.js']);
+todo.push(['small.js', 'small.html']); for (const m of read('small.js').matchAll(/\bget\(('[^)]*')\)/g)) for (const n of m[1].matchAll(/'(\w+)'/g)) todo.push([n[1] + '.js', 'small.js']); // the small map on other people's websites: their visitors have old phones, too
 while (todo.length) {
   const [f, by] = todo.shift(); if (seen.has(f)) continue; seen.set(f, by); if (!existsSync(new URL(f, HERE))) { wrong(`${by} loads ${f}, which isn't there`); continue; }
-  const s = read(f).replace(/\bimport(?=\()/g, 'imporT'); // import() is old enough, but this reader counts it among the newer words
+  const s = read(f).replace(/\bimport(?=\(|\.meta)/g, 'imporT'); // import() and import.meta are old enough (Chromium 64, Safari 11.1), but this reader counts them among the newer words
   try { parse(s, { ecmaVersion: 2019, sourceType: 'module' }); } catch (e) { wrong(`${f}:${e.loc.line}: ${s.slice(e.pos, e.pos + 40).split('\n')[0]}   (${e.message.replace(/ \(.*/, '')}, loaded by ${by})`); continue; }
   const code = [...tokenizer(s, { ecmaVersion: 2019, sourceType: 'module' })], text = code.map((t) => [t.start, t.end]); // without comments
   for (const t of code) if (t.type.label === 'regexp' && /\(\?<[=!]/.test(t.value.pattern)) wrong(`${f}:${lineOf(s, t.start)}: /${t.value.pattern}/ looks behind itself, iPads before 2023 can't`);
@@ -24,9 +25,11 @@ while (todo.length) {
 }
 
 // The same for how it looks: a measure they don't know makes them leave out the whole line, so it may only stand inside @supports or after an older one.
-const css = read('board.css').replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' ')), asked = []; let depth = 0;
+for (const sheet of ['board.css', 'small.css']) {
+const css = read(sheet).replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' ')), asked = []; let depth = 0;
 for (const m of css.matchAll(/@supports[^{]*\{|[{}]/g)) { if (m[0][0] === '@') asked.push([m.index, 0, depth++]); else if (m[0] === '{') depth++; else { depth--; for (const a of asked) if (!a[1] && a[2] === depth) a[1] = m.index; } }
-for (const m of css.matchAll(/\b(min|max|clamp|env)\(|(?<![-\w])(inset|gap|aspect-ratio|translate|scale|rotate)\s*:|:(is|where|has)\(|\d(dvh|svh|lvh|cqw|cqi)\b/g)) if (m[1] === 'clamp' || (!asked.some(([a, b]) => m.index > a && m.index < b) && !/@media[^{]*$/.test(css.slice(0, m.index)))) wrong(`board.css:${lineOf(css, m.index)}: ${m[0]}`);
+for (const m of css.matchAll(/\b(min|max|clamp|env)\(|(?<![-\w])(inset|gap|aspect-ratio|translate|scale|rotate)\s*:|:(is|where|has)\(|\d(dvh|svh|lvh|cqw|cqi)\b/g)) if (m[1] === 'clamp' || (!asked.some(([a, b]) => m.index > a && m.index < b) && !/@media[^{]*$/.test(css.slice(0, m.index)))) wrong(`${sheet}:${lineOf(css, m.index)}: ${m[0]}`);
+}
 
 // Both looks are one page with two addresses: what stands in the one has to stand in the other, or the button between them finds nothing to show.
 const bodyOf = (f) => /<body>[\s\S]*<\/body>/.exec(read(f))[0].replace(/data-run="[^"]*"/, ''), [one, two] = ['board/index.html', 'ceiling/index.html'].map((f) => bodyOf(f).split('\n')); one.forEach((l, i) => { if (l !== two[i]) wrong(`board/index.html and ceiling/index.html differ: ${l.trim().slice(0, 70)}`); }); if (one.length !== two.length) wrong('board/index.html and ceiling/index.html differ in length');

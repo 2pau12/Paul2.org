@@ -1,0 +1,12 @@
+/* embed.html: the line of code for the small map on other people's websites. The rest comes from page.css. */
+#town label, #how span, #line span { display: block; font-size: 15px; color: var(--dim); margin-bottom: 7px; }
+#town { margin-top: 28px; } #town-m { margin-top: 8px; font-size: 15px; } #town-m:empty, #done:empty { display: none; }
+#town-l { list-style: none; padding: 0; margin: 0; } #town-l:not(:empty) { margin-top: 6px; }
+#town-l b { flex: none; min-width: 46px; padding: 3px 7px; border-radius: 5px; background: var(--sun); color: var(--on-sun); font-size: 14px; font-weight: 700; text-align: center; } #town-l button > span:last-child { margin-left: auto; } #town-l button > :first-child:not(b) { color: var(--ink); font-weight: 600; } #town-l button { justify-content: flex-start; }
+#how { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; } .pick { position: relative; flex: 1 1 150px; min-width: 0; } .pick::after { content: ''; position: absolute; right: 17px; bottom: 22px; width: 7px; height: 7px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.pick select { width: 100%; height: 48px; padding: 0 38px 0 14px; border: 1px solid transparent; border-radius: 10px; background: var(--raise); font: inherit; font-weight: 580; color: var(--ink); -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer; }
+.pick select:focus { outline: none; border-color: var(--ink); } .pick option { background: var(--raise); color: var(--ink); }
+#show { margin-top: 18px; min-height: 320px; } #show iframe { display: block; box-shadow: 0 0 0 1px var(--line); }
+#line { display: block; margin-top: 26px; } #code { display: block; width: 100%; padding: 13px 15px; border: 1px solid transparent; border-radius: 10px; background: var(--raise); color: var(--ink); font: 440 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; resize: none; }
+#code:focus { outline: none; border-color: var(--ink); } #done { margin-top: 10px; font-size: 16px; color: var(--ink); }
+blockquote { margin: 12px 0 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--sun); color: var(--ink); }

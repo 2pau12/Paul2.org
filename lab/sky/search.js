@@ -36,8 +36,9 @@ function findTowns(q, T) { // T: how both sides are compared, same or tight
     let r = fits(T(t.k), q), as = ''; if (t.own) { const o = fits(T(t.own), q); if (o >= 0 && (r < 0 || o < r)) r = o; }
     if ((r < 0 || r > 1) && t.also) { const l = T(t.also), a = l.indexOf(',' + q); if (a >= 0) { const end = l.indexOf(',', a + 1); r = (end < 0 ? l.length : end) - a - 1 === q.length ? 0 : q.length < 4 ? 2 : 1; as = t.more.split(',')[l.slice(0, a + 1).split(',').length - 2]; } }
     if (r < 0 && q.length > 5 && T === same) { // the end is a little different: "geneve", "bucharesti", "firenze" where the list only has "Firenz"
-      const near = (k, name) => name.startsWith(k) && name.length < q.length + 2, a = q.slice(0, -1), b = q.slice(0, -2), at = t.also.indexOf(',' + a);
-      if (near(a, t.k) || (at >= 0 && near(a, t.also.slice(at + 1).split(',', 1)[0])) || t.also.includes(',' + b + ',') || t.also.endsWith(',' + b)) r = 1;
+      const near = (k, name) => name.startsWith(k) && name.length < q.length + 2, a = q.slice(0, -1), b = q.slice(0, -2), at = t.also.indexOf(',' + a), other = at < 0 ? '' : t.also.slice(at + 1).split(',', 1)[0];
+      if (near(a, t.k) || t.also.includes(',' + b + ',') || t.also.endsWith(',' + b)) r = 1;
+      else if (other && near(a, other)) { r = 1; if (!q.startsWith(other)) as = t.more.split(',')[t.also.slice(0, at + 1).split(',').length - 2]; } // "concorde": El Paso was once called Concordia
     }
     if (r >= 0) hit.push({ r, i, name: as && loose(as) !== t.own ? `${t.n} (${as})` : t.n, t });
   });
@@ -64,7 +65,7 @@ let ports = null, fetched = null;
 export function loadPorts() {
   return fetched = fetched || fetch('data/ports.txt').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then((text) => {
     const keys = soft(text).split('\n');
-    ports = text.trim().split('\n').map((l, i) => { const [code, , at, name, c, lat, lon] = l.split('|'), k = keys[i].split('|'), n = own(at, c), full = (x) => (name ? `${x} ${name}` : x); return { code, name, n: full(n), c, lat: +lat, lon: +lon, codes: k.slice(0, 2), at: n === at ? [k[2]] : [k[2], loose(n)], k: [...(name ? [`${k[2]} ${k[3]}`, k[3], loose(full(n))] : []), NICK[code] || ''] }; });
+    ports = text.trim().split('\n').map((l, i) => { const [code, , at, name, c, lat, lon] = l.split('|'), k = keys[i].split('|'), n = own(at, c), full = (x) => (name ? `${x} ${name}` : x); return { code, name, town: at, n: full(n), c, lat: +lat, lon: +lon, codes: k.slice(0, 2), at: n === at ? [k[2]] : [k[2], loose(n)], k: [...(name ? [`${k[2]} ${k[3]}`, k[3], loose(full(n))] : []), NICK[code] || ''] }; });
   }).catch(() => { fetched = null; });
 }
 const beside = (t, a) => Math.abs(a.lat - t.lat) < .7 && Math.abs((a.lon - t.lon) * Math.cos(a.lat * Math.PI / 180)) < .7; // not more than 80 km

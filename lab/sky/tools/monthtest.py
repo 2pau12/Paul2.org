@@ -152,6 +152,30 @@ def case(name):
             low.append(got / asked)
         fine = min(low) > .95
         notes = [f"the people at the map got at least {min(low):.0%} on every day", f"boards now {s.boards} a day"]
+    elif name == "small maps on 300 websites":
+        go(at(2027, 1, 1), 2400)
+        towns, low, seen, most = [(round(random.uniform(37, 58), 2), round(random.uniform(-9, 27), 2)) for _ in range(220)] + [(round(random.uniform(-40, 60), 2), round(random.uniform(-180, 180), 2)) for _ in range(80)], [1.0], [], 0  # most in Europe
+        for d in range(1, 32):
+            until = at(2027, 1, d) + DAY
+            got = asked = live = looks = 0
+            while clock.now < until:
+                clock.now += random.expovariate((2000 + 30_000) / DAY)
+                if random.random() < 2000 / 32_000:
+                    asked += 1
+                    if s.may(p.AREA):
+                        got += 1
+                        try:
+                            s.fetch("https://source/", p.AREA)
+                        except RuntimeError:
+                            pass
+                else:
+                    looks += 1
+                    live += json.loads(p.over(*random.choice(towns), f"10.0.{random.randrange(20)}.{random.randrange(250)}"))["ok"]
+                    most = max(most, len(p.framed_asked) / (p.FRAMED_SHARE * s.boards))
+            low.append(got / asked)
+            seen.append(live / looks)
+        fine = min(low) > .95 and most < 1.1 and max(fia.months.values()) < 270_000
+        notes = [f"the people at the map got at least {min(low):.0%} on every day", f"the small maps showed planes {min(seen):.0%} to {max(seen):.0%} of the time", f"at most {most:.0%} of their share"]
     elif name == "it says nothing about the month any more":
         go(at(2027, 1, 5), 2400)
         fia.silent = True
@@ -196,7 +220,7 @@ def case(name):
     return name, bool(fine and not over and not fia.wrong), notes
 
 
-CASES = ["quiet days", "many people around New Year", "a film brings many flight numbers", "far too many for a whole month", "forty boards all day", "it says nothing about the month any more", "it never said anything", "nonsense in the file and in the answers", "a bigger plan is bought"]
+CASES = ["quiet days", "many people around New Year", "a film brings many flight numbers", "far too many for a whole month", "forty boards all day", "small maps on 300 websites", "it says nothing about the month any more", "it never said anything", "nonsense in the file and in the answers", "a bigger plan is bought"]
 
 if __name__ == "__main__":
     bad = 0

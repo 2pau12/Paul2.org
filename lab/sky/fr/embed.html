@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr" data-page="embed">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/fr/embed.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/embed.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/embed.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/embed.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/embed.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/embed.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/embed.html">
+<meta name="theme-color" content="#000000">
+<title>Une carte des vols en direct pour ton site</title>
+<meta name="description" content="Une petite carte en direct des avions au-dessus de ta ville ou de ton aéroport, pour ton propre site. Choisis le lieu, copie une ligne de code, c’est tout. Sans compte et sans frais.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/fr/embed.html">
+<meta property="og:title" content="Une carte des vols en direct pour ton site">
+<meta property="og:description" content="Une petite carte en direct des avions au-dessus de ta ville ou de ton aéroport, pour ton propre site. Choisis le lieu, copie une ligne de code, c’est tout. Sans compte et sans frais.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<header><a href="./">Retour à la carte</a></header>
+<main>
+<h1>Une carte des vols en direct pour ton site</h1>
+<p class="lead">Elle montre ce qui vole en ce moment au-dessus de ta ville ou de ton aéroport, avec des avions qui bougent vraiment. Choisis un lieu, copie une ligne de code et colle-la dans ta page. Pas besoin de compte, et ça ne coûte rien.</p>
+
+<form id="town" autocomplete="off"><label for="town-q">Quelle ville ou quel aéroport ?</label><input id="town-q" type="text" placeholder="Ta ville ou ton aéroport" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<div id="how">
+<label class="pick"><span>Langue</span><select id="tongue"><option value="en">English</option><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="fr" selected>Français</option><option value="ro">Română</option></select></label>
+<label class="pick"><span>Couleurs</span><select id="look"><option value="dark" selected>Sombre</option><option value="light">Clair</option><option value="auto">Comme l’appareil du visiteur</option></select></label>
+<label class="pick"><span>Hauteur</span><select id="high"><option value="320">Basse</option><option value="420" selected>Moyenne</option><option value="560">Haute</option></select></label>
+</div>
+<div id="show"></div>
+
+<label id="line"><span>Ta ligne de code</span><textarea id="code" rows="4" readonly spellcheck="false" wrap="soft"></textarea></label>
+<button id="copy" type="button">Copier le code</button>
+<p id="done" role="status"></p>
+
+<h2>Où va cette ligne ?</h2>
+<p>Dans WordPress, dans un bloc appelé « HTML personnalisé ». Wix, Squarespace, Jimdo et Google Sites proposent la même chose sous « Intégrer » ou « HTML ». Sur une page que tu as écrite toi-même, mets-la à l’endroit où la carte doit apparaître. La carte prend toujours toute la largeur qu’on lui donne.</p>
+
+<h2>Pour qui est-elle faite ?</h2>
+<p>Pour tous ceux qui ont un site : hôtels près d’un aéroport, écoles, aéroclubs, spotters, blogs, communes et journaux. Tu peux la mettre sur autant de pages que tu veux, même si elles te rapportent de l’argent. Laisse simplement notre nom et les sources dessus. Le reste se trouve dans nos <a href="fr/rules.html">règles</a>.</p>
+
+<h2>Est-elle vraiment en direct ?</h2>
+<p>Les avions disent par radio où ils se trouvent, et des bénévoles équipés de petits récepteurs le transmettent. Notre serveur regarde environ une fois par minute, et entre-temps les avions continuent sur leur trajectoire. Certains manquent : quelques avions militaires ne disent rien, et certains propriétaires ne veulent pas être montrés. Là où il n’y a pas de récepteurs à proximité, il peut y avoir des trous. La carte est faite pour les curieux, pas pour voler.</p>
+
+<h2>Et les données de mes visiteurs ?</h2>
+<p>La carte vient de notre serveur en Finlande et de nulle part ailleurs. Elle ne pose pas de cookies, n’enregistre rien sur l’appareil et ne demande jamais où quelqu’un se trouve. Comme pour tout site, notre serveur voit l’adresse internet qui fait la demande. Il la garde environ une heure en mémoire vive, pour que chacun ait sa part des avions, et ne la note nulle part. Nous comptons combien de cartes sont ouvertes par jour et sur combien de sites, rien d’autre.</p>
+<p>Tu peux reprendre ceci dans ta propre page de confidentialité :</p>
+<blockquote>« Cette page affiche une carte en direct d’Oradaro (oradaro.com). Ton navigateur la charge depuis leur serveur en Finlande, qui voit pour cela ton adresse internet. La carte ne pose pas de cookies et n’enregistre rien sur ton appareil. En savoir plus : https://oradaro.com/fr/privacy.html »</blockquote>
+
+<h2>Et pour un écran au mur ?</h2>
+<p>Pour une télé dans un hall, une salle de classe ou une salle d’attente, il y a le <a href="fr/tv.html">tableau Oradaro</a>. Il remplit tout l’écran et reste allumé toute la journée.</p>
+
+<h2>Il manque quelque chose ?</h2>
+<p>Une autre langue, une autre taille, quelque chose qui ne marche pas sur ta page : écris à <a href="mailto:contact@paul2.org">contact@paul2.org</a>.</p>
+</main>
+<footer><a href="./">Carte</a><a href="fr/privacy.html">Tes données</a><a href="fr/rules.html">Règles</a><a href="fr/credits.html">Sources et licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="embed.html" lang="en" hreflang="en">English</a><a href="de/embed.html" lang="de" hreflang="de">Deutsch</a><a href="nl/embed.html" lang="nl" hreflang="nl">Nederlands</a><b lang="fr">Français</b><a href="ro/embed.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="embed.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

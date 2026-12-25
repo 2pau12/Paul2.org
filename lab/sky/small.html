@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The small map for other people's websites. server/p2sky.py (framed_page) fills in the place, the style, the programs and the sentences of the language and answers with it under /now/map/. -->
+<html lang="{lang}" data-look="{look}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Oradaro</title>
+<style>{style}</style>
+<script type="module" src="{at}small.js"></script>
+</head>
+<body data-name="{name}" data-land="{land}" data-lat="{lat}" data-lon="{lon}" data-port="{port}" data-ground="{ground}">
+<h1 id="head"><b id="n" hidden></b> <span id="say"></span></h1>
+<div id="box"><canvas id="map" role="img"></canvas><p id="by"><a href="https://flyitalyadsb.com" target="_blank" rel="noopener">Planes: FlyItalyADSB, CC BY-SA 4.0</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a></p></div>
+<div id="foot">
+<a id="card" target="_blank" rel="noopener" hidden><b id="t"></b><span id="r"></span><span id="f"></span></a>
+<a id="iss" target="_blank" rel="noopener" hidden><b id="it"></b><span id="ir"></span><span id="id"></span></a>
+<a id="home" href="https://oradaro.com/?ref=embed" target="_blank" rel="noopener"><span id="more">oradaro.com</span></a>
+</div>
+<script type="application/json" id="book">{words}</script>
+</body>
+</html>

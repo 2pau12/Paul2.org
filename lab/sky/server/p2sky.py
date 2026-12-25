@@ -9,6 +9,7 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/find?q=              a plane in the air by its flight number (RO391) or registration
   /now/soon?lat=&lon=       somebody opened the page: planes near this rough place are looked for already
   /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
+  /now/map/<town>/<lat>/<lon>  the small map for other people's websites, or /now/map/AMS (?lang=&look=). Its planes: /now/over/<lat>/<lon>, its ground: /now/ground/<n>/<lat>/<lon>
   /now/status               what works at the moment
   /now/oops                 the page tells what went wrong on a visitor's screen, or how long it took to open
   /now/remind.ics?t=&e=&a=&b=  a reminder as a calendar file (an iPhone only opens its calendar for one from a server)
@@ -34,7 +35,7 @@ time on it. Nothing about who or where.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
 itself any more would have to be repaired on the server by hand. When it is about how often a source
-is asked, run tools/monthtest.py too: do the planes last until the end of the month? For the towns: tools/citytest.py.
+is asked, run tools/monthtest.py too: do the planes last until the end of the month? For the towns: tools/citytest.py, for the small map: tools/framedtest.py.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
@@ -64,6 +65,7 @@ import tarfile
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -462,6 +464,7 @@ class Region:
     def __init__(self, lat, lon):
         self.lat, self.lon = lat, lon
         self.lock, self.planes, self.ports, self.text, self.t, self.src, self.tried, self.wanted, self.since, self.board = threading.Lock(), [], {}, b'"planes":[]', 0, "", 0, 0, 0, 0  # wanted: when somebody at the map asked last; board: when a board did
+        self.turns, self.framed = {}, 0  # framed: when a small map on somebody's website asked last
 
 
 STEP = 3.0
@@ -475,14 +478,14 @@ def region_of(lat, lon):
     with regions_lock:
         if (i, j) not in regions:
             if len(regions) > 400:
-                for k in sorted(regions, key=lambda k: max(regions[k].wanted, regions[k].board))[:100]:
+                for k in sorted(regions, key=lambda k: max(regions[k].wanted, regions[k].board, regions[k].framed))[:100]:
                     del regions[k]
             regions[(i, j)] = Region(max(-89, min(89, i * STEP)), (j + .5) * 360 / n - 180)
         return regions[(i, j)]
 
 
-def refresh(r, gap=None, what=AREA, fair=None):
-    """Ask for the planes of a region unless what we have is young enough. When the first source has a problem the second is asked at once."""
+def refresh(r, gap=None, what=AREA, fair=None, empty=None):
+    """Ask for the planes of a region unless what we have is young enough. When the first source has a problem the second is asked at once. empty: the room for somebody who has no planes yet, see Source.may."""
     with r.lock:
         t = time.time()
         if t - r.tried < 5:
@@ -492,14 +495,15 @@ def refresh(r, gap=None, what=AREA, fair=None):
                 return
             if fair and not fair():
                 return
-            if not s.may(what, NOTHING if t - r.t > BOARD else 1):
+            if not s.may(what, (empty or NOTHING) if t - r.t > BOARD else 1):
                 continue
             r.tried, fair = t, None  # the second source doesn't count as one more wish of this visitor
             try:
                 j = s.ask(r.lat, r.lon, what, t - r.t < 60 or s is SOURCES[-1])  # again when there is something to show meanwhile, or nobody else to ask
                 got = time.time()
                 r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
-                r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": {k: w for k, w in turns(j).items() if k not in hidden}}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
+                r.turns = {k: w for k, w in turns(j).items() if k not in hidden}
+                r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": r.turns}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
                 watch_planes(r)
                 watch_cities(r)
                 return
@@ -525,6 +529,14 @@ def fair_for(ip, hour=400, minute=14, what=""):
                 q.append(t)
             return True
     return fair
+
+
+def forget_askers():
+    """Whoever hasn't asked for an hour is forgotten, address and all: the privacy page says so."""
+    t = time.time()
+    with askers_lock:
+        for k in [k for k, q in askers.items() if not q or q[-1] < t - 3600]:
+            del askers[k]
 
 
 BOARD = 300  # seconds: older planes aren't passed on to a board either
@@ -1394,13 +1406,26 @@ def pack_sats(active, visual, now, gps=None, others={}):  # noqa: B006 - it is o
         t = datetime.fromisoformat(o["EPOCH"][:26]).replace(tzinfo=timezone.utc)
         ms[k] = int(t.timestamp()) * 1000 + t.microsecond // 1000
     use = sorted((k for k in rows if -14 < (now * 1000 - ms[k]) / 864e5 < 21), key=int)
+    return in_columns(rows, use, ms, bright, now, lambda o: sign_of(o, gps, others)), [rows[k] for k in use]
+
+
+def in_columns(rows, use, ms, bright, now, sign):
+    """rows: number -> what CelesTrak says. use: which of them, ms: how old each orbit is."""
     n, base = len(use), min(ms[k] for k in use) // 1000 - 10
     col = lambda v, f="I": b"".join(bytes(struct.pack("<" + f * n, *v)[k::4]) for k in range(4))  # noqa: E731
     num = lambda name, m: col([half_up(float(rows[k][name]) * m) for k in use])  # noqa: E731
     body = [b"SKY1", struct.pack("<III", n, int(now), base), col([int(k) for k in use]), col([half_up((ms[k] - base * 1000) / 10) for k in use]),
             num("MEAN_MOTION", 1e8), num("ECCENTRICITY", 1e8), num("INCLINATION", 1e4), num("RA_OF_ASC_NODE", 1e4), num("ARG_OF_PERICENTER", 1e4), num("MEAN_ANOMALY", 1e4), col([float(rows[k]["BSTAR"]) for k in use], "f"),
-            bytes((128 if k in bright else 0) | kind_of(rows[k]["OBJECT_NAME"], rows[k]["MEAN_MOTION"]) for k in use), "\n".join(rows[k]["OBJECT_NAME"].strip() + sign_of(rows[k], gps, others) + "\t" + rows[k]["OBJECT_ID"] for k in use).encode()]
-    return b"".join(body), [rows[k] for k in use]
+            bytes((128 if k in bright else 0) | kind_of(rows[k]["OBJECT_NAME"], rows[k]["MEAN_MOTION"]) for k in use), "\n".join(rows[k]["OBJECT_NAME"].strip() + sign(rows[k]) + "\t" + rows[k]["OBJECT_ID"] for k in use).encode()]
+    return b"".join(body)
+
+
+def tell_stations(rows):
+    """The two space stations in a small file of their own, for a page that needs no other satellite."""
+    two = {o["NORAD_CAT_ID"]: o for o in rows if o["NORAD_CAT_ID"] in ("25544", "48274")}
+    if two:
+        ms = {k: int(datetime.fromisoformat(o["EPOCH"][:26]).replace(tzinfo=timezone.utc).timestamp() * 1000) for k, o in two.items()}
+        put(os.path.join(LIVE, "stations.gz"), gzip.compress(in_columns(two, sorted(two), ms, set(two), time.time(), lambda o: ""), 9, mtime=0))
 
 
 def small(name, what=None):
@@ -1441,6 +1466,7 @@ def get_sats():
     put(os.path.join(LIVE, "sats.gz"), gzip.compress(raw, 9, mtime=0))
     put(os.path.join(DIR, "sats.json.gz"), gzip.compress(json.dumps(rows).encode(), 6))
     sky.load(rows)
+    tell_stations(rows)
     say("satellites:", len(rows))
 
 
@@ -2745,7 +2771,9 @@ def load_old_sats():
     p = os.path.join(DIR, "sats.json.gz")
     if os.path.exists(p) and age("sats.gz") < 3 * 86400:
         with gzip.open(p, "rt") as f:
-            sky.load(json.load(f))
+            rows = json.load(f)
+        sky.load(rows)
+        tell_stations(rows)
 
 
 def sats_job():
@@ -2803,7 +2831,8 @@ def status():
             n[s.name] = list(s.today(t))
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
-            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "shared": shared_today[1:] if shared_today[0] == int(t) // 86400 else [0, 0, 0], "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
+            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked) - len(framed_asked))],
+            "framed": [len(framed_seen), len(framed_on), len(framed_asked), len(glob.glob(os.path.join(GROUND_DIR, "*.gz")))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "shared": shared_today[1:] if shared_today[0] == int(t) // 86400 else [0, 0, 0], "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
 
 
 def launches_job():
@@ -3092,6 +3121,390 @@ def png(rgb):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows.tobytes(), 6)) + chunk(b"IEND", b"")
 
 
+# ---------------------------------------------------------------- the small map for other people's websites
+# Anybody may put a small live map of a town or an airport on their website; embed.html makes the one line of code for it. It is a page of its
+# own in a frame: /now/map/rotterdam/51.92/4.48 or /now/map/AMS. Caddy forbids for every answer of ours that others frame it, only this one
+# says otherwise. Everything on it comes from here: the planes of the shared areas, and the ground, drawn once for each place.
+FRAMED = "default-src 'none'; script-src 'self'; style-src '{}'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors * file: data:"  # file: for somebody who tries it out with a file on the own computer
+FRAMED_SHARE = .5        # so much of what the boards may ask in a day is there for the small maps
+AROUND = 118             # km: the planes a small map gets
+REACH, UNIT = 80, .05    # km: how far its ground goes to each side, and how long one step on it is
+GROUND = 1               # goes up when the drawn ground changes
+GROUND_DIR = os.path.join(DIR, "ground")
+GROUNDS, NEW_GROUNDS = 5000, 90  # so many stay on the disk, so many new ones are drawn in an hour
+PIECE = "https://tiles.openfreemap.org/planet"  # says where the pieces of the map are this week
+framed_asked, framed_seen, framed_on = deque(), deque(), {}  # when an area was asked for only because of the small maps; when one was opened; website -> when, never written down
+SAYS = ("small", "words", "flight")  # the programs that say something on a small map
+framed_kept, over_kept, spots_kept = {}, {}, {}  # the page without its place, for (version, language); (place) -> planes; place -> what is there
+ground_lock, ground_new, piece = threading.Lock(), deque(), {"at": "", "t": 0}
+
+
+def slug(name):
+    """'São Paulo' -> 'sao-paulo', as embed.js writes it into the address."""
+    return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", name.lower().replace("ł", "l").replace("ı", "i").replace("ø", "o").replace("ß", "ss").replace("đ", "d")).encode("ascii", "ignore").decode()).strip("-")
+
+
+def spot_at(lat, lon, name="", port=""):
+    """What stands in our lists at this place: (name, land, lat, lon, letters of the airport), or None. Only such places get a small map, so nobody can ask for thousands of others."""
+    k = port or f"{lat:.2f}|{lon:.2f}", name
+    if k not in spots_kept:
+        if len(spots_kept) > 3000:
+            spots_kept.clear()
+        with open(os.path.join(DIR, "site", "data", "ports.txt" if port else "cities.txt"), encoding="utf-8") as f:
+            text = f.read()
+        if port:
+            m = re.search(rf"^{re.escape(port)}\|[^|\n]*\|([^|\n]*)\|([^|\n]*)\|([A-Z]{{2}})\|([-\d.]+)\|([-\d.]+)$", text, re.M)
+            out = m and (f"{m[1]}|{m[2]}" if m[2] else m[1], m[3], float(m[4]), float(m[5]), port)
+        else:
+            q = [(m[1], m[2]) for m in re.finditer(rf"^([^|\n]+)\|([A-Za-z]{{2}})\|{re.escape(k[0])}(?:\||$)", text, re.M)]
+            q = next((x for x in q if slug(x[0]) == name), q[0] if q else None)  # two at the same place: a town and one of its quarters
+            out = q and (q[0], q[1].upper(), lat, lon, "")
+            if not q and name:  # the list has changed since somebody put the map on their page: the town of this name, or the closest one
+                near = [(km(lat, lon, float(x[2]), float(x[3])), x) for x in (y.split("|") for y in text.splitlines()) if abs(float(x[2]) - lat) < .3]
+                near = min(((slug(x[0]) != name, d, x) for d, x in near if d < 25), default=None)
+                out = near and (near[2][0], near[2][1].upper(), float(near[2][2]), float(near[2][3]), "")
+        spots_kept[k] = out
+    return spots_kept[k]
+
+
+def is_spot(lat, lon):
+    """Is it one of our towns or airports?"""
+    if spot_at(lat, lon):
+        return True
+    k = f"{lat:.2f}|{lon:.2f}", "an airport"
+    if k not in spots_kept:
+        with open(os.path.join(DIR, "site", "data", "ports.txt"), encoding="utf-8") as f:
+            spots_kept[k] = any(abs(float(a) - lat) < .006 and abs(float(b) - lon) < .006 for a, b in (x.rstrip("\n").split("|")[5:7] for x in f if x.count("|") > 5))
+    return spots_kept[k]
+
+
+def framed_page(spot, lang, look):
+    """The page in the frame. Its programs come from the address of this version, see own_address, and it holds only those sentences of its language that they can say."""
+    top = os.path.join(DIR, "site")
+    k = os.path.realpath(top), lang
+    if k not in framed_kept:
+        def text(name):
+            with open(os.path.join(top, name), encoding="utf-8") as f:
+                return f.read()
+        page, style, code, words = text("small.html"), text("small.css"), "".join(text(n + ".js") for n in SAYS), {}
+        style = re.sub(r"\s*\n\s*", " ", re.sub(r"/\*.*?\*/", "", style, flags=re.S)).strip()
+        if lang != "en":
+            for x in text(f"tongues/{lang}.js").splitlines():
+                m = re.fullmatch(r'  ("(?:[^"\\]|\\.)*"): ("(?:[^"\\]|\\.)*"),?', x)
+                if m and (m[1][1] == "@" or json.loads(m[1]) in code):
+                    words[json.loads(m[1])] = json.loads(m[2])
+        at = re.search(r'src="(/art/p/\w+/)', text("index.html"))
+        page = page.replace("{style}", style).replace("{at}", at[1] if at else "/").replace("{words}", json.dumps(words, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
+        if len(framed_kept) > 20:
+            framed_kept.clear()
+        framed_kept[k] = page, words, FRAMED.format("sha256-" + base64.b64encode(hashlib.sha256(style.encode()).digest()).decode())
+    page, words, rule = framed_kept[k]
+    esc = lambda x: str(x).replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")  # noqa: E731
+    name, land, lat, lon, port = spot
+    for a, b in (("lang", lang), ("look", look), ("name", name), ("land", land), ("lat", f"{lat:g}"), ("lon", f"{lon:g}"), ("port", port), ("ground", GROUND)):
+        page = page.replace("{" + a + "}", esc(b))
+    return page.encode(), rule
+
+
+def framed_gap():
+    """Seconds between two looks at the same area for the small maps, 0: today's share is used up. It is a part of what the boards may use, so the people at the map never notice."""
+    used = len(framed_asked) / max(1, FRAMED_SHARE * SOURCES[0].boards)
+    return 0 if used >= 1 else 60 if used < .5 else 120 if used < .8 else 240
+
+
+def over(lat, lon, ip=""):
+    """The planes around a place, for the small maps, ready to send. All of them in the same area share one look at the sky, and an area next to it does as well when it holds everything around the place."""
+    r, now = region_of(lat, lon), time.time()
+    r.framed = now
+    while framed_asked and framed_asked[0] < now - 86400:
+        framed_asked.popleft()
+    gap = framed_gap()
+    r = max((x for x in list(regions.values()) if x.t > r.t and now - x.t < (gap or BOARD) and km(x.lat, x.lon, lat, lon) < 463 - AROUND), key=lambda x: x.t, default=r)
+    if gap and now - r.t >= gap:
+        refresh(r, gap, TV, fair_for(ip, 90, 6, "framed ") if ip else None, 1)  # 1: some of every minute always stays free for the people at the map
+        if r.t >= now:
+            framed_asked.append(now)
+    now, k = time.time(), (round(lat, 2), round(lon, 2))
+    ok, kept = now - r.t < BOARD, over_kept.get(k)
+    if not kept or kept[0] != r.t:
+        near = [p for p in r.planes if km(lat, lon, p[5], p[6]) < AROUND]
+        some = {c for p in near for c in p[12:14]}
+        if len(over_kept) > 2000:
+            over_kept.clear()
+        kept = over_kept[k] = r.t, json.dumps({"planes": near, "ports": {c: v for c, v in r.ports.items() if c in some}, "turns": {p[0]: r.turns[p[0]] for p in near if p[0] in r.turns}}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1]
+    head = {"now": int(now * 1000), "src": r.src, "ok": ok, "wait": int(max(12, min(BOARD, r.t + (gap or 120) - now + 1)) * 1000) if ok else 30000 if gap else 120000}
+    return json.dumps(head, separators=(",", ":")).encode()[:-1] + b"," + (kept[1] if ok else b'"planes":[]') + b"}"
+
+
+# The ground of a small map: sea and lakes, rivers, built-up land, woods, motorways and borders. OpenFreeMap has all of it in pieces of 200 KB, up to
+# nine of them for one place. Drawn a little coarser and without what nobody sees here it is 35 KB, and no visitor of another website has to fetch
+# anything from a third one. The names of the towns come from our own list: in the map that everybody can edit one near Rotterdam was called "kazakshtan".
+def number_at(b, i):
+    r = s = 0
+    while True:
+        c = b[i]
+        i, r, s = i + 1, r | (c & 127) << s, s + 7
+        if c < 128:
+            return r, i
+
+
+def parts_of(b, i, end):
+    """What stands in a piece (protocol buffers): (number of the field, value) or (number, begin, end)."""
+    while i < end:
+        k, i = number_at(b, i)
+        if k & 7 == 2:
+            n, i = number_at(b, i)
+            yield k >> 3, i, i + n
+            i += n
+        elif k & 7 == 0:
+            v, i = number_at(b, i)
+            yield k >> 3, v, 0
+        else:
+            n = 4 if k & 7 == 5 else 8
+            yield k >> 3, i, i + n
+            i += n
+
+
+def numbers_in(b, i, end):
+    out = []
+    while i < end:
+        v, i = number_at(b, i)
+        out.append(v)
+    return out
+
+
+def value_in(b, i, end):
+    f, x, e = next(parts_of(b, i, end))
+    return b[x:e].decode("utf-8", "replace") if f == 1 else x if f in (4, 5) else (x >> 1) ^ -(x & 1) if f == 6 else bool(x) if f == 7 else None
+
+
+def lines_in(g):
+    """The drawing commands of a thing: every line or edge as a list of points."""
+    out, x, y, i = [], 0, 0, 0
+    while i < len(g):
+        what, n = g[i] & 7, g[i] >> 3
+        i += 1
+        if what == 7:
+            continue
+        for _ in range(n):
+            x, y, i = x + ((g[i] >> 1) ^ -(g[i] & 1)), y + ((g[i + 1] >> 1) ^ -(g[i + 1] & 1)), i + 2
+            if what == 1:
+                out.append([(x, y)])
+            else:
+                out[-1].append((x, y))
+    return out
+
+
+def things_in(b, want):
+    """(layer, 1 a point, 2 a line or 3 an area, what is written on it, its lines, how fine they are) for everything in these layers of a piece."""
+    for f, i, e in parts_of(b, 0, len(b)):
+        if f != 3:
+            continue
+        layer = next(b[x:y].decode() for g, x, y in parts_of(b, i, e) if g == 1)
+        if layer not in want:
+            continue
+        keys, values, things, fine = [], [], [], 4096
+        for g, x, y in parts_of(b, i, e):
+            if g == 2:
+                things.append((x, y))
+            elif g == 3:
+                keys.append(b[x:y].decode())
+            elif g == 4:
+                values.append(value_in(b, x, y))
+            elif g == 5:
+                fine = x
+        for x, y in things:
+            p = {g: (u, v) for g, u, v in parts_of(b, x, y)}
+            t = numbers_in(b, *p[2]) if 2 in p else []
+            yield layer, p.get(3, (0,))[0], {keys[a]: values[c] for a, c in zip(t[::2], t[1::2])}, lines_in(numbers_in(b, *p[4])) if 4 in p else [], fine
+
+
+def coarser(p, most):
+    """The same line with fewer points, none of which was farther than `most` from the new one (Douglas and Peucker)."""
+    keep, todo = {0, len(p) - 1}, [(0, len(p) - 1)]
+    while todo:
+        a, z = todo.pop()
+        (ax, ay), far, at = p[a], most * most, 0
+        dx, dy = p[z][0] - ax, p[z][1] - ay
+        w = dx * dx + dy * dy
+        for i in range(a + 1, z):
+            x, y = p[i][0] - ax, p[i][1] - ay
+            if w:
+                s = max(0, min(1, (x * dx + y * dy) / w))
+                x, y = x - s * dx, y - s * dy
+            if x * x + y * y > far:
+                far, at = x * x + y * y, i
+        if at:
+            keep.add(at)
+            todo += [(a, at), (at, z)]
+    return [p[i] for i in sorted(keep)]
+
+
+def cut(p, m):
+    """What lies of an area in the square from -m to m (Sutherland and Hodgman)."""
+    if all(-m <= x <= m and -m <= y <= m for x, y in p):
+        return p
+    for axis, side in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        out = []
+        for a, b in zip(p[-1:] + p[:-1], p):
+            if (a[axis] * side <= m) != (b[axis] * side <= m):
+                s = (m * side - a[axis]) / (b[axis] - a[axis])
+                o = a[1 - axis] + s * (b[1 - axis] - a[1 - axis])
+                out.append((o, m * side) if axis else (m * side, o))
+            if b[axis] * side <= m:
+                out.append(b)
+        p = out
+    return p
+
+
+def cuts(p, m):
+    """The pieces of a line in this square, each with one more point behind the edge."""
+    inside, out = [max(abs(x), abs(y)) <= m for x, y in p], [[]]
+    for i, q in enumerate(p):
+        if any(inside[max(0, i - 1):i + 2]):
+            out[-1].append(q)
+        elif out[-1]:
+            out.append([])
+    return [c for c in out if len(c) > 1]
+
+
+def steps(p):
+    """Whole numbers, each point as the way from the one before."""
+    out, x, y = [], 0, 0
+    for a, b in p:
+        a, b = round(a), round(b)
+        out += [a - x, b - y]
+        x, y = a, b
+    return out
+
+
+BUILT = ("residential", "commercial", "industrial", "suburb", "neighbourhood")
+ON_GROUND = {  # layer -> (its name for the page, which things of it)
+    "water": ("water", lambda t: t.get("brunnel") != "tunnel"), "landuse": ("built", lambda t: t.get("class") in BUILT), "landcover": ("green", lambda t: t.get("class") in ("wood", "grass")),
+    "waterway": ("river", lambda t: t.get("brunnel") != "tunnel"), "transportation": ("road", lambda t: t.get("class") in ("motorway", "trunk")), "boundary": ("border", lambda t: t.get("admin_level") == 2 and not t.get("maritime")),
+}
+
+
+def draw_ground(lat, lon, load):
+    """The ground around a place: steps of 50 m to the east and to the north of it. load(zoom, column, row): a piece of the map."""
+    z = 7 if abs(lat) < 61 else 6 if abs(lat) < 75 else 5  # a piece is about 200 km wide
+    n, around_it, reach = 2 ** z, math.cos(math.radians(lat)) * 2 * math.pi * EARTH / UNIT, REACH / UNIT
+    u, v, d = (lon + 180) / 360, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2, reach / around_it
+    out = {k: [] for k, _ in ON_GROUND.values()}
+    for column in range(math.floor((u - d) * n), math.floor((u + d) * n) + 1):
+        for row in range(max(0, math.floor((v - d) * n)), min(n - 1, math.floor((v + d) * n)) + 1):
+            for layer, kind, t, lines, fine in things_in(load(z, column % n, row), ON_GROUND):
+                k, wanted = ON_GROUND[layer]
+                if not lines or not wanted(t):
+                    continue
+                s, x0, y0 = around_it / n / fine, (column / n - u) * around_it, (v - row / n) * around_it
+                lines = [[(x0 + x * s, y0 - y * s) for x, y in p] for p in lines]
+                if kind == 3:
+                    least, rough = (30, 1.6) if k == "water" else (400, 5)  # 0.08 and 1 square kilometres; 80 and 250 metres
+                    big = [p for p in lines if abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2 >= least]
+                    area = [steps(p) for p in (coarser(p, rough) for p in (cut(p, reach) for p in big) if p) if len(p) > 2]
+                    out[k] += [area] if area else []
+                elif kind == 2:
+                    for p in (coarser(p, 2) for q in lines for p in cuts(q, reach)):
+                        if len(p) > 2 or math.dist(p[0], p[-1]) > 8:
+                            out[k].append(steps(p))
+    return out
+
+
+def on_ground(lat, lon):
+    """The towns and the airports on the ground of a small map, the largest first: [steps to the east, steps to the north, name, land]."""
+    wide, up = math.cos(math.radians(lat)) * EARTH / UNIT, lambda a: math.asinh(math.tan(math.radians(a)))
+
+    def near(name, most, what, where):
+        out = []
+        with open(os.path.join(DIR, "site", "data", name), encoding="utf-8") as f:
+            for x in f:
+                x = x.rstrip("\n").split("|")
+                a, b = float(x[where]), float(x[where + 1])
+                if abs(a - lat) < 2 and len(out) < most:
+                    e, n = ((b - lon + 540) % 360 - 180) * math.pi / 180 * wide, (up(a) - up(lat)) * wide
+                    if max(abs(e), abs(n)) < REACH / UNIT and (what > 0 or x[1].isupper()):  # small letters: only a quarter of a town
+                        out.append([round(e), round(n), x[0], x[1]] if not what else [round(e), round(n), x[0]])
+        return out
+    return {"towns": near("cities.txt", 60, 0, 2), "ports": near("ports.txt", 12, 1, 5)}
+
+
+def piece_of_map(z, x, y):
+    now = time.time()
+    if now - piece["t"] > 43200:
+        s, b, _ = get(PIECE, timeout=15)
+        at = json.loads(b)["tiles"][0] if s == 200 else ""
+        if not re.fullmatch(r"https://tiles\.openfreemap\.org/[\w/{}.-]+", at):
+            raise RuntimeError(f"OpenFreeMap answered {s}")
+        piece.update(at=at, t=now)
+    s, b, _ = get(piece["at"].replace("{z}", str(z)).replace("{x}", str(x)).replace("{y}", str(y)), timeout=15, limit=4_000_000)
+    if s in (204, 404):
+        return b""  # nothing there
+    if s != 200:
+        piece["t"] = 0
+        raise RuntimeError(f"OpenFreeMap answered {s}")
+    return b
+
+
+def ground_at(lat, lon, ip=""):
+    """The ground of a small map, packed (gzip). It is drawn when somebody asks for the place for the first time and then stays on the disk."""
+    f = os.path.join(GROUND_DIR, f"{GROUND}_{lat:.2f}_{lon:.2f}.gz")
+
+    def kept():
+        with open(f, "rb") as r:
+            b = r.read()
+        os.utime(f)  # the ones nobody looks at any more go first
+        return b
+    if os.path.exists(f):
+        return kept()
+    if not ground_lock.acquire(timeout=25):  # one after the other: there is only one processor
+        raise Busy()
+    try:
+        if os.path.exists(f):
+            return kept()
+        now = time.time()
+        while ground_new and ground_new[0] < now - 3600:
+            ground_new.popleft()
+        if len(ground_new) >= NEW_GROUNDS or (ip and not fair_for(ip, 25, 8, "ground ")()):
+            raise Busy()
+        ground_new.append(now)
+        o = {**draw_ground(lat, lon, piece_of_map), **on_ground(lat, lon)}
+        b = gzip.compress(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
+        os.makedirs(GROUND_DIR, exist_ok=True)
+        put(f, b)
+        return b
+    except (OSError, ValueError, KeyError, IndexError, StopIteration, RuntimeError) as e:
+        wrong("ground", e)
+        raise Busy() from e
+    finally:
+        ground_lock.release()
+
+
+def tidy_grounds():
+    """Only the grounds somebody looked at lately stay, and none of an older kind."""
+    if os.path.isdir(GROUND_DIR):
+        old = sorted(os.scandir(GROUND_DIR), key=lambda d: (d.name.startswith(f"{GROUND}_"), d.stat().st_mtime), reverse=True)
+        for d in [d for i, d in enumerate(old) if i >= GROUNDS or not d.name.startswith(f"{GROUND}_")]:
+            os.unlink(d.path)
+
+
+def opened_framed(site):
+    """Counts the small maps that were opened, and on how many websites. The names of those stay in memory for a day and are never shown."""
+    now = time.time()
+    framed_seen.append(now)
+    while framed_seen and framed_seen[0] < now - 86400 or len(framed_seen) > 200000:
+        framed_seen.popleft()
+    try:
+        host = urllib.parse.urlsplit(site).hostname or ""
+    except ValueError:
+        host = ""
+    if host and host != our_host():
+        framed_on.pop(host, None)
+        framed_on[host] = now
+        if len(framed_on) > 5000:
+            del framed_on[next(iter(framed_on))]
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version, sys_version, protocol_version = "p2sky", "", "HTTP/1.1"
     disable_nagle_algorithm = True  # an answer goes out at once, not 40 ms later
@@ -3099,14 +3512,17 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def answer(self, code, obj, kind="application/json", name=""):
+    def answer(self, code, obj, kind="application/json", name="", keep="", **more):
+        """keep: how many seconds a browser may keep it. more: other headers, with _ for -."""
         b = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind if kind.startswith("image/") else kind + "; charset=utf-8")
         if name:
             self.send_header("Content-Disposition", f'inline; filename="{name}"')
         self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "public, max-age=2592000" if kind.startswith("image/") else "no-store")
+        self.send_header("Cache-Control", f"public, max-age={keep or 2592000}" if keep or kind.startswith("image/") else "no-store")
+        for k, v in more.items():
+            self.send_header(k.replace("_", "-"), v)
         if self.close_connection:
             self.send_header("Connection", "close")
         self.end_headers()
@@ -3219,6 +3635,26 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/now/share" and method == "POST":
                 sky_sent(self.body(), self.ip())
                 return self.answer(200, {"ok": True})
+            m = re.fullmatch(r"/now/(map|over|ground)/(?:([A-Z]{3})|(?:([a-z0-9-]{1,60})/)?(-?\d{1,2}(?:\.\d{1,2})?)/(-?\d{1,3}(?:\.\d{1,2})?))", u.path)
+            if m and method == "GET":
+                lat, lon = (float(m[4]), float(m[5])) if m[4] else (0, 0)
+                if abs(lat) > 85 or abs(lon) > 180:
+                    raise ValueError("place")
+                if m[1] == "map":
+                    spot = spot_at(lat, lon, m[3] or "", m[2] or "")
+                    if not spot:
+                        return self.answer(404, {"error": "gone"})
+                    page, rule = framed_page(spot, q["lang"] if q.get("lang") in LANGS else "en", q["look"] if q.get("look") in ("dark", "light") else "auto")
+                    opened_framed(self.headers.get("Referer") or "")
+                    return self.answer(200, page, "text/html", keep=600, Content_Security_Policy=rule)
+                if m[2] or not is_spot(lat, lon):
+                    return self.answer(404, {"error": "gone"})
+                if m[1] == "over":
+                    return self.answer(200, over(lat, lon, self.ip()))
+                b = ground_at(lat, lon, self.ip())
+                if "gzip" not in (self.headers.get("Accept-Encoding") or ""):
+                    return self.answer(200, gzip.decompress(b), keep=604800)
+                return self.answer(200, b, keep=604800, Content_Encoding="gzip", Vary="Accept-Encoding")
             m = re.fullmatch(r"/now/([A-Za-z0-9-]{1,60})(\.png)?", u.path)
             if m and method == "GET":
                 b = sky_picture(m.group(1)[4:]) if m.group(2) else shared_page(m.group(1), urllib.parse.unquote(u.query)[:60])
@@ -3281,7 +3717,9 @@ def main():
     every(10, whales_job, 50)
     every(60, keep_asked, 60)
     every(600, keep_cities, 600)
+    every(600, forget_askers, 600)
     every(86400, tidy, 300)
+    every(86400, tidy_grounds, 900)
     every(600, lock_joined, 8)
     every(600, lock_oops, 9)
     read_hidden()

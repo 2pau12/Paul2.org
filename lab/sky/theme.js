@@ -4,6 +4,16 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
 // A link that somebody shared (/now/iss) brings this page from our helper, with words and a picture for the messenger in its first lines. From here on it is the map, with that open. ?ref= says which of our posts the link stood in.
 { const to = document.documentElement.getAttribute('data-to'), ad = /[?&]((ref|utm_\w+)=[^&#]*)/.exec(location.search), at = '/' + to + (ad ? '&' + ad[1] : ''); if (to) try { history.replaceState(null, '', at); } catch (e) { location.replace(at); } }
 
+// The programs of the map page (data-early) are asked for all together, before anything needs them. But Apple's engine then takes them from the page that was open in this
+// tab before, without asking our server for newer ones: on an iPhone somebody could load the page again as often as they liked and kept the old programs (seen with
+// WebKit 26, December 2026; tools/stale.swift plays it). So there only somebody who was never here gets them this way.
+const early = (() => {
+  const me = document.currentScript, own = me.src; let first = true;
+  if (/^Apple/.test(navigator.vendor)) try { first = !sessionStorage.getItem('sky-in') && !Object.keys(localStorage).some((k) => /^sky-/.test(k)); sessionStorage.setItem('sky-in', 1); } catch (e) { first = false; }
+  const ask = (file) => { if (!first) return; const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(file, own).href; document.head.append(l); };
+  for (const file of (me.dataset.early || '').split(' ')) if (file) ask(file); return ask;
+})();
+
 // A fault that nobody tells us about is never repaired. So the page tells our own server (/now/oops): the words of the browser, in which of our
 // programs and lines, on which page, and how long the start page took to open. Nothing about the visitor and no place. Every fault once, five at most.
 (() => {
@@ -63,5 +73,5 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   try { if (SPEAKS.includes(l)) localStorage.setItem('sky-lang', JSON.stringify(l)); else l = JSON.parse(localStorage.getItem('sky-lang')); } catch { /* private window */ }
   if (!SPEAKS.includes(l)) l = (navigator.languages || []).map((x) => x.slice(0, 2).toLowerCase()).find((x) => SPEAKS.includes(x)) || 'en';
   el.lang = l; if (l === 'en') return; el.classList.add('wait'); setTimeout(() => el.classList.remove('wait'), 5000); // nothing is shown in English first, but nobody waits for ever either
-  const p = document.createElement('link'); p.rel = 'modulepreload'; p.href = new URL(`tongues/${l}.js`, document.currentScript.src).href; document.head.append(p);
+  early(`tongues/${l}.js`);
 })();

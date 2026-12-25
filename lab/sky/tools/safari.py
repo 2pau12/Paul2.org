@@ -24,7 +24,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PAGE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PAGE / "server"))
 import p2sky  # noqa: E402
-WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
+WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")).resolve() / "oradaro"
+SITE = WORK / "page"  # the page as our server puts it online
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
@@ -123,10 +124,10 @@ class Page(BaseHTTPRequestHandler):
             n = int(re.search(r"\d+", path)[0])
             begun.add(n)
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
-        file = (PAGE / (path.strip("/") or "index.html")).resolve()
+        file = (SITE / (path.strip("/") or "index.html")).resolve()
         if path.endswith("/") and file.is_dir():
             file = file / "index.html"
-        if PAGE not in file.parents or not file.is_file():
+        if SITE not in file.parents or not file.is_file():
             return self.give(b"not here", status=404)
         body = file.read_bytes()
         given.append(file.name)
@@ -366,8 +367,8 @@ def pages():
     step("Search: an airport", "await type('heathrow'); const all = words('#hits'); [...document.querySelectorAll('#hits button')].find((b) => /Heathrow/.test(b.innerText)).click(); await nap(1500); await until(() => over.S.planes.state === 'live', 30000); await nap(6000); return { all, head: words('#planes-h'), zoom: +over.earth().map.getZoom().toFixed(1), at: over.earth().map.getCenter().toArray().map((n) => +n.toFixed(1)) };", lambda x: "LHR" in x["all"] and x["zoom"] > 7 and abs(x["at"][1] - 51.4) < .6, 80)
     step("Search: a country", "await type('germany'); const all = words('#hits'); document.querySelector('#hits button').click(); await nap(9000); const m = over.earth().map; return { all, zoom: +m.getZoom().toFixed(1), at: m.getCenter().toArray().map((n) => +n.toFixed(1)), planes: over.wide().count(), off: over.wide().off };", lambda x: x["all"].startswith("Germany") and 8 < x["at"][0] < 13 and 48 < x["at"][1] < 53, 60)
     step("Places", "document.querySelector('#search').close(); await nap(300); over.tab('places'); await nap(2000); return words('#tab-places');", lambda x: "marker" in x)
-    step("Sharing what is over you", "over.tab('sats'); await nap(1500); window.shown = async () => { const im = document.querySelector('#share img'); await until(() => im.naturalWidth, 20000); await nap(1200); return { text: words('#share .lead'), picture: [im.naturalWidth, im.naturalHeight], buttons: [...document.querySelectorAll('#share button')].map((b) => b.innerText), menu: !!navigator.share }; }; document.querySelector('#share-sky').click(); await nap(300); return shown();", lambda x: x["picture"] == [1080, 1350] and "/?see=sky" in x["text"] and len(x["buttons"]) == 3)
-    step("Sharing the space station", "document.querySelector('#share .close').click(); await nap(500); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(4000); document.querySelector('#card-share').click(); await nap(300); return shown();", lambda x: x["picture"] == [1080, 1350] and "/?see=iss" in x["text"])
+    step("Sharing what is over you", "over.tab('sats'); await nap(1500); window.shown = async () => { const im = document.querySelector('#share img'); await until(() => im.naturalWidth, 20000); await nap(1200); return { text: words('#share .lead'), picture: [im.naturalWidth, im.naturalHeight], buttons: [...document.querySelectorAll('#share button')].map((b) => b.innerText), menu: !!navigator.share }; }; document.querySelector('#share-sky').click(); await nap(300); return shown();", lambda x: x["picture"] == [1080, 1350] and "/now/sky" in x["text"] and x["buttons"][1:] == ["Send picture and link", "Send only the picture"])
+    step("Sharing the space station", "document.querySelector('#share .close').click(); await nap(500); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(4000); document.querySelector('#card-share').click(); await nap(300); return shown();", lambda x: x["picture"] == [1080, 1350] and "/now/iss?iss" in x["text"])
     step("The window for the account", "document.querySelector('#share .close').click(); await nap(400); over.select(null); over.account.out(); await nap(500); over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
     step("The offer after three things", "document.querySelector('#account').close(); await nap(400); localStorage.setItem('sky-opened', JSON.stringify(['a', 'b', 'c'])); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(2500); return words('#account');", lambda x: "see what" in (x or "").lower())
     step("More, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(1500); return words('#tab-more');", lambda x: bool(x))
@@ -583,6 +584,9 @@ if __name__ == "__main__":
     if part == "finger":
         build()
     LIVE = live()
+    shutil.rmtree(SITE, ignore_errors=True)
+    shutil.copytree(PAGE, SITE, ignore=shutil.ignore_patterns("tools", "server"))
+    p2sky.own_address(str(SITE))  # its programs have an address of their own
     threading.Thread(target=Server(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
     system, phone = find(*sys.argv[1:3])
     ID = phone["udid"]

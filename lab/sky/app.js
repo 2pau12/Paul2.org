@@ -13,7 +13,7 @@ import { makeLayers } from './layers.js';
 import { makeUp, highText } from './up.js';
 import { KINDS, yearOf } from './pack.js';
 import { makeLook } from './look.js';
-import { declination } from './vendor/compass.js';
+import { declination } from './lib/compass.js';
 import { logo, NAME } from './brand.js';
 import * as moves from './moves.js';
 import { makeAccount } from './account.js';
@@ -602,7 +602,7 @@ function watch(g) {
   const s = b ? b.u : S.stations && S.stations.length ? placeOf({ kind: 'sat', i: S.stations[0] }, t) : null, q = s && earth.at(s); if (q) g.pic.look(q.x - p.x, q.y - (p.y - 21)); else g.pic.look(0, -1);
 }
 function eyes() {
-  if (!S.k1) return; const t = now(), o = S.sel || (S.layer === 'planes' && S.planes.list.length && planesNow(t)[0] ? { kind: 'plane', hex: planesNow(t)[0].p.hex } : S.stations && S.stations.length ? { kind: 'sat', i: S.stations[0] } : null), v = o && placeOf(o, t), p = v && earth.at(o.kind === 'sat' ? earth.flat(v) : v);
+  if (!S.k1 && S.layer !== 'planes') return; const t = now(), o = S.sel || (S.layer === 'planes' && S.planes.list.length && planesNow(t)[0] ? { kind: 'plane', hex: planesNow(t)[0].p.hex } : S.stations && S.stations.length ? { kind: 'sat', i: S.stations[0] } : null), v = o && placeOf(o, t), p = v && earth.at(o.kind === 'sat' ? earth.flat(v) : v);
   if (p && !p.hidden) brand.look(p.x, p.y); else brand.look();
 }
 function drawTags() {
@@ -627,7 +627,7 @@ function drawTags() {
 /* ---------- tapping and pointing ---------- */
 function under(pt, reach) {
   const mk = marks.under(pt); if (mk) return mk;
-  if (S.k1) { let b = null; const t = now(); for (const q of earth.ships) { const g = q.at(t), p = g.alpha === 0 ? null : earth.at(g.a); if (!p || p.hidden) continue; const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < Math.max(reach + 6, earth.half(q)) && (!b || d < b.d)) b = { d, id: q.id }; } const w = fleet && planesShown() ? fleet.under(pt, reach + 6) : null; if (w && (!b || w.d < b.d)) return { kind: 'plane', hex: w.hex }; if (b) return b.id.startsWith('sat') ? { kind: 'sat', i: +b.id.slice(3) } : { kind: 'plane', hex: b.id }; }
+  { let b = null; const t = now(); for (const q of earth.ships) { const g = q.at(t), p = g.alpha === 0 ? null : earth.at(g.a); if (!p || p.hidden) continue; const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < Math.max(reach + 6, earth.half(q)) && (!b || d < b.d)) b = { d, id: q.id }; } const w = fleet && planesShown() ? fleet.under(pt, reach + 6) : null; if (w && (!b || w.d < b.d)) return { kind: 'plane', hex: w.hex }; if (b) return b.id.startsWith('sat') ? { kind: 'sat', i: +b.id.slice(3) } : { kind: 'plane', hex: b.id }; }
   if (S.layer === 'rockets') for (const q of soon().slice(0, 12)) { const p = earth.at(onGlobe(q.lat, q.lon)); if (p && !p.hidden && Math.hypot(p.x - pt.x, p.y - pt.y) < reach) return { kind: 'rocket', id: idOf(q) }; }
   const s = earth.nearest(pt, reach); return s ? { kind: 'sat', i: s.i } : null;
 }
@@ -638,7 +638,7 @@ function tap(pt) {
 function hold(pt) { const g = earth.ground(pt); if (!g) return; if (S.sel && S.sel.kind === 'put') return tap(pt); if (navigator.vibrate) navigator.vibrate(12); select({ kind: 'place', ...g }); }
 let tip = null;
 function hover(pt) {
-  const o = pt && S.k1 ? under(pt, 9) : null; $('#map').classList.toggle('over', !!o);
+  const o = pt ? under(pt, 9) : null; $('#map').classList.toggle('over', !!o);
   if (!o || o.kind === 'mark' || o.kind === 'draft' || (S.sel && S.sel.kind === o.kind && S.sel.hex === o.hex && S.sel.i === o.i && S.sel.id === o.id)) { if (tip) { tip.remove(); tip = null; } return; }
   if (!tip) { tip = el('div', 'tag'); const s = el('span'); s.append(document.createTextNode(''), el('small')); tip.append(s); box.append(tip); }
   const p = o.kind === 'plane' && planeOf(o.hex), s = tip.firstChild; s.firstChild.data = o.kind === 'sat' ? satTitle(o.i).title : o.kind === 'rocket' ? rocketName(rocketOf(o.id)) : W.planeWords(p || {}).title; s.lastChild.textContent = p ? air.route(p) : '';
@@ -726,7 +726,7 @@ function inSight(...l) { // an answer has to be seen: on a phone the card comes 
   calm(); sc.scrollTo({ top: sc.scrollTop + Math.min(most, wide() ? up : Math.max(up, innerHeight * .4 - sc.scrollTop)), behavior: 'smooth' });
 }
 function tab(k) {
-  const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (k === 'planes') flights.listen(); if (S.on && !same) { S.touched = true; goLayer(was); }
+  const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (k === 'planes') flights.listen(); if ((S.on || satTries) && !same) { S.touched = true; goLayer(was); }
   if (wide()) sc.scrollTop = 0; else { // on a phone these come up over the map; a second tap puts them down again
     const top = !/places|more/.test(k) || (same && sc.scrollTop > 40) ? 0 : Math.round(innerHeight * .4), go = () => sc.scrollTo({ top, behavior: 'smooth' });
     // Two quick taps, or a slow phone: the browser can still be on the way to the first page and forget the second. So look again, a few times.

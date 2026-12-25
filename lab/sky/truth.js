@@ -1,5 +1,5 @@
 // Can you really see it? Every claim the page makes about what is visible comes from here.
-import * as S from './vendor/satellite-2.js';
+import * as S from './lib/satellite.js';
 import { body, faintest, dimmed, satMag, sunAlt, moonLook, clamp, RAD, DEG, norm360 } from './engine.js';
 import { satStd, howBright } from './words.js';
 import { tr } from './tongue.js';

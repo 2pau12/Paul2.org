@@ -2,6 +2,7 @@
 // This walks through everything the two pages load and says where one slipped in: node --expose-internals lab/sky/tools/tv.mjs
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
+import { kept } from './kept.mjs';
 const HERE = new URL('..', import.meta.url), read = (f) => readFileSync(new URL(f, HERE), 'utf8'), { parse, tokenizer } = createRequire(import.meta.url)('internal/deps/acorn/acorn/dist/acorn');
 let bad = 0; const wrong = (...x) => { bad++; console.log(...x); }, lineOf = (s, i) => s.slice(0, i).split('\n').length;
 
@@ -31,4 +32,4 @@ for (const m of css.matchAll(/\b(min|max|clamp|env)\(|(?<![-\w])(inset|gap|aspec
 const bodyOf = (f) => /<body>[\s\S]*<\/body>/.exec(read(f))[0].replace(/data-run="[^"]*"/, ''), [one, two] = ['board/index.html', 'ceiling/index.html'].map((f) => bodyOf(f).split('\n')); one.forEach((l, i) => { if (l !== two[i]) wrong(`board/index.html and ceiling/index.html differ: ${l.trim().slice(0, 70)}`); }); if (one.length !== two.length) wrong('board/index.html and ceiling/index.html differ in length');
 
 const v = /const VERSION = (\d+)/.exec(read('wall.js'))[1], file = read('board/version.txt').trim(); if (v !== file) wrong(`wall.js is version ${v}, board/version.txt says ${file}: with a higher number there, boards would start again and again`);
-console.log(`${seen.size} files: ${[...seen.keys()].join(', ')}`); if (bad) { console.log(bad, 'to look at'); process.exit(1); }
+console.log(`${seen.size} files: ${[...seen.keys()].join(', ')}`); kept(wrong); if (bad) { console.log(bad, 'to look at'); process.exit(1); }

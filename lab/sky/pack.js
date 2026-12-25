@@ -1,5 +1,5 @@
 // Reads the satellite pack made by tools/pack-live.mjs (columns of numbers, then names).
-import * as S from './vendor/satellite-2.js';
+import * as S from './lib/satellite.js';
 
 export const KINDS = ['other', 'station', 'internet', 'navigation', 'weather', 'photos', 'phone', 'tv', 'military', 'science', 'rocket'];
 
@@ -8,7 +8,7 @@ export async function unzip(buf) {
     const s = new Response(buf).body.pipeThrough(new DecompressionStream('gzip'));
     return new Response(s).arrayBuffer();
   }
-  const { gunzipSync } = await import('./vendor/gunzip.js');
+  const { gunzipSync } = await import('./lib/gunzip.js');
   const u = gunzipSync(new Uint8Array(buf));
   return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength);
 }

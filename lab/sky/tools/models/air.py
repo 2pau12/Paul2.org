@@ -102,11 +102,11 @@ class Hull:
                 p = [self._p(q[0], 180 - q[1] if m else q[1]) for q in (a, b)]
                 self.d.line(p, fill=self._c((0.20, 0.21, 0.22)), width=max(2, self.px // 22))
 
-    def build(self, n=120):
+    def build(self, n=120, xs=None):
         f = os.path.join(tempfile.mkdtemp(), 'skin.png')
         self.im.save(f)
-        xs = [self.nose * (i / 34) ** 2 for i in range(34)]
-        x = self.nose
+        xs = xs or [self.nose * (i / 34) ** 2 for i in range(34)]
+        x = max(xs[-1] + 0.01, self.nose)
         while x < self.L - 0.001:
             xs.append(x)
             x += 0.5
@@ -400,6 +400,76 @@ def a380():
              [(7.4, -20, 8, 1.1), (20.4, -20, 8, 1.1), (46.0, -20, 8, 1.1), (57.4, -18, 8, 1.1), (16.4, 20, 44, 1.1), (44.6, 20, 44, 1.1)], (2.3, 4.7, 14, 40), tip=('fin', 1.4))
 
 
+class Whale(Hull):
+    """The body of the BelugaXL: below an A330 with its cockpit a little lower, on top of it a second tube 8.8 m wide that ends in front in a round forehead."""
+    front, wide, deep, up = 2.9, 9.6, 4.4, 7.6  # where the forehead begins, how long it takes to its full size, half the width of the upper tube, its top
+
+    def upper(self, x):
+        """half width, half height and middle of the upper tube at x"""
+        if x <= self.front:
+            return None
+        k = math.sqrt(1 - max(0, 1 - (x - self.front) / self.wide) ** 2)
+        t = smooth(36, 57, x)
+        w, top, low = self.deep * k * (1 - 0.72 * t), 0.7 + (self.up - 0.7) * k - 5.0 * t, -1.2 + 1.9 * t
+        return max(w, 0.01), max((top - low) / 2, 0.01), (top + low) / 2
+
+    def at(self, x, deg, out=0.0):
+        w, h, z = self.size(x)
+        a = math.radians(deg)
+        c, s = math.cos(a), math.sin(a)
+        far = lambda w, h, up: (lambda p, q, r: (q + math.sqrt(max(0, q * q - p * r))) / p)((c / w) ** 2 + (s / h) ** 2, s * up / h ** 2, (up / h) ** 2 - 1)  # noqa: E731 - from the middle of the lower tube to an ellipse whose middle is up higher
+        r, u = 1 / math.sqrt((c / w) ** 2 + (s / h) ** 2), self.upper(x)
+        if u and abs(u[2] - z) < u[1]:
+            r = max(r, far(u[0], u[1], u[2] - z))
+        return Vector((x, c * (r + out), z + s * (r + out)))
+
+    def rows(self):
+        return [self.nose * (i / 34) ** 2 for i in range(23)] + [self.front + self.wide * (i / 40) ** 2 for i in range(1, 41)] + [12.5 + 0.5 * i for i in range(1, round((self.L - 12.5) / 0.5))]
+
+
+def beluga(face=True):
+    """Airbus BelugaXL: 63.1 m long, 60.3 m wide, 18.9 m high. Without its face it stands for the older kind, the BelugaST, in small pictures from the side."""
+    white, blue, dark = (0.80, 0.81, 0.82), (0.020, 0.055, 0.30), (0.008, 0.012, 0.045)
+    H = Whale(63.1, 5.64, 5.64, 7.0, 43.0, rise=0.30, skin=white)
+    H.poly([(1.75, 20), (3.2, 12), (3.9, 16), (3.7, 32), (2.7, 46), (2.0, 60), (1.75, 90)], dark)  # the cockpit windows
+    if face:
+        smile = [(3.0 + 9.6 * i / 24, 15 - 13 * math.sin(math.pi * .5 * i / 24) + 7 * max(0, i / 24 - .72) / .28) for i in range(25)]
+        H.poly([(x, d + 4.4 - 2.6 * i / 24) for i, (x, d) in enumerate(smile)] + [(x, d - 4.4 + 2.6 * i / 24) for i, (x, d) in reversed(list(enumerate(smile)))], dark)
+        ring = lambda x, d, r: [(x + r * math.cos(i / 24 * math.tau), d + r * 13 * math.sin(i / 24 * math.tau)) for i in range(24)]  # noqa: E731
+        for x, d, r, c in ((16.6, 24, 0.98, dark), (16.45, 25, 0.68, (0.25, 0.30, 0.38)), (16.6, 24, 0.50, (0.004, 0.005, 0.010)), (16.25, 29, 0.24, white)):
+            H.poly(ring(x, d, r), c)
+    H.poly([(52.0, 90), (50.0, 45), (48.0, 0), (63.1, 0), (63.1, 90)], blue)
+    H.poly([(48.0, 359.9), (45.5, 315), (43.0, 270), (63.1, 270), (63.1, 359.9)], blue)
+    H.build(144, H.rows())
+    g, p, b = wing_grey(), plain('white', white, rough=0.3, coat=0.5), plain('blue', blue, rough=0.3, coat=0.5)
+    wing = [(y, a, q, dihedral(y, -1.55, 5.2, 2.82), t) for y, a, q, t in [(0, 20.0, 33.6, 0.15), (2.7, 21.5, 33.6, 0.145), (9.4, 25.9, 33.7, 0.12), (28.6, 38.0, 40.5, 0.105)]]
+    skin(wing, g)
+    joint = plain('joint', (0.13, 0.14, 0.15), rough=0.6)
+    lines(wing, [(3.2, 10.3, 0.74), (10.9, 20.6, 0.74), (21.4, 27.4, 0.76)], joint)
+    lines(wing, [(3.2, 20.6, 0.74), (21.4, 27.4, 0.76)], joint, up=False)
+    y, a, q, z, _ = wing[-1]
+    skin([(y + 0.30 * f, a + 0.25 * f + 1.2 * f, q + 0.7 * f, z + 1.9 * f ** 1.4 * 0.98, 0.10) for f in (0, 0.18, 0.4, 0.7, 1.0)], b)
+    ball((28.0, 0, -2.25), 1, plain('belly', (0.74, 0.75, 0.77), rough=0.35, coat=0.3), (11.7, 2.65, 1.15))
+    for s in (1, -1):
+        for f in (8.6, 13.2, 18.0):  # housings of the flap rails
+            x = 33.7 + (f - 9.4) / 19.2 * 6.8 if f > 9.4 else 33.65
+            rod((x - 2.7, s * f, dihedral(f, -1.55, 5.2, 2.82) - 0.27), (x + 1.27, s * f, dihedral(f, -1.55, 5.2, 2.82) - 0.40), 0.29, g, 0.05, n=12)
+        zz = dihedral(9.4, -1.55, 5.2, 2.82) - 3.05 * 0.60
+        fan_engine((20.2, s * 9.4, zz), 7.0, 3.05, p)
+        pylon((20.2, s * 9.4, zz), 7.0, 3.05, dihedral(9.4, -1.55, 5.2, 2.82) + 0.05, 25.9, 0.15)
+    flat = [(0, 51.8, 59.6, 1.1, 0.10), (10.4, 58.4, 61.2, 1.1 + 10.4 * math.tan(math.radians(6)), 0.09)]
+    skin(flat, g)
+    top = flat[-1][3]
+    from kit import loft
+    for s in (1, -1):  # fins on the ends of the horizontal tail, and two below it
+        def cut(up, x0, x1, y, t):
+            return [(x0, s * y, up), (x0 + (x1 - x0) * .3, s * (y + t), up), (x1, s * y, up), (x0 + (x1 - x0) * .3, s * (y - t), up)]
+        loft([cut(top - 2.0, 59.6, 62.0, 10.2, .07), cut(top, 58.2, 61.6, 10.45, .14), cut(top + 3.2, 60.8, 63.4, 10.7, .07)], p, angle=30)
+        loft([[(x, s * (yy + e * .09), zz) for x, e in ((x0, 0), ((x0 + x1) / 2, 1), (x1, 0), ((x0 + x1) / 2, -1))] for x0, x1, yy, zz in ((48.2, 54.6, .9, -1.25), (50.6, 54.9, 2.0, -2.75))], p, angle=30)
+    skin([(2.4, 43.5, 56.0, 0, 0.03), (4.4, 48.6, 57.0, 0, 0.05), (6.6, 52.8, 57.5, 0, 0.06)], p, upright=True)
+    skin([(2.0, 50.0, 60.4, 0, 0.07), (6.4, 53.0, 60.8, 0, 0.10), (13.5, 58.6, 62.7, 0, 0.09)], b, upright=True)
+
+
 # ---------- propellers and small ones ----------
 def propeller(at, r, blades, hub, turn=20, wide=0.10):
     x, y, z = at
@@ -572,4 +642,4 @@ def balloon():
     rod((0.2, 0, -2.6), (0.2, 0, -2.2), 0.16, steel())
 
 
-MODELS = dict(a320=a320, a321=a321, b737=b737, e190=e190, crj=crj, biz=biz, a330=a330, a340=a340, a350=a350, b777=b777, b787=b787, b747=b747, a380=a380, atr=atr, dash8=dash8, light=light, light_low=light_low, heli=heli, glider=glider, balloon=balloon)
+MODELS = dict(a320=a320, a321=a321, b737=b737, e190=e190, crj=crj, biz=biz, a330=a330, a340=a340, a350=a350, b777=b777, b787=b787, b747=b747, a380=a380, atr=atr, dash8=dash8, light=light, light_low=light_low, heli=heli, glider=glider, balloon=balloon, beluga=beluga)

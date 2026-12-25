@@ -5,7 +5,7 @@ const SATS = [
   'goes', 'himawari', 'msg', 'mtg', 'metop', 'jpss', 'sentinel1', 'sentinel2', 'sentinel3', 'sentinel6', 'aqua', 'swot', 'grace', 'nisar', 'smap', 'bluebird', 'photos',
   'weather', 'hubble', 'iridium', 'stage', 'cube', 'other', 'iss', 'tiangong', 'ball', 'sphere', 'dragon', 'soyuz_ship', 'progress', 'shenzhou', 'tianzhou', 'cygnus',
 ];
-const PLANES = ['a320', 'a321', 'b737', 'e190', 'crj', 'biz', 'a330', 'a340', 'a350', 'b777', 'b787', 'b747', 'a380', 'atr', 'dash8', 'light', 'light_low', 'heli', 'glider', 'balloon'];
+const PLANES = ['a320', 'a321', 'b737', 'e190', 'crj', 'biz', 'a330', 'a340', 'a350', 'b777', 'b787', 'b747', 'a380', 'atr', 'dash8', 'light', 'light_low', 'heli', 'glider', 'balloon', 'beluga'];
 export const ICONS = [...SATS, ...PLANES], COLS = 8, ROWS = Math.ceil(ICONS.length / COLS); // their order in icons.webp
 const TURNS = 9, SHAPE = 216 / 400; // a plane is a row of nine: from flying away (0 degrees) to coming towards you (180)
 // width and height of the pictures
@@ -14,7 +14,7 @@ const SIZE = { starlink: [720, 483], starlink1: [489, 721], flat: [722, 459], on
 const BIG = {
   iss: 1.75, tiangong: 1.5, bigdish: 1.3, tdrs: 1.25, tv: 1.2, starlink: 1.15, chandra: 1.15, sentinel1: 1.15, nisar: 1.15, xmm: 1.1, integral: 1.1, goes: 1.1, metop: 1.1, swot: 1.1, gps2r: 1.05, gps2f: 1.05, gps3: 1.05, hubble: 1.05, military: 1.05, weather: 1.05, terra: 1.05, aqua: 1.05, flat: .95, landsat: .95, smap: .95, tianzhou: .95,
   oneweb: .88, gonets: .9, other: .9, shenzhou: .9, starlink1: .85, stage: .85, msg: .85, sentinel6: .85, cygnus: .85, cryosat: .8, dragon: .8, soyuz_ship: .8, progress: .8, swarm: .75, umbra: .74, iceye: .72, stub: .7, grace: .7, camera: .66, cube: .62, dove: .62, lemur: .62, ball: .6, sphere: .6,
-  a320: .95, a321: 1.02, b737: .95, e190: .9, crj: .88, biz: .72, a330: 1.2, a340: 1.2, a350: 1.22, b777: 1.28, b787: 1.18, b747: 1.28, a380: 1.36, atr: .82, dash8: .88, light: .6, light_low: .6, heli: .62, glider: .74, balloon: .7,
+  a320: .95, a321: 1.02, b737: .95, e190: .9, crj: .88, biz: .72, a330: 1.2, a340: 1.2, a350: 1.22, b777: 1.28, b787: 1.18, b747: 1.28, a380: 1.36, atr: .82, dash8: .88, light: .6, light_low: .6, heli: .62, glider: .74, balloon: .7, beluga: 1.36,
 };
 export const big = (name) => BIG[name] || 1;
 export const isPlane = (name) => PLANES.includes(name);
@@ -40,7 +40,7 @@ export const isLike = (name) => { const f = sat(name); return !(f && f[2]); }; /
 
 // The type a plane sends (four letters, the same all over the world) -> the model that looks like it.
 const PLANE = [
-  [/^A38/, 'a380'], [/^(B74|BLCF)/, 'b747'], [/^(A34|IL9|IL76|A124|C17$|C5M|K35|[CR]135|B52|E3(TF|CF)?$|B70|DC8)/, 'a340'], [/^(A33|A30|A310|A3ST|B76|MD11|DC10)/, 'a330'], [/^A35/, 'a350'], [/^B77/, 'b777'], [/^B78/, 'b787'],
+  [/^(A337|A3ST)/, 'beluga'], [/^A38/, 'a380'], [/^(B74|BLCF)/, 'b747'], [/^(A34|IL9|IL76|A124|C17$|C5M|K35|[CR]135|B52|E3(TF|CF)?$|B70|DC8)/, 'a340'], [/^(A33|A30|A310|B76|MD11|DC10)/, 'a330'], [/^A35/, 'a350'], [/^B77/, 'b777'], [/^B78/, 'b787'],
   [/^(A21N|A321|B75|T204)/, 'a321'], [/^(A318|A319|A320|A19N|A20N|C919|MC2)/, 'a320'], [/^(B73|B3[789]M|B3XM|P8$)/, 'b737'], [/^(E17|E19|E29|E75|BCS|SU95|A148|A158|RJ\d|B46)/, 'e190'],
   [/^(CRJ|E13|E14|E45|MD[89]|B71|B72|F70|F100|DC9|T134|T154|YK4|AJ27)/, 'crj'], [/^DH8/, 'dash8'], [/^(AN2$|DHC[23])/, 'light'],
   [/^(AT[47]\d|C295|CN35|C212|C27J|C130|C160|C30J|A400|A140|AN[0-9]|SF34|SB20|E110|E120|D328|D228|DHC|DC3|SH3|L410|F50|F27|P3$|IL18|CL2)/, 'atr'],
@@ -58,7 +58,7 @@ export function rocketThing(name) {
     : /^(Long March|Chang Zheng|CZ-)/i.test(name) ? 'march' : /^(Ariane|Vulcan|Atlas|H3|H-II|New Glenn|LVM|GSLV|PSLV|Angara|Proton|SLS|Space Launch)/i.test(name) ? 'ariane' : 'small';
 }
 
-const NEW = 3; // goes up by one when pictures change: browsers keep them for a week and must not show old ones
+const NEW = 4; // goes up by one when pictures change: browsers keep them for a week and must not show old ones
 const at = (name) => `art/things/${name}.webp?${NEW}`;
 // A picture that doesn't come (a tunnel, a lift) is asked for again: after 2, 4, 8 seconds and so on, and at once when the internet is back.
 // For those that don't stand in the page. For the others theme.js does the same.

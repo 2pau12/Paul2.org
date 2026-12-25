@@ -63,9 +63,7 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   };
   for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) gone = Date.now(); else if (newer || Date.now() - gone > 6e4) ask(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) ask(); }); // the page itself was put aside. A tab that comes back with its app is loaded again from what the browser has kept:
-  const kept = () => { const n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; return !!n && n.transferSize === 0; }; // older iPhones only show it by this
-  if (performance.navigation && performance.navigation.type === 2) ask(); else document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive' && kept()) ask(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) ask(); }); if (performance.navigation && performance.navigation.type === 2) ask(); // iOS 18 doesn't say that an app brought its tab back, and its engine freezes when that page is loaded again too early: there it happens when somebody comes back the next time
 })();
 
 // Light or dark. Without a choice both follow the device. The board (data-only) is always dark.

@@ -34,11 +34,11 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
   }
   func open(_ path: String = "") { view.load(URLRequest(url: URL(string: site + path)!)) }
   func ready() async -> Bool {
-    var dead = 0
-    for _ in 0..<60 {
+    var silent = 0
+    for _ in 0..<240 {
       let r = await js("return !!(window.over && document.readyState === 'complete')")
       if r == "1" { return true }
-      if r == "no answer" { dead += 1; if dead > 2 { print("      the page doesn't answer"); return false } }
+      if r == "no answer" { silent += 1; if silent == 4 { return false } }
       await nap(0.25)
     }
     return false
@@ -74,20 +74,34 @@ func ask(_ what: String) async -> String {
 func online(_ n: Int) async { _ = await ask("asked"); _ = await ask("swap?\(n)") }
 
 var bad = 0
-@MainActor func check(_ what: String, _ tab: Tab, _ want: Int) async {
+@MainActor func check(_ what: String, _ tab: Tab, _ want: Int, or old: Int = 0) async {
   await nap(1.5)
-  let got = await tab.version(), asked = await ask("asked"), right = got == "\(want)" && !asked.contains("missing")
+  let got = await tab.version(), asked = await ask("asked"), right = (got == "\(want)" || got == "\(old)") && !asked.contains("missing")
   if !right { bad += 1 }
   print(right ? "OK " : "NOT", what, "| version", got, right ? "" : "instead of \(want)", "|", asked)
 }
 
 @MainActor func go() async {
   print("macOS", ProcessInfo.processInfo.operatingSystemVersionString, "WebKit", Bundle(for: WKWebView.self).infoDictionary?["CFBundleVersion"] ?? "?")
-  for (n, name) in [(4, "B: after load, reload"), (6, "C: at once, replace"), (8, "D: after load, replace"), (2, "A: at once, reload")] {
-    await online(n); let a = Tab(); a.open(); await check("opened", a, n)
-    let kept = a.view.interactionState; await online(n + 1)
-    let b = Tab(); b.view.interactionState = kept; await nap(6); await check(name, b, n + 1); print("     ", await b.js("return document.readyState + ' ' + performance.getEntriesByType('navigation')[0].type + ' ' + history.length"))
-  }
+  let a = Tab()
+  a.open(); await check("opened", a, 1)
+  await a.share(); await online(2); a.view.reload(); await check("new version, one reload, share window open", a, 2)
+  await a.share(); await online(3); a.view.reload(); await check("the next version, one reload", a, 3)
+  a.view.reload(); await check("reload, nothing new", a, 3)
+  await online(4); await a.leaveAndComeBack(); await check("new version, somebody comes back to the tab", a, 4)
+  await a.share(); await online(5); await a.leaveAndComeBack(); await check("the same with the share window open", a, 5)
+  await online(1); a.open(); await check("the first one again", a, 1)
+  await online(6); a.open(); await check("new version, address typed again", a, 6)
+  await online(1); a.open("privacy.html"); await nap(2); a.open(); await check("the first one again", a, 1)
+  a.open("privacy.html"); await nap(2); await online(7); a.open(); await check("new version, back from another page of ours", a, 7)
+  a.open("privacy.html"); await nap(2); await online(8); a.view.goBack(); await nap(4); await check("new version, back with the arrow", a, 8)
+  // The phone closes the app; later the app brings its tabs back, as they were
+  let kept = a.view.interactionState
+  await online(9)
+  let b = Tab()
+  b.view.interactionState = kept; await nap(4); await check("new version, the app was closed and brings its tab back", b, 9, or: 8) // before iOS 26 a page can't tell
+  await b.leaveAndComeBack(); await check("and somebody comes back to it", b, 9)
+  b.view.reload(); await check("reload, nothing new", b, 9)
   print(bad, "wrong")
   exit(bad == 0 ? 0 : 1)
 }

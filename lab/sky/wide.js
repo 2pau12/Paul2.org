@@ -61,7 +61,7 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
     if (fresh || t - counted > 300) {
       counted = t; const f = h.free(), at = h.now(), x0 = f.side, y1 = innerHeight - f.low, here = (v) => { const p = v && e.at(v); return p && !p.hidden && p.x > x0 && p.x < innerWidth && p.y > f.top && p.y < y1; }; let n = 0, m = 0;
       if (!e.fleetD || fresh) e.fly(at); for (let i = 0; i < list.length; i++) if (here(e.inFleet(i, at))) n++; for (const q of e.ships) if (!q.sat && here(q.at(at).a)) m++;
-      const room = Math.max(1, (innerWidth - x0) * (y1 - f.top)), all = n + m, fit = room / (e.turned() ? 900 : 400), part = Math.min(1, fit / Math.max(1, all)); e.fleetShow = Math.ceil(list.length * part); self.cut = part * 2 ** 32;
+      const room = Math.max(1, (innerWidth - x0) * (y1 - f.top)), all = n + m, fit = room / (e.turned() ? 1300 : 400), part = Math.min(1, fit / Math.max(1, all)); e.fleetShow = Math.ceil(list.length * part); self.cut = part * 2 ** 32;
       goal = clamp(.56 * Math.sqrt(room / Math.max(1, Math.min(all, fit))) / clamp(15 + e.map.getZoom() * 3, 14, 42), .2, 1);
     }
     e.crowd = Math.abs(goal - e.crowd) < .01 ? goal : e.crowd + (goal - e.crowd) * .2;

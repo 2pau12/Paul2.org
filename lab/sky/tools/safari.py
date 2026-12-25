@@ -455,10 +455,7 @@ def questions():
         if name != "plane":
             there(f"/{lang}/{name}.html")
         step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["page"] == name and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
-    for name, lang in [*list(QUESTIONS.items())[::-1], *QUESTIONS.items()]:  # and quickly from one to the next, like somebody who only looks around
-        there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
-        got = run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 70)
-        check(f"quickly to the page {name}", got == [name, None, []], got)
+    tour("like somebody who only looks around")
     there("/station.html")
     step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
          lambda x: x["place"].startswith("Quito") and x["other"] and "-0.2" in x["kept"] and x["wrong"] == [])
@@ -476,31 +473,36 @@ def questions():
     crashes()
 
 
+def tour(how, rounds=1, wait=True, measured=False):
+    """From one page that answers a question to the next, there and back: does the next one always open, and does it tell nobody of faults that are none?"""
+    lost, way = 0, [*QUESTIONS.items(), *list(QUESTIONS.items())[::-1]] * rounds
+    for name, lang in way:
+        since = time.time()
+        there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
+        there_now = "document.querySelector('#live') && document.querySelector('#live').classList.contains('on')" if wait else "document.documentElement.dataset.page"
+        got = run(f"await until(() => {there_now}, 60000); return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 65)
+        if got != [name, None, []]:
+            lost += 1
+            say(f"      LOST on the way to {name}:", got)
+            if lost < 4:
+                why(since)
+            fresh("/plane.html")
+        if measured:
+            picture("99-measured")
+            memory(name)
+    check(f"from page to page, {how}: {len(way)} times", not lost, f"{lost} lost")
+
+
 def leaving():
-    """From one page that answers a question to the next, many times: does the next one always open, and does nobody hear of faults that are none?"""
+    """Two of 60 page changes seemed to go wrong on Dec 25, 2026. It was this test: the page that was just being left took the step for the next one along."""
     global slow
     fresh("/plane.html", 300)
-    run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return 1;", 90)
-    why(time.time() - 8)  # so one sees that there is a log
-    tour = [*QUESTIONS.items(), *list(QUESTIONS.items())[::-1]]
-    for how, rounds, wait, late in (("when all is there", 2, True, 0), ("at once", 2, False, 0), ("at once, and the next one takes four seconds", 1, False, 4), ("after it was measured", 1, True, 0)):
-        slow, lost, n = late, 0, 0
-        for name, lang in tour * rounds:
-            since, n = time.time(), n + 1
-            there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
-            got = run(("await until(() => document.querySelector('#live') && document.querySelector('#live').classList.contains('on'), 60000); " if wait else "await until(() => document.documentElement.dataset.page); ") + "return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 40)
-            if got != [name, None, []]:
-                lost += 1
-                say(f"      LOST on the way to {name}, {how}:", got)
-                if lost < 4:
-                    why(since)
-                fresh("/plane.html", 60)
-                run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return 1;", 90)
-            if how.startswith("after"):
-                picture("99-measured")
-                memory(name)
-        check(f"leaving {how}: {n} times", not lost, f"{lost} lost")
+    tour("when all is there", 2)
+    tour("at once", 2, wait=False)
+    slow = 4
+    tour("at once, and the next one takes four seconds", wait=False)
     slow = 0
+    tour("after it was measured", measured=True)
     crashes()
 
 

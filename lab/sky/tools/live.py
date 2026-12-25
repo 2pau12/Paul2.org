@@ -7,6 +7,7 @@ import gzip
 import json
 import math
 import os
+import random
 import re
 import struct
 import sys
@@ -83,6 +84,15 @@ ask("/live/sats.gz", "the satellites", satellites)
 ask("/live/crew.json", "who is in space, asked in the last twelve hours", lambda code, body: code == 200 and time.time() - json.loads(body)["made"] / 1000 < 43200)
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
 ask("/now/oops", "a fault is taken (tools/oops.py shows it ten minutes later)", data=b'{"what":"test of the live check","at":"","page":"/"}')
+n, me = int(time.time() / 60) % 36 ** 4, "".join(random.choice("abcdefghijkmnpqrstuvwxyz") for _ in range(6))  # a number as share.js makes them
+for _ in range(4):
+    n, me = n // 36, "0123456789abcdefghijklmnopqrstuvwxyz"[n % 36] + me
+ask("/now/iss?iss.de", "a shared link, with words and a picture for the messenger", lambda code, body: code == 200 and b'data-to="?see=iss"' in body and b'content="Raumstation (ISS)"' in body and b"/iss.jpg" in body)
+ask("/art/share/1/iss.jpg", "its picture")
+ask("/now/share", "somebody shares what is over them", data=json.dumps({"id": me, "l": "en", "at": "11:34", "day": [2026, 12, 25], "s": {"starlink": [0, 0, 45, 220, -500, 300, -90, 220], "iss": [600, -600, 10, 400]}}).encode())
+ask(f"/now/sky-{me}", "the words for the messenger", lambda code, body: b'content="3 satellites are over my head"' in body)
+ask(f"/now/sky-{me}.png", "the picture for the messenger", lambda code, body: code == 200 and struct.unpack(">II", body[16:24]) == (1200, 630))
+print(f"      {SITE}/now/sky-{me}")
 wide("a phone over Germany", 51.1, 10.2, 4, 5.5)
 wide("a computer over Germany", 51.1, 10.2, 5, 11)
 wide("a computer with all of Europe", 50, 10, 12, 25)

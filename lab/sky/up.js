@@ -16,13 +16,15 @@ const NOTES = [
   [90, tr('Shooting stars light up here'), tr('Most are no bigger than a grain of sand')], [100, tr('Space begins here'), tr('{0} km up', 100)], [180, tr('The northern lights'), tr('They glow between {0} and {1} km', 100, 300)], [327, tr('The first person in space flew this high'), tr('Yuri Gagarin, 1961')],
   [2000, tr('The low orbits end here'), tr('One lap takes about two hours')], [6371, tr('Here you would weigh a quarter'), tr('If you stood on a ladder this high')], [12742, tr('The whole Earth would fit below you'), tr('{0} km', 12742)],
 ];
+// The same with feet and miles: how high exactly, and the words that hold a number
+const IN_MILES = { .33: [.33, '1,083 ft'], .828: [.828, 'Burj Khalifa in Dubai, 2,717 ft'], 4: [3.9624, 'About 13,000 ft'], 8.849: [8.849, '29,032 ft'], 18: [18.288, '60,000 ft, faster than sound'], 25: [24.9936], 35: [35.052], 41.4: [41.419], 100: [100, '62 miles up'], 180: [180, 'They glow between 60 and 190 miles'], 12742: [12742, '7,918 miles'] };
 const ZONES = [[.05, tr('On the ground')], [3.5, tr('Small planes and helicopters')], [13, tr('Where planes fly')], [50, tr('Only balloons get here')], [100, tr('Shooting stars burn up')], [330, tr('Too low for satellites')], [445, tr('Space stations')], [600, tr('Starlink and small satellites')], [2000, tr('Cameras, weather, old rockets')], [18000, tr('Almost nothing here')], [26000, tr('Navigation satellites')], [34000, tr('Almost nothing here')], [1e9, tr('Television and weather')]];
 const FLOORS = [[tr('You'), 0], [tr('Planes'), 10.6], [tr('Space'), 100], [tr('Station'), 420], ['Starlink', 480], ['GPS', 20200], [tr('TV'), 35786]];
-const STEPS = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+// Round numbers for the ruler: kilometres, or feet up to 150,000 of them and miles from there on. The second number is how many kilometres one of them has
+const STEPS = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], stepsAt = (h) => (!W.miles ? [STEPS, 1] : h < 45.7 ? [[200, 500, 1000, 2000, 5000, 10000, 20000, 50000], 3.048e-4] : [STEPS.slice(3), 1.609344]);
 const PERSON = 'M9.700 3.100C9.500 1.300 10.900 -.1 12.700 -.1C14.500 -.1 15.800 1.300 15.700 3.100C15.600 4.900 14.200 6.200 12.500 6.100C10.900 6.000 9.900 4.800 9.700 3.100ZM8.900 7.300C10.200 6.700 12.200 6.900 13.300 7.600L17.700 5.700L16.200 2.700L17.500 2.000L19.700 6.300L14.300 9.900L14.000 16.500L15.300 26.600L12.900 27.000L10.900 18.300L8.200 27.000L5.900 26.500L7.500 16.500L7.400 11.200L5.600 13.300L6.100 17.300L4.500 17.500L3.500 12.600Z';
-export const highText = (km) => (km < .995 ? W.nf(Math.round(km * 100) * 10) + ' m' : km < 20 ? W.nf(km, 1) + ' km' : W.nf(Math.round(km)) + ' km');
+export const highText = (km) => W.high(km, true);
 
-const shown = (km) => (km < .995 ? Math.round(km * 100) / 100 : km < 20 ? Math.round(km * 10) / 10 : Math.round(km)); // the number that is written
 // things(): what is above you now, each { id, thing, title, sub, km, on: worth a look, off: not over you now, at(t) -> { u: -1 west to 1 east, deg: which way a plane turns to you }, go }
 export function makeUp({ things, count, place, select, closed }) {
   const root = $('#up'), sc = $('#up-s'), box = $('#up-c'), cv = $('#up-r'), x = cv.getContext('2d'), sign = $('#up-n'), zone = $('#up-z'), nav = $('#up-f'), still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,12 +37,12 @@ export function makeUp({ things, count, place, select, closed }) {
   function fit() {
     const d = Math.min(3, devicePixelRatio || 1); wide = box.clientWidth; high = sc.clientHeight; eye = Math.round(high * .5); cv.width = Math.round(wide * d); cv.height = Math.round(high * d); cv.style.width = wide + 'px'; cv.style.height = high + 'px'; cv.style.left = box.getBoundingClientRect().left - root.getBoundingClientRect().left + 'px'; x.setTransform(d, 0, 0, d, 0, 0); drawn = '';
   }
-  const over = (k) => shown(nodes[k - 1].km) > shown(nodes[k].km); // two with the same number don't change places all the time
+  const over = (k) => nodes[k - 1].km > nodes[k].km && highText(nodes[k - 1].km) !== highText(nodes[k].km); // two with the same number don't change places all the time
   function build() { // the way up, from the ground: air, and the room for each thing
     for (let i = 1; i < nodes.length; i++) for (let k = i; k && over(k); k--) [nodes[k - 1], nodes[k]] = [nodes[k], nodes[k - 1]];
     let sum = YOU, k = 0, h = 0; const p = [[0, 0]];
     for (const n of nodes) { h = Math.max(h, n.km); while (k < AIR.length && AIR[k][0] < h) { p.push([AIR[k][0], AIR[k][1] + sum]); k++; } n.air = between(AIR, h); p.push([h, n.air + sum]); sum += n.dn; n.to = n.air + sum; sum += n.up; p.push([h, n.air + sum]); n.own = between(AIR, n.km); }
-    scale = p; ticks = []; const end = h, next = (h, room) => { const y = between(AIR, h), at = (q) => Math.round((Math.floor(h / q + 1e-6) + 1) * q * 10) / 10; return at(STEPS.find((q) => between(AIR, at(q)) - y >= room) || 20000); }, large = new Set(); // round numbers: small lines, and large ones that are far enough apart to be read
+    scale = p; ticks = []; const end = h, next = (h, room) => { const y = between(AIR, h), [steps, one] = stepsAt(h), at = (q) => Math.round((Math.floor(h / one / q + 1e-6) + 1) * q * 10) / 10 * one; return at(steps.find((q) => between(AIR, at(q)) - y >= room) || steps[steps.length - 1]); }, large = new Set(); // round numbers: small lines, and large ones that are far enough apart to be read
     for (h = 0; h < end; h = next(h, 62)) large.add(h); for (h = 0; h < end; h = next(h, 12)) ticks.push({ h, y: between(scale, h), large: large.delete(h) }); for (const q of large) ticks.push({ h: q, y: between(scale, q), large: true }); ticks.sort((a, b) => a.h - b.h);
     const words = nodes.map((n) => [n.to + (n.note ? 9 : 0), 20]); for (const size of [true, false]) for (const q of ticks) if (q.h && q.large === size && words.every(([y, room]) => Math.abs(y - q.y) >= Math.max(room, size ? 22 : 40))) { q.said = true; words.push([q.y, 0]); } // every thing says its own height, the round numbers stand where there is room
     ground = nodes[nodes.length - 1].to + eye; box.style.height = ground + high - eye + 'px'; $('#up-g').style.top = ground + 'px';
@@ -75,7 +77,7 @@ export function makeUp({ things, count, place, select, closed }) {
     const c = getComputedStyle(root), ink = c.getPropertyValue('--ink'), faint = c.getPropertyValue('--faint'), line = c.getPropertyValue('--line'), y = (h) => ground - yOf(h) - st, end = nodes[nodes.length - 1].km; x.clearRect(0, 0, wide, high);
     x.strokeStyle = faint; x.globalAlpha = .7; x.lineWidth = 1; x.setLineDash([2, 5]); x.lineDashOffset = -(st % 7); x.beginPath(); x.moveTo(mid(), Math.max(-7, y(end))); x.lineTo(mid(), Math.min(high, y(0) - 78)); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
     x.textBaseline = 'middle'; const line1 = (y, to, color) => { x.strokeStyle = color; x.beginPath(); x.moveTo(0, Math.round(y) + .5); x.lineTo(to, Math.round(y) + .5); x.stroke(); };
-    x.font = '520 12px Archivo, sans-serif'; x.fillStyle = faint; const own = new Set(nodes.filter((n) => n.seen && !n.gone).map((n) => highText(n.km))); for (const q of ticks) { const a = y(q.h); if (a < -20) break; if (a > high + 20) continue; line1(a, q.large || q.said ? 12 : 6, q.large || q.said ? faint : line); if (q.said && !own.has(highText(q.h))) x.fillText(q.h < 1 ? q.h * 1000 + ' m' : W.nf(q.h, 1) + ' km', 16, a); }
+    x.font = '520 12px Archivo, sans-serif'; x.fillStyle = faint; const own = new Set(nodes.filter((n) => n.seen && !n.gone).map((n) => highText(n.km))); for (const q of ticks) { const a = y(q.h); if (a < -20) break; if (a > high + 20) continue; line1(a, q.large || q.said ? 12 : 6, q.large || q.said ? faint : line); if (q.said && !own.has(highText(q.h))) x.fillText(highText(q.h), 16, a); }
     x.font = '640 12px Archivo, sans-serif'; for (const n of nodes) { // the height of each thing, right next to it
       if (!n.seen || n.gone) continue; const at = n.sy - (n.note ? 9 : 0); if (at < -20 || at > high + 20) continue; x.globalAlpha = n.note ? 1 : n.a; x.fillStyle = n.note || n.off ? faint : ink; if (!n.note) line1(at, 12, x.fillStyle); x.fillText(highText(n.km), 16, at);
     } x.globalAlpha = 1;
@@ -106,7 +108,7 @@ export function makeUp({ things, count, place, select, closed }) {
 
   /* ---------- opening and closing ---------- */
   function start(h, now) {
-    clock = now; open = true; root.hidden = false; document.documentElement.classList.add('upped'); fit(); list = things(); old = null; ride = null; fingers = 0; for (const n of nodes) n.e.remove(); nodes = []; for (const [k, a, b] of NOTES) note(k, a, b);
+    clock = now; open = true; root.hidden = false; document.documentElement.classList.add('upped'); fit(); list = things(); old = null; ride = null; fingers = 0; for (const n of nodes) n.e.remove(); nodes = []; for (const [k, a, b] of NOTES) { const [h, c] = (W.miles && IN_MILES[k]) || [k]; note(h, a, c || b); }
     top = Math.max(41000, ...list.map((o) => o.km * 1.03)); const n = count(); if (n) note(35786, tr('One lap takes a whole day here'), tr('So they stay above the same place. {0} of them stand in your sky, and TV dishes point at some of them.', n)); note(top, tr('The Moon is {0} times farther away', Math.round(MOON / top)), tr('That was everything above you'));
     set($('#up-w'), place()); settle(true); last = performance.now(); requestAnimationFrame(frame); sc.focus({ preventScroll: true }); if (h) go(h);
   }

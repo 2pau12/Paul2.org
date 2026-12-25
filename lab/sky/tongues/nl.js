@@ -779,7 +779,7 @@ export default {
   "Planes could be followed for {0} of {1}.": "Vliegtuigen konden {0} van de {1} worden gevolgd.",
   "{0} up": "{0} hoog",
   "right over it": "er recht boven",
-  "{0} km away": "{0} km ervandaan",
+  "{0} away": "{0} ervandaan",
   "flying {0.to}": "vliegt naar {0.to}",
   "{0}° up at the highest, {1} min": "hoogstens {0}° hoog, {1} min",
   "One moment.": "Een moment.",

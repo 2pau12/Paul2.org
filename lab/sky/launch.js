@@ -1,5 +1,5 @@
 // What the card says about one rocket: late or not and why, the live video, what is on board, what this rocket is made for.
-import { nf, hm, cap, day } from './words.js';
+import { tall, heavy, hm, cap, day } from './words.js';
 import { rocketStory } from './about.js';
 import { tr, town, named, lang, locale, page } from './tongue.js';
 
@@ -62,7 +62,6 @@ function screen(v, name) {
 }
 const p = (text, cls) => (text ? el('p', cls || '', text) : null);
 const part = (title, ...inside) => { const s = el('section'); s.append(el('h2', '', title), ...inside.filter(Boolean)); return s; };
-const tons = (kg) => (kg >= 1000 ? tr('{0} {0?tonne|tonnes}', kg < 1e4 ? Math.round(kg / 100) / 10 : Math.round(kg / 1000)) : `${nf(kg)} kg`);
 
 // Which videos count, and what is said about them. A video that was made for an earlier date shows nothing now.
 export function films(l, now) {
@@ -83,7 +82,7 @@ export const batch = (l) => { const n = /^Starlink/i.test(cargo(l)) && /batch of
 export const onBoard = (l) => (batch(l) ? tr('{0} new internet satellites for Starlink. In the first days after the launch they fly close behind each other, and in the dark one can see them pass as a line of lights.', batch(l)) : l.what ? theirs(l.what) : cargo(l) || tr('Nobody has said yet what is on board.'));
 function rocket(l, name) {
   const k = l.rk || {}, c = l.core, dl = el('dl', 'facts'), fact = (a, b) => { if (!b) return; const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); dl.append(d); }, ship = c && /^(Of Course|Just Read|A Shortfall|Jacklyn)/i.test(c.at || ''), done = isOver(l);
-  fact(tr('Height'), k.tall && nf(Math.round(k.tall)) + ' m'); fact(tr('Can carry'), k.kg && tons(k.kg)); fact(tr('Flown so far'), k.done && times(k.done)); fact(tr('Went well'), k.done && (k.good === k.done ? tr('every time') : times(k.good || 0)));
+  fact(tr('Height'), k.tall && tall(k.tall)); fact(tr('Can carry'), k.kg && heavy(k.kg)); fact(tr('Flown so far'), k.done && times(k.done)); fact(tr('Went well'), k.done && (k.good === k.done ? tr('every time') : times(k.good || 0)));
   const again = !c ? '' : c.flight === 1 ? tr('Its first stage is new.') : done ? tr('Its first stage had flown {0} before.', times(c.flight - 1)) : tr('Its first stage has flown {0} before.', times(c.flight - 1)),
     land = !c || !c.land ? '' : done ? (c.ok === true ? (ship ? tr('It landed on the ship "{0}" afterwards.', c.at) : tr('It landed safely afterwards.')) : c.ok === false ? tr('Its landing afterwards did not work.') : '') : ship ? tr('Afterwards it is meant to land on the ship "{0}" and to be used once more.', c.at) : tr('Afterwards it is meant to land again and to be used once more.');
   const s = part(tr('The rocket: {0}', name), p(rocketStory(name) || rocketStory(l.rocket || '')), p([again, land].filter(Boolean).join(' ')), dl.children.length ? dl : null); return s.children.length > 1 ? s : null;

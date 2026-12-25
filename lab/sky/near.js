@@ -3,7 +3,7 @@
 export const html = document.documentElement, page = html.dataset.page, $ = (s) => document.querySelector(s);
 export const el = (tag, cls, ...x) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...x); return e; };
 export const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
-export const together = (x) => x.replace(/(\d) (km|m|min)\b/g, '$1\u00a0$2'); // '40 km' is never torn apart at the end of a line
+export const together = (x) => x.replace(/(\d) (km|m|min|mi|ft|mph)\b/g, '$1\u00a0$2'); // '40 km' is never torn apart at the end of a line
 const keep = { get: (k) => { try { return JSON.parse(localStorage.getItem('sky-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch { /* private window */ } } };
 
 // The language comes before every other file: they read it while they load

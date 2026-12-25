@@ -211,9 +211,9 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-s
 .language::after { content: ''; position: absolute; right: 18px; bottom: 21px; width: 8px; height: 8px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .set select { display: block; width: 100%; height: 48px; border-radius: 11px; padding: 0 40px 0 16px; background: var(--raise); font-weight: 580; font-size: 16px; }
 footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::after { right: 2px; bottom: 7px; width: 6px; height: 6px; border-width: 0 1.5px 1.5px 0; } .language option { color: #0f1115; background: #fff; }
-#themes { display: grid; grid-template-columns: 1.35fr 1fr 1fr; background: var(--raise); border-radius: 11px; padding: 3px; }
-#themes button { height: 42px; border-radius: 8px; text-align: center; font-weight: 580; font-size: 15px; }
-#themes [aria-checked=true] { background: var(--on); font-weight: 690; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+#themes, #units { display: grid; grid-template-columns: 1.35fr 1fr 1fr; background: var(--raise); border-radius: 11px; padding: 3px; } #units { grid-template-columns: 1fr 1fr; }
+#themes button, #units button { height: 42px; border-radius: 8px; text-align: center; font-weight: 580; font-size: 15px; }
+#themes [aria-checked=true], #units [aria-checked=true] { background: var(--on); font-weight: 690; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
 #rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; } #tab-planes[hidden] + #rooms { display: none; } /* it moves along, see setPage() */
 #rooms h2, #rooms p { grid-column: 1 / -1; } #rooms p { color: var(--dim); margin: -4px 0 8px; } #rooms a { color: var(--dim); font-size: 14px; line-height: 1.35; text-decoration: none; } #rooms b { display: block; margin-top: 8px; color: var(--ink); font-weight: 640; font-size: 16px; line-height: 1.25; } #rooms img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .menu { margin-top: 22px; }

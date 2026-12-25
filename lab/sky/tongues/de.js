@@ -779,7 +779,7 @@ export default {
   "Planes could be followed for {0} of {1}.": "Flugzeuge konnten {0} von {1} lang verfolgt werden.",
   "{0} up": "{0} hoch",
   "right over it": "genau darüber",
-  "{0} km away": "{0} km entfernt",
+  "{0} away": "{0} entfernt",
   "flying {0.to}": "fliegt nach {0.to}",
   "{0}° up at the highest, {1} min": "höchstens {0}° hoch, {1} min",
   "One moment.": "Einen Moment.",

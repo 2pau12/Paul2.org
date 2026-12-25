@@ -1,7 +1,7 @@
 // The board in large letters: what flies over this place, one plane at a time, by itself, for a screen that stays on all day. Its place, its bar and the planes come from wall.js.
 // Old TVs and tablets run it too, so this file and all it loads do without the newest words of JavaScript: tools/tv.mjs says where one slipped in.
 import { planeLook, planeOver, overhead, norm360 } from './ground.js';
-import { planeWords, wind, nf, hm, cap } from './words.js';
+import { planeWords, wind, nf, hm, cap, miles, far, high, speed } from './words.js';
 import { tr, locale } from './tongue.js';
 import { planeThing, inside } from './things.js';
 import { $, el, set, fill, begin, worn, spot, demo, planes, heard, tried, last, busiest, now, fresh, goes, lineOf, watched, orbits, ready, tell } from './wall.js';
@@ -34,7 +34,7 @@ function paintPlane({ p, r }, d) {
     set($('#who'), who); const wide = innerWidth > innerHeight, most = innerHeight * (demo ? wide ? .2 : .13 : .34), high = demo && !wide ? Math.min(most, room()) : most; pic = high > 34 ? inside(planeThing(p), innerWidth * (wide ? .4 : .62), high) : null; fill($('#pic'), pic || '');
   }
   if (pic && pic.face) pic.face(norm360(r.track - r.az)); set($('#who'), who);
-  const facts = [[tr('Height'), nf(Math.round(r.m / 100) * 100) + ' m'], [tr('Distance'), (r.km < 10 ? nf(r.km, 1) : nf(Math.round(r.km))) + ' km'], [tr('Speed'), nf(Math.round(p.kt * 1.852 / 10) * 10) + ' km/h']];
+  const facts = [[tr('Height'), miles ? high(r.m / 1000) : nf(Math.round(r.m / 100) * 100) + ' m'], [tr('Distance'), far(r.km)], [tr('Speed'), speed(p.kt * 1.852, 10)]];
   const box = $('#facts'); if (box.children.length !== facts.length) fill(box, ...facts.map(() => { const e = el('div'); e.append(el('dt'), el('dd')); return e; })); facts.forEach(([a, b], i) => { set(box.children[i].children[0], a); set(box.children[i].children[1], b); });
 }
 function paintNext(d) {
@@ -45,7 +45,7 @@ function paintNext(d) {
 function paint() {
   const d = new Date(now()), deaf = Date.now() - heard > 32e4; if (!spot) return; const best = deaf ? null : choose(d); if (demo && tried && !best && !last) return busiest(); // nothing over the city of the time zone: then where there is more
   $('#now').hidden = !best; $('#calm').hidden = !!best;
-  if (best) { paintPlane(best, d); watched(); } else { shown = ''; set($('#calm-t'), !tried ? tr('Listening for planes') : deaf ? tr('No connection to the planes') : tr('Quiet sky')); set($('#calm-s'), !tried ? '' : deaf ? tr('It tries again by itself.') : tr('No plane within {0} km right now.', reach())); }
+  if (best) { paintPlane(best, d); watched(); } else { shown = ''; set($('#calm-t'), !tried ? tr('Listening for planes') : deaf ? tr('No connection to the planes') : tr('Quiet sky')); set($('#calm-s'), !tried ? '' : deaf ? tr('It tries again by itself.') : tr('No plane within {0} km right now.', reach()).replace(`${reach()} km`, far(reach()))); }
   if (!demo) paintNext(d);
 }
 addEventListener('resize', () => { shown = ''; if (worn('board')) paint(); });

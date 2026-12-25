@@ -1,5 +1,9 @@
 // The longer story of a thing, for its card: what it does, whose it is, when and from where it went up. Facts only.
-import { tr, named, locale } from './tongue.js';
+import { tr as told, named, locale } from './tongue.js';
+import { miles, feet } from './words.js';
+// Fixed texts with a size in them, for people who count in miles, and those who measure in feet, too
+const SIZES = [['36,000 km', '22,000 miles', miles], ['8,000 km', '5,000 miles', miles], ['64 square metres', '690 square feet', feet], ['ten metres', '33 feet', feet], ['a few centimetres', 'an inch or two', feet], ['by a centimetre', 'by half an inch', feet], ['420 tonnes', '925,000 pounds', feet], ['30 to 50 centimetres', '12 to 20 inches', feet]].filter((x) => x[2]);
+const tr = (text, ...v) => SIZES.reduce((t, [a, b]) => t.replace(a, b), told(text, ...v));
 
 // What a family of satellites does. The first line that fits counts, so the special ones stand before the others.
 const MORE = [

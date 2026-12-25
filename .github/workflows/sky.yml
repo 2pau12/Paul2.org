@@ -6,7 +6,8 @@ on:
     paths: ['lab/sky/tools/safari.py', '.github/workflows/sky.yml']
   workflow_dispatch:
     inputs:
-      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. board: the board and the ceiling on an iPhone and an iPad. questions: the pages that answer one question, like "What plane is flying over me right now?". leaving: from one of these pages to the next, many times and quickly. live: asks the live site what a page asks, without an iPhone', type: choice, options: [pages, finger, speed, board, questions, leaving, live], default: pages }
+      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. board: the board and the ceiling on an iPhone and an iPad. questions: the pages that answer one question, like "What plane is flying over me right now?". leaving: from one of these pages to the next, many times and quickly. live: asks the live site what a page asks, without an iPhone. link: what Messages finds behind a shared link', type: choice, options: [pages, finger, speed, board, questions, leaving, live, link], default: pages }
+      links: { description: 'for part link: one or more addresses, with spaces between them', default: 'https://oradaro.com/now/iss https://oradaro.com/now/flight-RO391?a320.de https://oradaro.com/' }
 permissions:
   contents: read
 concurrency:            # a newer version of the same pull request stops the test of the older one
@@ -20,8 +21,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 lab/sky/tools/live.py
+  link:
+    if: inputs.part == 'link'
+    runs-on: macos-latest
+    timeout-minutes: 8
+    env:
+      LINKS: ${{ inputs.links }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift lab/sky/tools/link.swift $LINKS
   safari:
-    if: inputs.part != 'live'
+    if: inputs.part != 'live' && inputs.part != 'link'
     runs-on: xcode-27     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 45
     env:

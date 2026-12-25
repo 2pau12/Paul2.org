@@ -55,7 +55,7 @@ with P.Ways() as w:
     at = {k: w.port(k) for k in ("FNBJ", "VAKP", "DTNH", "BKPR", "EHAM")}
 ok("Luanda's new airport is in Angola", (at["FNBJ"]["lat"], at["FNBJ"]["lon"], at["FNBJ"]["land"]) == (-9.05, 13.51, "AO"), tuple(at["FNBJ"]))
 ok("Kolhapur is in India", (at["VAKP"]["lat"], at["VAKP"]["lon"]) == (16.66, 74.29), tuple(at["VAKP"]))
-ok("Enfidha is in Tunisia, Prishtina in Kosovo", (at["DTNH"]["land"], at["BKPR"]["land"]) == ("TN", "XK"))
+ok("Enfidha is in Tunisia, Pristina in Kosovo", (at["DTNH"]["land"], at["BKPR"]["land"]) == ("TN", "XK"))
 ok("the others stay as they are", (at["EHAM"]["lat"], at["EHAM"]["lon"], at["EHAM"]["ft"], at["EHAM"]["name"]) == (52.308601, 4.76389, -11, "Schiphol"), tuple(at["EHAM"]))
 P.ways_job()
 ok("it isn't made again the same week", len(asked) == 2, asked)
@@ -74,6 +74,17 @@ P.ways_job()
 ok("and when the file is broken", len(asked) == 8 and P.Ways().__enter__().port("EHAM"), asked)
 codes = {x.split("|")[1]: x.rstrip("\n").split("|") for x in open(os.path.join(HERE, "data", "ports.txt"), encoding="utf-8")}
 ok("the airports of the search are the same", all(k not in codes or tuple(map(float, codes[k][5:7])) == v for k, v in P.PLACED.items()) and all(codes[k][4] == v for k, v in P.LANDS.items()) and "EDDT" not in codes, [codes.get(k) for k in P.LANDS])
+names = {("Fort St John", "Fort St.John"): "", ("Iloilo International Airport", "Iloilo City"): "", ("Dallas Fort Worth International", "Dallas-Fort Worth"): "", ("Kalmar", "Kalmar"): "", ("Wilkes Barre Scranton", "Wilkes-Barre"): "Scranton",
+         ("London Heathrow", "London"): "Heathrow", ("Nice-Côte d'Azur", "Nice"): "Côte d'Azur", ("Paris Charles de Gaulle", "Paris"): "Charles de Gaulle", ("Santiago-Rosalía de Castro", "Santiago de Compostela"): "Santiago-Rosalía de Castro", ("Any", ""): "Any"}
+ok("a name doesn't say its town again", all(P.short(*k) == v for k, v in names.items()), [(k, P.short(*k)) for k, v in names.items() if P.short(*k) != v])
+ok("wrong spellings are put right", (P.town_of("KLR", "Kalkmar", "SE"), P.town_of("NAG", "Naqpur", "IN"), P.town_of("AMS", "Amsterdam", "NL")) == ("Kalmar", "Nagpur", "Amsterdam"))
+ok("Napoli is only for the search", codes["LIRN"][2:4] == ["Naples", ""] and codes["LIRN"][7:] == ["Napoli"] and len(codes["EGLL"]) == 7, codes["LIRN"])
+os.makedirs(os.path.join(D, "site"))
+os.symlink(os.path.join(HERE, "data"), os.path.join(D, "site", "data"))
+spot = P.spot_at(0, 0, port="NAP")
+ok("a small map of Naples airport", spot and spot[0] == "Naples" and spot[4] == "NAP", spot)
+spot = P.spot_at(0, 0, port="LHR")
+ok("and one of Heathrow", spot and spot[0] == "London|Heathrow", spot)
 shutil.rmtree(D, ignore_errors=True)
 print("all right" if not bad else f"{bad} WRONG")
 sys.exit(bool(bad))

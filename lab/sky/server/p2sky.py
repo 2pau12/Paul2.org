@@ -775,16 +775,22 @@ TOWNS = {"Roma": "Rome", "Kiev": "Kyiv", "Jebel Ali": "Dubai", "Kerkyra": "Corfu
          "EAP": "Basel", "BSL": "Basel", "MLH": "Mulhouse", "JER": "Jersey", "GCI": "Guernsey", "LHW": "Lanzhou", "HET": "Hohhot", "NLU": "Mexico City", "CEB": "Cebu", "KNO": "Medan", "GOI": "Goa", "KHH": "Kaohsiung", "TSA": "Taipei", "KWL": "Guilin", "DVO": "Davao",
          "DMM": "Dammam", "PQC": "Phu Quoc", "CJU": "Jeju", "SJO": "San José", "CRK": "Clark", "MRV": "Mineralnye Vody",
          "NAP": "Naples", "VCE": "Venice", "FLR": "Florence", "TRN": "Turin", "GOA": "Genoa", "SVQ": "Seville", "NUE": "Nuremberg", "BEG": "Belgrade", "LCA": "Larnaca", "MLA": "Malta", "CHQ": "Chania", "XIY": "Xi'an", "PTY": "Panama City", "NGO": "Nagoya",
-         "OKA": "Okinawa", "OVD": "Asturias", "BAH": "Bahrain", "TRF": "Sandefjord", "SWA": "Shantou", "MDE": "Medellín", "MFM": "Macau", "SID": "Sal", "OGG": "Maui", "FSC": "Figari", "SAL": "San Salvador", "BOG": "Bogotá"}
+         "OKA": "Okinawa", "OVD": "Asturias", "BAH": "Bahrain", "TRF": "Sandefjord", "SWA": "Shantou", "MDE": "Medellín", "MFM": "Macau", "SID": "Sal", "OGG": "Maui", "FSC": "Figari", "SAL": "San Salvador", "BOG": "Bogotá",
+         # typed wrong in the list, or called something else today
+         "NAG": "Nagpur", "USH": "Ushuaia", "KLR": "Kalmar", "SOC": "Surakarta", "BFN": "Bloemfontein", "BQS": "Blagoveshchensk", "KOS": "Sihanoukville", "AXD": "Alexandroupoli", "FJR": "Fujairah", "AAE": "Annaba", "ENU": "Enugu", "MGZ": "Myeik", "GRS": "Grosseto",
+         "LBS": "Labasa", "AWA": "Hawassa", "PPK": "Petropavl", "LUW": "Luwuk", "TEE": "Tébessa", "KBR": "Kota Bharu", "HLY": "Anglesey", "VCS": "Con Dao", "ARH": "Arkhangelsk", "TRZ": "Tiruchirappalli", "PKN": "Pangkalan Bun", "GBI": "Kalaburagi", "LPQ": "Luang Prabang",
+         "SCU": "Santiago de Cuba", "ODS": "Odesa", "VIN": "Vinnytsia", "OZH": "Zaporizhzhia", "WAG": "Whanganui", "AOR": "Alor Setar", "KZO": "Kyzylorda", "EYK": "Beloyarsky", "VNX": "Vilankulo", "DBM": "Debre Markos", "ABK": "Kebri Dahar", "XFN": "Xiangyang", "BWA": "Bhairahawa",
+         "BNN": "Brønnøysund", "MJF": "Mosjøen", "UKK": "Ust-Kamenogorsk", "MZR": "Mazar-i-Sharif", "TCR": "Tuticorin", "ROI": "Roi Et", "RIZ": "Rizhao", "HIA": "Huai'an", "XAI": "Xinyang", "SZZ": "Szczecin", "KLU": "Klagenfurt", "JMU": "Jiamusi", "LSG": "Leshan", "WHA": "Wuhu",
+         "JMJ": "Lancang", "AZS": "Samaná", "CDT": "Castellón", "VPE": "Ondjiva", "NLV": "Mykolaiv", "JYV": "Jyväskylä", "EBL": "Erbil", "PRN": "Pristina", "SSJ": "Sandnessjøen", "YXJ": "Fort St. John", "MFE": "McAllen", "Shakhristabz": "Shahrisabz"}
 # airports whose official name nobody uses
-CALLED = {"FCO": "Fiumicino", "CRL": "Charleroi", "JFK": "Kennedy", "YUL": "Trudeau", "YMX": "Mirabel", "YYZ": "Pearson", "YTZ": "City", "DME": "Domodedovo", "SVO": "Sheremetyevo", "VKO": "Vnukovo", "KUF": "", "TFN": "North", "TFS": "South", "NYO": "Skavsta", "IAH": "Intercontinental", "DCA": "Reagan", "HOU": "Hobby", "BHD": "City", "CMH": "", "NLU": "Felipe Ángeles", "TSA": "Songshan", "IEV": "Zhuliany", "GDL": ""}
+CALLED = {"FCO": "Fiumicino", "CRL": "Charleroi", "JFK": "Kennedy", "YUL": "Trudeau", "YMX": "Mirabel", "YYZ": "Pearson", "YTZ": "City", "DME": "Domodedovo", "SVO": "Sheremetyevo", "VKO": "Vnukovo", "KUF": "", "TFN": "North", "TFS": "South", "NYO": "Skavsta", "IAH": "Intercontinental", "DCA": "Reagan", "HOU": "Hobby", "BHD": "City", "CMH": "", "NLU": "Felipe Ángeles", "TSA": "Songshan", "IEV": "Zhuliany", "GDL": "", "SZZ": "Goleniów", "LYR": "", "INL": "", "HYD": "Rajiv Gandhi", "SNA": "John Wayne", "HOV": "Hovden", "SSJ": "Stokka", "BTR": "Metropolitan", "MFE": "Miller"}
 
 # What the list of airports has wrong (Dec 25, 2026, against airportsdata and our own towns): north and east the wrong way round, a minus left out,
 # or still the place from before the airport moved. Luanda's new one was in Nigeria, 2,000 km off.
 PLACED = {"FNBJ": (-9.05, 13.51), "VAKP": (16.66, 74.29), "ZWRQ": (38.97, 88.01), "ESOH": (60.02, 13.58), "ESST": (60.16, 12.99), "OIAD": (32.43, 48.4), "DISP": (4.75, -6.66), "VTCN": (18.81, 100.78), "VRQM": (.34, 73.51),
           "ZSQD": (36.36, 120.09), "GQNO": (18.31, -15.97), "ZSYT": (37.66, 120.99), "ZLIC": (38.32, 106.39), "ZSXZ": (34.06, 117.56), "RPML": (8.61, 124.46), "ZBUL": (46.2, 122.01), "ZSDY": (37.51, 118.79), "SLSU": (-19.24, -65.15)}
 LANDS = {"DTNH": "TN", "VCRI": "LK", "BKPR": "XK"}  # Enfidha isn't in Spain, Hambantota isn't in Thailand, and Kosovo's letters are others
-WAYS_KIND = 2  # goes up when the list has to be made again
+WAYS_KIND = 3  # goes up when the list has to be made again
 
 
 def town_of(code, text, land):
@@ -799,7 +805,8 @@ def town_of(code, text, land):
 def short(name, town):
     """What tells two airports of one town apart: Heathrow, Luton, Orly."""
     s = re.sub(r"\([^)]*\)|\b(?:International|Intl|Airport|Aerodrome)\b", " ", name)
-    s = re.sub(r"\b" + re.escape(town) + r"\b[\s\-–/]*", "", s)
+    for t in filter(None, (town, re.sub(r" (?:City|Islands?|County|Mine|Oil Field)$", "", town))):  # also "Fort St John" at Fort St. John, and "Iloilo" at Iloilo City
+        s = re.sub(r"(?<!\w)" + r"[\s\-–.']*".join(map(re.escape, re.findall(r"\w+", t))) + r"(?!\w)[\s\-–/]*", "", s, flags=re.I)
     return " ".join(re.split(r"\s[-–/]\s|/", s.strip(" -–/"))[0].split())
 
 
@@ -3167,7 +3174,7 @@ def spot_at(lat, lon, name="", port=""):
         with open(os.path.join(DIR, "site", "data", "ports.txt" if port else "cities.txt"), encoding="utf-8") as f:
             text = f.read()
         if port:
-            m = re.search(rf"^{re.escape(port)}\|[^|\n]*\|([^|\n]*)\|([^|\n]*)\|([A-Z]{{2}})\|([-\d.]+)\|([-\d.]+)$", text, re.M)
+            m = re.search(rf"^{re.escape(port)}\|[^|\n]*\|([^|\n]*)\|([^|\n]*)\|([A-Z]{{2}})\|([-\d.]+)\|([-\d.]+)(?:\||$)", text, re.M)
             out = m and (f"{m[1]}|{m[2]}" if m[2] else m[1], m[3], float(m[4]), float(m[5]), port)
         else:
             q = [(m[1], m[2]) for m in re.finditer(rf"^([^|\n]+)\|([A-Za-z]{{2}})\|{re.escape(k[0])}(?:\||$)", text, re.M)]

@@ -181,7 +181,10 @@ function names(t, dt) {
 const WINDS = tr('N NE E SE S SW W NW').split(' ').filter((_, i) => i % 2 === 0);
 function winds(t) { // at the horizon, or where the picture ends
   const bright = t < turning; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${Math.max(13, 24 * u)}px ${font}`; x.fillStyle = bright ? YELLOW : 'rgba(164,169,177,.6)';
-  WINDS.forEach((s, i) => { const p = at(i * 90, 0), v = [p[0] - mid[0], p[1] - mid[1]], m = Math.max(16, 27 * u), f = Math.min(1, (v[0] > 0 ? w - m - mid[0] : mid[0] - m) / Math.max(1, Math.abs(v[0])), (v[1] > 0 ? h - m - mid[1] : mid[1] - m) / Math.max(1, Math.abs(v[1]))); const a = mid[0] + v[0] * f, b = mid[1] + v[1] * f, r = Math.max(8, 15 * u); x.fillText(s, a, b); signs[i] = [a - r, b - r, a + r, b + r]; });
+  WINDS.forEach((s, i) => { const p = at(i * 90, 0), v = [p[0] - mid[0], p[1] - mid[1]], m = Math.max(16, 27 * u), r = Math.max(8, 15 * u), on = (f) => { const a = mid[0] + v[0] * f, b = mid[1] + v[1] * f; return [a - r, b - r, a + r, b + r]; };
+    let f = Math.min(1, (v[0] > 0 ? w - m - mid[0] : mid[0] - m) / Math.max(1, Math.abs(v[0])), (v[1] > 0 ? h - m - mid[1] : mid[1] - m) / Math.max(1, Math.abs(v[1])));
+    for (let b = on(f); f > .4 && taken.some((c) => !c[4] && b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]); b = on(f)) f *= .985; // not on top of the clock or the sources
+    const b = signs[i] = on(f); x.fillText(s, b[0] + r, b[1] + r); });
 }
 
 /* ---------- the picture, thirty times a second ---------- */

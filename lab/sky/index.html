@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data: https://oradaro.goatcounter.com; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data: https://oradaro.goatcounter.com; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://oradaro.com/">
 <meta name="color-scheme" content="light dark">
@@ -107,6 +107,12 @@
       <ol id="next" class="times"></ol>
       <button id="next-more" class="text" type="button" hidden>Show more</button>
 
+      <section id="rooms">
+        <h2>This sky in your room</h2>
+        <a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>On your TV</b><span>Always the plane over you</span></a>
+        <a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>On your ceiling</b><span>Planes over your bed</span></a>
+      </section>
+
       <h2>Over your head, layer by layer</h2>
       <div id="layers"></div>
 
@@ -149,6 +155,7 @@
         <li><button id="go-places" type="button">Your places<span>See what flew over them while you were away</span></button></li>
         <li><a href="board/">Oradaro board<span>Your planes on a TV or an old tablet: oradaro.com/board</span></a></li>
         <li><a href="ceiling/">The sky on your ceiling<span>Planes, stars and satellites over your bed, with a projector: oradaro.com/ceiling</span></a></li>
+        <li><a href="light.html">What was that light in the sky?<span>What flew over you in the last two hours, and how to tell it from a plane</span></a></li>
         <li><button class="acc" type="button">Log in</button></li>
         <li><a href="privacy.html">Your data</a></li>
         <li><a href="rules.html">Rules</a></li>
@@ -158,13 +165,7 @@
       <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
     </div>
 
-    <section id="rooms">
-      <h2>This sky in your room</h2>
-      <a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>On your TV</b><span>Always the plane over you</span></a>
-      <a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>On your ceiling</b><span>Planes over your bed</span></a>
-    </section>
-
-    <footer class="pc"><a href="board/">Oradaro board</a><a href="ceiling/">The sky on your ceiling</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
+    <footer class="pc"><a href="board/">Oradaro board</a><a href="ceiling/">The sky on your ceiling</a><a href="light.html">What was that light in the sky?</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
   </section>
   <section id="put" hidden>
     <button id="put-x" class="text back" type="button">Back</button>

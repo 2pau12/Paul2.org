@@ -27,6 +27,7 @@ WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
+QUESTIONS = ("plane", "helicopter", "station", "starlink", "light")  # the pages that answer one question
 steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
@@ -68,11 +69,20 @@ class Page(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def pass_on(self):
-        c = http.client.HTTPSConnection(LIVE, timeout=40)
-        c.request("GET", self.path, headers={"Accept-Encoding": self.headers.get("Accept-Encoding", ""), "User-Agent": "test"})
-        r = c.getresponse()
-        self.give(r.read(), r.getheader("Content-Type", ""), r.status, **{k: r.getheader(k.replace("_", "-")) for k in ("Content_Encoding", "Last_Modified") if r.getheader(k.replace("_", "-"))})
-        c.close()
+        for again in (True, False):  # once in a while GitHub's Mac doesn't get through. Then the page rightly said that nothing loads, and the test was lost
+            c = http.client.HTTPSConnection(LIVE, timeout=20)
+            try:
+                c.request("GET", self.path, headers={"Accept-Encoding": self.headers.get("Accept-Encoding", ""), "User-Agent": "test"})
+                r = c.getresponse()
+                body = r.read()
+                break
+            except (OSError, http.client.HTTPException) as e:
+                say("the live server didn't answer:", self.path.split("?")[0], repr(e)[:160])
+                if not again:
+                    return self.give(b"", status=502)
+            finally:
+                c.close()
+        self.give(body, r.getheader("Content-Type", ""), r.status, **{k: r.getheader(k.replace("_", "-")) for k in ("Content_Encoding", "Last_Modified") if r.getheader(k.replace("_", "-"))})
 
     def do_HEAD(self):
         self.do_GET()
@@ -112,6 +122,7 @@ class Page(BaseHTTPRequestHandler):
         given.append(file.name)
         if file.name == "index.html":
             loads.append(time.time())
+        if file.name == "index.html" or file.stem in QUESTIONS:
             body = body.replace(b"<head>", b'<head><script src="/test/probe.js"></script>', 1)
         self.give(body, KIND.get(file.suffix, "application/octet-stream"))
 
@@ -295,7 +306,7 @@ def pages():
     step("A plane with its route", "const p = over.S.planes.list.find((q) => q.from && q.to && q.ft > 20000) || over.S.planes.list.find((q) => q.from && q.to); if (!p) return 'no plane with a route here now'; window.one = p; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), trip: words('#card-trip'), facts: words('#card-f') };", lambda x: isinstance(x, str) or " left" in (x["trip"] or "") or "landing" in x["trip"])
     step("Its whole way", "if (!window.one) return 'no plane'; document.querySelector('#card-way').click(); await nap(5000); return [...document.querySelectorAll('.tag.pad')].map((e) => e.innerText.replace(/\\n/g, ' '));", lambda x: isinstance(x, str) or len(x) == 2)
     step("Following a flight by its number", "if (!window.one) return 'no plane'; document.querySelector('#card-x').click(); await nap(900); const f = document.querySelector('#fly-q'); f.value = one.flight; document.querySelector('#fly-f').requestSubmit(); await until(() => words('#card-follow') === 'Stop following', 20000); await nap(3500); document.querySelector('#card-x').click(); await nap(1500); return words('#fly-l');", lambda x: bool(x))
-    step("Planes on the whole map", "over.tab('planes'); const m = over.earth().map, c = m.getCenter(), z = m.getZoom(); window.home = () => m.jumpTo({ center: c, zoom: z }); m.easeTo({ center: [10.2, 51.1], zoom: 4.7, duration: 900 }, { originalEvent: {} }); try { await until(() => over.wide().count() > 60 || over.wide().off, 15000); } catch { /* it says so below */ } await nap(3500); const { cellOf } = await import('/wide.js'), low = document.querySelector('#sheet').getBoundingClientRect().top, all = new Set(), full = new Set([...over.wide().all.values()].map((q) => cellOf(q.lat, q.lon))); for (let x = 8; x < innerWidth; x += 24) for (let y = 20; y < low; y += 24) { const q = m.unproject([x, y]); all.add(cellOf(q.lat, q.lng)); } const empty = [...all].filter((k) => !full.has(k)); let n = 0; const t = performance.now(); m.panBy([120, 60], { duration: 3000 }); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return { far: over.wide().count(), near: over.S.planes.list.length, off: over.wide().off, pieces: all.size, empty, size: Math.round(over.earth().plane), pictures: Math.round(n / 3) };", lambda x: x["far"] + x["near"] > 60 and not x["empty"])  # no part of the map may stay without planes: that looked like nobody flies there
+    step("Planes on the whole map", "over.tab('planes'); const m = over.earth().map, c = m.getCenter(), z = m.getZoom(); window.home = () => m.jumpTo({ center: c, zoom: z }); m.easeTo({ center: [10.2, 51.1], zoom: 4.7, duration: 900 }, { originalEvent: {} }); try { await until(() => over.wide().count() > 60 || over.wide().off, 15000); } catch { /* it says so below */ } await nap(3500); const { cellOf } = await import('/wide.js'), low = document.querySelector('#sheet').getBoundingClientRect().top, all = new Set(), full = new Set([...over.wide().all.values()].map((q) => cellOf(q.lat, q.lon))); for (let x = 8; x < innerWidth; x += 24) for (let y = 20; y < low; y += 24) { const q = m.unproject([x, y]); all.add(cellOf(q.lat, q.lng)); } let empty = [...all].filter((k) => !full.has(k)), quiet = []; if (empty.length) { const j = await (await fetch('/now/wide?c=' + empty.map((k) => k + '.0').join(','))).json(); quiet = j.cells.filter((q) => !q[3].planes.length).map((q) => q[0] + '.' + q[1]); empty = empty.filter((k) => !quiet.includes(k)); } let n = 0; const t = performance.now(); m.panBy([120, 60], { duration: 3000 }); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return { far: over.wide().count(), near: over.S.planes.list.length, off: over.wide().off, pieces: all.size, empty, quiet, size: Math.round(over.earth().plane), pictures: Math.round(n / 3) };", lambda x: x["far"] + x["near"] > 60 and not x["empty"])  # no part of the map may stay without planes: that looked like nobody flies there. quiet: our server says that really nobody does, as over northern Germany on Christmas night
     step("Rockets", "home(); over.tab('rockets'); await nap(2500); return words('#tab-rockets');", lambda x: "lifts off" in x or "|" in x)
     step("A rocket", "const l = over.S.launches.filter((q) => q.t > Date.now()).sort((a, b) => a.t - b.t)[0], b = document.querySelector('#tab-rockets li button'); b.click(); await nap(4500); return { title: words('#card-t'), text: (words('#card') || '').slice(0, 300) };", lambda x: x["title"])
     step("A video of a launch", "const l = over.S.launches.find((q) => (q.vid || []).some((v) => v.yt)); if (!l) return 'no video now'; over.select({ kind: 'rocket', id: l.uid }, true); await nap(2500); const b = document.querySelector('.screen button'); if (!b) return 'no player: ' + l.n; b.scrollIntoView({ block: 'center' }); b.click(); await nap(12000); const f = document.querySelector('.screen iframe'); return { of: l.n, player: f.src, size: [f.clientWidth, f.clientHeight] };", lambda x: isinstance(x, str) or x["size"][0] > 200)
@@ -390,6 +401,21 @@ def board():
     crashes()
 
 
+def questions():
+    """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
+    look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
+    fresh("/plane.html", 300)
+    for name, lang in zip(QUESTIONS, ("en", "de", "nl", "fr", "ro")):
+        if name != "plane":
+            there(f"/{lang}/{name}.html")
+        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+    there("/station.html")
+    step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
+         lambda x: x["place"].startswith("Quito") and x["other"] and "-0.2" in x["kept"] and x["wrong"] == [])
+    step("The reminder", "const b = document.querySelector('#remind-b'); if (b.hidden) return 'nothing to see for days'; b.scrollIntoView({ block: 'center' }); b.click(); await nap(1500); return words('#remind');", lambda x: "Which calendar" in x or "for days" in x)
+    crashes()
+
+
 def listen(box, stop):
     """What the finger wants to know from the page. Its questions and the answers are files."""
     n = 1
@@ -466,7 +492,7 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    if part != "board":
+    if part not in ("board", "questions"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
@@ -475,6 +501,8 @@ if __name__ == "__main__":
         speed()
     elif part == "board":
         board()
+    elif part == "questions":
+        questions()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

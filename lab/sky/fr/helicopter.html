@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr" data-page="helicopter">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/fr/helicopter.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/helicopter.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/helicopter.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/helicopter.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/helicopter.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/helicopter.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/helicopter.html">
+<meta name="theme-color" content="#000000">
+<title>Quel hélicoptère passe au-dessus de moi en ce moment ?</title>
+<meta name="description" content="Un hélicoptère tourne au-dessus de chez toi ? Vois en direct lequel c’est, à quelle hauteur il vole et où regarder. Sans appli, sans compte.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/fr/helicopter.html">
+<meta property="og:title" content="Quel hélicoptère passe au-dessus de moi en ce moment ?">
+<meta property="og:description" content="Un hélicoptère tourne au-dessus de chez toi ? Vois en direct lequel c’est, à quelle hauteur il vole et où regarder. Sans appli, sans compte.">
+<meta property="og:image" content="https://oradaro.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Retour à la carte</a></header>
+<main>
+<h1>Quel hélicoptère passe au-dessus de moi en ce moment ?</h1>
+<p class="lead">S’il émet un signal, il est dans cette liste : son type, son indicatif et où regarder.</p>
+<section id="live">
+<p id="near"><i></i><span id="near-t">Nous cherchons ta région</span><button id="here" type="button">Ma position exacte</button></p>
+<p id="near-m" role="status"></p>
+<h2 id="live-h">À l’écoute des avions</h2>
+<p id="live-s"></p>
+<ol id="live-l"></ol>
+<form id="town"><input id="town-q" type="text" placeholder="Ta ville" aria-label="Ta ville" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<noscript><p>La liste en direct a besoin de JavaScript.</p></noscript>
+<p id="from">Données de vol : FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL</p>
+</section>
+<a class="go" href="./">Le voir sur la carte</a>
+
+<h2>Pourquoi tourne-t-il ?</h2>
+<p>Les hélicoptères de la police et de la gendarmerie tournent quand ils cherchent quelqu’un, suivent une voiture ou surveillent un grand événement. Ceux des secours font souvent un tour avant de se poser là où il n’y a pas d’hélisurface. D’autres filment, contrôlent des lignes électriques ou s’entraînent.</p>
+
+<h2>À qui est-il ?</h2>
+<p>La liste montre son indicatif ou son immatriculation. Tape ce code dans un moteur de recherche, et tu trouveras souvent le propriétaire. Les hélicoptères de secours utilisent le plus souvent le même indicatif chaque jour.</p>
+
+<h2>Tu l’entends, mais la liste est vide ?</h2>
+<p>Beaucoup d’hélicoptères de la police et de l’armée n’émettent pas leur position pendant une mission. Et s’il vole bas, il disparaît derrière les collines et les immeubles, si bien qu’aucune antenne proche ne le reçoit. Personne ne peut alors te le montrer, les autres sites de suivi non plus.</p>
+
+<h2>Quelle hauteur, quel bruit ?</h2>
+<p>Au-dessus d’une ville, les hélicoptères volent en général entre 150 et 500 m de haut, bien plus bas que les avions. On les entend à plusieurs kilomètres, et la nuit encore plus loin. Celui que tu entends n’est donc pas toujours au-dessus de toi.</p>
+
+<h2>Le savoir à chaque fois</h2>
+<p>Tu habites sous une route aérienne ? Oradaro montre toute la journée l’avion au-dessus de toi sur une télé ou une vieille tablette, et avec un projecteur sur ton plafond. Les deux sont gratuits pendant le test.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>Sur ta télé</b>Toujours l’avion au-dessus de toi</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Sur ton plafond</b>Des avions au-dessus de ton lit</a>
+</div>
+
+<h2>D’autres questions</h2>
+<ul class="asks">
+<li><a href="fr/plane.html">Quel avion passe au-dessus de moi en ce moment ?</a></li>
+<li><a href="fr/station.html">Quand voir l’ISS dans le ciel ce soir ?</a></li>
+<li><a href="fr/starlink.html">Une file de lumières dans le ciel : c’était Starlink ?</a></li>
+<li><a href="fr/light.html">C’était quoi, cette lumière dans le ciel ?</a></li>
+</ul>
+
+<h2>Bon à savoir</h2>
+<p>Ton lieu reste sur cet appareil. Seule la zone approximative part vers notre serveur, pour qu’il puisse envoyer les avions qui s’y trouvent. <a href="fr/privacy.html">Tes données</a></p>
+</main>
+<footer><a href="./">Carte</a><a href="fr/privacy.html">Tes données</a><a href="fr/rules.html">Règles</a><a href="fr/credits.html">Sources et licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="helicopter.html" lang="en" hreflang="en">English</a><a href="de/helicopter.html" lang="de" hreflang="de">Deutsch</a><a href="nl/helicopter.html" lang="nl" hreflang="nl">Nederlands</a><b lang="fr">Français</b><a href="ro/helicopter.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="above.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/soon?lat=&lon=       somebody opened the page: planes near this rough place are looked for already
   /now/clouds?lat=&lon=     clouds and fog of the next days for a rough place, from MET Norway
   /now/status               what works at the moment
+  /now/oops                 the page tells what went wrong on a visitor's screen, or how long it took to open
   /now/remind.ics?t=&e=&a=&b=  a reminder as a calendar file (an iPhone only opens its calendar for one from a server)
   /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
   /now/marks/<id>           one marker with every plane and station, one by one
@@ -20,8 +21,9 @@ the new page online and starts the new version of itself (server/start.sh goes b
 Rules it follows: a plane is only passed on with a signal of the last minute (a board gets older ones,
 it moves them on along their course like the map does from afar); every source is asked
 less often than it allows; exact places of visitors never reach it (the page rounds them), and
-nothing about visitors is written down, only how many new accounts there are in an hour. It runs
-as its own user and can't open the account database: PocketBase tells it who a login belongs to.
+nothing about visitors is written down, only how many new accounts there are in an hour and what
+went wrong in which browser. It runs as its own user and can't open the account database:
+PocketBase tells it who a login belongs to.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
 itself any more would have to be repaired on the server by hand. When it is about how often a source
@@ -869,7 +871,8 @@ def with_ways(rows):
         with Ways() as w:
             for p in rows:
                 del p[12:]
-                a, b = leg_of(w, p)
+                q = tracks.get(p[0])  # somebody opened this flight: then it is known where it really started, and here must stand the same as on its card
+                a, b = leg_of(w, p, started(w, q[3], q[4], w.way(p[1]))[0] if q and q[1] == p[1] else None)
                 if a and b:
                     p += [r["iata"] or r["code"] for r in (a, b)]
                     ports.update({k: w.show(r) for k, r in zip(p[12:], (a, b)) if k not in ports})
@@ -1699,7 +1702,7 @@ READER = (
     "AB"
 )
 joined, joined_lock = {"since": 0, "newest": 0, "hours": {}}, threading.Lock()  # since: when counting began. newest: when the newest account was made (milliseconds). hours: hour since 1970 -> new accounts
-known, news = set(), {"before": 0, "locked": ""}  # known: accounts that were looked at since this program started. before: those made until then were counted earlier
+known, news = set(), {"before": 0, "locked": "", "oops": ""}  # known: accounts that were looked at since this program started. before: those made until then were counted earlier
 
 
 def keep_joined():
@@ -1745,9 +1748,106 @@ def lock_joined():
     """The numbers of the last two weeks and of all time, for /now/status."""
     with joined_lock:
         n, first = {int(k): v for k, v in joined["hours"].items()}, int(time.time() // 3600) - HOURS + 1
-    raw, half = struct.pack(f">III{HOURS}H", joined["since"], first, sum(n.values()), *(min(65535, n.get(first + i, 0)) for i in range(HOURS))), os.path.join(DIR, "reader.der")
+    news["locked"] = locked(struct.pack(f">III{HOURS}H", joined["since"], first, sum(n.values()), *(min(65535, n.get(first + i, 0)) for i in range(HOURS))))
+
+
+def locked(raw):
+    """Only who has the other half of READER can open this. In pieces, because such a lock takes only a little at a time."""
+    half = os.path.join(DIR, "reader.der")
     put(half, base64.b64decode(READER))
-    news["locked"] = base64.b64encode(b"".join(openssl("pkeyutl", "-encrypt", "-pubin", "-keyform", "DER", "-inkey", half, *OAEP, data=raw[i:i + 171]) for i in range(0, len(raw), 171))).decode()
+    return base64.b64encode(b"".join(openssl("pkeyutl", "-encrypt", "-pubin", "-keyform", "DER", "-inkey", half, *OAEP, data=raw[i:i + 171]) for i in range(0, len(raw), 171))).decode()
+
+
+# ---------------------------------------------------------------- what goes wrong on visitors' screens
+# A fault that nobody tells us about is never repaired. So the page tells it by itself (theme.js), and also how long it took to open.
+# Kept is what went wrong, in which line of which of our files, how often, when, and with which kind of browser. Never who it was or where.
+# A message is text from outside: it is cut, and on the open status page it stands locked like the numbers above. tools/oops.py reads it.
+OOPS, FAULTS, WAITS = os.path.join(DIR, "oops.json"), 60, (1, 2, 3, 5, 8, 12, 20, 40)  # WAITS: seconds until the page was of use, one step after the other
+oops, oops_lock = {"list": [], "opened": {}, "left": {}, "lost": 0}, threading.Lock()  # opened, left: day -> kind of browser -> how many in each step of WAITS. left: gone before the page was of use
+shouts = deque(maxlen=300)  # when the last ones came. More than this in an hour isn't a fault any more, somebody is playing
+APPS = (("musical_ly|bytedance|tiktok|trill_", "TikTok"), ("instagram", "Instagram"), (r"fban|fbav|fb_iab", "Facebook"), ("twitter", "X"), ("snapchat", "Snapchat"), ("reddit", "Reddit"), ("pinterest", "Pinterest"), ("linkedinapp", "LinkedIn"), ("whatsapp", "WhatsApp"))
+BROWSERS = ((r"samsungbrowser/(\d+)", "Samsung"), (r"edg(?:a|ios)?/(\d+)", "Edge"), (r"opr/(\d+)", "Opera"), (r"(?:firefox|fxios)/(\d+)", "Firefox"), (r"(?:chrome|crios)/(\d+)", "Chrome"), (r"version/(\d+)[\d.]* .*safari", "Safari"))
+SYSTEMS = ((r"iphone os (\d+)", "iPhone"), (r"ipad.* os (\d+)", "iPad"), (r"android (\d+)", "Android"), (r"smart-?tv|web0s|tizen", "TV"), ("windows", "Windows"), ("mac os x", "Mac"), ("cros", "ChromeOS"), ("linux", "Linux"))
+
+
+def browser_of(ua):
+    """The kind of browser, for instance "TikTok, Chrome 139, Android 14"."""
+    ua = ua.lower()
+    if re.search(r"bot\b|crawl|spider|slurp|headless|lighthouse|externalhit|preview", ua):
+        return "a robot"
+    first = lambda l: next((f"{name} {m.group(1)}" if m.groups() and m.group(1) else name for how, name in l for m in [re.search(how, ua)] if m), "")  # noqa: E731
+    return ", ".join(x for x in (first(APPS), first(BROWSERS), first(SYSTEMS)) if x) or "something else"
+
+
+def plain(s, most):
+    return re.sub(r"[^\x20-\x7e\u00a0-\u017f]+", " ", str(s or "")).strip()[:most]
+
+
+def complain(o, ua, ip):
+    """What a page says about itself. More than a few in an hour from one place are left out."""
+    if not fair_for(ip, 20, 8, "oops ")():
+        return
+    t, kind = int(time.time()), browser_of(ua)
+    s = o.get("s") if isinstance(o.get("s"), (int, float)) else -1
+    with oops_lock:
+        if len(shouts) == shouts.maxlen and t - shouts[0] < 3600:
+            oops["lost"] += 1
+            return
+        shouts.append(t)
+        if o.get("is") in ("opened", "left"):
+            if 0 <= s < 3600:
+                steps = oops[o["is"]].setdefault(datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"), {}).setdefault(kind, [0] * (len(WAITS) + 1))
+                steps[sum(s >= w for w in WAITS)] += 1
+            return
+        what = plain(re.sub(r"\S+@\S+", "(email)", re.sub(r"-?\d+\.\d+|\d{5,}", "#", str(o.get("what") or "")[:400])), 160)  # the page leaves these out already
+        at, page = plain(o.get("at"), 200), plain(o.get("page"), 60)
+        if not what:
+            return
+        r = next((r for r in oops["list"] if r["what"] == what and r["at"] == at), None)
+        if not r:
+            r = {"what": what, "at": at, "pages": [], "n": 0, "first": t, "last": t, "with": {}, "sha": site["sha"]}
+            oops["list"].append(r)
+        r["n"], r["last"], r["new"] = r["n"] + 1, t, site["sha"]
+        if page and page not in r["pages"]:
+            r["pages"] = (r["pages"] + [page])[-6:]
+        if kind in r["with"] or len(r["with"]) < 12:
+            r["with"][kind] = r["with"].get(kind, 0) + 1
+        if len(oops["list"]) > FAULTS:
+            oops["list"].remove(min(oops["list"], key=lambda q: q["last"]))
+
+
+def keep_oops():
+    """What is older than 30 days is forgotten, the rest is written down."""
+    t = time.time()
+    day = datetime.fromtimestamp(t - 30 * 86400, timezone.utc).strftime("%Y-%m-%d")
+    with oops_lock:
+        oops["list"] = [r for r in oops["list"] if r["last"] > t - 30 * 86400]
+        for k in ("opened", "left"):
+            oops[k] = {d: v for d, v in oops[k].items() if d > day}
+        raw = json.dumps(oops, separators=(",", ":"))
+        put(OOPS, raw.encode())
+        os.chmod(OOPS, 0o600)
+    return raw
+
+
+def lock_oops():
+    """The same for /now/status, the newest first and as much as fits on it."""
+    few = json.loads(keep_oops())
+    few["list"].sort(key=lambda r: -r["last"])
+    while True:
+        raw = zlib.compress(json.dumps(few, separators=(",", ":")).encode(), 9)
+        if len(raw) < 6000 or not few["list"]:
+            break
+        del few["list"][-5:]
+    news["oops"] = locked(raw)
+
+
+def load_oops():
+    try:
+        with open(OOPS) as f:
+            oops.update(json.load(f))
+    except FileNotFoundError:
+        pass
 
 
 def clean_name(s):
@@ -2026,12 +2126,30 @@ def stop(*_):
     if ending:
         return  # systemd says it to everybody and start.sh once more: the second time would wait for ever for a lock that the first time holds
     ending.append(True)  # a plain list, because threading.Event has a lock of its own
-    for what in (keep_asked, write_watched):
+    for what in (keep_asked, write_watched, keep_oops):
         try:
             what()
         except Exception as e:  # noqa: BLE001
             say(what.__name__, e)
     os._exit(0)
+
+
+busy = []  # [time, work waiting for each processor], every two minutes for a day
+
+
+def machine():
+    """Is there still room on the server? [work waiting for each processor (1 = just all it can do), the most of the last 24 hours, free memory in MB]"""
+    t = time.time()
+    if not busy or t - busy[-1][0] > 100:
+        busy.append([t, os.getloadavg()[1] / (os.cpu_count() or 1)])
+        while t - busy[0][0] > 86400:
+            busy.pop(0)
+    try:
+        with open("/proc/meminfo") as f:
+            free = next(int(x.split()[1]) // 1024 for x in f if x.startswith("MemAvailable"))
+    except (OSError, StopIteration, ValueError, IndexError):
+        free = None
+    return [round(busy[-1][1], 2), round(max(b[1] for b in busy), 2), free]
 
 
 def memory():
@@ -2049,8 +2167,8 @@ def status():
         with s.lock:
             n[s.name] = list(s.today(t))
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
-    return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {k: sum(v) for k, v in n.items()}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), first[TV]], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"]}
+    return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
+            "asked_today": {k: sum(v) for k, v in n.items()}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), first[TV]], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
 
 
 def launches_job():
@@ -2162,6 +2280,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.answer(503, {"error": "busy"})
             if u.path == "/now/remind.ics" and method == "GET":
                 return self.answer(200, reminder(q), "text/calendar", "oradaro.ics")
+            if u.path == "/now/oops" and method == "POST":
+                complain(self.body(), self.headers.get("User-Agent") or "", self.ip())
+                return self.answer(200, {"ok": True})
             if u.path == "/now/status" and method == "GET":
                 return self.answer(200, status())
             m = re.match(r"^/now/marks(?:/(\d{1,12})(/seen)?)?$", u.path)
@@ -2227,6 +2348,10 @@ def main():
     except Exception as e:  # noqa: BLE001 - then counting starts again
         wrong("load_joined", e)
     try:
+        load_oops()
+    except Exception as e:  # noqa: BLE001 - then without the old ones
+        wrong("load_oops", e)
+    try:
         load_old_sats()
     except Exception as e:  # noqa: BLE001 - then the next download brings them
         say("old satellites:", e)
@@ -2244,6 +2369,7 @@ def main():
     every(60, keep_asked, 60)
     every(86400, tidy, 300)
     every(600, lock_joined, 8)
+    every(600, lock_oops, 9)
     read_hidden()
     read_keys()
     if os.environ.get("P2SKY_SITE", "1") == "1":

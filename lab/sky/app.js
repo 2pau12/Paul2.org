@@ -68,11 +68,14 @@ function noMap() {
 }
 function openEarth() {
   const lat = E.clamp(S.spot.lat * .8, -50, 50);
-  try { newEarth(lat); } catch (e) { console.warn('no map:', e && e.message || e); earth = noMap(); }
+  try { newEarth(lat); } catch (e) { console.warn('no map:', e && e.message || e); bug('no map: ' + (e && e.message || e), e && e.stack); earth = noMap(); }
 }
+// With slow internet everything large waits until the satellites are there: the pictures from above and the sharp Earth. Together they were four times as much.
+let large = null; const satsFirst = new Promise((r) => { large = r; setTimeout(r, 20000); });
+let above = null; const sheet = () => above || (above = satsFirst.then(icons)), sharp = () => Promise.race([sheet(), satsFirst.then(() => new Promise((r) => setTimeout(r, 8000)))]); // first the pictures, then the Earth
 function newEarth(lat) {
   earth = new Earth($('#map'), {
-    lat, lon: S.spot.lon, zoom: homeZoom(lat), now, theme: theme.now, font: 'Archivo', lang, icons: icons(), grid: [COLS, ROWS], smooth: hand(),
+    lat, lon: S.spot.lon, zoom: homeZoom(lat), now, theme: theme.now, font: 'Archivo', lang, icons: sheet(), after: sharp(), grid: [COLS, ROWS], smooth: hand(),
     fontUrl: [{ url: new URL('fonts/archivo.woff2', location.href).href, 'unicode-range': ['U+0-FF', 'U+2000-206F'] }, { url: new URL('fonts/archivo-ext.woff2', location.href).href, 'unicode-range': ['U+100-2BA', 'U+1E00-1EFF'] }],
   });
   pad(); earth.setYou(S.spot.lat, S.spot.lon); showLayer();
@@ -157,8 +160,8 @@ function home() { // and each has the view that fits it
 function goLayer(was) { if (earth && S.layer !== was && (S.layer === 'rockets' || was === 'rockets' || atHome() || view().zoom < 4.6)) home(); }
 
 /* ---------- satellites ---------- */
-const worker = new Worker('sats-worker.js', { type: 'module' });
-worker.onmessage = (e) => {
+let worker = null; const bug = (what, at) => { if (window.oops) window.oops(what, at); };
+const heard = (e) => {
   const m = e.data;
   if (m.is === 'loaded') { worker.postMessage({ do: 'kinds' }); S.made = m.made; satsHere(); }
   else if (m.is === 'kinds') { const was = S.sel && S.sel.kind === 'sat' && S.sats ? S.sats.ids[S.sel.i] : 0; S.sats = { n: m.v.length, flag: m.v, names: m.names, cospar: m.cospar, ids: m.ids }; S.stations = [25544, 48274].map((id) => m.ids.indexOf(id)).filter((i) => i >= 0); S.hubble = m.ids.indexOf(20580); S.things = m.names.map((n, i) => satThing(n, KINDS[m.v[i] & 127])); if (was) { const i = m.ids.indexOf(was); if (i < 0) select(null); else S.sel.i = i; } S.passes = {}; S.rows = []; S.over = null; earth.setSats(m.v, pics()); restart(); askPasses(); }
@@ -166,9 +169,12 @@ worker.onmessage = (e) => {
   else if (m.is === 'track') { if (m.key === 'look') look.flown(m); else if (S.sel && S.sel.kind === 'sat' && S.sel.i === m.i) drawTrack(m); }
   else if (m.is === 'about') { if (S.sel && S.sel.i === m.list[0].i) { S.sel.about = m.list[0]; paintCard(); } }
   else if (m.is === 'passes') { if (m.key.startsWith('sel ')) { if (S.sel && 'sel ' + S.sel.i === m.key) { S.sel.passes = m.list; paintCard(); } } else { S.passes[m.key] = m.list; if (m.rows) S.rows = m.rows; paintNext(); } }
-  else if (m.is === 'error') { console.warn('satellites:', m.of, m.text); if (m.of === 'load') noSats(); }
+  else if (m.is === 'error') { console.warn('satellites:', m.of, m.text); bug(`satellites, ${m.of}: ${m.text}`); if (m.of === 'load') noSats(); }
 };
-worker.onerror = () => { noSats(); };
+function calculator() { // works out where all satellites are, beside the page. If its program didn't come, or it breaks, the next try starts a new one.
+  if (worker) worker.terminate(); const w = worker = new Worker('sats-worker.js', { type: 'module' }); w.onmessage = heard; w.onerror = (e) => { if (w !== worker) return; bug('satellites: ' + (e.message || 'their program did not load'), `${e.filename}:${e.lineno}:${e.colno}`); worker.broken = true; S.waiting = ''; noSats(); };
+}
+calculator();
 function pics() { // which picture and how large. The stations are drawn on top of the others, and what is docked to them is part of them.
   const a = new Float32Array(S.sats.n * 2); for (let i = 0; i < S.sats.n; i++) if (!S.stations.includes(i) && !visitor(i)) { a[i * 2] = ICONS.indexOf(S.things[i]); a[i * 2 + 1] = big(S.things[i]); } return a;
 }
@@ -177,12 +183,12 @@ async function getSats() {
   clearTimeout(satTimer); if (S.sats && (up.isOpen || look.isOpen)) { satTimer = setTimeout(getSats, 60000); return; } // not while somebody looks at them
   try {
     const r = await fetch(LIVE + 'sats.gz', { cache: 'no-cache' }), tag = r.headers.get('ETag') || r.headers.get('Last-Modified') || ''; if (!r.ok) throw new Error(String(r.status));
-    if (S.sats && tag && tag === satTag) return satsHere(); const b = await r.arrayBuffer(); satTag = tag; worker.postMessage({ do: 'load', data: b }, [b]);
+    if (S.sats && tag && tag === satTag) return satsHere(); const b = await r.arrayBuffer(); large(); satTag = tag; if (worker.broken) calculator(); worker.postMessage({ do: 'load', data: b }, [b]);
   } catch { noSats(); }
 }
 function satsHere() { satAt = Date.now(); satTries = 0; $('#sats-msg').hidden = true; clearTimeout(satTimer); satTimer = setTimeout(getSats, 3 * 36e5); }
 function noSats() { // tried again by itself, first quickly, then every two minutes
-  satTag = ''; clearTimeout(satTimer); satTimer = setTimeout(getSats, Math.min(120, 5 * 2 ** satTries++) * 1000); if (S.sats) return;
+  large(); satTag = ''; clearTimeout(satTimer); satTimer = setTimeout(getSats, Math.min(120, 5 * 2 ** satTries++) * 1000); if (S.sats) return;
   set($('#head'), tr("The satellites didn't load")); set($('#sats-msg span'), tr('Maybe the connection is gone. This page tries again by itself.')); $('#sats-msg').hidden = false; paintNext();
 }
 // Exact positions every few seconds; the screen moves smoothly between two of them.
@@ -194,7 +200,7 @@ function gotFrame(m) {
   const mine = m.key === era(); S.waiting = ''; if (!mine) return restart();
   if (!S.k0) { S.k0 = m; return ask(m.t + stepNow()); }
   if (S.k1) { S.k2 = m; return; }
-  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; opening(); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
+  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (window.opened) window.opened(); askPasses(); opening(); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
 }
 function swap() { earth.moveSats(S.k0.t, S.k1.t - S.k0.t, S.k0.v, S.k1.v); }
 const between = (t) => (S.k1 ? (t - S.k0.t) / (S.k1.t - S.k0.t) : 0);
@@ -219,9 +225,9 @@ function opening() {
 }
 
 /* ---------- rockets, clouds, planes ---------- */
-let launchedAt = 0;
+let launchedAt = 0, noLaunches = 0;
 async function getLaunches() {
-  launchedAt = Date.now(); try { const r = await fetch(LIVE + 'launches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); S.launches = j.list; paintRockets(); if (S.sel && S.sel.kind === 'rocket') paintCard(); if (!askedPasses || Date.now() - askedPasses > 25 * 60000) askPasses(); } catch { if (!S.launches.length) setTimeout(getLaunches, 60000); }
+  launchedAt = Date.now(); try { const r = await fetch(LIVE + 'launches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); S.launches = j.list; paintRockets(); if (S.sel && S.sel.kind === 'rocket') paintCard(); if (!askedPasses || Date.now() - askedPasses > 25 * 60000) askPasses(); } catch { if (!S.launches.length) setTimeout(getLaunches, Math.min(60000, 4000 * 2 ** noLaunches++)); }
 }
 async function getClouds() {
   const s = S.spot, k = `${s.lat.toFixed(1)}/${s.lon.toFixed(1)}`, old = keep.get('clouds', null), here = () => k === `${S.spot.lat.toFixed(1)}/${S.spot.lon.toFixed(1)}`; S.clouds = null;
@@ -313,8 +319,8 @@ const planesShown = () => S.layer === 'planes' || (!!S.sel && S.sel.kind === 'pl
 
 /* ---------- when does something pass? ---------- */
 let askedPasses = 0;
-function askPasses() {
-  if (!S.sats || !S.spot) return; askedPasses = Date.now(); const q = { do: 'passes', lat: S.spot.lat, lon: S.spot.lon, h: S.spot.height, from: real(), bright: true };
+function askPasses() { // not before the number of satellites stands there: a slow phone would let it wait for these
+  if (!S.sats || !S.spot || !S.on) return; askedPasses = Date.now(); const q = { do: 'passes', lat: S.spot.lat, lon: S.spot.lon, h: S.spot.height, from: real(), bright: true };
   worker.postMessage({ ...q, key: 'stations', ids: [25544, 48274], hours: 24 * 8 }); worker.postMessage({ ...q, key: 'bright', hours: 36, high: 35 });
   worker.postMessage({ ...q, key: 'rows', rows: true, hours: 36, high: 30 }); // new Starlinks that still fly close behind each other
 }
@@ -691,7 +697,7 @@ function setPage(k) {
   const side = Math.sign(ORDER.indexOf(k) - ORDER.indexOf(page)); page = k; S.layer = LAYER[k] || S.layer; document.documentElement.dataset.page = k; for (const n of ['sats', 'planes', 'rockets', 'places', 'more']) $('#tab-' + n).hidden = n !== k;
   if (k === 'sats' || k === 'planes') $(k === 'sats' ? '#next-more' : '#tab-planes').after($('#rooms')); // the board and its sky: under what can be seen next, and under the planes
   const on = k === 'places' && !wide() ? 'more' : k; for (const b of document.querySelectorAll('#tabs [data-tab]')) if (b.dataset.tab === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer(); if (side) moves.page($('#tab-' + k), side); line();
+  if (k === 'planes') large(); if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer(); if (side) moves.page($('#tab-' + k), side); line();
 }
 // On a computer a yellow line stands under the page that is open. It slides over to the next one.
 function line() { const t = $('#tabs'), b = t.querySelector('[aria-current]'); if (b && wide()) { t.style.setProperty('--x', b.offsetLeft + 'px'); t.style.setProperty('--w', b.offsetWidth); if (!moves.less.matches) setTimeout(() => t.classList.add('glides'), 60); } } // the first time it is just there

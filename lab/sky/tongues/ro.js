@@ -946,8 +946,6 @@ export default {
   "easy to see": "ușor de văzut",
   "a small point of light": "un punct mic de lumină",
   "faint": "slab",
-  "Embraer jet": "avion Embraer",
-  "Canadair jet": "avion Canadair",
   "business jet": "avion de afaceri",
   "Hercules transport plane": "avion de transport Hercules",
   "C-17 transport plane": "avion de transport C-17",

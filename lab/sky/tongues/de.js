@@ -946,8 +946,6 @@ export default {
   "easy to see": "gut zu sehen",
   "a small point of light": "ein kleiner Lichtpunkt",
   "faint": "schwach",
-  "Embraer jet": "Jet von Embraer",
-  "Canadair jet": "Jet von Canadair",
   "business jet": "Geschäftsflugzeug",
   "Hercules transport plane": "Transportflugzeug Hercules",
   "C-17 transport plane": "Transportflugzeug C-17",

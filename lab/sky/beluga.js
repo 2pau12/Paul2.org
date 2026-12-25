@@ -39,30 +39,40 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
   /* ---------- the map ---------- */
   const map = $('#ways'), x = map.getContext('2d'), ground = document.createElement('canvas'), merc = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * RAD / 2)) / RAD, whale = ['whale-side', 'whale-old'].map((n) => { const im = new Image(); insist(im, `art/${n}.webp`); im.onload = () => paint(); return im; }), face = (n) => whale[n < NEW ? 0 : 1];
   (function outlines() { fetch('data/west.json').then((r) => r.json()).then((o) => { coast = o.rings.map((r) => { let a = 0, b = 0; const out = []; for (let i = 0; i < r.length; i += 2) { a += r[i]; b += r[i + 1]; out.push([a / 100, merc(b / 100)]); } return out; }); v = null; paint(); }, () => setTimeout(outlines, 8000)); })();
-  function view(flying) { // everything they flew over, with room for the names. The land is painted once for each view
+  function view(flying) { // everything they flew over, with room for the names
     const l = [...['TLS', 'XFW', 'CEG', 'SNR'].map((c) => j.ports[c]).filter(Boolean), ...j.flights.flatMap((f) => [j.ports[f.from], j.ports[f.to], ...f.way]).filter(Boolean), ...flying]; if (l.length < 2) l.push({ lat: 43.63, lon: 1.36 }, { lat: 53.53, lon: 9.84 });
     let [x0, x1, y0, y1] = [180, -180, 99, -99]; for (const p of l) { const m = merc(p.lat); x0 = Math.min(x0, p.lon); x1 = Math.max(x1, p.lon); y0 = Math.min(y0, m); y1 = Math.max(y1, m); }
-    const k = Math.min((w - 90) / Math.max(4, x1 - x0), (h - 70) / Math.max(4, y1 - y0)), my = (m) => h / 2 - 6 - (m - (y0 + y1) / 2) * k; v = { x: (lon) => w / 2 + (lon - (x0 + x1) / 2) * k, y: (lat) => my(merc(lat)) };
-    ground.width = map.width; ground.height = map.height; const g = ground.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#07080a'; g.fillRect(0, 0, w, h);
+    const k = Math.min((w - 90) / Math.max(4, x1 - x0), (h - 70) / Math.max(4, y1 - y0)), my = (m) => h / 2 - 6 - (m - (y0 + y1) / 2) * k; v = { x: (lon) => w / 2 + (lon - (x0 + x1) / 2) * k, y: (lat) => my(merc(lat)), my, over: null };
     // the places, the busiest first. Each name looks for a side where nothing stands yet, with room for a whale below it
-    const count = {}; for (const f of j.flights) for (const c of [f.from, f.to]) if (j.ports[c]) count[c] = (count[c] || 0) + 1; v.spots = Object.keys(count).sort((a, b) => count[b] - count[a]).map((c) => ({ c, text: name(c), a: v.x(j.ports[c].lon), b: v.y(j.ports[c].lat) })); const boxes = v.spots.map((s) => [s.a - 4, s.b - 4, 8, 8]); g.font = FONT;
+    const count = {}; for (const f of j.flights) for (const c of [f.from, f.to]) if (j.ports[c]) count[c] = (count[c] || 0) + 1; v.spots = Object.keys(count).sort((a, b) => count[b] - count[a]).map((c) => ({ c, text: name(c), a: v.x(j.ports[c].lon), b: v.y(j.ports[c].lat) })); const boxes = v.spots.map((s) => [s.a - 4, s.b - 4, 8, 8]); x.setTransform(1, 0, 0, 1, 0, 0); x.font = FONT;
     for (const s of v.spots) {
-      const W = s.W = Math.max(g.measureText(s.text).width, 52), H = 31, free = ([p, q]) => (p < 6 || q < 4 || p + W > w - 6 || q + H > h - 4 ? 1e4 : 0) + boxes.reduce((sum, [e, f, m, i]) => sum + Math.max(0, Math.min(p + W + 3, e + m) - Math.max(p - 3, e)) * Math.max(0, Math.min(q + H + 1, f + i) - Math.max(q - 1, f)), 0);
+      const W = s.W = Math.max(x.measureText(s.text).width, 52), H = 31, free = ([p, q]) => (p < 6 || q < 4 || p + W > w - 6 || q + H > h - 4 ? 1e4 : 0) + boxes.reduce((sum, [e, f, m, i]) => sum + Math.max(0, Math.min(p + W + 3, e + m) - Math.max(p - 3, e)) * Math.max(0, Math.min(q + H + 1, f + i) - Math.max(q - 1, f)), 0);
       [s.p, s.q] = [[s.a + 9, s.b - 8], [s.a - 9 - W, s.b - 8], [s.a - W / 2, s.b + 8], [s.a - W / 2, s.b - 9 - H], [s.a + 7, s.b + 5], [s.a - 7 - W, s.b + 5], [s.a + 7, s.b - 5 - H], [s.a - 7 - W, s.b - 5 - H]].map((p) => [p, free(p)]).reduce((m, p) => (p[1] < m[1] ? p : m))[0]; boxes.push([s.p, s.q, W, H]);
     }
-    if (!coast) return;
-    g.beginPath(); for (const ring of coast) { ring.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](v.x(p[0]), my(p[1]))); g.closePath(); } g.fillStyle = '#1d2025'; g.fill(); g.lineJoin = 'round'; g.lineWidth = 1; g.strokeStyle = '#31353c'; g.stroke();
   }
-  function line(pts) { x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](v.x(p.lon), v.y(p.lat))); x.stroke(); }
-  function swim(n, cx, cy, size, left) { const im = face(n); if (!im.naturalWidth) return; const H = size * im.naturalHeight / im.naturalWidth; x.save(); x.translate(cx, cy); if (left) x.scale(-1, 1); x.shadowColor = '#07080a'; x.shadowBlur = 5 * dpr; x.drawImage(im, -size / 2, -H / 2, size, H); x.restore(); }
+  function line(g, pts) { g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](v.x(p.lon), v.y(p.lat))); g.stroke(); }
+  function under(done) { // the land and the ways of the flights that are over. After forty days there are hundreds of them, so each one is painted only once
+    const g = ground.getContext('2d');
+    if (!v.over || done.length < v.over.size) {
+      ground.width = map.width; ground.height = map.height; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#07080a'; g.fillRect(0, 0, w, h); g.lineJoin = g.lineCap = 'round'; v.over = new Set();
+      if (coast) { g.beginPath(); for (const ring of coast) { ring.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](v.x(p[0]), v.my(p[1]))); g.closePath(); } g.fillStyle = '#1d2025'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#31353c'; g.stroke(); }
+      g.lineWidth = 1.4; g.strokeStyle = '#fff'; g.globalAlpha = Math.max(.12, Math.min(.4, 9 / Math.max(1, j.flights.length)));
+    }
+    for (const f of done) if (!v.over.has(f)) { v.over.add(f); line(g, f.way); }
+  }
+  const cut = {}; // each whale with its dark rim, ready to be put down: in two sizes, looking to either side
+  function swim(n, cx, cy, size, left) {
+    const im = face(n), id = [whale.indexOf(im), size, left, dpr].join(); if (!im.complete || !im.naturalWidth) return; const W = size + 16, H = size * im.naturalHeight / im.naturalWidth + 16, at = (p) => Math.round(p * dpr) / dpr;
+    if (!cut[id]) { const c = cut[id] = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); g.scale(c.width / W, c.height / H); g.translate(W / 2, H / 2); if (left) g.scale(-1, 1); g.shadowColor = '#07080a'; g.shadowBlur = 5 * dpr; g.drawImage(im, -size / 2, 8 - H / 2, size, H - 16); }
+    x.drawImage(cut[id], at(cx - W / 2), at(cy - H / 2), W, H);
+  }
   function paint() {
     const r = map.clientWidth, k = Math.min(3, devicePixelRatio || 1); if (!r || !j) return; if (r !== w || k !== dpr || h !== map.clientHeight) { w = r; h = map.clientHeight; dpr = k; map.width = Math.round(w * k); map.height = Math.round(h * k); v = null; }
     const T = film ? film.t : now(), last = (n) => j.flights.find((f) => f.n === n && f.down && f.down <= T); // film: an earlier day once more, otherwise right now
     const flying = film ? j.flights.filter((f) => f.up <= T && f.down > T && f.way.length > 1).map((f) => { const i = Math.max(1, f.way.findIndex((p) => p.t > T)), p = f.way[i - 1], q = f.way[i], o = mix(p, q, Math.max(0, Math.min(1, (T - p.t) / Math.max(1, q.t - p.t)))); return { ...o, n: f.n, left: q.lon < p.lon, was: [...f.way.slice(0, i), o] }; })
       : j.planes.filter((p) => p.here).map((p) => { const q = where(p.here); return { ...q, n: p.n, left: Math.sin(p.here.track * RAD) < 0, was: p.last && !p.last.down ? [...p.last.way.filter((o) => o.t < p.here.t), q] : [], next: (ahead(p, q) || {}).way }; });
-    if (!v) view(flying); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(ground, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineJoin = x.lineCap = 'round';
-    const done = j.flights.filter((f) => f.down && f.down <= T); x.lineWidth = 1.4; x.strokeStyle = '#fff'; x.globalAlpha = Math.max(.12, Math.min(.4, 9 / Math.max(1, j.flights.length))); for (const f of done) line(f.way); x.globalAlpha = 1;
-    x.strokeStyle = '#ffc629'; for (const q of flying) { x.lineWidth = 2.4; line(q.was); if (q.next) { x.lineWidth = 1.6; x.setLineDash([1, 6]); line(q.next); x.setLineDash([]); } }
+    if (!v) view(flying); const done = j.flights.filter((f) => f.down && f.down <= T); if (!v.over || v.over.size !== done.length) under(done); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(ground, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineJoin = x.lineCap = 'round';
+    x.strokeStyle = '#ffc629'; for (const q of flying) { x.lineWidth = 2.4; line(x, q.was); if (q.next) { x.lineWidth = 1.6; x.setLineDash([1, 6]); line(x, q.next); x.setLineDash([]); } }
     if (spot) { const a = v.x(spot.lon), b = v.y(spot.lat); if (a > 4 && a < w - 4 && b > 4 && b < h - 4) { x.beginPath(); x.arc(a, b, 4, 0, 7); x.fillStyle = '#2fb457'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#fff'; x.stroke(); } }
     const home = {}; for (const p of j.planes) { const f = flying.some((q) => q.n === p.n) ? null : last(p.n); if (f && j.ports[f.to]) (home[f.to] = home[f.to] || []).push(p.n); }
     x.font = FONT; x.textBaseline = 'top'; x.textAlign = 'left'; const write = (t, a, b) => { x.lineWidth = 4; x.strokeStyle = 'rgba(7,8,10,.85)'; x.strokeText(t, a, b); x.fillStyle = '#fff'; x.fillText(t, a, b); };
@@ -71,14 +81,19 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
       const l = home[s.c]; if (l) { const n = l.length > 1 ? nf(l.length) : '', u = 38 + (n ? 5 + x.measureText(n).width : 0), c = right ? s.p + s.W - u : s.p; swim(Math.min(...l), c + 19, s.q + 24, 38, false); if (n) write(n, c + 43, s.q + 17); }
     }
     for (const q of flying) swim(q.n, v.x(q.lon), v.y(q.lat), 60, q.left);
-    if (film) { const t = `${cap(day(T, now(), true))}, ${hm(T)}`; x.font = '680 15px Archivo, system-ui, sans-serif'; const W = x.measureText(t).width; x.fillStyle = '#ffc629'; x.fillRect(w - W - 32, h - 40, W + 20, 28); x.fillStyle = '#0f1012'; x.fillText(t, w - W - 22, h - 33.5); }
+    if (film) { const t = `${cap(day(T, now(), true))}, ${hm(T)}`; x.font = '680 15px Archivo, system-ui, sans-serif'; const W = x.measureText(t).width; x.fillStyle = '#ffc629'; x.fillRect(w - W - 32, h - 40, W + 20, 28); x.fillStyle = '#0f1012'; x.fillText(t, w - W - 22, h - 33.5); tell(flying.length, T); }
   }
+  // While it plays the heading counts along. The box above the map keeps its height, so that nothing below it moves
+  function tell(n, t) { const d = day(t, now()); if (film.told === n + d) return; film.told = n + d; set($('#live-h'), n ? tr('{0} {0?Beluga|Belugas} in the air', n) : tr('No Beluga in the air')); set($('#live-s'), together(tr('{0}, in fast motion', cap(d)))); hold(); }
+  function hold() { const e = $('#told'); e.style.minHeight = Math.max(parseFloat(e.style.minHeight) || 0, e.getBoundingClientRect().height) + 'px'; }
   /* Their last flights once more: the newest ten or so, in about half a minute. The time runs over the nights in a moment. beluga.html#watch begins with it when none is in the air */
   function play() {
     const l = j.flights.filter((f) => f.down && f.way.length > 1), first = l[Math.min(l.length - 1, 11)], up = (t) => l.some((f) => f.up - 5 * MIN <= t && f.down + 5 * MIN > t); let from = new Date(first.up).setHours(0, 0, 0, 0); from = Math.min(...l.filter((f) => f.up >= from).map((f) => f.up)) - 10 * MIN; const to = l[0].down + 20 * MIN;
-    let air = 0; for (let t = from; t < to; t += 5 * MIN) if (up(t)) air += 5 * MIN; const pace = air / 28e3; let before = 0; film = { t: from }; draw();
+    let air = 0; for (let t = from; t < to; t += 5 * MIN) if (up(t)) air += 5 * MIN; const pace = air / 28e3; let before = 0; hold(); film = { t: from }; draw();
     requestAnimationFrame(function step(ms) { if (!film) return; const d = before ? Math.min(100, ms - before) : 0; before = ms; film.t += d * pace * (up(film.t) ? 1 : 14); if (film.t >= to) { film = null; return draw(); } paint(); requestAnimationFrame(step); });
   }
+
+  const seen = () => $('#ways').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); // the button stands above the map: as far down as needed to see all of it
 
   /* ---------- the words ---------- */
   function row(p) {
@@ -95,9 +110,9 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
   function draw() {
     const head = $('#live-h'), sub = $('#live-s'); $('#live').classList.toggle('on', !!j); if (!j) return set(head, broken ? tr("The list didn't load. The page keeps trying.") : tr('Looking for them.'));
     const up = j.planes.filter((p) => p.here), last = j.flights.find((f) => f.down && name(f.to)), count = j.flights.length, sum = j.flights.reduce((s, f) => s + long(f.way), 0), since = j.since && day(Date.parse(j.since + 'T12:00Z'), now());
-    set(head, up.length ? tr('{0} {0?Beluga is|Belugas are} in the air right now', up.length) : tr('No Beluga is in the air right now')); set(sub, together(up.length > 2 ? '' : up.length ? up.map((p) => route(p.here.from, p.here.to)).filter(Boolean).map((r) => cap(r) + '.').join(' ') : last ? tr('The last one landed in {0}: {1}, {2}.', name(last.to), day(last.down, now()), hm(last.down)) : ''));
+    if (!film) { $('#told').style.minHeight = ''; set(head, up.length ? tr('{0} {0?Beluga is|Belugas are} in the air right now', up.length) : tr('No Beluga is in the air right now')); set(sub, together(up.length > 2 ? '' : up.length ? up.map((p) => route(p.here.from, p.here.to)).filter(Boolean).map((r) => cap(r) + '.').join(' ') : last ? tr('The last one landed in {0}: {1}, {2}.', name(last.to), day(last.down, now()), hm(last.down)) : '')); }
     set($('#flown'), count ? together(tr('{0} {0?flight|flights} since {1}, {2} in all.', count, since, far(sum)) + (sum > 40075 ? ' ' + tr('That is {0} times around the Earth.', nf(sum / 40075, 1)) : '')) : '');
-    $('#whales').replaceChildren(...[...up, ...j.planes.filter((p) => !p.here).sort((a, b) => (b.last ? b.last.down : 0) - (a.last ? a.last.down : 0))].map(row)); const l = j.flights; $('#then').hidden = !l.length; $('#flown-l').replaceChildren(...l.slice(0, all ? 200 : ROWS).map(flown)); const b = $('#more-b'); b.hidden = all || l.length <= ROWS; set(b, tr('Show all {0} flights', nf(Math.min(200, l.length)))); b.onclick = () => { all = true; draw(); }; const again = $('#again'); again.hidden = !!up.length || count < 3; set(again, film ? tr('Stop') : tr('Watch their last flights')); again.onclick = () => { if (film) { film = null; draw(); } else play(); };
+    $('#whales').replaceChildren(...[...up, ...j.planes.filter((p) => !p.here).sort((a, b) => (b.last ? b.last.down : 0) - (a.last ? a.last.down : 0))].map(row)); const l = j.flights; $('#then').hidden = !l.length; $('#flown-l').replaceChildren(...l.slice(0, all ? 200 : ROWS).map(flown)); const b = $('#more-b'); b.hidden = all || l.length <= ROWS; set(b, tr('Show all {0} flights', nf(Math.min(200, l.length)))); b.onclick = () => { all = true; draw(); }; const again = $('#again'); again.hidden = !!up.length || count < 3; again.classList.toggle('on', !!film); set(again, film ? tr('Stop') : tr('Watch their last flights')); again.onclick = () => { if (film) { film = null; draw(); } else { play(); seen(); } };
     set($('#asked'), tr('Last look: {0}.', hm(j.looked))); near(); moving(); paint();
   }
   function near() {
@@ -110,7 +125,7 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
     list.replaceChildren(...(c.km > 300 ? [] : l.slice(1, 5).filter((q) => q.km < 100)).map((q) => el('li', '', el('time', '', hm(q.t), el('small', '', short(q.t))), el('div', 'txt', el('b', '', together(tr('{0} away', far(Math.max(1, Math.round(q.km)))))), el('span', '', together([route(q.f.from, q.f.to), high(km(q.ft))].filter(Boolean).join(', ')))))));
   }
 
-  place((s, t) => { spot = s; only = t; if (j) { near(); paint(); } }); ask().then(() => { if (location.hash === '#watch' && !$('#again').hidden) { $('#ways').scrollIntoView({ block: 'center' }); play(); } }); clockOff().then((ms) => { skew = ms; if (ms && j) draw(); });
+  place((s, t) => { spot = s; only = t; if (j) { near(); paint(); } }); ask().then(() => { if (location.hash === '#watch' && !$('#again').hidden) { play(); seen(); } }); clockOff().then((ms) => { skew = ms; if (ms && j) draw(); });
   setInterval(() => { if (!document.hidden && !film && j && j.planes.some((p) => p.here)) paint(); }, 1000); setInterval(() => { if (!document.hidden && j && j.planes.some((p) => p.here)) near(); }, 2e4); setInterval(() => { if (!document.hidden && !film && j && Date.now() - asked > (j.planes.some((p) => p.here) ? 58e3 : 18e4)) ask(); }, 5000);
   addEventListener('resize', paint); if (document.fonts) document.fonts.ready.then(() => { v = null; paint(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 55e3) ask(); });
 })();

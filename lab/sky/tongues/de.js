@@ -104,7 +104,7 @@ export default {
   "It stands still above the equator and brings internet to houses, ships and planes without a cable.": "Er steht still über dem Äquator und bringt Internet ohne Kabel zu Häusern, Schiffen und Flugzeugen.",
   "Containers, trucks and ships report through it where they are.": "Container, Lastwagen und Schiffe melden über ihn, wo sie sind.",
   "Three of them fly together: from the tiny differences between their signals they find the sender.": "Drei davon fliegen zusammen: Aus den winzigen Unterschieden zwischen ihren Signalen finden sie den Sender.",
-  "Most of them are not larger than a wine bottle in its box. Their weather data go into forecasts.": "Die meisten davon sind nicht größer als eine Weinflasche in ihrer Schachtel. Ihre Wetterdaten fließen in Vorhersagen ein.",
+  "Whoever works at Spire may name one, so some of the names are jokes. Most of them are not larger than a wine bottle in its box.": "Wer bei Spire arbeitet, darf einem davon den Namen geben, darum sind manche Namen ein Scherz. Die meisten sind nicht größer als eine Weinflasche in ihrer Schachtel.",
   "It is small and light. After a flood such pictures show within hours which streets are under water.": "Er ist klein und leicht. Nach einem Hochwasser zeigen solche Bilder innerhalb von Stunden, welche Straßen unter Wasser stehen.",
   "About a hundred of them photograph all land on Earth once a day. Each is not larger than a loaf of bread.": "Etwa hundert davon fotografieren einmal am Tag das ganze Land der Erde. Keiner ist größer als ein Brotlaib.",
   "It can tell single cars apart.": "Er kann einzelne Autos unterscheiden.",

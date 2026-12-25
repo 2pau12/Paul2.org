@@ -10,7 +10,7 @@ export function count(page, event) {
   // where somebody came from, and ?ref= or ?utm_ from an advert: only with the first page. Nothing else of the address: a board's can say where it stands (?at=)
   if (first && !event) {
     first = false; let r = ''; try { r = new URL(document.referrer).host; } catch { /* opened directly */ } if (r && r !== location.host) q.set('r', document.referrer);
-    const ad = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => /^(ref|utm_\w+)$/.test(k))).toString(); if (ad) q.set('q', '?' + ad);
+    const here = [...new URLSearchParams(location.search)], ad = new URLSearchParams(here.filter(([k]) => /^(ref|utm_\w+)$/.test(k))).toString() || (here.some(([k]) => /^(see|flight|launch)$/.test(k)) ? 'ref=friend' : ''); if (ad) q.set('q', '?' + ad); // the last three: a visitor shared it
   }
   new Image().src = `${HOME}?${q}`;
 }

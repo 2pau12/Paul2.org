@@ -186,7 +186,7 @@ html { --when: 78px; } .twelve { --when: 84px; } /* 7:16 PM needs more room than
 .times .sign b { font-size: 17.5px; font-weight: 700; } .times .sign + li { border-top: 0; }
 
 /* what is over your head, floor by floor */
-.go-up { display: grid; margin-top: 15px; }
+.go-up { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin-top: 15px; } #share-sky { display: flex; align-items: center; gap: 7px; padding: 0 16px; }
 #layers { margin-top: 8px; border-radius: 12px; overflow: hidden; background: var(--raise); }
 .lay { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; align-items: center; column-gap: 8px; width: 100%; min-height: 64px; padding: 9px 14px; }
 .lay + .lay { border-top: 1px solid var(--line); }
@@ -223,9 +223,10 @@ footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::
 .menu span { display: block; margin-top: 1px; font-size: 14px; font-weight: 440; color: var(--dim); }
 
 /* one thing up close */
-.back { display: block; margin: 0 0 12px; font-size: 15px; }
+.back { display: block; margin: 0 0 12px; font-size: 15px; } div.back { display: flex; flex-wrap: wrap; gap: 4px 22px; } #card-share { display: flex; align-items: center; gap: 6px; } #card-share svg, #share-sky svg { width: 17px; height: 17px; fill: currentColor; }
 #card:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
 #card > * { grid-column: 1 / -1; } #card > .back { grid-area: 1 / 1; justify-self: start; } #card > h1 { grid-area: 2 / 1; align-self: center; }
+#card.sent > .back { grid-area: 1 / 1 / 2 / 3; } #card.sent > #card-pic { grid-row: 2; } /* a friend sent the link: the way to one's own sky is longer than "Back" */
 #card-pic { grid-area: 1 / 2 / 3 / 3; min-width: 88px; min-height: 76px; display: grid; place-items: center; align-self: center; }
 #card-w, #mark-w, #card-m { margin: 8px 0 0; color: var(--soft); text-wrap: pretty; }
 /* from one airport to the other, with the plane where it is now */
@@ -373,6 +374,12 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 :is(#account, #remind) .softs { display: grid; gap: 9px; margin-top: 24px; }
 #account .soft:disabled { color: var(--dim); cursor: default; }
 #remind { height: fit-content; margin: auto 0 0; padding-top: 18px; border-radius: 18px 18px 0 0; } #remind .close { margin-bottom: 12px; } #remind .soft { display: grid; place-items: center; text-decoration: none; }
+/* sharing: the picture, and two ways to send it */
+#share { width: 100%; max-width: none; height: fit-content; max-height: 100dvh; margin: auto 0 0; padding: 18px 20px calc(20px + var(--safe-b)); border-radius: 18px 18px 0 0; overflow-y: auto; } #share:not([open]) { display: none; }
+#share[open] { display: grid; grid-template-columns: 1fr auto; align-items: baseline; } #share > img, #share > .say { grid-column: 1 / -1; } #share h1 { font-size: 23px; outline: none; } #share .close { font-size: 15px; }
+#share img { justify-self: center; width: auto; height: min(44dvh, 440px); aspect-ratio: 4 / 5; margin: 14px 0 0; border-radius: 10px; background: var(--sun); }
+#share .lead { margin-top: 14px; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; } #share .lead b { color: var(--ink); font-weight: 620; }
+#share .softs { display: grid; gap: 9px; margin-top: 16px; } #share .softs button { width: 100%; } #share .dim { margin-top: 11px; font-size: 14px; text-align: center; }
 .tick { display: grid; grid-template-columns: 26px 1fr; gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.45; color: var(--soft); cursor: pointer; }
 .tick input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 6px; background: var(--raise); box-shadow: inset 0 0 0 1.5px var(--faint); cursor: pointer; display: grid; place-items: center; }
 .tick input:checked { background: var(--sun); box-shadow: none; }
@@ -402,7 +409,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #sheet::before, #sheet::after { display: none; }
   h1, #card h1 { font-size: 29px; }
   .go-up { margin-top: 18px; } #look { display: none !important; }
-  @media (pointer: coarse) { .go-up { grid-template-columns: 1fr 1.35fr; gap: 9px; } .go-up button { padding: 0 8px; } #look { display: flex !important; } } /* a tablet, or a phone on its side */
+  @media (pointer: coarse) { .go-up { grid-template-columns: 1fr 1.35fr 48px; } .go-up button { padding: 0 8px; } #look { display: flex !important; } #share-sky { justify-content: center; } #share-sky span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } /* a tablet, or a phone on its side */
   .lay:hover { background: var(--press); }
   #up { --head: 76px; } #up-c { max-width: min(760px, calc(100vw - 256px)); }
   #up-t { padding: 0 120px 0 24px; } #up-x { right: 24px; top: 16px; } #up-n { height: 48px; line-height: 48px; font-size: 29px; padding: 0 14px; } #up-z { font-size: 17px; }
@@ -422,17 +429,21 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   .list li > button:hover b, .text:hover, .menu a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .putting, .news, :root.flight { --peek: 0px; }
   .putting #tabs { display: flex; }
-  :is(#account, #remind) { width: 460px; height: fit-content; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
+  :is(#account, #remind, #share) { width: 460px; height: fit-content; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
   #account form { max-width: none; }
   .soft:hover, .bare:hover, #tools button:hover, #find:hover, #time button:hover, #mix li:not(.on) button:hover { background: var(--press); }
   .main:hover, .go:hover { filter: brightness(.95); }
   #search { width: 560px; height: auto; max-height: 78vh; margin: 9vh auto auto; border-radius: 16px; padding: 22px; }
 }
+@media (min-width: 560px) and (max-height: 500px) { /* a phone on its side: the picture to the left */
+  #share[open] { width: min(620px, 92vw); max-height: 96vh; margin: auto; padding: 18px 22px; border-radius: 16px; grid-template: auto 1fr / auto 1fr auto; column-gap: 24px; align-items: start; } #share > img { grid-area: 1 / 1 / 3 / 2; height: min(80dvh, 360px); margin: 0; } #share > .say { grid-area: 2 / 2 / 3 / 4; } #share .lead { margin-top: 10px; }
+}
 @media (min-width: 560px) and (max-height: 500px) { #up { --head: 60px; } #up-n { height: 42px; line-height: 42px; font-size: 24px; } #up-x { top: 8px; } #up-f button { height: 36px; } }
 @media (min-width: 560px) and (max-width: 859px) and (max-height: 500px) {
   :root { --card: 320px; } :root:lang(nl) { --card: 344px; }
   #card h1 { font-size: 23px; }
-  .row-btn button { font-size: 15px; padding: 0 6px; } #look svg, .lay .pics :nth-child(n+3) { display: none; }
+  div.back { column-gap: 16px; } #card-share svg { display: none; }
+  :is(.row-btn, .go-up) button { font-size: 15px; padding: 0 5px; } #look svg, .lay .pics :nth-child(n+3) { display: none; }
   #top { padding: 0 8px 0 20px; } .logo { height: 24px; } #look-2 { flex: none; } #top .acc { white-space: nowrap; } #sheet { padding: 18px 20px 22px; }
   #tabs, #tabs:lang(nl) { padding: 0 14px 0 20px; gap: 8px; justify-content: space-between; } #tabs [data-tab] { font-size: 15px; } #tabs:lang(nl) [data-tab] { font-size: 14.5px; }
   #find { width: 48px; min-width: 0; padding: 0; justify-content: center; } #find span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
@@ -442,7 +453,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 }
 @media (max-height: 640px) and (max-width: 859px) and (orientation: portrait) { :root { --peek: 208px; --flight: 270px; } }
 @media (max-height: 590px) and (max-width: 859px) and (orientation: portrait) { :root { --flight: 238px; } }
-@media (max-width: 359px) { .times .sign b { font-size: 16px; } .times .sign .pic { width: 56px; } .times .sign .thing { max-width: 56px; height: auto; } .sign .row { column-gap: 8px; } .sign.tap > .text { margin-left: calc(var(--when) + 4px); } #up-n { padding: 0 8px; font-size: 21px; } #up-z { min-width: 0; font-size: 13px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; } .lay .pics :nth-child(n+3) { display: none; } .got .open { grid-template-columns: minmax(0, 1fr) 84px; } .got .open b { grid-column: 1 / 3; } .got .open .pic { grid-area: 2 / 2 / 4 / 3; } .got .pic * { max-width: 100%; height: auto; } .where { padding: 4px 9px; font-size: 13.5px; } .look .bar { gap: 6px; } .look .bar .pill { padding: 0 12px; }
+@media (max-width: 359px) { div.back { column-gap: 16px; } #card-share svg { display: none; } .times .sign b { font-size: 16px; } .times .sign .pic { width: 56px; } .times .sign .thing { max-width: 56px; height: auto; } .sign .row { column-gap: 8px; } .sign.tap > .text { margin-left: calc(var(--when) + 4px); } #up-n { padding: 0 8px; font-size: 21px; } #up-z { min-width: 0; font-size: 13px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; } .lay .pics :nth-child(n+3) { display: none; } .got .open { grid-template-columns: minmax(0, 1fr) 84px; } .got .open b { grid-column: 1 / 3; } .got .open .pic { grid-area: 2 / 2 / 4 / 3; } .got .pic * { max-width: 100%; height: auto; } .where { padding: 4px 9px; font-size: 13.5px; } .look .bar { gap: 6px; } .look .bar .pill { padding: 0 12px; }
   #tabs { padding: 0 4px var(--safe-b); grid-template-columns: 1.15fr 1fr 1.75fr 1fr .9fr; } #tabs button { font-size: 11px; } #tabs .go { font-size: 14.5px; gap: 5px; } }
 /* Look up on a phone that lies on its side: the choice stands next to the card */
 @media (min-width: 560px) and (max-height: 500px) { .look .low { left: calc(292px + var(--safe-l, 0px)); margin: 0; } .which { position: fixed; left: calc(12px + var(--safe-l, 0px)); bottom: calc(14px + var(--safe-b)); width: 268px; margin: 0; } }

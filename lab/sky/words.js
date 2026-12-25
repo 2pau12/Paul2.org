@@ -1,6 +1,6 @@
 // Everything the page says about a thing in the sky. Facts only, in plain words.
 import { norm360 } from './ground.js';
-import { tr, word, number, locale } from './tongue.js';
+import { tr, word, number, locale, lang } from './tongue.js';
 
 export const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // Links in TikTok, Instagram, X or Facebook open in a small browser inside that app. The iPhone's real browsers all have Safari in their name and this one hasn't, on Android it says wv. A page on the Home Screen has no Safari in its name either.
@@ -17,12 +17,25 @@ export const day = (t, now = Date.now(), short) => { // short: only the name of 
   return a.toLocaleDateString(locale, !short ? { weekday: 'long', day: 'numeric', month: 'long' } : Math.abs(k) < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short' });
 };
 export const onDay = (t, now = Date.now()) => { const a = new Date(t), n = new Date(now), k = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); return Math.abs(k) < 2 ? day(t, now) : tr('on {0}', day(t, now, true)); }; // on Saturday
-export function far(km) {
-  if (km < 10) return nf(km, 1) + ' km';
-  if (km < 1000) return nf(Math.round(km)) + ' km';
-  if (km < 1e6) return nf(Math.round(km / 100) * 100) + ' km';
-  return tr('{0} million km', nf(km / 1e6, km < 1e8 ? 1 : 0));
+// Kilometres everywhere, except on the English page for somebody in the US or the UK: there it is miles, and heights in feet. The clock of the device says who that is. The language of the
+// browser doesn't, many people in Europe have theirs in English. Whoever wants it the other way picks it under More (sky-units).
+const ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })(), BRITISH = /^(GB|GB-Eire|Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man))$/.test(ZONE);
+const AMERICAN = /^(US\/.*|(EST5E|CST6C|MST7M|PST8P)DT|Pacific\/Honolulu|America\/(New_York|Detroit|(Kentucky|Indiana|North_Dakota)\/.*|Louisville|Indianapolis|Fort_Wayne|Knox_IN|Chicago|Menominee|Denver|Shiprock|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Atka))$/.test(ZONE);
+const picked = (() => { try { return JSON.parse(localStorage.getItem('sky-units')); } catch { return null; } })(), MILE = 1.609344, FOOT = 3.048e-4; // in km
+export const miles = lang === 'en' && (picked ? picked === 'mi' : AMERICAN || BRITISH), feet = miles && !BRITISH; // feet: things are measured and weighed in feet and pounds, too. The British take metres and tonnes for that
+export function far(km) { // how far away
+  const n = miles ? km / MILE : km, u = miles ? ' mi' : ' km';
+  if (n < 1e6) return nf(n < 10 ? n : n < 1000 ? Math.round(n) : Math.round(n / 100) * 100, n < 10 ? 1 : 0) + u;
+  return miles ? `${nf(n / 1e6, n < 1e8 ? 1 : 0)} million mi` : tr('{0} million km', nf(n / 1e6, n < 1e8 ? 1 : 0));
 }
+export function high(km, exact) { // how high up. exact: every kilometre counts, also far out
+  if (miles && km < 45.73) { const n = km / FOOT; return nf(n < 9995 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100) + ' ft'; } // up to 150,000 ft
+  if (!miles && km < 20) return km < .995 ? nf(Math.round(km * 100) * 10) + ' m' : nf(km, 1) + ' km';
+  const n = miles ? km / MILE : km; return nf(exact || n < 1e4 ? Math.round(n) : Math.round(n / 100) * 100) + (miles ? ' mi' : ' km');
+}
+export const speed = (kmh, step = 1) => { const n = Math.round(kmh / (miles ? MILE : 1) / step) * step; return miles ? nf(n) + ' mph' : tr('{0} km/h', n); };
+export const tall = (m) => (feet ? nf(Math.max(1, Math.round(m / .3048))) + ' ft' : nf(Math.max(1, Math.round(m))) + ' m'); // how long or tall a thing is
+export const heavy = (kg) => (feet ? nf(kg < 1e4 ? Math.round(kg * .220462) * 10 : Math.round(kg * .0220462) * 100) + ' pounds' : kg < 1000 ? `${nf(kg)} kg` : tr('{0} {0?tonne|tonnes}', kg < 1e4 ? Math.round(kg / 100) / 10 : Math.round(kg / 1000)));
 export const inTime = (ms) => {
   const m = Math.round(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
   if (m < 1) return tr('now'); if (m < 60) return tr('in {0} min', m); if (h < 24) return m % 60 ? tr('in {0} h {1} min', h, m % 60) : tr('in {0} h', h);

@@ -779,7 +779,7 @@ export default {
   "Planes could be followed for {0} of {1}.": "Avioanele au putut fi urmărite {0} din {1}.",
   "{0} up": "la {0} înălțime",
   "right over it": "chiar deasupra",
-  "{0} km away": "la {0} km",
+  "{0} away": "la {0}",
   "flying {0.to}": "zboară {0.to}",
   "{0}° up at the highest, {1} min": "cel mult la {0}° înălțime, {1} min",
   "One moment.": "O clipă.",

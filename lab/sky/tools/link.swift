@@ -20,7 +20,8 @@ for address in CommandLine.arguments.dropFirst() {
         guard let picture = found.imageProvider else { return say(false, words + ", no picture") }
         picture.loadDataRepresentation(forTypeIdentifier: "public.image") { data, error in
             guard let data = data, let image = NSBitmapImageRep(data: data) else { return say(false, words + ", its picture doesn't open: \(error.map { "\($0)" } ?? "")") }
-            say(image.pixelsWide == 1200 && image.pixelsHigh == 630, words + ", picture \(image.pixelsWide) x \(image.pixelsHigh), \(data.count) bytes")
+            let shape = Double(image.pixelsWide) / Double(image.pixelsHigh) // it makes our 1200 x 630 smaller, to 1024 x 537
+            say(image.pixelsWide > 1000 && abs(shape - 1200.0 / 630) < 0.01, words + ", picture \(image.pixelsWide) x \(image.pixelsHigh), \(data.count) bytes")
         }
     }
     while !done { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }

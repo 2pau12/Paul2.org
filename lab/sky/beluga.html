@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-page="beluga">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/beluga.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/beluga.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/beluga.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/beluga.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/beluga.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/beluga.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/beluga.html">
+<meta name="theme-color" content="#000000">
+<title>Where is the Beluga right now?</title>
+<meta name="description" content="Airbus has six BelugaXL planes that look like a whale. This live map shows how many are in the air, from where to where, when the last one landed and how close one came to your town.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/beluga.html">
+<meta property="og:title" content="Where is the Beluga right now?">
+<meta property="og:description" content="Airbus has six BelugaXL planes that look like a whale. This live map shows how many are in the air, from where to where, when the last one landed and how close one came to your town.">
+<meta property="og:image" content="https://oradaro.com/art/whale-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Back to the map</a></header>
+<main>
+<h1>Where is the Beluga right now?</h1>
+<p class="lead">Airbus flies wings and other large parts from factory to factory, in planes that look like a whale. Here you see where each of them is.</p>
+<section id="live">
+<h2 id="live-h">Looking for them.</h2>
+<p id="live-s"></p>
+<canvas id="ways" role="img" aria-label="Map of western Europe with the Belugas and the ways they flew"></canvas>
+<button id="again" type="button" hidden></button>
+<p id="flown"></p>
+<ol id="whales"></ol>
+<div id="see" class="more"><h2>How close did they come to you?</h2>
+<p id="near"><i></i><span id="near-t">Finding your area</span><button id="here" type="button">Use my exact spot</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<ol id="live-l"></ol>
+<form id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<div id="then" class="more" hidden><h2>The last flights</h2><ol id="flown-l"></ol><button id="more-b" type="button" hidden></button></div>
+<noscript><p>The live list needs JavaScript.</p></noscript>
+<p id="from"><span id="asked"></span> Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. Outlines: Natural Earth. All times are in your own time zone. This page has nothing to do with Airbus.</p>
+</section>
+<a class="go" href="./">What is over you right now?</a>
+
+<h2>What is inside a Beluga?</h2>
+<p>Parts of planes that are too large for a truck: wings, tails and pieces of the body. The largest load is both wings of an Airbus A350 at once, each 30 metres (100 feet) long. It can carry 51 tonnes (112,000 pounds). The whole forehead opens upwards, and the parts slide in from the front.</p>
+
+<h2>How big is it?</h2>
+<img class="shot" src="art/whale.webp" width="1280" height="620" loading="lazy" alt="An Airbus BelugaXL: white, with the forehead of a whale, an eye and a smile">
+<p>It is 63 metres (207 feet) long and 60 metres (198 feet) wide from wing tip to wing tip. The body alone is 8.8 metres (29 feet) wide. That of an A380, the largest passenger plane, is 7.1 metres (23 feet).</p>
+
+<h2>How many Belugas are there?</h2>
+<p>Six of the kind that flies most today, the BelugaXL. The first one started work in January 2020. Before them there were five of an older kind, the BelugaST. One of those has been in a museum in Toulouse since June 2026, and from the middle of 2027 on Airbus wants to do without them. When one of the last ones flies, it shows up on this page, too.</p>
+
+<h2>Where does it fly?</h2>
+<p>Mostly between the same few places: the factories of Airbus in France, Germany, Britain and Spain. In Broughton in Wales the wings are made, in Bremen they get their flaps, and in Toulouse and Hamburg whole planes are put together. When the factories rest, at weekends and over the holidays, the Belugas mostly rest, too.</p>
+
+<h2>Why does it smile?</h2>
+<p>Airbus let its own people choose the paint. Almost 21,000 of them voted, and the whale with two eyes and a smile won.</p>
+
+<h2>How does this page know where they are?</h2>
+<p>Planes say by radio where they are. Volunteers with small receivers hear that and share it. Our server writes down every flight of the Belugas from it. It looks again every few minutes, and every minute while one is in the air. Close to a small airport sometimes nobody hears them down to the ground. Then the time of a landing can be a few minutes off.</p>
+
+<h2>The sky in your room</h2>
+<p>On a TV, an old tablet or a phone, Oradaro shows the planes over you in large letters and tells you when the space station comes next. One button turns that into your whole sky: the stars, the space station and the planes, as they really are at that moment. It's free while we test it.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In large letters</b>Always the plane over you</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Between the stars</b>All the planes around you</a>
+</div>
+
+<h2>More questions</h2>
+<ul class="asks">
+<li><a href="plane.html">What plane is flying over me right now?</a></li>
+<li><a href="helicopter.html">What helicopter is flying over me right now?</a></li>
+<li><a href="station.html">When can I see the space station tonight?</a></li>
+<li><a href="starlink.html">A row of lights in the sky: was that Starlink?</a></li>
+<li><a href="light.html">What was that light in the sky?</a></li>
+<li><a href="rocket.html">When is the next rocket launch?</a></li>
+<li><a href="eclipse.html">Solar eclipse on August 2, 2027: what will you see?</a></li>
+<li><a href="astronauts.html">How many people are in space right now?</a></li>
+<li><a href="moon.html">When does the space station cross the Moon near me?</a></li>
+</ul>
+
+<h2>Good to know</h2>
+<p>Your place stays on this device, and your device works out by itself how close they came to you. <a href="privacy.html">Your data</a></p>
+</main>
+<footer><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><b lang="en">English</b><a href="de/beluga.html" lang="de" hreflang="de">Deutsch</a><a href="nl/beluga.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/beluga.html" lang="fr" hreflang="fr">Français</a><a href="ro/beluga.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="beluga.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de" data-page="beluga">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/de/beluga.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/beluga.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/beluga.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/beluga.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/beluga.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/beluga.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/beluga.html">
+<meta name="theme-color" content="#000000">
+<title>Wo ist der Beluga gerade?</title>
+<meta name="description" content="Airbus hat sechs BelugaXL, Flugzeuge, die aussehen wie ein Wal. Diese Live-Karte zeigt, wie viele gerade in der Luft sind, von wo nach wo sie fliegen, wann der letzte gelandet ist und wie nah einer an deinem Ort vorbeikam.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/de/beluga.html">
+<meta property="og:title" content="Wo ist der Beluga gerade?">
+<meta property="og:description" content="Airbus hat sechs BelugaXL, Flugzeuge, die aussehen wie ein Wal. Diese Live-Karte zeigt, wie viele gerade in der Luft sind, von wo nach wo sie fliegen, wann der letzte gelandet ist und wie nah einer an deinem Ort vorbeikam.">
+<meta property="og:image" content="https://oradaro.com/art/whale-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Zurück zur Karte</a></header>
+<main>
+<h1>Wo ist der Beluga gerade?</h1>
+<p class="lead">Airbus fliegt Flügel und andere große Teile von Werk zu Werk, in Flugzeugen, die aussehen wie ein Wal. Hier siehst du, wo jedes von ihnen ist.</p>
+<section id="live">
+<h2 id="live-h">Suche sie.</h2>
+<p id="live-s"></p>
+<canvas id="ways" role="img" aria-label="Karte von Westeuropa mit den Belugas und den Strecken, die sie geflogen sind"></canvas>
+<button id="again" type="button" hidden></button>
+<p id="flown"></p>
+<ol id="whales"></ol>
+<div id="see" class="more"><h2>Wie nah kamen sie dir?</h2>
+<p id="near"><i></i><span id="near-t">Wir suchen deine Gegend</span><button id="here" type="button">Genauer Standort</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<ol id="live-l"></ol>
+<form id="town"><input id="town-q" type="text" placeholder="Dein Ort" aria-label="Dein Ort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<div id="then" class="more" hidden><h2>Die letzten Flüge</h2><ol id="flown-l"></ol><button id="more-b" type="button" hidden></button></div>
+<noscript><p>Die Live-Liste braucht JavaScript.</p></noscript>
+<p id="from"><span id="asked"></span> Flugdaten: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. Umrisse: Natural Earth. Alle Zeiten gelten für deine Zeitzone. Diese Seite hat nichts mit Airbus zu tun.</p>
+</section>
+<a class="go" href="./">Was ist gerade über dir?</a>
+
+<h2>Was steckt in einem Beluga?</h2>
+<p>Teile von Flugzeugen, die für einen Lastwagen zu groß sind: Flügel, Leitwerke und Stücke vom Rumpf. Die größte Ladung sind beide Flügel eines Airbus A350 auf einmal, jeder 30 Meter lang. Er kann 51 Tonnen tragen. Die ganze Stirn klappt nach oben, und die Teile werden von vorn hineingeschoben.</p>
+
+<h2>Wie groß ist er?</h2>
+<img class="shot" src="art/whale.webp" width="1280" height="620" loading="lazy" alt="Ein Airbus BelugaXL: weiß, mit der Stirn eines Wals, einem Auge und einem Lächeln">
+<p>Er ist 63 Meter lang und von Flügelspitze zu Flügelspitze 60 Meter breit. Allein der Rumpf ist 8,8 Meter breit. Der eines A380, des größten Passagierflugzeugs, misst 7,1 Meter.</p>
+
+<h2>Wie viele Belugas gibt es?</h2>
+<p>Sechs von der Sorte, die heute am meisten fliegt, dem BelugaXL. Der erste hat im Januar 2020 angefangen. Davor gab es fünf von einer älteren Sorte, dem BelugaST. Einer davon steht seit Juni 2026 in einem Museum in Toulouse, und ab Mitte 2027 will Airbus ganz ohne sie auskommen. Fliegt einer der letzten, taucht er auch auf dieser Seite auf.</p>
+
+<h2>Wohin fliegt er?</h2>
+<p>Meistens zwischen denselben paar Orten: den Werken von Airbus in Frankreich, Deutschland, Großbritannien und Spanien. In Broughton in Wales werden die Flügel gebaut, in Bremen bekommen sie ihre Klappen, und in Toulouse und Hamburg entstehen ganze Flugzeuge. Wenn die Werke ruhen, am Wochenende und über die Feiertage, ruhen meistens auch die Belugas.</p>
+
+<h2>Warum lächelt er?</h2>
+<p>Airbus hat die eigenen Leute wählen lassen, wie er bemalt wird. Fast 21.000 haben abgestimmt, und der Wal mit zwei Augen und einem Lächeln hat gewonnen.</p>
+
+<h2>Woher weiß diese Seite, wo sie sind?</h2>
+<p>Flugzeuge sagen per Funk, wo sie sind. Freiwillige mit kleinen Empfängern hören das und teilen es. Daraus schreibt unser Server jeden Flug der Belugas auf. Er schaut alle paar Minuten nach, und jede Minute, solange einer in der Luft ist. In der Nähe kleiner Flughäfen hört sie manchmal niemand bis zum Boden. Dann kann die Zeit einer Landung ein paar Minuten danebenliegen.</p>
+
+<h2>Der Himmel in deinem Zimmer</h2>
+<p>Auf einem Fernseher, einem alten Tablet oder einem Handy zeigt Oradaro die Flugzeuge über dir in großen Buchstaben und sagt dir, wann die Raumstation als Nächstes kommt. Ein Knopf macht daraus deinen ganzen Himmel: die Sterne, die Raumstation und die Flugzeuge, so wie sie in diesem Moment wirklich stehen. Das ist kostenlos, solange wir es testen.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In großen Buchstaben</b>Immer das Flugzeug über dir</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Zwischen den Sternen</b>Alle Flugzeuge um dich herum</a>
+</div>
+
+<h2>Weitere Fragen</h2>
+<ul class="asks">
+<li><a href="de/plane.html">Welches Flugzeug fliegt gerade über mir?</a></li>
+<li><a href="de/helicopter.html">Welcher Hubschrauber fliegt gerade über mir?</a></li>
+<li><a href="de/station.html">Wann ist die ISS heute am Himmel zu sehen?</a></li>
+<li><a href="de/starlink.html">Eine Lichterkette am Himmel: War das Starlink?</a></li>
+<li><a href="de/light.html">Was war das für ein Licht am Himmel?</a></li>
+<li><a href="de/rocket.html">Wann startet die nächste Rakete?</a></li>
+<li><a href="de/eclipse.html">Sonnenfinsternis am 2. August 2027: Was siehst du?</a></li>
+<li><a href="de/astronauts.html">Wie viele Menschen sind gerade im Weltall?</a></li>
+<li><a href="de/moon.html">Wann fliegt die Raumstation bei mir vor dem Mond vorbei?</a></li>
+</ul>
+
+<h2>Gut zu wissen</h2>
+<p>Dein Ort bleibt auf diesem Gerät, und dein Gerät rechnet selbst aus, wie nah sie dir kamen. <a href="de/privacy.html">Deine Daten</a></p>
+</main>
+<footer><a href="./">Karte</a><a href="de/privacy.html">Deine Daten</a><a href="de/rules.html">Regeln</a><a href="de/credits.html">Quellen und Lizenzen</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="beluga.html" lang="en" hreflang="en">English</a><b lang="de">Deutsch</b><a href="nl/beluga.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/beluga.html" lang="fr" hreflang="fr">Français</a><a href="ro/beluga.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="beluga.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

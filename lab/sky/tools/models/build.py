@@ -5,6 +5,7 @@
   v/bin/python build.py icons WORK [name ...]           only the small ones for the map
   v/bin/python build.py under WORK [name ...]           planes from straight below, goes right to the website
   v/bin/python build.py pack WORK                       puts the drawings together for the website
+  v/bin/python build.py add WORK name                   one new plane, the last one in air.MODELS: the pictures of all others stay as they are
 
 A satellite or rocket is one picture. A plane is a row of nine: flying away from you, then turning by 22.5 degrees
 to the right each time until it comes towards you; the other half is the mirror image. icons.webp has everything
@@ -134,6 +135,40 @@ def tone(im, gamma, colour, light=1):
     return c
 
 
+def turning(name, work):
+    """The nine views of a plane in one row."""
+    from PIL import Image
+    o = Image.new('RGBA', (FRAME[0] * TURNS, FRAME[1]))
+    for k in range(TURNS):
+        o.paste(Image.open(os.path.join(work, f'{name}-{k}.png')).convert('RGBA'), (k * FRAME[0], 0))
+    return tone(o, .68, .9 if name == 'beluga' else .6)
+
+
+def on_sheet(o, name, work):
+    """Puts the small picture for the map where it belongs on the sheet."""
+    from PIL import Image
+    i, cols = ICONS.index(name), o.width // CELL
+    im = trim(Image.open(os.path.join(work, name + '-icon.png')).convert('RGBA'))
+    k = (CELL - 12) / max(im.size)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    im = tone(im, 1, 1, 1.2) if name in air.MODELS else tone(im, .8, 1.3)
+    o.paste((0, 0, 0, 0), (i % cols * CELL, i // cols * CELL, (i % cols + 1) * CELL, (i // cols + 1) * CELL))
+    o.paste(im, (i % cols * CELL + (CELL - im.width) // 2, i // cols * CELL + (CELL - im.height) // 2))
+
+
+def add(work, name):
+    """One new plane for the website."""
+    from PIL import Image
+    turning(name, work).save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=82, alpha_quality=92, method=6)
+    f = os.path.join(OUT, 'icons.webp')
+    was = Image.open(f).convert('RGBA')
+    o = Image.new('RGBA', (was.width, CELL * -(-len(ICONS) // (was.width // CELL))))
+    o.paste(was, (0, 0))
+    on_sheet(o, name, work)
+    o.save(f, 'WEBP', quality=90, alpha_quality=95, method=6)
+    print(o.size, os.path.getsize(f))
+
+
 def pack(work):
     from PIL import Image
     os.makedirs(OUT, exist_ok=True)
@@ -146,18 +181,11 @@ def pack(work):
         put(im, n)
         book['size'][n] = im.size
     for n in air.MODELS:
-        o = Image.new('RGBA', (FRAME[0] * TURNS, FRAME[1]))
-        for k in range(TURNS):
-            o.paste(Image.open(os.path.join(work, f'{n}-{k}.png')).convert('RGBA'), (k * FRAME[0], 0))
-        put(tone(o, .68, .6), n, 82)
+        put(turning(n, work), n, 82)
     cols = 8
     o = Image.new('RGBA', (CELL * cols, CELL * -(-len(ICONS) // cols)))
-    for i, n in enumerate(ICONS):
-        im = trim(Image.open(os.path.join(work, n + '-icon.png')).convert('RGBA'))
-        k = (CELL - 12) / max(im.size)
-        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-        im = tone(im, 1, 1, 1.2) if n in air.MODELS else tone(im, .8, 1.3)
-        o.paste(im, (i % cols * CELL + (CELL - im.width) // 2, i // cols * CELL + (CELL - im.height) // 2))
+    for n in ICONS:
+        on_sheet(o, n, work)
     put(o, 'icons', 80)
     print(json.dumps(book))
 
@@ -167,5 +195,7 @@ if __name__ == '__main__':
         render(sys.argv[2], sys.argv[3:], sys.argv[1] == 'icons')
     elif sys.argv[1] == 'under':
         under(sys.argv[2], sys.argv[3:])
+    elif sys.argv[1] == 'add':
+        add(sys.argv[2], sys.argv[3])
     else:
         pack(sys.argv[2])

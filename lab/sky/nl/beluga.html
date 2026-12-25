@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nl" data-page="beluga">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/nl/beluga.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/beluga.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/beluga.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/beluga.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/beluga.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/beluga.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/beluga.html">
+<meta name="theme-color" content="#000000">
+<title>Waar is de Beluga nu?</title>
+<meta name="description" content="Airbus heeft zes BelugaXL-vliegtuigen die op een walvis lijken. Deze livekaart laat zien hoeveel er in de lucht zijn, van waar naar waar, wanneer de laatste is geland en hoe dicht er een bij jouw plaats kwam.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/nl/beluga.html">
+<meta property="og:title" content="Waar is de Beluga nu?">
+<meta property="og:description" content="Airbus heeft zes BelugaXL-vliegtuigen die op een walvis lijken. Deze livekaart laat zien hoeveel er in de lucht zijn, van waar naar waar, wanneer de laatste is geland en hoe dicht er een bij jouw plaats kwam.">
+<meta property="og:image" content="https://oradaro.com/art/whale-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Terug naar de kaart</a></header>
+<main>
+<h1>Waar is de Beluga nu?</h1>
+<p class="lead">Airbus brengt vleugels en andere grote onderdelen van fabriek naar fabriek, in vliegtuigen die op een walvis lijken. Hier zie je waar elk toestel is.</p>
+<section id="live">
+<h2 id="live-h">Ze zoeken.</h2>
+<p id="live-s"></p>
+<canvas id="ways" role="img" aria-label="Kaart van West-Europa met de Beluga’s en de routes die ze vlogen"></canvas>
+<button id="again" type="button" hidden></button>
+<p id="flown"></p>
+<ol id="whales"></ol>
+<div id="see" class="more"><h2>Hoe dicht kwamen ze bij jou?</h2>
+<p id="near"><i></i><span id="near-t">We zoeken je omgeving</span><button id="here" type="button">Mijn precieze plek</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<ol id="live-l"></ol>
+<form id="town"><input id="town-q" type="text" placeholder="Je woonplaats" aria-label="Je woonplaats" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<div id="then" class="more" hidden><h2>De laatste vluchten</h2><ol id="flown-l"></ol><button id="more-b" type="button" hidden></button></div>
+<noscript><p>De live lijst heeft JavaScript nodig.</p></noscript>
+<p id="from"><span id="asked"></span> Vluchtgegevens: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. Omtrekken: Natural Earth. Alle tijden zijn in je eigen tijdzone. Deze pagina heeft niets met Airbus te maken.</p>
+</section>
+<a class="go" href="./">Wat is er nu boven je?</a>
+
+<h2>Wat zit er in een Beluga?</h2>
+<p>Onderdelen van vliegtuigen die te groot zijn voor een vrachtwagen: vleugels, staarten en stukken van de romp. De grootste lading is twee vleugels van een Airbus A350 tegelijk, elk 30 meter lang. Hij kan 51 ton dragen. Het hele voorhoofd klapt omhoog, en de onderdelen schuiven er van voren in.</p>
+
+<h2>Hoe groot is hij?</h2>
+<img class="shot" src="art/whale.webp" width="1280" height="620" loading="lazy" alt="Een Airbus BelugaXL: wit, met het voorhoofd van een walvis, een oog en een glimlach">
+<p>Hij is 63 meter lang en van vleugeltip tot vleugeltip 60 meter breed. Alleen de romp is al 8,8 meter breed. Die van een A380, het grootste passagiersvliegtuig, is 7,1 meter.</p>
+
+<h2>Hoeveel Beluga’s zijn er?</h2>
+<p>Zes van de soort die nu het meest vliegt, de BelugaXL. De eerste ging in januari 2020 aan het werk. Daarvoor waren er vijf van een oudere soort, de BelugaST. Een daarvan staat sinds juni 2026 in een museum in Toulouse, en vanaf midden 2027 wil Airbus zonder ze verder. Vliegt een van de laatste, dan zie je hem ook op deze pagina.</p>
+
+<h2>Waar vliegt hij heen?</h2>
+<p>Meestal tussen dezelfde paar plekken: de fabrieken van Airbus in Frankrijk, Duitsland, Groot-Brittannië en Spanje. In Broughton in Wales worden de vleugels gemaakt, in Bremen krijgen ze hun kleppen, en in Toulouse en Hamburg worden hele vliegtuigen in elkaar gezet. Als de fabrieken rusten, in het weekend en rond de feestdagen, rusten de Beluga’s meestal ook.</p>
+
+<h2>Waarom lacht hij?</h2>
+<p>Airbus liet zijn eigen mensen kiezen hoe hij beschilderd wordt. Bijna 21.000 van hen stemden, en de walvis met twee ogen en een glimlach won.</p>
+
+<h2>Hoe weet deze pagina waar ze zijn?</h2>
+<p>Vliegtuigen zeggen via de radio waar ze zijn. Vrijwilligers met kleine ontvangers horen dat en delen het. Onze server schrijft daaruit elke vlucht van de Beluga’s op. Hij kijkt om de paar minuten opnieuw, en elke minuut zolang er een in de lucht is. Dicht bij een klein vliegveld hoort soms niemand ze tot op de grond. Dan kan de tijd van een landing er een paar minuten naast zitten.</p>
+
+<h2>De hemel in je kamer</h2>
+<p>Op een tv, een oude tablet of een telefoon toont Oradaro de vliegtuigen boven je in grote letters en wanneer het ruimtestation weer komt. Eén knop maakt daar je hele hemel van: de sterren, het ruimtestation en de vliegtuigen, zoals ze er op dat moment echt staan. Gratis zolang we het testen.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In grote letters</b>Altijd het vliegtuig boven je</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Tussen de sterren</b>Alle vliegtuigen om je heen</a>
+</div>
+
+<h2>Meer vragen</h2>
+<ul class="asks">
+<li><a href="nl/plane.html">Welk vliegtuig vliegt er nu boven mij?</a></li>
+<li><a href="nl/helicopter.html">Welke helikopter vliegt er nu boven mij?</a></li>
+<li><a href="nl/station.html">Wanneer is het ISS vanavond te zien?</a></li>
+<li><a href="nl/starlink.html">Een rij lichtjes in de lucht: was dat Starlink?</a></li>
+<li><a href="nl/light.html">Wat was dat licht in de lucht?</a></li>
+<li><a href="nl/rocket.html">Wanneer wordt de volgende raket gelanceerd?</a></li>
+<li><a href="nl/eclipse.html">Zonsverduistering op 2 augustus 2027: wat zie jij?</a></li>
+<li><a href="nl/astronauts.html">Hoeveel mensen zijn er nu in de ruimte?</a></li>
+<li><a href="nl/moon.html">Wanneer vliegt het ruimtestation bij mij voor de maan langs?</a></li>
+</ul>
+
+<h2>Goed om te weten</h2>
+<p>Je plek blijft op dit apparaat, en je apparaat rekent zelf uit hoe dicht ze bij je kwamen. <a href="nl/privacy.html">Je gegevens</a></p>
+</main>
+<footer><a href="./">Kaart</a><a href="nl/privacy.html">Je gegevens</a><a href="nl/rules.html">Regels</a><a href="nl/credits.html">Bronnen en licenties</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="beluga.html" lang="en" hreflang="en">English</a><a href="de/beluga.html" lang="de" hreflang="de">Deutsch</a><b lang="nl">Nederlands</b><a href="fr/beluga.html" lang="fr" hreflang="fr">Français</a><a href="ro/beluga.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="beluga.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -95,5 +95,5 @@ export function paint(box, l, now, name) {
   if (on) { const w = on.parentNode; w.querySelector('.say').textContent = films(l, now).say; while (w.nextSibling) w.nextSibling.remove(); box.append(...rest); } else box.replaceChildren(...[watch(l, now), ...rest].filter(Boolean));
 }
 // On the card of a space station: the way to the page about the people who live there
-export function aboard(box) { if (box.key === 'crew') return; const a = el('a', '', tr('Who is on board right now?')), l = el('p', 'links'); a.href = page('astronauts'); l.append(a); box.key = box.is = 'crew'; box.replaceChildren(l); }
+export function leads(box, name, text) { if (box.key === name) return; const a = el('a', '', text), l = el('p', 'links'); a.href = page(name); l.append(a); box.key = box.is = name; box.replaceChildren(l); } // one link to a page of its own: who is on board, where the other whale planes are
 export function clear(box) { if (box.key) { box.key = box.is = ''; box.replaceChildren(); } } // this also ends a video

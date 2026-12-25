@@ -1,6 +1,7 @@
 // "Share": a picture of what is over somebody at this moment, and a link that opens the same thing for a friend.
-// The picture is painted here, on the device, and nothing of it goes to our server. Neither the picture nor the link says where somebody is.
-import { tr } from './tongue.js';
+// The picture is painted here, on the device. A messenger shows one under the link, too, and gets it from our server: for a single thing there is a ready one, and for
+// somebody's sky the server paints it from a list of what stands where in the picture. The page sends that list only when somebody really shares it. Neither says where somebody is.
+import { tr, lang } from './tongue.js';
 import { drawLogo } from './brand.js';
 import { count } from './count.js';
 import { drawAbove, drawPlane, big, fit, isPlane, ready } from './things.js';
@@ -33,6 +34,7 @@ export async function poster(what) {
       const a = all[i], b = all[j], dx = a.x - b.x || .1, dy = a.y - b.y || .1, d = Math.hypot(dx, dy), f = ((a.w + b.w) * .46 - d) / d * .25; if (f <= 0) continue; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f;
       for (const o of [a, b]) { const h = Math.hypot(o.x, o.y), m = r - o.w * .54; if (h > m) { o.x *= m / h; o.y *= m / h; } }
     }
+    what.placed = all.map((s) => [s.thing, s.x / r, s.y / r, s.turn / Math.PI * 180, s.w / r]);
     for (const s of all) for (const k of ['source-over', 'lighter']) { x.globalCompositeOperation = k; x.globalAlpha = k === 'lighter' ? .45 : 1; drawAbove(x, s.thing, at[0] + s.x, at[1] + s.y, s.w, s.turn); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; // a little brighter, on black
   } else if (isPlane(what.thing)) drawPlane(x, what.thing, ...at, r * 2.4, what.face || 68, 0);
   else { const [w, h] = fit(what.thing, r * 2.14, r * 1.74); x.drawImage(await ready(what.thing), at[0] - w / 2, at[1] - h / 2, w, h); }
@@ -41,23 +43,35 @@ export async function poster(what) {
   return c;
 }
 
+/* ---------- the link ---------- */
+// oradaro.com/now/iss?iss.de opens the map with that on it. Behind the question mark: which ready picture the messenger shows, and the language of its words
+export const address = (name, thing) => { const more = [thing, lang === 'en' ? '' : lang].filter(Boolean).join('.'); return `${location.origin}/now/${name}${more ? '?' + more : ''}`; };
+// Somebody's sky gets a number of its own: this minute, so that our server knows whether the list can still be on its way, and six letters by chance. t: the time that stands in the picture
+export function ownSky(t, twelve, right) {
+  const id = (Math.floor(right / 6e4) % 36 ** 4).toString(36).padStart(4, '0') + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join(''), d = new Date(t), h = d.getHours(), two = (n) => String(n).padStart(2, '0');
+  return { link: `${location.origin}/now/sky-${id}`, list: { id, l: lang, at: twelve ? `${h % 12 || 12}:${two(d.getMinutes())} ${h < 12 ? 'AM' : 'PM'}` : `${two(h)}:${two(d.getMinutes())}`, day: [d.getFullYear(), d.getMonth() + 1, d.getDate()] } };
+}
+function tell(what) { // for the messenger, which asks for the picture a moment later
+  if (!what.list || !what.placed || what.told) return; what.told = true; const s = {}; for (const [k, ...v] of what.placed) (s[k] ||= []).push(...v.map((n, i) => Math.round(i === 2 ? ((n + 180) % 360 + 360) % 360 - 180 : n * 1000)));
+  const send = (n) => fetch('/now/share', { method: 'POST', keepalive: true, body: JSON.stringify({ ...what.list, s }) }).then((r) => r.ok || r.status < 500 || Promise.reject(), () => Promise.reject()).catch(() => n && setTimeout(() => send(n - 1), 1500)); send(2);
+}
+
 /* ---------- the window ---------- */
 export function makeShare() {
   let box = null, url = ''; const close = () => box && box.close(), hand = () => matchMedia('(pointer: coarse)').matches; // a phone or a tablet has a menu of its own for this. On a computer that one is small and odd: there the link is copied
   // what: as for poster(), and text and link for the friend
   function open(what) {
     if (!box) { box = el('dialog'); box.id = 'share'; box.addEventListener('click', (e) => { if (e.target === box) close(); }); box.addEventListener('close', () => { URL.revokeObjectURL(url); url = ''; }); document.body.append(box); }
-    const x = el('button', 'text close', tr('Close')), h = el('h1', '', tr('Share')), im = el('img'), p = el('p', 'lead', what.text + ' '), a = el('b', '', what.link.replace(/^https?:\/\//, '')), link = el('button', 'main'), pic = el('button', 'soft'), say = el('p', 'dim', tr("It doesn't show where you are.")), menu = hand() && !!navigator.share;
+    const x = el('button', 'text close', tr('Close')), h = el('h1', '', tr('Share')), im = el('img'), p = el('p', 'lead', what.text + ' '), a = el('b', '', what.link.replace(/^https?:\/\//, '')), link = el('button', 'main'), pic = el('button', 'soft'), say = el('p', 'dim', tr('The link shows this picture, but not where you are.')), menu = hand() && !!navigator.share;
     for (const b of [x, link, pic]) b.type = 'button'; x.onclick = close; h.id = 'share-h'; h.tabIndex = -1; h.autofocus = true; box.setAttribute('aria-labelledby', h.id); p.append(a); say.setAttribute('role', 'status'); im.alt = [what.n, what.head, what.sub].filter(Boolean).join(' '); im.width = W; im.height = H;
     let file = null; const made = poster(what).then((c) => new Promise((r) => c.toBlob(r, 'image/jpeg', .92))).then((b) => { file = new File([b], 'oradaro.jpg', { type: b.type }); URL.revokeObjectURL(url); im.src = url = URL.createObjectURL(b); });
     const files = () => { try { return menu && !!navigator.canShare && navigator.canShare({ files: [file || new File(['x'], 'oradaro.jpg', { type: 'image/jpeg' })] }); } catch { return false; } }; let told = false; const sent = () => { if (!told) count('share', true); told = true; };
-    const copy = async () => { let ok = true; try { await navigator.clipboard.writeText(what.link); } catch { getSelection().selectAllChildren(a); ok = document.execCommand('copy'); } if (!ok) return void (say.textContent = tr('Copy the link above.')); sent(); link.textContent = tr('Copied'); say.textContent = tr('Now paste it wherever you like.'); };
-    const out = async (what1, or, then = close) => { try { await navigator.share(what1); sent(); then(); } catch (e) { if (e.name !== 'AbortError') or(); } }; // AbortError: they changed their mind
-    // The picture that stands here is what they want to send, so it comes first. On Android its words and the link go with it. On the iPhone they can't: there WhatsApp and
-    // others take either a picture or words, and the picture would be gone. So the link comes after it, as a second message.
-    const first = files(), both = first && !apple, next = () => { pic.remove(); link.className = 'main'; say.textContent = tr('Now the link, so that one tap opens it.'); };
-    link.textContent = !menu ? tr('Copy the link') : both ? tr('Send only the link') : tr('Send the link'); link.onclick = () => (menu ? out({ text: what.text, url: what.link }, copy) : copy()); if (first) { pic.className = 'main'; link.className = 'soft'; }
-    const keep = () => { save(file, file.name); sent(); say.textContent = tr('The picture is in your downloads.'); }; pic.textContent = both ? tr('Send picture and link') : first ? tr('Send the picture') : tr('Save the picture'); if (inApp && !first) { pic.hidden = true; say.textContent = tr('Hold your finger on the picture to save it.'); } pic.onclick = async () => { await made; if (!files()) keep(); else if (both) out({ files: [file], text: `${what.text} ${what.link}` }, keep); else out({ files: [file] }, keep, next); };
+    const copy = async () => { tell(what); let ok = true; try { await navigator.clipboard.writeText(what.link); } catch { getSelection().selectAllChildren(a); ok = document.execCommand('copy'); } if (!ok) return void (say.textContent = tr('Copy the link above.')); sent(); link.textContent = tr('Copied'); say.textContent = tr('Now paste it wherever you like.'); };
+    const out = async (what1, or) => { if (what1.text) tell(what); try { await navigator.share(what1); sent(); close(); } catch (e) { if (e.name !== 'AbortError') or(); } }; // AbortError: they changed their mind
+    // Both have to arrive. On Android the picture goes with the words and the link below it. On the iPhone WhatsApp and others take either a picture or words and the other would
+    // be gone, so there the link goes, and the messenger shows the picture under it.
+    const first = files() && !apple; link.textContent = !menu ? tr('Copy the link') : first ? tr('Send only the link') : tr('Send picture and link'); link.onclick = () => (menu ? out({ text: what.text, url: what.link }, copy) : copy()); if (first) { pic.className = 'main'; link.className = 'soft'; }
+    const keep = () => { save(file, file.name); sent(); say.textContent = tr('The picture is in your downloads.'); }; pic.textContent = first ? tr('Send picture and link') : files() ? tr('Send only the picture') : tr('Save the picture'); if (inApp && !files()) { pic.hidden = true; say.textContent = tr('Hold your finger on the picture to save it.'); } pic.onclick = async () => { await made; if (!files()) keep(); else out({ files: [file], ...(first ? { text: `${what.text} ${what.link}` } : {}) }, keep); };
     const s = el('div', 'softs'); if (first) s.append(pic, link); else s.append(link, pic); const t = el('div', 'say'); t.append(p, s, say); box.replaceChildren(h, x, im, t); if (!box.open) box.showModal(); box.scrollTop = 0; h.focus(); return made;
   }
   return { open, close, get isOpen() { return !!box && box.open; } };

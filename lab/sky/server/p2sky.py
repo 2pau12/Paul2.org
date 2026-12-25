@@ -1232,7 +1232,24 @@ def half_up(v):
     return math.floor(v + .5)  # as the page's own packer rounds
 
 
-def pack_sats(active, visual, now):
+def navigation(o):
+    return KINDS[kind_of(o["OBJECT_NAME"], o["MEAN_MOTION"])] == "navigation"
+
+
+def sign_of(o, gps, others):
+    """What the page reads behind the name of a navigation satellite that no phone uses now: [-] no longer in use, [S] not yet, [B] and [P] kept for something else.
+
+    gps: the numbers of the GPS satellites in use, None when nobody told us. others: number -> sign, from the catalogue, see get_about().
+    """
+    if re.match(r"NAVSTAR|GPS", o["OBJECT_NAME"]):
+        if not gps or int(o["NORAD_CAT_ID"]) in gps:
+            return ""
+        return " [S]" if int(o["OBJECT_ID"][:4]) >= datetime.now(timezone.utc).year - 1 else " [-]"
+    sign = others.get(o["NORAD_CAT_ID"]) if navigation(o) else None
+    return f" [{sign}]" if sign else ""
+
+
+def pack_sats(active, visual, now, gps=None, others={}):  # noqa: B006 - it is only read
     """The satellites as the page reads them (see pack.js): numbers column by column, then names."""
     rows, bright = {}, set()
     for text, mark in ((active, False), (visual, True)):
@@ -1254,8 +1271,34 @@ def pack_sats(active, visual, now):
     num = lambda name, m: col([half_up(float(rows[k][name]) * m) for k in use])  # noqa: E731
     body = [b"SKY1", struct.pack("<III", n, int(now), base), col([int(k) for k in use]), col([half_up((ms[k] - base * 1000) / 10) for k in use]),
             num("MEAN_MOTION", 1e8), num("ECCENTRICITY", 1e8), num("INCLINATION", 1e4), num("RA_OF_ASC_NODE", 1e4), num("ARG_OF_PERICENTER", 1e4), num("MEAN_ANOMALY", 1e4), col([float(rows[k]["BSTAR"]) for k in use], "f"),
-            bytes((128 if k in bright else 0) | kind_of(rows[k]["OBJECT_NAME"], rows[k]["MEAN_MOTION"]) for k in use), "\n".join(rows[k]["OBJECT_NAME"].strip() + "\t" + rows[k]["OBJECT_ID"] for k in use).encode()]
+            bytes((128 if k in bright else 0) | kind_of(rows[k]["OBJECT_NAME"], rows[k]["MEAN_MOTION"]) for k in use), "\n".join(rows[k]["OBJECT_NAME"].strip() + sign_of(rows[k], gps, others) + "\t" + rows[k]["OBJECT_ID"] for k in use).encode()]
     return b"".join(body), [rows[k] for k in use]
+
+
+def small(name, what=None):
+    """A short list on the disk. With `what` it is written, without it is read; None: there is none yet."""
+    path = os.path.join(DIR, name + ".json")
+    if what is not None:
+        return put(path, json.dumps(what).encode())
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def gps_in_use():
+    """The numbers of the GPS satellites that phones can use now. CelesTrak's list of them is right sooner than its catalogue. When it doesn't answer, the list of last time counts."""
+    try:
+        s, b, _ = get("https://celestrak.org/NORAD/elements/gp.php?GROUP=gps-ops&FORMAT=csv", timeout=60)
+        use = [int(o["NORAD_CAT_ID"]) for o in csv.DictReader(io.StringIO(b.decode("utf-8", "replace")))] if s == 200 else []
+        if 24 <= len(use) <= 40:
+            small("gps", use)
+        else:
+            say("GPS satellites in use: CelesTrak answered", s, "with", len(use))
+    except (OSError, ValueError, KeyError) as e:
+        say("GPS satellites in use:", e)
+    return small("gps")
 
 
 def get_sats():
@@ -1266,7 +1309,7 @@ def get_sats():
         if s != 200:
             raise RuntimeError(f"CelesTrak answered {s}: {b[:80]!r}")
         text.append(b.decode("utf-8", "replace"))
-    raw, rows = pack_sats(*text, time.time())
+    raw, rows = pack_sats(*text, time.time(), gps_in_use(), small("rests") or {})
     put(os.path.join(LIVE, "sats.gz"), gzip.compress(raw, 9, mtime=0))
     put(os.path.join(DIR, "sats.json.gz"), gzip.compress(json.dumps(rows).encode(), 6))
     sky.load(rows)
@@ -1479,8 +1522,10 @@ def get_about():
     if s != 200:
         raise RuntimeError(f"CelesTrak's catalogue answered {s}")
     with gzip.open(os.path.join(DIR, "sats.json.gz"), "rt") as f:
-        have = {int(r["NORAD_CAT_ID"]) for r in json.load(f)}
-    trips, own, dead, top = {}, {}, [], 0
+        rows = json.load(f)
+    have, ways = {int(r["NORAD_CAT_ID"]) for r in rows}, {int(r["NORAD_CAT_ID"]) for r in rows if navigation(r)}
+    del rows
+    trips, own, dead, top, rests = {}, {}, [], 0, {}
     for o in csv.DictReader(io.StringIO(b.decode("utf-8", "replace"))):
         k = int(o["NORAD_CAT_ID"])
         top = max(top, k)
@@ -1492,10 +1537,13 @@ def get_about():
             own.setdefault(o["OWNER"], []).append(k)
         if o["OPS_STATUS_CODE"] == "-":
             dead.append(k)
+        if k in ways and o["OPS_STATUS_CODE"] in ("-", "S", "B", "P"):
+            rests[k] = o["OPS_STATUS_CODE"]
     if len(trips) < 800:
         raise ValueError(f"too few launches in the catalogue: {len(trips)}")
     own.setdefault("", []).extend(sorted(have))  # not in the catalogue yet
     put(os.path.join(LIVE, "about.json"), json.dumps({"made": int(time.time() * 1000), "top": top, "trips": trips, "own": own, "dead": dead}, separators=(",", ":")).encode())
+    small("rests", rests)
     say("catalogue:", len(trips), "launches")
 
 
@@ -2452,7 +2500,7 @@ def launches_job():
 
 
 def about_job():
-    if age("about.json") > 86400 - 60:
+    if age("about.json") > 86400 - 60 or small("rests") is None:
         get_about()
 
 

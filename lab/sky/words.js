@@ -42,6 +42,7 @@ const FLEET = [
   [/^STARLINK/, tr("One of SpaceX's internet satellites.")], [/^ONEWEB/, tr('One of the OneWeb internet satellites.')], [/^(KUIPER|LEO-\d{4}|AMAZON(?!AS|IA))/, tr("One of Amazon's internet satellites.")],
   [/^QIANFAN/, tr('One of the Chinese Qianfan internet satellites.')], [/^(HULIANWAN|GUOWANG)/, tr('One of the Chinese Guowang internet satellites.')], [/^RASSVET/, tr('One of the Russian Rassvet internet satellites.')], [/^O3B/, tr('An internet satellite for ships, islands and remote places.')],
   [/^(SPACEMOBILE|BLUEBIRD)/, tr('A satellite with a huge flat antenna, made to reach ordinary phones. One of the brightest up there.')], [/^LYNK/, tr('It reaches ordinary phones where there is no mast.')],
+  [/^(NAVSTAR|GPS).*\[-\]$/, tr('An old GPS satellite, no longer in use.')], [/^(NAVSTAR|GPS).*\[S\]$/, tr('A new GPS satellite, not in use yet.')],
   [/^NAVSTAR|^GPS/, tr('A GPS satellite. Your phone may be using it right now to know where it is.')], [/GALILEO|^GSAT0/, tr('A Galileo satellite, the European GPS. Your phone may be using it right now.')], [/^BEIDOU/, tr('A BeiDou satellite, the Chinese GPS.')],
   [/GLONASS/, tr('A GLONASS satellite, the Russian GPS.')], [/^(IRNSS|NVS)/, tr('A NavIC satellite, the Indian GPS.')], [/^QZS/, tr('A Japanese satellite that makes GPS more exact there.')],
   [/^HST/, tr('The Hubble Space Telescope, up there since 1990.')], [/^CXO/, tr("Chandra, NASA's space telescope for X-rays, up there since 1999.")], [/^XMM/, tr('A European space telescope for X-rays, up there since 1999.')],
@@ -59,6 +60,8 @@ const KIND_WORDS = { station: tr('Part of a space station, or a ship visiting on
 // The catalogue writes everything in capitals. Words become words again, short codes like USA or MSG stay.
 const CODES = /^(GLONASS|AEHF|ASBM|GOES|NOAA|IRNSS|SOHO|WGS|SBIRS|GSAT|INSAT|GISAT|SMAP|GRACE|COSMO|CBERS|AMOS|QZS|KOMPSAT|EWS|XMM|TESS|CXO)$/, SHORT = /^(SAT|SUN|SKY|AIR|ICE|ION|RED|DOT|BOB|CAN|THE|OF|EL|LA|DE|AL|AM|AT|DAS|EYE|FOX|ONE|SEA|STAR|SES)$/;
 const readable = (s) => s.replace(/[A-Z]+/g, (w) => (CODES.test(w) || w === 'SES' || (w.length < 4 && !SHORT.test(w)) || !/[AEIOUY]/.test(w) ? w : cap(w.toLowerCase())));
+// The sign behind the name of a navigation satellite comes from our server: [-] no longer in use, [S] not yet, [B] and [P] kept for something else. No phone finds its way with those.
+export const rests = (name) => / \[[-BPS]\]$/.test(name), first = (text) => text.replace(/\. .*/, '.'); // first: only its first sentence
 export function satWords(name, kind, year) {
   const n = name.replace(/\s+/g, ' ').trim();
   const said = (x) => FLEET.find((f) => f[0].test(x))[1];
@@ -73,7 +76,8 @@ export function satWords(name, kind, year) {
   const ham = /\([A-Z]O-\d{1,3}\)|^XW-\d/.test(n), sign = n.match(/\((RS\d\dS?\d?)\)/); // the numbers of OSCAR, the hobby radio satellites, all end with O: AO-7, FO-29
   const dtc = /\[DTC\]/.test(n), ob = n.match(/^(.*?) OBJECT ([A-Z]+)$/); if (ob) return { title: tr('New satellite {0}', ob[2]), what: tr('It came up with {0} and has no public name yet.', cap(ob[1].toLowerCase())) };
   const nice = n.replace(/\s*\[(DTC|\+|-|P|S|B|D)\]/g, '').replace(/^STARLINK-/, 'Starlink ').replace(/^HULIANWANG DIGUI-/, 'Guowang ').replace(/^HULIANWAN GAOGUI-0?(\d+).*/, (_, x) => tr('Guowang {0} high up', x)).replace(/^UFO (\d)/, 'UHF Follow-On $1').replace(/ \[GLONASS[^\]]*\]/, ' (GLONASS)').replace(/^CXO$/, () => tr('Chandra X-ray telescope')).replace(/^FGRST.*/, () => tr('Fermi space telescope')).replace(/^HULIANWANG JISHU SHIYAN (.*)/, (_, x) => tr('Guowang test {0}', x)).replace(/^ONEWEB-/, 'OneWeb ').replace(/^KUIPER-/, 'Kuiper ').replace(/^NAVSTAR (\d+).*/, (_, x) => tr('GPS satellite {0}', x)).replace(/^COSMOS/, 'Kosmos').replace(/^SPACEMOBILE-/, 'BlueBird ');
-  return { title: /[a-z]/.test(nice) ? nice.replace(/\(([A-Z]{4,})(?=[ )-])/g, (m, a) => '(' + readable(a)) : readable(nice), what: dtc ? tr("One of SpaceX's satellites that reach ordinary phones, where there is no mast.") : f ? f[1] : ham ? tr('It carries a radio for hobby radio operators.') : sign && kind === 'other' ? tr('A small satellite. Its call sign on the radio is {0}.', sign[1]) : KIND_WORDS[kind] || KIND_WORDS.other, quiet: /^ENVISAT/.test(n), phone: /^(NAVSTAR|GPS|GSAT0)|GALILEO/.test(n) };
+  const gps = /^(NAVSTAR|GPS)/.test(n), off = rests(n), fam = f && (off && !gps ? `${first(f[1])} ${tr('This one is not used for navigation right now.')}` : f[1]);
+  return { title: /[a-z]/.test(nice) ? nice.replace(/\(([A-Z]{4,})(?=[ )-])/g, (m, a) => '(' + readable(a)) : readable(nice), what: dtc ? tr("One of SpaceX's satellites that reach ordinary phones, where there is no mast.") : fam || (ham ? tr('It carries a radio for hobby radio operators.') : sign && kind === 'other' ? tr('A small satellite. Its call sign on the radio is {0}.', sign[1]) : KIND_WORDS[kind] || KIND_WORDS.other), quiet: /^ENVISAT/.test(n), off, phone: !off && (gps || /^GSAT0|GALILEO/.test(n)) };
 }
 // Rough brightness 1000 km away and half lit; smaller is brighter. Used only to say bright, average or faint.
 export function satStd(name) {

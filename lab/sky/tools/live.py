@@ -3,9 +3,12 @@
     python3 lab/sky/tools/live.py [https://oradaro.com]
 
 By hand on one of GitHub's computers: Actions > Oradaro on an iPhone > Run workflow > part: live."""
+import gzip
 import json
 import math
 import os
+import re
+import struct
 import sys
 import time
 import urllib.error
@@ -62,8 +65,21 @@ def wide(name, *place, seconds=8):
         time.sleep(j["wait"] / 1000)
 
 
+def satellites(code, body):
+    """The list of all satellites: young, long enough, and it knows which GPS satellites are in use. Their names end with a sign when they aren't."""
+    b = gzip.decompress(body) if code == 200 else b""
+    if b[:4] != b"SKY1":
+        return False
+    n, made = struct.unpack("<II", b[4:12])
+    gps = [x for x in b[16 + 37 * n:].decode().split("\n") if x.startswith("NAVSTAR")]
+    use = [x for x in gps if not re.search(r" \[[-BPS]\]\t", x)]
+    print(f"      {n} satellites, {(time.time() - made) / 3600:.1f} hours old, {len(use)} of {len(gps)} GPS satellites in use")
+    return n > 8000 and time.time() - made < 8 * 3600 and 24 <= len(use) <= 40
+
+
 for p in ("/", "/app.js", "/app.css", "/theme.js", "/art/earth-day-small.webp", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/plane.html", "/de/helicopter.html", "/station.html", "/fr/starlink.html", "/light.html", "/rocket.html", "/nl/eclipse.html", "/astronauts.html", "/near.js", "/above.js", "/tonight.js", "/liftoff.js", "/eclipse.js", "/shadow.js", "/crew.js", "/data/below.json", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
     ask(p)
+ask("/live/sats.gz", "the satellites", satellites)
 ask("/live/crew.json", "who is in space, asked in the last twelve hours", lambda code, body: code == 200 and time.time() - json.loads(body)["made"] / 1000 < 43200)
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
 ask("/now/oops", "a fault is taken (tools/oops.py shows it ten minutes later)", data=b'{"what":"test of the live check","at":"","page":"/"}')

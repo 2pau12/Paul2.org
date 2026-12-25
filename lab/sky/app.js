@@ -220,7 +220,7 @@ export function overNow(t) { // every satellite above the horizon
 // and the address loses it as soon as something else is looked at: otherwise it would come back with every reload.
 const link = { find: (new URLSearchParams(location.search).get('find') || '').slice(0, 60), k: '' };
 function linked() {
-  const i = link.find && !S.sel && page === 'sats' && !document.querySelector('dialog[open]') ? satNamed(link.find, { S, title: satTitle, skip: visitor }) : -1; link.find = ''; if (i < 0) return false;
+  const i = link.find && !S.sel && page === 'sats' && !document.querySelector('dialog[open]') ? satNamed(link.find, { S, title: satTitle, skip: visitor, family }) : -1; link.find = ''; if (i < 0) return false;
   link.k = `sat ${S.sats.ids[i]}`; select({ kind: 'sat', i }, true); return true;
 }
 function unlink() { const u = new URL(location.href); if (S.sel && S.sel.kind === 'sat' && link.k === `sat ${S.sats.ids[S.sel.i]}`) return; if (u.searchParams.has('find')) { u.searchParams.delete('find'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } }
@@ -533,7 +533,7 @@ function paintCard() {
   const o = S.sel; if (!o) return; if (marks.owns(o)) return marks.paint(o); const t = now(), f = [], go = $('#card-go'), fo = $('#card-follow'), nx = $('#card-next'); let title = '', what = '', tale = '', st = null, see = null, src = '', r = null, pic = null, rocket = null, trip = null, crew = false; nx.replaceChildren(); fo.hidden = false;
   if (o.kind === 'sat') {
     if (!S.k1) return; const w = satTitle(o.i), date = new Date(t), a = o.about; r = satHere(o.i, t); if (!r) return select(null); title = w.title; const name = S.sats.names[o.i]; crew = /^(ISS( \(|$)|CSS)/.test(name); const m = about.more(name, KINDS[S.sats.flag[o.i] & 127]), b = about.born(S.sats.ids[o.i], S.sats.cospar[o.i], name), old = !!b && b.dead && KINDS[S.sats.flag[o.i] & 127] !== 'rocket';
-    if (old) { st = { head: tr('It no longer works.'), say: w.quiet ? '' : tr('It just keeps circling.') }; what = w.phone ? w.what.replace(/\. .*/, '.') : w.what; } else { what = m && m.what || w.what; tale = m ? m.more : ''; if (visitor(o.i)) st = { head: '', say: moored(o.i) ? tr('Right now it is at the space station.') : tr('Right now it flies on its own.') }; } what += (a && Math.abs(a.minutes - 1436) < 8 && Math.abs(r.high - 35786) < 300 && a.tilt < 20 ? ' ' + (a.tilt < 2 ? tr('It goes round as fast as the Earth turns, so it always stays above the same place.') : tr('It goes round as fast as the Earth turns, so it always stays above the same part of it.')) : '');
+    if (old) { st = { head: tr('It no longer works.'), say: w.quiet ? '' : tr('It just keeps circling.') }; what = w.phone || w.off ? W.first(w.what) : w.what; } else { what = m && m.what || (w.phone && r.alt < 0 ? W.first(w.what) : w.what); tale = m ? m.more : ''; if (visitor(o.i)) st = { head: '', say: moored(o.i) ? tr('Right now it is at the space station.') : tr('Right now it flies on its own.') }; } what += (a && Math.abs(a.minutes - 1436) < 8 && Math.abs(r.high - 35786) < 300 && a.tilt < 20 ? ' ' + (a.tilt < 2 ? tr('It goes round as fast as the Earth turns, so it always stays above the same place.') : tr('It goes round as fast as the Earth turns, so it always stays above the same part of it.')) : '');
     see = T.seeSat({ name: S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(T.sunFixed(date), r.p), bright: shines(o.i) }, lightAt(t), T.veil(cloud(t)), date, S.spot);
     f.push([tr('Height'), highWords(r.high)], [tr('Speed'), a && a.kms ? tr('{0} km/h', Math.round(a.kms * 360) * 10) : ''], [tr('From you'), W.far(r.km)], [tr('Where to look'), r.alt > 0 ? W.whereWords(r) : ''], [tr('Once round the Earth'), a ? (a.minutes < 200 ? W.nf(a.minutes) + ' min' : tr('{0} hours', W.nf(a.minutes / 60, a.minutes < 1300 ? 1 : 0))) : ''], [tr('Launched'), b && b.day || String(yearOf(S.sats.cospar[o.i]) || '')], [tr('Launched from'), b ? b.from : ''], [tr('Belongs to'), b ? b.by : ''], [tr('Up there now'), about.family(name, S.sats.names)]);
     src = (a ? tr('Worked out from its orbit, measured {0} {0?hour|hours} ago.', Math.max(1, Math.round((real() - a.epoch) / 36e5))) : '') + (isLike(name) ? ' ' + tr('The picture shows a typical one of its kind, not exactly this one.') : '');
@@ -680,18 +680,27 @@ async function clockCheck() { // the phone's clock against a server's: a minute 
 /* ---------- search ---------- */
 // The town a place belongs to. The list is loaded when somebody needs it.
 function near(lat, lon) { if (!townsReady()) loadTowns().then(() => { if (townsReady() && S.sel) paintCard(); }); return townAt(lat, lon); }
+// Whoever types "gps" or "starlink" means all of them: how many are above the horizon now, and which. The highest comes first, the old ones that no longer work last.
+function family(typed) {
+  const f = about.called(typed), t = now(), l = []; if (!f) return null; const up = new Map(overNow(t).map((o) => [o.i, o.up / o.km]));
+  S.sats.names.forEach((name, i) => { if (f[0].test(name) && !visitor(i)) l.push({ i, off: W.rests(name), up: up.get(i) || 0 }); }); if (!l.length) return null; l.sort((a, b) => a.off - b.off || b.up - a.up);
+  const n = l.filter((o) => o.up && !o.off).length, w = satTitle(l[0].i), say = n > 1 ? tr('{0} are above your horizon right now.', f[1](n)) + (w.phone && n > 3 ? ' ' + tr('Your phone needs four such satellites to know where it is.') : '') : n ? tr('One of these is above your horizon right now.') : tr('None of these is above your horizon right now.');
+  return { list: l.slice(0, n > 14 ? 8 : Math.max(6, n)).map((o) => o.i), note: live() ? say : '' };
+}
 function find() {
   const ol = $('#hits'), text = $('#q').value, only = !!S.sel && S.sel.kind === 'put'; $('#q-x').hidden = !text; // moving a marker: only places
   const to = (lat, lon, zoom, how, name) => () => { if (only) return void flyTo({ center: [lon, lat], zoom, duration: 1300 }); stand(lat, lon, name, how); };
   const found = search(text, {
-    S, only, title: satTitle, skip: visitor,
+    S, only, title: satTitle, skip: visitor, family,
     planes: S.planes.list.map((p) => { const w = W.planeWords(p); return { keys: [p.flight, w.flight, p.reg, w.title, p.hex], way: air.route(p), row: () => ({ pic: inside(planeThing(p), 60, 40), name: w.title, sub: air.route(p) ? tr('Plane from {0}', air.route(p)) : w.id, go: () => select({ kind: 'plane', hex: p.hex }, true) }) }; }),
     rockets: soon().map((l) => ({ keys: [l.n, rocketName(l), l.from, l.by], row: () => ({ pic: inside(rocketThing(rocketName(l)), 60, 44), name: rocketName(l), sub: tr('Rocket, {0}, from {1}', l.exact === 'DAY' ? launchDay(l) : W.day(l.t, Date.now(), true), padName(l)), go: () => select({ kind: 'rocket', id: idOf(l) }, true) }) })),
-    sat: (i) => { const w = satTitle(i); return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.what, go: () => select({ kind: 'sat', i }, true) }; },
+    sat: (i, many) => { // no phone hears a satellite that is below the horizon
+      const w = satTitle(i), r = many || w.phone ? satHere(i, now()) : null, up = !r || r.alt > 0; return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.off ? w.what : up ? (many && r ? W.whereWords(r) : w.what) : `${W.first(w.what)} ${tr('Below your horizon')}.`, go: () => select({ kind: 'sat', i }, true) };
+    },
     town: (t, name, land) => ({ pic: pin().el, name, sub: only ? land : tr("{0}. See what's above it", land), go: to(t.lat, t.lon, 12.5, 'town', t.en) }),
     point: (a, b) => ({ pic: pin().el, name: `${a}, ${b}`, sub: tr('This exact point'), go: to(a, b, 15, 'typed', '') }),
   });
-  ol.replaceChildren(); if (found.close) ol.append(el('li', 'dim', tr('Nothing is called exactly that. These come close:')));
+  ol.replaceChildren(); if (found.close || found.note) ol.append(el('li', found.note ? 'note' : 'dim', found.note || tr('Nothing is called exactly that. These come close:')));
   for (const h of found.list) { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', h.name), el('span', '', h.sub)); b.append(h.pic, x); b.onclick = () => { $('#search').close(); h.go(); }; li.append(b); ol.append(li); }
   if (!only && W.isFlight(text) && !S.planes.list.some((p) => [p.flight, p.reg, W.planeWords(p).flight].includes(text.toUpperCase().replace(/\s/g, '')))) { // not around here, but maybe somewhere else on Earth
     const li = el('li'), b = el('button'), x = el('span'), name = text.toUpperCase().trim(); b.type = 'button'; x.append(el('b', '', tr('Flight {0}', name)), el('span', '', tr('Look for it everywhere'))); b.append(inside(planeThing({ type: 'A320' }), 60, 40), x); b.onclick = () => { $('#search').close(); select(null); tab('planes'); $('#fly-q').value = name; flights.find(name); }; li.append(b); ol.append(li);

@@ -120,6 +120,8 @@ class Page(BaseHTTPRequestHandler):
             return self.give(b"not here", status=404)
         body = file.read_bytes()
         given.append(file.name)
+        if file.suffix == ".html" and part == "questions":
+            say("      opened", self.path)
         if file.name == "index.html":
             loads.append(time.time())
         if file.name == "index.html" or file.stem in QUESTIONS:
@@ -130,6 +132,8 @@ class Page(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.path.startswith("/test/done/"):
             answers[int(self.path.rsplit("/", 1)[1])].put(json.loads(body))
+        elif self.path == "/now/oops":  # what went wrong there, in the page's own words
+            say("      the page says:", body.decode("utf-8", "replace")[:400])
         self.give(b"")
 
 
@@ -405,12 +409,16 @@ def board():
 
 def questions():
     """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
-    look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
+    look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, page: document.documentElement.dataset.page, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
     fresh("/plane.html", 300)
     for name, lang in QUESTIONS.items():
         if name != "plane":
             there(f"/{lang}/{name}.html")
-        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["page"] == name and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+    for name, lang in [*list(QUESTIONS.items())[::-1], *QUESTIONS.items()]:  # and quickly from one to the next, like somebody who only looks around
+        there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
+        got = run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 70)
+        check(f"quickly to the page {name}", got == [name, None, []], got)
     there("/station.html")
     step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
          lambda x: x["place"].startswith("Quito") and x["other"] and "-0.2" in x["kept"] and x["wrong"] == [])
@@ -418,6 +426,7 @@ def questions():
     there("/rocket.html")
     step("The countdown to the next rocket", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#count'); await nap(2500); return { head: words('#live-h'), was, now: words('#count'), hidden: document.querySelector('#count').hidden, facts: words('#lift-f'), seconds: document.querySelectorAll('#count > :not([hidden])').length, wrong };",
          lambda x: x["head"] and x["facts"] and (x["hidden"] or "seconds" not in x["was"] or x["was"] != x["now"]) and x["wrong"] == [])
+    run("localStorage.setItem('sky-spot', JSON.stringify({ lat: 41.9, lon: 12.5, h: 0, how: 'town', town: 'Rome' }));")  # one doesn't see it from Quito
     there("/eclipse.html")
     step("The eclipse with the slider", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(4000); const r = document.querySelector('#run'), c = document.querySelector('#disc'), ink = () => c.toDataURL().length, top = [words('#run-t'), words('#run-p'), ink()]; r.value = 200; r.dispatchEvent(new Event('input')); await nap(300); return { head: words('#live-h'), top, then: [words('#run-t'), words('#run-p'), ink()], stops: words('#stops'), size: [c.clientWidth, c.width], wrong };",
          lambda x: "%" in x["head"] and x["top"][1] != x["then"][1] and x["top"][2] != x["then"][2] and x["wrong"] == [])

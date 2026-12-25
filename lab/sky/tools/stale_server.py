@@ -12,7 +12,7 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
 now, made, asked = 1, {n: int(time.time()) - 7200 // n for n in range(1, len(ROOT))}, {}
 
 
-lost = []
+lost, began = [], time.time()
 
 
 def own():
@@ -78,6 +78,8 @@ class H(BaseHTTPRequestHandler):
         inm = self.headers.get("If-None-Match")
         same = inm == tag
         asked[path] = 304 if same else 200
+        if path == "/":
+            print(f"          {time.time() - began:6.1f} s  the page: {asked[path]}{'' if self.headers.get('Sec-Fetch-Dest') != 'empty' else ', the page asks for itself'}", flush=True)
         if same:
             return self.give(304, **h)
         self.give(200, b, Content_Type=KIND.get(f.suffix, "application/octet-stream"), **h)

@@ -18,8 +18,19 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
     window.contentView = view
     window.orderFrontRegardless()
   }
+  // When the page loads itself again in the middle of it, an older engine never answers
   func js(_ code: String) async -> String {
-    do { return "\(try await view.callAsyncJavaScript(code, arguments: [:], in: nil, contentWorld: .page) ?? "nothing")" } catch { return "failed: \(error.localizedDescription)" }
+    await withCheckedContinuation { back in
+      var open = true
+      func end(_ s: String) { if open { open = false; back.resume(returning: s) } }
+      view.callAsyncJavaScript(code, arguments: [:], in: nil, in: .page) { r in
+        switch r {
+        case .success(let v): end("\(v)")
+        case .failure(let e): end("failed: \(e.localizedDescription)")
+        }
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 12) { end("no answer") }
+    }
   }
   func open(_ path: String = "") { view.load(URLRequest(url: URL(string: site + path)!)) }
   func ready() async -> Bool {
@@ -31,11 +42,16 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
   }
   // The number of the version whose share.js runs on the page (the first one has none), taken from where the page itself has it
   func version() async -> String {
-    guard await ready() else { return "never ready: " + (await js("return document.readyState + ' ' + document.body.innerText.slice(0, 200)")) }
-    return await js("""
-      const m = await import(document.querySelector('script[src*="start.js"]').src.replace(/start\\.js.*/, 'share.js'));
-      return String(m.VERSION || ('ownSky' in m ? 'one without a number' : 1))
-      """)
+    var got = ""
+    for _ in 0..<3 {
+      guard await ready() else { return "never ready: " + (await js("return document.readyState + ' ' + document.body.innerText.slice(0, 200)")) }
+      got = await js("""
+        const m = await import(document.querySelector('script[src*="start.js"]').src.replace(/start\\.js.*/, 'share.js'));
+        return String(m.VERSION || ('ownSky' in m ? 'one without a number' : 1))
+        """)
+      if Int(got) != nil { break }
+    }
+    return got
   }
   // Somebody looks at something else for ten minutes and comes back
   func leaveAndComeBack() async {

@@ -76,7 +76,7 @@ let large = null; const satsFirst = new Promise((r) => { large = r; setTimeout(r
 let above = null; const sheet = () => above || (above = satsFirst.then(icons)), sharp = () => Promise.race([sheet(), satsFirst.then(() => new Promise((r) => setTimeout(r, 8000)))]); // first the pictures, then the Earth
 function newEarth(lat) {
   earth = new Earth($('#map'), {
-    lat, lon: S.spot.lon, zoom: homeZoom(lat), now, theme: theme.now, font: 'Archivo', lang, icons: sheet(), after: sharp(), grid: [COLS, ROWS], smooth: hand(),
+    lat, lon: S.spot.lon, zoom: homeZoom(lat), view: kept && kept.view, now, theme: theme.now, font: 'Archivo', lang, icons: sheet(), after: sharp(), grid: [COLS, ROWS], smooth: hand(),
     fontUrl: [{ url: new URL('fonts/archivo.woff2', location.href).href, 'unicode-range': ['U+0-FF', 'U+2000-206F'] }, { url: new URL('fonts/archivo-ext.woff2', location.href).href, 'unicode-range': ['U+100-2BA', 'U+1E00-1EFF'] }],
   });
   pad(); earth.setYou(S.spot.lat, S.spot.lon); showLayer();
@@ -201,7 +201,7 @@ function gotFrame(m) {
   const mine = m.key === era(); S.waiting = ''; if (!mine) return restart();
   if (!S.k0) { S.k0 = m; return ask(m.t + stepNow()); }
   if (S.k1) { S.k2 = m; return; }
-  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (window.opened) window.opened(); askPasses(); opening(); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
+  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (window.opened) window.opened(); askPasses(); opening(); openAgain('sat'); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
 }
 function swap() { earth.moveSats(S.k0.t, S.k1.t - S.k0.t, S.k0.v, S.k1.v); }
 const between = (t) => (S.k1 ? (t - S.k0.t) / (S.k1.t - S.k0.t) : 0);
@@ -228,6 +228,16 @@ function linked() {
 function linkedFlight() { if (link.to !== 'flight') return; link.to = ''; S.touched = true; tab('planes'); flights.find(link.text, 'link'); }
 function linkedLaunch() { if (link.to !== 'launch') return; link.to = ''; if (!idle()) return; S.touched = true; const q = link.text.length > 7 && S.launches.find((l) => idOf(l).startsWith(link.text)); if (!q) return tab('rockets'); link.k = 'rocket ' + idOf(q); select({ kind: 'rocket', id: idOf(q) }, true); }
 function unlink() { if (byLink(S.sel) || (!S.sel && !link.k)) return; link.left = true; const u = new URL(location.href), n = LINKS.filter((k) => u.searchParams.has(k)); if (!n.length) return; for (const k of n) u.searchParams.delete(k); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+// Somebody came back to a tab that was open for long, and theme.js loads a newer version of the page. Afterwards everything is where it was: the page, the map, and the card of a satellite or a rocket.
+const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem('sky-back')); sessionStorage.removeItem('sky-back'); return o && Date.now() - o.t < 6e4 && !location.search ? o : null; } catch { return null; } })();
+addEventListener('fresh', (e) => {
+  const o = S.sel; if (look.isOpen || up.isOpen || account.open || reminder.isOpen || $('#search').open || !live() || document.querySelector('iframe') || (o && o.kind !== 'sat' && o.kind !== 'rocket')) return e.preventDefault();
+  if (!earth || !S.on) return; const { center, zoom, pitch, bearing } = view(); sessionStorage.setItem('sky-back', JSON.stringify({ t: Date.now(), page, top: Math.round($('#scroll').scrollTop), view: S.touched || o ? { center, zoom, pitch, bearing } : null, sat: o && o.kind === 'sat' ? S.sats.ids[o.i] : 0, rocket: o && o.kind === 'rocket' ? o.id : '' }));
+});
+function comeBack() {
+  if (!kept) return; if (kept.page in LAYER || kept.page === 'more') { setPage(kept.page); if (page === 'planes') flights.listen(); } if (kept.view) S.touched = true; setTimeout(() => $('#scroll').scrollTo(0, kept.top), 300);
+}
+function openAgain(kind) { if (!kept || S.sel) return; const i = kind === 'sat' && kept.sat ? S.sats.ids.indexOf(kept.sat) : -1; if (i >= 0) select({ kind, i }); else if (kind === 'rocket' && kept.rocket && rocketOf(kept.rocket)) select({ kind, id: kept.rocket }); }
 // The opening: everything flies along its path to where it is right now, then the map goes down to your spot.
 function opening() {
   const down = () => { if (!linked() && !S.touched && !S.sel) flyTo({ center: [S.spot.lon, S.spot.lat], zoom: nearZoom(), duration: 1700 }); };
@@ -239,7 +249,7 @@ function opening() {
 /* ---------- rockets, clouds, planes ---------- */
 let launchedAt = 0, noLaunches = 0;
 async function getLaunches() {
-  launchedAt = Date.now(); try { const r = await fetch(LIVE + 'launches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); S.launches = j.list; paintRockets(); linkedLaunch(); if (S.sel && S.sel.kind === 'rocket') paintCard(); if (!askedPasses || Date.now() - askedPasses > 25 * 60000) askPasses(); } catch { if (!S.launches.length) setTimeout(getLaunches, Math.min(60000, 4000 * 2 ** noLaunches++)); }
+  launchedAt = Date.now(); try { const r = await fetch(LIVE + 'launches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); S.launches = j.list; paintRockets(); linkedLaunch(); openAgain('rocket'); if (S.sel && S.sel.kind === 'rocket') paintCard(); if (!askedPasses || Date.now() - askedPasses > 25 * 60000) askPasses(); } catch { if (!S.launches.length) setTimeout(getLaunches, Math.min(60000, 4000 * 2 ** noLaunches++)); }
 }
 async function getClouds() {
   if (!S.spot) return; // back from another app before the place was known. It asks again then
@@ -858,7 +868,7 @@ const flights = air.makeFlights({
 const brand = logo(); $('#brand').append(brand.el); $('#brand').onclick = () => brand.roll(); document.title = tr("{0}: what's flying over you", NAME);
 controls();
 await firstSpot();
-openEarth(); if (S.spot && !document.hidden) fetch('/now/soon' + rough(S.spot.lat, S.spot.lon)).catch(() => {}); // our server starts looking for planes, so that they are there when you open their page
+openEarth(); comeBack(); if (S.spot && !document.hidden) fetch('/now/soon' + rough(S.spot.lat, S.spot.lon)).catch(() => {}); // our server starts looking for planes, so that they are there when you open their page
 getSats(); getLaunches(); linkedFlight(); clockCheck(); requestAnimationFrame(loop);
 function follow(h) { if (h !== '#login') return; if (!account.me) account.login(); history.replaceState(null, '', location.pathname); } // from the page where one chose a new password
 addEventListener('popstate', backPressed); new MutationObserver(backStep).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); backStep();

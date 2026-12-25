@@ -43,6 +43,29 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   window.opened = () => once('opened'); addEventListener('pagehide', () => once('left')); document.addEventListener('visibilitychange', () => { if (document.hidden) once('left'); });
 })();
 
+// A tab can stay open for days, and a phone shows its page again just as it was. So whoever comes back after a minute or more gets the newest version: the map page asks our
+// server where its programs lie now and loads itself again if that is another place (own_address in server/p2sky.py). A page that the browser had put aside asks at once.
+// Never while somebody is doing something: the page itself can say no to "fresh" (app.js does). Then it tries again the next time.
+(() => {
+  const place = /\/art\/p\/(\w+)\/theme\.js/, mine = (place.exec(document.currentScript.src) || [])[1]; let gone = 0, touched = 0, newer = '', asking = false; if (!mine) return;
+  const typed = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.nodeName) && !!a.value; };
+  const load = (since) => {
+    if (!newer || document.hidden || touched > since || typed() || document.fullscreenElement) return;
+    try { // not again and again, should a browser keep the older page whatever we do. One that can't remember this never does it
+      const [did, when] = (sessionStorage.getItem('sky-fresh') || '').split(' '); if (did === newer && Date.now() - when < 6e5) return oops('still the older page after loading it again');
+      if (!dispatchEvent(new CustomEvent('fresh', { cancelable: true }))) return; sessionStorage.setItem('sky-fresh', newer + ' ' + Date.now());
+    } catch (e) { return; }
+    location.reload();
+  };
+  const ask = () => {
+    if (asking) return; const since = performance.now(); if (newer) return load(since); asking = true;
+    fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).then((t) => { asking = false; const m = place.exec(t); if (m && m[1] !== mine) { newer = m[1]; load(since); } }, () => { asking = false; });
+  };
+  for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) gone = Date.now(); else if (newer || Date.now() - gone > 6e4) ask(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) ask(); }); const n = performance.navigation; if (n && n.type === 2) ask();
+})();
+
 // Light or dark. Without a choice both follow the device. The board (data-only) is always dark.
 (() => {
   const el = document.documentElement, only = el.dataset.only, dark = matchMedia('(prefers-color-scheme: dark)'), bars = { light: '#ffffff', dark: '#0b0c0e' };

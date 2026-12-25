@@ -2405,14 +2405,14 @@ def programs(site):
 
 
 def own_address(site):
-    """Every version of the programs gets an address that no other version has, art/p/<ten letters made of what is in them>, and the map page fetches
+    """Every version of the map page gets an address for its programs that no other version has, art/p/<ten letters made of what is in it>, and fetches
     them from there. A browser can go on using programs that it has already: Apple's engine takes what a page asked for in advance (modulepreload)
-    from the page before, even after a reload and without asking us. A new address can't bring an old program. It also saves time: what is under art/
-    is kept for a week. Everything else of ours still lies where it was, for the other pages."""
+    from the page before, even after a reload and without asking us. A new address can't bring an old program. And a page that was open for long sees
+    by it that there is a newer one (theme.js). It also saves time: what is under art/ is kept for a week. Everything else of ours still lies where it was, for the other pages."""
     files, h = programs(site), hashlib.sha256()
-    for f in files:
+    for f in ["index.html", "app.css", *files]:
         with open(os.path.join(site, f), "rb") as r:
-            h.update(f.encode() + b"\0" + hashlib.sha256(r.read()).digest())
+            h.update(f.encode() + b"\0" + hashlib.sha256(re.sub(rb"/art/p/\w+/", b"", r.read())).digest())
     name = "art/p/" + h.hexdigest()[:10]
     to = os.path.join(site, name)
     if not os.path.isdir(to):

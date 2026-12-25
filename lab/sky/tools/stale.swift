@@ -37,6 +37,14 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
       return String(m.VERSION || ('ownSky' in m ? 'one without a number' : 1))
       """)
   }
+  // Somebody looks at something else for ten minutes and comes back
+  func leaveAndComeBack() async {
+    _ = await js("""
+      let away = true; Object.defineProperty(document, 'hidden', { get: () => away, configurable: true }); document.dispatchEvent(new Event('visibilitychange'));
+      const time = Date.now; Date.now = () => time() + 6e5; away = false; document.dispatchEvent(new Event('visibilitychange')); return 1
+      """)
+    await nap(4)
+  }
   func share() async { _ = await js("document.querySelector('#share-sky').click(); await new Promise((r) => setTimeout(r, 1200)); return 1") }
 }
 
@@ -47,34 +55,33 @@ func ask(_ what: String) async -> String {
 func online(_ n: Int) async { _ = await ask("asked"); _ = await ask("swap?\(n)") }
 
 var bad = 0
-@MainActor func check(_ what: String, _ tab: Tab, _ want: [String]) async {
+@MainActor func check(_ what: String, _ tab: Tab, _ want: Int) async {
   await nap(1.5)
-  let got = await tab.version(), asked = await ask("asked"), right = want.contains(got) && !asked.contains("missing")
+  let got = await tab.version(), asked = await ask("asked"), right = got == "\(want)" && !asked.contains("missing")
   if !right { bad += 1 }
-  print(right ? "OK " : "NOT", what, "| version", got, want.contains(got) ? "" : "instead of " + want.joined(separator: " or "), "|", asked)
+  print(right ? "OK " : "NOT", what, "| version", got, right ? "" : "instead of \(want)", "|", asked)
 }
 
 @MainActor func go() async {
   print("macOS", ProcessInfo.processInfo.operatingSystemVersionString, "WebKit", Bundle(for: WKWebView.self).infoDictionary?["CFBundleVersion"] ?? "?")
   let a = Tab()
-  a.open(); await check("opened", a, ["1"])
-  await a.share(); await online(2); a.view.reload(); await check("new version, one reload, share window open", a, ["2"])
-  await a.share(); await online(3); a.view.reload(); await check("the next version, one reload", a, ["3"])
-  a.view.reload(); await check("reload, nothing new", a, ["3"])
-  await online(1); a.open(); await check("back to the first one", a, ["1", "3"]) // the page of before is asked for, its programs aren't: that was the fault
-  await online(1); a.open(); await check("and again", a, ["1"])
-  await online(3); a.open(); await check("new version, address typed again", a, ["3"])
-  await online(1); a.open("privacy.html"); await nap(2); a.open(); await check("back to the first one", a, ["1"])
-  a.open("privacy.html"); await nap(2); await online(2); a.open(); await check("new version, back from another page of ours", a, ["2"])
-  await online(3); a.open("privacy.html"); await nap(2); a.view.goBack(); await check("new version, back with the arrow", a, ["2", "3"]) // what was open before may come back as it was
-  a.view.reload(); await check("and one reload", a, ["3"])
-  // The phone closes the app; later the app brings its tabs back
-  await online(2); a.open(); await check("an older one again", a, ["2"])
+  a.open(); await check("opened", a, 1)
+  await a.share(); await online(2); a.view.reload(); await check("new version, one reload, share window open", a, 2)
+  await a.share(); await online(3); a.view.reload(); await check("the next version, one reload", a, 3)
+  a.view.reload(); await check("reload, nothing new", a, 3)
+  await online(4); await a.leaveAndComeBack(); await check("new version, somebody comes back to the tab", a, 4)
+  await a.share(); await online(5); await a.leaveAndComeBack(); await check("the same with the share window open", a, 5)
+  await online(1); a.open(); await check("the first one again", a, 1)
+  await online(6); a.open(); await check("new version, address typed again", a, 6)
+  await online(1); a.open("privacy.html"); await nap(2); a.open(); await check("the first one again", a, 1)
+  a.open("privacy.html"); await nap(2); await online(7); a.open(); await check("new version, back from another page of ours", a, 7)
+  a.open("privacy.html"); await nap(2); await online(8); a.view.goBack(); await nap(4); await check("new version, back with the arrow", a, 8)
+  // The phone closes the app; later the app brings its tabs back, as they were
   let kept = a.view.interactionState
-  await online(3)
+  await online(9)
   let b = Tab()
-  b.view.interactionState = kept; await check("new version, the app was closed and brings its tab back", b, ["2", "3"])
-  b.view.reload(); await check("and one reload", b, ["3"])
+  b.view.interactionState = kept; await nap(4); await check("new version, the app was closed and brings its tab back", b, 9)
+  b.view.reload(); await check("reload, nothing new", b, 9)
   print(bad, "wrong")
   exit(bad == 0 ? 0 : 1)
 }

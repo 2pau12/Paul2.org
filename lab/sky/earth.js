@@ -365,7 +365,7 @@ export class Earth {
     });
     const m = this.map; this.spare();
     let first = true;
-    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo({ center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo(o.view || { center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
     // Phones take the graphics card away from pages in the background. When it comes back, the style loads once more and everything is drawn again.
     m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
     m.on('move', () => { this.moved = performance.now(); }); m.on('render', () => this.time()); const paint = m.triggerRepaint.bind(m); m.triggerRepaint = () => { if (this.waits) this.due = true; else paint(); };

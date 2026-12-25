@@ -296,13 +296,14 @@ class Program:
         sc = s.parts[i][2]
         if i not in s.ready: sc.begin(s.parts[i][0]); sc.prepare(s.show, s.parts[i][0]); s.ready.add(i)
         return sc
+    def which(s, t): return next(k for k in range(len(s.parts) - 1, -1, -1) if s.parts[k][0] <= t + 1e-6)  # from the end: after weeks there are many thousand
     def one(s, sc, t, words=True):
         show = s.show; cam = sc.camera(show, t); f = show.eye.paint(cam, sc.layers(show, cam), vec(*sun(t))); sc.over(show, f, cam, t); out = []
         if not words: return f, None
         sc.words(show, out, t); k = smooth((getattr(sc, 'till', sc.t0 + sc.secs) - t) / .5); out = [(p, x, y, a * k) for p, x, y, a in out] if k < 1 and not sc.cut else out
         look = sc.look(show, cam, t); show.frame(out, t, sc.next, look); return f, out
     def frame(s, t):
-        i = max(k for k, p in enumerate(s.parts) if p[0] <= t + 1e-6); a, b, sc, _ = s.parts[i]; show = s.show
+        i = s.which(t); a, b, sc, _ = s.parts[i]; show = s.show
         if t < b or i + 1 == len(s.parts):
             sc = s.get(i); before = i and (sc.cut or s.parts[i - 1][2].cut); key = None if t - sc.t0 < 2.5 or b - t < .7 else (i, math.floor(t * 4)); f, out = s.one(sc, t, key is None or key != show.layer.key)
             if out is not None: show.layer.set(out, key)

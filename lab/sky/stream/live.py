@@ -34,7 +34,7 @@ class Live(Program):
                 last = s.parts[-1]; sc = s.make(last); cut = sc.cut or last[2].cut; t = max(last[1], s.now + 2 * s.FADE) + (0 if cut else 5.); last[1] = t - (0 if cut else 5.)
                 sc.t0 = t; last[2].next = 'Next: ' + sc.name; last[2].till = last[1]; s.parts.append([t, t + sc.secs, sc, None]); tidy()
             except Exception: traceback.print_exc(); sys.stderr.flush(); time.sleep(3)
-    def current(s): return max(k for k, p in enumerate(s.parts) if p[0] <= s.now + 1e-6)
+    def current(s): return s.which(s.now)
     def make(s, last):
         begin = last[1] + 5
         if s.asked:
@@ -88,7 +88,7 @@ class Live(Program):
     def picture(s, t):
         s.now = t; i = s.current()
         if i == len(s.parts) - 1 and t > s.parts[i][1] - .8: s.parts[i][1] = t + 1; s.parts[i][2].till = t + 1  # the next one isn't ready: stay a little
-        for k in range(i - 1):
+        for k in range(max(0, i - 5), i - 1):
             if s.parts[k][2] is not None and len(s.parts) > 3: s.parts[k][2] = s.parts[k][3] = None
         return s.frame(t)
 def tidy():  # gives memory that isn't needed any more back to the computer

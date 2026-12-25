@@ -219,7 +219,7 @@ class Source:
         self.usual = (day, wide, boards, ones)
         self.easy, self.easy_wide, self.easy_boards = day, wide, boards  # easy: so many of a day's requests are used at full speed, those above it slowly, see plan()
         self.month, self.heard = month_before(name), 0  # month: [since when, how many it holds, how many are used], for a source that says so; heard: when it did
-        self.share, self.ones = 0, ones  # how many of a day's requests belong to the markers, and how many may be about single flights
+        self.share, self.ones, self.even = 0, ones, 0  # how many of a day's requests belong to the markers, how many may be about single flights, and how many each day gets when what is left of the month is shared out evenly, see plan()
         self.lock, self.tight, self.hungry = threading.Lock(), 0, 0  # tight: when an area had to wait because the minute was full; hungry: when that happened to somebody who missed most of the planes on the map
         self.failed, self.wide_rest = 0, 0           # pieces of the map: how often in a row it didn't work, and until when they are left alone
         self.no_time, self.no = 0, []                # no_time: how often in a row it was too busy for the rest; no: what it said when it sent no planes, see note()
@@ -288,7 +288,8 @@ class Source:
         most, days = self.month[1], (end - t) / 86400
         k, left = min(5, most / 300_000), .97 * most - self.month[2]  # k: the usual numbers are made for 300,000 a month
         day, wide, boards, ones = (x * k for x in self.usual)
-        even, spare = max(0, left / max(1, days)), max(0, left - 5000 * k * days)  # even: when every day gets the same; spare: what nobody misses later
+        even = self.even = max(0, left / max(1, days))  # when every day gets the same
+        spare = max(0, left - 5000 * k * days)  # what nobody misses later
         more = spare / max(1, days)
         self.day = int(min(self.minute * 1440, max(even, min(5000 * k + 8 * more, len(self.asked) + spare))))  # after a week full of visitors it gets less bit by bit, not from one day to the next
         less = min(1, self.day / day)  # a month that is nearly used up: less of everything
@@ -2031,11 +2032,13 @@ def tell_cities(now):
 
 
 def city_gap():
-    """Seconds between two looks at the same area for the towns, 0: leave it for now. They get what nobody else needs, so that people always come first: together never more than 60 percent of an easy day's requests, and half of what the screens may use.
-    With a look every 160 seconds about 95 of 100 planes over a town are found (every 380: all that pass high up, but only two of three that land or take off nearby)."""
+    """Seconds between two looks at the same area for the towns, 0: leave it for now. They get what nobody else needs, so that people always come first: together never more than 85 percent of what a day gets when the rest of the month is shared out evenly, and half of what the screens may use.
+    With a look every 160 seconds about 95 of 100 planes over a town are found (every 380: all that pass high up, but only two of three that land or take off nearby). More often would only cost requests."""
     s, own = SOURCES[0], len(city_asked)
-    free = min(.6 * s.easy - (len(s.asked) - own), .5 * s.boards - (s.n[TV] - own))
-    gap = max(120, len(around) * 86400 / max(1, free))
+    with s.lock:
+        s.plan(time.time())
+    free = min((.85 * s.even if s.month else .6 * s.easy) - (len(s.asked) - own), .5 * s.boards - (s.n[TV] - own))
+    gap = max(160, len(around) * 86400 / max(1, free))
     return gap if s.box and gap <= BRIDGE - 40 else 0
 
 

@@ -15,8 +15,9 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
   /now/marks/<id>           one marker with every plane and station, one by one
 
-It also keeps the satellite and rocket files fresh (/live/), and when lab/sky changes on GitHub it puts
-the new page online and starts the new version of itself (server/start.sh goes back if that one fails).
+It also keeps the satellite and rocket files fresh (/live/), counts what flies over the towns in data/watch.json
+(/live/over-<town>.json), and when lab/sky changes on GitHub it puts the new page online and starts the new version
+of itself (server/start.sh goes back if that one fails).
 
 Rules it follows: a plane is only passed on with a signal of the last minute (a board gets older ones,
 it moves them on along their course like the map does from afar); every source is asked
@@ -27,7 +28,7 @@ PocketBase tells it who a login belongs to.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
 itself any more would have to be repaired on the server by hand. When it is about how often a source
-is asked, run tools/monthtest.py too: do the planes last until the end of the month?
+is asked, run tools/monthtest.py too: do the planes last until the end of the month? For the towns: tools/citytest.py.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
@@ -65,6 +66,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from zoneinfo import ZoneInfo
 
 DIR = os.environ.get("P2SKY_DIR", "/opt/paul2/sky")
 LIVE = os.path.join(DIR, "live")
@@ -472,6 +474,7 @@ def refresh(r, gap=None, what=AREA, fair=None):
                 r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
                 r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": {k: w for k, w in turns(j).items() if k not in hidden}}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
                 watch_planes(r)
+                watch_cities(r)
                 return
             except Exception as e:  # noqa: BLE001 - the next source may work
                 wrong("planes", e)
@@ -1600,6 +1603,227 @@ def write_watched():
             c.executemany(COUNT, rows)
 
 
+# ---------------------------------------------------------------- towns
+# What flies over some towns, counted day and night for their pages. Which towns, and which areas hold them, stands in data/watch.json of the page.
+CITIES = os.path.join(DIR, "cities.json")
+OVER, KEEP_CITY = 10, 28  # km from the middle of a town that still count as over it; days
+ROTOR = re.compile(r"^(?:EC\d|H1[2-7]|H160|H269|H47|H5[03]|H6[04]|AS(?:32|3B|50|55|65)|R44|R22|R66|B06|B47[GJ]|B2[1-3]\d|B4[0-3]\d|B505|A109|A119|A139|A149|A169|A189|S61|S64|S76|S92|MI\d|KA\d|GAZL|NH90|EH10|UH1|AH1|AH64|BK17|EXPL|LAMA|ALO\d|LYNX|PUMA|TIGR|EN[24]8|G2CA|V22)")  # the same as in things.js
+cities, around, city_lock = {}, [], threading.RLock()
+city_seen, city_flew = {}, {}  # hex -> (t, lat, lon, ft, km/s east, km/s north) of the look before; (town, hex) -> when it was counted
+city_looked, city_told, city_asked = {}, {}, deque()  # area -> its last look; town -> when its file was written ("": the one with all towns); when an area was asked for only because of the towns
+
+
+def read_cities():
+    """The list of towns from the page. What was counted for a town stays when only its place in the list changes."""
+    try:
+        with open(os.path.join(DIR, "site", "data", "watch.json")) as f:
+            j = json.load(f)
+    except (OSError, ValueError):
+        return
+    with city_lock:
+        around[:] = j["around"]
+        for k, (lat, lon, zone, up) in j["towns"].items():
+            c = cities.setdefault(k, {"looked": 0, "days": {}, "heli": [], "last": [], "ports": {}})
+            try:
+                c["zone"] = ZoneInfo(zone)
+            except (ValueError, OSError, KeyError) as e:  # a server without the list of clocks
+                c["zone"] = timezone.utc
+                wrong("clock", e)
+            c.update(lat=lat, lon=lon, up=up / .3048, cos=math.cos(math.radians(lat)))
+        for k in [k for k in cities if k not in j["towns"]]:
+            del cities[k]
+
+
+def load_cities():
+    try:
+        with open(CITIES) as f:
+            j = json.load(f)
+    except (OSError, ValueError):
+        return
+    with city_lock:
+        cities.update({k: {"looked": c["looked"], "days": c["days"], "heli": c["heli"], "last": c["last"], "ports": c["ports"]} for k, c in j.items()})
+
+
+def keep_cities():
+    with city_lock:
+        text = json.dumps({k: {q: c[q] for q in ("looked", "days", "heli", "last", "ports")} for k, c in cities.items()}, ensure_ascii=False, separators=(",", ":"))
+    if cities:
+        put(CITIES, text.encode())
+
+
+def city_day(c, t):
+    """The numbers of the day a moment belongs to, by the town's own clock, and its hour. w: seconds that were watched, n: planes, h: helicopters."""
+    d = datetime.fromtimestamp(t, c["zone"])
+    k = d.strftime("%Y-%m-%d")
+    if k not in c["days"]:
+        for o in c["days"].values():  # of the days before only what was seen most often stays
+            for q in ("to", "of", "by", "t"):
+                o[q] = dict(sorted(o[q].items(), key=lambda x: -x[1])[:12])
+        c["days"][k] = {"w": [0] * 24, "n": [0] * 24, "h": 0, "low": 0, "high": 0, "to": {}, "of": {}, "by": {}, "t": {}}
+        for o in sorted(c["days"])[:-KEEP_CITY]:
+            del c["days"][o]
+    return c["days"][k], d.hour
+
+
+def between(a, b):
+    """The way from one look to the next as short straight pieces: a curve that leaves and arrives in the directions the plane flew. a, b: (km east of the town, km north, when, how high, km/s east, km/s north)"""
+    s = b[2] - a[2]
+    n = max(1, min(12, int(s / 30)))
+    out = [a[:4]]
+    for i in range(1, n + 1):
+        f = i / n
+        p, q, u, v = 2 * f ** 3 - 3 * f * f + 1, 3 * f * f - 2 * f ** 3, (f ** 3 - 2 * f * f + f) * s, (f ** 3 - f * f) * s
+        out.append((p * a[0] + q * b[0] + u * a[4] + v * b[4], p * a[1] + q * b[1] + u * a[5] + v * b[5], a[2] + s * f, a[3] + (b[3] - a[3]) * f))
+    return out
+
+
+def closest(way):
+    """Where a way comes closest to the middle of the town: (km, when, how high)"""
+    best = None
+    for a, b in zip(way, way[1:]) if len(way) > 1 else [(way[0], way[0])]:
+        x, y = b[0] - a[0], b[1] - a[1]
+        l2 = x * x + y * y
+        f = max(0., min(1., -(a[0] * x + a[1] * y) / l2)) if l2 else 1.
+        d = math.hypot(a[0] + x * f, a[1] + y * f)
+        if not best or d < best[0]:
+            best = d, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f
+    return best
+
+
+def count_cities(r, now):
+    near = [(k, c) for k, c in cities.items() if "zone" in c and km(c["lat"], c["lon"], r.lat, r.lon) < 440]
+    if not near or now - city_looked.get((r.lat, r.lon), 0) < 60:
+        return
+    city_looked[r.lat, r.lon] = now
+    for _, c in near:
+        gap = c["gap"] = now - c["looked"]
+        c["looked"] = now
+        if gap < BRIDGE:
+            d, h = city_day(c, now - gap / 2)
+            d["w"][h] += round(gap)
+    for p in r.planes:
+        hx, call, kind, t, ft, climb, v = p[0], p[1], p[3], p[11] / 1000, p[7], p[10], p[8] * .000514444
+        old = city_seen.get(hx)
+        if old and old[0] >= t - 1:
+            continue
+        dx, dy = v * math.sin(math.radians(p[9])), v * math.cos(math.radians(p[9]))
+        city_seen[hx] = (t, p[5], p[6], ft, dx, dy)
+        if old and t - old[0] > BRIDGE:
+            old = None
+        rotor = p[4] == "A7" and kind not in ("BALL", "GLID", "SHIP") or p[4] not in ("B1", "B2") and bool(ROTOR.match(kind))
+        for k, c in near:
+            place = lambda la, lo: (((lo - c["lon"] + 540) % 360 - 180) * 111.195 * c["cos"], (la - c["lat"]) * 111.195)  # noqa: E731, B023
+            x, y = place(p[5], p[6])
+            if abs(x) > 130 or abs(y) > 130:  # nobody comes from there since the look before
+                continue
+            here, high, way = (x, y, t, ft, dx, dy), (ft - c["up"]) * .0003048, []  # high: km above the town
+            if old:
+                a = (*place(old[1], old[2]), old[0], *old[3:])
+                if math.hypot(x, y) + math.hypot(a[0], a[1]) < 1.3 * max(v, math.hypot(a[4], a[5])) * (t - a[2]) + 2 * OVER:  # else both ends are too far away for a way over the town
+                    way = [a[:4], here[:4]] if rotor else between(a, here)
+            elif not rotor and v and c["gap"] < BRIDGE:  # new here: it flew in from outside, or it took off since the look before, climbing at least as steeply as now
+                s = min(c["gap"], max(0, high) / max(.1, climb * 5.08e-6 / v) / v if climb > 300 and high < 3.5 else BRIDGE)
+                way = [(x - dx * s, y - dy * s, t - s, ft - climb * s / 60)]
+            way = way or [here[:4]]
+            if way[-1][2] != t:
+                way.append(here[:4])
+            if not rotor and v and climb < -300 and 0 < high < 1.6:  # about to land, on the slope of 3 degrees that every airport uses: the next look won't see it any more
+                s = high / .0524 / v
+                way.append((x + dx * s, y + dy * s, t + s, c["up"]))
+            d, at, ft_at = closest(way)
+            if d > OVER:
+                continue
+            m = max(0, round((ft_at - c["up"]) * .3048))
+            if rotor:
+                since = int(at * 1000)
+                until = int(t * 1000) if math.hypot(x, y) <= OVER else since
+                e = next((e for e in c["heli"] if e[0] == hx and at - e[2] / 1000 < 1800), None)
+                if e:  # still the same visit
+                    e[1:3], e[5:7] = [min(e[1], since), max(e[2], until)], [min(e[5], m), min(e[6], round(d, 1))]
+                else:
+                    word = re.match(r"[A-Z]{3,7}(?=\d)", call)  # who flies: police and rescue have words of their own. The names of private ones aren't written down
+                    c["heli"].insert(0, [hx, since, until, kind, word[0] if word else "", m, round(d, 1)])
+                    city_day(c, at)[0]["h"] += 1
+                continue
+            if now - city_flew.get((k, hx), 0) < 1500:
+                continue
+            city_flew[k, hx] = now
+            day, h = city_day(c, at)
+            day["n"][h] += 1
+            if m < 3000 or m > 8000:
+                day["low" if m < 3000 else "high"] += 1
+            line = call[:3] if re.match(r"[A-Z]{3}\d", call) else ""
+            a, b = p[12:14] if len(p) > 13 else ("", "")
+            for q, w in (("of", a), ("to", b), ("by", line), ("t", kind)):
+                if w:
+                    day[q][w] = day[q].get(w, 0) + 1
+            c["ports"].update({w: [r.ports[w]["town"], r.ports[w]["land"]] for w in (a, b) if w})
+            c["last"].insert(0, [int(at * 1000), call if line else "", kind, m, round(d, 1), a, b])
+    for _, c in near:
+        c["last"] = sorted((x for x in c["last"] if x[0] / 1000 > now - 3 * 3600), reverse=True)[:80]
+        c["heli"] = [x for x in c["heli"] if x[2] / 1000 > now - 7 * 86400][:200]
+    for d, since in ((city_seen, now - 600), (city_flew, now - 1500)):
+        if len(d) > 9000:
+            for k in [k for k, v in d.items() if (v[0] if isinstance(v, tuple) else v) < since]:
+                del d[k]
+
+
+def watch_cities(r):
+    """What came over a town since the look before? A mistake in here stays in here: the planes of the page don't depend on it."""
+    try:
+        with city_lock:
+            count_cities(r, time.time())
+    except Exception as e:  # noqa: BLE001
+        wrong("cities", e)
+
+
+def tell_cities(now):
+    """A small file for each town, and over.json with the last days of all of them: their pages ask nobody for planes to say what flew there."""
+    with city_lock:
+        if now - city_told.get("", 0) > 170 and any(c["looked"] > city_told.get("", 0) for c in cities.values()):
+            city_told[""] = now
+            put(os.path.join(LIVE, "over.json"), json.dumps({"now": int(now * 1000), "towns": {k: [[o, sum(d["w"]), sum(d["n"]), d["h"]] for o, d in sorted(c["days"].items())[-3:]] for k, c in cities.items()}}, separators=(",", ":")).encode())
+        for k, c in cities.items():
+            if "zone" not in c or city_told.get(k, 0) >= c["looked"] or now - city_told.get(k, 0) < 170:
+                continue
+            city_told[k] = now
+            days = sorted(c["days"].items())
+            week = [d for _, d in days[-8:]]
+            most = lambda q: sorted(((w, sum(d[q].get(w, 0) for d in week)) for w in {w for d in week for w in d[q]}), key=lambda x: (-x[1], x[0]))[:10]  # noqa: E731, B023
+            seen_h, seen_n = ([sum(d[q][h] for d in week) for h in range(24)] for q in ("w", "n"))
+            out = {"now": int(now * 1000), "looked": int(c["looked"] * 1000), "days": [[o, sum(d["w"]), sum(d["n"]), d["h"], d["low"], d["high"]] for o, d in days],
+                   "hours": [round(n * 3600 / w, 1) if w > 1800 else None for w, n in zip(seen_h, seen_n)], "of": most("of"), "to": most("to"), "by": most("by"), "types": most("t"),
+                   "heli": [v[1:] for v in c["heli"][:60]], "last": [x for x in c["last"] if x[0] <= now * 1000][:60]}
+            there = {w for x in out["last"] for w in x[5:7] if w} | {w for w, _ in out["of"] + out["to"]}
+            days_ports = {w for d in c["days"].values() for q in ("of", "to") for w in d[q]} | there
+            c["ports"] = {w: v for w, v in c["ports"].items() if w in days_ports}
+            out["ports"] = {w: c["ports"][w] for w in sorted(there) if w in c["ports"]}
+            put(os.path.join(LIVE, f"over-{k}.json"), json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def city_gap():
+    """Seconds between two looks at the same area for the towns, 0: leave it for now. They get what nobody else needs, so that people always come first: together never more than 60 percent of an easy day's requests, and half of what the screens may use.
+    With a look every 160 seconds about 95 of 100 planes over a town are found (every 380: all that pass high up, but only two of three that land or take off nearby)."""
+    s, own = SOURCES[0], len(city_asked)
+    free = min(.6 * s.easy - (len(s.asked) - own), .5 * s.boards - (s.n[TV] - own))
+    gap = max(120, len(around) * 86400 / max(1, free))
+    return gap if s.box and gap <= BRIDGE - 40 else 0
+
+
+def cities_job():
+    """Looks at the areas with the towns, evenly through day and night, one after the other."""
+    now = time.time()
+    while city_asked and city_asked[0] < now - 86400:
+        city_asked.popleft()
+    gap = city_gap()
+    r = min((region_of(*a) for a in list(around)), key=lambda r: r.t, default=None)
+    if r and gap and now - r.t >= gap:
+        refresh(r, gap=gap, what=TV)
+        if r.t >= now:
+            city_asked.append(now)
+    tell_cities(now)
+
+
 class Sky:
     """Every satellite against every marker, twice a minute."""
 
@@ -2075,6 +2299,7 @@ def get_site():
     site.update(etag=h.get("ETag") or "", sha=sha[:12])
     read_hidden()
     read_keys()
+    read_cities()
     if os.path.exists(mine):
         with open(mine, "rb") as f:
             if renew(f.read()):
@@ -2159,7 +2384,7 @@ def stop(*_):
     if ending:
         return  # systemd says it to everybody and start.sh once more: the second time would wait for ever for a lock that the first time holds
     ending.append(True)  # a plain list, because threading.Event has a lock of its own
-    for what in (keep_asked, write_watched, keep_oops):
+    for what in (keep_asked, write_watched, keep_oops, keep_cities):
         try:
             what()
         except Exception as e:  # noqa: BLE001
@@ -2201,7 +2426,7 @@ def status():
             n[s.name] = list(s.today(t))
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
-            "asked_today": {k: sum(v) for k, v in n.items()}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), first[TV]], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
+            "asked_today": {k: sum(v) for k, v in n.items()}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
 
 
 def launches_job():
@@ -2414,12 +2639,19 @@ def main():
     every(3600, ways_job, 15)
     every(30, mark_regions, 20)
     every(4, ahead, 25)
+    every(8, cities_job, 40)
     every(60, keep_asked, 60)
+    every(600, keep_cities, 600)
     every(86400, tidy, 300)
     every(600, lock_joined, 8)
     every(600, lock_oops, 9)
     read_hidden()
     read_keys()
+    try:
+        load_cities()
+        read_cities()
+    except Exception as e:  # noqa: BLE001 - then their numbers begin again
+        wrong("load_cities", e)
     if os.environ.get("P2SKY_SITE", "1") == "1":
         every(180, get_site, 0, 300)
     threading.Thread(target=sky_loop, daemon=True).start()

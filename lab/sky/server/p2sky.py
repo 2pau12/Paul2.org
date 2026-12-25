@@ -913,19 +913,30 @@ def with_ways(rows):
     return rows, ports
 
 
-def last_flight(here, *parts):
-    """The flight a plane is on now, out of its track of the last 24 hours. (points in the air, the point on the ground just before, or None)
-    here: its row, so where it is at this moment. A track can end with yesterday's flight."""
-    points, cur, ground, call, cut = [], [], None, "", None  # cut: where in cur the last long silence was, as long as no flight number came after it
-    feet = lambda q: q[3] if isinstance(q[3], (int, float)) else 1e9  # noqa: E731
+def one_track(here, *parts):
+    """What was recorded of a plane, one after the other, and as the last point where it is at this moment (here: its row)."""
+    points = []
     for j in parts:
         t0, end = float(j.get("timestamp") or 0), points[-1][0] if points else 0
         points += [[t0 + q[0], *q[1:]] for q in j.get("trace") or [] if t0 + q[0] > end]
-    if not points or here[11] / 1000 > points[-1][0]:
+    if here and (not points or here[11] / 1000 > points[-1][0]):
         points.append([here[11] / 1000, *here[5:10], 0, here[10], {"flight": here[1]}])
+    return points
+
+
+def flown(points):
+    """The flights in a track: [those that are over: (points in the air, the point on the ground just before or None, the one just after or None, flight number)], and the one it is on: points, ground before, number."""
+    over, cur, ground, call, cut = [], [], None, "", None  # cut: where in cur the last long silence was, as long as no flight number came after it
+    feet = lambda q: q[3] if isinstance(q[3], (int, float)) else 1e9  # noqa: E731
+    air = lambda l: [[*q[:3], q[3] if isinstance(q[3], (int, float)) else None, q[7] or 0] for q in l]  # noqa: E731
+
+    def end(pts, after=None):
+        if pts:
+            over.append((air(pts), ground and ground[:3], after and after[:3], call))
     for q in points:
         name = str((q[8] or {}).get("flight") or "").strip() if len(q) > 8 and isinstance(q[8], dict) else ""
         if q[3] == "ground":
+            end(cur, q)
             cur, ground, cut = [], q, None
         else:
             if cur:
@@ -933,17 +944,25 @@ def last_flight(here, *parts):
                 cut = len(cur) if gap > 600 else cut
                 slow = gap > 1200 and km(p[1], p[2], q[1], q[2]) / gap * 3600 < .75 * 1.852 * max(((p[4] or q[4] or 0) + (q[4] or p[4] or 0)) / 2, 120)  # it could have been on the ground meanwhile
                 if (q[6] or 0) & 2 or slow:
+                    end(cur)
                     cur, ground, cut = [], None, None
                 elif name and call and name != call and (cut or (feet(p) < 12000 and feet(q) < 12000)):
+                    end(cur[:cut] if cut else cur)
                     cur, ground = cur[cut:] if cut else [], None
             cur.append(q)
         if name:
             call, cut = name, None
-    return [[*q[:3], q[3] if isinstance(q[3], (int, float)) else None, q[7] or 0] for q in cur], ground and ground[:3]
+    return over, air(cur), ground and ground[:3], call
 
 
-def started(ways, pts, ground, way):
-    """(airport, time, is the time only about right?) of a start, as far as the track tells."""
+def last_flight(here, *parts):
+    """The flight a plane is on now, out of its track of the last 24 hours. (points in the air, the point on the ground just before, or None)
+    here: its row, so where it is at this moment. A track can end with yesterday's flight."""
+    return flown(one_track(here, *parts))[1:3]
+
+
+def started(ways, pts, ground, way, rate=1800):
+    """(airport, time, is the time only about right?) of a start, as far as the track tells. rate: feet a minute close to the airport."""
     if not pts:
         return None, None, False
     t, lat, lon, ft, climb = pts[0]
@@ -953,17 +972,23 @@ def started(ways, pts, ground, way):
     listed = sorted(((km(lat, lon, r["lat"], r["lon"]), r) for r in map(ways.port, way) if r), key=lambda q: q[0])[:1]  # of two airports close together the one on the list
     a = (listed[0][1] if listed and listed[0][0] < 15 else ways.near(lat, lon, 15)) if ft < 12000 else None
     if a and ft - (a["ft"] or 0) < 4000 and climb > (-200 if len(pts) > 1 else 300):  # the first signal came just after it left the ground
-        return a, t - max(0, ft - (a["ft"] or 0)) / 1800 * 60, False
+        return a, t - max(0, ft - (a["ft"] or 0)) / rate * 60, False
     a = ground and ways.near(ground[1], ground[2]) or (listed[0][1] if listed and listed[0][0] < 120 else None)
     if a and ft < 16000 and climb > 300 and km(lat, lon, a["lat"], a["lon"]) < 120:
-        return a, t - max(0, ft - (a["ft"] or 0)) / 1800 * 60, True
+        return a, t - max(0, ft - (a["ft"] or 0)) / rate * 60, True
     return None, None, False
 
 
-def thin(pts, most=130):
-    """The way it came with fewer points: only those where it turns, and both ends of every part where nobody heard it (marked with 1)."""
+def landed(ways, pts, ground, way):
+    """The same for a landing. It is a start backwards, only slower."""
+    a, t, about = started(ways, [[-q[0], *q[1:4], -q[4]] for q in pts[:-3:-1]], ground and [-ground[0], *ground[1:]], way[::-1], 750)
+    return a, t and -t, about
+
+
+def bends(pts, most=130, tol=.006):
+    """Which points of a way are enough to draw it: only those where it turns, and both ends of every part where nobody heard it. (their numbers, the first ones after such a silence). tol: so many degrees it may be off."""
     if len(pts) < 2:
-        return [p[1:4] + [0] for p in pts]
+        return list(range(len(pts))), set()
     gaps = {i for i in range(1, len(pts)) if pts[i][0] - pts[i - 1][0] > 900}
     ends = sorted({0, len(pts) - 1} | gaps | {i - 1 for i in gaps})
     k = math.cos(math.radians(sum(p[1] for p in pts) / len(pts)))
@@ -985,10 +1010,16 @@ def thin(pts, most=130):
                 use.add(at)
                 todo += [(a, at), (at, b)]
         return sorted(use)
-    tol, use = .006, keep(.006)
+    use = keep(tol)
     while len(use) > max(most, 2 * len(ends)):
         tol *= 1.7
         use = keep(tol)
+    return use, gaps
+
+
+def thin(pts, most=130):
+    """The way it came with fewer points, each with its height, and 1 behind the first one after a silence."""
+    use, gaps = bends(pts, most)
     return [pts[i][1:4] + [int(i in gaps)] for i in use]
 
 
@@ -1973,6 +2004,142 @@ def cities_job():
         if r.t >= now:
             city_asked.append(now)
     tell_cities(time.time())
+
+
+# ---------------------------------------------------------------- the Belugas
+# Airbus has six planes that look like a whale and carry wings and other large parts from factory to factory. Their page (beluga.html) says
+# where each of them is and when one last came past your town, so their flights are written down here with the way they took: the source
+# keeps the tracks for seven days only. The last three are of the older kind, which may still fly until the middle of 2027.
+# The page only reads the file this makes. However many people look at it, the source is asked just as often.
+WHALES = {"395d66": "F-GXLG", "395d67": "F-GXLH", "395d68": "F-GXLI", "395d69": "F-GXLJ", "395d6d": "F-GXLN", "395d6e": "F-GXLO", "394a60": "F-GSTA", "394a62": "F-GSTC", "394a65": "F-GSTF"}
+WHALE_FILE, WHALE_DAYS = os.path.join(DIR, "whales.json"), 40
+whales = {h: {"up": False, "here": None, "due": 0, "tries": 0, "days": {}} for h in WHALES}  # here: the last row we heard; due: when to ask what was recorded today; days: "2026-12-25" -> {"over": was it asked after the day had ended, "list": flights}
+whale_at, whale_ports = {"looked": 0, "asked": 0}, {}
+
+
+def day_of(t):
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")
+
+
+def load_whales():
+    try:
+        with open(WHALE_FILE) as f:
+            j = json.load(f)
+    except (OSError, ValueError):
+        return
+    whale_ports.update(j["ports"])
+    for h, days in j["days"].items():
+        if h in whales:
+            whales[h].update(days=days, due=int(any(not f[1] for x in days.values() for f in x["list"])))  # it was in the air when this program ended
+
+
+def whale_day(j, here, up):
+    """The flights in what was recorded on one day: [start, landing (0: it still flies), from, to, flight number, its way]. The way is a row of numbers, four for each point:
+    latitude and longitude in thousandths of a degree, seconds since the start (below 0: -1 minus that, nobody heard it on the piece before), feet."""
+    over, cur, ground, call = flown(one_track(here, j))
+    out = []
+    with Ways() as w:
+        for pts, before, after, name in over + ([(cur, ground, None, call)] if cur else []):
+            still = up and here and pts is cur
+            if not still and pts[-1][0] - pts[0][0] < 400:  # the first signals often still come with the number of the flight before
+                continue
+            way = w.way(name)
+            a, start, _ = started(w, pts, before, way)
+            b, end, _ = landed(w, pts, after, way) if not still else (leg_of(w, here, a)[1], 0, False)
+            t0, (use, gaps) = round(start or pts[0][0]), bends(pts, 60, .012)
+            for r in (a, b):
+                if r:
+                    whale_ports[r["iata"] or r["code"]] = w.show(r)
+            line = [(round(q[1] * 1000), round(q[2] * 1000), (lambda s: -1 - s if i in gaps else s)(max(0, round(q[0]) - t0)), round(q[3] or 0)) for i, q in ((i, pts[i]) for i in use)]
+            out.append([t0, 0 if still else round(end or pts[-1][0]), *((r["iata"] or r["code"]) if r else "" for r in (a, b)), name, sum(line, ())])
+    return out
+
+
+def whale_flights(days):
+    """All flights of one of them, the oldest first. Midnight cuts a flight in two: that is put together again. Where nobody heard it land or take off, the flight after or before tells, if that is near: it can't have moved otherwise."""
+    out = []
+    near = lambda code, lat, lon: code in whale_ports and km(whale_ports[code]["lat"], whale_ports[code]["lon"], lat / 1000, lon / 1000) < 250  # noqa: E731
+    for f in (list(f) for d in sorted(days) for f in days[d]["list"]):
+        e = out[-1] if out else None
+        if e and e[1] and not e[3] and not f[2]:
+            if 0 <= f[0] - e[1] < 1200:
+                more, line = f[0] - e[0], list(f[5])
+                line[2::4] = [x + more if x >= 0 else x - more for x in line[2::4]]
+                e[1], e[3], e[4], e[5] = f[1], f[3], e[4] or f[4], [*e[5], *line]
+                continue
+        elif e and not e[3] and near(f[2], *e[5][-4:-2]):
+            e[3] = f[2]
+        elif e and not f[2] and near(e[3], *f[5][:2]):
+            f[2] = e[3]
+        out.append(f)
+    return out
+
+
+def tell_whales():
+    """The file for their page."""
+    now, rows, used, planes = time.time(), [], set(), []
+    with Ways() as ways:
+        for i, (h, w) in enumerate(whales.items()):
+            fly = whale_flights(w["days"])
+            rows += [[i, *f] for f in fly]
+            p, here = w["here"], None
+            if w["up"]:
+                on = fly[-1][2:4] if fly and not fly[-1][1] else [None, None]
+                a, b = leg_of(ways, p) if not on[0] else (None, None)  # its track isn't there yet: from the list of flight numbers
+                for r in (a, b):
+                    if r:
+                        whale_ports[r["iata"] or r["code"]] = ways.show(r)
+                here = [p[1], *p[5:12], *(on if on[0] else [(r["iata"] or r["code"]) if r else "" for r in (a, b)])]
+                used |= set(here[-2:])
+            planes.append([h, WHALES[h], here])  # here: flight number, latitude, longitude, feet, knots, course, feet a minute, when, from, to. None: not in the air
+    rows.sort(key=lambda f: -f[1])
+    used |= {c for f in rows for c in f[3:5]}
+    known = [d for w in whales.values() for d, x in w["days"].items() if x["over"]]
+    put(os.path.join(LIVE, "beluga.json"), json.dumps({
+        "now": int(now * 1000), "looked": int(whale_at["looked"] * 1000), "since": min(known, default=None), "planes": planes,
+        "flights": rows, "ports": {c: whale_ports[c] for c in sorted(used - {""})}}, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def whales_job():
+    """One question about all of them: every minute while one is in the air, else every five, at night every fifteen. When one took off or landed, and once more when the day is over, what was recorded of it."""
+    now = time.time()
+    if len(SOURCES) < 2:  # the second source alone has only 500 requests a day and keeps no days
+        return
+    day = 3 <= datetime.fromtimestamp(now, timezone.utc).hour < 22
+    if now - whale_at["looked"] >= (58 if any(w["up"] for w in whales.values()) else 290 if day else 890):
+        got = anywhere("hex", list(WHALES), both=False)
+        if got:
+            whale_at["looked"] = now
+            for h, w in whales.items():
+                row = got[0].get(h)
+                if row and row[2] in ("", WHALES[h]):
+                    if not w["up"]:
+                        w["up"], w["due"], w["tries"] = True, now + 90, 0
+                    w["here"] = row[:12]
+                elif w["up"] and (h in got[1] or now - w["here"][11] / 1000 > (240 if w["here"][7] < 6000 and w["here"][10] < 0 else 1200)):
+                    w["up"], w["due"], w["tries"] = False, now, 0
+            tell_whales()
+    today, before = day_of(now), [day_of(now - n * 86400) for n in range(1, 7)] if now % 86400 > 1500 else []
+    h, d = next(((h, today) for h, w in whales.items() if w["due"] and now >= w["due"]), None) or next(((h, d) for d in before for h, w in whales.items() if not (w["days"].get(d) or {}).get("over")), (None, ""))
+    if not h or now - whale_at["asked"] < 5:
+        return
+    whale_at["asked"], w = now, whales[h]
+    j = about_one(SOURCES[0], f"/v2/history/{h}/{d}")
+    if j is None:  # not now
+        return
+    if j and str(j.get("r") or WHALES[h]) != WHALES[h]:
+        wrong("belugas", f"{h} is {str(j.get('r'))[:12]}")
+        j = {}
+    here = w["here"] if w["here"] and day_of(w["here"][11] / 1000) == d else None
+    w["days"][d] = {"over": d != today, "list": whale_day(j, here, w["up"] and d == today) if j or here else []}
+    if d == today:
+        late = here and here[11] / 1000 - (float(j.get("timestamp") or 0) + j["trace"][-1][0] if j.get("trace") else 0) > 120  # the end is only written there a little later
+        w["tries"] += 1
+        w["due"] = now + 600 if w["up"] or late and w["tries"] < 5 else 0
+    for x in whales.values():
+        x["days"] = {k: v for k, v in x["days"].items() if k > day_of(now - WHALE_DAYS * 86400)}
+    put(WHALE_FILE, json.dumps({"ports": whale_ports, "days": {h: w["days"] for h, w in whales.items()}}, ensure_ascii=False, separators=(",", ":")).encode())
+    tell_whales()
 
 
 class Sky:
@@ -3105,6 +3272,7 @@ def main():
     every(30, mark_regions, 20)
     every(4, ahead, 25)
     every(8, cities_job, 40)
+    every(10, whales_job, 50)
     every(60, keep_asked, 60)
     every(600, keep_cities, 600)
     every(86400, tidy, 300)
@@ -3117,6 +3285,10 @@ def main():
         read_cities()
     except Exception as e:  # noqa: BLE001 - then their numbers begin again
         wrong("load_cities", e)
+    try:
+        load_whales()
+    except Exception as e:  # noqa: BLE001 - then the last seven days are fetched again
+        wrong("load_whales", e)
     if os.environ.get("P2SKY_SITE", "1") == "1":
         every(180, get_site, 0, 300)
     threading.Thread(target=sky_loop, daemon=True).start()

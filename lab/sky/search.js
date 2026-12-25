@@ -57,27 +57,31 @@ function findSats(S, q, title, skip, T) {
   return hit.sort((a, b) => b.first - a.first || a.r - b.r || a.long - b.long || (book[a.i][0] < book[b.i][0] ? -1 : 1)).slice(0, 40).filter((h) => { const t = title(h.i).title; return !seen.has(t) && seen.add(t); });
 }
 
+// "gps", "starlink satellites", "satellites gps": all of a family are meant, not a certain one. family() of app.js knows them.
+const all = (q, family) => family && family(q.replace(/^satel\w* /, '').replace(/ s(a(t\w*)?)?$/, ''));
+
 // The one satellite that a link names, as in oradaro.com/?find=mynameisjeff. -1: none is called that.
-export function satNamed(text, { S, title, skip }) {
+export function satNamed(text, { S, title, skip, family }) {
+  const f = all(loose(text), family); if (f && f.list.length) return f.list[0];
   for (const T of [same, tight]) { const q = T(meant(loose(text))), h = q.length > 2 && findSats(S, q, title, skip, T)[0]; if (h) return h.i; }
   return -1;
 }
 
 /* ---------- the list ---------- */
 // parts: what the page knows. Each row: { r: how well it fits, big: people are likely to mean it, pic, name, sub, go }
-export function search(text, { S, title, skip, planes, rockets, sat, town, point, only }) {
+export function search(text, { S, title, skip, family, planes, rockets, sat, town, point, only }) {
   const at = text.trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)$/); if (at) { const a = +at[1].replace(',', '.'), b = +at[2].replace(',', '.'); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { list: [point(a, b)] }; }
-  const look = (raw, T = same) => {
-    const q = T(loose(raw)), out = []; if (q.length < (T === same ? 2 : 4)) return out; const short = q.length < 3 ? 1 : 3; // two letters: only beginnings
+  let note = ''; const look = (raw, T = same) => {
+    const q = T(loose(raw)), out = [], many = !only && S.sats && all(q, family); note = many ? many.note : ''; if (q.length < (T === same ? 2 : 4)) return out; const short = q.length < 3 ? 1 : 3; // two letters: only beginnings
     if (!only) {
       const some = (list, most) => list.map((x) => ({ x, r: Math.min(...x.keys.map((k) => { const f = fits(T(loose(k || '')), q); return f < 0 ? 9 : f; }), x.way && fits(T(loose(x.way)), q) >= 0 ? 2.5 : 9) })).filter((h) => h.r <= short).sort((a, b) => a.r - b.r).slice(0, most).forEach((h) => out.push({ r: h.r, w: 1, ...h.x.row() }));
       some(planes, 4); some(rockets, 3); // a plane that flies to Paris comes after Paris
-      if (S.sats) findSats(S, T(meant(q)), title, skip, T).filter((h) => h.r <= short).slice(0, 6).forEach((h) => out.push({ r: h.r, w: h.first ? 0 : h.big ? 1 : 3, ...sat(h.i) }));
+      if (many) many.list.forEach((i) => out.push({ r: 0, w: 0, ...sat(i, true) })); else if (S.sats) findSats(S, T(meant(q)), title, skip, T).filter((h) => h.r <= short).slice(0, 6).forEach((h) => out.push({ r: h.r, w: h.first ? 0 : h.big ? 1 : 3, ...sat(h.i) }));
     }
     let n = 0; for (const h of findTowns(q, T)) { if (h.r > short || n >= (only ? 10 : 6) || (h.r > 1 && n > 3)) break; n++; out.push({ r: h.r, w: h.i < 400 ? 1 : 2, ...town(h.t, h.name, country(h.t.c)) }); }
-    return out.map((o, i) => [o.r * 10 + o.w, i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((o) => o[2]).slice(0, 14);
+    return out.map((o, i) => [o.r * 10 + o.w, i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((o) => o[2]).slice(0, many ? 24 : 14);
   };
-  let list = look(text); if (!list.length || list[0].r > 2) { const l = look(text, tight); if (l.length && (!list.length || l[0].r < 2)) list = l; } if (list.length) return { list }; // "laquila" is L'Aquila before it is a piece of Villaquilambre
+  let list = look(text); if (!list.length || list[0].r > 2) { const l = look(text, tight); if (l.length && (!list.length || l[0].r < 2)) list = l; } if (list.length) return { list, note }; // "laquila" is L'Aquila before it is a piece of Villaquilambre
   // Nothing: a slip of the finger, or a name with another ending. Shorter and shorter until something fits.
   for (let q = text.trim(); q.length > 4;) { q = q.slice(0, -1); const close = look(q).slice(0, 6); if (close.length) return { list: close, close: true }; }
   return { list: [] };

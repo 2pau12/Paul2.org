@@ -206,7 +206,7 @@ def picture(name):
 
 
 def step(name, code, good=lambda x: True, most=60):
-    since, got = time.time(), run(code, most)
+    since, before, got = time.time(), len(loads), run(code, most)
     fine = not (isinstance(got, dict) and "failed" in got) and good(got)
     check(name, fine, got)
     if not fine:
@@ -214,6 +214,9 @@ def step(name, code, good=lambda x: True, most=60):
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{re.sub(r'[^a-z]+', '-', name.lower())}")
     say("     ", str(got)[:420])
     memory(name)
+    if len(loads) > before and part == "pages":  # nobody asked for that. Once, on Dec 25, 2026, Safari did it at 440 MB on a Mac with a load of 367
+        say("the page was loaded again after", round(loads[-1] - began), "s")
+        why(loads[-1] - 5)
     return got
 
 

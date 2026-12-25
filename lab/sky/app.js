@@ -204,9 +204,9 @@ function gotFrame(m) {
 }
 function swap() { earth.moveSats(S.k0.t, S.k1.t - S.k0.t, S.k0.v, S.k1.v); }
 const between = (t) => (S.k1 ? (t - S.k0.t) / (S.k1.t - S.k0.t) : 0);
-function satKm(i, t) { if (!S.k1) return null; const a = S.k0.e, b = S.k1.e, f = between(t), k = i * 3; if (!a[k] && !a[k + 1]) return null; return [a[k] + (b[k] - a[k]) * f, a[k + 1] + (b[k + 1] - a[k + 1]) * f, a[k + 2] + (b[k + 2] - a[k + 2]) * f]; }
-export function satHere(i, t) { // exact direction and distance from the spot
-  const p = satKm(i, t); if (!p) return null; const r = E.lookAt(S.spot, p); r.p = p; r.high = offGlobe([p[1], p[2], p[0]].map((v) => v / EARTH_KM)).km; return r;
+function satKm(i, t, of = 'e') { if (!S.k1) return null; const a = S.k0[of], b = S.k1[of], f = between(t), k = i * 3; if (!a[k] && !a[k + 1]) return null; return [a[k] + (b[k] - a[k]) * f, a[k + 1] + (b[k + 1] - a[k + 1]) * f, a[k + 2] + (b[k + 2] - a[k + 2]) * f]; }
+export function satHere(i, t) { // exact direction and distance from the spot, and the height as the globe has it: the Earth is a little flat, 7 km would be wrong over the equator
+  const p = satKm(i, t); if (!p) return null; const r = E.lookAt(S.spot, p); r.p = p; r.high = offGlobe(satKm(i, t, 'v')).km; return r;
 }
 export function overNow(t) { // every satellite above the horizon
   if (!S.k1) return []; const { ecef: q, s, c, sl, cl } = S.spot, out = [], a = S.k0.e, b = S.k1.e, f = between(t), ux = c * cl, uy = c * sl;

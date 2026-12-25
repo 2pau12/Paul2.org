@@ -522,6 +522,27 @@ export default {
   "Nothing to do here": "Hier gibt es nichts zu tun",
   "This page only works with a link from one of our emails.": "Diese Seite geht nur mit einem Link aus einer unserer E-Mails.",
 
+  // eclipse.js
+  "The whole Sun is covered": "Die ganze Sonne ist verdeckt",
+  "{0}% of the Sun is covered": "{0} % der Sonne sind verdeckt",
+  "You can't see this eclipse from here": "Von hier aus ist diese Finsternis nicht zu sehen",
+  "It passes over Europe, Africa and the west of Asia.": "Sie zieht über Europa, Afrika und den Westen Asiens.",
+  "Right now {0}% of the Sun is covered": "Gerade sind {0} % der Sonne verdeckt",
+  "Only look with eclipse glasses.": "Schau nur mit einer Finsternisbrille hin.",
+  "The whole Sun was covered, for {0}": "Die ganze Sonne war verdeckt, {0} lang",
+  "The whole Sun will be covered, for {0}": "Die ganze Sonne wird verdeckt, {0} lang",
+  "The Moon only just touches the Sun": "Der Mond streift die Sonne nur",
+  "{0}% of the Sun was covered": "{0} % der Sonne waren verdeckt",
+  "{0}% of the Sun will be covered": "{0} % der Sonne werden verdeckt",
+  "Solar eclipse": "Sonnenfinsternis",
+  "Most of it is covered at {0}.": "Am meisten ist um {0} verdeckt.",
+  "In {0}, {1} from you, the Sun disappears completely.": "In {0}, {1} von dir entfernt, verschwindet die Sonne ganz.",
+  "The Sun comes up": "Die Sonne geht auf",
+  "The Sun goes down": "Die Sonne geht unter",
+  "It begins": "Es beginnt",
+  "It ends": "Es endet",
+  "Completely covered": "Ganz verdeckt",
+  "Most is covered": "Am meisten verdeckt",
   // flight.js
   "{0} to {1}": "{0} nach {1}",
   "{0} h {1} min": "{0} h {1} min",
@@ -637,6 +658,16 @@ export default {
   "Starlink, cameras": "Starlink, Kameras",
   "Under {0} km": "Unter {0} km",
 
+  // liftoff.js
+  "The launch times didn't load. The page keeps trying.": "Die Startzeiten wurden nicht geladen. Die Seite versucht es weiter.",
+  "Is it on time?": "Ist sie pünktlich?",
+  "Live video": "Live-Video",
+  "{0?day|days}": "{0?Tag|Tage}",
+  "{0?hour|hours}": "{0?Stunde|Stunden}",
+  "{0?minute|minutes}": "{0?Minute|Minuten}",
+  "{0?second|seconds}": "{0?Sekunde|Sekunden}",
+  "Time since lift-off": "Zeit seit dem Start",
+  "None of the next rockets can be seen from here. The nearest one lifts off {0} away.": "Von hier aus ist keine der nächsten Raketen zu sehen. Die nächstgelegene startet {0} entfernt.",
   // look.js
   "Camera": "Kamera",
   "Undo turn": "Drehung zurücksetzen",
@@ -998,6 +1029,8 @@ export default {
   "Clear": "Leeren",
 
   // index.html, the board
+  "Solar eclipse on August 2, 2027": "Sonnenfinsternis am 2. August 2027",
+  "How much of the Sun disappears at your place": "Wie viel von der Sonne bei dir verschwindet",
   "Your planes on a TV or an old tablet: oradaro.com/board": "Deine Flugzeuge auf dem Fernseher oder einem alten Tablet: oradaro.com/board",
   "This sky in your room": "Dieser Himmel in deinem Zimmer",
   "Always the plane over you": "Immer das Flugzeug über dir",
@@ -1369,4 +1402,5 @@ export default {
   "@and ISRO": "und ISRO",
   "@Ürümqi": "Urumtschi|CN",
   "@İzmir": "Izmir|TR",
+  "@Mecca": "Mekka",
 };

@@ -22,7 +22,7 @@ import { makeMarks, pin } from './marks.js';
 import { search, loadTowns, townsReady, townAt } from './search.js';
 import { zoneCity } from './zone.js';
 import { pull } from './pull.js';
-import { tr, town, named, lang, locale } from './tongue.js';
+import { tr, town, lang, locale } from './tongue.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -452,22 +452,9 @@ function paintNext() {
 const ics = (e) => reminder.open(e, `${dayWord(e.t)}, ${[].concat(about1(e.t, !!e.about)).join(' ')}`, inside(e.pic, 190, 104));
 
 /* ---------- rockets ---------- */
-const soon = () => S.launches.filter((q) => { const past = real() - q.t; return launchTime(q) !== null && !launch.isOver(q) && (launch.isOff(q) ? launch.isFlying(q, real()) : q.exact === 'DAY' ? Math.floor(q.t / 864e5 + 1) * 864e5 > real() : past < (launch.isHeld(q) ? 12 : 3) * 36e5); });
-const lately = () => S.launches.filter((q) => (launch.isOver(q) || (launch.isOff(q) && !launch.isFlying(q, real()))) && real() - q.t < 3 * 864e5 && q.t < real()).sort((a, b) => b.t - a.t).slice(0, 3);
-const idOf = (q) => q.uid || q.n;
+const soon = () => launch.soon(S.launches, real()), lately = () => launch.lately(S.launches, real()), idOf = (q) => q.uid || q.n;
 const timed = launch.isTimed, gone = (q) => launch.isOver(q) || real() - q.t > 15 * 60000; // by then nobody sees it any more
-const launchTime = (l) => (timed(l) ? W.hm(l.t) : l.exact === 'HR' ? about1(l.t) : l.exact === 'DAY' ? '' : null);
-const launchDay = (l) => (l.exact === 'DAY' ? new Date(l.t).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }) : dayWord(l.t));
-const rocketName = (l) => l.n.split(' | ')[0].replace(/ Block 5$/, '');
-const cargo = (l) => { const m = l.n.split(' | ')[1]; return m && !/unknown/i.test(m) ? m : ''; };
-const pad0 = (l) => l.from.replace(/^Rocket Lab Launch Complex \d+, /, '').replace(/, (USA|People's Republic of China|Russian Federation)$/, (m, a) => ', ' + { USA: 'USA', "People's Republic of China": 'China', 'Russian Federation': 'Russia' }[a]).replace(/ SFS,/, ',').replace(/ SFB,/, ',');
-const padName = (l) => named(pad0(l));
-// The place in two words, for the list: "Jiuquan, China"
-const ALONE = { Haiyang: 'China', Andøya: 'Norway', SaxaVord: 'Scotland' };
-function padShort(l) {
-  const a = pad0(l).split(', '), land = a.length > 1 ? a.pop().replace(/^(Islamic )?Republic of /, '') : ''; let b = (/Mahia/.test(l.from) ? 'Mahia' : /Guiana Space/.test(l.from) ? 'Kourou' : a[0]).replace(/^SpaceX /, '').replace(/ (Satellite Launch Center|Space Launch Site|Space (Centre|Center)|Cosmodrome|(Oriental )?Spaceport|Flight Facility)$/, (m) => (/^(Kennedy|Satish)/.test(a[0]) ? m : ''));
-  const c = land || ALONE[b]; return c ? `${town(b)}, ${town(c)}` : town(b);
-}
+const { launchTime, launchDay, rocketName, cargo, padName, padShort } = launch;
 function paintRockets() {
   if (!S.spot || page !== 'rockets') return; const t = real(), l = soon().slice(0, 6), off = l.find((q) => launch.isFlying(q, t)), q0 = l.find((q) => !timed(q) || q.t > t - 25 * 60000 || launch.isHeld(q)), past = lately();
   set($('#rockets-h'), off ? tr('A rocket is flying right now') : !q0 ? (S.launches.length ? tr('No rocket is planned for the next days') : tr('Looking for the next rockets')) : launch.isHeld(q0) ? tr('The countdown of the next rocket is stopped') : timed(q0) && q0.t < t ? tr('A rocket lifts off about now') : tr('The next rocket lifts off {0}', timed(q0) ? W.inTime(q0.t - t) : q0.exact === 'DAY' ? tr('on {0}', launchDay(q0)) : q0.t < t ? tr('soon') : W.onDay(q0.t)));
@@ -561,7 +548,7 @@ function paintCard() {
   go.textContent = o.kind === 'place' ? tr('Put a marker here') : tr('Point me to it'); go.hidden = o.kind === 'rocket' || (o.kind !== 'place' && !(hand() && r && r.alt > 0)); // nobody can point at what is below the horizon
   air.paintTrip($('#card-trip'), trip, t); tall($('#card-trip')); const cw = $('#card-way'); cw.hidden = $('#card-trip').hidden; if (!cw.hidden) set(cw, o.whole ? tr('Back to the plane') : tr('Show the whole way'));
   const dl = $('#card-f'), rowsF = f.filter((q) => q[1]); if (dl.children.length !== rowsF.length || dl.dataset.k !== rowsF.map((q) => q[0]).join()) { dl.replaceChildren(); dl.dataset.k = rowsF.map((q) => q[0]).join(); for (const [a] of rowsF) { const d = el('div'); d.append(el('dt', '', a), el('dd')); dl.append(d); } }
-  rowsF.forEach((q, i) => set(dl.children[i].lastChild, q[1])); set($('#card-src'), src); if (rocket) launch.paint($('#card-more'), rocket, real(), cargo(rocket), title); else launch.clear($('#card-more'));
+  rowsF.forEach((q, i) => set(dl.children[i].lastChild, q[1])); set($('#card-src'), src); if (rocket) launch.paint($('#card-more'), rocket, real(), title); else launch.clear($('#card-more'));
 }
 // On a phone the card of a plane stands so high that the time of the landing is in sight, however long the names are.
 let tallest = 0; function tall(trip) {

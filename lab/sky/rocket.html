@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-page="rocket">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/rocket.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/rocket.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/rocket.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/rocket.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/rocket.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/rocket.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/rocket.html">
+<meta name="theme-color" content="#000000">
+<title>When is the next rocket launch?</title>
+<meta name="description" content="The next rocket launch in the world, counted down in your own time: which rocket, from where, every delay, the live video, and whether you can see it from your place.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/rocket.html">
+<meta property="og:title" content="When is the next rocket launch?">
+<meta property="og:description" content="The next rocket launch in the world, counted down in your own time: which rocket, from where, every delay, the live video, and whether you can see it from your place.">
+<meta property="og:image" content="https://oradaro.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Back to the map</a></header>
+<main>
+<h1>When is the next rocket launch?</h1>
+<p class="lead">The next launch in the world, counted down in your own time, with every delay and the reason for it.</p>
+<section id="live">
+<div id="lift"><div><h2 id="live-h">Looking for the next rockets</h2>
+<p id="live-s"></p></div><div id="lift-p" hidden></div></div>
+<p id="count-w" hidden></p>
+<div id="count" role="timer" hidden></div>
+<button id="remind-b" type="button" hidden>Remind me</button>
+<dl id="lift-f" hidden></dl>
+<div id="then" class="more" hidden><h2>After that</h2><ol id="live-l"></ol></div>
+<div id="flown" class="more" hidden><h2>Flown in the last days</h2><ol id="flown-l"></ol></div>
+<div id="see" class="more"><h2>Can you see one from your place?</h2>
+<p id="near"><i></i><span id="near-t">Finding your area</span><button id="here" type="button">Use my exact spot</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<form id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<noscript><p>The live list needs JavaScript.</p></noscript>
+<p id="from">Launches: Launch Library 2 by The Space Devs. Launch times change often.</p>
+</section>
+<a class="go" href="./">See the rockets on the map</a>
+
+<h2>Why does the time change so often?</h2>
+<p>A rocket needs everything at the same moment: calm wind high up, no storm nearby, every part in order, and no ship or plane below its path. Many rockets also have only a few minutes a day in which they can reach their orbit. If one thing is missing, the launch moves, often by a whole day. That is why this page asks for the times again every 20 minutes, and every few minutes around a launch.</p>
+
+<h2>Can I see a rocket from home?</h2>
+<p>If you live within a few hundred kilometres of the launch site, yes: a bright light that climbs and leaves a trail. In the dark it can be seen from much farther away, low in the sky. It is most beautiful shortly after sunset or before sunrise: then the Sun still reaches the trail up there, and it glows like a huge jellyfish while the ground is already dark. Above you can see whether one of the next launches is in sight from your place.</p>
+
+<h2>How many rockets lift off in a year?</h2>
+<p>More than ever before. In 2025 rockets set off for an orbit around the Earth 324 times, almost once a day. 165 of them were Falcon 9 rockets by SpaceX, most of them with Starlink satellites on board.</p>
+
+<h2>Where can I watch a launch live?</h2>
+<p>Most companies and space agencies show their launches themselves, on YouTube, on X or on their own website. As soon as a video is announced, the link stands above. Launches from China and from Plesetsk in Russia are mostly not shown live: the news often only comes after the flight.</p>
+
+<h2>What happens after the launch?</h2>
+<p>After about nine minutes most rockets are in orbit, and soon after that they let their satellites go. New Starlink satellites then fly as a row of lights and can pass over you on the first evenings. <a href="starlink.html">A row of lights in the sky: was that Starlink?</a> tells you when.</p>
+
+<h2>The sky in your room</h2>
+<p>On a TV, an old tablet or a phone, Oradaro shows the planes over you in large letters and tells you when the space station comes next. One button turns that into your whole sky: the stars, the space station and the planes, as they really are at that moment. It's free while we test it.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In large letters</b>Always the plane over you</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Between the stars</b>All the planes around you</a>
+</div>
+
+<h2>More questions</h2>
+<ul class="asks">
+<li><a href="plane.html">What plane is flying over me right now?</a></li>
+<li><a href="helicopter.html">What helicopter is flying over me right now?</a></li>
+<li><a href="station.html">When can I see the space station tonight?</a></li>
+<li><a href="starlink.html">A row of lights in the sky: was that Starlink?</a></li>
+<li><a href="light.html">What was that light in the sky?</a></li>
+<li><a href="eclipse.html">Solar eclipse on August 2, 2027: what will you see?</a></li>
+</ul>
+
+<h2>Good to know</h2>
+<p>Your place stays on this device, and your device works out by itself whether you can see a launch from there. <a href="privacy.html">Your data</a></p>
+</main>
+<footer><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><b lang="en">English</b><a href="de/rocket.html" lang="de" hreflang="de">Deutsch</a><a href="nl/rocket.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/rocket.html" lang="fr" hreflang="fr">Français</a><a href="ro/rocket.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="liftoff.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

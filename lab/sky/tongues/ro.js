@@ -522,6 +522,27 @@ export default {
   "Nothing to do here": "Nimic de făcut aici",
   "This page only works with a link from one of our emails.": "Pagina merge doar cu un link dintr-un e-mail de la noi.",
 
+  // eclipse.js
+  "The whole Sun is covered": "Tot Soarele este acoperit",
+  "{0}% of the Sun is covered": "{0}% din Soare este acoperit",
+  "You can't see this eclipse from here": "Această eclipsă nu se vede de aici",
+  "It passes over Europe, Africa and the west of Asia.": "Trece peste Europa, Africa și vestul Asiei.",
+  "Right now {0}% of the Sun is covered": "Chiar acum, {0}% din Soare este acoperit",
+  "Only look with eclipse glasses.": "Uită-te doar cu ochelari de eclipsă.",
+  "The whole Sun was covered, for {0}": "Tot Soarele a fost acoperit, timp de {0}",
+  "The whole Sun will be covered, for {0}": "Tot Soarele va fi acoperit, timp de {0}",
+  "The Moon only just touches the Sun": "Luna doar atinge Soarele",
+  "{0}% of the Sun was covered": "{0}% din Soare a fost acoperit",
+  "{0}% of the Sun will be covered": "{0}% din Soare va fi acoperit",
+  "Solar eclipse": "Eclipsă de Soare",
+  "Most of it is covered at {0}.": "Maximul este la {0}.",
+  "In {0}, {1} from you, the Sun disappears completely.": "La {0}, la {1} de tine, Soarele dispare complet.",
+  "The Sun comes up": "Soarele răsare",
+  "The Sun goes down": "Soarele apune",
+  "It begins": "Începe",
+  "It ends": "Se termină",
+  "Completely covered": "Acoperit complet",
+  "Most is covered": "Maxim",
   // flight.js
   "{0} to {1}": "{0} – {1}",
   "{0} h {1} min": "{0} h {1} min",
@@ -637,6 +658,16 @@ export default {
   "Starlink, cameras": "Starlink, camere",
   "Under {0} km": "Sub {0} km",
 
+  // liftoff.js
+  "The launch times didn't load. The page keeps trying.": "Orele de lansare nu s-au încărcat. Pagina încearcă în continuare.",
+  "Is it on time?": "E la timp?",
+  "Live video": "Video în direct",
+  "{0?day|days}": "{0?zi|zile}",
+  "{0?hour|hours}": "{0?oră|ore}",
+  "{0?minute|minutes}": "{0?minut|minute}",
+  "{0?second|seconds}": "{0?secundă|secunde}",
+  "Time since lift-off": "Timpul scurs de la decolare",
+  "None of the next rockets can be seen from here. The nearest one lifts off {0} away.": "Niciuna dintre următoarele rachete nu se vede de aici. Cea mai apropiată decolează la {0} distanță.",
   // look.js
   "Camera": "Cameră",
   "Undo turn": "Anulează rotirea",
@@ -998,6 +1029,8 @@ export default {
   "Clear": "Golește",
 
   // index.html, the board
+  "Solar eclipse on August 2, 2027": "Eclipsa de Soare din 2 august 2027",
+  "How much of the Sun disappears at your place": "Cât din Soare dispare la tine",
   "Your planes on a TV or an old tablet: oradaro.com/board": "Avioanele tale pe televizor sau pe o tabletă veche: oradaro.com/board",
   "This sky in your room": "Cerul acesta în camera ta",
   "Always the plane over you": "Mereu avionul de deasupra ta",

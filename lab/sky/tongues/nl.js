@@ -522,6 +522,27 @@ export default {
   "Nothing to do here": "Hier is niets te doen",
   "This page only works with a link from one of our emails.": "Deze pagina werkt alleen met een link uit een van onze e-mails.",
 
+  // eclipse.js
+  "The whole Sun is covered": "De hele zon is bedekt",
+  "{0}% of the Sun is covered": "{0}% van de zon is bedekt",
+  "You can't see this eclipse from here": "Deze verduistering is hier niet te zien",
+  "It passes over Europe, Africa and the west of Asia.": "Ze trekt over Europa, Afrika en het westen van Azië.",
+  "Right now {0}% of the Sun is covered": "Nu is {0}% van de zon bedekt",
+  "Only look with eclipse glasses.": "Kijk alleen met een eclipsbril.",
+  "The whole Sun was covered, for {0}": "De hele zon was bedekt, {0} lang",
+  "The whole Sun will be covered, for {0}": "De hele zon wordt bedekt, {0} lang",
+  "The Moon only just touches the Sun": "De maan raakt de zon maar net",
+  "{0}% of the Sun was covered": "{0}% van de zon was bedekt",
+  "{0}% of the Sun will be covered": "{0}% van de zon wordt bedekt",
+  "Solar eclipse": "Zonsverduistering",
+  "Most of it is covered at {0}.": "Het meeste is bedekt om {0}.",
+  "In {0}, {1} from you, the Sun disappears completely.": "In {0}, {1} bij je vandaan, verdwijnt de zon helemaal.",
+  "The Sun comes up": "De zon komt op",
+  "The Sun goes down": "De zon gaat onder",
+  "It begins": "Het begint",
+  "It ends": "Het eindigt",
+  "Completely covered": "Helemaal bedekt",
+  "Most is covered": "Meeste bedekt",
   // flight.js
   "{0} to {1}": "{0} naar {1}",
   "{0} h {1} min": "{0} u {1} min",
@@ -637,6 +658,16 @@ export default {
   "Starlink, cameras": "Starlink, camera’s",
   "Under {0} km": "Onder {0} km",
 
+  // liftoff.js
+  "The launch times didn't load. The page keeps trying.": "De lanceertijden zijn niet geladen. De pagina blijft het proberen.",
+  "Is it on time?": "Is hij op tijd?",
+  "Live video": "Livevideo",
+  "{0?day|days}": "{0?dag|dagen}",
+  "{0?hour|hours}": "{0?uur|uren}",
+  "{0?minute|minutes}": "{0?minuut|minuten}",
+  "{0?second|seconds}": "{0?seconde|seconden}",
+  "Time since lift-off": "Tijd sinds de lancering",
+  "None of the next rockets can be seen from here. The nearest one lifts off {0} away.": "Hier is geen van de volgende raketten te zien. De dichtstbijzijnde vertrekt {0} verderop.",
   // look.js
   "Camera": "Camera",
   "Undo turn": "Draai herstellen",
@@ -998,6 +1029,8 @@ export default {
   "Clear": "Wissen",
 
   // index.html, the board
+  "Solar eclipse on August 2, 2027": "Zonsverduistering op 2 augustus 2027",
+  "How much of the Sun disappears at your place": "Hoeveel er bij jou van de zon verdwijnt",
   "Your planes on a TV or an old tablet: oradaro.com/board": "Jouw vliegtuigen op je tv of een oude tablet: oradaro.com/board",
   "This sky in your room": "Deze hemel in je kamer",
   "Always the plane over you": "Altijd het vliegtuig boven je",
@@ -1328,4 +1361,5 @@ export default {
   "@and CNES": "en CNES",
   "@and GFZ": "en GFZ",
   "@and ISRO": "en ISRO",
+  "@Mecca": "Mekka",
 };

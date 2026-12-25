@@ -1,7 +1,7 @@
 // What the card says about one rocket: late or not and why, the live video, what is on board, what this rocket is made for.
-import { nf, hm } from './words.js';
+import { nf, hm, cap, day } from './words.js';
 import { rocketStory } from './about.js';
-import { tr, lang, locale } from './tongue.js';
+import { tr, town, named, lang, locale } from './tongue.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const dayOf = (t) => new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
@@ -18,6 +18,23 @@ export const isOver = (l) => /Success|Deployed|Fail/i.test(l.state);
 export const isOff = (l) => /Flight/i.test(l.state || '') && !isOver(l);
 export const isFlying = (l, now) => isOff(l) && now - l.t < 36e5;
 export const isHeld = (l) => /Hold/i.test(l.state || '') && !isOver(l); // then nothing counts down
+
+// What the lists say: which rocket, from where, when. The time is a text, ['about', a text], '' when only the day is known, null when not even that
+export const launchTime = (l) => (isTimed(l) ? hm(l.t) : l.exact === 'HR' ? [tr('about'), hm(l.t)] : l.exact === 'DAY' ? '' : null);
+export const launchDay = (l) => (l.exact === 'DAY' ? new Date(l.t).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }) : cap(day(l.t, Date.now(), true)));
+export const rocketName = (l) => l.n.split(' | ')[0].replace(/ Block 5$/, '');
+export const cargo = (l) => { const m = l.n.split(' | ')[1]; return m && !/unknown/i.test(m) ? m : ''; };
+const pad0 = (l) => l.from.replace(/^Rocket Lab Launch Complex \d+, /, '').replace(/, (USA|People's Republic of China|Russian Federation)$/, (m, a) => ', ' + { USA: 'USA', "People's Republic of China": 'China', 'Russian Federation': 'Russia' }[a]).replace(/ SFS,/, ',').replace(/ SFB,/, ',');
+export const padName = (l) => named(pad0(l));
+// The place in two words: "Jiuquan, China"
+const ALONE = { Haiyang: 'China', Andøya: 'Norway', SaxaVord: 'Scotland' };
+export function padShort(l) {
+  const a = pad0(l).split(', '), land = a.length > 1 ? a.pop().replace(/^(Islamic )?Republic of /, '') : ''; let b = (/Mahia/.test(l.from) ? 'Mahia' : /Guiana Space/.test(l.from) ? 'Kourou' : a[0]).replace(/^SpaceX /, '').replace(/ (Satellite Launch Center|Space Launch Site|Space (Centre|Center)|Cosmodrome|(Oriental )?Spaceport|Flight Facility)$/, (m) => (/^(Kennedy|Satish)/.test(a[0]) ? m : ''));
+  const c = land || ALONE[b]; return c ? `${town(b)}, ${town(c)}` : town(b);
+}
+// Those to come, the one that flies right now among them, and the last ones that flew
+export const soon = (all, now) => all.filter((l) => { const past = now - l.t; return launchTime(l) !== null && !isOver(l) && (isOff(l) ? isFlying(l, now) : l.exact === 'DAY' ? Math.floor(l.t / 864e5 + 1) * 864e5 > now : past < (isHeld(l) ? 12 : 3) * 36e5); });
+export const lately = (all, now) => all.filter((l) => (isOver(l) || (isOff(l) && !isFlying(l, now))) && now - l.t < 3 * 864e5 && l.t < now).sort((a, b) => b.t - a.t).slice(0, 3);
 
 // Where the launch stands. head: what counts, in yellow. say: the rest of the story. short: for the list.
 export function status(l, now) {
@@ -48,23 +65,22 @@ const part = (title, ...inside) => { const s = el('section'); s.append(el('h2', 
 const tons = (kg) => (kg >= 1000 ? tr('{0} {0?tonne|tonnes}', kg < 1e4 ? Math.round(kg / 100) / 10 : Math.round(kg / 1000)) : `${nf(kg)} kg`);
 
 // Which videos count, and what is said about them. A video that was made for an earlier date shows nothing now.
-function films(l, now) {
-  const over = isOver(l) || (isOff(l) && !isFlying(l, now)) || now - l.t > 3 * 36e5, all = l.vid || [], vid = all.filter((v) => !v.at || l.t - v.at < 12 * 36e5), own = vid.find((v) => v.own), show = vid.find((v) => v.own && v.yt) || vid.find((v) => v.yt), at = (show && show.at) || (own && own.at) || 0, say = [];
-  if (!vid.length) return { over, vid, say: over || !/^(SEC|MIN|HR|DAY)$/.test(l.exact) ? '' : all.length ? tr('The video was announced for the earlier date. There is none for the new date yet.') : tr('No live video has been announced yet.') };
-  if (!over && at > now) say.push(dayOf(at) === dayOf(now) ? tr('The video starts at {0}.', hm(at)) : tr('The video starts on {0} at {1}.', dayOf(at), hm(at))); else if (!over && show && show.live) say.push(tr('It is on air now.'));
+export function films(l, now) {
+  const over = isOver(l) || (isOff(l) && !isFlying(l, now)) || now - l.t > 3 * 36e5, all = l.vid || [], vid = all.filter((v) => !v.at || l.t - v.at < 12 * 36e5), own = vid.find((v) => v.own), show = vid.find((v) => v.own && v.yt) || vid.find((v) => v.yt), at = (show && show.at) || (own && own.at) || 0, say = []; let when = '';
+  if (!vid.length) { when = over || !/^(SEC|MIN|HR|DAY)$/.test(l.exact) ? '' : all.length ? tr('The video was announced for the earlier date. There is none for the new date yet.') : tr('No live video has been announced yet.'); return { over, vid, when, say: when }; }
+  if (!over && at > now) when = dayOf(at) === dayOf(now) ? tr('The video starts at {0}.', hm(at)) : tr('The video starts on {0} at {1}.', dayOf(at), hm(at)); else if (!over && show && show.live) when = tr('It is on air now.'); if (when) say.push(when);
   if (show && !show.own) { if (own) say.push(tr("{0} shows it only on {1}, which can't play here.", /^X$/i.test(own.who) ? l.by : own.who, site(own.u))); say.push(show.who ? tr('The video here is passed on by the channel {0}.', show.who) : tr('The video here is passed on by another channel.')); } else if (!show && own) say.push(tr("It can't play inside this page."));
-  return { over, vid, own, show, say: say.join(' ') };
+  return { over, vid, own, show, when, say: say.join(' ') };
 }
 export function onAir(l, now) { if (!l) return false; const f = films(l, now), at = f.show ? f.show.at || l.t : Infinity; return !f.over && at < now + 5 * 60000; } // then the video comes first on the card
+export const links = (l, f) => f.vid.filter((v) => v === f.own || v === f.show).map((v) => { const n = site(v.u), who = v.who && v.who !== n ? v.who : v.own ? l.by : '', a = el('a', 'text', tr('Open on {0}', who ? `${n} (${who})` : n)); a.href = v.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; });
 function watch(l, now) {
   const f = films(l, now); if (!f.say && !f.vid.length) return null; const s = part(f.over ? tr('Watch it again') : tr('Watch it live')); if (f.show) s.append(screen(f.show, l.n.split(' | ')[0])); s.append(el('p', 'say', f.say));
-  if (f.vid.length) { const links = el('p', 'links'); for (const v of f.vid) if (v === f.own || v === f.show) { const n = site(v.u), who = v.who && v.who !== n ? v.who : v.own ? l.by : '', a = el('a', 'text', tr('Open on {0}', who ? `${n} (${who})` : n)); a.href = v.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.append(a); } s.append(links); }
+  if (f.vid.length) { const all = el('p', 'links'); all.append(...links(l, f)); s.append(all); }
   return s;
 }
-function load(l, cargo) {
-  const n = /^Starlink/i.test(cargo) && /batch of (\d+) satellites/i.exec(l.what || '');
-  return part(tr('What it carries'), p(n ? tr('{0} new internet satellites for Starlink. In the first days after the launch they fly close behind each other, and in the dark one can see them pass as a line of lights.', +n[1]) : l.what ? theirs(l.what) : cargo || tr('Nobody has said yet what is on board.')));
-}
+export const batch = (l) => { const n = /^Starlink/i.test(cargo(l)) && /batch of (\d+) satellites/i.exec(l.what || ''); return n ? +n[1] : 0; }; // new Starlink satellites
+export const onBoard = (l) => (batch(l) ? tr('{0} new internet satellites for Starlink. In the first days after the launch they fly close behind each other, and in the dark one can see them pass as a line of lights.', batch(l)) : l.what ? theirs(l.what) : cargo(l) || tr('Nobody has said yet what is on board.'));
 function rocket(l, name) {
   const k = l.rk || {}, c = l.core, dl = el('dl', 'facts'), fact = (a, b) => { if (!b) return; const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); dl.append(d); }, ship = c && /^(Of Course|Just Read|A Shortfall|Jacklyn)/i.test(c.at || ''), done = isOver(l);
   fact(tr('Height'), k.tall && nf(Math.round(k.tall)) + ' m'); fact(tr('Can carry'), k.kg && tons(k.kg)); fact(tr('Flown so far'), k.done && times(k.done)); fact(tr('Went well'), k.done && (k.good === k.done ? tr('every time') : times(k.good || 0)));
@@ -74,9 +90,9 @@ function rocket(l, name) {
 }
 
 // Builds everything below the facts, again only when something changed. A running video stays where it is, otherwise it would start from the beginning.
-export function paint(box, l, now, cargo, name) {
+export function paint(box, l, now, name) {
   const id = l.uid || l.n, key = JSON.stringify([id, l.t, l.state, l.vid, l.what, l.core, (l.vid || []).map((v) => v.at > now), films(l, now).over]); if (box.key === key) return;
-  const on = box.is === id && box.querySelector('.screen.on'), rest = [load(l, cargo), rocket(l, name)].filter(Boolean); box.key = key; box.is = id;
+  const on = box.is === id && box.querySelector('.screen.on'), rest = [part(tr('What it carries'), p(onBoard(l))), rocket(l, name)].filter(Boolean); box.key = key; box.is = id;
   if (on) { const w = on.parentNode; w.querySelector('.say').textContent = films(l, now).say; while (w.nextSibling) w.nextSibling.remove(); box.append(...rest); } else box.replaceChildren(...[watch(l, now), ...rest].filter(Boolean));
 }
 export function clear(box) { if (box.key) { box.key = box.is = ''; box.replaceChildren(); } } // this also ends a video

@@ -1,4 +1,4 @@
-// What the pages that answer one question live have in common (above.js: plane.html and helicopter.html, tonight.js: station.html, starlink.html and light.html).
+// What the pages that answer one question live have in common (above.js: plane.html and helicopter.html, tonight.js: station.html, starlink.html and light.html, liftoff.js: rocket.html).
 // Each page stands in its own language already. Only what changes is written by a script, and so is the place it answers for.
 export const html = document.documentElement, page = html.dataset.page, $ = (s) => document.querySelector(s);
 export const el = (tag, cls, ...x) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...x); return e; };
@@ -10,6 +10,11 @@ const keep = { get: (k) => { try { return JSON.parse(localStorage.getItem('sky-'
 export async function load(...names) {
   if (html.lang !== 'en') try { globalThis.book = (await import(`./tongues/${html.lang}.js`)).default; } catch { /* then what changes is in English */ }
   return Promise.all(names.map((n) => import(`./${n}.js`)));
+}
+
+// How far this device's clock is off, in milliseconds. The server says the time in whole seconds, so less than 2.5 of them count as right
+export async function clockOff() {
+  try { const a = Date.now(), r = await fetch('data/zones.json', { method: 'HEAD', cache: 'no-store' }), b = Date.now(), off = Date.parse(r.headers.get('date')) + 500 - (a + b) / 2; return b - a < 4000 && Math.abs(off) > 2500 ? off : 0; } catch { return 0; }
 }
 
 // The place the map knows, or the large city of the time zone. moved(spot): now, and whenever somebody picks another one. From then on the map and the board know it, too.

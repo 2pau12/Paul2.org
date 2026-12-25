@@ -186,13 +186,29 @@ def a_day():
             clock.now += 8
         out.append(len(s.asked) - before)
     check("requests for the towns in a day", 4000 < out[0] < 4330 and 1800 < out[1] < 1970 and out[2] == out[3] == 0, f"{out[0]}, when people used 40 percent {out[1]}, 50 percent {out[2]}, when screens used 5000 {out[3]}")
+    s.asked.clear()
+    s.n[:] = [0] * 5
+    p.city_asked.clear()
+    for _ in range(5000):
+        p.cities_job()
+        clock.now += 8
+    before = p.city_gap(), len(p.city_asked)
+    p.keep_cities()
+    p.city_asked.clear()
+    p.cities.clear()
+    p.load_cities()
+    p.read_cities()
+    check("after a new start it goes on as often as before", before == (p.city_gap(), len(p.city_asked)) and before[0] and before[1] > 1500, str(before))
     r = p.region_of(51, 0)
     clock.now += 1000
     s.asked.clear()
     s.n[:] = [0] * 5
-    p.cities_job()
+    p.city_asked.clear()
+    while r.t < clock.now - 5:  # until it is the turn of the area with Leeds
+        clock.now += 8
+        p.cities_job()
     with open(os.path.join(p.LIVE, "over-leeds.json")) as f:
-        check("a look is in the files at once", json.load(f)["looked"] == int(p.cities["leeds"]["looked"] * 1000) and r.t >= clock.now - 5, f"{clock.now - r.t:.0f} s old")
+        check("a look is in the files at once", json.load(f)["looked"] == int(p.cities["leeds"]["looked"] * 1000) > clock.now * 1000 - 9000, f"{clock.now - r.t:.0f} s old")
     check("every town has its file", sorted(os.listdir(p.LIVE)) == [f"over-{k}.json" for k in sorted(p.cities)] + ["over.json"], str(len(p.cities)))
     away = {k: min(p.km(c["lat"], c["lon"], *(lambda r: (r.lat, r.lon))(p.region_of(*a))) for a in p.around) for k, c in p.cities.items()}
     check("an area holds every town", max(away.values()) < 420, max(away, key=away.get))

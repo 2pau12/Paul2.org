@@ -1641,12 +1641,13 @@ def load_cities():
     except (OSError, ValueError):
         return
     with city_lock:
+        city_asked.extend(j.pop("", []))
         cities.update({k: {"looked": c["looked"], "days": c["days"], "heli": [e for e in c["heli"] if len(e) == 10], "last": c["last"], "ports": c["ports"]} for k, c in j.items()})
 
 
 def keep_cities():
     with city_lock:
-        text = json.dumps({k: {q: c[q] for q in ("looked", "days", "heli", "last", "ports")} for k, c in cities.items()}, ensure_ascii=False, separators=(",", ":"))
+        text = json.dumps({"": [int(t) for t in list(city_asked)], **{k: {q: c[q] for q in ("looked", "days", "heli", "last", "ports")} for k, c in cities.items()}}, ensure_ascii=False, separators=(",", ":"))  # "": when it asked, otherwise its own requests would look like somebody else's after a new start, see city_gap
     if cities:
         put(CITIES, text.encode())
 

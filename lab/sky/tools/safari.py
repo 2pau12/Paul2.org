@@ -24,7 +24,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PAGE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PAGE / "server"))
 import p2sky  # noqa: E402
-WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
+WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")).resolve() / "oradaro"
+SITE = WORK / "page"  # the page as our server puts it online
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
@@ -123,10 +124,10 @@ class Page(BaseHTTPRequestHandler):
             n = int(re.search(r"\d+", path)[0])
             begun.add(n)
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
-        file = (PAGE / (path.strip("/") or "index.html")).resolve()
+        file = (SITE / (path.strip("/") or "index.html")).resolve()
         if path.endswith("/") and file.is_dir():
             file = file / "index.html"
-        if PAGE not in file.parents or not file.is_file():
+        if SITE not in file.parents or not file.is_file():
             return self.give(b"not here", status=404)
         body = file.read_bytes()
         given.append(file.name)
@@ -583,6 +584,9 @@ if __name__ == "__main__":
     if part == "finger":
         build()
     LIVE = live()
+    shutil.rmtree(SITE, ignore_errors=True)
+    shutil.copytree(PAGE, SITE, ignore=shutil.ignore_patterns("tools", "server"))
+    p2sky.own_address(str(SITE))  # its programs have an address of their own
     threading.Thread(target=Server(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
     system, phone = find(*sys.argv[1:3])
     ID = phone["udid"]

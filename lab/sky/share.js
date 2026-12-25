@@ -5,7 +5,7 @@ import { drawLogo } from './brand.js';
 import { count } from './count.js';
 import { drawAbove, drawPlane, big, fit, isPlane, ready } from './things.js';
 import { save } from './remind.js';
-import { inApp } from './words.js';
+import { inApp, apple } from './words.js';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 
 /* ---------- the picture ---------- */
@@ -50,12 +50,15 @@ export function makeShare() {
     const x = el('button', 'text close', tr('Close')), h = el('h1', '', tr('Share')), im = el('img'), p = el('p', 'lead', what.text + ' '), a = el('b', '', what.link.replace(/^https?:\/\//, '')), link = el('button', 'main'), pic = el('button', 'soft'), say = el('p', 'dim', tr("It doesn't show where you are.")), menu = hand() && !!navigator.share;
     for (const b of [x, link, pic]) b.type = 'button'; x.onclick = close; h.id = 'share-h'; h.tabIndex = -1; h.autofocus = true; box.setAttribute('aria-labelledby', h.id); p.append(a); say.setAttribute('role', 'status'); im.alt = [what.n, what.head, what.sub].filter(Boolean).join(' '); im.width = W; im.height = H;
     let file = null; const made = poster(what).then((c) => new Promise((r) => c.toBlob(r, 'image/jpeg', .92))).then((b) => { file = new File([b], 'oradaro.jpg', { type: b.type }); URL.revokeObjectURL(url); im.src = url = URL.createObjectURL(b); });
-    const files = () => { try { return menu && !!navigator.canShare && navigator.canShare({ files: [file || new File(['x'], 'oradaro.jpg', { type: 'image/jpeg' })] }); } catch { return false; } }, sent = () => count('share', true);
+    const files = () => { try { return menu && !!navigator.canShare && navigator.canShare({ files: [file || new File(['x'], 'oradaro.jpg', { type: 'image/jpeg' })] }); } catch { return false; } }; let told = false; const sent = () => { if (!told) count('share', true); told = true; };
     const copy = async () => { let ok = true; try { await navigator.clipboard.writeText(what.link); } catch { getSelection().selectAllChildren(a); ok = document.execCommand('copy'); } if (!ok) return void (say.textContent = tr('Copy the link above.')); sent(); link.textContent = tr('Copied'); say.textContent = tr('Now paste it wherever you like.'); };
-    const out = async (what1, or) => { try { await navigator.share(what1); sent(); close(); } catch (e) { if (e.name !== 'AbortError') or(); } }; // AbortError: they changed their mind
-    link.textContent = menu ? tr('Send the link') : tr('Copy the link'); link.onclick = () => (menu ? out({ text: what.text, url: what.link }, copy) : copy());
-    const keep = () => { save(file, file.name); sent(); say.textContent = tr('The picture is in your downloads.'); }; pic.textContent = files() ? tr('Send the picture') : tr('Save the picture'); if (inApp && !files()) { pic.hidden = true; say.textContent = tr('Hold your finger on the picture to save it.'); } pic.onclick = async () => { await made; if (files()) out({ files: [file] }, keep); else keep(); };
-    const s = el('div', 'softs'); s.append(link, pic); const t = el('div', 'say'); t.append(p, s, say); box.replaceChildren(h, x, im, t); if (!box.open) box.showModal(); box.scrollTop = 0; h.focus(); return made;
+    const out = async (what1, or, then = close) => { try { await navigator.share(what1); sent(); then(); } catch (e) { if (e.name !== 'AbortError') or(); } }; // AbortError: they changed their mind
+    // The picture that stands here is what they want to send, so it comes first. On Android its words and the link go with it. On the iPhone they can't: there WhatsApp and
+    // others take either a picture or words, and the picture would be gone. So the link comes after it, as a second message.
+    const first = files(), both = first && !apple, next = () => { pic.remove(); link.className = 'main'; say.textContent = tr('Now the link, so that one tap opens it.'); };
+    link.textContent = !menu ? tr('Copy the link') : both ? tr('Send only the link') : tr('Send the link'); link.onclick = () => (menu ? out({ text: what.text, url: what.link }, copy) : copy()); if (first) { pic.className = 'main'; link.className = 'soft'; }
+    const keep = () => { save(file, file.name); sent(); say.textContent = tr('The picture is in your downloads.'); }; pic.textContent = both ? tr('Send picture and link') : first ? tr('Send the picture') : tr('Save the picture'); if (inApp && !first) { pic.hidden = true; say.textContent = tr('Hold your finger on the picture to save it.'); } pic.onclick = async () => { await made; if (!files()) keep(); else if (both) out({ files: [file], text: `${what.text} ${what.link}` }, keep); else out({ files: [file] }, keep, next); };
+    const s = el('div', 'softs'); if (first) s.append(pic, link); else s.append(link, pic); const t = el('div', 'say'); t.append(p, s, say); box.replaceChildren(h, x, im, t); if (!box.open) box.showModal(); box.scrollTop = 0; h.focus(); return made;
   }
   return { open, close, get isOpen() { return !!box && box.open; } };
 }

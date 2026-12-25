@@ -879,7 +879,7 @@ export default {
 
   // words.js
   "tonight": "diseară",
-  "{0} million km": "{0} milioane km",
+  "{0} million km": "{0} {0?milion|milioane|de milioane} de km",
   "in {0} min": "în {0} min",
   "in {0} h {1} min": "în {0} h {1} min",
   "in {0} h": "în {0} h",
@@ -1223,6 +1223,24 @@ export default {
   "The plane that looks like a whale, live on a map": "Avionul care arată ca o balenă, în direct pe o hartă",
   "Where are the other Belugas?": "Unde sunt celelalte avioane Beluga?",
   "It carries wings and other parts that are too large for a truck, from factory to factory.": "Duce aripi și alte piese prea mari pentru un camion, de la o fabrică la alta.",
+  // the search: what this site has a page for, and famous things that no longer fly (known.js)
+  "Who is in space right now?": "Cine este acum în spațiu?",
+  "Everybody on board the two space stations": "Toți cei aflați la bordul celor două stații spațiale",
+  "An empty spacesuit with a radio inside, pushed out of the space station. It burned up on {0}.": "Un costum spațial gol cu un radio înăuntru, împins afară din stația spațială. A ars în atmosferă pe {0}.",
+  "Spatula": "Spatulă",
+  "An astronaut lost it on a spacewalk in July 2006. It burned up long ago.": "Un astronaut a pierdut-o în iulie 2006, la o ieșire în spațiu. A ars demult în atmosferă.",
+  "Tool bag": "Geantă de scule",
+  "Two were lost on spacewalks, in November 2008 and in November 2023. Both have burned up.": "Două s-au pierdut la ieșiri în spațiu, în noiembrie 2008 și în noiembrie 2023. Amândouă au ars în atmosferă.",
+  "The first satellite of all, launched on {0}. It burned up three months later.": "Primul satelit din istorie, lansat pe {0}. A ars în atmosferă trei luni mai târziu.",
+  "The Russian space station. It came down over the Pacific on {0}.": "Stația spațială rusă. A căzut deasupra Pacificului pe {0}.",
+  "The first American space station. It came down on {0}, and some pieces hit Australia.": "Prima stație spațială americană. A căzut pe {0}, iar câteva bucăți au ajuns în Australia.",
+  "The first Chinese space station. It came down over the Pacific on {0}.": "Prima stație spațială chineză. A căzut deasupra Pacificului pe {0}.",
+  "Space Shuttle": "Naveta spațială",
+  "It flew for the last time on {0}.": "Ultimul zbor a fost pe {0}.",
+  "There was only one of them, the heaviest plane ever built. It was destroyed in February 2022.": "A existat unul singur, cel mai greu avion construit vreodată. A fost distrus în februarie 2022.",
+  "Elon Musk's old car, with a doll in a spacesuit. Since February 2018 it has been flying around the Sun, not around the Earth.": "Fosta mașină a lui Elon Musk, cu un manechin în costum spațial. Din februarie 2018 se învârte în jurul Soarelui, nu în jurul Pământului.",
+  "It flies around the Sun, about {0} away from the Earth. That is too far out for this map.": "Se învârte în jurul Soarelui, la vreo {0} de Pământ. E prea departe pentru harta asta.",
+  "Voyager 1 and 2 have left all the planets behind. They are too far out for this map.": "Voyager 1 și 2 au lăsat în urmă toate planetele. Sunt prea departe pentru harta asta.",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Addis Ababa": "Addis Abeba|ET",
   "@Aleppo": "Alep|SY",

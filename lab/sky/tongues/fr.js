@@ -879,7 +879,7 @@ export default {
 
   // words.js
   "tonight": "ce soir",
-  "{0} million km": "{0} millions de km",
+  "{0} million km": "{0} {0?million|millions} de km",
   "in {0} min": "dans {0} min",
   "in {0} h {1} min": "dans {0} h {1} min",
   "in {0} h": "dans {0} h",
@@ -1223,6 +1223,24 @@ export default {
   "The plane that looks like a whale, live on a map": "L’avion qui ressemble à une baleine, en direct sur une carte",
   "Where are the other Belugas?": "Où sont les autres Beluga ?",
   "It carries wings and other parts that are too large for a truck, from factory to factory.": "Il transporte des ailes et d’autres pièces trop grandes pour un camion, d’une usine à l’autre.",
+  // the search: what this site has a page for, and famous things that no longer fly (known.js)
+  "Who is in space right now?": "Qui est dans l’espace en ce moment ?",
+  "Everybody on board the two space stations": "Tout l’équipage des deux stations spatiales",
+  "An empty spacesuit with a radio inside, pushed out of the space station. It burned up on {0}.": "Une combinaison spatiale vide avec une radio à l’intérieur, poussée hors de la station spatiale. Elle a brûlé dans l’atmosphère le {0}.",
+  "Spatula": "Spatule",
+  "An astronaut lost it on a spacewalk in July 2006. It burned up long ago.": "Un astronaute l’a perdue en juillet 2006 pendant une sortie dans l’espace. Elle a brûlé depuis longtemps.",
+  "Tool bag": "Sac à outils",
+  "Two were lost on spacewalks, in November 2008 and in November 2023. Both have burned up.": "Deux ont été perdus pendant des sorties dans l’espace, en novembre 2008 et en novembre 2023. Les deux ont brûlé dans l’atmosphère.",
+  "The first satellite of all, launched on {0}. It burned up three months later.": "Le tout premier satellite, lancé le {0}. Il a brûlé trois mois plus tard.",
+  "The Russian space station. It came down over the Pacific on {0}.": "La station spatiale russe. Elle est retombée au-dessus du Pacifique le {0}.",
+  "The first American space station. It came down on {0}, and some pieces hit Australia.": "La première station spatiale américaine. Elle est retombée le {0}, et quelques morceaux sont tombés sur l’Australie.",
+  "The first Chinese space station. It came down over the Pacific on {0}.": "La première station spatiale chinoise. Elle est retombée au-dessus du Pacifique le {0}.",
+  "Space Shuttle": "Navette spatiale",
+  "It flew for the last time on {0}.": "Le dernier vol a eu lieu le {0}.",
+  "There was only one of them, the heaviest plane ever built. It was destroyed in February 2022.": "Il n’y en avait qu’un seul, l’avion le plus lourd jamais construit. Il a été détruit en février 2022.",
+  "Elon Musk's old car, with a doll in a spacesuit. Since February 2018 it has been flying around the Sun, not around the Earth.": "L’ancienne voiture d’Elon Musk, avec un mannequin en combinaison spatiale. Depuis février 2018, elle tourne autour du Soleil, pas autour de la Terre.",
+  "It flies around the Sun, about {0} away from the Earth. That is too far out for this map.": "Il tourne autour du Soleil, à environ {0} de la Terre. C’est trop loin pour cette carte.",
+  "Voyager 1 and 2 have left all the planets behind. They are too far out for this map.": "Voyager 1 et 2 ont laissé toutes les planètes derrière elles. Elles sont trop loin pour cette carte.",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@A Coruña": "La Corogne|ES",
   "@Aachen": "Aix-la-Chapelle|DE",

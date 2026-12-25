@@ -105,11 +105,13 @@ export function satNamed(text, { S, title, skip, family }) {
 
 /* ---------- the list ---------- */
 // parts: what the page knows. Each row: { r: how well it fits, big: people are likely to mean it, pic, name, sub, go }
-export function search(text, { S, title, skip, family, planes, rockets, sat, town, port, land, point, only }) {
+// known: what this site has a page for, and famous things that no longer fly (known.js). Without go a row is only an answer.
+export function search(text, { S, title, skip, family, planes, rockets, sat, town, port, land, point, known, only }) {
   const at = text.trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)$/); if (at) { const a = +at[1].replace(',', '.'), b = +at[2].replace(',', '.'); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { list: [point(a, b)] }; }
   let note = ''; const look = (raw, T = same) => {
     const q = T(loose(raw)), out = [], many = !only && S.sats && all(q, family); note = many ? many.note : ''; if (q.length < (T === same ? 2 : 4)) return out; const short = q.length < 3 ? 1 : 3; // two letters: only beginnings
     if (!only) {
+      out.push(...known(tight(loose(raw))));
       const some = (list, most) => list.map((x) => ({ x, r: Math.min(...x.keys.map((k) => { const f = fits(T(loose(k || '')), q); return f < 0 ? 9 : f; }), x.way && fits(T(loose(x.way)), q) >= 0 ? 2.5 : 9) })).filter((h) => h.r <= short).sort((a, b) => a.r - b.r).slice(0, most).forEach((h) => out.push({ r: h.r, w: 1, ...h.x.row() }));
       some(planes, 4); some(rockets, 3); // a plane that flies to Paris comes after Paris
       if (many) many.list.forEach((i) => out.push({ r: 0, w: 0, ...sat(i, true) })); else if (S.sats) findSats(S, T(meant(q)), title, skip, T).filter((h) => h.r <= short).slice(0, 6).forEach((h) => out.push({ r: h.r, w: h.first ? 0 : h.big ? 1 : 3, ...sat(h.i) }));

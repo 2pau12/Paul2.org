@@ -27,7 +27,7 @@ export const miles = lang === 'en' && (picked ? picked === 'mi' : AMERICAN || BR
 export function far(km) { // how far away
   const n = miles ? km / MILE : km, u = miles ? ' mi' : ' km';
   if (n < 1e6) return nf(n < 10 ? n : n < 1000 ? Math.round(n) : Math.round(n / 100) * 100, n < 10 ? 1 : 0) + u;
-  return miles ? `${nf(n / 1e6, n < 1e8 ? 1 : 0)} million mi` : tr('{0} million km', nf(n / 1e6, n < 1e8 ? 1 : 0));
+  const m = n < 1e8 ? Math.round(n / 1e5) / 10 : Math.round(n / 1e6); return miles ? `${nf(m, 1)} million mi` : tr('{0} million km', m);
 }
 export function high(km, exact) { // how high up. exact: every kilometre counts, also far out
   if (miles && km < 45.73) { const n = km / FOOT; return nf(n < 9995 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100) + ' ft'; } // up to 150,000 ft

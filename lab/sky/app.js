@@ -4,7 +4,7 @@ import * as W from './words.js';
 import * as T from './truth.js';
 import { Earth } from './earth.js';
 import { onGlobe, offGlobe, EARTH_KM } from './ground.js';
-import { ICONS, COLS, ROWS, big, icons, inside, satThing, planeThing, rocketThing, isLike } from './things.js';
+import { ICONS, COLS, ROWS, big, icons, inside, insist, satThing, planeThing, rocketThing, isLike } from './things.js';
 import * as about from './about.js';
 import * as launch from './launch.js';
 import * as air from './flight.js';
@@ -749,23 +749,29 @@ function family(typed) {
   const n = l.filter((o) => o.up && !o.off).length, w = satTitle(l[0].i), say = n > 1 ? tr('{0} are above your horizon right now.', f[1](n)) + (w.phone && n > 3 ? ' ' + tr('Your phone needs four such satellites to know where it is.') : '') : n ? tr('One of these is above your horizon right now.') : tr('None of these is above your horizon right now.');
   return { list: l.slice(0, n > 14 ? 8 : Math.max(6, n)).map((o) => o.i), note: live() ? say : '' };
 }
+// The picture of a page in the list. The sun has a piece missing.
+const SUN = 'M16.42 6.08A15 15 0 1 0 32.67 24.13A13 13 0 0 1 16.42 6.08Z', photo = (name, c) => { const im = el('img', c); im.alt = ''; insist(im, `art/${name}.webp`); return im; };
+const PIC = { beluga: () => inside(planeThing({ type: 'A337' }), 60, 40), moon: () => photo('moon', 'moon'), eclipse: () => { const { s } = draw(SUN, '0 0 40 40'); s.classList.add('sun'); return s; }, astronauts: () => inside('iss', 60, 44), light: () => el('b', 'gate', '?'), 'board/': () => photo('on-tv', 'shot'), 'ceiling/': () => photo('on-ceiling', 'shot') };
+let known = null; const loadKnown = () => import('./known.js').then((m) => { known = m.known; }, () => {});
 function find() {
   const ol = $('#hits'), text = $('#q').value, only = !!S.sel && S.sel.kind === 'put'; $('#q-x').hidden = !text; // moving a marker: only places
   const to = (lat, lon, zoom, how, name) => () => { if (only) return void flyTo({ center: [lon, lat], zoom, duration: 1300 }); stand(lat, lon, name, how); };
+  const satRow = (i, many) => { // no phone hears a satellite that is below the horizon
+    const w = satTitle(i), r = many || w.phone ? satHere(i, now()) : null, up = !r || r.alt > 0; return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.off ? w.what : up ? (many && r ? W.whereWords(r) : w.what) : `${W.first(w.what)} ${tr('Below your horizon')}.`, go: () => select({ kind: 'sat', i }, true) };
+  };
   const found = search(text, {
     S, only, title: satTitle, skip: visitor, family,
+    known: (q) => (known ? known(q) : []).flatMap((k) => [{ r: k.r, w: -1, name: k.name, sub: k.sub, pic: k.href ? PIC[k.id]() : el('b', 'gate', String(k.year)), href: k.href }, ...(k.station && S.sats && S.stations && S.stations.length ? [{ r: k.r, w: -.5, ...satRow(S.stations[0]) }] : [])]),
     planes: S.planes.list.map((p) => { const w = W.planeWords(p); return { keys: [p.flight, w.flight, p.reg, w.title, p.hex], way: air.route(p), row: () => ({ pic: inside(planeThing(p), 60, 40), name: w.title, sub: air.route(p) ? tr('Plane from {0}', air.route(p)) : w.id, go: () => select({ kind: 'plane', hex: p.hex }, true) }) }; }),
     rockets: soon().map((l) => ({ keys: [l.n, rocketName(l), l.from, l.by], row: () => ({ pic: inside(rocketThing(rocketName(l)), 60, 44), name: rocketName(l), sub: tr('Rocket, {0}, from {1}', l.exact === 'DAY' ? launchDay(l) : W.day(l.t, Date.now(), true), padName(l)), go: () => select({ kind: 'rocket', id: idOf(l) }, true) }) })),
-    sat: (i, many) => { // no phone hears a satellite that is below the horizon
-      const w = satTitle(i), r = many || w.phone ? satHere(i, now()) : null, up = !r || r.alt > 0; return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.off ? w.what : up ? (many && r ? W.whereWords(r) : w.what) : `${W.first(w.what)} ${tr('Below your horizon')}.`, go: () => select({ kind: 'sat', i }, true) };
-    },
+    sat: satRow,
     town: (t, name, land) => ({ pic: pin().el, name, sub: only ? land : tr("{0}. See what's above it", land), go: to(t.lat, t.lon, 12.5, 'town', t.en) }),
     port: (a, land) => ({ pic: el('b', 'gate', a.code), name: a.name ? a.n : tr('{0} airport', a.n), sub: only ? land : tr('{0}. See the planes there', land), go: () => { if (!only) { tab('planes'); stand(a.lat, a.lon, a.n); } flyTo({ center: [a.lon, a.lat], zoom: across(70, a.lat), duration: 1700 }); } }),
     land: only ? null : (name, where) => ({ pic: inside(planeThing({ type: 'A320' }), 60, 40), name, sub: tr('See the planes over it'), go: () => { const b = where(), f = free(), fit = Math.log2(Math.min(f.w / b.w, f.h / b.h) / 1.25 * 40075 * Math.cos(b.lat * E.RAD) / 512), least = planeFrom() + .4; tab('planes'); S.touched = true; flyTo({ center: fit < least ? [b.big.lon, b.big.lat] : [b.lon, b.lat], zoom: E.clamp(fit, least, 9), duration: 1700 }); } }), // too large for the screen: its largest town in the middle
     point: (a, b) => ({ pic: pin().el, name: `${a}, ${b}`, sub: tr('This exact point'), go: to(a, b, 15, 'typed', '') }),
   });
   ol.replaceChildren(); if (found.close || found.note) ol.append(el('li', found.note ? 'note' : 'dim', found.note || tr('Nothing is called exactly that. These come close:')));
-  for (const h of found.list) { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', h.name), el('span', '', h.sub)); b.append(h.pic, x); b.onclick = () => { $('#search').close(); h.go(); }; li.append(b); ol.append(li); }
+  for (const h of found.list) { const li = el('li'), b = el(h.go ? 'button' : h.href ? 'a' : 'div', h.go ? '' : 'told'), x = el('span'); x.append(el('b', '', h.name), el('span', '', h.sub)); b.append(h.pic, x); if (h.href) b.href = h.href; if (h.go) { b.type = 'button'; b.onclick = () => { $('#search').close(); h.go(); }; } li.append(b); ol.append(li); }
   if (!only && W.isFlight(text) && !S.planes.list.some((p) => [p.flight, p.reg, W.planeWords(p).flight].includes(text.toUpperCase().replace(/\s/g, '')))) { // not around here, but maybe somewhere else on Earth
     const li = el('li'), b = el('button'), x = el('span'), name = text.toUpperCase().trim(); b.type = 'button'; x.append(el('b', '', tr('Flight {0}', name)), el('span', '', tr('Look for it everywhere'))); b.append(inside(planeThing({ type: 'A320' }), 60, 40), x); b.onclick = () => { $('#search').close(); select(null); tab('planes'); $('#fly-q').value = name; flights.find(name); }; li.append(b); ol.append(li);
   } else if (!found.list.length && text.trim().length > 1) ol.append(el('li', 'dim', townsReady() ? tr('Nothing found.') : tr('Looking for it.')));
@@ -813,7 +819,7 @@ const ICON = { // drawn for this page: filled shapes, no outlines
   share: 'M11.900 2.500 18.700 8.900a.85.85 0 0 1 0 1.250l-6.800 6.350V12.700C7.700 12.600 4.600 13.900 1.900 17.300 2.300 11.300 5.600 7 11.900 6.300Z',
 };
 const stand = (lat, lon, name, how = 'town') => { setSpot(lat, lon, 0, how, null, name); select(null); if (page !== 'planes') tab('sats'); home(); }; // the sky above another place: its page comes too, from wherever one was
-const openSearch = () => { $('#search').showModal(); listen(); $('#q').focus(); $('#q').select(); loadTowns().then(find); loadPorts().then(find); };
+const openSearch = () => { $('#search').showModal(); listen(); $('#q').focus(); $('#q').select(); loadTowns().then(find); loadPorts().then(find); if (!known) loadKnown().then(find); };
 function controls() {
   for (const [id, k, f] of [['find', 'find', openSearch], ['t-me', 'me', toMe], ['t-far', 'far', () => toFar()], ['t-in', 'in', () => earth.map.zoomIn()], ['t-out', 'out', () => earth.map.zoomOut()], ['look-2', 'theme', () => theme.set(theme.now === 'light' ? 'dark' : 'light')]]) { const b = $('#' + id); b.prepend(draw(ICON[k], '0 0 20 20').s); b.onclick = () => { if (id[0] === 't') { S.touched = true; left = null; } f(); }; }
   for (const b of [$('#look'), $('#look-1')]) { const a = draw(ARROW).s; a.setAttribute('width', 19); a.setAttribute('height', 19); b.prepend(a); b.onclick = () => lookUp(null); }
@@ -839,8 +845,8 @@ function controls() {
   const d = $('#search'); $('#q').oninput = find; $('#q-x').onclick = () => { $('#q').value = ''; find(); $('#q').focus(); }; d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); d.querySelector('.close').onclick = () => d.close();
   // Enter takes the first hit, the arrows walk through the list. On a phone the key only puts the keyboard away, so that one sees the whole list.
   d.addEventListener('keydown', (e) => {
-    const q = $('#q'), l = [...$('#hits').querySelectorAll('button')], i = l.indexOf(e.target), text = q.value; if (W.typing(e) || (e.target !== q && i < 0)) return;
-    const first = () => { const b = $('#hits').querySelectorAll('button'); if (b.length === 1 || (b.length && !hand())) b[0].click(); };
+    const q = $('#q'), l = [...$('#hits').querySelectorAll('button, a')], i = l.indexOf(e.target), text = q.value; if (W.typing(e) || (e.target !== q && i < 0)) return;
+    const first = () => { const b = $('#hits').querySelectorAll('button, a'), top = $('#hits').firstElementChild; if (top && top.querySelector('div')) return; if (b.length === 1 || (b.length && !hand())) b[0].click(); };
     if (e.key === 'Enter' && i < 0) { e.preventDefault(); if (hand()) q.blur(); if (townsReady()) first(); else loadTowns().then(() => { if (d.open && q.value === text) { find(); first(); } }); }
     if (e.key === 'ArrowDown' || (e.key === 'ArrowUp' && i >= 0)) { e.preventDefault(); (e.key === 'ArrowDown' ? l[i + 1] : l[i - 1] || q)?.focus(); }
   });

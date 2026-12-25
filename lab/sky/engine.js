@@ -1,7 +1,7 @@
 // The maths of the sky: where everything stands for one exact spot and one exact moment.
 // No page code in here, so the same file runs in the browser and in the tests.
-import * as A from './vendor/astronomy.js';
-import * as S from './vendor/satellite-2.js';
+import * as A from './lib/astronomy.js';
+import * as S from './lib/satellite.js';
 import { RAD, DEG, clamp, norm360, dirOf, apart, lookAt, makeSpot as spotOf } from './ground.js';
 export * from './ground.js';
 

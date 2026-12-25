@@ -2,6 +2,7 @@
 // The English text in the code is the key: tr('...'), word('...'), mixed('...'), and everything that stands in the pages themselves.
 // It also says which translations nobody uses any more, and where a {0} got lost. --list prints the texts as a file to fill in.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { kept } from './kept.mjs';
 const HERE = new URL('..', import.meta.url), read = (f) => readFileSync(new URL(f, HERE), 'utf8'), ask = process.argv.slice(2), list = ask.includes('--list');
 const texts = new Map(), add = (x, where) => { if (!texts.has(x)) texts.set(x, where); };
 
@@ -43,4 +44,4 @@ for (const f of ['privacy', 'rules', 'credits', 'tv', 'projector', 'plane', 'hel
     if (day && !(d && d[1] === day[1] && d[3] === day[3] && MONTH[day[2]].split(' ')[i] === d[2])) wrong(`${at}: another day than the English page`);
   }
 }
-if (bad) { console.log(bad, 'to look at'); process.exit(1); }
+kept(wrong); if (bad) { console.log(bad, 'to look at'); process.exit(1); }

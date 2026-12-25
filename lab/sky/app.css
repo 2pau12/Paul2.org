@@ -356,7 +356,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 #q::-webkit-search-cancel-button { display: none; } /* Safari puts its own one too high */
 #hits { margin-top: 12px; }
 #hits svg, #hits .thing { fill: var(--ink); justify-self: center; } #hits .pin { height: 34px; }
-#hits .dim, #hits .note { padding: 14px 0; } #hits .note { font-size: 15px; line-height: 1.4; }
+#hits .dim, #hits .note { padding: 14px 0; } #hits .note { font-size: 15px; line-height: 1.4; } #hits .gate { justify-self: center; padding: 4px 6px; border-radius: 4px; background: #ffc629; color: #000; font-size: 15px; line-height: 1; }
 
 /* account, and the window with the calendars */
 :is(#account, #remind) { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: calc(20px + var(--safe-t)) 20px calc(28px + var(--safe-b)); overflow-y: auto; }

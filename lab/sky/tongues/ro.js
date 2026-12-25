@@ -1161,7 +1161,7 @@ export default {
   "Its middle": "Mijlocul ei",
   "Middle of the strip": "Mijlocul fâșiei",
   "What you see": "Ce vezi",
-  "A bright point flies up to the Moon and crosses it as a small dark shape.": "Un punct luminos zboară spre Lună și trece prin fața ei ca o formă mică și întunecată.",
+  "A bright point flies up to the Moon. The Sun shines on the station, so in front of the Moon it is a small bright shape.": "Un punct luminos zboară spre Lună. Soarele luminează stația, așa că și în fața Lunii e o formă mică și luminoasă.",
   "Nothing before and nothing after: the station is in the shadow of the Earth. You only see it in front of the Moon, as a small dark shape.": "Nimic înainte și nimic după: stația se află în umbra Pământului. O vezi doar în fața Lunii, ca o formă mică și întunecată.",
   "{0} seconds in front of the Moon.": "{0} secunde în fața Lunii.",
   "Here it flies {0} times slower.": "Aici zboară de {0} ori mai încet.",

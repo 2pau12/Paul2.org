@@ -12,16 +12,19 @@ async function face(m, n) {
   const c = paper(n), x = c.getContext('2d', { willReadFrequently: true }), k = n / (2 * PHOTO.r); x.translate(n / 2, n / 2); x.rotate(m.north * RAD); x.drawImage(await pic('moon'), -k / 2, -k / 2, k, k);
   const d = x.getImageData(0, 0, n, n), p = d.data, a = Math.acos(Math.max(-1, Math.min(1, 2 * m.lit - 1))), sx = Math.sin(a) * Math.sin(m.tilt * RAD), sy = Math.sin(a) * Math.cos(m.tilt * RAD), sz = Math.cos(a);
   for (let j = 0, i = 0; j < n; j++) for (let l = 0; l < n; l++, i += 4) { // how its dusty ground really throws the light back: the full Moon is equally bright everywhere, and towards the night it fades
-    const u = (l + .5) * 2 / n - 1, v = 1 - (j + .5) * 2 / n, q = 1 - u * u - v * v, edge = (1 - Math.hypot(u, v)) * n / 2; if (edge < 1) p[i + 3] *= Math.max(0, edge); if (q <= 0) continue; const z = Math.sqrt(q), s = u * sx + v * sy + z * sz, f = s <= 0 ? 0 : Math.min(1.1, Math.sqrt(2 * s / (s + z))); p[i] *= f; p[i + 1] *= f; p[i + 2] *= f;
+    const u = (l + .5) * 2 / n - 1, v = 1 - (j + .5) * 2 / n, q = 1 - u * u - v * v, edge = (1 - Math.hypot(u, v)) * n / 2; if (edge < 1) p[i + 3] *= Math.max(0, edge); if (q <= 0) continue; const z = Math.sqrt(q), s = u * sx + v * sy + z * sz, f = s <= 0 ? 0 : Math.min(1.1, Math.sqrt(2 * s / (s + z))); p[i] *= f; p[i + 1] *= f; p[i + 2] *= f; if (f < .1) p[i + 3] *= f * 10; // its night is as black as the sky around it
   }
   x.putImageData(d, 0, 0); return c;
 }
 
+// In the shadow of the Earth the station is black in front of the Moon, as in the photo. When the Sun shines on it, it is brighter than the Moon's grey dust
+function lit(iss) { const c = paper(iss.width), x = c.getContext('2d'); x.drawImage(iss, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); return c; }
+
 // Shows one crossing on a canvas, again and again. c: from crossings() in moon.js. Gives back { slow(times), stop() }
 export async function show(canvas, c, { slow = 8, still = false, lens = true } = {}) {
   const w = canvas.clientWidth || canvas.size || 300, h = canvas.clientHeight || w, k = Math.min(3, devicePixelRatio || 1), R = Math.min(w, h) * .41, mx = w / 2, my = h / 2, x = canvas.getContext('2d'); canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
-  const [moon, iss] = await Promise.all([face(c.moon, Math.round(R * 2 * k)), pic('moon-iss')]), vx = c.path[2] - c.path[0], vy = -(c.path[3] - c.path[1]), v = Math.hypot(vx, vy), size = 2 * R * PHOTO.part * (PHOTO.away / c.sat) * (PHOTO.wide / (2 * c.moon.r)), turn = Math.atan2(vy, vx) - PHOTO.to, far = 1.5 / v; // far: seconds from the middle to the end of the picture
-  const station = (g, px, py, s) => { g.save(); g.translate(px, py); g.rotate(turn); g.globalAlpha = c.shine ? .72 : 1; g.drawImage(iss, -s / 2, -s / 2, s, s); g.restore(); };
+  const [moon, dark] = await Promise.all([face(c.moon, Math.round(R * 2 * k)), pic('moon-iss')]), iss = c.shine ? lit(dark) : dark, vx = c.path[2] - c.path[0], vy = -(c.path[3] - c.path[1]), v = Math.hypot(vx, vy), size = 2 * R * PHOTO.part * (PHOTO.away / c.sat) * (PHOTO.wide / (2 * c.moon.r)), turn = Math.atan2(vy, vx) - PHOTO.to, far = 1.5 / v; // far: seconds from the middle to the end of the picture
+  const station = (g, px, py, s) => { g.save(); g.translate(px, py); g.rotate(turn); g.drawImage(iss, -s / 2, -s / 2, s, s); g.restore(); };
   const Q = Math.min(w, h) * .15, lx = w - Q - 12, ly = h - Q - 12, Z = 7; let times = slow, id = 0, from = performance.now(), over = false;
   function draw(t) { // t: seconds before or after the middle
     const px = mx + vx * t * R, py = my + vy * t * R, on = Math.abs(t) * v < 1; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#07080a'; x.fillRect(0, 0, w, h); x.drawImage(moon, mx - R, my - R, R * 2, R * 2);
@@ -36,7 +39,7 @@ export async function show(canvas, c, { slow = 8, still = false, lens = true } =
 
 /* ---------- the words ---------- */
 export const facts = (c, sky) => [[tr('Where to look'), whereWords(c.moon)], [tr('Weather'), sky], [tr('The strip'), tr('{0} wide', far(c.half * 2))], [tr('Its middle'), `${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}`]].filter((f) => f[1]);
-export const sight = (c) => (c.shine ? tr('A bright point flies up to the Moon and crosses it as a small dark shape.') : tr('Nothing before and nothing after: the station is in the shadow of the Earth. You only see it in front of the Moon, as a small dark shape.'));
+export const sight = (c) => (c.shine ? tr('A bright point flies up to the Moon. The Sun shines on the station, so in front of the Moon it is a small bright shape.') : tr('Nothing before and nothing after: the station is in the shadow of the Earth. You only see it in front of the Moon, as a small dark shape.'));
 export const takes = (c) => tr('{0} seconds in front of the Moon.', nf(c.secs, 2));
 // For the calendar, which rings ten minutes before: so it begins twenty minutes early, and there is time to get there. The place itself stays on this device
 export const reminder = (c) => ({ t: c.t - 12e5, till: c.t + 6e4, a: tr('{0}: the space station crosses the Moon', hms(c.t)), b: `${tr('Look {0}', wind(c.moon.az).to)}. ${tr('Before you leave, look at oradaro.com once more: the strip can still move a little.')}` });

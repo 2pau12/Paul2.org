@@ -5,6 +5,7 @@ import { loader, ODD } from './tiles.mjs';
 import * as S from './vendor/satellite.js';
 import * as A from './vendor/astronomy.js';
 import { RAD, DEG, EARTH_KM, clamp, onGlobe, offGlobe } from './ground.js';
+import { insist } from './things.js';
 
 const gst = (date) => S.gstime(date) * DEG; // how far the Earth has turned
 const STEP = 8000; // ms: so long the graphics card moves the many planes on by itself
@@ -579,17 +580,23 @@ export class Earth {
     const m = this.map; if (this.waits || this.sky) return; this.waits = true; if (m._frameRequest) { m._frameRequest.abort(); m._frameRequest = null; this.due = true; }
     requestAnimationFrame(() => setTimeout(() => { this.waits = false; if (this.due) { this.due = false; m.triggerRepaint(); } }));
   }
-  tex(gl, url, unit, grey) {
-    const t = gl.createTexture(), im = new Image(); im.decoding = 'async';
+  // A picture of the Earth: a small one first, so that there is one at once with slow internet too. The sharp one waits for this.o.after.
+  tex(gl, url, grey) {
+    const t = gl.createTexture(); let sharp = false;
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(grey ? [0, 0, 0, 255] : [14, 22, 40, 255]));
-    im.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    const show = (im, best) => {
+      if (sharp) return; sharp = best; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGB8, grey ? gl.RED : gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x && !this.soft) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-      this.loaded = (this.loaded || 0) + 1; this.emit('picture', this.loaded); this.map.triggerRepaint();
+      this.loaded = (this.loaded || 0) + 1; this.map.triggerRepaint();
     };
-    im.src = url; return t;
+    // Unpacked beside the page where a browser can do that: the sharp one would stop a slow phone for half a second.
+    const load = (from, best) => { const im = new Image(); im.decoding = 'async'; im.onload = () => {
+      if (!best || !window.createImageBitmap) return show(im, best);
+      fetch(from, { cache: 'force-cache' }).then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((b) => { show(b, best); b.close(); }).catch(() => show(im, best));
+    }; insist(im, from); };
+    load(url.replace('.webp', '-small.webp'), false); Promise.resolve(this.o.after).then(() => load(url, true)); return t;
   }
   buf(gl, loc, size, data, { div = 0, stride = 0, off = 0, use = gl.STATIC_DRAW, b = null } = {}) {
     b = b || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, use);
@@ -603,7 +610,7 @@ export class Earth {
       onAdd(map, gl) {
         E.drawnBy(gl); [P, D, N, G] = programs(gl, [[EDGE_V, FACE_F], [DISC_V, DISC_F], [NIGHT_V, NIGHT_F], [GLOW_V, GLOW_F]]); Q = null; vao = gl.createVertexArray(); fresh = null;
         bufs = {}; for (const [k, X] of [['disc', D], ['night', N], ['edge', P], ['glow', G]]) { const v = gl.createVertexArray(); gl.bindVertexArray(v); bufs[k] = { X, v, b: E.buf(gl, X.a.a_q, 4, null, { div: 1 }), n: 0 }; }
-        gl.bindVertexArray(null); day = E.tex(gl, E.o.day || 'art/earth-day.webp', 0, false); lights = E.tex(gl, E.o.lights || 'art/earth-lights.webp', 1, true);
+        gl.bindVertexArray(null); day = E.tex(gl, 'art/earth-day.webp', false); lights = E.tex(gl, 'art/earth-lights.webp', true);
       },
       render(gl, args) {
         E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

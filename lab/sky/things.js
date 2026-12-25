@@ -40,14 +40,14 @@ export const isLike = (name) => { const f = sat(name); return !(f && f[2]); }; /
 
 // The type a plane sends (four letters, the same all over the world) -> the model that looks like it.
 const PLANE = [
-  [/^A38/, 'a380'], [/^(B74|BLCF)/, 'b747'], [/^(A34|IL9|A124|A225|C17$|C5M|IL76|K35|B52|E3)/, 'a340'], [/^(A33|A30|A31|A3ST|B76)/, 'a330'], [/^A35/, 'a350'], [/^B77/, 'b777'], [/^B78/, 'b787'],
-  [/^(A21N|A321|B75)/, 'a321'], [/^(A318|A319|A320|A19N|A20N|C919|MC2)/, 'a320'], [/^(B73|B3[789]M|B3XM|P8$)/, 'b737'], [/^(E17|E19|E29|E75|BCS|SU95|A148|A158|RJ\d|B46)/, 'e190'],
-  [/^(CRJ|E13|E14|E45|MD[89]|B71|F70|F100|DC9|T134|T154|YK4|AJ27)/, 'crj'], [/^DH8/, 'dash8'],
-  [/^(AT[47]\d|C295|CN35|C27J|C130|C30J|A400|AN[0-9]|SF34|SB20|E120|D328|D228|DHC|SH3|L410|F50|F27|P3|IL18)/, 'atr'],
-  [/^(C25|C5\d|C6[58]|C7[05]|CL[36]|GL[EF57]|GA[5-8]C|G1\d\d|G2\d\d|GALX|ASTR|LJ|FA\d|F900|F2TH|E35L|E5|H25|HA4T|HDJT|PC24|PRM1|BE40|SF50|EA50|WW24)/, 'biz'],
-  [/^(C1[5-9]\d|C2[01]\d|P68|GA8|KODI|AN2$|PC6|BN2|MAUL|HUSK|PA18|AA1|EV97|CH7)/, 'light'],
-  [/^(P28|P32|P46|PA|SR2|DA[456]|DV2|M20|BE|B350|B190|TB[MO0-9]|RV|PC12|PC21|PC7|PC9|AA5|DR|SW[34]|JS|P180|G115|T6|EXTR|E300)/, 'light_low'],
-  [/^(EC\d|H1[2-7]|H60|AS[35]\d|R44|R22|R66|B06|B4[0-9]|B505|A109|A119|A139|A149|A169|A189|S76|S92|MI\d|GAZL|NH90|UH|CH4|EH10|BK17)/, 'heli'],
+  [/^A38/, 'a380'], [/^(B74|BLCF)/, 'b747'], [/^(A34|IL9|IL76|A124|C17$|C5M|K35|[CR]135|B52|E3(TF|CF)?$|B70|DC8)/, 'a340'], [/^(A33|A30|A310|A3ST|B76|MD11|DC10)/, 'a330'], [/^A35/, 'a350'], [/^B77/, 'b777'], [/^B78/, 'b787'],
+  [/^(A21N|A321|B75|T204)/, 'a321'], [/^(A318|A319|A320|A19N|A20N|C919|MC2)/, 'a320'], [/^(B73|B3[789]M|B3XM|P8$)/, 'b737'], [/^(E17|E19|E29|E75|BCS|SU95|A148|A158|RJ\d|B46)/, 'e190'],
+  [/^(CRJ|E13|E14|E45|MD[89]|B71|B72|F70|F100|DC9|T134|T154|YK4|AJ27)/, 'crj'], [/^DH8/, 'dash8'], [/^(AN2$|DHC[23])/, 'light'],
+  [/^(AT[47]\d|C295|CN35|C212|C27J|C130|C160|C30J|A400|A140|AN[0-9]|SF34|SB20|E110|E120|D328|D228|DHC|DC3|SH3|L410|F50|F27|P3$|IL18|CL2)/, 'atr'],
+  [/^(C25|C5\d|C6[58]|C7[05]|CL[36]|GL[EF567]|GA[5-8]C|G1\d\d|G2\d\d|GALX|ASTR|LJ|FA\d|F900|F2TH|E35L|E5|H25|HA4T|HDJT|PC24|PRM1|BE40|SF50|EA50|WW24|F(5|15|16|22|35)$|F18|EUFI|RFAL|SB39|TOR$|AJET|HAWK|A10$|L39|L159|M346|T38)/, 'biz'],
+  [/^(C1[24]0|C1[5-9]\d|C(72|77|82)[RST]$|C20\d|C210|C33[67]|P68|P06T|GA8|KODI|PC6|BN2|MAUL|HUSK|PA(1[1-8]|2[02])|PI(AT|VI|SI)|AC(50|56|68|90|95)|G3$|CH7)/, 'light'],
+  [/^(P28|P32|P46|PA|M[67]00$|SR2|S22T|DA[2456]|DV2|M20|BE|B350|B190|TB[MO0-9]|T(RIN|AMP)|RALL|RV|PC12|PC21|PC7|PC9|AA[15]|AC11|GA7$|EV97|DR|C[34]\d\d|AT\dT|SW[234]|JS|P180|G115|T6|TEX2|EXTR|E[23]00)/, 'light_low'],
+  [/^(EC\d|H1[2-7]|H160|H269|H47|H5[03]|H6[04]|AS(32|3B|50|55|65)|R44|R22|R66|B06|B47[GJ]|B2[1-3]\d|B4[0-3]\d|B505|A109|A119|A139|A149|A169|A189|S61|S64|S76|S92|MI\d|KA\d|GAZL|NH90|EH10|UH1|AH1|AH64|BK17|EXPL|LAMA|ALO\d|LYNX|PUMA|TIGR|EN[24]8|G2CA|V22)/, 'heli'], [/^(GLID|DISC|VENT|ARCU|DUOD|NIMB|JANU|(AS|DG|LS)\d|Q[49]$)/, 'glider'], [/^(BALL|ZEPP|SHIP)/, 'balloon'],
 ];
 export function planeThing(p) {
   const own = { A7: 'heli', B1: 'glider', B2: 'balloon' }[p.cat]; if (own) return own; const f = PLANE.find((q) => q[0].test(p.type || ''));
@@ -60,11 +60,20 @@ export function rocketThing(name) {
 
 const NEW = 3; // goes up by one when pictures change: browsers keep them for a week and must not show old ones
 const at = (name) => `art/things/${name}.webp?${NEW}`;
+// A picture that doesn't come (a tunnel, a lift) is asked for again: after 2, 4, 8 seconds and so on, and at once when the internet is back.
+// For those that don't stand in the page. For the others theme.js does the same.
+const late = new Set(); addEventListener('online', () => { for (const go of [...late]) go(); });
+export function insist(im, url) {
+  let n = 0, timer = 0; const go = () => { clearTimeout(timer); late.delete(go); im.src = url; };
+  im.addEventListener('error', () => { im.late = true; if (n > 8) return; late.add(go); timer = setTimeout(go, 2000 * 2 ** n++); if (n === 4 && navigator.onLine && window.oops) window.oops('picture did not load: ' + url); });
+  im.src = url; return im;
+}
 // One picture, w pixels wide. A plane can be turned: 0 = flies away from you, 90 = to the right, 180 = towards you.
 export function picture(name, w) {
   const plane = isPlane(name), e = document.createElement(plane ? 'span' : 'img'), [a, b] = plane ? [1, SHAPE] : SIZE[name]; e.className = 'thing'; e.w = w; e.h = Math.round(w * b / a);
   if (!plane) { e.alt = ''; e.decoding = 'async'; e.draggable = false; e.width = w; e.height = e.h; e.src = at(name); return e; }
   const s = e.style; let was = ''; s.width = w + 'px'; s.height = e.h + 'px'; s.backgroundImage = `url(${at(name)})`; s.backgroundSize = `${w * TURNS}px ${e.h}px`;
+  const im = image(name); if (!im.naturalWidth) im.addEventListener('load', () => { if (!im.late) return; s.backgroundImage = 'none'; void e.offsetWidth; s.backgroundImage = `url(${at(name)})`; }, { once: true }); // a background isn't asked for again by itself
   e.face = (deg) => { const d = ((deg + 540) % 360 + 360) % 360 - 180, k = Math.round(Math.abs(d) / (180 / (TURNS - 1))), key = k + (d < 0 ? '-' : '+'); if (key === was) return; was = key; s.backgroundPosition = `${-k * w}px 0`; s.transform = d < 0 ? 'scaleX(-1)' : ''; };
   e.face(90); return e;
 }
@@ -74,7 +83,8 @@ export const inside = (name, w, h) => picture(name, fit(name, w, h)[0]);
 
 // The same pictures for a canvas. Both say whether the picture was there already.
 const kept = new Map();
-function loaded(name) { let im = kept.get(name); if (!im) { im = new Image(); im.src = at(name); kept.set(name, im); } return im.complete && im.naturalWidth ? im : null; }
+function image(name) { let im = kept.get(name); if (!im) { im = insist(new Image(), at(name)); kept.set(name, im); } return im; }
+function loaded(name) { const im = image(name); return im.complete && im.naturalWidth ? im : null; }
 export function drawAbove(x, name, px, py, w, turn) { // from above or below, turned the way it flies
   const im = loaded('icons'), i = ICONS.indexOf(name), c = im && im.naturalWidth / COLS; if (!im) return false; x.save(); x.translate(px, py); x.rotate(turn); x.drawImage(im, i % COLS * c, Math.floor(i / COLS) * c, c, c, -w / 2, -w / 2, w, w); x.restore(); return true;
 }
@@ -87,7 +97,7 @@ export function drawPlane(x, name, px, py, w, deg, tilt) { // from the side, the
 
 // All small pictures from above for the map, and the same again a little fatter: that makes the line around them.
 export async function icons() {
-  const im = new Image(); im.src = at('icons'); await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'), r = 4.4;
+  const im = new Image(); await new Promise((r) => { im.addEventListener('load', r, { once: true }); insist(im, at('icons')); }); await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'), r = 4.4;
   for (let k = 0; k < 20; k++) x.drawImage(im, Math.cos(k / 20 * 2 * Math.PI) * r, Math.sin(k / 20 * 2 * Math.PI) * r); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
   return { body: im, rim: c };
 }

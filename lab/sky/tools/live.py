@@ -18,12 +18,12 @@ SITE = sys.argv[1] if len(sys.argv) > 1 else "https://oradaro.com"
 wrong = 0
 
 
-def ask(path, name="", fits=lambda code, body: code == 200):
+def ask(path, name="", fits=lambda code, body: code == 200, data=None):
     """One question. Prints one line and gives back the text."""
     global wrong
     t = time.time()
     try:
-        with urllib.request.urlopen(urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (check)"}), timeout=30) as r:
+        with urllib.request.urlopen(urllib.request.Request(SITE + path, data=data, headers={"User-Agent": "Mozilla/5.0 (check)"}), timeout=30) as r:
             code, body, kind = r.status, r.read(), r.headers.get("Content-Type", "")
     except urllib.error.HTTPError as e:
         code, body, kind = e.code, e.read(), e.headers.get("Content-Type", "")
@@ -62,9 +62,10 @@ def wide(name, *place, seconds=8):
         time.sleep(j["wait"] / 1000)
 
 
-for p in ("/", "/app.js", "/app.css", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/plane.html", "/de/helicopter.html", "/station.html", "/fr/starlink.html", "/light.html", "/near.js", "/above.js", "/tonight.js", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
+for p in ("/", "/app.js", "/app.css", "/theme.js", "/art/earth-day-small.webp", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/plane.html", "/de/helicopter.html", "/station.html", "/fr/starlink.html", "/light.html", "/near.js", "/above.js", "/tonight.js", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
     ask(p)
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
+ask("/now/oops", "a fault is taken (tools/oops.py shows it ten minutes later)", data=b'{"what":"test of the live check","at":"","page":"/"}')
 wide("a phone over Germany", 51.1, 10.2, 4, 5.5)
 wide("a computer over Germany", 51.1, 10.2, 5, 11)
 wide("a computer with all of Europe", 50, 10, 12, 25)

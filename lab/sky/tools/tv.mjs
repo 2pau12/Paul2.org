@@ -1,4 +1,4 @@
-// The board and the sky on the ceiling have to run on televisions from 2020 on and on old iPads. Their browsers are old (Chromium 68 and up, Safari 12) and one new word anywhere leaves the whole screen black.
+// The board and its other look, the sky, have to run on televisions from 2020 on and on old iPads. Their browsers are old (Chromium 68 and up, Safari 12) and one new word anywhere leaves the whole screen black.
 // This walks through everything the two pages load and says where one slipped in: node --expose-internals lab/sky/tools/tv.mjs
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
@@ -26,6 +26,9 @@ while (todo.length) {
 const css = read('board.css').replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' ')), asked = []; let depth = 0;
 for (const m of css.matchAll(/@supports[^{]*\{|[{}]/g)) { if (m[0][0] === '@') asked.push([m.index, 0, depth++]); else if (m[0] === '{') depth++; else { depth--; for (const a of asked) if (!a[1] && a[2] === depth) a[1] = m.index; } }
 for (const m of css.matchAll(/\b(min|max|clamp|env)\(|(?<![-\w])(inset|gap|aspect-ratio|translate|scale|rotate)\s*:|:(is|where|has)\(|\d(dvh|svh|lvh|cqw|cqi)\b/g)) if (m[1] === 'clamp' || (!asked.some(([a, b]) => m.index > a && m.index < b) && !/@media[^{]*$/.test(css.slice(0, m.index)))) wrong(`board.css:${lineOf(css, m.index)}: ${m[0]}`);
+
+// Both looks are one page with two addresses: what stands in the one has to stand in the other, or the button between them finds nothing to show.
+const bodyOf = (f) => /<body>[\s\S]*<\/body>/.exec(read(f))[0].replace(/data-run="[^"]*"/, ''), [one, two] = ['board/index.html', 'ceiling/index.html'].map((f) => bodyOf(f).split('\n')); one.forEach((l, i) => { if (l !== two[i]) wrong(`board/index.html and ceiling/index.html differ: ${l.trim().slice(0, 70)}`); }); if (one.length !== two.length) wrong('board/index.html and ceiling/index.html differ in length');
 
 const v = /const VERSION = (\d+)/.exec(read('wall.js'))[1], file = read('board/version.txt').trim(); if (v !== file) wrong(`wall.js is version ${v}, board/version.txt says ${file}: with a higher number there, boards would start again and again`);
 console.log(`${seen.size} files: ${[...seen.keys()].join(', ')}`); if (bad) { console.log(bad, 'to look at'); process.exit(1); }

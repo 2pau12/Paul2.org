@@ -32,31 +32,36 @@
 <link rel="stylesheet" href="board.css">
 </head>
 <body>
+<canvas id="sky" class="of-ceiling" role="img" aria-label="The sky over you: planes, stars and satellites"></canvas>
 <div id="all">
   <header><h1 id="brand"></h1><p id="clock"></p></header>
-  <main id="now" hidden>
+  <main id="now" class="of-board" hidden>
     <p id="say"></p>
     <div id="way"></div>
     <div id="pic"></div>
     <p id="who"></p>
     <dl id="facts"></dl>
   </main>
-  <main id="calm" hidden><p id="calm-t"></p><p id="calm-s"></p></main>
+  <main id="calm" class="of-board" hidden><p id="calm-t"></p><p id="calm-s"></p></main>
+  <p id="hint" class="of-ceiling"></p>
   <footer>
-    <ol id="next"></ol>
+    <ol id="next" class="of-board"></ol>
+    <p id="quiet" class="of-ceiling"></p>
     <p id="credit">Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak</p>
   </footer>
 </div>
 <div id="low">
   <form id="set" class="card" hidden>
-    <h2>Which planes fly over your home?</h2>
-    <p>Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.</p>
+    <h2 class="of-board">Which planes fly over your home?</h2>
+    <h2 class="of-ceiling">The sky over your home, live</h2>
+    <p class="of-board">Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.</p>
+    <p class="of-ceiling">Open oradaro.com/ceiling on a TV, a tablet or a phone and leave it on. Planes, stars and satellites are where they really are right now. A projector puts them on your ceiling.</p>
     <p id="lit" hidden>Set this device so that its screen stays on.</p>
     <div id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="here" type="button">Use my exact spot</button></div>
     <p id="town-m" role="status"></p>
     <ol id="town-l"></ol>
   </form>
-  <div id="bar"><button id="full" type="button">Full screen</button><button id="move" type="button">Another place</button><span id="links"><a href="tv.html">On TV</a><a href="ceiling/">Ceiling</a><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources</a></span></div>
+  <div id="bar"><button id="swap" type="button"><span class="of-board">Show the sky</span><span class="of-ceiling">Show the board</span></button><button id="full" type="button">Full screen</button><button id="move" type="button">Another place</button><button id="turn" class="of-ceiling" type="button">Turn the sky</button><span id="links"><a href="tv.html">On TV</a><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources</a></span></div>
 </div>
 <p id="old">This browser is too old for the board. Try another device.</p>
 <noscript><p>The board needs JavaScript.</p></noscript>

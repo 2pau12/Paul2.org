@@ -113,14 +113,16 @@ export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight,
     tell(text, planes); if (matchMedia('(hover: none)').matches) input.blur(); h.inSight(msg, q('#fly-h'));
   }
   // A flight number, a registration, or what the plane calls itself on the radio.
-  async function find(text) {
-    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer(tr('A flight number has letters and digits, like RO391. It is on the ticket.')); if (!h.member(s, () => find(text))) return;
+  // free: a friend sent the link to it, then nobody has to have an account to see it.
+  async function find(text, free) {
+    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer(tr('A flight number has letters and digits, like RO391. It is on the ticket.')); if (!free && !h.member(s, () => find(text))) return;
     looking = true; tell(tr('Looking for {0}', say)); form.classList.add('busy');
     try {
       const r = await fetch('/now/find?q=' + encodeURIComponent(s)); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now, list = read(j, j.list, lag), like = read(j, j.like, lag), way = j.from && j.to ? [port(j.from), port(j.to)] : null;
-      if (list.length === 1) { tell(''); input.value = ''; input.blur(); add(list[0], say); return h.open(list[0], true); }
+      if (list.length === 1) { tell(''); input.value = ''; input.blur(); add(list[0], say); return h.open(list[0], free ? 'link' : true); }
       if (list.length) return answer(tr('Several planes use this number. Which one is yours?'), list);
       if (!j.ok) return answer(tr("That can't be looked up right now. Try again in a minute."));
+      if (free && !like.length) return answer(tr("{0} isn't in the air right now. Maybe it has landed already, or it hasn't taken off yet.", say));
       if (like.length && way) return answer(tr('No plane calls itself {0} right now. Airlines often use another number on the radio. {1?This one flies|These fly} from {2} to {3} at the moment:', say, like.length, ...way), like);
       answer(way ? tr("{0} isn't in the air right now. It flies from {1} to {2}. Try again when it has taken off.", say, ...way) : tr('No plane with the number {0} is in the air right now. Look at the number again, or tap the plane on the map.', say));
     } catch { answer(navigator.onLine === false ? tr('You are offline, so nothing can be looked up.') : tr("That can't be looked up right now. Try again in a minute.")); } finally { looking = false; form.classList.remove('busy'); }

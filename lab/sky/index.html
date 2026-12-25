@@ -54,6 +54,7 @@
 <link rel="modulepreload" href="pull.js">
 <link rel="modulepreload" href="moves.js">
 <link rel="modulepreload" href="remind.js">
+<link rel="modulepreload" href="share.js">
 <link rel="modulepreload" href="lib/satellite.js">
 <link rel="modulepreload" href="lib/astronomy.js">
 <link rel="modulepreload" href="lib/compass.js">
@@ -101,7 +102,7 @@
       <h1 id="head"><span id="head-t">Finding out what is over your head</span></h1>
       <p id="sats-msg" class="warn" role="status" hidden><span></span> <button class="text" type="button">Try again</button></p>
       <p id="see" class="sub"></p>
-      <div class="go-up"><button id="look" class="main pc" type="button">Look up</button><button id="up-go" class="soft" type="button">Scroll up to space</button></div>
+      <div class="go-up"><button id="look" class="main pc" type="button">Look up</button><button id="up-go" class="soft" type="button">Scroll up to space</button><button id="share-sky" class="soft" type="button"><span>Share</span></button></div>
 
       <div id="now-box" hidden><h2 id="now-h">Look now</h2><ol id="now" class="list"></ol></div>
 
@@ -160,6 +161,7 @@
         <li><a href="ceiling/">The sky over your home, live<span>Planes, stars and satellites on a TV, a tablet or your ceiling: oradaro.com/ceiling</span></a></li>
         <li><a href="light.html">What was that light in the sky?<span>What flew over you in the last two hours, and how to tell it from a plane</span></a></li>
         <li><a href="eclipse.html">Solar eclipse on August 2, 2027<span>How much of the Sun disappears at your place</span></a></li>
+        <li><button id="share-more" type="button">Show Oradaro to a friend<span>With a picture of what is over you right now</span></button></li>
         <li><button class="acc" type="button">Log in</button></li>
         <li><a href="privacy.html">Your data</a></li>
         <li><a href="rules.html">Rules</a></li>
@@ -192,7 +194,7 @@
     <button id="mark-del" class="text" type="button">Remove this marker</button>
   </section>
   <section id="card" hidden>
-    <button id="card-x" class="text back" type="button">Back</button>
+    <div class="back"><button id="card-x" class="text" type="button">Back</button><button id="card-share" class="text" type="button">Share</button></div>
     <div id="card-pic"></div>
     <h1 id="card-t"></h1>
     <p id="card-w"></p>

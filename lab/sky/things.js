@@ -85,6 +85,7 @@ export const inside = (name, w, h) => picture(name, fit(name, w, h)[0]);
 const kept = new Map();
 function image(name) { let im = kept.get(name); if (!im) { im = insist(new Image(), at(name)); kept.set(name, im); } return im; }
 function loaded(name) { const im = image(name); return im.complete && im.naturalWidth ? im : null; }
+export const ready = (name) => { const im = image(name); return new Promise((r) => (im.complete && im.naturalWidth ? r(im) : im.addEventListener('load', () => r(im), { once: true }))); };
 export function drawAbove(x, name, px, py, w, turn) { // from above or below, turned the way it flies
   const im = loaded('icons'), i = ICONS.indexOf(name), c = im && im.naturalWidth / COLS; if (!im) return false; x.save(); x.translate(px, py); x.rotate(turn); x.drawImage(im, i % COLS * c, Math.floor(i / COLS) * c, c, c, -w / 2, -w / 2, w, w); x.restore(); return true;
 }

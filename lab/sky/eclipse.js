@@ -17,7 +17,7 @@ import { sunAt, course } from './shadow.js';
     if (dark) { const g = x.createRadialGradient(m, m, r * .9, m, m, m * 1.05); g.addColorStop(0, 'rgba(255,252,244,.95)'); g.addColorStop(.14, 'rgba(236,240,255,.5)'); g.addColorStop(.45, 'rgba(200,214,255,.14)'); g.addColorStop(1, 'rgba(190,206,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); } // the Sun's own air. One only sees it now
     const g = x.createRadialGradient(m, m, r * .2, m, m, r); g.addColorStop(0, '#ffd863'); g.addColorStop(1, '#ffb81f'); if (!dark) ball(m, m, r, g); ball(m + q.x * r, m + q.y * r, q.moon * r, dark ? '#05060a' : '#101216');
   }
-  function show(t) { shown = t; const q = sunAt(spot.lat, spot.lon, t); draw($('#disc'), q); set($('#run-t'), hm(t)); set($('#run-p'), q.covered >= 1 ? tr('The whole Sun is covered') : tr('{0}% of the Sun is covered', part(q.covered))); set($('#run-w'), whereWords(q)); }
+  function show(t) { shown = t; const q = sunAt(spot.lat, spot.lon, t); draw($('#disc'), q); set($('#run-t'), hm(t)); set($('#run-p'), q.covered >= 1 ? tr('The whole Sun is covered') : tr('{0}% of the Sun is covered', part(q.covered))); set($('#run-w'), whereWords(q)); run.style.setProperty('--at', `${(t - way.from) / (way.till - way.from) * 100}%`); }
   const timeOf = (v) => way.from + (way.till - way.from) * v / 1000; function slide(t) { run.value = Math.round((t - way.from) / (way.till - way.from) * 1000); show(t); }
   run.oninput = () => { hand = true; cancelAnimationFrame(rolls); show(timeOf(+run.value)); };
   function roll() { // once from the first touch to the most, so that one sees what the slider is for

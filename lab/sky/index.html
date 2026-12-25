@@ -87,7 +87,7 @@
   <button type="button" id="look-1" class="go phone">Look up</button>
   <button type="button" data-tab="rockets"><span>Rockets</span></button>
   <button type="button" data-tab="places" class="pc"><span>Places</span></button>
-  <button type="button" data-tab="more" class="phone"><span>More</span></button>
+  <button type="button" data-tab="more" class="phone"><span>Discover</span></button>
 </nav>
 
 <div id="scroll">
@@ -154,27 +154,33 @@
     </div>
 
     <div id="tab-more" hidden>
-      <h1>More</h1>
-      <ul class="menu">
-        <li><button id="go-places" type="button">Your places<span>See what flew over them while you were away</span></button></li>
-        <li><a href="board/">Oradaro board<span>Your planes on a TV or an old tablet: oradaro.com/board</span></a></li>
-        <li><a href="ceiling/">The sky over your home, live<span>Planes, stars and satellites on a TV, a tablet or your ceiling: oradaro.com/ceiling</span></a></li>
-        <li><a href="light.html">What was that light in the sky?<span>What flew over you in the last two hours, and how to tell it from a plane</span></a></li>
-        <li><a href="moon.html">The space station crosses the Moon<span>When and where you can see it near you</span></a></li>
-        <li><a href="beluga.html">Where is the Beluga?<span>The plane that looks like a whale, live on a map</span></a></li>
-        <li><a href="eclipse.html">Solar eclipse on August 2, 2027<span>How much of the Sun disappears at your place</span></a></li>
-        <li><a href="embed.html">The map for your own website<span>The planes over your town, with one line of code</span></a></li>
-        <li><button id="share-more" type="button">Show Oradaro to a friend<span>With a picture of what is over you right now</span></button></li>
-        <li><button class="acc" type="button">Log in</button></li>
-        <li><a href="privacy.html">Your data</a></li>
-        <li><a href="rules.html">Rules</a></li>
-        <li><a href="credits.html">Sources and licences</a></li>
-      </ul>
-      <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
-      <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
+      <div class="phone top"><h1>Discover</h1><button id="go-set" type="button" aria-label="Settings"></button></div>
+      <h2 class="pc">Discover</h2>
+      <div id="finds" class="finds">
+        <a class="big whale" href="beluga.html"><img src="art/find-beluga.webp" width="1062" height="600" loading="lazy" alt=""><b>Where is the Beluga?</b><span>The plane that looks like a whale, live on a map</span></a>
+        <a href="moon.html"><img src="art/find-moon.webp" width="510" height="384" loading="lazy" alt=""><b>The space station crosses the Moon</b><span>When and where you can see it near you</span></a>
+        <a href="light.html"><img src="art/find-light.webp" width="510" height="384" loading="lazy" alt=""><b>What was that light in the sky?</b><span>What flew over you in the last two hours</span></a>
+        <button id="go-places" class="big phone" type="button"><img src="art/find-places.webp" width="885" height="400" loading="lazy" alt=""><b>Your places</b><span>See what flew over them while you were away</span></button>
+        <a href="astronauts.html"><img src="art/find-space.webp" width="510" height="384" loading="lazy" alt=""><b>Who is in space right now?</b><span>Everybody on board the two space stations</span></a>
+        <a href="eclipse.html"><img src="art/find-eclipse.webp" width="510" height="384" loading="lazy" alt=""><b>Solar eclipse on August 2, 2027</b><span>How much of the Sun disappears at your place</span></a>
+      </div>
+
+      <h2>Pass it on</h2>
+      <div class="finds">
+        <button id="share-more" type="button"><img src="art/find-friend.webp" width="510" height="384" loading="lazy" alt=""><b>Show Oradaro to a friend</b><span>With a picture of what is over you right now</span></button>
+        <a href="embed.html"><img src="art/find-site.webp" width="510" height="384" loading="lazy" alt=""><b>The map for your own website</b><span>The planes over your town, with one line of code</span></a>
+      </div>
+
+      <section id="settings" class="phone">
+        <h2 tabindex="-1">Settings</h2>
+        <ul class="menu"><li><button class="acc" type="button">Log in</button></li></ul>
+        <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
+        <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
+        <ul class="menu"><li><a href="privacy.html">Your data</a></li><li><a href="rules.html">Rules</a></li><li><a href="credits.html">Sources and licences</a></li></ul>
+      </section>
     </div>
 
-    <footer class="pc"><a href="board/">Oradaro board</a><a href="light.html">What was that light in the sky?</a><a href="eclipse.html">Solar eclipse on August 2, 2027</a><a href="embed.html">The map for your own website</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
+    <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
   </section>
   <section id="put" hidden>
     <button id="put-x" class="text back" type="button">Back</button>

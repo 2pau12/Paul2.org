@@ -1013,7 +1013,8 @@ export default {
   "Earth: NASA": "Aarde: NASA",
   "Rockets": "Raketten",
   "Places": "Plaatsen",
-  "More": "Meer",
+  "Discover": "Ontdekken",
+  "Settings": "Instellingen",
   "Show me": "Bekijken",
   "Finding out what is over your head": "We kijken wat er boven je hoofd is",
   "Try again": "Opnieuw proberen",
@@ -1119,6 +1120,7 @@ export default {
   "The dots that move are satellites.": "De punten die bewegen, zijn satellieten.",
   "What was that light in the sky?": "Wat was dat licht in de lucht?",
   "What flew over you in the last two hours, and how to tell it from a plane": "Wat er in de afgelopen twee uur over je heen vloog, en hoe je een vliegtuig herkent",
+  "What flew over you in the last two hours": "Wat er in de afgelopen twee uur over je heen vloog",
 
   // share.js
   "What's over you?": "Wat is er boven jou?",
@@ -1147,6 +1149,7 @@ export default {
   "Hold your finger on the picture to save it.": "Houd je vinger op de afbeelding om ze te bewaren.",
   "Show Oradaro to a friend": "Laat Oradaro aan een vriend zien",
   "With a picture of what is over you right now": "Met een afbeelding van wat er nu boven je is",
+  "Pass it on": "Vertel het verder",
   // the space station in front of the Moon: moonpic.js, crossing.js and app.js
   "Space station in front of the Moon": "Ruimtestation voor de maan",
   "The space station crosses the Moon": "Het ruimtestation vliegt voor de maan langs",

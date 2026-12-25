@@ -1013,7 +1013,8 @@ export default {
   "Earth: NASA": "Pământul: NASA",
   "Rockets": "Rachete",
   "Places": "Locuri",
-  "More": "Mai mult",
+  "Discover": "Descoperă",
+  "Settings": "Setări",
   "Show me": "Arată-mi",
   "Finding out what is over your head": "Aflăm ce e deasupra capului tău",
   "Try again": "Încearcă din nou",
@@ -1119,6 +1120,7 @@ export default {
   "The dots that move are satellites.": "Punctele care se mișcă sunt sateliți.",
   "What was that light in the sky?": "Ce a fost lumina aceea de pe cer?",
   "What flew over you in the last two hours, and how to tell it from a plane": "Ce a trecut deasupra ta în ultimele două ore și cum recunoști un avion",
+  "What flew over you in the last two hours": "Ce a trecut deasupra ta în ultimele două ore",
 
   // share.js
   "What's over you?": "Ce e deasupra ta?",
@@ -1147,6 +1149,7 @@ export default {
   "Hold your finger on the picture to save it.": "Ține degetul pe imagine ca să o salvezi.",
   "Show Oradaro to a friend": "Arată Oradaro unui prieten",
   "With a picture of what is over you right now": "Cu o imagine cu ce e deasupra ta acum",
+  "Pass it on": "Dă mai departe",
   // the space station in front of the Moon: moonpic.js, crossing.js and app.js
   "Space station in front of the Moon": "Stația spațială în fața Lunii",
   "The space station crosses the Moon": "Stația spațială trece prin fața Lunii",

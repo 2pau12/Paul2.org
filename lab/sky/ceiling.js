@@ -147,7 +147,7 @@ function flying(t, dt) {
 /* ---------- names ---------- */
 // Next to its thing, on the side where there is room, and never over another one. Whoever finds no room stays without a name until there is some.
 let words = [], taken = []; const tags = new Map(), boxes = [], signs = []; // taken: where the page itself has something. signs: the letters of the winds
-const look = () => { taken = ['#brand svg', '#clock', '#hint', '#quiet', '#credit', '#set', '#bar'].map($).filter((e) => e && !e.hidden && (e.id !== 'hint' && e.id !== 'quiet' || e.textContent) && (e.id !== 'bar' || demo || document.body.classList.contains('moved'))).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, e.className === 'card']; }).filter((b) => b[2] > b[0] && b[3] > b[1]); };
+const look = () => { taken = ['#brand', '#clock', '#hint', '#quiet', '#credit', '#set', '#bar'].map($).filter((e) => e && !e.hidden && (e.id !== 'hint' && e.id !== 'quiet' || e.textContent) && (e.id !== 'bar' || demo || document.body.classList.contains('moved'))).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, e.className === 'card']; }).filter((b) => b[2] > b[0] && b[3] > b[1]); };
 function label(o, first) {
   if (taken.some((b) => b[4] && o.p[0] > b[0] && o.p[0] < b[2] && o.p[1] > b[1] && o.p[1] < b[3])) return; // it is under a card
   const p = o.s.p, way = goes(p), z = clamp(Math.pow(o.size / (128 * u), .6), .6, 1.25) * (first ? 1.22 : .86), q = planeWords(p);

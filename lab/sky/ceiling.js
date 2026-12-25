@@ -1,4 +1,4 @@
-// The sky on the ceiling, for a projector that points up: what flies over this place glides across the picture where it really is, between the real stars.
+// The board as a sky, for any screen or a projector that points up: what flies over this place glides across the picture where it really is, between the real stars.
 // The middle is straight up, and one lies below it: with north at the top, east is on the left. Its place, its bar and the planes come from wall.js.
 // Old TVs run it too, so this file and all it loads do without the newest words of JavaScript: tools/tv.mjs says where one slipped in.
 import { RAD, DEG, clamp, norm360, dirOf, planeLook, overhead } from './ground.js';
@@ -6,7 +6,7 @@ import { planeWords } from './words.js';
 import { tr } from './tongue.js';
 import { planeThing, drawBelow, drawAbove, big } from './things.js';
 import { PLANE } from './flight.js';
-import { $, set, keep, begin, spot, demo, planes, tried, last, busiest, now, fresh, goes, lineOf, watched } from './wall.js';
+import { $, set, keep, begin, worn, spot, demo, planes, tried, last, busiest, now, fresh, goes, lineOf, watched, orbits, ready, tell } from './wall.js';
 
 const EDGE = 62, LOW = 5, FULL = 9; // degrees: from the point overhead to the nearer edge of the picture; lower than that nothing is drawn; from here on a plane is fully there
 const cv = $('#sky'), x = cv.getContext('2d'), font = getComputedStyle(document.body).fontFamily, WHITE = '#f6f7f8', DIM = '#a4a9b1', YELLOW = '#ffc629';
@@ -65,21 +65,17 @@ function mist(t) {
 }
 
 /* ---------- satellites, the Sun, the Moon and the planets ---------- */
-// The worker of the map does it: every 20 seconds it says where each one is and where it will be 20 seconds later. Older browsers can't start it: then there are planes and stars.
+// Every 20 seconds the worker (see wall.js) says where each one is and where it will be 20 seconds later.
 const STEP = 20000, KNOWN = { 25544: ['iss', tr('Space station')], 48274: ['tiangong', tr('Chinese space station')], 20580: ['hubble', tr('Hubble telescope')] };
-let worker = null, sats = [], known = {}, wanted = 0, bodies = [], asked = 0, dots = 0; // sats: the steps that are known, the running one and the next. dots: how many are over this place
-function orbits() {
-  if (worker) return; try { worker = new Worker('sats-worker.js', { type: 'module' }); } catch (e) { return; } worker.onerror = (e) => e.preventDefault();
-  worker.onmessage = ({ data: m }) => {
-    if (m.is === 'loaded') { sats = []; wanted = 0; worker.postMessage({ do: 'kinds' }); } else if (m.is === 'kinds') { known = {}; for (const id of Object.keys(KNOWN)) { const i = m.ids.indexOf(+id); if (i >= 0) known[i] = KNOWN[id]; } known.ready = true; }
-    else if (m.is === 'moved' && spot && m.key === String(spot.lat)) sats = sats.filter((q) => q.t !== m.t && q.t + STEP * 1.8 > now()).concat(m); else if (m.is === 'bodies' && spot && m.key === String(spot.lat)) bodies = m.list;
-  };
-  const get = async () => { try { const r = await fetch('/live/sats.gz'); if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(); worker.postMessage({ do: 'load', data: b }, [b]); setTimeout(get, 6 * 36e5); } catch (e) { setTimeout(get, 6e5); } }; get();
+let sats = [], known = {}, wanted = 0, bodies = [], asked = 0, dots = 0; // sats: the steps that are known, the running one and the next. dots: how many are over this place
+function heardOf(m) {
+  if (m.is === 'loaded') { sats = []; wanted = 0; tell({ do: 'kinds' }); } else if (m.is === 'kinds') { known = {}; for (const id of Object.keys(KNOWN)) { const i = m.ids.indexOf(+id); if (i >= 0) known[i] = KNOWN[id]; } known.ready = true; }
+  else if (m.is === 'moved' && spot && m.key === String(spot.lat)) sats = sats.filter((q) => q.t !== m.t && q.t + STEP * 1.8 > now()).concat(m); else if (m.is === 'bodies' && spot && m.key === String(spot.lat)) bodies = m.list;
 }
 function askAhead(t) { // the next step is asked for some seconds before it is needed
-  const n = Math.floor((t + 8000) / STEP) * STEP, first = Math.floor(t / STEP) * STEP; if (!worker) return;
-  if (known.ready) for (const s of [first, n]) if (s > wanted) { wanted = s; worker.postMessage({ do: 'move', t: s, step: STEP, lat: spot.lat, lon: spot.lon, h: 0, key: String(spot.lat) }); }
-  if (Math.abs(t - asked) > 6e4) { asked = t; worker.postMessage({ do: 'bodies', t, lat: spot.lat, lon: spot.lon, key: String(spot.lat) }); }
+  const n = Math.floor((t + 8000) / STEP) * STEP, first = Math.floor(t / STEP) * STEP;
+  if (known.ready) for (const s of [first, n]) if (s > wanted) { wanted = s; tell({ do: 'move', t: s, step: STEP, lat: spot.lat, lon: spot.lon, h: 0, key: String(spot.lat) }); }
+  if (Math.abs(t - asked) > 6e4) { asked = t; tell({ do: 'bodies', t, lat: spot.lat, lon: spot.lon, key: String(spot.lat) }); }
 }
 function satellites(t) { // a slow device can be late with the next step: then the last one goes on for a while
   const q = sats.find((a) => t >= a.t && t < a.t + STEP) || sats.find((a) => t >= a.t && t < a.t + STEP * 1.8); dots = q ? q.idx.length : 0; if (!q) return []; const f = (t - q.t) / STEP, v = q.v, out = [], s = Math.max(1.3, 1.9 * u);
@@ -151,7 +147,7 @@ function flying(t, dt) {
 /* ---------- names ---------- */
 // Next to its thing, on the side where there is room, and never over another one. Whoever finds no room stays without a name until there is some.
 let words = [], taken = []; const tags = new Map(), boxes = [], signs = []; // taken: where the page itself has something. signs: the letters of the winds
-const look = () => { taken = ['#brand svg', '#clock', '#say', '#quiet', '#credit', '#set', '#bar'].map($).filter((e) => e && !e.hidden && (e.id !== 'say' && e.id !== 'quiet' || e.textContent) && (e.id !== 'bar' || demo || document.body.classList.contains('moved'))).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, e.className === 'card']; }).filter((b) => b[2] > b[0] && b[3] > b[1]); };
+const look = () => { taken = ['#brand svg', '#clock', '#hint', '#quiet', '#credit', '#set', '#bar'].map($).filter((e) => e && !e.hidden && (e.id !== 'hint' && e.id !== 'quiet' || e.textContent) && (e.id !== 'bar' || demo || document.body.classList.contains('moved'))).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, e.className === 'card']; }).filter((b) => b[2] > b[0] && b[3] > b[1]); };
 function label(o, first) {
   if (taken.some((b) => b[4] && o.p[0] > b[0] && o.p[0] < b[2] && o.p[1] > b[1] && o.p[1] < b[3])) return; // it is under a card
   const p = o.s.p, way = goes(p), z = clamp(Math.pow(o.size / (128 * u), .6), .6, 1.25) * (first ? 1.22 : .86), q = planeWords(p);
@@ -182,15 +178,15 @@ const WINDS = tr('N NE E SE S SW W NW').split(' ').filter((_, i) => i % 2 === 0)
 function winds(t) { // at the horizon, or where the picture ends
   const bright = t < turning; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${Math.max(13, 24 * u)}px ${font}`; x.fillStyle = bright ? YELLOW : 'rgba(164,169,177,.6)';
   WINDS.forEach((s, i) => { const p = at(i * 90, 0), v = [p[0] - mid[0], p[1] - mid[1]], m = Math.max(16, 27 * u), r = Math.max(8, 15 * u), on = (f) => { const a = mid[0] + v[0] * f, b = mid[1] + v[1] * f; return [a - r, b - r, a + r, b + r]; };
-    let f = Math.min(1, (v[0] > 0 ? w - m - mid[0] : mid[0] - m) / Math.max(1, Math.abs(v[0])), (v[1] > 0 ? h - m - mid[1] : mid[1] - m) / Math.max(1, Math.abs(v[1])));
-    for (let b = on(f); f > .4 && taken.some((c) => !c[4] && b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]); b = on(f)) f *= .985; // not on top of the clock or the sources
+    let f = Math.min(1, (v[0] > 0 ? w - m - mid[0] : mid[0] - m) / Math.max(1, Math.abs(v[0])), (v[1] > 0 ? h - m - mid[1] : mid[1] - m) / Math.max(1, Math.abs(v[1]))); const least = f * .5;
+    for (let b = on(f); f > least && taken.some((c) => !c[4] && b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]); b = on(f)) f *= .985; // not on top of the clock or the sources
     const b = signs[i] = on(f); x.fillText(s, b[0] + r, b[1] + r); });
 }
 
 /* ---------- the picture, thirty times a second ---------- */
-let was = 0, many = 0;
+let was = 0, many = 0, going = false; const go = () => { if (!going) { going = true; requestAnimationFrame(draw); } };
 function draw(real) {
-  requestAnimationFrame(draw); if (document.hidden || !spot || real - was < 31) return; const dt = Math.min(200, real - was), t = now(); was = real; aim(); mid = mid.map((v, i) => v + (goal[i] - v) * Math.min(1, dt / 350));
+  if (!worn('ceiling')) { going = false; return; } requestAnimationFrame(draw); if (document.hidden || !spot || real - was < 31) return; const dt = Math.min(200, real - was), t = now(); was = real; aim(); mid = mid.map((v, i) => v + (goal[i] - v) * Math.min(1, dt / 350));
   x.setTransform(d, 0, 0, d, 0, 0); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); words = [];
   mist(t); if (stars && (!still || Math.abs(t - still.t) > 1e4)) still = sheet(t); if (still) { x.save(); x.translate(mid[0], mid[1]); x.rotate(spin * RAD); x.drawImage(still.c, -still.r, -still.r, still.r * 2, still.r * 2); x.restore(); }
   askAhead(t); lights(); const st = satellites(t); winds(t); many = flying(t, dt);
@@ -210,8 +206,7 @@ $('#turn').onclick = () => { const to = spin + 15; let n = 0; const step = () =>
 const inView = (p, t) => { const v = vec(p, t), q = place(v[0], v[1], v[2]); return v[2] > .2 * Math.hypot(v[0], v[1]) && inside(q, 0) && !taken.some((b) => q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3]); };
 function paint() {
   if (!spot) return; const t = now(); look(); if (demo && tried && !last && planes.filter((p) => fresh(p) && p.ft > 300 && inView(p, t)).length < 2) return busiest(); // next to nothing over the city of the time zone: then where there is more
-  set($('#say'), t < turning ? tr('Turn it until N points north') : demo ? tr('Over {0} right now', demo) : ''); set($('#quiet'), demo || !tried || many ? '' : tr('No plane over you right now.') + (dots ? ' ' + tr('The dots that move are satellites.') : '')); if (tried) watched();
+  set($('#hint'), t < turning ? tr('Put the direction you look in at the bottom. On a ceiling, N points north.') : demo ? tr('Over {0} right now', demo) : ''); set($('#quiet'), demo || !tried || many ? '' : tr('No plane over you right now.') + (dots ? ' ' + tr('The dots that move are satellites.') : '')); if (tried) watched();
 }
 addEventListener('resize', size); size();
-begin({ name: 'ceiling', late: true, busy: (h) => (h > 4 && h < 21 ? [50.03, 8.57, 'Frankfurt', 'DE'] : h < 4 || h > 20 ? [33.75, -84.39, 'Atlanta', 'US'] : [35.68, 139.76, 'Tokyo', 'JP']), moved() { ships.clear(); tags.clear(); sats = []; bodies = []; wanted = 0; asked = 0; still = haze = half = null; orbits(); }, news() { news(); paint(); }, paint });
-requestAnimationFrame(draw);
+begin({ name: 'ceiling', title: tr('The sky over your home, live'), app: 'Oradaro sky', late: true, busy: (h) => (h > 4 && h < 21 ? [50.03, 8.57, 'Frankfurt', 'DE'] : h < 4 || h > 20 ? [33.75, -84.39, 'Atlanta', 'US'] : [35.68, 139.76, 'Tokyo', 'JP']), moved() { ships.clear(); tags.clear(); sats = []; bodies = []; wanted = 0; asked = 0; still = haze = half = null; orbits(); if (ready) tell({ do: 'kinds' }); go(); }, news() { news(); paint(); }, paint, sats: heardOf });

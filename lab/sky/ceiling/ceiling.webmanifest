@@ -1,6 +1,6 @@
 {
   "id": "/ceiling/", "start_url": "/ceiling/", "scope": "/ceiling/", "display": "fullscreen", "lang": "en",
-  "name": "Oradaro ceiling", "short_name": "Oradaro ceiling", "description": "The sky over your home, on your ceiling, live.",
+  "name": "Oradaro sky", "short_name": "Oradaro sky", "description": "The planes over your home between the real stars, live.",
   "background_color": "#000000", "theme_color": "#000000", "categories": ["travel", "utilities"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

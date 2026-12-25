@@ -1,5 +1,6 @@
-// What the two screens that stay on have in common, the board on the wall (board.js) and the sky on the ceiling (ceiling.js): the place and the card that asks for it, the planes,
-// the bar, a screen that doesn't go dark, and the counts that say whether people really use them.
+// What the two looks of the board have in common, large letters (board.js) and the sky (ceiling.js): the place and the card that asks for it, the planes, the satellites,
+// the bar with the button that changes the look, a screen that doesn't go dark, and the counts that say whether people really use them.
+// Each look has an address of its own, but both pages hold the same things: what only one look needs has the class of-board or of-ceiling.
 // Old TVs and tablets run it too, so this file and all it loads do without the newest words of JavaScript: tools/tv.mjs says where one slipped in.
 import { makeSpot, life } from './ground.js';
 import { read, townOf } from './flight.js';
@@ -16,11 +17,31 @@ export const set = (e, x) => { if (e.textContent !== x) e.textContent = x; }, fi
 export const keep = { get: (k) => { try { return JSON.parse(localStorage.getItem('sky-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch { /* private window */ } } };
 const ALONE = 6e5; // ms without a touch after which nobody seems to stand in front of it
 export let spot = null, demo = '', planes = [], heard = 0, tried = false; // demo: the town it shows to somebody who hasn't picked one. guest: the place stands in the address (?at=), as in a link that somebody shares. heard: when the last answer about planes came. tried: whether one came or failed since the place is known
-let face = null, guest = false, lag = 0, touched = Date.now(), seen = 0; // face: what the page itself does: { name, late (somebody looks at it at midnight, too), busy(hour): where there is a lot to see at this hour of the day in London, moved(): another place, news(): newer planes, paint(): every second }. seen: seconds in which there was something to see over the own place
+let face = null, guest = false, lag = 0, touched = Date.now(), since = Date.now(), seen = 0; // face: the look that is on: { name, title, app (its name on a home screen), late (somebody looks at it at midnight, too), busy(hour): where there is a lot to see at this hour of the day in London, moved(): another place, or just put on, news(): newer planes, paint(): every second, sats(message): from the worker }. since: when it was put on. seen: seconds in which there was something to see over the own place
 export const now = () => Date.now() + lag, watched = () => { if (!demo && !document.hidden) seen++; };
-const body = document.body; document.documentElement.classList.add('up'); $('#brand').append(logo().el);
-const tick = () => { set($('#clock'), hm(new Date(now()))); face.paint(); };
-export function begin(f) { face = f; start(); tick(); setInterval(tick, 1000); }
+const root = document.documentElement, body = document.body; root.classList.add('up'); $('#brand').append(logo().el);
+const tick = () => { set($('#clock'), hm(new Date(now()))); if (demo) root.style.setProperty('--bar', $('#bar').offsetHeight + 'px'); face.paint(); };
+
+/* ---------- the two looks ---------- */
+// The one of this address begins. The other one is loaded when somebody wants to see it: then the place, the planes and the full screen stay, and the address changes, so that the same look comes back
+// after a new start. From the home screen it always starts at the same address (home), so there the look is remembered.
+const looks = {}, home = root.dataset.page, app = navigator.standalone || ['standalone', 'fullscreen'].some((m) => matchMedia(`(display-mode: ${m})`).matches); let tries = 0;
+export const worn = (name) => !!face && face.name === name;
+export function begin(f) {
+  looks[f.name] = f; if (face) return wear(f);
+  face = f; start(); tick(); setInterval(tick, 1000); if (app && keep.get('look-' + home) === other()) swap();
+}
+const other = () => (worn('board') ? 'ceiling' : 'board');
+function wear(f) {
+  face = f; since = Date.now(); seen = 0; root.dataset.page = f.name; document.title = f.title; f.moved(); f.news(); f.paint();
+  $('link[rel=manifest]').href = `${f.name}/${f.name}.webmanifest`; $('meta[name=apple-mobile-web-app-title]').content = f.app;
+  if (app) keep.set('look-' + home, f.name); else history.replaceState(null, '', `${f.name}/${location.search}`);
+}
+function swap() {
+  const to = other(); if (looks[to]) return wear(looks[to]);
+  import(`./${to}.js${tries ? '?' + tries : ''}`).catch((e) => { tries++; if (e instanceof SyntaxError) location.href = `${to}/${location.search}`; }); // it doesn't fit anymore to what was loaded weeks ago: then the whole page. Without a connection it stays as it is, and the next try has to have another address
+}
+$('#swap').onclick = swap;
 
 /* ---------- the place ---------- */
 // Both keep one place of their own, so that a tablet on the wall doesn't follow what somebody looks at on the map.
@@ -70,6 +91,15 @@ async function load() {
 export const fresh = (p) => now() - p.at < Math.min(life(p), 3e5), goes = (p) => (p.from && p.to ? [townOf(p.from), townOf(p.to)] : null);
 export const lineOf = (p) => { const w = planeWords(p), line = w.line || cap(w.what); return !w.number ? w.title : w.number.indexOf(line.toUpperCase()) ? `${line} ${w.number}` : w.number; }; // not "TAP TAP232Y"
 
+/* ---------- satellites ---------- */
+// The worker of the map works out where they are, for both looks. Older browsers can't start it: then there are planes and stars.
+let worker = null; export let ready = false; // ready: it has the orbits
+export const tell = (m) => { if (worker) worker.postMessage(m); };
+export function orbits() {
+  if (worker) return; try { worker = new Worker('sats-worker.js', { type: 'module' }); } catch (e) { return; } worker.onerror = (e) => e.preventDefault(); worker.onmessage = ({ data }) => { if (data.is === 'loaded') ready = true; face.sats(data); };
+  const get = async () => { try { const r = await fetch('/live/sats.gz'); if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(); worker.postMessage({ do: 'load', data: b }, [b]); setTimeout(get, 6 * 36e5); } catch (e) { setTimeout(get, 6e5); } }; get();
+}
+
 /* ---------- a screen that stays on ---------- */
 const awake = () => { if (navigator.wakeLock && spot && !demo && !document.hidden) navigator.wakeLock.request('screen').catch(() => {}); };
 document.addEventListener('visibilitychange', () => { awake(); if (!document.hidden && spot) load(); });
@@ -79,17 +109,17 @@ let quiet = 0; const busy = () => { touched = Date.now(); body.classList.add('mo
 for (const k of ['pointermove', 'pointerdown', 'touchstart', 'keydown']) addEventListener(k, busy, { passive: true }); busy();
 addEventListener('click', (e) => { if (!low.contains(e.target)) close(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-const root = document.documentElement, whole = root.requestFullscreen || root.webkitRequestFullscreen, leave = document.exitFullscreen || document.webkitExitFullscreen; // TVs from 2020 and old iPads know only the second name
+const whole = root.requestFullscreen || root.webkitRequestFullscreen, leave = document.exitFullscreen || document.webkitExitFullscreen; // TVs from 2020 and old iPads know only the second name
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || !whole) $('#full').hidden = true; // an iPhone has no such thing: there the page goes on the Home Screen
 $('#full').onclick = () => { const p = document.fullscreenElement || document.webkitFullscreenElement ? leave.call(document) : whole.call(root); if (p) p.catch(() => {}); };
 
 /* ---------- how they are used ---------- */
-// Only counts, see count.js: how many pick a place, leave it on for an hour, and still use it after a week and after a month. Each page counts for itself, and nobody is asked anything.
+// Only counts, see count.js: how many pick a place, leave it on for an hour, and still use it after a week and after a month. Each look counts for itself, and nobody is asked anything.
 // In its first hours, on December 25, 2026, it asked whether people would pay for it. Whoever said yes (told.yes, told['ceiling-yes']) was promised that this page tells them when that is possible.
-const first = keep.get('board-first') || Date.now(), told = keep.get('board-told') || {}, opened = Date.now(), DAY = 864e5; keep.set('board-first', first);
+const first = keep.get('board-first') || Date.now(), told = keep.get('board-told') || {}, DAY = 864e5; keep.set('board-first', first);
 function once(what) { const own = face.name === 'board' ? what : `${face.name}-${what}`; if (told[own]) return; told[own] = 1; keep.set('board-told', told); count(`${face.name}-${what}`, true); }
 setInterval(() => {
-  if (demo || guest || document.hidden) return; const t = Date.now(); if (t - opened > 36e5) once('hour');
+  if (demo || guest || document.hidden) return; const t = Date.now(); if (t - since > 36e5) once('hour');
   if (seen > 60) { if (t - first > 7 * DAY) once('week'); if (t - first > 30 * DAY) once('month'); }
 }, 5000);
 

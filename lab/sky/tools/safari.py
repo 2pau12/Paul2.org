@@ -372,7 +372,7 @@ def remind():
 
 
 def board():
-    """The board (oradaro.com/board) on an iPhone and on an iPad: what one sees first, a town, and what stands there afterwards. Then the sky on the ceiling (oradaro.com/ceiling)."""
+    """The board (oradaro.com/board) on an iPhone and on an iPad: what one sees first, a town, and what stands there afterwards. Then its other look, the sky (oradaro.com/ceiling), and the button between the two."""
     global ID
     for name in ("iPhone", "iPad"):
         if name == "iPad":
@@ -388,14 +388,18 @@ def board():
              lambda x: x["list"].startswith("Gent") and "51.05" in x["kept"] and not x["set"] and (x["way"] or x["calm"]) and x["wide"] <= 0)
         step(f"{name}: afterwards", "dispatchEvent(new Event('pointermove')); await nap(7000); return { bar: words('#bar'), told: localStorage.getItem('sky-board-told'), station: !!document.querySelector('#next .sky'), next: words('#next'), full: !document.querySelector('#full').hidden, lit: !document.querySelector('#lit').hidden, wrong };",
              lambda x: '"place":1' in x["told"] and x["wrong"] == [])
-        # The ceiling is one picture. So what is on it is counted: which part of its points is not black. Over the middle of the Pacific there are only stars and satellites, and it says so.
+        # The sky is one picture. So what is on it is counted: which part of its points is not black. Over the middle of the Pacific there are only stars and satellites, and it says so.
         sky = "const c = document.querySelector('#sky'), g = c.getContext('2d'), light = () => { const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 90) n++; return +(n / d.length * 400).toFixed(2); }, pace = async () => { let n = 0; const t = performance.now(); while (performance.now() - t < 3000) { await new Promise(requestAnimationFrame); n++; } return Math.round(n / 3); }; "
         there("/ceiling/?lang=en&at=10,-140")
-        step(f"{name}: the ceiling over the sea", sky + "await until(() => (words('#quiet') || '').includes('satellites'), 60000); await nap(3000); return { quiet: words('#quiet'), light: light(), pace: await pace(), size: [c.width, c.height, innerWidth, innerHeight], wide: document.documentElement.scrollWidth - innerWidth, wrong };",
+        step(f"{name}: the sky over the sea", sky + "await until(() => (words('#quiet') || '').includes('satellites'), 60000); await nap(3000); return { quiet: words('#quiet'), light: light(), pace: await pace(), size: [c.width, c.height, innerWidth, innerHeight], wide: document.documentElement.scrollWidth - innerWidth, wrong };",
              lambda x: x["quiet"].startswith("No plane over you") and x["light"] > .3 and x["wide"] <= 0 and x["wrong"] == [], 100)
         there(f"/ceiling/?lang=en&at={'50.03,8.57' if 5 <= time.gmtime().tm_hour < 20 else '40.66,-73.85'}")
-        step(f"{name}: the ceiling over a large airport", sky + "await nap(45000); return { say: words('#say'), quiet: words('#quiet'), light: light(), pace: await pace(), wrong };", lambda x: not x["quiet"] and x["light"] > .3 and x["wrong"] == [], 100)
-        step(f"{name}: the ceiling is turned", "document.querySelector('#turn').click(); await nap(1500); return { say: words('#say'), kept: localStorage.getItem('sky-ceiling-turn'), bar: words('#bar'), wrong };", lambda x: "N points north" in x["say"] and x["kept"] == "15" and x["wrong"] == [])
+        step(f"{name}: the sky over a large airport", sky + "await nap(45000); return { hint: words('#hint'), quiet: words('#quiet'), light: light(), pace: await pace(), wrong };", lambda x: not x["quiet"] and x["light"] > .3 and x["wrong"] == [], 100)
+        step(f"{name}: the sky is turned", "document.querySelector('#turn').click(); await nap(1500); return { hint: words('#hint'), kept: localStorage.getItem('sky-ceiling-turn'), bar: words('#bar'), wrong };", lambda x: "N points north" in x["hint"] and "Show the board" in x["bar"] and x["kept"] == "15" and x["wrong"] == [])
+        # One button changes the look, and the place stays.
+        step(f"{name}: from the sky to the board", "document.querySelector('#swap').click(); await until(() => document.documentElement.dataset.page === 'board' && (words('#way') || words('#calm')), 20000); dispatchEvent(new Event('pointermove')); await nap(1500); return { at: location.pathname + location.search, title: document.title, say: words('#say'), way: words('#way'), calm: words('#calm'), bar: words('#bar'), wide: document.documentElement.scrollWidth - innerWidth, wrong };",
+             lambda x: x["at"].startswith("/board/?lang=en&at=") and "board" in x["title"] and (x["way"] or x["calm"]) and "Show the sky" in x["bar"] and x["wide"] <= 0 and x["wrong"] == [])
+        step(f"{name}: and back to the sky", sky + "document.querySelector('#swap').click(); await until(() => document.documentElement.dataset.page === 'ceiling', 20000); await nap(6000); return { at: location.pathname, bar: words('#bar'), light: light(), pace: await pace(), wrong };", lambda x: x["at"] == "/ceiling/" and x["light"] > .3 and x["wrong"] == [])
     crashes()
 
 

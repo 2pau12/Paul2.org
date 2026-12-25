@@ -702,7 +702,7 @@ const LAYER = { sats: 'sats', planes: 'planes', rockets: 'rockets', places: 'mar
 const ORDER = ['sats', 'planes', 'rockets', 'places', 'more'];
 function setPage(k) {
   const side = Math.sign(ORDER.indexOf(k) - ORDER.indexOf(page)); page = k; S.layer = LAYER[k] || S.layer; document.documentElement.dataset.page = k; for (const n of ['sats', 'planes', 'rockets', 'places', 'more']) $('#tab-' + n).hidden = n !== k;
-  if (k === 'sats' || k === 'planes') $(k === 'sats' ? '#next-more' : '#tab-planes').after($('#rooms')); // the board and the ceiling: under what can be seen next, and under the planes
+  if (k === 'sats' || k === 'planes') $(k === 'sats' ? '#next-more' : '#tab-planes').after($('#rooms')); // the board and its sky: under what can be seen next, and under the planes
   const on = k === 'places' && !wide() ? 'more' : k; for (const b of document.querySelectorAll('#tabs [data-tab]')) if (b.dataset.tab === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer(); if (side) moves.page($('#tab-' + k), side); line();
 }

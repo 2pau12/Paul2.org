@@ -751,7 +751,7 @@ function family(typed) {
 }
 // The picture of a page in the list. The sun has a piece missing.
 const SUN = 'M16.42 6.08A15 15 0 1 0 32.67 24.13A13 13 0 0 1 16.42 6.08Z', photo = (name, c) => { const im = el('img', c); im.alt = ''; insist(im, `art/${name}.webp`); return im; };
-const PIC = { beluga: () => inside(planeThing({ type: 'A337' }), 60, 40), moon: () => photo('moon', 'moon'), eclipse: () => { const { s } = draw(SUN, '0 0 40 40'); s.classList.add('sun'); return s; }, astronauts: () => inside('iss', 60, 44), light: () => el('b', 'gate', '?'), 'board/': () => photo('on-tv', 'shot'), 'ceiling/': () => photo('on-ceiling', 'shot') };
+const PIC = { beluga: () => inside(planeThing({ type: 'A337' }), 60, 40), moon: () => photo('moon', 'moon'), eclipse: () => { const { s } = draw(SUN, '0 0 40 40'); s.classList.add('sun'); return s; }, astronauts: () => inside('iss', 60, 44), starlink: () => inside('starlink', 60, 44), rocket: () => inside(rocketThing('Falcon 9'), 60, 44), helicopter: () => inside('heli', 60, 40), plane: () => inside('a320', 60, 40), light: () => el('b', 'gate', '?'), 'board/': () => photo('on-tv', 'shot'), 'ceiling/': () => photo('on-ceiling', 'shot') };
 let known = null; const loadKnown = () => import('./known.js').then((m) => { known = m.known; }, () => {});
 function find() {
   const ol = $('#hits'), text = $('#q').value, only = !!S.sel && S.sel.kind === 'put'; $('#q-x').hidden = !text; // moving a marker: only places

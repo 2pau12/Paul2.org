@@ -6,6 +6,7 @@ import { far } from './words.js';
 const on = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // The words of all languages stand together, written as tight() of search.js makes them: small, without accents and spaces.
 const PAGES = [ // words, page (with a / where it is the same one for all languages), its name, one line about it
+  ['pig|pigs|flyingpig|flyingpigs|whenpigsfly|schwein|schweine|wennschweinefliegen|wennschweinefliegenkonnen|varken|varkens|alsvarkensvliegen|wanneervarkensvliegen|cochon|cochons|quandlescochonsvoleront|porc|porci|porcul|candozburaporcul|candvorzburaporcii|candzboaraporcii', 'pigs', () => tr('When pigs fly'), () => tr('Turn all planes on the map into pigs')],
   ['beluga|belugas|belugaxl|whale|whaleplane|walflugzeug|walvis|baleine|balena', 'beluga', () => tr('Where is the Beluga?'), () => tr('The plane that looks like a whale, live on a map')],
   ['moon|mond|maan|lune|luna', 'moon', () => tr('The space station crosses the Moon'), () => tr('When and where you can see it near you')],
   ['eclipse|eclips|eclipsa|solareclipse|sonnenfinsternis|finsternis|zonsverduistering|verduistering|eclipsesolaire|eclipsadesoare', 'eclipse', () => tr('Solar eclipse on August 2, 2027'), () => tr('How much of the Sun disappears at your place')],
@@ -37,7 +38,7 @@ const GONE = [ // words, the year on its sign, name, what became of it, true: lo
 // q: what was typed, as tight() makes it. How well it fits: 0 it is called that, 1 it begins like that (five letters at least, or "star" would push away Starlink), 2 it stands in between ("where is the beluga")
 export function known(q) {
   const fits = (words) => words.split('|').reduce((r, w) => Math.min(r, w === q ? 0 : q.length > 4 && w.startsWith(q) ? 1 : w.length > 5 && q.includes(w) ? 2 : 9), 9), out = [];
-  for (const [words, id, name, sub] of PAGES) { const r = fits(words); if (r < 9) out.push({ r, id, href: id.endsWith('/') ? id : page(id), name: name(), sub: sub() }); }
+  for (const [words, id, name, sub] of PAGES) { const r = fits(words); if (r < 9) out.push({ r, id, href: id === 'pigs' ? '' : id.endsWith('/') ? id : page(id), name: name(), sub: sub() }); }
   for (const [words, year, name, sub, station] of GONE) { const r = fits(words); if (r < 9) out.push({ r, year, name: name(), sub: sub(), station }); }
   return out.sort((a, b) => a.r - b.r).slice(0, 2);
 }

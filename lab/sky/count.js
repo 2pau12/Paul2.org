@@ -15,8 +15,8 @@ export function count(page, event) {
   new Image().src = `${HOME}?${q}`;
 }
 
-const page = () => count(document.documentElement.dataset.page || 'sats');
+const page = () => { const d = document.documentElement.dataset; count('pigs' in d ? 'pigs' : d.page || 'sats'); };
 setTimeout(page, 2500); // the map comes first
-new MutationObserver(page).observe(document.documentElement, { attributes: true, attributeFilter: ['data-page'] });
+new MutationObserver(page).observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-pigs'] });
 for (const id of ['look', 'look-1']) { const b = document.getElementById(id); if (b) b.addEventListener('click', () => count('look-up', true)); }
 addEventListener('joined', () => count('new-account', true));

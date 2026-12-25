@@ -1161,7 +1161,7 @@ export default {
   "Its middle": "Seine Mitte",
   "Middle of the strip": "Mitte des Streifens",
   "What you see": "Was du siehst",
-  "A bright point flies up to the Moon and crosses it as a small dark shape.": "Ein heller Punkt fliegt auf den Mond zu und zieht als kleine dunkle Form davor vorbei.",
+  "A bright point flies up to the Moon. The Sun shines on the station, so in front of the Moon it is a small bright shape.": "Ein heller Punkt fliegt auf den Mond zu. Die Sonne scheint auf die Station, darum ist sie auch vor dem Mond eine kleine helle Form.",
   "Nothing before and nothing after: the station is in the shadow of the Earth. You only see it in front of the Moon, as a small dark shape.": "Vorher nichts und nachher nichts: Die Station ist im Schatten der Erde. Nur vor dem Mond siehst du sie, als kleine dunkle Form.",
   "{0} seconds in front of the Moon.": "{0} Sekunden vor dem Mond.",
   "Here it flies {0} times slower.": "Hier fliegt sie {0}-mal langsamer.",

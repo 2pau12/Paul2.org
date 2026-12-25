@@ -1161,7 +1161,7 @@ export default {
   "Its middle": "Het midden",
   "Middle of the strip": "Midden van de strook",
   "What you see": "Wat je ziet",
-  "A bright point flies up to the Moon and crosses it as a small dark shape.": "Een heldere stip vliegt naar de maan toe en trekt er als klein donker vormpje voor langs.",
+  "A bright point flies up to the Moon. The Sun shines on the station, so in front of the Moon it is a small bright shape.": "Een heldere stip vliegt naar de maan toe. De zon schijnt op het station, dus ook voor de maan is het een klein helder vormpje.",
   "Nothing before and nothing after: the station is in the shadow of the Earth. You only see it in front of the Moon, as a small dark shape.": "Ervoor niets en erna niets: het station zit in de schaduw van de aarde. Alleen voor de maan zie je het, als een klein donker vormpje.",
   "{0} seconds in front of the Moon.": "{0} seconden voor de maan.",
   "Here it flies {0} times slower.": "Hier vliegt het {0} keer langzamer.",

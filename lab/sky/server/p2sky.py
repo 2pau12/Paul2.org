@@ -14,6 +14,9 @@ Listens on 127.0.0.1 only. Caddy passes /now/* on to it and serves the files it 
   /now/remind.ics?t=&e=&a=&b=  a reminder as a calendar file (an iPhone only opens its calendar for one from a server)
   /now/marks                markers of the person who is logged in, with how much flew over them (tz: minutes ahead of UTC)
   /now/marks/<id>           one marker with every plane and station, one by one
+  /now/iss, /now/flight-RO391, /now/launch-<id>, /now/sky-<id>   what somebody shared: the map with that open, and
+                            for the messenger the words and the picture that belong to it
+  /now/share                a page tells which satellites were over somebody who shares that, for the picture
 
 It also keeps the satellite and rocket files fresh (/live/), counts what flies over the towns in data/watch.json
 (/live/over-<town>.json), and when lab/sky changes on GitHub it puts the new page online and starts the new version
@@ -25,6 +28,9 @@ less often than it allows; exact places of visitors never reach it (the page rou
 nothing about visitors is written down, only how many new accounts there are in an hour and what
 went wrong in which browser. It runs as its own user and can't open the account database:
 PocketBase tells it who a login belongs to.
+
+What somebody shared of their sky stays for 30 days: which kinds of satellites, where in the picture, and the
+time on it. Nothing about who or where.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
 itself any more would have to be repaired on the server by hand. When it is about how often a source
@@ -1654,6 +1660,7 @@ def make_db():
         create table if not exists log(mark integer not null, t integer not null, kind text not null, key text not null, info text not null);
         create index if not exists log_mark on log(mark, t);
         create table if not exists counts(mark integer not null, hour integer not null, kind text not null, n integer not null, primary key(mark, hour, kind)) without rowid;
+        create table if not exists skies(id text primary key, made integer not null, what text not null) without rowid;
         drop table if exists bells;  -- the devices that got a message in the evening, which is gone since December 2026
         """)
         if c.execute("select 1 from sqlite_master where name = 'marks_old'").fetchone():
@@ -2308,6 +2315,7 @@ def tidy():
     with db() as c:
         c.execute("delete from log where t < ?", (old,))
         c.execute("delete from counts where hour < ?", (old // 3600000,))
+        c.execute("delete from skies where made < ?", (int(time.time()) - SHARED_DAYS * 86400,))
         drop_marks(c, "0", ())  # what the watchers wrote down in the moment a marker was deleted
         users = [r[0] for r in c.execute("select distinct user from marks")]
     gone = []
@@ -2567,7 +2575,7 @@ def status():
             n[s.name] = list(s.today(t))
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
-            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
+            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "shared": shared_today[1:] if shared_today[0] == int(t) // 86400 else [0, 0, 0], "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
 
 
 def launches_job():
@@ -2606,6 +2614,256 @@ def crew_job():
     get_crew()
 
 
+# ---------------------------------------------------------------- what somebody shares
+# A shared link opens the map itself. A messenger reads its first lines and shows the words and the picture that stand there, so
+# the friend sees what was shared before opening it. The picture of a single thing is ready made (art/share, tools/sharekit.mjs).
+# Somebody's sky is painted here, from the list that their page sends in the moment they share it. The words and all parts of the
+# picture are our own: nobody can put anything of theirs under our address.
+LANGS, PICTURES, SHARED_DAYS = ("en", "de", "nl", "fr", "ro"), 1, 30
+MONTHS = {"en": "January February March April May June July August September October November December", "de": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember",
+          "nl": "januari februari maart april mei juni juli augustus september oktober november december", "fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+          "ro": "ianuarie februarie martie aprilie mai iunie iulie august septembrie octombrie noiembrie decembrie"}
+FLIGHT = {"en": "Flight", "de": "Flug", "nl": "Vlucht", "fr": "Vol", "ro": "Zborul"}
+SEE = "See what's flying over you: satellites, space stations, planes and rockets, live."
+KNOWN = {"iss": "Space station (ISS)", "tiangong": "Chinese space station", "hubble": "Hubble telescope"}  # the page has them in five languages
+WRITTEN = {k.lower(): k for k in "NOAA GOES OneWeb SpaceMobile BlueBird TerraSAR ICEYE SWOT SMAP GSAT SES JPSS KOMPSAT RADARSAT COSMO SKYMED LEMUR SAR USA GPS NISAR PACE AQUA".split()}
+share_lock, share_wait, painted, shared_today, named_like = threading.Lock(), threading.Semaphore(20), {}, [0, 0, 0, 0], {"rows": None, "all": {}}  # painted: the last pictures; shared_today: [day, sent, painted, ms for the last one]
+
+
+def share_file(name, mode="rb"):
+    return open(os.path.join(DIR, "site", "art", "share", str(PICTURES), name), mode, **({} if "b" in mode else {"encoding": "utf-8"}))
+
+
+def said(text, lang):
+    """A text of the page in another language, from the page's own files."""
+    if lang == "en":
+        return text
+    try:
+        with open(os.path.join(DIR, "site", "tongues", lang + ".js"), encoding="utf-8") as f:
+            k = "  " + json.dumps(text, ensure_ascii=False) + ": "
+            return next(json.loads(x[len(k):].rstrip().rstrip(",")) for x in f if x.startswith(k))
+    except (OSError, ValueError, StopIteration):
+        return text
+
+
+def sat_called(link):
+    """The name of a satellite as the page writes it into a link (starlink-30107, or only its number), and how one writes it."""
+    if named_like["rows"] is not sky.rows:
+        rows, every_one = sky.rows, {}
+        for n, i, _ in rows:
+            for k in (re.sub(r"[^a-z0-9]+", "-", re.sub(r" \[.*", "", n).lower()).strip("-"), str(i)):
+                every_one.setdefault(k, n)
+        named_like.update(rows=rows, all=every_one)
+    n = named_like["all"].get(link)
+    return n and " ".join(WRITTEN.get(w.lower()) or (w if re.search(r"\d", w) or len(w) < 4 else w.capitalize()) for w in re.split(r"[\s-]+", re.sub(r" ?[\[(].*", "", n)) if w)
+
+
+def shared(name, hint):
+    """What a shared link means: {to: what the map opens, title, thing: which ready picture, id: whose sky}. None: this is no such link."""
+    words = re.split(r"[^a-z0-9_]+", hint.lower())[:4]
+    lang = next((w for w in words if w in LANGS), "en")
+    thing = next((w for w in words if w not in LANGS and re.fullmatch(r"[a-z0-9_]{2,16}", w) and os.path.isfile(os.path.join(DIR, "site", "art", "share", str(PICTURES), w + ".jpg"))), "")
+    r = {"lang": lang, "thing": thing, "title": "", "id": ""}
+    if m := re.fullmatch(r"sky(?:-([a-z0-9]{10}))?", name):
+        return {**r, "to": "see=sky", "id": m.group(1) or "", "title": said("See what's flying over you", lang), "thing": ""}
+    if m := re.fullmatch(r"flight-((?:[A-Z]{2,3}|[A-Z]\d|\d[A-Z])\d{1,4}[A-Z]{0,2}|N\d{1,5}[A-Z]{0,2}|[A-Z0-9]{1,2}-[A-Z0-9]{3,5})", name, re.I):
+        return {**r, "to": "flight=" + m.group(1).upper(), "title": f"{FLIGHT[lang]} {m.group(1).upper()}", "thing": thing or "a320"}
+    if m := re.fullmatch(r"launch-([0-9a-f]{8})", name):
+        try:
+            with open(os.path.join(LIVE, "launches.json"), encoding="utf-8") as f:
+                q = next(x for x in json.load(f)["list"] if str(x.get("uid") or "").startswith(m.group(1)))
+            r["title"] = plain(str(q.get("name") or "").replace(" | ", ": "), 80)
+        except (OSError, ValueError, KeyError, StopIteration):
+            pass
+        return {**r, "to": "launch=" + m.group(1), "thing": thing or "falcon"}
+    if len(name) <= 50 and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+        title = said(KNOWN[name], lang) if name in KNOWN else sat_called(name) or ""  # nobody knows it: then the words and the picture of the map
+        return {**r, "to": "see=" + name, "title": title, "thing": (thing or (name if name in KNOWN else "")) if title else ""}
+    return None
+
+
+def shared_page(name, hint):
+    """The map's own page, with the words and the picture for the messenger in its first lines. theme.js opens what it says in data-to."""
+    w = shared(name, hint)
+    if not w:
+        return None
+    with open(os.path.join(DIR, "site", "index.html"), encoding="utf-8") as f:
+        page = f.read()
+    home, picture = f"https://{our_host() or 'oradaro.com'}", ""
+    if w["id"]:
+        o = some_sky(w["id"], 4)
+        if o:
+            w["lang"], w["title"], picture = o["l"], f"{counted(o)} {' '.join(share_kit()['words'][words_for(o)][1])}", f"{home}/now/{name}.png"
+    if not picture:
+        picture = f"{home}/art/share/{PICTURES}/{w['thing']}.jpg" if w["thing"] else f"{home}/share.jpg"
+    esc = lambda x: x.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")  # noqa: E731
+    page = re.sub(r'<link rel="canonical"[^>]*>\n?', '<meta name="robots" content="noindex">\n', page, count=1)
+    for k, v in (("url", f"{home}/now/{name}" + (f"?{hint}" if re.fullmatch(r"[a-z0-9_.]{1,40}", hint) else "") if w["title"] else home + "/"), ("title", w["title"]), ("description", said(SEE, w["lang"])), ("image", picture), ("image:alt", w["title"])):
+        if v:
+            page = re.sub(rf'(<meta property="og:{k}" content=")[^"]*', lambda m: m.group(1) + esc(v), page, count=1)
+    page = re.sub(r'\b(href|src)="(?![a-z]+:|/|#)', r'\1="/', page)  # it stands one floor deeper than the page itself
+    return page.replace("<html ", f'<html data-to="?{esc(w["to"])}" ', 1).encode()
+
+
+def counted(o):
+    return sum(len(v) // 4 for v in o["s"].values())
+
+
+def words_for(o):
+    """Which of the ready written words go with the number: '1 satellite is ...', '7 satellites are ...', and in Romanian another one from 20 on."""
+    n = counted(o)
+    return o["l"] + ("0" if n == 1 else "1" if o["l"] != "ro" or n % 100 in range(1, 20) else "2")
+
+
+def sky_sent(o, ip):
+    """A page tells what was over somebody who shares it. Only our own names, whole numbers and a time fit into this."""
+    kit = share_kit()
+    i, day = o["id"], [int(x) for x in o["day"]]
+    date(*day)
+    if not re.fullmatch(r"[a-z0-9]{10}", i) or o["l"] not in LANGS or not re.fullmatch(r"\d{1,2}[:.]\d\d(?: [AP]M)?", o["at"]) or not 2000 < day[0] < 2100:
+        raise ValueError("sky")
+    for k, v in o["s"].items():
+        if "i" + k not in kit["where"] or not v or len(v) % 4 or not all(type(x) is int for x in v):
+            raise ValueError("sky")
+        if any(v[j] ** 2 + v[j + 1] ** 2 > 1e6 or abs(v[j + 2]) > 360 or not 40 <= v[j + 3] <= 700 for j in range(0, len(v), 4)):
+            raise ValueError("sky")
+    if not 0 < counted(o) <= 400 or not fair_for(ip, 40, 8, "share ")():
+        raise ValueError("sky")
+    t = int(time.time())
+    with db() as c:
+        c.execute("insert or ignore into skies values(?, ?, ?)", (i, t, json.dumps({k: o[k] for k in ("l", "at", "day", "s")}, separators=(",", ":"))))
+        c.execute("delete from skies where id in (select id from skies order by made desc limit -1 offset 5000)")
+    with share_lock:
+        if shared_today[0] != t // 86400:
+            shared_today[:] = [t // 86400, 0, 0, 0]
+        shared_today[1] += 1
+
+
+def some_sky(i, wait=0):
+    """wait: the messenger can be faster than the page, which sends its list in the same moment. The first four letters of the
+    number are the minute it was made in (share.js), so nobody waits for a sky that we have forgotten long ago."""
+    def kept():
+        with db() as c:
+            r = c.execute("select what from skies where id = ?", (i,)).fetchone()
+        return json.loads(r[0]) if r else None
+
+    o = kept()
+    if not o and wait and (time.time() // 60 - int(i[:4], 36) + 5) % 36 ** 4 < 15 and share_wait.acquire(blocking=False):
+        try:
+            end = time.time() + wait
+            while not o and time.time() < end:
+                time.sleep(.25)
+                o = kept()
+        finally:
+            share_wait.release()
+    return o
+
+
+def share_kit():
+    """The parts of the picture, read once for each version of the page."""
+    if share_kit.of != site["sha"] or not share_kit.kit:
+        with share_file("kit.json", "r") as f:
+            kit = json.load(f)
+        share_kit.kit, share_kit.of = kit, site["sha"]
+    return share_kit.kit
+
+
+share_kit.kit, share_kit.of = None, ""
+
+
+def sky_picture(i):
+    """The picture for one shared sky, as a PNG. One at a time: this server is small, and the planes come first."""
+    if i in painted:
+        return painted[i]
+    o = some_sky(i, 4)
+    if not o:
+        return None
+    if not share_lock.acquire(timeout=12):
+        raise Busy
+    try:
+        if i not in painted:
+            t = time.time()
+            painted[i] = paint_sky(o)
+            for k in list(painted)[:-12]:
+                del painted[k]
+            shared_today[2], shared_today[3] = shared_today[2] + 1, round((time.time() - t) * 1000)
+        return painted[i]
+    finally:
+        share_lock.release()
+
+
+def paint_sky(o):
+    import numpy as np
+    kit = share_kit()
+    with share_file("kit.bin") as f:
+        raw = zlib.decompress(f.read())
+
+    def part(name):
+        shape, at = kit["where"][name]
+        return np.frombuffer(raw, np.uint8, math.prod(shape), at).reshape(shape).astype(np.float32) / 255
+
+    ink = part("paper").copy()  # how black each point is; the rest is yellow
+
+    def on(mask, x, y, f):
+        h, w = mask.shape
+        ink[y:y + h, x:x + w] = f(ink[y:y + h, x:x + w], mask)
+
+    more, less = lambda a, b: np.maximum(a, b), lambda a, b: a * (1 - b)
+    # the number in yellow on a black sign, like the way to a gate
+    n, size, left = str(counted(o)), kit["digit"], kit["left"]
+    wide = [kit["digits"][int(c)] for c in n]
+    w, h, y0, r = round(sum(wide) + size * .56), round(size * 1.24), 150, size * .17
+    gy, gx = np.mgrid[0:h, 0:w].astype(np.float32) + .5
+    dx, dy = np.maximum(np.abs(gx - w / 2) - w / 2 + r, 0), np.maximum(np.abs(gy - h / 2) - h / 2 + r, 0)
+    on(np.clip(r + .5 - np.hypot(dx, dy), 0, 1), left, y0, more)
+    x = left + size * .28
+    for c, a in zip(n, wide):
+        on(part("d" + c), round(x) - 10, y0, less)
+        x += a
+    # the words below it, and the time
+    on(part(words_for(o)), left - 4, y0 + h + 24, more)
+    d, m, y = o["day"][2], MONTHS[o["l"]].split()[o["day"][1] - 1], o["day"][0]
+    x = left
+    for c in f"{o['at']}, {d}{'.' if o['l'] == 'de' else ''} {m} {y}":
+        if "s" + c in kit["where"]:
+            on(part("s" + c), round(x) - 8, 540, more)
+        x += kit["letters"].get(c, 10)
+    black, yellow = np.array([15, 16, 18], np.float32), np.array([255, 198, 41], np.float32)
+    rgb = yellow + (black - yellow) * ink[..., None]
+    # every satellite where it stood in the picture on the phone, turned the way it flew
+    cx, cy, big = kit["disc"]
+    s = kit["icon"]
+    for name, v in o["s"].items():
+        a = part("i" + name)
+        a = np.pad(np.concatenate([a[..., :3] * a[..., 3:] * 255, a[..., 3:]], 2), ((1, 1), (1, 1), (0, 0)))
+        for j in range(0, len(v), 4):
+            px, py, turn, w = cx + v[j] / 1000 * big, cy + v[j + 1] / 1000 * big, math.radians(v[j + 2]), v[j + 3] / 1000 * big
+            q = int(w * .75) + 1
+            x0, y0 = max(0, int(px) - q), max(0, int(py) - q)
+            x1, y1 = min(ink.shape[1], int(px) + q), min(ink.shape[0], int(py) + q)
+            gy, gx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            gx, gy = gx + .5 - px, gy + .5 - py
+            u = np.clip((gx * math.cos(turn) + gy * math.sin(turn)) * s / w + s / 2 + .5, 0, s + .999)
+            t = np.clip((-gx * math.sin(turn) + gy * math.cos(turn)) * s / w + s / 2 + .5, 0, s + .999)
+            u0, t0 = u.astype(np.int32), t.astype(np.int32)
+            fu, ft = (u - u0)[..., None], (t - t0)[..., None]
+            c = (a[t0, u0] * (1 - fu) + a[t0, u0 + 1] * fu) * (1 - ft) + (a[t0 + 1, u0] * (1 - fu) + a[t0 + 1, u0 + 1] * fu) * ft
+            rgb[y0:y1, x0:x1] = np.minimum(rgb[y0:y1, x0:x1] * (1 - c[..., 3:]) + c[..., :3] * 1.45, 255)  # a little brighter than on the map, on black
+    return png(np.round(rgb).astype(np.uint8))
+
+
+def png(rgb):
+    import numpy as np
+    h, w, _ = rgb.shape
+    flat = rgb.reshape(h, w * 3)
+    rows = np.zeros((h, w * 3 + 1), np.uint8)
+    rows[1:, 0], rows[0, 1:], rows[1:, 1:] = 2, flat[0], flat[1:] - flat[:-1]  # each line as the difference to the one above: smaller
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows.tobytes(), 6)) + chunk(b"IEND", b"")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version, sys_version, protocol_version = "p2sky", "", "HTTP/1.1"
     disable_nagle_algorithm = True  # an answer goes out at once, not 40 ms later
@@ -2616,15 +2874,16 @@ class Handler(BaseHTTPRequestHandler):
     def answer(self, code, obj, kind="application/json", name=""):
         b = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(code)
-        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Type", kind if kind.startswith("image/") else kind + "; charset=utf-8")
         if name:
             self.send_header("Content-Disposition", f'inline; filename="{name}"')
         self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "public, max-age=2592000" if kind.startswith("image/") else "no-store")
         if self.close_connection:
             self.send_header("Connection", "close")
         self.end_headers()
-        self.wfile.write(b)
+        if self.command != "HEAD":
+            self.wfile.write(b)
 
     def ip(self):
         """The visitor's address as Caddy saw it. Only used to share the requests fairly, never written down."""
@@ -2636,7 +2895,7 @@ class Handler(BaseHTTPRequestHandler):
     def take(self):
         """Reads what was sent along, always and completely: Caddy uses a connection again for somebody else's request."""
         n = self.headers.get("Content-Length") or "0"
-        if not n.isdigit() or int(n) > 4000 or self.headers.get("Transfer-Encoding"):
+        if not n.isdigit() or int(n) > 8000 or self.headers.get("Transfer-Encoding"):
             self.close_connection = True
             if n.isdigit() and int(n) <= 100000:
                 self.rfile.read(int(n))  # what lies there unread would cut off the answer
@@ -2729,6 +2988,13 @@ class Handler(BaseHTTPRequestHandler):
                     if method == "DELETE":
                         marks.load()
                     return self.answer(200, list_marks(user, tz))
+            if u.path == "/now/share" and method == "POST":
+                sky_sent(self.body(), self.ip())
+                return self.answer(200, {"ok": True})
+            m = re.fullmatch(r"/now/([A-Za-z0-9-]{1,60})(\.png)?", u.path)
+            if m and method == "GET":
+                b = sky_picture(m.group(1)[4:]) if m.group(2) else shared_page(m.group(1), urllib.parse.unquote(u.query)[:60])
+                return self.answer(200, b, "image/png" if m.group(2) else "text/html") if b else self.answer(404, {"error": "gone"})
             return self.answer(404, {"error": "not here"})
         except (KeyError, ValueError, TypeError):
             return self.answer(400, {"error": "form"})
@@ -2741,6 +3007,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(500, {"error": "server"})
 
     def do_GET(self):
+        self.handle_one("GET")
+
+    def do_HEAD(self):
         self.handle_one("GET")
 
     def do_POST(self):

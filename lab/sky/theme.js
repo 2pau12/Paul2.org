@@ -1,6 +1,9 @@
 // Every page loads this first, before anything is drawn: what to do when something goes wrong, light or dark, and the language.
 if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2020
 
+// A link that somebody shared (/now/iss) brings this page from our helper, with words and a picture for the messenger in its first lines. From here on it is the map, with that open.
+{ const to = document.documentElement.getAttribute('data-to'); if (to) try { history.replaceState(null, '', '/' + to); } catch (e) { location.replace('/' + to); } }
+
 // A fault that nobody tells us about is never repaired. So the page tells our own server (/now/oops): the words of the browser, in which of our
 // programs and lines, on which page, and how long the start page took to open. Nothing about the visitor and no place. Every fault once, five at most.
 (() => {

@@ -18,7 +18,7 @@ import { logo, NAME } from './brand.js';
 import * as moves from './moves.js';
 import { makeAccount } from './account.js';
 import { makeRemind, save } from './remind.js';
-import { makeShare } from './share.js';
+import { makeShare, address, ownSky } from './share.js';
 import { makeMarks, pin } from './marks.js';
 import { search, satNamed, loadTowns, loadPorts, townsReady, townAt } from './search.js';
 import { zoneCity } from './zone.js';
@@ -585,21 +585,21 @@ function linkName(i) { const id = S.sats.ids[i], n = FAMOUS[id] || S.sats.names[
 function heading(i, t) { const at = (m) => { const r = satHere(i, m), a = r.az * Math.PI / 180, d = 90 - r.alt; return [Math.sin(a) * d, Math.cos(a) * d]; }, a = at(t), b = at(t + 4000); return Math.hypot(b[0] - a[0], b[1] - a[1]) < .01 ? 0 : Math.atan2(b[0] - a[0], b[1] - a[1]); } // which way it moves across the sky, with north above
 // What is open on a card, or else how many satellites are over your head. The words never say where you are.
 function share(o) {
-  const t = now(), to = (q) => `${location.origin}/?${q}`, sky = to('see=sky'), when = [W.hm(t), new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })], up = (km) => tr('{0} up', highWords(km)), kmh = (n) => tr('{0} km/h', n), ask = tr("What's over you?");
+  const t = now(), sky = address('sky'), when = [W.hm(t), new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })], up = (km) => tr('{0} up', highWords(km)), kmh = (n) => tr('{0} km/h', n), ask = tr("What's over you?");
   if (!o) {
-    const l = S.on ? gather(t).sats : [], n = W.nf(l.length), say = live() ? tr('{0?satellite is|satellites are} over my head right now', l.length) : tr('{0?satellite is|satellites are} over my head at {1}', l.length, W.hm(t));
-    return sharing.open(l.length ? { n, head: say, when, sky: l.map(({ i, r }) => ({ thing: S.things[i], az: r.az, alt: r.alt, turn: heading(i, t) })), text: `${n} ${say}. ${ask}`, link: sky } : { head: tr("See what's flying over you"), thing: 'iss', text: tr("See what's flying over you: satellites, space stations, planes and rockets, live."), link: sky });
+    const l = S.on ? gather(t).sats : [], n = W.nf(l.length), own = ownSky(t, W.TWELVE, real()), say = live() ? tr('{0?satellite is|satellites are} over my head right now', l.length) : tr('{0?satellite is|satellites are} over my head at {1}', l.length, W.hm(t));
+    return sharing.open(l.length ? { n, head: say, when, sky: l.map(({ i, r }) => ({ thing: S.things[i], az: r.az, alt: r.alt, turn: heading(i, t) })), text: `${n} ${say}. ${ask}`, ...own } : { head: tr("See what's flying over you"), thing: 'iss', text: tr("See what's flying over you: satellites, space stations, planes and rockets, live."), link: sky });
   }
   if (o.kind === 'sat') {
     const { title } = satTitle(o.i), r = satHere(o.i, t), a = o.about, over = r && live() && r.alt >= 45 ? tr('Over my head right now: {0}', title) : '', p = (o.passes || []).find((q) => q.start.t > real());
-    return sharing.open({ head: over || title, sub: [r ? up(r.high) : '', a && a.kms ? kmh(Math.round(a.kms * 360) * 10) : ''].filter(Boolean).join(', '), when, thing: S.things[o.i], text: over ? `${over}. ${ask}` : p ? tr('{0}: visible here {1} at {2}. And where you are?', title, W.onDay(p.start.t), W.hm(p.start.t)) : tr('{0}, live on the map.', title), link: to('see=' + linkName(o.i)) });
+    return sharing.open({ head: over || title, sub: [r ? up(r.high) : '', a && a.kms ? kmh(Math.round(a.kms * 360) * 10) : ''].filter(Boolean).join(', '), when, thing: S.things[o.i], text: over ? `${over}. ${ask}` : p ? tr('{0}: visible here {1} at {2}. And where you are?', title, W.onDay(p.start.t), W.hm(p.start.t)) : tr('{0}, live on the map.', title), link: address(linkName(o.i), S.things[o.i]) });
   }
   if (o.kind === 'plane') { // not that it is over you: with its number and the time one could work out where that was
     const f = flights.of(o.hex), p = planeOf(o.hex) || (f || {}).p; if (!p) return; const w = W.planeWords(p), way = air.route(o.trip && o.trip.to ? o.trip : p), no = (f && f.typed) || w.number || p.reg;
-    return sharing.open({ head: way || w.title, sub: way ? [w.title, no].filter(Boolean).join(', ') : no || '', when, thing: planeThing(p), face: 68, text: way ? tr('Flight {0}, {1}, live on the map.', no, way) : tr('{0}, live on the map.', [w.title, no].filter(Boolean).join(', ')), link: no ? to('flight=' + encodeURIComponent(no)) : sky });
+    return sharing.open({ head: way || w.title, sub: way ? [w.title, no].filter(Boolean).join(', ') : no || '', when, thing: planeThing(p), face: 68, text: way ? tr('Flight {0}, {1}, live on the map.', no, way) : tr('{0}, live on the map.', [w.title, no].filter(Boolean).join(', ')), link: no ? address('flight-' + no.replace(/[^\w-]/g, ''), planeThing(p)) : sky });
   }
   const q = rocketOf(o.id); if (!q) return; const name = rocketName(q), off = gone(q), date = new Date(q.t).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', ...(q.exact === 'DAY' ? { timeZone: 'UTC' } : {}) });
-  sharing.open({ head: name, sub: `${W.cap(date)}, ${padShort(q)}`, thing: rocketThing(name), text: off ? tr('{0} has lifted off. See how it went:', name) : tr('{0} flies to space. The countdown:', name), link: q.uid ? to('launch=' + q.uid.slice(0, 8)) : sky });
+  sharing.open({ head: name, sub: `${W.cap(date)}, ${padShort(q)}`, thing: rocketThing(name), text: off ? tr('{0} has lifted off. See how it went:', name) : tr('{0} flies to space. The countdown:', name), link: q.uid ? address('launch-' + q.uid.slice(0, 8), rocketThing(name)) : sky });
 }
 
 /* ---------- names on the globe ---------- */

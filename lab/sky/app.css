@@ -379,7 +379,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 #share[open] { display: grid; grid-template-columns: 1fr auto; align-items: baseline; } #share > img, #share > .say { grid-column: 1 / -1; } #share h1 { font-size: 23px; outline: none; } #share .close { font-size: 15px; }
 #share img { justify-self: center; width: auto; height: min(44dvh, 440px); aspect-ratio: 4 / 5; margin: 14px 0 0; border-radius: 10px; background: var(--sun); }
 #share .lead { margin-top: 14px; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; } #share .lead b { color: var(--ink); font-weight: 620; }
-#share .softs { display: grid; gap: 9px; margin-top: 16px; } #share .softs button { width: 100%; } #share .dim { margin-top: 11px; font-size: 14px; text-align: center; }
+#share .softs { display: grid; gap: 9px; margin-top: 16px; } #share .softs button { width: 100%; } #share .dim { margin-top: 11px; font-size: 14px; text-align: center; text-wrap: balance; }
 .tick { display: grid; grid-template-columns: 26px 1fr; gap: 12px; margin-top: 18px; font-size: 15px; line-height: 1.45; color: var(--soft); cursor: pointer; }
 .tick input { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 6px; background: var(--raise); box-shadow: inset 0 0 0 1.5px var(--faint); cursor: pointer; display: grid; place-items: center; }
 .tick input:checked { background: var(--sun); box-shadow: none; }

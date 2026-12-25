@@ -1,14 +1,15 @@
 // "Where is the Beluga right now?" (beluga.html): where each of Airbus's whale planes is, where they flew, and how close one came to the visitor's place.
-// Everything comes from one small file that our server writes, every minute while one is in the air (whales_job in server/p2sky.py). The distances to the place are worked out on this device.
+// Everything comes from two files that our server writes (whales_job in server/p2sky.py): a small one with the last days, new every minute while one is in the air, and the older flights. The distances to the place are worked out on this device.
 import { $, el, set, load, place, clockOff, together } from './near.js';
 (async () => {
   const [{ nf, far, high, speed, hm, day, cap }, { tr, town }, { apart }, { insist }] = await load('words', 'tongue', 'flight', 'things');
   const RAD = Math.PI / 180, MIN = 6e4, NEW = 6, CALLED = { CEG: 'Broughton' }, ROWS = 8, FONT = '620 14px Archivo, system-ui, sans-serif'; // NEW: so many belong to the kind that flies today, the others only stand here when they flew. CALLED: the factory is known by this name, not its runway
-  let j = null, broken = false, asked = 0, skew = 0, spot = null, only = '', all = false, coast = null, film = null, v = null, w = 0, h = 0, dpr = 1;
+  let j = null, older = [], broken = false, asked = 0, skew = 0, spot = null, only = '', all = false, coast = null, film = null, v = null, w = 0, h = 0, dpr = 1;
   const now = () => Date.now() + skew, km = (ft) => ft * 3.048e-4, name = (c) => { const p = j.ports[c]; return p ? town(CALLED[c] || p.town, p.land) : ''; }, date = (t) => cap(day(t, now())), short = (t) => cap(day(t, now(), true));
 
   async function ask() {
-    asked = Date.now(); try { const r = await fetch('live/beluga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); j = read(await r.json()); broken = false; v = null; } catch { broken = !j; if (broken) setTimeout(ask, 15000); }
+    const take = async (n) => { const r = await fetch(`live/${n}.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); return r.json(); }; asked = Date.now();
+    try { const [o, b] = await Promise.all([take('beluga'), take('beluga-old').then((b) => b.flights, () => older)]); older = b; j = read({ ...o, flights: [...o.flights, ...b.filter((f) => f[1] < o.cut)] }); broken = false; v = null; } catch { broken = !j; if (broken) setTimeout(ask, 15000); }
     draw();
   }
   function read(o) { // flights, the newest first: { n: which plane, up, down (0: it is still in the air), from, to, call, way: [{ lat, lon, t, ft }] }
@@ -111,7 +112,7 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
     const head = $('#live-h'), sub = $('#live-s'); $('#live').classList.toggle('on', !!j); if (!j) return set(head, broken ? tr("The list didn't load. The page keeps trying.") : tr('Looking for them.'));
     const up = j.planes.filter((p) => p.here), last = j.flights.find((f) => f.down && name(f.to)), count = j.flights.length, sum = j.flights.reduce((s, f) => s + long(f.way), 0), since = j.since && day(Date.parse(j.since + 'T12:00Z'), now());
     if (!film) { $('#told').style.minHeight = ''; set(head, up.length ? tr('{0} {0?Beluga is|Belugas are} in the air right now', up.length) : tr('No Beluga is in the air right now')); set(sub, together(up.length > 2 ? '' : up.length ? up.map((p) => route(p.here.from, p.here.to)).filter(Boolean).map((r) => cap(r) + '.').join(' ') : last ? tr('The last one landed in {0}: {1}, {2}.', name(last.to), day(last.down, now()), hm(last.down)) : '')); }
-    set($('#flown'), count ? together(tr('{0} {0?flight|flights} since {1}, {2} in all.', count, since, far(sum)) + (sum > 40075 ? ' ' + tr('That is {0} times around the Earth.', nf(sum / 40075, 1)) : '')) : '');
+    set($('#flown'), count ? together(tr('{0} {0?flight|flights} since {1}, {2} in all.', count, since, far(sum)) + (sum > 42100 ? ' ' + tr('That is {0} times around the Earth.', nf(sum / 40075, 1)) : '')) : '');
     $('#whales').replaceChildren(...[...up, ...j.planes.filter((p) => !p.here).sort((a, b) => (b.last ? b.last.down : 0) - (a.last ? a.last.down : 0))].map(row)); const l = j.flights; $('#then').hidden = !l.length; $('#flown-l').replaceChildren(...l.slice(0, all ? 200 : ROWS).map(flown)); const b = $('#more-b'); b.hidden = all || l.length <= ROWS; set(b, tr('Show all {0} flights', nf(Math.min(200, l.length)))); b.onclick = () => { all = true; draw(); }; const again = $('#again'); again.hidden = !!up.length || count < 3; again.classList.toggle('on', !!film); set(again, film ? tr('Stop') : tr('Watch their last flights')); again.onclick = () => { if (film) { film = null; draw(); } else { play(); seen(); } };
     set($('#asked'), tr('Last look: {0}.', hm(j.looked))); near(); moving(); paint();
   }

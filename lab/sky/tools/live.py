@@ -87,6 +87,8 @@ for p in ("theme.js", "start.js", "count.js", "app.js", "sats-worker.js", "share
     ask(f"/art/p/{min(own, default='nowhere')}/{p}")
 ask("/live/sats.gz", "the satellites", satellites)
 ask("/live/crew.json", "who is in space, asked in the last twelve hours", lambda code, body: code == 200 and time.time() - json.loads(body)["made"] / 1000 < 43200)
+ask("/live/beluga.json", "where the Belugas are, looked at in the last forty minutes", lambda code, body: code == 200 and time.time() - json.loads(body)["looked"] / 1000 < 2400)
+ask("/live/beluga-old.json", "their older flights", lambda code, body: code == 200 and "flights" in json.loads(body))
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
 ask("/now/oops", "a fault is taken (tools/oops.py shows it ten minutes later)", data=b'{"what":"test of the live check","at":"","page":"/"}')
 n, me = int(time.time() / 60) % 36 ** 4, "".join(random.choice("abcdefghijkmnpqrstuvwxyz") for _ in range(6))  # a number as share.js makes them

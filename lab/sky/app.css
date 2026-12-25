@@ -153,10 +153,6 @@ p.warn:not([hidden]) { display: block !important; padding: 8px 11px; border-radi
 #fly-f .soft { height: 50px; padding: 0 18px; } #fly-f.busy .soft { color: var(--dim); }
 #fly-h:empty, #fly-l:empty { display: none; }
 #tab-planes .list { margin-top: 12px; } #tab-rockets .times { margin-top: 8px; }
-/* When pigs fly (pigs.js) */
-.thing.pig { background: url(art/pig/1.webp) 0 0 / 300% 100% no-repeat; } @keyframes beat { 0%, 100% { background-position: 0 0; } 25%, 75% { background-position: 50% 0; } 50% { background-position: 100% 0; } } @media (prefers-reduced-motion: no-preference) { .thing.pig { animation: beat .6s step-end infinite; } }
-#pigs { margin-top: 15px; } #pigs .main { width: 100%; height: auto; min-height: 50px; padding: 11px 16px; line-height: 1.25; text-wrap: balance; } #pigs p { margin-top: 9px; } #pigs .text { display: block; margin-top: 9px; } :root:not([data-pigs]) #pigs, [data-pigs] #fly-f { display: none; }
-@media (max-width: 859px) { :root[data-pigs][data-page=planes]:not(.putting, .news, .flight) { --peek: 278px; } } @media (max-height: 640px) and (max-width: 859px) and (orientation: portrait) { :root[data-pigs][data-page=planes]:not(.putting, .news, .flight) { --peek: 262px; } }
 .list > li + li { border-top: 1px solid var(--line); }
 .list li > button { display: grid; grid-template-columns: 42px 1fr auto; column-gap: 13px; align-items: center; width: 100%; padding: 11px 0; }
 #now li > button, #tab-planes li > button, #hits li > button { grid-template-columns: 64px 1fr auto; column-gap: 12px; }

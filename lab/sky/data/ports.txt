@@ -120,7 +120,6 @@ RAK|GMMX|Marrakech|Menara|MA|31.61|-8.04
 HAJ|EDDV|Hannover||DE|52.46|9.69
 BEG|LYBE|Belgrade|Nikola Tesla|RS|44.82|20.31
 SVQ|LEZL|Seville|Sevilla|ES|37.42|-5.89
-TXL|EDDT|Berlin|Tegel|DE|52.56|13.29
 BOG|SKBO|Bogotá|El Dorado|CO|4.7|-74.15
 AKL|NZAA|Auckland||NZ|-37.01|174.79
 CGK|WIII|Jakarta|Soekarno-Hatta|ID|-6.13|106.66
@@ -226,7 +225,7 @@ SPU|LDSP|Split||HR|43.54|16.3
 KBP|UKBB|Kyiv|Boryspil|UA|50.35|30.89
 CJU|RKPC|Jeju||KR|33.51|126.49
 SHA|ZSSS|Shanghai|Hongqiao|CN|31.2|121.34
-TAO|ZSQD|Qingdao|Jiaodong|CN|36.27|120.37
+TAO|ZSQD|Qingdao|Jiaodong|CN|36.36|120.09
 IND|KIND|Indianapolis||US|39.72|-86.29
 SLC|KSLC|Salt Lake City||US|40.79|-111.98
 CLJ|LRCL|Cluj-Napoca||RO|46.79|23.69
@@ -286,7 +285,7 @@ ZAG|LDZA|Zagreb||HR|45.74|16.07
 YOW|CYOW|Ottawa|Macdonald-Cartier|CA|45.32|-75.67
 FUK|RJFF|Fukuoka||JP|33.59|130.45
 MCT|OOMS|Muscat||OM|23.59|58.28
-PRN|BKPR|Prishtina|Priština|KS|42.57|21.04
+PRN|BKPR|Prishtina|Priština|XK|42.57|21.04
 MTY|MMMY|Monterrey|General Mariano Escobedo|MX|25.78|-100.11
 YEG|CYEG|Edmonton||CA|53.31|-113.58
 ORK|EICK|Cork||IE|51.84|-8.49
@@ -412,7 +411,7 @@ BOH|EGHH|Bournemouth||GB|50.78|-1.84
 FMO|EDDG|Münster|Osnabrück|DE|52.13|7.68
 FEZ|GMFF|Fes|Saïss|MA|33.93|-4.98
 MFM|VMMC|Macau||MO|22.15|113.59
-NBE|DTNH|Enfidha|Hammamet|ES|36.08|10.44
+NBE|DTNH|Enfidha|Hammamet|TN|36.08|10.44
 KTM|VNKT|Kathmandu|Tribhuvan|NP|27.7|85.36
 YQB|CYQB|Quebec|Jean Lesage|CA|46.79|-71.39
 RIC|KRIC|Richmond||US|37.51|-77.32
@@ -433,7 +432,7 @@ ADA|LTAF|Adana||TR|36.98|35.28
 BGI|TBPB|Bridgetown|Sir Grantley Adams|BB|13.07|-59.49
 BUR|KBUR|Burbank|Bob Hope|US|34.2|-118.36
 CMB|VCBI|Colombo|Bandaranaike|LK|7.18|79.88
-INC|ZLIC|Yinchuan||CN|38.48|106.01
+INC|ZLIC|Yinchuan||CN|38.32|106.39
 JJN|ZSQZ|Quanzhou||CN|24.8|118.59
 RNS|LFRN|Rennes|Saint-Jacques|FR|48.07|-1.73
 BUF|KBUF|Buffalo|Niagara|US|42.94|-78.73
@@ -474,7 +473,7 @@ FLN|SBFL|Florianópolis|Hercílio Luz|BR|-27.67|-48.55
 GRZ|LOWG|Graz||AT|46.99|15.44
 RFD|KRFD|Rockford|Chicago|US|42.2|-89.1
 GOI|VOGO|Goa|Dabolim|IN|15.38|73.83
-YNT|ZSYT|Yantai|Laishan|CN|37.4|121.37
+YNT|ZSYT|Yantai|Laishan|CN|37.66|120.99
 MBJ|MKJS|Montego Bay|Sangster|JM|18.5|-77.91
 RZE|EPRZ|Rzeszów|Jasionka|PL|50.11|22.02
 BOI|KBOI|Boise|Air Terminal|US|43.56|-116.22
@@ -722,7 +721,7 @@ VTE|VLVT|Vientiane|Wattay|LA|17.99|102.56
 CIT|UAII|Shymkent||KZ|42.36|69.48
 ICT|KICT|Wichita|Mid Continent|US|37.65|-97.43
 QRO|MMQT|Querétaro|Intercontinental|MX|20.62|-100.19
-CGY|RPML|Cagayan de Oro City|Cagayan De Oro|PH|8.42|124.61
+CGY|RPML|Cagayan de Oro City|Cagayan De Oro|PH|8.61|124.46
 BVC|GVBA|Rabil||CV|16.14|-22.89
 VIT|LEVT|Alava|Vitoria|ES|42.88|-2.72
 CMF|LFLB|Chambéry|Savoie|FR|45.64|5.88
@@ -780,7 +779,7 @@ DYG|ZGDY|Zhangjiajie|Hehua|CN|29.1|110.44
 DUD|NZDN|Dunedin||NZ|-45.93|170.2
 SNU|MUSC|Santa Clara|Abel Santamaria|CU|22.49|-79.94
 BAQ|SKBQ|Barranquilla|Ernesto Cortissoz|CO|10.89|-74.78
-XUZ|ZSXZ|Xuzhou|Guanyin|CN|34.16|117.11
+XUZ|ZSXZ|Xuzhou|Guanyin|CN|34.06|117.56
 PLZ|FAPE|Port Elizabeth||ZA|-33.98|25.62
 RPR|VERP|Raipur||IN|21.18|81.74
 HLP|WIHH|Jakarta|Halim Perdanakusuma|ID|-6.27|106.89
@@ -826,7 +825,6 @@ DED|VIDN|Dehradun||IN|30.19|78.18
 TIP|HLLT|Tripoli||LY|32.66|13.16
 OAX|MMOX|Oaxaca|Xoxocotlán|MX|17.0|-96.73
 NPE|NZNR|Napier||NZ|-39.47|176.87
-PNH|VDPP|Phnom Penh||KH|11.55|104.84
 PNS|KPNS|Pensacola|Regional|US|30.47|-87.19
 BEN|HLLB|Benghazi|Benina|LY|32.1|20.27
 SMR|SKSM|Santa Marta|Simón Bolívar|CO|11.12|-74.23
@@ -1121,7 +1119,7 @@ PED|LKPD|Pardubice||CZ|50.01|15.74
 MQM|LTCR|Mardin||TR|37.22|40.63
 VLI|NVVV|Port Vila|Bauerfield|VU|-17.7|168.32
 LBD|UTDL|Khudzhand||TJ|40.22|69.69
-HLH|ZBUL|Ulanhot||CN|46.13|122.8
+HLH|ZBUL|Ulanhot||CN|46.2|122.01
 ACX|ZUYI|Xingyi||CN|25.09|104.96
 YNJ|ZYYJ|Yanji|Chaoyangchuan|CN|42.88|129.45
 LBV|FOOL|Libreville|Leon M Ba|GA|0.46|9.41
@@ -1195,7 +1193,7 @@ MTR|SKMR|Montería|Los Garzones|CO|8.82|-75.83
 CBB|SLCB|Cochabamba|Jorge Wilsterman|BO|-17.42|-66.18
 JOG|WAHH|Yogyakarta|Adi Sutjipto|ID|-7.79|110.43
 KLR|ESMQ|Kalkmar|Kalmar|SE|56.69|16.29
-NKC|GQNO|Nouakchott||MR|18.1|-15.95
+NKC|GQNO|Nouakchott||MR|18.31|-15.97
 BMI|KBMI|Bloomington-Normal|Central Illinois Regional at|US|40.48|-88.92
 BTR|KBTR|Baton Rouge|Metropolitan, Ryan Field|US|30.53|-91.15
 ZCO|SCQP|Araucanía|Temuco|CL|-38.92|-72.65
@@ -1324,7 +1322,6 @@ MMY|ROMY|Miyako City|Miyako|JP|24.78|125.29
 SJP|SBSR|São José Do Rio Preto||BR|-20.82|-49.41
 DOM|TDPD|Marigot|Melville Hall|DM|15.55|-61.3
 NSK|UOOO|Norilsk|Alykel|RU|69.31|87.33
-REP|VDSR|Siem Reap|Angkor|KH|13.41|103.81
 TKG|WILL|Bandar Lampung|Radin Inten II|ID|-5.24|105.18
 KSF|EDVK|Kassel|Calden|DE|51.41|9.38
 JKG|ESGJ|Jönköping||SE|57.76|14.07
@@ -1357,7 +1354,7 @@ BLI|KBLI|Bellingham||US|48.79|-122.54
 IZO|RJOC|Izumo||JP|35.41|132.89
 FTE|SAWC|El Calafate||AR|-50.28|-72.05
 AJU|SBAR|Aracaju|Santa Maria|BR|-10.98|-37.07
-NBJ|FNBJ|Luanda|Dr. Antonio Agostinho Neto|AO|9.03|13.51
+NBJ|FNBJ|Luanda|Dr. Antonio Agostinho Neto|AO|-9.05|13.51
 ROB|GLRB|Monrovia|Roberts|LR|6.23|-10.36
 ACV|KACV|Arcata||US|40.98|-124.11
 CLD|KCRQ|Carlsbad|Mc Clellan-Palomar|US|33.13|-117.28
@@ -1661,7 +1658,7 @@ PKY|WAOP|Palangkaraya-Kalimantan Tengah|Tjilik Riwut|ID|-2.23|113.94
 ISA|YBMA|Mount Isa||AU|-20.66|139.49
 TVS|ZBSN|Tangshan|Sannühe|CN|39.72|118.0
 ULN|ZMUB|Ulan Bator|Buyant-Ukhaa|MN|47.84|106.77
-DOY|ZSDY|Dongying||CN|37.27|118.28
+DOY|ZSDY|Dongying||CN|37.51|118.79
 LIJ|ZSLI|Zhejiang|Lishui|CN|28.38|119.84
 ACI|EGJA|Saint Anne|Alderney|GG|49.71|-2.21
 OLA|ENOL|Ørland||NO|63.7|9.6
@@ -1747,7 +1744,7 @@ ELM|KELM|Elmira|Corning Regional|US|42.16|-76.89
 UIP|LFRQ|Quimper|Cornouaille|FR|47.97|-4.17
 OMM|OOMX|Marmul||OM|18.14|55.18
 USN|RKPU|Ulsan||KR|35.59|129.35
-KLH|VAKP|Kolhapur||IN|74.29|16.66
+KLH|VAKP|Kolhapur||IN|16.66|74.29
 NYU|VYBG|Nyaung U|Bagan|MM|21.18|94.93
 BDB|YBUD|Bundaberg||AU|-24.9|152.32
 WTB|YBWW|Wellcamp|Brisbane West|AU|-27.56|151.79
@@ -1890,7 +1887,6 @@ OOM|YCOM|Cooma|Snowy Mountains|AU|-36.3|148.97
 ZQZ|ZBZJ|Zhangjiakou|Ningyuan|CN|40.74|114.93
 TWC|ZWTS|Tumxuk|Tangwangcheng|CN|39.88|78.99
 KAN|DNKN|Kano|Mallam Aminu|NG|12.05|8.52
-SCS|EGPM|Shetland Islands|Scatsta|GB|60.43|-1.3
 HMV|ESUT|Hemavan|Tärnaby|SE|65.81|15.08
 BJR|HABD|Bahir Dar||ET|11.61|37.32
 KIS|HKKI|Kisumu||KE|-0.09|34.73
@@ -1920,7 +1916,6 @@ CKB|KCKB|Clarksburg|North Central West Virginia|US|39.3|-80.23
 MGW|KMGW|Morgantown|Municipal Walter L. Bill Hart Field|US|39.64|-79.92
 PGV|KPGV|Greenville|Pitt|US|35.64|-77.39
 SMX|KSMX|Santa Maria|Pub|US|34.9|-120.46
-ETH|LLET|Eilat||IL|29.56|34.96
 CPE|MMCP|Campeche|Ingeniero Alberto Acuña Ongay|MX|19.82|-90.5
 AZI|OMAD|Abu Dhabi|Bateen|AE|24.43|54.46
 LGP|RPLP|Legazpi City||PH|13.16|123.73
@@ -1955,7 +1950,7 @@ CFB|SBCB|Cabo Frio||BR|-22.92|-42.07
 MAB|SBMA|Marabá||BR|-5.37|-49.14
 BTK|UIBB|Bratsk||RU|56.37|101.7
 NAL|URMN|Nalchik||RU|43.51|43.64
-NNT|VTCN|Nan||TH|-17.75|177.45
+NNT|VTCN|Nan||TH|18.81|100.78
 MAQ|VTPM|Mae Sot||TH|16.7|98.55
 SNW|VYTD|Thandwe||MM|18.46|94.3
 SOQ|WASS|Sorong||ID|-0.93|131.12
@@ -2232,7 +2227,7 @@ AGT|SGES|Ciudad del Este|Guarani|PY|-25.46|-54.84
 FLA|SKFL|Florencia|Gustavo Artunduaga Paredes|CO|1.59|-75.56
 NNM|ULAM|Naryan Mar||RU|67.64|53.12
 BQT|UMBB|Brest||BY|52.11|23.9
-HRI|VCRI|Hambantota|Mattala Rajapaksa|TH|6.28|81.12
+HRI|VCRI|Hambantota|Mattala Rajapaksa|LK|6.28|81.12
 SHL|VEBI|Shillong||IN|25.7|91.98
 DXN|VIND|Jewar|Noida|IN|28.18|77.61
 DHI|VNDH|Dhangarhi||NP|28.75|80.58
@@ -2320,7 +2315,6 @@ MHK|KMHK|Manhattan|Regional|US|39.14|-96.67
 ORH|KORH|Worcester|Regional|US|42.27|-71.88
 RUT|KRUT|Rutland|Southern Vermont Regional|US|43.53|-72.95
 SLE|KSLE|Salem|Municipal|US|44.91|-123.0
-SDV|LLSD|Tel Aviv|Sde Dov|IL|32.11|34.78
 PZY|LZPP|Piešťany||SK|48.63|17.83
 TTJ|RJOR|Tottori||JP|35.53|134.17
 DNA|RODN|Kadena|Air Base|JP|26.36|127.77
@@ -2571,11 +2565,11 @@ LNJ|ZPLC|Lincang||CN|23.74|100.03
 JIU|ZSJJ|Jiujiang|Lushan|CN|29.73|115.98
 JRJ|ZSRJ|Ganzhou|Ruijin|CN|25.96|116.08
 LPF|ZUPS|Liupanshui|Yuezhao|CN|26.61|104.98
-RQA|ZWRQ|Ruoqiang County|Ruoqiang Loulan|CN|88.01|38.97
+RQA|ZWRQ|Ruoqiang County|Ruoqiang Loulan|CN|38.97|88.01
 HEK|ZYHE|Heihe||CN|50.17|127.31
 GLO|EGBJ|Staverton|Gloucestershire|GB|51.89|-2.17
 RET|ENRS|Røst||NO|67.53|12.1
-HFS|ESOH|Råda|Hagfors|SE|13.58|60.02
+HFS|ESOH|Råda|Hagfors|SE|60.02|13.58
 ASI|FHAW|Ascension Island|RAF|SH|-7.97|-14.39
 ERH|GMFK|Errachidia|Moulay Ali Cherif|MA|31.95|-4.4
 LAQ|HLLQ|Al Bayda'|La Abraq|LY|32.79|21.96
@@ -2775,7 +2769,7 @@ BQH|EGKB|London|Biggin Hill|GB|51.33|0.03
 OXF|EGTK|Kidlington|Oxford|GB|51.84|-1.32
 QCY|EGXC|Coningsby|RAF|GB|53.09|-0.17
 VDB|ENFG|Fagernes|Leirin|NO|61.02|9.29
-TYF|ESST|Torsby||SE|12.99|60.16
+TYF|ESST|Torsby||SE|60.16|12.99
 WMN|FMNR|Maroantsetra||MG|-15.44|49.69
 MSU|FXMM|Maseru|Moshoeshoe I|LS|-29.46|27.55
 AMH|HAAM|Arba Minch||ET|6.04|37.59
@@ -2819,7 +2813,7 @@ JJG|SBJA|Jaguaruna|Regional|BR|-28.68|-49.06
 MEU|SBMD|Almeirim|Monte Dourado|BR|-0.89|-52.6
 BVH|SBVH|Vilhena||BR|-12.69|-60.1
 LOH|SETM|La Toma|Camilo Ponce Enriquez|EC|-4.0|-79.37
-SRE|SLSU|Sucre|Juana Azurduy De Padilla|BO|-19.01|-65.29
+SRE|SLSU|Sucre|Juana Azurduy De Padilla|BO|-19.24|-65.15
 PTO|SSPB|Pato Branco||BR|-26.22|-52.69
 LSP|SVJC|Paraguaná|Josefa Camejo|VE|11.78|-70.15
 NEV|TKPN|Charlestown|Vance W. Amory|KN|17.21|-62.59
@@ -2969,7 +2963,6 @@ SKO|DNSO|Sokoto|Sadiq Abubakar III|NG|12.92|5.21
 MHG|EDFM|Mannheim|City|DE|49.47|8.51
 CVT|EGBE|Coventry||GB|52.37|-1.48
 LEQ|EGHC|Land's End||GB|50.1|-5.67
-MSE|EGMH|Manston|Kent|GB|51.34|1.35
 HLY|EGOV|Angelsey|Anglesey|GB|53.25|-4.54
 LMO|EGQS|Lossiemouth|RAF|GB|57.71|-3.34
 FFD|EGVA|Fairford|RAF|GB|51.68|-1.79
@@ -2988,7 +2981,6 @@ CLM|KCLM|Port Angeles|William R Fairchild|US|48.12|-123.5
 CVN|KCVN|Clovis|Municipal|US|34.43|-103.08
 FMN|KFMN|Farmington|Four Corners Regional|US|36.74|-108.23
 IGM|KIGM|Kingman||US|35.26|-113.94
-ISN|KISN|Williston|Sloulin Field|US|48.18|-103.64
 JMS|KJMS|Jamestown|Regional|US|46.93|-98.68
 SWO|KSWO|Stillwater|Regional|US|36.16|-97.09
 TEX|KTEX|Telluride|Regional|US|37.95|-107.91
@@ -3071,7 +3063,6 @@ YFS|CYFS|Fort Simpson||CA|61.76|-121.24
 YGV|CYGV|Havre St-Pierre|Havre St Pierre|CA|50.28|-63.61
 YJT|CYJT|Stephenville||CA|48.54|-58.55
 YPH|CYPH|Inukjuak||CA|58.47|-78.08
-YZD|CYZD|Toronto|Downsview|CA|43.74|-79.47
 IBA|DNIB|Ibadan||NG|7.36|3.98
 PBZ|FAPG|Plettenberg Bay||ZA|-34.09|23.33
 MOQ|FMMV|Morondava||MG|-20.28|44.32
@@ -3109,7 +3100,7 @@ IGA|MYIG|Matthew Town|Inagua|BS|20.98|-73.67
 MYG|MYMM|Mayaguana||BS|22.38|-73.01
 FAV|NTGF|Fakarava||PF|-16.05|-145.66
 MRO|NZMS|Masterton|Hood|NZ|-40.97|175.63
-DEF|OIAD|Dezful||IR|48.4|32.43
+DEF|OIAD|Dezful||IR|32.43|48.4
 XBJ|OIMB|Birjand||IR|32.9|59.27
 LFM|OISR|Lamerd||IR|27.37|53.19
 TTH|OOTH|Thumrait|Air Base|OM|17.67|54.02
@@ -3178,12 +3169,11 @@ TID|DAOB|Tiaret|Bou Chekif|DZ|35.34|1.46
 LOO|DAUL|Laghouat||DZ|33.76|2.93
 TKD|DGTK|Sekondi-Takoradi|Takoradi|GH|4.9|-1.77
 HGO|DIKO|Korhogo||CI|9.39|-5.56
-SPY|DISP|San Pédro||CI|-6.66|4.75
+SPY|DISP|San Pédro||CI|4.75|-6.66
 MIU|DNMA|Maiduguri||NG|11.86|13.08
 GAE|DTTG|Gabès|Matmata|TN|33.88|10.1
 KJK|EBKT|Wevelgem||BE|50.82|3.2
 OBF|EDMO|Oberpfaffenhofen||DE|48.08|11.28
-HEM|EFHF|Helsinki|Malmi|FI|60.25|25.04
 KAU|EFKA|Kauhava||FI|63.13|23.05
 VRK|EFVR|Varkaus||FI|62.17|27.87
 LYX|EGMD|Lydd||GB|50.96|0.94
@@ -3362,7 +3352,7 @@ PPL|VNPL|Phaplu||NP|27.52|86.58
 RJB|VNRB|Rajbiraj||NP|26.52|86.75
 TMI|VNTR|Tumling Tar||NP|27.32|87.19
 IXX|VOBR|Chidri|Bidar|IN|17.9|77.47
-RUL|VRQM|Maavarulu||MV|21.2|73.51
+RUL|VRQM|Maavarulu||MV|0.34|73.51
 HGN|VTCH|Mae Hong Son||TH|19.3|97.97
 MNU|VYMM|Mawlamyine||MM|16.44|97.66
 SWQ|WADS|Sumbawa|Besar|ID|-8.49|117.41

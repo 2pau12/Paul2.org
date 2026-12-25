@@ -24,7 +24,7 @@ function begin([{ RAD, makeSpot, planeLook, planeNow, life, clamp, norm360 }, { 
   function look() { const l = html.dataset.look === 'auto' ? (device.matches ? 'light' : 'dark') : html.dataset.look; html.dataset.now = l; C = LOOK[l]; paper = null; stamps.clear(); }
 
   /* ---------- the map ---------- */
-  const map = $('#map'), x = map.getContext('2d'), WIDE = Math.cos(lat * RAD) * 6371.0088, north = (a) => Math.asinh(Math.tan(a * RAD)) * WIDE, NORTH = north(lat); let W = 0, H = 0, D = 1, s = 1, ground = null, paper = null, words = [];
+  const map = $('#map'), x = map.getContext('2d'), WIDE = Math.cos(lat * RAD) * 6371.0088, north = (a) => Math.asinh(Math.tan(a * RAD)) * WIDE, NORTH = north(lat); let W = 0, H = 0, D = 1, s = 1, ground = null, paper = null, called = null; // called: where its own name stands
   const at = (q) => ({ x: W / 2 + (((q.lon - lon + 540) % 360) - 180) * RAD * WIDE * s, y: H / 2 - (north(q.lat) - NORTH) * s }); // km around the middle, as on every map of this kind
   function size() { const r = $('#box').getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); D = Math.min(3, devicePixelRatio || 1); s = Math.max(Math.min(W, H) / SHORT, Math.max(W, H) / LONG); map.width = Math.round(W * D); map.height = Math.round(H * D); paper = null; draw(); }
   const font = (px, w = 500) => `${w} ${px}px Archivo, system-ui, sans-serif`;
@@ -40,23 +40,24 @@ function begin([{ RAD, makeSpot, planeLook, planeNow, life, clamp, norm360 }, { 
     }
     p.strokeStyle = C.ring; p.lineWidth = 1.2; p.setLineDash([3, 4]); p.beginPath(); p.arc(W / 2, H / 2, OVER * s, 0, 7); p.stroke(); p.setLineDash([]); // over the town: that is meant by it
     const full = [], free = (a, b, w, h) => { const o = [a - w / 2, b - h / 2, a + w / 2, b + h / 2]; if (o[0] < 2 || o[1] < 2 || o[2] > W - 2 || o[3] > H - 16 || full.some((q) => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1])) return false; full.push(o); return true; };
-    const write = (t, a, b, f) => { p.font = f; p.strokeStyle = C.halo; p.lineWidth = 3; p.strokeText(t, a, b); p.fillStyle = C.ink; p.fillText(t, a, b); };
-    p.font = font(14, 650); const own = p.measureText(name).width, side = own < W * .7; full.push([W / 2 - 10, H / 2 - 10, W / 2 + 10, H / 2 + 10]); if (side) full.push([W / 2 - own / 2 - 6, H / 2 + 8, W / 2 + own / 2 + 6, H / 2 + 30]);
+    p.font = font(14, 650); const own = p.measureText(name).width, side = own < W * .7, ports = ((ground && ground.ports) || []).filter((q) => q[2] !== port).map(([a, b, code]) => [W / 2 + a * k, H / 2 - b * k, code]); full.push([W / 2 - 10, H / 2 - 10, W / 2 + 10, H / 2 + 10]);
+    const [mine] = [[0, 19], [0, -19], [own / 2 + 13, 0], [-own / 2 - 13, 0]].map(([a, b]) => { const o = [W / 2 + a - own / 2 - 4, H / 2 + b - 9, W / 2 + a + own / 2 + 4, H / 2 + b + 9]; return { o, a: W / 2 + a, b: H / 2 + b, n: ports.filter(([u, v]) => u + 19 > o[0] && u - 19 < o[2] && v + 9 > o[1] && v - 9 < o[3]).length + (o[0] < 4 || o[2] > W - 4 ? 9 : 0) }; }).sort((a, b) => a.n - b.n); if (side) full.push(mine.o); // its own name stands where it hides no airport: Kennedy next to "New York City"
     if (ground) {
-      for (const [a, b, code] of ground.ports || []) { const u = W / 2 + a * k, v = H / 2 - b * k; if (code !== port && free(u, v, 38, 18)) sign(p, code, u, v); }
-      for (const [a, b, n, land] of ground.towns) { if (Math.hypot(a, b) < 120) continue; const t = town(n, land), u = W / 2 + a * k, v = H / 2 - b * k; p.font = font(12); if (free(u, v, p.measureText(t).width + 10, 18)) write(t, u, v, font(12)); }
+      for (const [u, v, code] of ports) if (free(u, v, 38, 18)) sign(p, code, u, v);
+      for (const [a, b, n, land] of ground.towns) { if (Math.hypot(a, b) < 120) continue; const t = town(n, land), u = W / 2 + a * k, v = H / 2 - b * k; p.font = font(12); if (free(u, v, p.measureText(t).width + 10, 18)) write(p, t, u, v, font(12)); }
     }
-    p.fillStyle = '#ffc629'; p.strokeStyle = '#0f1012'; p.lineWidth = 2; p.beginPath(); p.arc(W / 2, H / 2, 5.5, 0, 7); p.fill(); p.stroke(); if (side) write(name, W / 2, H / 2 + 19, font(14, 650));
+    p.fillStyle = '#ffc629'; p.strokeStyle = '#0f1012'; p.lineWidth = 2; p.beginPath(); p.arc(W / 2, H / 2, 5.5, 0, 7); p.fill(); p.stroke(); called = side ? mine : null;
   }
+  function write(p, t, a, b, f) { p.font = f; p.textAlign = 'center'; p.textBaseline = 'middle'; p.lineJoin = 'round'; p.strokeStyle = C.halo; p.lineWidth = 3; p.strokeText(t, a, b); p.fillStyle = C.ink; p.fillText(t, a, b); }
 
   /* ---------- the planes ---------- */
   const FIRST = ICONS.indexOf('a320'), CELL = 88, COLS = 6, sheet = new Image(), stamps = new Map(); sheet.onload = () => { stamps.clear(); draw(); }; sheet.src = '/art/flock1.webp'; // all planes from above, in the order of things.js
   function stamp(thing) { // one kind of plane as large as it is needed, with a thin edge, so that a white one is also seen on light ground
-    let c = stamps.get(thing); if (c || !sheet.complete || !sheet.naturalWidth) return c; const i = ICONS.indexOf(thing) - FIRST, w = Math.round((W < 420 ? 30 : 35) * big(thing)), m = 3; c = document.createElement('canvas'); c.w = w + m * 2; c.width = c.height = Math.ceil(c.w * D);
+    let c = stamps.get(thing); if (c || !sheet.complete || !sheet.naturalWidth) return c; const i = ICONS.indexOf(thing) - FIRST, w = Math.round((W < 420 ? 30 : 35) * crowd * big(thing)), m = 3; c = document.createElement('canvas'); c.w = w + m * 2; c.width = c.height = Math.ceil(c.w * D);
     const p = c.getContext('2d'), put = (g, a, b) => g.drawImage(sheet, (i % COLS) * CELL, Math.floor(i / COLS) * CELL, CELL, CELL, m + a, m + b, w, w), e = document.createElement('canvas'); e.width = e.height = c.width; const q = e.getContext('2d'); q.scale(D, D); put(q, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = thing === 'heli' ? C.dim : C.edge; q.fillRect(0, 0, c.w, c.w);
     p.scale(D, D); for (let a = 0; a < 8; a++) p.drawImage(e, Math.cos(a * Math.PI / 4) * .9, Math.sin(a * Math.PI / 4) * .9, c.w, c.w); put(p, 0, 0); stamps.set(thing, c); return c;
   }
-  let chosen = '', tapped = 0, held = 0, drawn = [];
+  let chosen = '', tapped = 0, held = 0, crowd = 1, drawn = [];
   const alive = (t) => planes.filter((p) => t - p.at < Math.min(life(p), 3e5) && (p.ft > 300 || planeThing(p) === 'heli'));
   function draw() {
     if (!W) return; if (!paper) print(); const t = now(), d = new Date(t); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(paper, 0, 0); x.setTransform(D, 0, 0, D, 0, 0); drawn = [];
@@ -64,7 +65,7 @@ function begin([{ RAD, makeSpot, planeLook, planeNow, life, clamp, norm360 }, { 
       const q = planeNow(p, d), o = at(q), age = clamp((Date.now() - p.came) / 1500, 0, 1), rest = (1 - age) * (1 - age); if (p.dx) { o.x += p.dx * rest; o.y += p.dy * rest; } // new positions are reached smoothly, not with a jump
       if (o.x < -30 || o.y < -30 || o.x > W + 30 || o.y > H + 30) continue; o.p = p; o.track = q.track; drawn.push(o);
     }
-    drawn.sort((a, b) => a.p.ft - b.p.ft); let eye = null;
+    drawn.sort((a, b) => a.p.ft - b.p.ft); let eye = null; const c = drawn.length > 26 ? .76 : drawn.length < 21 ? 1 : crowd; if (c !== crowd) { crowd = c; stamps.clear(); } // over New York they are drawn smaller
     for (const o of drawn) { // the way it came, about the last forty seconds
       const v = o.p.kt * 1.852 / 3600 * 45 * s + 16, a = o.track * RAD, u = o.x - Math.sin(a) * v, w = o.y + Math.cos(a) * v, g = x.createLinearGradient(o.x, o.y, u, w); g.addColorStop(0, `rgba(${C.trail},.5)`); g.addColorStop(1, `rgba(${C.trail},0)`); x.strokeStyle = g; x.lineWidth = 1.4; x.beginPath(); x.moveTo(o.x, o.y); x.lineTo(u, w); x.stroke();
     }
@@ -72,6 +73,7 @@ function begin([{ RAD, makeSpot, planeLook, planeNow, life, clamp, norm360 }, { 
       if (o.p.hex === chosen) { eye = o; x.fillStyle = C.under; x.strokeStyle = '#ffc629'; x.lineWidth = 2; x.beginPath(); x.arc(o.x, o.y, 21, 0, 7); x.fill(); x.stroke(); }
       const c = stamp(planeThing(o.p)); if (!c) continue; x.save(); x.translate(o.x, o.y); x.rotate(o.track * RAD); x.drawImage(c, -c.w / 2, -c.w / 2, c.w, c.w); x.restore();
     }
+    if (called) write(x, name, called.a, called.b, font(14, 650)); // above the planes: they come in to Heathrow right over the word "London"
     const r = eye && map.getBoundingClientRect(); if (r) brand.look(r.left + eye.x, r.top + eye.y); else brand.look(); // the two o's of our name look at the plane that is talked about
   }
   map.onclick = (e) => { const r = map.getBoundingClientRect(), near = drawn.map((o) => ({ o, d: Math.hypot(e.clientX - r.left - o.x, e.clientY - r.top - o.y) })).sort((a, b) => a.d - b.d)[0]; if (near && near.d < 34) { chosen = near.o.p.hex; tapped = Date.now(); say(); draw(); } };
@@ -113,7 +115,7 @@ function begin([{ RAD, makeSpot, planeLook, planeNow, life, clamp, norm360 }, { 
   }
   function stationSays() {
     const t = Date.now(), p = pass && pass.find((q) => q.end.t > t), box = $('#iss'); box.hidden = !p; if (!p) return; const on = p.start.t <= t; box.href = to(`${folder}station.html`);
-    set($('#it'), tr('Space station')); set($('#ir'), on ? tr('You can see it now') : local ? `${cap(day(p.start.t, t, true))}, ${hm(p.start.t)}` : cap(inTime(p.start.t - t))); set($('#id'), on ? tr('until {0}', hm(p.end.t)) : tr('Look {0}', wind(p.start.az).to));
+    set($('#it'), tr('Space station')); set($('#ir'), on ? tr('You can see it now') : local ? `${cap(day(p.start.t, t, true))}, ${hm(p.start.t)}` : cap(inTime(p.start.t - t))); const more = $('#id'); set(more, on ? tr('until {0}', hm(p.end.t)) : tr('Look {0}', wind(p.start.az).to)); more.hidden = false; more.hidden = box.scrollWidth > box.clientWidth; // half a word helps nobody
   }
 
   /* ---------- begin ---------- */

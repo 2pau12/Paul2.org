@@ -194,7 +194,7 @@ side = math.cos(math.radians(lat)) * 2 * math.pi * P.EARTH / 2 ** z  # km
 at = lambda e, n: (a + round(e / side * 4096), b - round(n / side * 4096))  # noqa: E731 - km to the east and to the north
 TILE[(z, column, row)] = layer("water", 3, {"class": "lake"}, [[at(5, 5), at(15, 5), at(15, 15), at(5, 15)], [at(8, 8), at(8, 12), at(12, 12), at(12, 8)], [at(20, 0), at(20.1, 0), at(20.1, .1), at(20, .1)]], True) \
     + layer("transportation", 2, {"class": "motorway"}, [[at(-30, -10), at(-20, -10.02), at(-10, -10)]]) + layer("transportation", 2, {"class": "service"}, [[at(0, 0), at(9, 9)]]) + layer("place", 1, {"name": "kazakshtan"}, [[at(1, 1)]])
-s, h, b = ask("/now/ground/1/51.92/4.48", **{"Accept-Encoding": "gzip"})
+s, h, b = ask(f"/now/ground/{P.GROUND}/51.92/4.48", **{"Accept-Encoding": "gzip"})
 ok("the address of the ground", s == 200 and h.get("content-encoding") == "gzip" and h["cache-control"] == "public, max-age=604800", (s, h, b[:100]))
 g = json.loads(gzip.decompress(b))
 
@@ -232,7 +232,7 @@ P.ground_new.extend([time.time()] * P.NEW_GROUNDS)
 ok("nor can many", ask(f"/now/ground/{float(towns[15][0]):.2f}/{float(towns[15][1]):.2f}", ip="7.7.7.7")[0] == 503)
 open(os.path.join(P.GROUND_DIR, "0_1.00_1.00.gz"), "w").close()
 P.tidy_grounds()
-ok("an older kind of ground goes, the others stay", not os.path.exists(os.path.join(P.GROUND_DIR, "0_1.00_1.00.gz")) and os.path.exists(os.path.join(P.GROUND_DIR, "1_51.92_4.48.gz")))
+ok("an older kind of ground goes, the others stay", not os.path.exists(os.path.join(P.GROUND_DIR, "0_1.00_1.00.gz")) and os.path.exists(os.path.join(P.GROUND_DIR, f"{P.GROUND}_51.92_4.48.gz")))
 
 # ---------- what we remember ----------
 P.framed_seen.clear()

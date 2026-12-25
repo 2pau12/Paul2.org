@@ -35,7 +35,7 @@ time on it. Nothing about who or where.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
 itself any more would have to be repaired on the server by hand. When it is about how often a source
-is asked, run tools/monthtest.py too: do the planes last until the end of the month? For the towns: tools/citytest.py, for the small map: tools/framedtest.py.
+is asked, run tools/monthtest.py too: do the planes last until the end of the month? For the towns: tools/citytest.py, for the small map: tools/framedtest.py, for the airports: tools/waystest.py.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
@@ -45,6 +45,7 @@ is asked, run tools/monthtest.py too: do the planes last until the end of the mo
   P2SKY_BRANCH   the branch the page comes from (default main)
 """
 import base64
+import contextlib
 import csv
 import glob
 import gzip
@@ -778,6 +779,13 @@ TOWNS = {"Roma": "Rome", "Kiev": "Kyiv", "Jebel Ali": "Dubai", "Kerkyra": "Corfu
 # airports whose official name nobody uses
 CALLED = {"FCO": "Fiumicino", "CRL": "Charleroi", "JFK": "Kennedy", "YUL": "Trudeau", "YMX": "Mirabel", "YYZ": "Pearson", "YTZ": "City", "DME": "Domodedovo", "SVO": "Sheremetyevo", "VKO": "Vnukovo", "KUF": "", "TFN": "North", "TFS": "South", "NYO": "Skavsta", "IAH": "Intercontinental", "DCA": "Reagan", "HOU": "Hobby", "BHD": "City", "CMH": "", "NLU": "Felipe Ángeles", "TSA": "Songshan", "IEV": "Zhuliany", "GDL": ""}
 
+# What the list of airports has wrong (Dec 25, 2026, against airportsdata and our own towns): north and east the wrong way round, a minus left out,
+# or still the place from before the airport moved. Luanda's new one was in Nigeria, 2,000 km off.
+PLACED = {"FNBJ": (-9.05, 13.51), "VAKP": (16.66, 74.29), "ZWRQ": (38.97, 88.01), "ESOH": (60.02, 13.58), "ESST": (60.16, 12.99), "OIAD": (32.43, 48.4), "DISP": (4.75, -6.66), "VTCN": (18.81, 100.78), "VRQM": (.34, 73.51),
+          "ZSQD": (36.36, 120.09), "GQNO": (18.31, -15.97), "ZSYT": (37.66, 120.99), "ZLIC": (38.32, 106.39), "ZSXZ": (34.06, 117.56), "RPML": (8.61, 124.46), "ZBUL": (46.2, 122.01), "ZSDY": (37.51, 118.79), "SLSU": (-19.24, -65.15)}
+LANDS = {"DTNH": "TN", "VCRI": "LK", "BKPR": "XK"}  # Enfidha isn't in Spain, Hambantota isn't in Thailand, and Kosovo's letters are others
+WAYS_KIND = 2  # goes up when the list has to be made again
+
 
 def town_of(code, text, land):
     s = re.split(r"\s*[,/(]", text)[0].strip()
@@ -817,13 +825,16 @@ def get_ways():
                     used[k] = used.get(k, 0) + 1
                 n += 1
         for r in lists[0]:
-            town, called = town_of(r["IATA"], r["Location"], r["CountryISO2"]), CALLED.get(r["IATA"])
+            land = LANDS.get(r["Code"], r["CountryISO2"])
+            town, called = town_of(r["IATA"], r["Location"], land), CALLED.get(r["IATA"])
             try:
-                c.execute("insert or replace into ports(code, iata, town, name, land, lat, lon, ft, used) values(?, ?, ?, ?, ?, ?, ?, ?, ?)", (r["Code"], r["IATA"], town, short(r["Name"], town) if called is None else called, r["CountryISO2"], float(r["Latitude"]), float(r["Longitude"]), int(float(r["AltitudeFeet"] or 0)), used.get(r["Code"], 0)))
+                lat, lon = PLACED.get(r["Code"]) or (float(r["Latitude"]), float(r["Longitude"]))
+                c.execute("insert or replace into ports(code, iata, town, name, land, lat, lon, ft, used) values(?, ?, ?, ?, ?, ?, ?, ?, ?)", (r["Code"], r["IATA"], town, short(r["Name"], town) if called is None else called, land, lat, lon, int(float(r["AltitudeFeet"] or 0)), used.get(r["Code"], 0)))
             except ValueError:
                 continue
         c.executescript("create index ways_way on ways(way); create index ports_lat on ports(lat); create index ports_town on ports(town, land);"
-                        "update ports set several = 1 where used > 0 and (select count(*) from ports p where p.town = ports.town and p.land = ports.land and p.used > 90) > 1;")
+                        "update ports set several = 1 where used > 0 and (select count(*) from ports p where p.town = ports.town and p.land = ports.land and p.used > 90) > 1;"
+                        f"pragma user_version = {WAYS_KIND};")
         c.commit()
     finally:
         c.close()
@@ -837,7 +848,10 @@ def get_ways():
 def ways_job():
     try:
         old = time.time() - os.path.getmtime(WAYS)
-    except OSError:
+        with contextlib.closing(sqlite3.connect(f"file:{WAYS}?mode=ro", uri=True)) as c:
+            if c.execute("pragma user_version").fetchone()[0] != WAYS_KIND:
+                old = 1e9
+    except (OSError, sqlite3.Error):
         old = 1e9
     if old > 7 * 86400 - 60:
         get_ways()
@@ -3129,7 +3143,7 @@ FRAMED = "default-src 'none'; script-src 'self'; style-src '{}'; font-src 'self'
 FRAMED_SHARE = .5        # so much of what the boards may ask in a day is there for the small maps
 AROUND = 118             # km: the planes a small map gets
 REACH, UNIT = 80, .05    # km: how far its ground goes to each side, and how long one step on it is
-GROUND = 1               # goes up when the drawn ground changes
+GROUND = 2               # goes up when the drawn ground changes
 GROUND_DIR = os.path.join(DIR, "ground")
 GROUNDS, NEW_GROUNDS = 5000, 90  # so many stay on the disk, so many new ones are drawn in an hour
 PIECE = "https://tiles.openfreemap.org/planet"  # says where the pieces of the map are this week
@@ -3418,7 +3432,9 @@ def on_ground(lat, lon):
     def near(name, most, what, where):
         out = []
         with open(os.path.join(DIR, "site", "data", name), encoding="utf-8") as f:
-            for x in f:
+            for i, x in enumerate(f):
+                if what and i > 1300 and len(out) > 3:  # the busiest come first: next to Heathrow nobody looks for the small ones
+                    break
                 x = x.rstrip("\n").split("|")
                 a, b = float(x[where]), float(x[where + 1])
                 if abs(a - lat) < 2 and len(out) < most:

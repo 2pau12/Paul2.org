@@ -2076,7 +2076,8 @@ def whale_flights(days):
 
 
 def tell_whales():
-    """The file for their page."""
+    """The two files for their page. Whoever has it open reads the first one every minute, so only today and the three days before are in it.
+    The older flights are in the second one, which is only written when something in it is new: then a browser that has it already gets no more than a "still the same"."""
     now, rows, used, planes = time.time(), [], set(), []
     with Ways() as ways:
         for i, (h, w) in enumerate(whales.items()):
@@ -2095,9 +2096,14 @@ def tell_whales():
     rows.sort(key=lambda f: -f[1])
     used |= {c for f in rows for c in f[3:5]}
     known = [d for w in whales.values() for d, x in w["days"].items() if x["over"]]
+    cut = int(now // 86400 - 3) * 86400
+    old = json.dumps({"flights": [f for f in rows if f[1] < cut]}, ensure_ascii=False, separators=(",", ":"))
+    if old != whale_at.get("old"):
+        put(os.path.join(LIVE, "beluga-old.json"), old.encode())
+        whale_at["old"] = old
     put(os.path.join(LIVE, "beluga.json"), json.dumps({
         "now": int(now * 1000), "looked": int(whale_at["looked"] * 1000), "since": min(known, default=None), "planes": planes,
-        "flights": rows, "ports": {c: whale_ports[c] for c in sorted(used - {""})}}, ensure_ascii=False, separators=(",", ":")).encode())
+        "cut": cut, "flights": [f for f in rows if f[1] >= cut], "ports": {c: whale_ports[c] for c in sorted(used - {""})}}, ensure_ascii=False, separators=(",", ":")).encode())
 
 
 def whales_job():

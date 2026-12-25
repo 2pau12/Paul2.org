@@ -105,6 +105,8 @@ def helper(clock, fia, folder):
     spec.loader.exec_module(p)
     p.time, p.get, p.said = clock, fia.get, []
     p.say = lambda *a: p.said.append(" ".join(map(str, a)))
+    p.wrote, write = [], p.put
+    p.put = lambda path, data: (p.wrote.append(os.path.basename(path)), write(path, data))
     os.makedirs(p.LIVE, exist_ok=True)
     if not os.path.exists(p.WAYS):
         c = sqlite3.connect(p.WAYS)
@@ -118,7 +120,7 @@ def helper(clock, fia, folder):
 
 
 def go(p, until):
-    """The job every ten seconds, the way every() calls it."""
+    """The job every ten seconds, the way every() calls it. Then both files together, the way the page puts them together."""
     clock = p.time
     while clock.now < until:
         try:
@@ -126,8 +128,10 @@ def go(p, until):
         except (RuntimeError, OSError, ValueError) as e:
             p.said.append(f"trouble: {e}")
         clock.now += 10
-    with open(os.path.join(p.LIVE, "beluga.json"), encoding="utf-8") as f:
-        return json.load(f)
+    with open(os.path.join(p.LIVE, "beluga.json"), encoding="utf-8") as f, open(os.path.join(p.LIVE, "beluga-old.json"), encoding="utf-8") as g:
+        j, old = json.load(f), json.load(g)["flights"]
+    p.small = j["flights"]
+    return {**j, "flights": j["flights"] + [q for q in old if q[1] < j["cut"]]}
 
 
 def check(what, got, want=True):
@@ -180,9 +184,11 @@ def main():
     check("in the air, on the way from Hamburg to Hawarden", q and (q[0], q[8:]), ("BGA134B", ["XFW", "CEG"]))
     check("its flight is open", [f[2:6] for f in j["flights"][:1]], [[0, "XFW", "CEG", "BGA134B"]])
     check("where it is, a minute old at most", clock.now * 1000 - q[7] < 90000)
-    n = len(fia.asked)
+    n, m = len(fia.asked), len(p.wrote)
     j = go(p, at(8, 7, 0))
     check("asked once a minute while it flies", 18 <= sum(k == "hex" for _, k, _ in fia.asked[n:]) <= 22)
+    check("the new flights are written each time, the older ones not", (p.wrote[m:].count("beluga.json") >= 18, p.wrote[m:].count("beluga-old.json")), (True, 0))
+    check("the small file holds today and three days", sorted({datetime.fromtimestamp(q[1], timezone.utc).day for q in p.small}), [5, 6, 8])
 
     p = helper(clock, fia, folder)  # a new version of this program while it flies
     j = go(p, at(8, 7, 3))
@@ -220,8 +226,9 @@ def main():
     check("nor is it shown", j["planes"][5][2], None)
     j = go(p, at(13, 6))
     check("a plane with another registration isn't taken for a Beluga", (told(j, "395d6e"), any("F-ABCD" in x for x in p.said)), ([], True))
-    size = os.path.getsize(os.path.join(p.LIVE, "beluga.json"))
+    size = os.path.getsize(os.path.join(p.LIVE, "beluga.json")) + os.path.getsize(os.path.join(p.LIVE, "beluga-old.json"))
     check(f"{len(j['flights'])} flights are {size} characters for the page", size < 700 * len(j["flights"]) + 3000)
+    check("five days later none of them is in the small file", p.small, [])
     clock.now = at(13, 6) + 45 * 86400
     j = go(p, clock.now + 3600)
     check("after forty days they are forgotten", j["flights"], [])

@@ -306,7 +306,7 @@ function mapStyle(font, lang, look) {
   const src = (id, layer, rest) => Object.assign({ id, source: 'osm', 'source-layer': layer }, rest);
   return {
     version: 8, name: look, projection: { type: 'vertical-perspective' },
-    sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, mine: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, mine: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }, strip: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
     layers: [
       { id: 'ground', type: 'background', paint: { 'background-color': c.ground } },
       src('green', 'landcover', { type: 'fill', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['wood', 'grass']]], paint: { 'fill-color': c.green, 'fill-opacity': ramp(5, 0, 7, .9) } }),
@@ -323,6 +323,9 @@ function mapStyle(font, lang, look) {
       { id: 'face', type: 'custom' },
       src('border', 'boundary', { type: 'line', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': ramp(1, c.borders[0], 3, c.borders[1], 6, c.borders[2]), 'line-width': ramp(1, .5, 6, 1.1) } }),
       src('region', 'boundary', { type: 'line', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-opacity': c.region, 'line-width': .6 } }),
+      { id: 'strip', type: 'fill', source: 'strip', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#ffc629', 'fill-opacity': look === 'light' ? .3 : .2, 'fill-antialias': false } },
+      { id: 'strip-edge', type: 'line', source: 'strip', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': look === 'light' ? '#c98f00' : '#ffc629', 'line-width': 1.6 } },
+      { id: 'strip-middle', type: 'line', source: 'strip', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': look === 'light' ? '#8a6200' : '#ffc629', 'line-width': 1.4, 'line-dasharray': [5, 4] } },
       src('streetname', 'transportation_name', { type: 'symbol', minzoom: 13.5, filter: ['!', ['has', 'subclass']], layout: text(ramp(13.5, 10.5, 17, 14), { 'symbol-placement': 'line', 'symbol-spacing': 320 }), paint: Object.assign(ink(c.streetname), { 'text-opacity': 1 }) }),
       src('number', 'housenumber', { type: 'symbol', minzoom: 16.5, layout: text(10.5, { 'text-field': ['get', 'housenumber'] }), paint: Object.assign(ink(c.number), { 'text-opacity': 1 }) }),
       src('airport', 'aerodrome_label', { type: 'symbol', minzoom: 8, filter: ['has', 'iata'], layout: text(11, { 'text-field': ['get', 'iata'], 'text-size': 11 }), paint: Object.assign(ink(c.airport), { 'text-opacity': 1 }) }),
@@ -365,7 +368,7 @@ export class Earth {
     });
     const m = this.map; this.spare();
     let first = true;
-    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo(o.view || { center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.later) this.setTheme(this.later); this.emit('ready'); });
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo(o.view || { center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.band) this.strip(this.band); if (this.later) this.setTheme(this.later); this.emit('ready'); });
     // Phones take the graphics card away from pages in the background. When it comes back, the style loads once more and everything is drawn again.
     m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
     m.on('move', () => { this.moved = performance.now(); }); m.on('render', () => this.time()); const paint = m.triggerRepaint.bind(m); m.triggerRepaint = () => { if (this.waits) this.due = true; else paint(); };
@@ -396,6 +399,11 @@ export class Earth {
   moveSats(t, step, a, b) { this.next = { t, step, a, b }; this.newSats = true; }
   mine(list) { // { lat, lon, n: the name, m: what stands under it, pin, left: written to the left }: where the page writes its own names
     this.own = list; if (this.styled) this.map.getSource('mine').setData({ type: 'FeatureCollection', features: list.map((q) => ({ type: 'Feature', properties: { n: (q.left ? q.n + 'MM' : 'MM' + q.n) + (q.m ? '\n' + q.m : ''), o: [q.left ? 1 : -1, q.pin ? -1.5 : q.m ? .6 : 0], a: q.left ? 'right' : 'left' }, geometry: { type: 'Point', coordinates: [q.lon, q.lat] } })) });
+  }
+  strip(c) { // from where one sees a station cross the Moon. c: { line: points of its middle [lat, lon], half: half its width in km }, null: away with it
+    if (!c && !this.band) return; this.band = c; if (!this.styled) return; const l = c ? c.line.map(([a, o]) => [a, c.lon + (o - c.lon + 540) % 360 - 180]) : [];
+    const side = (s) => l.map(([a, o], i) => { const p = l[Math.max(0, i - 1)], q = l[Math.min(l.length - 1, i + 1)], k = Math.cos(a * RAD), x = (q[1] - p[1]) * k, y = q[0] - p[0], d = s * c.half / 111.2 / Math.hypot(x, y); return [o + y * d / k, a - x * d]; });
+    this.map.getSource('strip').setData({ type: 'FeatureCollection', features: c ? [{ type: 'Polygon', coordinates: [[...side(1), ...side(-1).reverse(), side(1)[0]]] }, { type: 'LineString', coordinates: l.map(([a, o]) => [o, a]) }].map((geometry) => ({ type: 'Feature', properties: {}, geometry })) : [] });
   }
   setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
   // planes and stations: { id, shape: which picture, size, sat: hangs in space, pick, tail, at(t) -> { a, b: where it is and where it flies, alpha, over } }

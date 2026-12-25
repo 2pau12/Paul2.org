@@ -10,6 +10,7 @@ export const typing = (e) => e.isComposing || e.keyCode === 229; // a word in Ja
 export const nf = number;
 export const TWELVE = /^h1/.test(new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle || ''); // 7:16 PM or 19:16, as the device has it
 export const hm = (t) => new Date(t).toLocaleTimeString([], { hour: TWELVE ? 'numeric' : '2-digit', minute: '2-digit' }).replace(/\s/g, '\u00a0');
+export const hms = (t) => new Date(Math.round(t / 1000) * 1000).toLocaleTimeString([], { hour: TWELVE ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\s/g, '\u00a0'); // to the second
 export const day = (t, now = Date.now(), short) => { // short: only the name of the day, for the lists. A week away and more the name alone would be read as this week's
   const a = new Date(t), b = new Date(now), k = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
   if (k === 0) return a.getHours() >= 17 ? tr('tonight') : tr('today');
@@ -46,6 +47,8 @@ export const cap = (x) => { const s = String(x); return s.charAt(0).toUpperCase(
 // Where something is: 'south-west', and how it stands in a sentence
 const WIND = [word('north|in the north|north|north'), word('north-east|in the north-east|north-east|north-east'), word('east|in the east|east|east'), word('south-east|in the south-east|south-east|south-east'), word('south|in the south|south|south'), word('south-west|in the south-west|south-west|south-west'), word('west|in the west|west|west'), word('north-west|in the north-west|north-west|north-west')];
 export const wind = (az) => WIND[Math.round(norm360(az) / 45) % 8];
+// Where the strip lies from which one sees a station cross the Moon (moon.js). place: the town, as long as only that is known and not the exact spot; null: not even its name is known
+export const strip = (c, place = '') => (c.inside ? (place ? tr('Right over {0}', place) : place === null ? tr('Near you') : tr('Right where you are')) : place ? tr('{0} from {1}, to the {2}', far(c.km), place, wind(c.az).to) : tr('{0} from here, to the {1}', far(c.km), wind(c.az).to));
 export const whereWords = (r) => (r.alt >= 80 ? tr('Straight up') : r.alt < 1.5 ? tr('{0}, at the horizon', cap(wind(r.az))) : tr('{0}, {1}° up', cap(wind(r.az)), Math.round(r.alt)));
 export const way = (p) => { const a = wind(p.start.az), b = wind(p.end.az); return cap(a === b ? a.in : tr('{0.from} to {1.to}', a, b)); }; // from where to where a satellite moves across your sky
 

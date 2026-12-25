@@ -1,0 +1,900 @@
+Shanghai|CN|31.22|121.46|12
+Beijing|CN|39.91|116.40|49
+Shenzhen|CN|22.55|114.07|4
+Guangzhou|CN|23.12|113.25|15
+Kinshasa|CD|-4.33|15.31|281
+Istanbul|TR|41.01|28.95|39
+Lagos|NG|6.45|3.39|11
+Ho Chi Minh City|VN|10.82|106.63|7
+Chengdu|CN|30.67|104.07|499
+Lahore|PK|31.56|74.35|216
+Mumbai|IN|19.07|72.88|8
+São Paulo|BR|-23.55|-46.64|769
+Mexico City|MX|19.43|-99.13|2240
+Karachi|PK|24.86|67.01|8
+Tianjin|CN|39.14|117.18|11
+Delhi|IN|28.65|77.23|227
+Wuhan|CN|30.58|114.27|20
+Moscow|RU|55.75|37.62|144
+Dhaka|BD|23.71|90.41|23
+Seoul|KR|37.57|126.98|38
+Tokyo|JP|35.69|139.69|44
+Dongguan|CN|23.02|113.75|1
+Cairo|EG|30.06|31.25|23
+Xi’an|CN|34.26|108.93|416
+Johannesburg|ZA|-26.20|28.04|1767
+Nanjing|CN|32.06|118.78|22
+Hangzhou|CN|30.29|120.16|12
+Foshan|CN|23.03|113.13|5
+London|GB|51.51|-0.13|25
+New York City|US|40.71|-74.01|57
+Jakarta|ID|-6.21|106.85|16
+Bengaluru|IN|12.97|77.59|914
+Hanoi|VN|21.02|105.84|10
+Taipei|TW|25.05|121.53|10
+Lima|PE|-12.04|-77.03|152
+Bogotá|CO|4.61|-74.08|2582
+Chongqing|CN|29.56|106.56|225
+Hong Kong|HK|22.28|114.17|60
+Baghdad|IQ|33.34|44.40|41
+Qingdao|CN|36.06|120.38|16
+Tehran|IR|35.69|51.42|1178
+Shenyang|CN|41.79|123.43|53
+Hyderabad|IN|17.38|78.46|515
+Rio de Janeiro|BR|-22.91|-43.18|6
+Suzhou|CN|31.30|120.60|10
+Puxi|CN|31.24|121.47|12
+Ahmedabad|IN|23.03|72.59|56
+Abidjan|CI|5.35|-4.00|76
+Sydney|AU|-33.87|151.21|1
+Singapore|SG|1.29|103.85|23
+Melbourne|AU|-37.81|144.96|58
+Dar es Salaam|TZ|-6.82|39.27|24
+Saint Petersburg|RU|59.94|30.31|11
+Alexandria|EG|31.20|29.92|9
+Harbin|CN|45.75|126.65|140
+Bangkok|TH|13.75|100.50|12
+Hefei|CN|31.86|117.28|24
+Dalian|CN|38.91|121.60|33
+Kano|NG|12.00|8.52|484
+Santiago|CL|-33.46|-70.65|556
+Cape Town|ZA|-33.93|18.42|25
+Peshawar|PK|34.01|71.58|340
+Changchun|CN|43.88|125.32|206
+Jeddah|SA|21.49|39.19|22
+Chennai|IN|13.09|80.28|14
+Kolkata|IN|22.56|88.36|11
+Xiamen|CN|24.48|118.08|12
+Surat|IN|21.20|72.83|20
+Yangon|MM|16.81|96.16|30
+Bao'an|CN|22.55|113.88|0
+Kabul|AF|34.53|69.17|1798
+Nairobi|KE|-1.28|36.82|1684
+Wuxi|CN|31.57|120.29|10
+Giza|EG|30.01|31.21|26
+Jinan|CN|36.67|117.00|32
+Taiyuan|CN|37.87|112.56|795
+Zhengzhou|CN|34.76|113.65|104
+Bamako|ML|12.61|-7.98|338
+Riyadh|SA|24.69|46.72|612
+New Taipei City|TW|25.06|121.46|10
+Shijiazhuang|CN|38.04|114.48|77
+Chattogram|BD|22.34|91.83|15
+Addis Ababa|ET|9.02|38.75|2405
+Kunming|CN|25.04|102.72|1895
+Zhongshan|CN|22.52|113.38|8
+Nanning|CN|22.82|108.32|91
+Shantou|CN|23.35|116.68|17
+Los Angeles|US|34.05|-118.24|96
+Faisalabad|PK|31.42|73.09|186
+Dubai|AE|25.08|55.31|24
+Yokohama|JP|35.43|139.65|21
+Fuzhou|CN|26.06|119.31|14
+Ningbo|CN|29.88|121.55|15
+Casablanca|MA|33.59|-7.61|27
+Ibadan|NG|7.38|3.91|181
+Puyang|CN|29.46|119.89|76
+Ankara|TR|39.92|32.85|874
+Shiyan|CN|32.65|110.78|247
+Berlin|DE|52.52|13.41|43
+Tangshan|CN|39.64|118.18|36
+Rawalpindi|PK|33.60|73.05|499
+Durban|ZA|-29.86|31.03|21
+Changzhou|CN|31.77|119.95|9
+Busan|KR|35.10|129.03|26
+Madrid|ES|40.42|-3.70|665
+Pyongyang|KP|39.03|125.75|43
+Zibo|CN|36.79|118.06|51
+Pune|IN|18.52|73.86|554
+Bursa|TR|40.20|29.06|155
+Changsha|CN|28.20|112.97|67
+Quezon City|PH|14.65|121.05|49
+Jaipur|IN|26.92|75.79|435
+Guiyang|CN|26.58|106.72|1087
+Ürümqi|CN|43.80|87.60|862
+Surabaya|ID|-7.25|112.75|8
+Incheon|KR|37.46|126.71|43
+Lanzhou|CN|36.06|103.84|1521
+Caracas|VE|10.49|-66.88|887
+Kyiv|UA|50.45|30.52|187
+İzmir|TR|38.41|27.14|122
+Huizhou|CN|23.11|114.42|25
+Buenos Aires|AR|-34.61|-58.38|31
+Haikou|CN|20.03|110.35|14
+Taichung|TW|24.15|120.68|91
+Kanpur|IN|26.47|80.35|137
+Toronto|CA|43.71|-79.40|175
+Quito|EC|-0.23|-78.52|2854
+Brisbane|AU|-27.47|153.03|27
+Luanda|AO|-8.84|13.23|73
+Osaka|JP|34.69|135.50|24
+Linyi|CN|35.06|118.34|69
+Baoding|CN|38.87|115.46|17
+Kaohsiung|TW|22.62|120.31|9
+Brooklyn|US|40.65|-73.95|18
+Guayaquil|EC|-2.20|-79.89|1
+Belo Horizonte|BR|-19.92|-43.94|872
+Bazhong|CN|31.87|106.74|550
+Salvador|BR|-12.98|-38.49|10
+Abuja|NG|9.06|7.50|476
+Gazipur|BD|24.00|90.42|13
+Chicago|US|41.85|-87.65|180
+Wenzhou|CN|28.00|120.67|10
+Bekasi|ID|-6.23|106.99|18
+Dakar|SN|14.69|-17.44|12
+Haiphong|VN|20.86|106.68|12
+Yunfu|CN|22.93|112.04|76
+Mogadishu|SO|2.04|45.34|12
+Kumasi|GH|6.69|-1.62|270
+Bandung|ID|-6.92|107.61|714
+Gujranwala|PK|32.16|74.19|230
+Huai'an|CN|33.59|119.02|14
+Medan|ID|3.58|98.67|26
+Lucknow|IN|26.84|80.92|126
+Ouagadougou|BF|12.37|-1.53|299
+Nagpur|IN|21.15|79.08|319
+Fortaleza|BR|-3.72|-38.54|18
+Cali|CO|3.43|-76.52|967
+Perth|AU|-31.95|115.86|46
+Daegu|KR|35.87|128.59|45
+Algiers|DZ|36.73|3.09|113
+Nanchang|CN|28.68|115.85|20
+Baku|AZ|40.38|49.89|0
+Hohhot|CN|40.81|111.65|1051
+Nagoya|JP|35.18|136.91|23
+Rome|IT|41.89|12.51|52
+Queens|US|40.68|-73.84|13
+Houston|US|29.76|-95.36|30
+Mashhad|IR|36.30|59.61|1003
+Shaoxing|CN|30.00|120.58|21
+Nantong|CN|32.03|120.87|6
+Kowloon|HK|22.32|114.18|92
+Yantai|CN|37.48|121.44|22
+Gaziantep|TR|37.06|37.38|842
+Lubumbashi|CD|-11.66|27.48|1260
+Manaus|BR|-3.10|-60.02|20
+Lusaka|ZM|-15.41|28.29|1277
+Brasília|BR|-15.78|-47.93|1136
+Zhuhai|CN|22.28|113.57|35
+Santo Domingo|DO|18.47|-69.89|9
+Lomé|TG|6.13|1.22|64
+Multan|PK|30.20|71.48|126
+Havana|CU|23.13|-82.38|41
+Depok|ID|-6.40|106.82|92
+Baotou|CN|40.65|109.84|1020
+Paris|FR|48.85|2.35|42
+Coimbatore|IN|11.01|76.97|425
+Port Harcourt|NG|4.78|7.01|16
+Pretoria|ZA|-25.74|28.19|1332
+Córdoba|AR|-31.41|-64.19|395
+Mbuji-Mayi|CD|-6.14|23.59|621
+Aleppo|SY|36.20|37.16|401
+Kunshan|CN|31.38|120.95|10
+Al Mawşil al Jadīdah|IQ|36.33|43.11|239
+Weifang|CN|36.71|119.10|30
+Zunyi|CN|27.69|106.91|867
+Al Başrah al Qadīmah|IQ|30.50|47.82|7
+La Paz|BO|-16.50|-68.15|3782
+Lianyungang|CN|34.60|119.22|6
+Medellín|CO|6.25|-75.57|1500
+Indore|IN|22.72|75.83|550
+Tashkent|UZ|41.26|69.22|424
+Almaty|KZ|43.25|76.91|787
+Khartoum|SD|15.55|32.53|381
+Hamburg|DE|53.55|9.99|2
+Sapporo|JP|43.07|141.35|26
+Songjiang|CN|31.03|121.22|5
+Accra|GH|5.56|-0.20|33
+Curitiba|BR|-25.43|-49.27|924
+Ordos|CN|39.61|109.78|1310
+Sanaa|YE|15.35|44.21|2253
+Conakry|GN|9.54|-13.68|13
+Tangerang|ID|-6.18|106.63|18
+Tijuana|MX|32.50|-117.00|97
+Hyderabad|PK|25.40|68.38|40
+Beirut|LB|33.89|35.50|40
+Jieyang|CN|23.54|116.37|7
+Jilin|CN|43.85|126.56|196
+Jiading|CN|31.39|121.24|10
+Bucharest|RO|44.43|26.11|83
+Camayenne|GN|9.54|-13.69|6
+Kakamega|KE|0.28|34.75|1563
+Shangqiu|CN|34.41|115.66|51
+Nanchong|CN|30.80|106.08|287
+Tainan|TW|22.99|120.21|26
+Datong|CN|40.09|113.29|1054
+Kaduna|NG|10.53|7.44|626
+Omdurman|SD|15.64|32.48|391
+Davao|PH|7.07|125.61|13
+Thāne|IN|19.20|72.96|23
+Diyarbakır|TR|37.91|40.22|674
+Santa Cruz de la Sierra|BO|-17.79|-63.18|433
+Vadodara|IN|22.30|73.21|46
+Adana|TR|36.99|35.33|38
+Nanyang|CN|33.01|112.55|131
+Abu Dhabi|AE|24.45|54.40|13
+Palembang|ID|-2.92|104.75|5
+Sharjah|AE|25.33|55.41|6
+Bhopal|IN|23.25|77.40|523
+Jiangmen|CN|22.58|113.08|11
+Benin City|NG|6.34|5.63|88
+Jiangyin|CN|31.91|120.26|7
+Fuyang|CN|32.90|115.82|31
+Montréal|CA|45.51|-73.59|216
+Bayan Nur|CN|40.74|107.39|1050
+Maracaibo|VE|10.64|-71.61|40
+Chaozhou|CN|23.65|116.62|23
+Minsk|BY|53.90|27.57|222
+Budapest|HU|47.50|19.04|75
+Qingyuan|CN|23.70|113.03|11
+Tai’an|CN|36.19|117.12|143
+Rasapūdipalem|IN|17.73|83.32|17
+Pimpri-Chinchwad|IN|18.62|73.80|571
+Caloocan|PH|14.65|120.97|6
+Warsaw|PL|52.23|21.01|113
+Soweto|ZA|-26.27|27.86|1632
+Semarang|ID|-6.99|110.42|18
+Puebla|MX|19.05|-98.21|2143
+Vienna|AT|48.21|16.37|193
+Barcelona|ES|41.39|2.16|47
+Patna|IN|25.59|85.14|53
+Mosul|IQ|36.34|43.12|228
+Kallakurichi|IN|11.73|78.96|131
+Kampala|UG|0.32|32.58|1223
+Xining|CN|36.63|101.76|2275
+Changshu|CN|31.65|120.74|9
+Huainan|CN|32.63|117.00|47
+Rabat|MA|34.01|-6.83|46
+Recife|BR|-8.05|-34.88|8
+Phoenix|US|33.45|-112.07|366
+Ecatepec de Morelos|MX|19.60|-99.06|2306
+Lu’an|CN|31.74|116.52|33
+Valencia|VE|10.16|-68.00|457
+Ludhiana|IN|30.91|75.85|256
+Yancheng|CN|33.36|120.16|3
+Novosibirsk|RU|55.02|82.93|164
+Erbil|IQ|36.19|44.01|428
+Fukuoka|JP|33.60|130.42|3
+Taizhou|CN|32.49|119.91|10
+Daqing|CN|46.58|125.00|146
+Manila|PH|14.60|120.98|13
+Wuhu|CN|31.35|118.43|19
+Santiago de Querétaro|MX|20.59|-100.39|1826
+Dazhou|CN|31.21|107.46|309
+Yangzhou|CN|32.40|119.44|14
+León de los Aldama|MX|21.12|-101.68|1806
+Makkah|SA|21.43|39.83|333
+Philadelphia|US|39.95|-75.16|40
+Phnom Penh|KH|11.56|104.92|20
+Guilin|CN|25.28|110.30|160
+Damascus|SY|33.51|36.29|701
+Quetta|PK|30.18|67.00|1683
+Zhaoqing|CN|23.05|112.46|8
+Onitsha|NG|6.15|6.79|57
+Mianyang|CN|31.47|104.68|471
+Auckland|NZ|-36.85|174.76|43
+Isfahan|IR|32.65|51.67|1578
+Wanzhou|CN|30.76|108.40|257
+Astana|KZ|51.18|71.45|358
+Harare|ZW|-17.83|31.05|1494
+Monrovia|LR|6.30|-10.80|32
+Putian|CN|25.44|119.01|23
+Kawasaki|JP|35.52|139.72|1
+Goiânia|BR|-16.68|-49.25|766
+San Antonio|US|29.42|-98.49|202
+Kobe|JP|34.69|135.18|35
+Stockholm|SE|59.33|18.07|12
+Ciudad Juárez|MX|31.72|-106.46|1124
+Cần Thơ|VN|10.04|105.79|3
+Munich|DE|48.14|11.58|524
+Khulna|BD|22.81|89.56|8
+Belém|BR|-1.46|-48.50|15
+Yekaterinburg|RU|56.86|60.62|255
+Porto Alegre|BR|-30.03|-51.23|1
+Yinchuan|CN|38.47|106.27|1117
+Nashik|IN|20.00|73.79|584
+Asunción|PY|-25.29|-57.65|107
+Yiwu|CN|29.32|120.08|84
+Zapopan|MX|20.72|-103.39|1568
+Makassar|ID|-5.15|119.43|6
+Adelaide|AU|-34.93|138.60|56
+Quanzhou|CN|24.91|118.59|14
+Madurai|IN|9.92|78.12|138
+Jinhua|CN|29.11|119.64|55
+Kyoto|JP|35.02|135.75|50
+Cixi|CN|30.18|121.25|59
+Changde|CN|29.03|111.70|42
+Kuala Lumpur|MY|3.14|101.69|56
+Kayseri|TR|38.73|35.49|1054
+Kaifeng|CN|34.80|114.31|76
+Anshan|CN|41.12|122.99|55
+Karaj|IR|35.83|50.99|1341
+Kathmandu|NP|27.70|85.32|1296
+Daejeon|KR|36.35|127.38|46
+Baoji|CN|34.37|107.24|551
+Suqian|CN|33.95|118.30|22
+Liuzhou|CN|24.32|109.41|76
+Tirunelveli|IN|8.73|77.68|49
+Konya|TR|37.87|32.48|1030
+Zhangjiagang|CN|31.86|120.54|13
+Agra|IN|27.18|78.02|166
+South Tangerang|ID|-6.29|106.72|39
+Tabriz|IR|38.08|46.29|1396
+Kharkiv|UA|49.98|36.25|113
+Jinjiang|CN|24.82|118.57|33
+Faridabad|IN|28.41|77.31|209
+Bozhou|CN|33.88|115.77|40
+Qujing|CN|25.48|103.78|1887
+San Diego|US|32.72|-117.16|15
+Gwangju|KR|35.15|126.92|47
+Zhanjiang|CN|21.23|110.39|29
+Fushun|CN|41.89|123.94|83
+Rājkot|IN|22.29|70.79|140
+Luoyang|CN|34.67|112.44|149
+Guadalajara|MX|20.68|-103.35|1598
+The Bronx|US|40.85|-73.87|19
+Huế|VN|16.46|107.60|8
+Guankou|CN|28.16|113.63|79
+Milan|IT|45.46|9.19|127
+Najafgarh|IN|28.61|76.98|215
+N'Djamena|TD|12.11|15.04|299
+Handan|CN|36.61|114.49|66
+Bannu|PK|32.99|70.60|379
+Yichang|CN|30.71|111.28|63
+Antananarivo|MG|-18.91|47.54|1274
+Heze|CN|35.24|115.47|53
+Jamshedpur|IN|22.80|86.19|171
+Douala|CM|4.05|9.70|19
+Antalya|TR|36.91|30.70|61
+Basrah|IQ|30.51|47.78|4
+Dallas|US|32.78|-96.81|139
+Saitama|JP|35.91|139.66|16
+Gorakhpur|IN|29.45|75.67|218
+Niamey|NE|13.51|2.11|206
+Liupanshui|CN|26.59|104.83|1799
+Taguig|PH|14.52|121.08|5
+Maoming|CN|21.67|110.91|7
+Calgary|CA|51.05|-114.09|1042
+Tripoli|LY|32.89|13.19|7
+Madinah|SA|24.47|39.61|603
+Yaoundé|CM|3.87|11.52|726
+Batam|ID|1.15|104.02|38
+Qinzhou|CN|21.98|108.65|10
+Luohe|CN|33.57|114.03|62
+Xiangyang|CN|32.04|112.14|71
+Yangjiang|CN|21.86|111.96|15
+Yixing|CN|31.36|119.82|8
+Pimpri|IN|18.62|73.81|571
+Da Nang|VN|16.07|108.22|11
+Amman|JO|31.96|35.95|757
+Budta|PH|7.20|124.44|4
+Belgrade|RS|44.80|20.47|120
+Biên Hòa|VN|10.94|106.82|6
+Qingpu|CN|31.15|121.11|9
+Montevideo|UY|-34.90|-56.19|34
+Xuchang|CN|34.03|113.86|71
+Kalyān|IN|19.24|73.14|10
+Zigong|CN|29.34|104.78|306
+Nizhniy Novgorod|RU|56.33|44.00|141
+Jepara|ID|-6.59|110.67|18
+Maputo|MZ|-25.97|32.58|70
+Xuzhou|CN|34.20|117.28|37
+Dammam|SA|26.43|50.10|10
+Ra’s Bayrūt|LB|33.90|35.48|35
+Neijiang|CN|29.58|105.06|349
+Shiraz|IR|29.61|52.53|1545
+Heshan|CN|28.57|112.35|25
+Dombivali|IN|19.22|73.08|11
+Kananga|CD|-5.90|22.42|643
+Kazan|RU|55.79|49.12|61
+Jining|CN|35.41|116.58|43
+Barquisimeto|VE|10.06|-69.36|606
+Port-au-Prince|HT|18.54|-72.34|53
+Suwon|KR|37.29|127.01|58
+Xinyang|CN|32.12|114.07|89
+Liaocheng|CN|36.45|116.00|39
+Jinzhong|CN|37.68|112.75|798
+Meerut|IN|28.98|77.71|228
+Virār|IN|19.46|72.81|9
+Nowrangapur|IN|19.23|82.55|578
+Karbala|IQ|32.62|44.02|32
+Tianshui|CN|34.58|105.74|1153
+Mombasa|KE|-4.05|39.66|20
+Mandalay|MM|21.97|96.08|83
+Srinagar|IN|34.09|74.81|1589
+Barranquilla|CO|10.97|-74.78|24
+Chelyabinsk|RU|55.16|61.43|219
+Mérida|MX|20.97|-89.62|14
+Hiroshima|JP|34.40|132.45|16
+Shymkent|KZ|42.31|69.60|513
+Santiago de los Caballeros|DO|19.45|-70.69|199
+Weinan|CN|34.50|109.51|354
+Ghāziābād|IN|28.67|77.44|214
+Matola|MZ|-25.96|32.46|42
+Dhanbad|IN|23.80|86.43|250
+Arequipa|PE|-16.40|-71.54|2355
+Fes|MA|34.03|-5.00|406
+Nouakchott|MR|18.09|-15.98|10
+Kisangani|CD|0.52|25.19|400
+Jiaxing|CN|30.75|120.75|8
+Aurangabad|IN|19.88|75.34|588
+Omsk|RU|54.99|73.37|90
+Pikine|SN|14.76|-17.39|17
+Pekanbaru|ID|0.52|101.44|19
+Panjin|CN|41.12|122.07|9
+Bandar Lampung|ID|-5.43|105.26|95
+Prague|CZ|50.09|14.42|202
+Varanasi|IN|25.32|83.01|86
+Jiujiang|CN|29.70|116.00|41
+Samara|RU|53.21|50.14|117
+Aba|NG|5.11|7.37|64
+Amritsar|IN|31.62|74.88|244
+Birmingham|GB|52.48|-1.90|149
+Copenhagen|DK|55.68|12.57|14
+Sofia|BG|42.70|23.32|562
+Anyang|CN|36.10|114.38|70
+Yerevan|AM|40.18|44.51|994
+Vijayawada|IN|16.51|80.65|47
+Fengxiang|CN|30.86|121.47|5
+Bijie|CN|27.30|105.29|1471
+Monterrey|MX|25.68|-100.32|543
+Kigali|RW|-1.95|30.06|1542
+Rostov-on-Don|RU|47.22|39.71|74
+Zhuzhou|CN|27.83|113.15|54
+Malingao|PH|7.16|124.47|5
+Touba|SN|14.86|-15.88|46
+Ufa|RU|54.74|55.97|158
+Ranchi|IN|23.34|85.31|643
+Shangrao|CN|28.45|117.94|84
+Lilongwe|MW|-13.97|33.79|1056
+Huaibei|CN|33.97|116.79|51
+Maiduguri|NG|11.85|13.16|325
+Mwanza|TZ|-2.52|32.90|1144
+Ulsan|KR|35.54|129.32|10
+Sendai|JP|38.27|140.87|53
+Krasnoyarsk|RU|56.04|92.93|140
+Guigang|CN|23.12|109.59|51
+Oslo|NO|59.91|10.75|26
+Jabalpur|IN|23.17|79.95|416
+Ilorin|NG|8.50|4.54|320
+Aden|YE|12.78|45.04|16
+Bogor|ID|-6.59|106.79|245
+Hengyang|CN|26.89|112.62|66
+Prayagraj|IN|25.44|81.84|99
+Trujillo|PE|-8.12|-79.03|31
+Visakhapatnam|IN|17.68|83.20|24
+Goyang-si|KR|37.66|126.83|19
+Yulin|CN|22.63|110.15|83
+Jodhpur|IN|26.27|73.01|237
+Gwalior|IN|26.23|78.17|220
+Jingzhou|CN|30.35|112.19|39
+Gqeberha|ZA|-33.96|25.61|75
+Tbilisi|GE|41.69|44.83|491
+Voronezh|RU|51.67|39.19|156
+Xinxiang|CN|35.19|113.80|82
+Yichun|CN|27.83|114.40|99
+Sokoto|NG|13.06|5.24|296
+Jos|NG|9.93|8.89|1186
+Tangier|MA|35.77|-5.80|20
+Teni|IN|10.01|77.48|300
+Xianyang|CN|34.34|108.70|387
+Mexicali|MX|32.63|-115.45|4
+Pointe-Noire|CG|-4.78|11.86|12
+Maceió|BR|-9.67|-35.74|11
+Campinas|BR|-22.91|-47.06|686
+Sanya|CN|18.25|109.51|14
+Rangpur|BD|25.75|89.25|36
+Kirkuk|IQ|35.47|44.39|346
+Ashgabat|TM|37.95|58.38|219
+Shaoguan|CN|24.80|113.58|69
+Raipur|IN|21.23|81.63|296
+Changwon|KR|35.23|128.68|27
+Köln|DE|50.93|6.95|58
+Dublin|IE|53.33|-6.25|17
+Tiruchirappalli|IN|10.82|78.70|79
+Yongzhou|CN|26.42|111.61|101
+Brussels|BE|50.85|4.35|28
+Zamboanga|PH|6.91|122.07|9
+Ottawa|CA|45.41|-75.70|71
+Huzhou|CN|30.87|120.09|6
+Volgograd|RU|48.71|44.50|65
+Khartoum North|SD|15.65|32.53|391
+Edmonton|CA|53.55|-113.47|610
+Odesa|UA|46.49|30.74|58
+Wuwei|CN|37.93|102.63|1542
+Jacksonville|US|30.33|-81.66|12
+Fort Worth|US|32.73|-97.32|203
+Hanzhong|CN|33.08|107.02|517
+Hezhou|CN|24.40|111.57|109
+Pest|HU|47.50|19.08|75
+Kota|IN|25.18|75.84|267
+Shivaji Nagar|IN|18.53|73.85|554
+Zhu Cheng City|CN|36.00|119.40|67
+Dongying|CN|37.46|118.49|6
+San Jose|US|37.34|-121.89|23
+Sholapur|IN|17.67|75.91|473
+Marrakesh|MA|31.63|-8.00|457
+Guatemala City|GT|14.64|-90.51|1508
+Meizhou|CN|24.29|116.12|84
+Yueyang|CN|29.37|113.09|43
+Laiwu|CN|36.19|117.66|182
+Benxi|CN|41.29|123.77|212
+Esenyurt|TR|41.03|28.68|97
+Perm|RU|58.01|56.25|149
+Zaria|NG|11.11|7.72|644
+Chiba|JP|35.60|140.12|5
+Pingdingshan|CN|33.73|113.32|88
+Ciudad Guayana|VE|8.35|-62.64|103
+Sargodha|PK|32.09|72.67|193
+Austin|US|30.27|-97.74|165
+Managua|NI|12.13|-86.25|108
+Bengbu|CN|32.94|117.36|31
+Salé|MA|34.05|-6.80|34
+Jerusalem|IL|31.77|35.22|786
+Chandigarh|IN|30.74|76.79|351
+Dnipro|UA|48.47|35.04|100
+Cebu City|PH|10.32|123.89|37
+Sanhe|CN|39.98|117.07|20
+Tiruppur|IN|11.12|77.35|305
+Guwahati|IN|26.18|91.75|59
+Xiangtan|CN|27.85|112.90|31
+Linfen|CN|36.09|111.52|451
+Zhenjiang|CN|32.21|119.46|26
+Enugu|NG|6.44|7.50|192
+Rosario|AR|-32.95|-60.64|38
+Sulţānah|SA|24.49|39.59|597
+Huludao|CN|40.75|120.84|17
+Hubballi|IN|15.35|75.13|620
+Padang|ID|-0.95|100.35|6
+Kitakyushu|JP|33.85|130.85|57
+Taiz|YE|13.58|44.02|1316
+Kingston|JM|18.00|-76.79|65
+Rui’an|CN|27.78|120.66|146
+Chihuahua|MX|28.64|-106.09|1437
+Nay Pyi Taw|MM|19.75|96.13|122
+Eskişehir|TR|39.78|30.52|794
+Mysuru|IN|12.30|76.64|757
+Salem|IN|11.65|78.16|283
+São Luís|BR|-2.53|-44.30|29
+Seongnam-si|KR|37.44|127.14|80
+Cartagena|CO|10.40|-75.49|34
+Antipolo|PH|14.63|121.12|23
+Columbus|US|39.96|-83.00|242
+Sialkot|PK|32.49|74.53|250
+Charlotte|US|35.23|-80.84|272
+Laibin|CN|23.75|109.22|83
+Warri|NG|5.52|5.75|6
+Naples|IT|40.85|14.27|14
+Xiaogan|CN|30.93|113.92|35
+Campo Grande|BR|-20.44|-54.65|592
+Ziyang|CN|30.12|104.65|365
+Bobo-Dioulasso|BF|11.18|-4.29|423
+Bahawalpur|PK|29.40|71.68|121
+Quzhou|CN|28.96|118.87|77
+Blantyre|MW|-15.78|35.01|1041
+Donetsk|UA|48.02|37.80|223
+Abū Ghurayb|IQ|33.31|44.18|42
+Qom|IR|34.64|50.88|935
+Bishkek|KG|42.87|74.59|767
+Zaozhuang|CN|34.86|117.55|79
+Krasnodar|RU|45.05|38.98|28
+Natal|BR|-5.79|-35.21|32
+Pingxiang|CN|27.62|113.85|167
+Malang|ID|-7.98|112.63|452
+Cancún|MX|21.17|-86.85|11
+Indianapolis|US|39.77|-86.16|248
+Gurugram|IN|28.46|77.03|228
+Bhubaneswar|IN|20.27|85.83|62
+Zhoushan|CN|29.99|122.20|2
+Qiqihar|CN|47.34|123.96|151
+Mulenvos|AO|-8.87|13.33|73
+Sulaymaniyah|IQ|35.56|45.43|847
+Marseille|FR|43.30|5.38|28
+Puning|CN|23.31|116.17|12
+Bhiwandi|IN|19.30|73.06|9
+Soshanguve|ZA|-25.47|28.10|1225
+Teresina|BR|-5.09|-42.80|87
+Ankang|CN|32.68|109.02|273
+Jalandhar|IN|31.33|75.58|243
+Rotterdam|NL|51.92|4.48|9
+Langfang|CN|39.52|116.71|18
+Viana|AO|-8.91|13.37|73
+Jiaozuo|CN|35.24|113.24|138
+Samarinda|ID|-0.49|117.15|24
+Rohini|IN|28.74|77.07|212
+Wanxian|CN|30.82|108.37|257
+Johor Bahru|MY|1.47|103.76|32
+Arifwala|PK|30.29|73.07|159
+Pasig City|PH|14.59|121.06|63
+Cheongju-si|KR|36.64|127.49|49
+Kanayannur|IN|9.97|76.27|9
+Tegucigalpa|HN|14.08|-87.21|944
+Bucheon-si|KR|37.50|126.78|14
+Thanh Hóa|VN|19.80|105.77|5
+Turin|IT|45.07|7.69|245
+Al Ain City|AE|24.19|55.76|275
+Libreville|GA|0.39|9.45|8
+Saratov|RU|51.54|45.99|72
+Ulan Bator|MN|47.91|106.88|1284
+Weihai|CN|37.51|122.11|14
+Takeo|KH|10.99|104.78|12
+Nova Iguaçu|BR|-22.76|-43.45|36
+Cochabamba|BO|-17.38|-66.16|2577
+Ahvaz|IR|31.32|48.68|23
+Vientiane|LA|17.97|102.60|174
+Xinyu|CN|27.80|114.93|68
+Pietermaritzburg|ZA|-29.62|30.39|636
+Yibin|CN|28.76|104.64|262
+Kampung Baru Subang|MY|3.15|101.53|27
+Bouaké|CI|7.69|-5.03|339
+Taicang|CN|31.45|121.09|10
+San Francisco|US|37.77|-122.42|28
+Sakai|JP|34.58|135.47|7
+Valencia|ES|39.47|-0.38|23
+Jinshan|CN|30.84|121.29|5
+Chenzhou|CN|25.80|113.03|180
+Duque de Caxias|BR|-22.79|-43.31|15
+João Pessoa|BR|-7.12|-34.86|45
+Bukavu|CD|-2.49|28.84|1631
+Kraków|PL|50.06|19.94|219
+Barcelona|VE|10.14|-64.69|8
+Bangui|CF|4.36|18.55|351
+Hermosillo|MX|29.09|-110.97|212
+Bhayandar|IN|19.30|72.85|9
+Culiacán|MX|24.80|-107.39|95
+Petaling Jaya|MY|3.11|101.61|45
+Anqing|CN|30.51|117.05|19
+Oran|DZ|35.70|-0.64|118
+Freetown|SL|8.49|-13.24|21
+San Pedro Sula|HN|15.51|-88.03|92
+Narela|IN|28.85|77.09|219
+Xingtai|CN|37.06|114.49|76
+Niigata|JP|37.92|139.04|0
+Muscat|OM|23.58|58.41|14
+Zarqa|JO|32.07|36.09|625
+Hamamatsu|JP|34.70|137.73|3
+Kolwezi|CD|-10.71|25.47|1485
+Vinh|VN|18.67|105.69|12
+Thiruvananthapuram|IN|8.49|76.95|18
+Zhaotong|CN|27.32|103.72|1974
+Panzhihua|CN|26.59|101.71|1110
+Chuzhou|CN|32.32|118.30|24
+Seattle|US|47.61|-122.33|56
+Port Said|EG|31.27|32.30|3
+Cúcuta|CO|7.91|-72.50|309
+Homs|SY|34.72|36.73|513
+Xuancheng|CN|30.95|118.76|25
+Ibb|YE|13.97|44.18|1931
+Tasikmalaya|ID|-7.33|108.22|354
+Nampula|MZ|-15.12|39.27|431
+Shangyu|CN|30.02|120.87|13
+Bujumbura|BI|-3.38|29.36|795
+Tyumen|RU|57.15|65.53|81
+Erzurum|TR|39.91|41.28|1914
+Anshun|CN|26.25|105.93|1374
+Dodoma|TZ|-6.17|35.74|1125
+Rajshahi|BD|24.37|88.60|23
+Dera Ismail Khan|PK|31.83|70.90|177
+Sorocaba|BR|-23.50|-47.46|602
+Wuzhou|CN|23.48|111.29|75
+Ipoh|MY|4.58|101.08|45
+Qinhuangdao|CN|39.94|119.59|6
+Benghazi|LY|32.11|20.07|3
+Alīgarh|IN|27.88|78.07|189
+Malatya|TR|38.35|38.32|963
+Winnipeg|CA|49.88|-97.15|245
+Ōta|JP|35.56|139.72|1
+Andijon|UZ|40.78|72.35|494
+Bareilly|IN|28.37|79.43|178
+Buraydah|SA|26.33|43.97|606
+São Bernardo do Campo|BR|-23.69|-46.56|796
+Hegang|CN|47.35|130.29|167
+Morelia|MX|19.70|-101.18|1917
+Riga|LV|56.95|24.11|6
+Amsterdam|NL|52.37|4.89|13
+Cagayan de Oro|PH|8.48|124.65|8
+Ma’anshan|CN|31.69|118.51|13
+Shah Alam|MY|3.09|101.53|53
+Shizuishan|CN|38.98|106.39|1119
+Kumamoto|JP|32.81|130.69|9
+Oyo|NG|7.85|3.93|298
+Serang|ID|-6.12|106.15|29
+Torreón|MX|25.54|-103.42|1124
+Deyang|CN|31.13|104.38|501
+Abeokuta|NG|7.16|3.35|64
+Al Ḩudaydah|YE|14.80|42.95|10
+Yangquan|CN|37.86|113.56|722
+Akure|NG|7.25|5.19|353
+Denver|US|39.74|-104.98|1636
+Osasco|BR|-23.53|-46.79|750
+Kikolo|AO|-8.78|13.33|73
+Maianga|AO|-8.85|13.24|73
+São José dos Campos|BR|-23.18|-45.89|596
+Aihara|JP|35.60|139.32|127
+Evaton|ZA|-26.53|27.85|1572
+Valenzuela|PH|14.70|120.97|6
+Muzaffarābād|PK|34.37|73.47|739
+Okayama|JP|34.65|133.93|5
+San Luis Potosí|MX|22.15|-100.97|1875
+Aguascalientes|MX|21.88|-102.28|1882
+General Santos|PH|6.11|125.17|22
+Zhumadian|CN|32.98|114.03|89
+Morādābād|IN|28.84|78.78|205
+Sagamihara|JP|35.57|139.24|127
+Mississauga|CA|43.58|-79.66|159
+Lviv|UA|49.84|24.02|284
+Namangan|UZ|41.00|71.67|442
+Zaporizhzhya|UA|47.85|35.12|84
+Zanzibar|TZ|-6.16|39.20|14
+Saltillo|MX|25.43|-100.98|1592
+Latakia|SY|35.53|35.79|29
+Subang Jaya|MY|3.04|101.58|41
+Warangal|IN|18.00|79.58|258
+Paranaque City|PH|14.48|121.02|17
+Tolyatti|RU|53.53|49.35|92
+Santo Domingo Oeste|DO|18.50|-70.00|58
+Battagram|PK|34.68|73.02|1031
+Santo Domingo Este|DO|18.49|-69.85|46
+Suez|EG|29.97|32.53|11
+Changzhi|CN|35.21|111.74|381
+Ribeirão Preto|BR|-21.18|-47.81|554
+Agadir|MA|30.42|-9.60|31
+Edogawe|JP|35.69|139.87|6
+Sarajevo|BA|43.85|18.36|509
+Balikpapan|ID|-1.27|116.83|67
+Bauchi|NG|10.31|9.84|623
+Shizuoka|JP|34.98|138.38|23
+Tunis|TN|36.82|10.17|23
+Zhangjiakou|CN|40.78|114.87|758
+Washington|US|38.90|-77.04|6
+Nashville|US|36.17|-86.78|171
+Fuxin|CN|42.02|121.66|142
+Ta’if|SA|21.27|40.42|1672
+Huangshi|CN|30.25|115.05|22
+Liaoyang|CN|41.27|123.17|33
+Hlaingthaya|MM|16.85|96.07|30
+Beira|MZ|-19.84|34.84|6
+Zaragoza|ES|41.66|-0.88|214
+Sevilla|ES|37.38|-5.97|16
+Baise|CN|23.89|106.63|136
+Pontianak|ID|-0.03|109.33|2
+Situbondo|ID|-7.71|114.01|36
+Agege|NG|6.62|3.33|40
+Binzhou|CN|37.37|118.02|14
+Oklahoma City|US|35.47|-97.52|395
+Yuncheng|CN|35.02|110.99|361
+Dezhou|CN|37.45|116.37|24
+Dushanbe|TJ|38.54|68.78|767
+Cotonou|BJ|6.37|2.42|7
+El Paso|US|31.76|-106.49|1137
+Guadalupe|MX|25.68|-100.26|497
+Wrocław|PL|51.10|17.03|119
+Denpasar|ID|-8.65|115.22|33
+Guntur|IN|16.30|80.46|31
+Katsina|NG|12.99|7.60|519
+Sanmenxia|CN|34.78|111.19|361
+E’zhou|CN|30.40|114.89|25
+Camama|AO|-8.94|13.27|73
+Tabuk|SA|28.40|36.57|768
+Kitwe|ZM|-12.80|28.21|1224
+Bulawayo|ZW|-20.15|28.58|1348
+Mudanjiang|CN|44.55|129.63|242
+Aracaju|BR|-10.91|-37.07|11
+Athens|GR|37.98|23.73|126
+Zagreb|HR|45.81|15.98|135
+Leshan|CN|29.56|103.76|375
+Santo André|BR|-23.66|-46.54|801
+Vancouver|CA|49.25|-123.12|70
+Rizhao|CN|35.41|119.53|16
+Helsinki|FI|60.17|24.94|26
+Cheonan|KR|36.81|127.15|40
+Acapulco de Juárez|MX|16.85|-99.91|38
+Banjarmasin|ID|-3.32|114.59|8
+Puducherry|IN|11.93|79.83|11
+Suining|CN|30.51|105.57|291
+Brampton|CA|43.68|-79.77|221
+Soacha|CO|4.58|-74.22|2565
+Boston|US|42.36|-71.06|38
+Portland|US|45.52|-122.68|15
+Calumbo|AO|-9.15|13.42|73
+Tlaquepaque|MX|20.64|-103.29|1581
+Frankfurt am Main|DE|50.12|8.68|113
+Macau|MO|22.20|113.55|22
+Palermo|IT|38.12|13.36|46
+Izhevsk|RU|56.85|53.20|166
+Colombo|LK|6.94|79.85|1
+Maturín|VE|9.75|-63.18|71
+Amravati|IN|20.93|77.75|341
+Detroit|US|42.33|-83.05|192
+Osogbo|NG|7.77|4.56|336
+Honchō|JP|35.70|139.99|11
+Bikaner|IN|28.02|73.31|229
+Jaboatão dos Guararapes|BR|-8.11|-35.01|48
+Las Vegas|US|36.17|-115.14|613
+New South Memphis|US|35.09|-90.06|79
+Hwaseong-si|KR|37.21|126.82|19
+Gold Coast|AU|-28.00|153.43|12
+Łódź|PL|51.77|19.47|223
+Jeonju|KR|35.82|127.15|44
+Chongming|CN|31.62|121.70|7
+Al Aḩmadī|KW|29.08|48.08|70
+Cuenca|EC|-2.90|-79.00|2543
+Chisinau|MD|47.01|28.86|55
+Likasi|CD|-10.98|26.74|1288
+Jambi City|ID|-1.60|103.62|21
+Hebi|CN|35.73|114.29|90
+Comilla|BD|23.46|91.19|17
+Tshikapa|CD|-6.42|20.80|484
+Chunian|PK|30.97|73.98|195
+Kochi|IN|9.94|76.26|9
+Memphis|US|35.15|-90.05|84
+Jingmen|CN|31.03|112.20|94
+Barnaul|RU|53.36|83.73|189
+Dandong|CN|40.13|124.39|10
+Piura|PE|-5.18|-80.66|33
+Bhilai|IN|21.21|81.43|307
+Ndola|ZM|-12.96|28.64|1307
+Contagem|BR|-19.93|-44.05|945
+Ulyanovsk|RU|54.33|48.39|176
+Djibouti|DJ|11.59|43.15|6
+Glasgow|GB|55.87|-4.26|40
+Panshan|CN|41.19|122.05|9
+Louisville|US|38.25|-85.76|143
+Irkutsk|RU|52.30|104.29|428
+Ansan-si|KR|37.32|126.82|15
+Al Mansurah|EG|31.04|31.38|15
+Kermanshah|IR|34.31|47.06|1392
+Feira de Santana|BR|-12.27|-38.97|223
+Jiaozhou|CN|36.28|120.00|10
+Düsseldorf|DE|51.22|6.78|45
+Suizhou|CN|31.71|113.36|67
+Villa Nueva|GT|14.53|-90.59|1363
+Khabarovsk|RU|48.46|135.10|76
+Cuiabá|BR|-15.60|-56.10|193
+Arusha|TZ|-3.37|36.68|1415
+Las Piñas|PH|14.45|120.98|17
+Chizhou|CN|30.66|117.48|21
+Stuttgart|DE|48.78|9.18|252
+Cuttack|IN|20.46|85.88|30
+Borivli|IN|19.23|72.86|22
+Chiclayo|PE|-6.77|-79.85|35
+Yaroslavl|RU|57.63|39.87|103
+Gothenburg|SE|57.71|11.97|10
+Bukit Rahman Putra|MY|3.22|101.56|27
+Jhang Sadr|PK|31.27|72.32|160
+Ha'il|SA|27.52|41.69|1002
+Bhavnagar|IN|21.76|72.15|24
+Benoni|ZA|-26.19|28.32|1641
+Vladivostok|RU|43.11|131.87|40
+Jinzhou|CN|41.11|121.14|26
+Tuxtla|MX|16.75|-93.12|526
+Kryvyy Rih|UA|47.91|33.39|99
+Sanming|CN|26.25|117.62|126
+Islamabad|PK|33.72|73.04|579
+Sāngli|IN|16.85|74.56|553
+Jamnagar|IN|22.47|70.07|18
+Lubango|AO|-14.92|13.49|1760
+Pokhara|NP|28.27|83.97|1008
+Shuangyashan|CN|46.68|131.13|200
+Borama|SO|9.94|43.18|1481
+Luancheng|CN|37.88|114.65|55

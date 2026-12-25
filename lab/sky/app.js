@@ -37,7 +37,7 @@ const STEP = 10000;
 
 export const S = {
   spot: null, how: '', acc: null, town: '', skew: 0, at: null, from: 0, speed: 1,
-  sats: null, k0: null, k1: null, k2: null, waiting: '', launches: [], clouds: null, planes: { state: 'wait', list: [], t: 0 }, sel: null, follow: false, passes: {}, rows: [], next: null, most: 4, nextMost: 3, layer: 'sats', kind: -1, trails: new Map(), heads: new Set(),
+  sats: null, k0: null, k1: null, k2: null, waiting: '', launches: [], clouds: null, planes: { state: 'wait', list: [], t: 0 }, sel: null, follow: false, passes: {}, moon: [], rows: [], next: null, most: 4, nextMost: 3, layer: 'sats', kind: -1, trails: new Map(), heads: new Set(),
 };
 export const now = () => (S.at === null ? Date.now() + S.skew : S.at + (Date.now() - S.from) * S.speed);
 const live = () => S.at === null;
@@ -64,7 +64,7 @@ let earth = null, fleet = null; // fleet: the planes of the whole visible map
 // A browser without WebGL 2 can't draw the map. Everything else works all the same.
 function noMap() {
   const no = () => null, m = { getZoom: () => 0, getPitch: () => 0, getBearing: () => 0, getCenter: () => ({ lat: S.spot.lat, lng: S.spot.lon }), isZooming: () => false, isMoving: () => false }, e = { map: m, back: 0, only: -1, plane: 0, most: 0, pick: -1, ships: [], sats: null, none: true, on: () => e };
-  for (const k of ['triggerRepaint', 'flyTo', 'zoomIn', 'zoomOut', 'setPadding', 'getPadding', 'setCenter', 'jumpTo', 'easeTo', 'panBy', 'fire']) m[k] = no; for (const k of ['flat', 'at', 'setLine', 'satAt', 'setYou', 'ground', 'setTheme', 'setShips', 'setFleet', 'fly', 'inFleet', 'setSats', 'nearest', 'moveSats', 'mine', 'half', 'calmTo', 'flatness', 'stand', 'gaze']) e[k] = no;
+  for (const k of ['triggerRepaint', 'flyTo', 'zoomIn', 'zoomOut', 'setPadding', 'getPadding', 'setCenter', 'jumpTo', 'easeTo', 'panBy', 'fire']) m[k] = no; for (const k of ['flat', 'at', 'setLine', 'satAt', 'setYou', 'ground', 'setTheme', 'setShips', 'setFleet', 'fly', 'inFleet', 'setSats', 'nearest', 'moveSats', 'mine', 'strip', 'half', 'calmTo', 'flatness', 'stand', 'gaze']) e[k] = no;
   $('#map').replaceChildren(el('p', '', tr("This browser can't draw the map. Everything else works all the same."))); return e;
 }
 function openEarth() {
@@ -114,7 +114,7 @@ function setSpot(lat, lon, h, how, acc, town) {
   if (how === 'gps' || how === 'typed' || how === 'town') keep.set('spot', { lat: +lat.toFixed(5), lon: +lon.toFixed(5), h: Math.round(h || 0), how, town: S.town });
   showSpot(); if (!moved) return;
   shown = S.spot; if (earth) { earth.setYou(lat, lon); beam(); }
-  if (far) { asked = S.spot; S.passes = {}; S.over = null; getClouds(); getPlanes(); askPasses(); }
+  if (far) { asked = S.spot; S.passes = {}; S.moon = []; S.over = null; S.land = 0; getClouds(); getPlanes(); askPasses(); }
   paintAll();
 }
 async function firstSpot() {
@@ -170,6 +170,7 @@ const heard = (e) => {
   else if (m.is === 'track') { if (m.key === 'look') look.flown(m); else if (S.sel && S.sel.kind === 'sat' && S.sel.i === m.i) drawTrack(m); }
   else if (m.is === 'about') { if (S.sel && S.sel.i === m.list[0].i) { S.sel.about = m.list[0]; paintCard(); } }
   else if (m.is === 'passes') { if (m.key.startsWith('sel ')) { if (S.sel && 'sel ' + S.sel.i === m.key) { S.sel.passes = m.list; paintCard(); } } else { S.passes[m.key] = m.list; if (m.rows) S.rows = m.rows; paintNext(); } }
+  else if (m.is === 'moon') { if (m.key === 'moon') { S.moon = m.list; paintNext(); } else linkedMoon(m.list); }
   else if (m.is === 'error') { console.warn('satellites:', m.of, m.text); bug(`satellites, ${m.of}: ${m.text}`); if (m.of === 'load') noSats(); }
 };
 function calculator() { // works out where all satellites are, beside the page. If its program didn't come, or it breaks, the next try starts a new one.
@@ -219,12 +220,17 @@ export function overNow(t) { // every satellite above the horizon
 }
 // A link can open one thing at once, as a tap would: oradaro.com/?find=mynameisjeff a satellite, ?flight=RO391 a plane, ?launch= a rocket. With ?see= a friend sent it.
 // It isn't one of the three free ones, and the address loses it as soon as something else is looked at: otherwise it would come back with every reload.
-const LINKS = ['find', 'see', 'flight', 'launch'], inLink = new URLSearchParams(location.search), link = { to: LINKS.find((k) => inLink.get(k)) || '', k: '', left: false }; link.text = (inLink.get(link.to) || '').trim().slice(0, 60); if (link.to === 'see') link.to = link.text === 'sky' ? '' : 'find';
+const LINKS = ['find', 'see', 'flight', 'launch', 'moon'], inLink = new URLSearchParams(location.search), link = { to: LINKS.find((k) => inLink.get(k)) || '', k: '', left: false }; link.text = (inLink.get(link.to) || '').trim().slice(0, 60); if (link.to === 'see') link.to = link.text === 'sky' ? '' : 'find';
 const keyOf = (o) => `${o.kind} ${o.kind === 'sat' ? S.sats.ids[o.i] : o.hex || o.id}`, byLink = (o) => !!o && !link.left && link.k === keyOf(o), idle = () => !S.sel && !document.querySelector('dialog[open]');
 function linked() {
+  if (link.to === 'moon') { // from moon.html: ?moon=25544_1798419201, which station and when, and for a large town also where. The strip is worked out anew, so it is as exact as the newest orbit
+    link.to = ''; const [id, t, lat, lon, h] = link.text.split('_').map(Number); if (!(id > 0) || !(Math.abs(t * 1000 - real()) < 12 * 864e5) || !idle()) return false; S.touched = true; const away = link.away = Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && T.toPlace(S.spot, lat, lon).km > 90; // close by, everything counts from where you are
+    worker.postMessage({ do: 'moon', key: 'link', ids: [id], lat: away ? lat : S.spot.lat, lon: away ? lon : S.spot.lon, h: away ? h || 0 : land(), from: t * 1000 - 9e5, hours: .5, far: 160 }); return true;
+  }
   const i = link.to === 'find' && idle() && page === 'sats' ? satNamed(link.text, { S, title: satTitle, skip: visitor, family }) : -1; if (link.to === 'find') link.to = ''; if (i < 0) return false;
   link.k = `sat ${S.sats.ids[i]}`; select({ kind: 'sat', i }, true); return true;
 }
+function linkedMoon(l) { if (l.length && idle()) openMoon(l[0], link.away); else if (!S.sel) home(); }
 function linkedFlight() { if (link.to !== 'flight') return; link.to = ''; S.touched = true; tab('planes'); flights.find(link.text, 'link'); }
 function linkedLaunch() { if (link.to !== 'launch') return; link.to = ''; if (!idle()) return; S.touched = true; const q = link.text.length > 7 && S.launches.find((l) => idOf(l).startsWith(link.text)); if (!q) return tab('rockets'); link.k = 'rocket ' + idOf(q); select({ kind: 'rocket', id: idOf(q) }, true); }
 function unlink() { if (byLink(S.sel) || (!S.sel && !link.k)) return; link.left = true; const u = new URL(location.href), n = LINKS.filter((k) => u.searchParams.has(k)); if (!n.length) return; for (const k of n) u.searchParams.delete(k); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
@@ -254,11 +260,11 @@ async function getLaunches() {
 async function getClouds() {
   if (!S.spot) return; // back from another app before the place was known. It asks again then
   const s = S.spot, k = `${s.lat.toFixed(1)}/${s.lon.toFixed(1)}`, old = keep.get('clouds', null), here = () => k === `${S.spot.lat.toFixed(1)}/${S.spot.lon.toFixed(1)}`; S.clouds = null;
-  const use = (j) => { if (here()) { S.clouds = j.t; paintAll(); } };
+  const use = (j) => { if (!here()) return; S.clouds = j.t; const was = land(); S.land = j.h || 0; if (Math.abs(land() - was) > 20 && askedPasses) askMoon(); paintAll(); };
   if (old && old.k === k && Date.now() - old.got < 40 * 60000) return use(old);
   try { // only a rough position is sent: one decimal is about 10 km
     const r = await fetch(`/now/clouds?lat=${s.lat.toFixed(1)}&lon=${s.lon.toFixed(1)}`); if (!r.ok) return;
-    const o = { k, got: Date.now(), t: (await r.json()).t }; keep.set('clouds', o); use(o);
+    const j = await r.json(), o = { k, got: Date.now(), t: j.t, h: j.h }; keep.set('clouds', o); use(o);
   } catch { /* no forecast, so nothing is said about clouds */ }
 }
 const cloud = (t) => T.cloudAt(S.clouds, t);
@@ -346,7 +352,10 @@ function askPasses() { // not before the number of satellites stands there: a sl
   if (!S.sats || !S.spot || !S.on) return; askedPasses = Date.now(); const q = { do: 'passes', lat: S.spot.lat, lon: S.spot.lon, h: S.spot.height, from: real(), bright: true };
   worker.postMessage({ ...q, key: 'stations', ids: [25544, 48274], hours: 24 * 8 }); worker.postMessage({ ...q, key: 'bright', hours: 36, high: 35 });
   worker.postMessage({ ...q, key: 'rows', rows: true, hours: 36, high: 30 }); // new Starlinks that still fly close behind each other
+  askMoon();
 }
+const land = () => S.spot.height || S.land || 0; // how high you stand: from the phone, or else how high the land is there (it comes with the clouds)
+function askMoon() { worker.postMessage({ do: 'moon', key: 'moon', ids: [25544, 48274], lat: S.spot.lat, lon: S.spot.lon, h: land(), from: real(), hours: 72, far: 100 }); } // when does a station cross the Moon close by? (moon.js)
 
 /* ---------- what is above you ---------- */
 let all = { sats: [], planes: [], look: [] }, sky = null;
@@ -461,9 +470,11 @@ function events() {
   const st = (P.stations || []).filter((p) => p.start.t > t0), near = st.filter((p) => p.start.t < end); for (const p of near.length ? near : st.slice(0, 1)) pass(p, /^ISS/.test(p.name) ? tr('Space station') : tr('Chinese space station'), true); // the next station is always told, even when it takes days
   for (const p of (P.rows || []).filter((q) => q.start.t > t0 && q.start.t < end).sort((a, b) => a.start.t - b.start.t).slice(0, 4)) pass(p, ROW, true, true); // they are still on their way up, so the time is never exact
   for (const p of (P.bright || []).filter((q) => q.start.t > t0 && q.start.t < end && !/^(ISS|CSS)/.test(q.name)).map((q) => ({ ...q, m: W.satStd(q.name) + 5 * Math.log10(q.top.km / 1000) })).sort((a, b) => a.m - b.m).slice(0, 5)) pass(p, W.satWords(p.name, '', '').title, false);
+  // A station in front of the Moon, close enough to go there: the nearest of the next three days, but nobody waits a day for a few kilometres less
+  const moon = S.moon.filter((c) => c.t > t0 && c.km < 40).sort((a, b) => a.km - b.km + (a.t - b.t) / 864e5 * 5)[0]; if (moon) ev.push({ t: moon.t, till: moon.t + 1000, a: tr('Space station in front of the Moon'), b: W.strip(moon, only()), c: T.cloudWords(cloud(moon.t)), big: true, i: S.sats.ids.indexOf(moon.id), moon });
   return ev.sort((a, b) => a.t - b.t);
 }
-const firstOf = (ev, n) => { const a = ev.slice(0, n), s = ev.find((e) => S.stations.includes(e.i)); return !s || a.includes(s) ? a : [...a.slice(0, n - 1), s]; }; // most people come for the space station, so it never hides behind "Show more"
+const firstOf = (ev, n) => { const s = [ev.find((e) => !e.moon && S.stations.includes(e.i)), ev.find((e) => e.moon)].filter((e) => e && !ev.slice(0, n).includes(e)); return [...ev.slice(0, n - s.length), ...s].sort((a, b) => a.t - b.t); }; // most people come for the space station, so it never hides behind "Show more"
 const dayWord = (t) => W.cap(W.day(t, Date.now(), true));
 // A row with a time that can be tapped, for passes and for rockets. time: a text, or ['about', a text]
 const about1 = (t, yes = true) => (yes ? [tr('about'), W.hm(t)] : W.hm(t));
@@ -473,9 +484,17 @@ function timeRow(cls, time, day, name, lines, thing, h, tap) {
 }
 const remind = (e) => { const b = el('button', 'text', tr('Remind me')); b.type = 'button'; b.onclick = () => ics(e); return b; };
 function ahead(e) { if (!may({ kind: 'sat', i: e.i }, () => ahead(e))) return; leave(); S.touched = true; S.ahead = true; goTo(e.t + (e.till - e.t) / 2, 1); select({ kind: 'sat', i: e.i }, false); S.follow = true; paintFollow(); } // the map jumps to that moment; closing the card comes back to now
+// The town, as long as only that is known and not your exact spot. Then nobody can say whether you stand in a strip a few kilometres wide
+const only = () => { const rough = S.acc > 1500; if (!rough && !/^(guess|any|town)$/.test(S.how)) return ''; const n = rough && townsReady() && townAt(S.spot.lat, S.spot.lon); return n ? n.name : rough ? null : town(String(S.town || '').replace(/^Near /, '')) || null; };
+// The strip from which one sees a station cross the Moon, on the map, with a card that says when, where and how it looks
+let moonpic = null; function openMoon(c, away = false) { // away: over another town, far from you
+  leave(); S.touched = true; const o = { kind: 'place', lat: c.lat, lon: c.lon, moon: c, away }, own = !away; select(o, false); const film = el('canvas', 'film'); o.pic = film;
+  flyTo({ center: own ? [S.spot.lon + (((c.lon - S.spot.lon + 540) % 360) - 180) / 2, (S.spot.lat + c.lat) / 2] : [c.lon, c.lat], zoom: Math.min(12.5, across(Math.max(own ? c.km * 1.9 : 0, c.half * 5), c.lat)), pitch: 0, bearing: 0, duration: 1100 });
+  import('./moonpic.js').then((m) => { moonpic = m; if (S.sel !== o) return; paintCard(); paintFollow(); return m.show(film, c, { slow: 8, still: moves.less.matches, lens: false }).then((f) => { if (S.sel === o) o.film = f; else f.stop(); }); }).catch(() => { /* then the card has no picture */ });
+}
 function paintNext() {
   if (!S.spot || page !== 'sats') return; const ev = events(), ol = $('#next'); ol.replaceChildren(); $('#next-more').hidden = ev.length <= 3;
-  for (const e of firstOf(ev, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', about1(e.t, !!e.about), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => ahead(e)); if (e === ev[0]) li.append(remind({ ...e, a: tr('Look up: {0}', e.a), b: `${e.b}, ${e.top}`, pic: S.things[e.i] })); ol.append(li); }
+  for (const e of firstOf(ev, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', e.moon ? W.hms(e.t) : about1(e.t, !!e.about), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => (e.moon ? openMoon(e.moon) : ahead(e))); if (e === ev[0] && !e.moon) li.append(remind({ ...e, a: tr('Look up: {0}', e.a), b: `${e.b}, ${e.top}`, pic: S.things[e.i] })); ol.append(li); }
   if (!ev.length) { ol.append(el('li', '', '')); ol.firstChild.append(el('time'), el('span', '', S.passes.stations ? tr('Nothing bright passes over you in the next days.') : S.sats || !satTries ? tr('Working it out.') : tr('Waiting for the satellites.'))); }
 }
 const ics = (e) => reminder.open(e, `${dayWord(e.t)}, ${[].concat(about1(e.t, !!e.about)).join(' ')}`, inside(e.pic, 190, 104));
@@ -511,7 +530,7 @@ export function select(o, fly) {
   if (o && !may(o, () => select(o, fly))) return;
   if (o && fly) leave(); else if (!o) left = null;
   const at = document.activeElement; if (o && $('#home').contains(at)) cameFrom = at; const own0 = o && PAGE[o.kind]; if (own0 && own0 !== page) setPage(own0); if (!o && S.ahead) { S.ahead = false; goLive(); }
-  S.sel = o; S.follow = false; if (flights.leave(o && o.hex)) { S.planes.list = mix(S.planes.list); trails(); } unlink(); set($('#card-x'), byLink(o) ? tr("What's over you?") : tr('Back')); $('#card').classList.toggle('sent', byLink(o)); $('#card-share').hidden = !o || !['sat', 'plane', 'rocket'].includes(o.kind); if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); }
+  if (S.sel && S.sel.film && S.sel !== o) S.sel.film.stop(); S.sel = o; S.follow = false; if (flights.leave(o && o.hex)) { S.planes.list = mix(S.planes.list); trails(); } unlink(); set($('#card-x'), byLink(o) ? tr("What's over you?") : tr('Back')); $('#card').classList.toggle('sent', byLink(o)); $('#card-share').hidden = !o || !['sat', 'plane', 'rocket'].includes(o.kind); if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); earth.strip(o && o.moon); }
   const own = marks.owns(o), putting = !!o && o.kind === 'put'; $('#home').hidden = !!o; $('#card').hidden = !o || own; $('#mark').hidden = !own || putting; $('#put').hidden = !putting; $('#pin').classList.toggle('on', putting);
   const was = onCard; onCard = o && JSON.stringify([o.kind, o.i, o.hex, o.id, o.lat, o.lon]);
   const html = document.documentElement.classList, shape = putting ? 'put' : o && o.kind === 'plane' ? 'plane' : ''; html.toggle('putting', putting); html.toggle('flight', shape === 'plane'); if (shape !== S.shape) { S.shape = shape; if (shape !== 'plane') even(); } // a plane's card stands a little higher, so that both airports are seen
@@ -571,10 +590,14 @@ function paintCard() {
     const q = rocketOf(o.id); if (!q) return select(null); const p = T.toPlace(S.spot, q.lat, q.lon), d = q.t - real(), over = launch.isOver(q); rocket = q; pic = [rocketThing(rocketName(q))]; title = rocketName(q); what = (cargo(q) ? cargo(q) + '. ' : '') + (over || d < -60000 ? tr('From {0}.', padName(q)) : tr('It lifts off from {0}.', padName(q))); if (!gone(q)) see = T.seeRocket(p.km, p.az, q.t, S.spot); st = launch.status(q, real());
     const held = launch.isHeld(q); f.push(timed(q) && !held ? [d > 0 ? tr('Lifts off in') : launch.isOff(q) ? tr('Lifted off') : tr('Planned lift-off'), d > -864e5 && !over ? (d > 0 ? countdown(d) : tr('{0} ago', countdown(d))) : ''] : ['', ''], [over ? tr('Lifted off') : held ? tr('Was planned for') : tr('Your time'), q.exact === 'DAY' ? tr('{0}, time not set', launchDay(q)) : [launchDay(q), ...[].concat(launchTime(q))].join(' ')], [tr('From you'), W.far(p.km)], [tr('Direction'), W.cap(W.wind(p.az))], [tr('By'), q.by || '']); src = `${over ? '' : tr('Launch times change often.') + ' '}${tr('Data: {0}.', 'Launch Library')}`;
     fo.hidden = !(d > 0 && timed(q)) || held; o.remind = { t: q.t, a: tr('{0} lifts off', title), b: `${what} ${tr('Launch times change often, so look again before it starts.')}`, pic: pic[0] };
+  } else if (o.moon) {
+    const c = o.moon, n = near(o.lat, o.lon), left = c.t - real(); title = tr('The space station crosses the Moon'); what = `${dayWord(c.t)}, ${W.hms(c.t)}${o.away ? ' ' + tr('(your time)') : ''}. ${n && (o.away || !c.inside) ? (n.km < 3 ? n.name : tr('Near {0}', n.name)) + '. ' : ''}`; if (moonpic) { if (!o.away) what += W.strip(c, only()) + '. '; what += moonpic.takes(c); tale = moonpic.sight(c); f.push(...moonpic.facts(c, o.away ? '' : T.cloudWords(cloud(c.t)))); o.remind = { ...moonpic.reminder(c), pic: S.things[S.sats.ids.indexOf(c.id)] }; }
+    st = Math.abs(left) < 3000 ? { head: tr('Look now'), say: '' } : left > 0 && left < 36e5 ? { head: tr('In {0} min', `${Math.floor(left / 6e4)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`), say: '' } : left < 0 ? { head: '', say: tr('That is over.') } : null; fo.hidden = left < 6e4;
+    src = tr('The place is right to about a kilometre and the time to about a second. Look again on the day itself: when the station fires its engines, the strip moves.') + ' ' + tr('Photo of the Moon and the station: {0}.', 'NASA/Joel Kowsky');
   } else if (o.kind === 'place') { const n = near(o.lat, o.lon); title = n ? (n.km < 3 ? n.name : tr('Near {0}', n.name)) : tr('This place'); o.name = n ? (n.km < 3 ? n.en : 'Near ' + n.en) : 'This place'; what = `${n ? n.country + '. ' : ''}${o.lat.toFixed(4)}, ${o.lon.toFixed(4)}.`; f.push([tr('From you'), W.far(T.toPlace(S.spot, o.lat, o.lon).km)]); }
-  const pb = $('#card-pic'); pb.hidden = !pic; if (pic) show(pb, pic[0], Math.round(Math.min(170, $('#sheet').clientWidth * .4)), 112, pic[1]);
+  const pb = $('#card-pic'); pb.hidden = !pic; if (o.pic) { pb.hidden = false; if (pb.firstChild !== o.pic) { pb.thing = o.pic; pb.replaceChildren(o.pic); } } else if (pic) show(pb, pic[0], Math.round(Math.min(170, $('#sheet').clientWidth * .4)), 112, pic[1]);
   set($('#card-t'), title); set($('#card-w'), what); set($('#card-m'), tale); $('#card-m').hidden = !tale; const h = $('#card-h'); h.hidden = !st || !(st.head || st.say); if (st) { set(h.firstChild, st.head); set(h.lastChild, st.say); } const s = $('#card-s'); set(s, see ? see.why + (see.yes ? '' : '.') : ''); s.classList.toggle('yes', !!(see && see.yes));
-  go.textContent = o.kind === 'place' ? tr('Put a marker here') : tr('Point me to it'); go.hidden = o.kind === 'rocket' || (o.kind !== 'place' && !(hand() && r && r.alt > 0)); // nobody can point at what is below the horizon
+  go.textContent = o.moon ? (o.moon.t < real() - 3000 ? tr('Find the next one') : tr('How to film it')) : o.kind === 'place' ? tr('Put a marker here') : tr('Point me to it'); go.hidden = o.kind === 'rocket' || (o.kind !== 'place' && !(hand() && r && r.alt > 0)); // nobody can point at what is below the horizon
   air.paintTrip($('#card-trip'), trip, t); tall($('#card-trip')); const cw = $('#card-way'); cw.hidden = $('#card-trip').hidden; if (!cw.hidden) set(cw, o.whole ? tr('Back to the plane') : tr('Show the whole way'));
   const dl = $('#card-f'), rowsF = f.filter((q) => q[1]); if (dl.children.length !== rowsF.length || dl.dataset.k !== rowsF.map((q) => q[0]).join()) { dl.replaceChildren(); dl.dataset.k = rowsF.map((q) => q[0]).join(); for (const [a] of rowsF) { const d = el('div'); d.append(el('dt', '', a), el('dd')); dl.append(d); } }
   rowsF.forEach((q, i) => set(dl.children[i].lastChild, q[1])); set($('#card-src'), src); if (rocket) launch.paint($('#card-more'), rocket, real(), title); else if (crew) launch.aboard($('#card-more')); else launch.clear($('#card-more'));
@@ -587,7 +610,7 @@ let tallest = 0; function tall(trip) {
 // Is this ship at its station? Both orbits are known to a few kilometres.
 function moored(i) { const v = earth.satAt(i); return !!v && S.stations.some((k) => { const q = earth.satAt(k); return !!q && Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]) * EARTH_KM < 30; }); }
 const countdown = (ms) => { const s = Math.abs(Math.round(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, p = (v) => String(v).padStart(2, '0'); return d ? tr('{0} d {1} h', d, h) : `${h}:${p(m)}:${p(s % 60)}`; };
-function paintFollow() { $('#card-follow').textContent = S.sel && S.sel.kind === 'rocket' ? tr('Remind me') : S.sel && S.sel.kind === 'place' ? tr("See what's above") : (S.sel && S.sel.kind === 'plane' ? flights.has(S.sel.hex) : S.follow) ? tr('Stop following') : tr('Follow it'); }
+function paintFollow() { $('#card-follow').textContent = S.sel && (S.sel.kind === 'rocket' || S.sel.moon) ? tr('Remind me') : S.sel && S.sel.kind === 'place' ? tr("See what's above") : (S.sel && S.sel.kind === 'plane' ? flights.has(S.sel.hex) : S.follow) ? tr('Stop following') : tr('Follow it'); }
 
 /* ---------- sharing ---------- */
 // The name of a satellite in a link: the same in every language, and it leads back to exactly this one. Else its number in the catalogue.
@@ -621,7 +644,7 @@ function wantTags() {
   if (s && s.kind === 'sat' && !((S.stations || []).includes(s.i) && S.layer === 'sats')) out.push({ id: 'pick', cls: 'pick', a: satTitle(s.i).title, b: '', v: () => { const v = earth.satAt(s.i); return v && earth.flat(v); }, gap: () => earth.most * big(S.things[s.i]) * .5 + 6, top: 5 });
   if (s && s.kind === 'plane') out.push({ id: 'pick', cls: 'pick', a: s.title || '', b: '', v: () => placeOf(s, now()), gap: () => Math.max(32, earth.plane) * .6 + 6, top: 5 });
   if (s && s.kind === 'plane' && s.trip) { const { from, to, up, at, late } = s.trip, near = earth.map.getZoom() > 7.5; for (const [id, q, b] of [['from', from, up ? tr('took off {0}', W.hm(up)) : ''], ['to', to, at && !late ? tr('about {0}', air.clock(at, now())) : '']]) if (q) out.push({ id, cls: 'pad', a: air.port(q), b: near ? '' : b, v: () => onGlobe(q.lat, q.lon), top: 3, any: q }); }
-  if (s && s.kind === 'place') out.push({ id: 'pick', cls: 'pad pick', a: tr('This place'), b: '', v: () => placeOf(s), top: 5 });
+  if (s && s.kind === 'place') out.push({ id: 'pick', cls: 'pad pick', a: s.moon ? tr('Middle of the strip') : tr('This place'), b: '', v: () => placeOf(s), top: 5 });
   out.push(...marks.tags());
   const pads = new Map(); if (S.layer === 'rockets') for (const q of soon()) { const k = q.lat.toFixed(1) + q.lon.toFixed(1); if (!pads.has(k) && pads.size < 5) pads.set(k, q); } if (s && s.kind === 'rocket') { const q = rocketOf(s.id); if (q) pads.set(q.lat.toFixed(1) + q.lon.toFixed(1), q); }
   for (const [k, q] of pads) out.push({ id: 'pad' + k, cls: 'pad' + (s && s.id === idOf(q) ? ' pick' : ''), a: rocketName(q), b: launch.isHeld(q) ? tr('countdown stopped') : Math.abs(q.t - real()) < 36e5 * 24 && timed(q) ? (q.t > real() ? tr('in {0}', countdown(q.t - real())) : tr('{0} ago', countdown(q.t - real()))) : launchDay(q), v: () => onGlobe(q.lat, q.lon), top: 1 });
@@ -805,9 +828,9 @@ function controls() {
   }
   $('#exact').onclick = () => exact(); $('#up-go').onclick = () => goUp(0); $('#more').onclick = () => { S.most = S.most > 4 ? 4 : 15; $('#more').textContent = S.most > 4 ? tr('Show fewer') : tr('Show more'); paintNow(); }; $('#next-more').onclick = () => { S.nextMost = S.nextMost > 3 ? 3 : 8; $('#next-more').textContent = S.nextMost > 3 ? tr('Show fewer') : tr('Show more'); paintNext(); };
   const toMap = () => { if (!wide()) $('#scroll').scrollTo({ top: 0, behavior: 'smooth' }); }; // on a phone the card may lie over what the button changes
-  $('#card-x').onclick = () => { if (byLink(S.sel)) { tab('sats'); home(); } else back(); }; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket') return ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, S.sel.name); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.has(S.sel.hex); if (on && !member($('#card-t').textContent, () => { if (S.sel && S.sel.kind === 'plane' && !flights.has(S.sel.hex)) $('#card-follow').click(); })) return; if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
+  $('#card-x').onclick = () => { if (byLink(S.sel)) { tab('sats'); home(); } else back(); }; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket' || S.sel.moon) return S.sel.remind && ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, S.sel.name); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.has(S.sel.hex); if (on && !member($('#card-t').textContent, () => { if (S.sel && S.sel.kind === 'plane' && !flights.has(S.sel.hex)) $('#card-follow').click(); })) return; if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
   $('#card-way').onclick = () => { if (S.sel.whole) { S.sel.whole = false; const v = placeOf(S.sel, now()), g = v && offGlobe(v); if (g) flyTo({ center: [g.lon, g.lat], zoom: 8, duration: 1100 }); } else wholeWay(); paintCard(); toMap(); };
-  $('#card-go').onclick = () => { if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
+  $('#card-go').onclick = () => { if (S.sel.moon) location.href = `${lang === 'en' ? '' : lang + '/'}moon.html${S.sel.moon.t < real() - 3000 ? '' : '#film'}`; else if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
   for (const id of ['card-share', 'share-sky']) $('#' + id).prepend(draw(ICON.share, '0 0 20 20').s); $('#card-share').onclick = () => share(S.sel); $('#share-sky').onclick = $('#share-more').onclick = () => share(null);
   for (const k of ['touchstart', 'wheel']) $('#scroll').addEventListener(k, calm, { passive: true }); // now somebody scrolls by hand
   pull($('#scroll'), $('#sheet'), { active: () => !wide(), rests: () => [0, $('#space').offsetHeight] });

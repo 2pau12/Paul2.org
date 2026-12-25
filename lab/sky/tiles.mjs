@@ -68,7 +68,7 @@ export const ODD = {
 const FAR = 4, WORLD = 2; // up to this zoom; goes up by one when they change, because browsers keep them for a week
 export const loader = (get) => async (request, abort) => {
   const [address, q] = request.url.split('?'), url = address.replace(/^thin:/, 'https:'), [, z, x, y] = /(\d+)\/(\d+)\/(\d+)\.\w+$/.exec(url);
-  if (z <= FAR) try { return await get({ ...request, url: new URL(`art/world/${z}/${x}/${y}.pbf?${WORLD}`, import.meta.url).href }, abort); } catch (e) { if (abort && abort.signal.aborted) throw e; } // not there: then the large one
+  if (z <= FAR) try { return await get({ ...request, url: new URL(`/art/world/${z}/${x}/${y}.pbf?${WORLD}`, import.meta.url).href }, abort); } catch (e) { if (abort && abort.signal.aborted) throw e; } // not there: then the large one
   const r = await get({ ...request, url }, abort); return r.data ? { ...r, data: thin(r.data, +z, wishesOf(q)) } : r;
 };
 

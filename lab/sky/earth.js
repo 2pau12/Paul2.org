@@ -1,6 +1,6 @@
 // The Earth you can turn and zoom, from space down to your street, with everything that moves above it.
 // The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
-import * as ML from './vendor/map/maplibre-gl.mjs';
+import * as ML from '/vendor/map/maplibre-gl.mjs'; // from the top, because this file has another address in every version (own_address in server/p2sky.py)
 import { loader, ODD } from './tiles.mjs';
 import * as S from './lib/satellite.js';
 import * as A from './lib/astronomy.js';

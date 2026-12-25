@@ -173,7 +173,7 @@ const heard = (e) => {
   else if (m.is === 'error') { console.warn('satellites:', m.of, m.text); bug(`satellites, ${m.of}: ${m.text}`); if (m.of === 'load') noSats(); }
 };
 function calculator() { // works out where all satellites are, beside the page. If its program didn't come, or it breaks, the next try starts a new one.
-  if (worker) worker.terminate(); const w = worker = new Worker('sats-worker.js', { type: 'module' }); w.onmessage = heard; w.onerror = (e) => { if (w !== worker) return; bug('satellites: ' + (e.message || 'their program did not load'), `${e.filename}:${e.lineno}:${e.colno}`); worker.broken = true; S.waiting = ''; noSats(); };
+  if (worker) worker.terminate(); const w = worker = new Worker(new URL('./sats-worker.js', import.meta.url), { type: 'module' }); w.onmessage = heard; w.onerror = (e) => { if (w !== worker) return; bug('satellites: ' + (e.message || 'their program did not load'), `${e.filename}:${e.lineno}:${e.colno}`); worker.broken = true; S.waiting = ''; noSats(); };
 }
 calculator();
 function pics() { // which picture and how large. The stations are drawn on top of the others, and what is docked to them is part of them.

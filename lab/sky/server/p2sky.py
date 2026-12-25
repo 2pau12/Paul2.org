@@ -24,7 +24,8 @@ nothing about visitors is written down, only how many new accounts there are in 
 as its own user and can't open the account database: PocketBase tells it who a login belongs to.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
-itself any more would have to be repaired on the server by hand.
+itself any more would have to be repaired on the server by hand. When it is about how often a source
+is asked, run tools/monthtest.py too: do the planes last until the end of the month?
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
@@ -57,6 +58,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -139,8 +141,8 @@ ASKED, kept = os.path.join(DIR, "asked.json"), {"text": ""}
 
 
 def keep_asked():
-    """Writes down how often each source was asked (nothing else), so that a restart can't make us ask more than is allowed."""
-    out = {}
+    """Writes down how often each source was asked and what is left of its month (nothing else), so that a restart can't make us ask more than is allowed."""
+    out = {"month": {s.name: s.month for s in list(SOURCES) if s.month}}
     for s in list(SOURCES):
         b = out[s.name] = {}
         with s.lock:
@@ -161,6 +163,21 @@ def asked_before(name):
         return []
 
 
+def month_before(name):
+    try:
+        with open(ASKED) as f:
+            since, most, used = json.load(f)["month"][name]
+        return [float(since), int(most), int(used)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def month_of(t):
+    """The first second of a month and of the next one. FlyItalyADSB counts by the clock of Greenwich."""
+    d = datetime.fromtimestamp(t, timezone.utc)
+    return [datetime(d.year + m // 12, m % 12 + 1, 1, tzinfo=timezone.utc).timestamp() for m in (d.month - 1, d.month)]
+
+
 AREA, MARK, ONE, WIDE, TV = 0, 1, 2, 3, 4  # what a request is for: an area somebody looks at, an area with markers, a single flight, a piece of the map seen from farther away, an area with a board that stays on all day
 ONES = 110                 # so many of a day's requests may be about single flights
 
@@ -170,47 +187,105 @@ class Source:
 
     def __init__(self, name, gap, minute, day, url, headers=None, box="", wide=0, keep=0, boards=40):
         self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
-        self.asked, self.rest = asked_before(name), 0  # asked: (when, what for), what for: AREA, MARK, ONE, WIDE or TV
+        self.asked, self.rest = deque(asked_before(name)), 0  # asked: (when, what for) of the last 24 hours, what for: AREA, MARK, ONE, WIDE or TV
+        self.n = [sum(q[1] == k for q in self.asked) for k in (AREA, MARK, ONE, WIDE, TV)]  # how many of them were for what
         self.box, self.wide, self.keep = box, wide, keep  # the address for a piece of the map (without one: around its middle), how many of a day's requests may be about those, and how many of a minute's they always leave for the areas
         self.boards = boards  # how many of a day's requests the boards may use
+        self.usual = self.easy, self.easy_wide, self.easy_boards = day, wide, boards  # easy: so many of a day's requests are used at full speed, those above it slowly, see plan()
+        self.month, self.heard = month_before(name), 0  # month: [since when, how many it holds, how many are used], for a source that says so; heard: when it did
         self.share, self.ones = 0, ONES  # how many of a day's requests belong to the markers, and how many may be about single flights
         self.lock, self.tight, self.hungry = threading.Lock(), 0, 0  # tight: when an area had to wait because the minute was full; hungry: when that happened to somebody who missed most of the planes on the map
         self.failed, self.wide_rest = 0, 0           # pieces of the map: how often in a row it didn't work, and until when they are left alone
         self.no_time, self.no = 0, []                # no_time: how often in a row it was too busy for the rest; no: what it said when it sent no planes, see note()
 
     def may(self, what=0, room=1.0):
-        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. room: how much of a minute's requests for the map this one may use, see FIRST."""
+        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. room: how much of a minute's requests for the map this one may use, see FIRST. For a board: 1 when it still has planes to show, more when somebody waits for the first ones."""
         t = time.time()
         with self.lock:
-            self.asked = [q for q in self.asked if q[0] > t - 86400]
-            n = [sum(q[1] == k for q in self.asked) for k in (AREA, MARK, ONE, WIDE, TV)]
-            full = n[MARK] >= self.share if what == MARK else n[AREA] + n[ONE] + n[WIDE] + n[TV] >= self.day - self.share or (what == TV and n[TV] >= self.boards) or (what == ONE and n[ONE] >= self.ones) or (what == WIDE and n[WIDE] >= self.wide)
-            last = [q[1] for q in self.asked if q[0] > t - 60]
+            n, last = self.today(t), [q[1] for q in self.recent(t)]
+            self.plan(t)
+            full = len(self.asked) >= self.day or (n[MARK] >= self.share if what == MARK else n[AREA] + n[ONE] + n[WIDE] + n[TV] >= self.day - self.share or (what == TV and n[TV] >= self.boards) or (what == ONE and n[ONE] >= self.ones) or (what == WIDE and n[WIDE] >= self.wide))
             if what == WIDE:  # the areas come first: these get what is left of a minute, and never all of it
-                left = 1 - n[WIDE] / max(1, self.wide)
-                most = min(self.minute - max(self.keep, last.count(AREA) + 2) - last.count(MARK) - last.count(TV), 99 if left > .4 else 12 if left > .15 else 6)  # little left of the day's: slower, so that it lasts
+                left = 1 - n[WIDE] / max(1, self.easy_wide)
+                most = min(self.minute - max(self.keep, last.count(AREA) + 2) - last.count(MARK) - last.count(TV), 99 if left > .4 else 18 if room >= FIRST else 12 if left > .15 else 6)  # little left of an easy day: slower, so that it lasts. Hardly slower for the planes somebody misses
                 full = full or last.count(WIDE) >= most * room or t - self.tight < 10 or t < self.wide_rest
-            busy = sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1) - (8 if what == TV else 0)  # a board can wait: some of every minute stays free for the people at the map
+            busy = sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1) - (8 if what == TV and room <= 1 else 0)  # a board can wait: some of every minute stays free for the people at the map
             if busy and what in (AREA, MARK):
                 self.tight = t
-            if t < self.rest or len(self.asked) >= self.day or busy or full:
+            if t < self.rest or busy:
                 return False
+            if full:
+                if not self.month or what != AREA or t - self.heard < 600:
+                    return False
+                self.heard = t  # what we know about its month is old: one question every ten minutes brings new numbers, so a wrong one can't stop the planes for good
             self.asked.append((t, what))
+            n[what] += 1
+            if self.month:
+                self.month[2] += 1  # until its answer says it exactly
             return True
+
+    def today(self, t):
+        """How many requests of the last 24 hours were for what. It needs the lock."""
+        while self.asked and self.asked[0][0] <= t - 86400:
+            self.n[self.asked.popleft()[1]] -= 1
+        return self.n
+
+    def recent(self, t):
+        """The requests of the last minute. It needs the lock."""
+        out = []
+        for q in reversed(self.asked):
+            if q[0] <= t - 60:
+                break
+            out.append(q)
+        return out
+
+    def told(self, h, sent):
+        """Every answer of FlyItalyADSB says what our plan holds and how much of the month is used."""
+        try:
+            minute, most, used = (int(h.get("X-FIA-" + k)) for k in ("Limit-Per-Min", "Quota-Month", "Used-Month"))
+        except (TypeError, ValueError):
+            return
+        t, (since, _) = time.time(), month_of(sent)
+        if 10 <= minute <= 10000 and 10000 <= most <= 1e9 and used >= 0 and month_of(t)[0] == since:  # an answer from just before midnight would count for the wrong month
+            with self.lock:
+                self.month, self.heard, self.minute = [since, most, used], t, min(minute, 300) - 2
+
+    def plan(self, t):
+        """How many requests the last 24 hours may hold. What quiet days leave over of a month is there for a day on which many people come, and every day to come keeps enough for the usual visitors, so the planes never stop. The more is used, the slower: then screens that stay on all day can't use up a month either. It needs the lock."""
+        if not self.month:
+            return
+        since, end = month_of(t)
+        if since > self.month[0]:
+            self.month = [since, self.month[1], 0]  # it counts from 0 again
+        most, days = self.month[1], (end - t) / 86400
+        k, left = min(5, most / 300_000), .97 * most - self.month[2]  # k: the usual numbers are made for 300,000 a month
+        day, wide, boards = (x * k for x in self.usual)
+        even, spare = max(0, left / max(1, days)), max(0, left - 5000 * k * days)  # even: when every day gets the same; spare: what nobody misses later
+        more = spare / max(1, days)
+        self.day = int(min(self.minute * 1440, max(even, min(5000 * k + 8 * more, len(self.asked) + spare))))  # after a week full of visitors it gets less bit by bit, not from one day to the next
+        less = min(1, self.day / day)  # a month that is nearly used up: less of everything
+        self.wide, self.boards = int(self.day * wide / day * less), int(boards * less + min(2 * boards, 2 * more))  # boards stay on for weeks, so they get only a part of what nobody misses
+        slow = min(less, even / max(1, len(self.asked)))
+        self.easy, self.easy_wide, self.easy_boards = int(day * slow), int(wide * slow), int(boards * slow)
+
+    def soon(self):
+        """Is it only this minute that is full? Then somebody who has no planes yet may ask again in a moment."""
+        return time.time() >= self.rest and len(self.asked) < self.day
 
     def left(self):
         """How much of a day's requests for the map is still there, 0 to 1."""
-        return 1 - sum(q[1] == WIDE for q in list(self.asked)) / max(1, self.wide)
+        return 1 - self.n[WIDE] / max(1, self.easy_wide)
 
     def calm(self):
-        """The same as pace, for boards. They stay on all day, so they have requests of their own and share them: the more areas with boards, the longer each of them waits. The people at the map never notice."""
+        """The same as pace, for boards. They stay on all day, so they have requests of their own and share them: the more areas with boards, the longer each of them waits. The people at the map never notice. What a month has left over keeps the planes of many boards young enough, it doesn't make them any faster."""
         t = time.time()
-        return max(60, sum(t - r.board < BOARD + 60 for r in list(regions.values())) * 86400 / self.boards)
+        many = 86400 * sum(t - r.board < BOARD + 60 for r in list(regions.values()))
+        return max(60, min(many / max(1, self.easy_boards), max(BOARD - 60, many / max(1, self.boards))))
 
     def pace(self):
         """Seconds between two looks at the same area: slower when most of today's requests are used, when many areas are looked at or when the map misses planes, never so slow that planes go missing."""
-        n, t = [q[1] for q in list(self.asked)], time.time()
-        used = (n.count(AREA) + n.count(ONE)) / max(1, self.day - self.share - n.count(WIDE) - n.count(TV))
+        n, t = self.n, time.time()
+        used = (n[AREA] + n[ONE]) / max(1, self.easy - self.share - n[WIDE] - n[TV])
         many = sum(t - r.wanted < 60 for r in list(regions.values()))
         return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - (14 if t - self.hungry < 45 else 4))))
 
@@ -230,7 +305,8 @@ class Source:
         """Remembers for a day what came instead of planes and how many questions there were just before, so that the reason can be found. The last two: how often the same was asked again, and did that work?"""
         t = time.time()
         with self.lock:
-            e = [int(t), what, " ".join(re.sub(r"<[^>]*>|fia_\w+|[^\w .,:'-]", " ", said).split())[:140], [sum(q[0] > t - k for q in self.asked) for k in (1, 10, 60)], 0, False]
+            last = self.recent(t)
+            e = [int(t), what, " ".join(re.sub(r"<[^>]*>|fia_\w+|[^\w .,:'-]", " ", said).split())[:140], [sum(q[0] > t - k for q in last) for k in (1, 10, 60)], 0, False]
             self.no = [x for x in self.no if x[0] > t - 86400][-1999:] + [e]
         return e
 
@@ -240,12 +316,14 @@ class Source:
         return {"times": [sum(x[1] in k for x in no) for k in ((AREA, MARK, TV), (ONE,), (WIDE,))], "then_it_worked": sum(x[5] for x in no), "last": no[-6:]}
 
     def send(self, url, what):
+        t = time.time()
         try:
             s, b, h = get(url, self.headers, 12)
         except Exception as e:  # nobody answered: leave it alone for a while, so that not everybody has to wait for it
             self.note(what, type(e).__name__)
             self.leave(60, what)
             raise
+        self.told(h, t)
         return s, b, h, self.note(what, f"{s} after {after(h)} s: {b[:400].decode('utf-8', 'replace')}") if s != 200 and not (s == 404 and "/trace/" in url) else None
 
     def fetch(self, url, what=AREA, again=False):
@@ -383,7 +461,7 @@ def refresh(r, gap=None, what=AREA, fair=None):
                 return
             if fair and not fair():
                 return
-            if not s.may(what):
+            if not s.may(what, NOTHING if t - r.t > BOARD else 1):
                 continue
             r.tried, fair = t, None  # the second source doesn't count as one more wish of this visitor
             try:
@@ -418,6 +496,7 @@ def fair_for(ip, hour=400, minute=14, what=""):
 
 
 BOARD = 300  # seconds: older planes aren't passed on to a board either
+NOTHING = 2  # a board has no planes to show, see Source.may
 
 
 def planes(lat, lon, ip="", board=False):
@@ -435,7 +514,7 @@ def planes(lat, lon, ip="", board=False):
     now = time.time()
     gap = next((s.calm() if board else s.pace() for s in SOURCES if s.name == r.src), 20)
     ok = now - r.t < (BOARD if board else 75)
-    head = {"now": int(now * 1000), "src": r.src, "ok": ok, "mid": [round(r.lat, 3), round(r.lon, 3)], "wait": int(max(4, min(BOARD if board else 60, r.t + gap - now + .5 if ok else 30)) * 1000)}
+    head = {"now": int(now * 1000), "src": r.src, "ok": ok, "mid": [round(r.lat, 3), round(r.lon, 3)], "wait": int(max(4, min(BOARD if board else 60, r.t + gap - now + .5 if ok else 8 if any(s.soon() for s in SOURCES) else 30)) * 1000)}
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b"," + (r.text if ok else b'"planes":[]') + b"}"
 
 
@@ -582,7 +661,7 @@ def wide(want, ip="", look=False):
         fresh = lambda: [c for c, v in mine if c.t and c.v != v and time.time() - c.t < SHOWN]  # noqa: E731
         while not look and not fresh() and any(c.busy for c, _ in mine) and time.time() < now + 3:
             cells_new.wait(now + 3 - time.time())
-        t, new, busy, ok = time.time(), fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and sum(q[1] == WIDE for q in list(s.asked)) < s.wide  # not ok: the page asks for the area in the middle of the map instead
+        t, new, busy, ok = time.time(), fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and s.n[WIDE] < s.wide  # not ok: the page asks for the area in the middle of the map instead
         many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
         wait = .15 if busy else 30 if not ok else more or max(5, min([20] + [(c.t + c.gap(many) if c.t >= c.tried else c.tried + 15.2) - t for c, _ in mine if c.t or c.tried]))
         n = expected([c for c, _ in mine], t)
@@ -615,7 +694,7 @@ def ahead():
         if any(now - c.wanted < 30 and now - c.t >= SHOWN and worth(c.key, now) >= 5 for c in cells.values()):
             return  # somebody still sees empty cells: those come first
         looks = any(now - q[2] < 300 for q in here) or any(now - c.wanted < 60 for c in cells.values())
-        if not s or not usual or not (looks or new) or sum(q[1] == WIDE for q in list(s.asked)) > s.wide / (2 if looks else 4):
+        if not s or not usual or not (looks or new) or s.n[WIDE] > s.easy_wide / (2 if looks else 4):
             return
         here += new
         tidy_cells(now)
@@ -957,7 +1036,7 @@ def keep_far(rows, t):
 def flights(hexes, ip=""):
     """The planes somebody follows. Everybody's are asked for in one question: every three minutes, every minute when one is low, less often when most of a day's requests are used."""
     t, s = time.time(), SOURCES[-1]
-    left = s.ones - sum(q[1] == ONE for q in list(s.asked))
+    left = s.ones - s.n[ONE]
     slow = 1 if left > s.ones / 2 else 2 if left > s.ones / 5 else 4
     heard = lambda h: (newest(h) or [0] * 12)[11] / 1000  # noqa: E731
     pause = lambda h: slow * (60 if (newest(h) or [99999] * 8)[7] < 12000 else 180)  # noqa: E731
@@ -1920,8 +1999,8 @@ def mark_regions():
     write_watched()
     todo = {id(r): r for r in (region_of(m["lat"], m["lon"]) for m in marks.list)}
     s = SOURCES[0]
-    gap = max(170, min(BRIDGE - 40, len(todo) * 86400 / (s.day / 2)))
-    s.share = min(s.day // 2, int(len(todo) * 86400 / gap))
+    gap = max(170, min(BRIDGE - 40, len(todo) * 86400 / max(1, s.easy / 2)))
+    s.share = min(s.easy // 2, int(len(todo) * 86400 / gap))
     for r in sorted(todo.values(), key=lambda r: r.t):
         refresh(r, gap=gap, what=MARK)
 
@@ -1965,9 +2044,13 @@ def memory():
 
 def status():
     """What works at the moment. Open to everybody, so no places and no names in it."""
-    t = time.time()
+    t, n = time.time(), {}
+    for s in list(SOURCES):
+        with s.lock:
+            n[s.name] = list(s.today(t))
+    first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(),
-            "asked_today": {s.name: len([q for q in s.asked if q[0] > t - 86400]) for s in SOURCES}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), sum(q[1] == TV for q in list(SOURCES[0].asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[0].asked)), sum(t - c.t < SHOWN for c in list(cells.values())), sum(q[1] == WIDE for q in list(SOURCES[-1].asked))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"]}
+            "asked_today": {k: sum(v) for k, v in n.items()}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), first[TV]], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"]}
 
 
 def launches_job():

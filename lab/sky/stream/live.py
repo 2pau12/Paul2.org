@@ -9,7 +9,6 @@ AHEAD = 12
 # places with many planes and good reception; the third number: about how far they are spread
 AREAS = [(50.5, 6), (48.5, 2), (52, 0), (41, 2), (45, 10), (40, 33), (26, 54), (24.5, 47), (35, 138), (33.5, 131), (37, 127), (19.5, 73), (28, 77), (2, 103), (13.5, 101), (22.5, 114), (-33.5, 151), (-37, 145), (40.5, -74), (33.7, -84.4), (41.8, -87.8), (32.8, -97), (34, -118), (37.6, -122), (47.4, -122), (43.6, -79.4), (19.4, -99), (25.8, -80.3), (4.7, -74), (-23.5, -46.6), (-34.6, -58.4), (-26, 28), (30, 31), (59.5, 18), (55.6, 12.6), (38, 23.8), (44.4, 26.1), (52.2, 21), (40.4, -3.7), (38.7, -9.1)]
 TOWNS = ['London', 'Paris', 'New York City', 'Tokyo', 'Istanbul', 'Madrid', 'Barcelona', 'Rome', 'Berlin', 'Amsterdam', 'Brussels', 'Bucharest', 'Vienna', 'Athens', 'Lisbon', 'Dublin', 'Stockholm', 'Copenhagen', 'Warsaw', 'Los Angeles', 'Chicago', 'Miami', 'Toronto', 'Mumbai', 'Delhi', 'Singapore', 'Bangkok', 'Hong Kong', 'Seoul', 'Sydney', 'Melbourne', 'Dubai', 'Cairo', 'Johannesburg', 'São Paulo', 'Buenos Aires', 'Mexico City', 'San Francisco', 'Seattle', 'Atlanta', 'Dallas', 'Milan', 'Munich', 'Zürich', 'Osaka']
-FAMOUS = [(20580, 'Hubble', ['The famous space telescope,', 'up there since 1990.'], 'hubble', 'You are flying with'), (48274, 'Tiangong', ['The Chinese space station.', 'People live on board.'], 'tiangong', 'You are flying with')]
 ORDER = ['plane', 'station', 'plane', 'town', 'rocket', 'plane', 'named', 'town', 'everything']
 class Live(Program):
     def __init__(s, show, now):
@@ -77,10 +76,10 @@ class Live(Program):
         S = s.show.sats; i = S.index.get(25544)
         return s.ready(Station(i, 'iss', 34), t) if i is not None and s.good(i, t) > 0 else s.a_named(t)
     def a_named(s, t):
-        S = s.show.sats; L_ = [(S.name.index(k), FUNNY[k], SPIRE, 'lemur', 'A real satellite with this name') for k in FUNNY if k in S.name] + [(S.index[i], *r) for i, *r in FAMOUS if i in S.index]
+        S = s.show.sats; L_ = [(S.index[i], *r) for i, *r in FAMOUS if i in S.index]
         L_ = sorted((x for x in L_ if x[1] not in s.lately), key=lambda x: -min(70, s.good(x[0], t)) - random.random() * 30)
         if not L_: return None
-        i, title, story, pic, tag = L_[0]; s.lately.append(title); sc = Named(i, title, story, pic, 24); sc.tag = tag; sc.name = 'a satellite with a funny name' if pic == 'lemur' else title; return s.ready(sc, t)
+        i, title, story, pic, tag = L_[0]; s.lately.append(title); sc = Named(i, title, story, pic, 24); sc.tag = tag; sc.name = title; return s.ready(sc, t)
     def a_rocket(s, t):
         l = next((l for l in sorted(s.show.rockets, key=lambda l: l['t']) if l['t'] / 1000 > t + 40 and l['exact'] in ('SEC', 'MIN')), None); return s.ready(Rocket(l, 24), t) if l else None
     def a_everything(s, t): return s.ready(Everything(22, (random.uniform(-15, 40), light_lon(t))), t)
@@ -149,7 +148,7 @@ def main(out, W, H, fps, kbps, secs=None):
         t = base + n / fps; lead = t - time.time()
         if lead > AHEAD: time.sleep(min(.5, lead - AHEAD)); continue
         if pack.poll() is not None: raise SystemExit('the packer stopped')
-        if lead < -30: raise SystemExit('much too slow')  # the computer slept or has far too much to do: begin anew
+        if lead < -30: print('much too slow', file=sys.stderr, flush=True); raise SystemExit(run.SLOW)  # the computer slept or has far too much to do: begin anew
         if lead < 2 and f is not None and n % 3: late += 1  # too slow: the last picture once more
         else:
             try: g = P.picture(t); f = g.tobytes(); bad = 0
@@ -159,7 +158,7 @@ def main(out, W, H, fps, kbps, secs=None):
                 if f is None or bad > fps * 3: raise
         pack.stdin.write(f); n += 1
         if time.time() - tell > 60:
-            j = {'at': int(time.time()), 'since': int(begun), 'version': os.environ.get('VERSION', ''), 'ahead': round(lead, 1), 'twice': late, 'drawing': round((time.process_time() - cpu) / (time.time() - tell), 2), 'memory': int(open('/proc/self/statm').read().split()[1]) // 256, 'waits': way.waits() >> 10, 'breaks': way.breaks, 'scene': type(P.parts[P.current()][2]).__name__, 'scenes': len(P.parts), 'load': round(os.getloadavg()[0], 2)}; tell = time.time(); cpu = time.process_time(); j.update(whole=Whole.now, most=Whole.most, past=run.past()); print(json.dumps(j), file=sys.stderr, flush=True)
+            j = {'at': int(time.time()), 'since': int(begun), 'version': os.environ.get('VERSION', ''), 'ahead': round(lead, 1), 'twice': late, 'drawing': round((time.process_time() - cpu) / (time.time() - tell), 2), 'memory': int(open('/proc/self/statm').read().split()[1]) // 256, 'waits': way.waits() >> 10, 'breaks': way.breaks, 'scene': type(P.parts[P.current()][2]).__name__, 'scenes': len(P.parts), 'load': round(os.getloadavg()[0], 2)}; tell = time.time(); cpu = time.process_time(); j.update(whole=Whole.now, most=Whole.most, past=run.past(), site=run.waits()); print(json.dumps(j), file=sys.stderr, flush=True)
             if note:
                 for name, b in (('stream.json', json.dumps(j).encode()), ('stream.jpg', cv2.imencode('.jpg', g, [1, 70])[1].tobytes())):
                     with open(f'{note}/{name}.new', 'wb') as h: h.write(b)

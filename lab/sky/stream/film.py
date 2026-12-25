@@ -2,8 +2,7 @@
 import sys, pickle, time, os, subprocess
 from show import *
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO, GROUND = os.path.dirname(HERE), os.environ.get('GROUND', '/opt/paul2/stream/ground/g2')
-FUNNY = {'LEMUR-2-TOMATOKECHUP': 'Tomatokechup', 'LEMUR-2-MYNAMEISJEFF': 'Mynameisjeff', 'LEMUR-2-SQUIRRELCOMM': 'Squirrelcomm', 'LEMUR-2-TARTIFLETTE': 'Tartiflette', 'LEMUR-2-THERMORAPTOR': 'Thermoraptor', 'LEMUR-2-NEUROSPICY': 'Neurospicy', 'LEMUR-2-WOBLER': 'Wobler', 'LEMUR-2-VALHALLA': 'Valhalla', 'LEMUR-2-STAR-FOX': 'Star-Fox'}
-SPIRE = ['So it stands in the satellite catalogue. The', 'company Spire follows ships and planes with', 'it and measures the weather.']
+FAMOUS = [(20580, 'Hubble', ['The famous space telescope,', 'up there since 1990.'], 'hubble', 'You are flying with'), (48274, 'Tiangong', ['The Chinese space station.', 'People live on board.'], 'tiangong', 'You are flying with')]
 def far(p): return earth.apart((p.a['lat'], p.a['lon']), (p.b['lat'], p.b['lon']))
 def light(t, la, lo): return math.degrees(math.asin(float(vec(la, lo) @ vec(*sun(t)))))
 def long_one(P, t, not_=()):
@@ -20,9 +19,8 @@ def catch(path, t0=None):
 def program(show, d, plan=None):
     show.chat = True; t = d['t']; show.sats = sky.Sats(d['sats']); show.crew = d['crew']; show.rockets = d['rockets']; show.earth(t); A = d['areas']; M = d['more']; sky.Plane.more = lambda s: None
     a, b = d.get('pick', ('europe', 'gulf')); town = d.get('town', ('Barcelona', 'town')); n = next(x for x in show.towns if x[0] == town[0]); l = next(l for l in sorted(show.rockets, key=lambda l: l['t']) if l['t'] / 1000 > t + 600 and l['exact'] in ('SEC', 'MIN'))
-    def good(i, t): p, v = show.sats.where(i, t); la, lo = [float(q) for q in latlon(p)]; w = show.below.at(la, lo); return light(t, la, lo) + (0 if 'Ocean' in w else 60)
-    f = d.get('funny') or max((k for k in FUNNY if k in show.sats.name), key=lambda k: min(good(show.sats.name.index(k), t + 125), 95)); print('named', f)
-    S = [Everything(13, (30, 5)), PlaneScene(M[a], A[a], 33), Station(show.sats.index[25544], 'iss', 26), PlaneScene(M[b], A[b], 31), Named(show.sats.name.index(f), FUNNY[f], SPIRE, 'lemur', 17), Town(n, A[town[1]], False, 22), Rocket(l, 17)]
+    i, title, story, pic, tag = FAMOUS[0]; famous = Named(show.sats.index[i], title, story, pic, 17); famous.tag = tag; famous.name = title
+    S = [Everything(13, (30, 5)), PlaneScene(M[a], A[a], 33), Station(show.sats.index[25544], 'iss', 26), PlaneScene(M[b], A[b], 31), famous, Town(n, A[town[1]], False, 22), Rocket(l, 17)]
     return Program(show, S, t)
 def cut(path, out, W, H, fps, a=0., b=None, still=False):
     d = pickle.load(open(path, 'rb')); show = Show(W, H, fps, REPO, GROUND); P = program(show, d); n = round((P.end - d['t']) * fps); i0, i1 = round(a * n), round((b if b is not None else 1.) * n)

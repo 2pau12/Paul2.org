@@ -1,4 +1,4 @@
-// What the pages that answer one question live have in common (above.js: plane.html and helicopter.html, tonight.js: station.html, starlink.html and light.html, liftoff.js: rocket.html).
+// What the pages that answer one question live have in common (above.js: plane.html and helicopter.html, tonight.js: station.html, starlink.html and light.html, liftoff.js: rocket.html, crew.js: astronauts.html).
 // Each page stands in its own language already. Only what changes is written by a script, and so is the place it answers for.
 export const html = document.documentElement, page = html.dataset.page, $ = (s) => document.querySelector(s);
 export const el = (tag, cls, ...x) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...x); return e; };
@@ -15,6 +15,16 @@ export async function load(...names) {
 // How far this device's clock is off, in milliseconds. The server says the time in whole seconds, so less than 2.5 of them count as right
 export async function clockOff() {
   try { const a = Date.now(), r = await fetch('data/zones.json', { method: 'HEAD', cache: 'no-store' }), b = Date.now(), off = Date.parse(r.headers.get('date')) + 500 - (a + b) / 2; return b - a < 4000 && Math.abs(off) > 2500 ? off : 0; } catch { return 0; }
+}
+
+// The program that knows all satellites, and their orbits from our server. heard(m) gets its answers, what comes back sends it questions.
+// What doesn't come (a tunnel, a lift) is asked for again, after 2 seconds, 4, 8 and so on. And every twelve hours there are new orbits, for a page that stays open.
+export function satellites(heard, failed = () => {}) {
+  let worker = null, orbits = null, tries = 0, got = 0; const later = (f) => { failed(); setTimeout(f, 1000 * Math.min(30, Math.pow(2, ++tries))); };
+  const give = () => { if (orbits) { const b = orbits.slice(0); worker.postMessage({ do: 'load', data: b }, [b]); } };
+  const start = () => { const w = worker = new Worker('sats-worker.js', { type: 'module' }); w.onmessage = ({ data }) => heard(data); w.onerror = (e) => { e.preventDefault(); w.terminate(); later(() => { start(); give(); }); }; };
+  const ask = () => fetch('live/sats.gz').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then((b) => { orbits = b; got = Date.now(); give(); }, () => later(ask));
+  start(); ask(); setInterval(() => { if (!document.hidden && got && Date.now() - got > 432e5) { got = 0; ask(); } }, 6e4); return (m) => worker.postMessage(m);
 }
 
 // The place the map knows, or the large city of the time zone. moved(spot): now, and whenever somebody picks another one. From then on the map and the board know it, too.

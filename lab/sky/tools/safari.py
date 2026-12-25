@@ -27,7 +27,7 @@ WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
-QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr", "light": "ro", "rocket": "de", "eclipse": "fr"}  # the pages that answer one question, each in another language
+QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr", "light": "ro", "rocket": "de", "eclipse": "fr", "astronauts": "ro"}  # the pages that answer one question, each in another language
 steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
@@ -421,6 +421,9 @@ def questions():
     there("/eclipse.html")
     step("The eclipse with the slider", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(4000); const r = document.querySelector('#run'), c = document.querySelector('#disc'), ink = () => c.toDataURL().length, top = [words('#run-t'), words('#run-p'), ink()]; r.value = 200; r.dispatchEvent(new Event('input')); await nap(300); return { head: words('#live-h'), top, then: [words('#run-t'), words('#run-p'), ink()], stops: words('#stops'), size: [c.clientWidth, c.width], wrong };",
          lambda x: "%" in x["head"] and x["top"][1] != x["then"][1] and x["top"][2] != x["then"][2] and x["wrong"] == [])
+    there("/astronauts.html")
+    step("The people in space and the small world", "await until(() => document.querySelector('.crew dl:not([hidden])'), 90000); const c = document.querySelector('#world'), was = words('#flown'), ink = c.toDataURL().length; await nap(4000); return { head: words('#live-h'), people: document.querySelectorAll('.crew li').length, facts: words('.crew dl'), was, now: words('#flown'), ink, size: [c.clientWidth, c.clientHeight, c.width, c.height], see: words('#see-s'), wrong };",
+         lambda x: x["people"] > 1 and str(x["people"]) in x["head"] and x["was"] != x["now"] and x["ink"] > 90000 and x["see"] and x["wrong"] == [], 150)
     crashes()
 
 

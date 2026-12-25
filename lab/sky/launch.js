@@ -1,7 +1,7 @@
 // What the card says about one rocket: late or not and why, the live video, what is on board, what this rocket is made for.
 import { nf, hm, cap, day } from './words.js';
 import { rocketStory } from './about.js';
-import { tr, town, named, lang, locale } from './tongue.js';
+import { tr, town, named, lang, locale, page } from './tongue.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const dayOf = (t) => new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
@@ -95,4 +95,6 @@ export function paint(box, l, now, name) {
   const on = box.is === id && box.querySelector('.screen.on'), rest = [part(tr('What it carries'), p(onBoard(l))), rocket(l, name)].filter(Boolean); box.key = key; box.is = id;
   if (on) { const w = on.parentNode; w.querySelector('.say').textContent = films(l, now).say; while (w.nextSibling) w.nextSibling.remove(); box.append(...rest); } else box.replaceChildren(...[watch(l, now), ...rest].filter(Boolean));
 }
+// On the card of a space station: the way to the page about the people who live there
+export function aboard(box) { if (box.key === 'crew') return; const a = el('a', '', tr('Who is on board right now?')), l = el('p', 'links'); a.href = page('astronauts'); l.append(a); box.key = box.is = 'crew'; box.replaceChildren(l); }
 export function clear(box) { if (box.key) { box.key = box.is = ''; box.replaceChildren(); } } // this also ends a video

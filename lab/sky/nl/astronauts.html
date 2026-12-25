@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="nl" data-page="astronauts">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/nl/astronauts.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/astronauts.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/astronauts.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/astronauts.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/astronauts.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/astronauts.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/astronauts.html">
+<meta name="theme-color" content="#000000">
+<title>Hoeveel mensen zijn er nu in de ruimte?</title>
+<meta name="description" content="Meestal tien: zeven in het Internationaal ruimtestation en drie in het Chinese Tiangong. Alle namen, landen en dagen in de ruimte, en een livekaart die laat zien waar beide stations nu zijn.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/nl/astronauts.html">
+<meta property="og:title" content="Hoeveel mensen zijn er nu in de ruimte?">
+<meta property="og:description" content="Meestal tien: zeven in het Internationaal ruimtestation en drie in het Chinese Tiangong. Alle namen, landen en dagen in de ruimte, en een livekaart die laat zien waar beide stations nu zijn.">
+<meta property="og:image" content="https://oradaro.com/art/crew-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Terug naar de kaart</a></header>
+<main>
+<h1>Hoeveel mensen zijn er nu in de ruimte?</h1>
+<p class="lead">Wie het zijn, hoelang ze al boven zijn en wat er op dit moment onder hen ligt.</p>
+<section id="live">
+<h2 id="live-h">Ze worden geteld.</h2>
+<canvas id="world" role="img" aria-label="Wereldkaart met beide ruimtestations, dag en nacht"></canvas>
+<p id="flown"></p>
+<div id="crews"></div>
+<div id="up" class="more" hidden><h2>Wie gaat er hierna omhoog?</h2><ol id="up-l"></ol></div>
+<div id="see" class="more"><h2>Kun je ze bij jou zien?</h2>
+<p id="near"><i></i><span id="near-t">We zoeken je omgeving</span><button id="here" type="button">Mijn precieze plek</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<form id="town"><input id="town-q" type="text" placeholder="Je woonplaats" aria-label="Je woonplaats" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<noscript><p>De live lijst heeft JavaScript nodig.</p></noscript>
+<p id="from"><span id="asked"></span> Mensen en vluchten: Launch Library 2 van The Space Devs. Banen: CelesTrak. Foto’s van de aarde: NASA. Omtrekken: Natural Earth.</p>
+</section>
+<a class="go" href="nl/station.html">Wanneer kan ik het ruimtestation zien?</a>
+
+<h2>Waarom zijn het er meestal tien?</h2>
+<p>Omdat er in twee ruimtestations mensen wonen: zeven in het Internationaal ruimtestation en drie in Tiangong, het Chinese. Als een nieuwe bemanning het overneemt, blijft de oude nog een paar dagen, en dan zijn het er meer. Het hoogste aantal tot nu toe was 19, in september 2024.</p>
+
+<h2>Sinds wanneer is er altijd iemand boven?</h2>
+<p>Sinds 31 oktober 2000. Op die dag vertrok de eerste bemanning van het Internationaal ruimtestation, en sindsdien is de ruimte nooit meer leeg geweest. In totaal zijn al meer dan 700 mensen hoger dan 100 kilometer geweest.</p>
+
+<h2>Hoelang blijven ze?</h2>
+<p>Meestal zes tot acht maanden, af en toe een heel jaar. De langste vlucht tot nu toe duurde 437 dagen: de Russische arts Valeri Poljakov bracht ze door in het ruimtestation Mir, tot maart 1995.</p>
+
+<h2>Waarom zweven ze?</h2>
+<p>Niet omdat er geen zwaartekracht is: op 420 kilometer hoogte is die nog bijna negen tiende zo sterk als op de grond. Het station valt de hele tijd, maar het vliegt zo snel, bijna 28.000 kilometer per uur, dat het steeds langs de aarde valt. En iedereen aan boord valt mee.</p>
+
+<h2>Wie telt hier mee?</h2>
+<p>Iedereen die nu om de aarde vliegt of nog verder weg is. Toeristen die maar een paar minuten omhoog gaan, tellen niet mee: ze zijn alweer beneden voordat een lijst ervan weet. De lijst wordt bij The Space Devs met de hand bijgehouden, en onze server vraagt er om de paar uur naar. Na een lancering of een landing kan het aantal dus iets achterlopen.</p>
+
+<h2>De hemel in je kamer</h2>
+<p>Op een tv, een oude tablet of een telefoon toont Oradaro de vliegtuigen boven je in grote letters en wanneer het ruimtestation weer komt. Eén knop maakt daar je hele hemel van: de sterren, het ruimtestation en de vliegtuigen, zoals ze er op dat moment echt staan. Gratis zolang we het testen.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In grote letters</b>Altijd het vliegtuig boven je</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Tussen de sterren</b>Alle vliegtuigen om je heen</a>
+</div>
+
+<h2>Meer vragen</h2>
+<ul class="asks">
+<li><a href="nl/plane.html">Welk vliegtuig vliegt er nu boven mij?</a></li>
+<li><a href="nl/helicopter.html">Welke helikopter vliegt er nu boven mij?</a></li>
+<li><a href="nl/station.html">Wanneer is het ISS vanavond te zien?</a></li>
+<li><a href="nl/starlink.html">Een rij lichtjes in de lucht: was dat Starlink?</a></li>
+<li><a href="nl/light.html">Wat was dat licht in de lucht?</a></li>
+<li><a href="nl/rocket.html">Wanneer wordt de volgende raket gelanceerd?</a></li>
+<li><a href="nl/eclipse.html">Zonsverduistering op 2 augustus 2027: wat zie jij?</a></li>
+</ul>
+
+<h2>Goed om te weten</h2>
+<p>Je plek blijft op dit apparaat, en je apparaat rekent zelf uit wanneer de stations over je heen vliegen. <a href="nl/privacy.html">Je gegevens</a></p>
+</main>
+<footer><a href="./">Kaart</a><a href="nl/privacy.html">Je gegevens</a><a href="nl/rules.html">Regels</a><a href="nl/credits.html">Bronnen en licenties</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="astronauts.html" lang="en" hreflang="en">English</a><a href="de/astronauts.html" lang="de" hreflang="de">Deutsch</a><b lang="nl">Nederlands</b><a href="fr/astronauts.html" lang="fr" hreflang="fr">Français</a><a href="ro/astronauts.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="crew.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

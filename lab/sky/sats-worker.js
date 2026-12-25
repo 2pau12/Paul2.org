@@ -119,6 +119,7 @@ function put([x, y, z], v, e, k) {
 }
 // The way one satellite takes over the ground, from some minutes ago to some minutes ahead.
 function track(m) {
+  if (m.i === undefined) m.i = P.id.indexOf(m.id);
   const n = m.n || 180, v = new Float32Array((n + 1) * 3);
   for (let j = 0; j <= n; j++) {
     const date = new Date(m.t + (m.from + (m.to - m.from) * j / n) * 60000), pv = S.propagate(recs[m.i], date);

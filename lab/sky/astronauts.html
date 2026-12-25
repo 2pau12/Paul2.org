@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-page="astronauts">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/astronauts.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/astronauts.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/astronauts.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/astronauts.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/astronauts.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/astronauts.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/astronauts.html">
+<meta name="theme-color" content="#000000">
+<title>How many people are in space right now?</title>
+<meta name="description" content="Mostly ten: seven on the International Space Station and three on China’s Tiangong. All names, countries and days in space, and a live map that shows where both stations are right now.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/astronauts.html">
+<meta property="og:title" content="How many people are in space right now?">
+<meta property="og:description" content="Mostly ten: seven on the International Space Station and three on China’s Tiangong. All names, countries and days in space, and a live map that shows where both stations are right now.">
+<meta property="og:image" content="https://oradaro.com/art/crew-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Back to the map</a></header>
+<main>
+<h1>How many people are in space right now?</h1>
+<p class="lead">Who they are, how long they have been up there, and what lies below them at this moment.</p>
+<section id="live">
+<h2 id="live-h">Counting them.</h2>
+<canvas id="world" role="img" aria-label="World map with both space stations, day and night"></canvas>
+<p id="flown"></p>
+<div id="crews"></div>
+<div id="up" class="more" hidden><h2>Who flies up next?</h2><ol id="up-l"></ol></div>
+<div id="see" class="more"><h2>Can you see them from your place?</h2>
+<p id="near"><i></i><span id="near-t">Finding your area</span><button id="here" type="button">Use my exact spot</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<form id="town"><input id="town-q" type="text" placeholder="Your town" aria-label="Your town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<noscript><p>The live list needs JavaScript.</p></noscript>
+<p id="from"><span id="asked"></span> People and flights: Launch Library 2 by The Space Devs. Orbits: CelesTrak. Pictures of the Earth: NASA. Outlines: Natural Earth.</p>
+</section>
+<a class="go" href="station.html">When can I see the space station?</a>
+
+<h2>Why are there mostly ten?</h2>
+<p>Because people live on two space stations: seven on the International Space Station and three on Tiangong, the Chinese one. When a new crew takes over, the old one stays for some more days, and then there are more. The most so far were 19, in September 2024.</p>
+
+<h2>Since when has somebody always been up there?</h2>
+<p>Since October 31, 2000. On that day the first crew of the International Space Station lifted off, and space has never been empty since. In all, more than 700 people have been higher than 100 kilometres.</p>
+
+<h2>How long do they stay?</h2>
+<p>Mostly six to eight months, now and then a whole year. The longest flight so far took 437 days: the Russian doctor Valeri Polyakov spent them on the space station Mir, until March 1995.</p>
+
+<h2>Why do they float?</h2>
+<p>Not because there is no gravity: 420 kilometres up it is still almost nine tenths as strong as on the ground. The station falls all the time, but it flies so fast, almost 28,000 kilometres an hour, that it always falls past the Earth. And everybody on board falls with it.</p>
+
+<h2>Who is counted here?</h2>
+<p>Everybody who is flying round the Earth right now, or is even further out. Tourists who only go up for a few minutes are not counted: they are back before any list knows about them. The list is kept by hand at The Space Devs, and our server asks for it every few hours. So after a launch or a landing the number can be a little behind.</p>
+
+<h2>The sky in your room</h2>
+<p>On a TV, an old tablet or a phone, Oradaro shows the planes over you in large letters and tells you when the space station comes next. One button turns that into your whole sky: the stars, the space station and the planes, as they really are at that moment. It's free while we test it.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In large letters</b>Always the plane over you</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Between the stars</b>All the planes around you</a>
+</div>
+
+<h2>More questions</h2>
+<ul class="asks">
+<li><a href="plane.html">What plane is flying over me right now?</a></li>
+<li><a href="helicopter.html">What helicopter is flying over me right now?</a></li>
+<li><a href="station.html">When can I see the space station tonight?</a></li>
+<li><a href="starlink.html">A row of lights in the sky: was that Starlink?</a></li>
+<li><a href="light.html">What was that light in the sky?</a></li>
+<li><a href="rocket.html">When is the next rocket launch?</a></li>
+<li><a href="eclipse.html">Solar eclipse on August 2, 2027: what will you see?</a></li>
+</ul>
+
+<h2>Good to know</h2>
+<p>Your place stays on this device, and your device works out by itself when the stations fly over you. <a href="privacy.html">Your data</a></p>
+</main>
+<footer><a href="./">Map</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><b lang="en">English</b><a href="de/astronauts.html" lang="de" hreflang="de">Deutsch</a><a href="nl/astronauts.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/astronauts.html" lang="fr" hreflang="fr">Français</a><a href="ro/astronauts.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="crew.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

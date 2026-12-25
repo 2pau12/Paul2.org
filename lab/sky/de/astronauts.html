@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de" data-page="astronauts">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/de/astronauts.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/astronauts.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/astronauts.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/astronauts.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/astronauts.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/astronauts.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/astronauts.html">
+<meta name="theme-color" content="#000000">
+<title>Wie viele Menschen sind gerade im Weltall?</title>
+<meta name="description" content="Meistens zehn: sieben auf der Internationalen Raumstation und drei auf Chinas Tiangong. Alle Namen, Länder und Tage im All, und eine Live-Karte, die zeigt, wo beide Stationen gerade sind.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/de/astronauts.html">
+<meta property="og:title" content="Wie viele Menschen sind gerade im Weltall?">
+<meta property="og:description" content="Meistens zehn: sieben auf der Internationalen Raumstation und drei auf Chinas Tiangong. Alle Namen, Länder und Tage im All, und eine Live-Karte, die zeigt, wo beide Stationen gerade sind.">
+<meta property="og:image" content="https://oradaro.com/art/crew-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Zurück zur Karte</a></header>
+<main>
+<h1>Wie viele Menschen sind gerade im Weltall?</h1>
+<p class="lead">Wer sie sind, wie lange sie schon oben sind und was in diesem Moment unter ihnen liegt.</p>
+<section id="live">
+<h2 id="live-h">Sie werden gezählt.</h2>
+<canvas id="world" role="img" aria-label="Weltkarte mit beiden Raumstationen, Tag und Nacht"></canvas>
+<p id="flown"></p>
+<div id="crews"></div>
+<div id="up" class="more" hidden><h2>Wer fliegt als Nächstes hoch?</h2><ol id="up-l"></ol></div>
+<div id="see" class="more"><h2>Kannst du sie von dir aus sehen?</h2>
+<p id="near"><i></i><span id="near-t">Wir suchen deine Gegend</span><button id="here" type="button">Genauer Standort</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<form id="town"><input id="town-q" type="text" placeholder="Dein Ort" aria-label="Dein Ort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<noscript><p>Die Live-Liste braucht JavaScript.</p></noscript>
+<p id="from"><span id="asked"></span> Menschen und Flüge: Launch Library 2 von The Space Devs. Bahnen: CelesTrak. Bilder der Erde: NASA. Umrisse: Natural Earth.</p>
+</section>
+<a class="go" href="de/station.html">Wann kann ich die Raumstation sehen?</a>
+
+<h2>Warum sind es meistens zehn?</h2>
+<p>Weil auf zwei Raumstationen Menschen leben: sieben auf der Internationalen Raumstation und drei auf Tiangong, der chinesischen. Wenn eine neue Besatzung übernimmt, bleibt die alte noch ein paar Tage, und dann sind es mehr. Die meisten waren es bisher im September 2024: 19.</p>
+
+<h2>Seit wann ist immer jemand oben?</h2>
+<p>Seit dem 31. Oktober 2000. An diesem Tag startete die erste Besatzung der Internationalen Raumstation, und seitdem war das Weltall nie mehr leer. Insgesamt waren schon mehr als 700 Menschen höher als 100 Kilometer.</p>
+
+<h2>Wie lange bleiben sie?</h2>
+<p>Meistens sechs bis acht Monate, ab und zu ein ganzes Jahr. Der längste Flug dauerte bisher 437 Tage: Der russische Arzt Waleri Poljakow verbrachte sie auf der Raumstation Mir, bis März 1995.</p>
+
+<h2>Warum schweben sie?</h2>
+<p>Nicht weil es dort keine Schwerkraft gibt: 420 Kilometer über dem Boden ist sie noch fast neun Zehntel so stark wie unten. Die Station fällt die ganze Zeit, aber sie fliegt so schnell, fast 28.000 Kilometer in der Stunde, dass sie immer an der Erde vorbeifällt. Und alle an Bord fallen mit.</p>
+
+<h2>Wer wird hier gezählt?</h2>
+<p>Alle, die gerade um die Erde fliegen oder noch weiter draußen sind. Touristen, die nur für ein paar Minuten hochfliegen, zählen nicht mit: Sie sind wieder unten, bevor irgendeine Liste davon weiß. Die Liste wird bei The Space Devs von Hand gepflegt, und unser Server fragt alle paar Stunden danach. Nach einem Start oder einer Landung kann die Zahl also etwas hinterher sein.</p>
+
+<h2>Der Himmel in deinem Zimmer</h2>
+<p>Auf einem Fernseher, einem alten Tablet oder einem Handy zeigt Oradaro die Flugzeuge über dir in großen Buchstaben und sagt dir, wann die Raumstation als Nächstes kommt. Ein Knopf macht daraus deinen ganzen Himmel: die Sterne, die Raumstation und die Flugzeuge, so wie sie in diesem Moment wirklich stehen. Das ist kostenlos, solange wir es testen.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In großen Buchstaben</b>Immer das Flugzeug über dir</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Zwischen den Sternen</b>Alle Flugzeuge um dich herum</a>
+</div>
+
+<h2>Weitere Fragen</h2>
+<ul class="asks">
+<li><a href="de/plane.html">Welches Flugzeug fliegt gerade über mir?</a></li>
+<li><a href="de/helicopter.html">Welcher Hubschrauber fliegt gerade über mir?</a></li>
+<li><a href="de/station.html">Wann ist die ISS heute am Himmel zu sehen?</a></li>
+<li><a href="de/starlink.html">Eine Lichterkette am Himmel: War das Starlink?</a></li>
+<li><a href="de/light.html">Was war das für ein Licht am Himmel?</a></li>
+<li><a href="de/rocket.html">Wann startet die nächste Rakete?</a></li>
+<li><a href="de/eclipse.html">Sonnenfinsternis am 2. August 2027: Was siehst du?</a></li>
+</ul>
+
+<h2>Gut zu wissen</h2>
+<p>Dein Ort bleibt auf diesem Gerät, und dein Gerät rechnet selbst aus, wann die Stationen über dich fliegen. <a href="de/privacy.html">Deine Daten</a></p>
+</main>
+<footer><a href="./">Karte</a><a href="de/privacy.html">Deine Daten</a><a href="de/rules.html">Regeln</a><a href="de/credits.html">Quellen und Lizenzen</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="astronauts.html" lang="en" hreflang="en">English</a><b lang="de">Deutsch</b><a href="nl/astronauts.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/astronauts.html" lang="fr" hreflang="fr">Français</a><a href="ro/astronauts.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="crew.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // The pages about what passes over somebody: "When can I see the space station tonight?" (station.html), "A row of lights in the sky?" (starlink.html) and "What was that light in the sky?" (light.html).
 // The orbits come from our server. sats-worker.js works out on this device what one really sees from the place, and when: in the dark, in sunlight up there and bright enough, the same rule as on the map.
-import { $, el, set, page, together, load, place } from './near.js';
+import { $, el, set, page, together, load, place, satellites } from './near.js';
 (async () => {
   const [{ wind, way, cap, day, onDay: liftOff, hm, whereWords, satWords, satStd }, { cloudAt, cloudWords }, { tr }, { satThing, picture, inside }, { makeRemind }] = await load('words', 'truth', 'tongue', 'things', 'remind');
   const HOUR = 36e5, [BACK, AHEAD, MOST] = { station: [.2, 192, 6], starlink: [4, 72, 5], light: [2, 0, 8] }[page]; // hours: how far it looks back and ahead. How many are listed
@@ -9,20 +9,15 @@ import { $, el, set, page, together, load, place } from './near.js';
   const now = () => Date.now(), key = () => `${spot.lat} ${asked}`, reminder = makeRemind();
 
   /* ---------- the orbits ---------- */
-  const worker = new Worker('sats-worker.js', { type: 'module' });
-  worker.onmessage = ({ data: m }) => {
+  const send = satellites((m) => {
     if (m.is === 'loaded') { ready = true; broken = false; ask(); } else if (m.is === 'bodies' && m.key === key()) { sky = m.list; paint(); }
     else if (m.is === 'passes') { const [k, ...of] = m.key.split(' '); if (!spot || of.join(' ') !== key()) return; got[k] = m.list; if (m.rows) rows = m.rows; if (Object.keys(got).length === wanted().length) { list = pick(); draw(); } } else if (m.is === 'error') { broken = true; paint(); }
-  };
-  worker.onerror = () => { broken = true; paint(); };
+  }, () => { broken = true; paint(); });
   const wanted = () => ({ station: [['stations', { ids: [25544, 48274], path: true }]], starlink: [['rows', { rows: true, path: true }]], light: [['bright', {}], ['rows', { rows: true }]] })[page];
   function ask() {
     if (!ready || !spot) return; asked = now(); got = {}; const at = { lat: spot.lat, lon: spot.lon, h: 0 };
-    for (const [k, q] of wanted()) worker.postMessage({ do: 'passes', ...at, ...q, key: `${k} ${key()}`, bright: true, from: now() - BACK * HOUR, hours: BACK + AHEAD, high: page === 'station' ? 12 : 18 });
-    if (page === 'light') worker.postMessage({ do: 'bodies', ...at, t: now(), key: key() });
-  }
-  async function orbits() {
-    try { const r = await fetch('live/sats.gz'); if (!r.ok) throw new Error(String(r.status)); const b = await r.arrayBuffer(); worker.postMessage({ do: 'load', data: b }, [b]); } catch { if (!ready) { broken = true; paint(); setTimeout(orbits, 15000); } }
+    for (const [k, q] of wanted()) send({ do: 'passes', ...at, ...q, key: `${k} ${key()}`, bright: true, from: now() - BACK * HOUR, hours: BACK + AHEAD, high: page === 'station' ? 12 : 18 });
+    if (page === 'light') send({ do: 'bodies', ...at, t: now(), key: key() });
   }
   async function weather() { // hour by hour for the next days, for the rough area, as on the map
     const here = spot; try { const r = await fetch(`now/clouds?lat=${Math.round(here.lat * 10) / 10}&lon=${Math.round(here.lon * 10) / 10}`); const j = await r.json(); if (spot === here && j.t) { clouds = j.t; draw(); } } catch { /* then without the clouds */ }
@@ -69,5 +64,5 @@ import { $, el, set, page, together, load, place } from './near.js';
 
   place((s) => { spot = s; list = null; clouds = null; $('#live-l').replaceChildren(); ask(); paint(); if (page !== 'light') weather(); });
   const more = $('#more-b'); if (more) more.onclick = () => { many = true; list = pick(); draw(); };
-  orbits(); if (page === 'starlink') launches(); setInterval(paint, 1000); setInterval(() => { if (!document.hidden) ask(); }, 10 * 6e4); document.addEventListener('visibilitychange', () => { if (!document.hidden && now() - asked > 3e5) ask(); });
+  if (page === 'starlink') launches(); setInterval(paint, 1000); setInterval(() => { if (!document.hidden) ask(); }, 10 * 6e4); document.addEventListener('visibilitychange', () => { if (!document.hidden && now() - asked > 3e5) ask(); });
 })();

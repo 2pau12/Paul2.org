@@ -2,6 +2,7 @@
 """Oradaro in the real Safari of an iPhone: in the simulator of a Mac, GitHub has some (.github/workflows/sky.yml).
 It goes through the pages, says what is wrong and prints small pictures as text (base64 -d makes a picture of a block again).
 The page comes from this folder; satellites, planes and rockets come from the live server. python3 safari.py "iPhone 18 Pro" [27] """
+import collections
 import glob
 import hashlib
 import http.client
@@ -31,6 +32,8 @@ QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr
 steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
+asked = collections.deque(maxlen=400)  # the last requests: when, what, and for which page
+slow = 0  # so many seconds every new page takes to come, as with a bad connection. What a page asks for itself comes at once
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
 PROBE = """
@@ -90,6 +93,7 @@ class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         global newest
         path = self.path.split("?")[0]
+        asked.append((time.time(), self.path, (self.headers.get("Referer") or "").split(f":{PORT}")[-1]))
         if path == "/now/marks" and part != "finger":  # for the pretended account
             return self.give(b'{"marks": [], "most": 5, "days": 14}', KIND[".json"])
         if path == "/now/remind.ics":  # as the server in this folder makes it, not the live one
@@ -120,7 +124,9 @@ class Page(BaseHTTPRequestHandler):
             return self.give(b"not here", status=404)
         body = file.read_bytes()
         given.append(file.name)
-        if file.suffix == ".html" and part == "questions":
+        if slow and self.headers.get("Sec-Fetch-Dest") == "document":
+            time.sleep(slow)
+        if file.suffix == ".html" and part in ("questions", "leaving"):
             say("      opened", self.path)
         if file.name == "index.html":
             loads.append(time.time())
@@ -212,6 +218,28 @@ def memory(name="", parts=0):
                         print("              ", line.rstrip()[:130])
 
 
+def why(since):
+    """A page gave no answer, or another one is there: how busy the Mac is, what was asked for since then, and what Safari wrote down about its own programs."""
+    say("the Mac:", *(round(n, 1) for n in os.getloadavg()), "of", os.cpu_count())
+    for at, what, page in list(asked):
+        if at > since:
+            print(f"        {at - began:7.1f} s  {what[:80]}  for {page[:40]}")
+    clock, words = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)), 'subsystem == "com.apple.WebKit" OR process == "MobileSafari"'
+    for name, start in (("the phone", ["xcrun", "simctl", "spawn", ID]), ("the Mac", [])):
+        try:
+            r = subprocess.run([*start, "log", "show", "--style", "compact", "--start", clock(since - 1), "--end", clock(min(time.time(), since + 100)), "--predicate", words], capture_output=True, text=True, timeout=200)
+        except subprocess.TimeoutExpired:
+            say("no log from", name)
+            continue
+        lines = r.stdout.splitlines()
+        some = [x for x in lines if re.search(r"terminat|crash|unrespons|reload|exceed|invalid message|kill|jetsam|didExit|did exit|suspend|hang|close[ds]? connection|didFail|cancel", x, re.I)]
+        say(len(lines), "lines in the log of", name, "and so many about programs that end:", len(some), r.stderr.strip()[:200])
+        for x in some[:110]:
+            print("        ", x[11:330])
+        if len(lines) > 5:
+            return
+
+
 def crashes():
     """What the Mac wrote down about programs that fell over. If SimMetalHost is among them and AppleParavirtGPU in its list,
     it was the graphics driver of the rented Mac and not the page: with iOS 26 on macOS 26 it can't draw our kind of map at all."""
@@ -266,10 +294,10 @@ def there(path):
     """The same tab goes to another page."""
     was = newest
     run(f"setTimeout(() => {{ location.href = '{path}'; }}, 100);", 10)
-    for _ in range(60):
+    for _ in range(300):
         if newest > was:
             break
-        time.sleep(1)
+        time.sleep(.2)
 
 
 POINT = "window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let k = 0; const f = () => { k += .02; const h = (az + Math.sin(k) * wave + 720) % 360; over.look.feel({ type: 'deviceorientation', alpha: (360 - h) % 360, beta: 90 + alt, gamma: 0, webkitCompassHeading: h, webkitCompassAccuracy: 10 }); }; f(); window.hand = setInterval(f, 16); }; "  # a simulated iPhone can't be held up, so it is told where it points
@@ -436,6 +464,34 @@ def questions():
     crashes()
 
 
+def leaving():
+    """From one page that answers a question to the next, many times: does the next one always open, and does nobody hear of faults that are none?"""
+    global slow
+    fresh("/plane.html", 300)
+    run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return 1;", 90)
+    why(time.time() - 8)  # so one sees that there is a log
+    tour = [*QUESTIONS.items(), *list(QUESTIONS.items())[::-1]]
+    for how, rounds, wait, late in (("when all is there", 3, True, 0), ("at once", 3, False, 0), ("at once, and the next one takes four seconds", 1, False, 4), ("after it was measured", 2, True, 0)):
+        slow, lost, n = late, 0, 0
+        for name, lang in tour * rounds:
+            since, n = time.time(), n + 1
+            there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
+            got = run(("await until(() => document.querySelector('#live') && document.querySelector('#live').classList.contains('on'), 60000); " if wait else "await until(() => document.documentElement.dataset.page); ") + "return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 40)
+            if got != [name, None, []]:
+                lost += 1
+                say(f"      LOST on the way to {name}, {how}:", got)
+                if lost < 4:
+                    why(since)
+                fresh("/plane.html", 60)
+                run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return 1;", 90)
+            if how.startswith("after"):
+                picture("99-measured")
+                memory(name)
+        check(f"leaving {how}: {n} times", not lost, f"{lost} lost")
+    slow = 0
+    crashes()
+
+
 def listen(box, stop):
     """What the finger wants to know from the page. Its questions and the answers are files."""
     n = 1
@@ -512,7 +568,7 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    if part not in ("board", "questions"):
+    if part not in ("board", "questions", "leaving"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
@@ -523,6 +579,8 @@ if __name__ == "__main__":
         board()
     elif part == "questions":
         questions()
+    elif part == "leaving":
+        leaving()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

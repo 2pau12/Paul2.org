@@ -73,7 +73,7 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
     for (const q of flying) swim(q.n, v.x(q.lon), v.y(q.lat), 60, q.left);
     if (film) { const t = `${cap(day(T, now(), true))}, ${hm(T)}`; x.font = '680 15px Archivo, system-ui, sans-serif'; const W = x.measureText(t).width; x.fillStyle = '#ffc629'; x.fillRect(w - W - 32, h - 40, W + 20, 28); x.fillStyle = '#0f1012'; x.fillText(t, w - W - 22, h - 33.5); }
   }
-  /* Their last flights once more: the newest ten or so, in about half a minute. The time runs over the nights in a moment */
+  /* Their last flights once more: the newest ten or so, in about half a minute. The time runs over the nights in a moment. beluga.html#watch begins with it when none is in the air */
   function play() {
     const l = j.flights.filter((f) => f.down && f.way.length > 1), first = l[Math.min(l.length - 1, 11)], up = (t) => l.some((f) => f.up - 5 * MIN <= t && f.down + 5 * MIN > t); let from = new Date(first.up).setHours(0, 0, 0, 0); from = Math.min(...l.filter((f) => f.up >= from).map((f) => f.up)) - 10 * MIN; const to = l[0].down + 20 * MIN;
     let air = 0; for (let t = from; t < to; t += 5 * MIN) if (up(t)) air += 5 * MIN; const pace = air / 28e3; let before = 0; film = { t: from }; draw();
@@ -110,7 +110,7 @@ import { $, el, set, load, place, clockOff, together } from './near.js';
     list.replaceChildren(...(c.km > 300 ? [] : l.slice(1, 5).filter((q) => q.km < 100)).map((q) => el('li', '', el('time', '', hm(q.t), el('small', '', short(q.t))), el('div', 'txt', el('b', '', together(tr('{0} away', far(Math.max(1, Math.round(q.km)))))), el('span', '', together([route(q.f.from, q.f.to), high(km(q.ft))].filter(Boolean).join(', ')))))));
   }
 
-  place((s, t) => { spot = s; only = t; if (j) { near(); paint(); } }); ask(); clockOff().then((ms) => { skew = ms; if (ms && j) draw(); });
+  place((s, t) => { spot = s; only = t; if (j) { near(); paint(); } }); ask().then(() => { if (location.hash === '#watch' && !$('#again').hidden) { $('#ways').scrollIntoView({ block: 'center' }); play(); } }); clockOff().then((ms) => { skew = ms; if (ms && j) draw(); });
   setInterval(() => { if (!document.hidden && !film && j && j.planes.some((p) => p.here)) paint(); }, 1000); setInterval(() => { if (!document.hidden && j && j.planes.some((p) => p.here)) near(); }, 2e4); setInterval(() => { if (!document.hidden && !film && j && Date.now() - asked > (j.planes.some((p) => p.here) ? 58e3 : 18e4)) ask(); }, 5000);
   addEventListener('resize', paint); if (document.fonts) document.fonts.ready.then(() => { v = null; paint(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 55e3) ask(); });
 })();

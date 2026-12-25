@@ -3,6 +3,7 @@
 Three things run side by side: this program draws AHEAD seconds in advance, one ffmpeg packs the pictures and the music, a second one sends them off at the right speed.
 A helper thread looks up the planes and gets the next scene ready. Without an answer from the server the stream goes on with what needs none."""
 import ctypes, gc, sys, os, threading, time, random, subprocess, traceback, collections, glob
+import run
 from film import *
 AHEAD = 12
 # places with many planes and good reception; the third number: about how far they are spread
@@ -126,6 +127,13 @@ class Out:
                 with s.more:
                     while s.waits() > s.rate * AHEAD: s.box.popleft()  # not further behind than before
                 s.open()
+class Whole:  # MB in use by this program and its ffmpegs together, looked at every half second: the service may have 800
+    now = most = 0
+    def watch():
+        while True:
+            w = run.cgroup('memory.stat').split()
+            if 'anon' in w: Whole.now = int(w[w.index('anon') + 1]) >> 20; Whole.most = max(Whole.most, Whole.now)
+            time.sleep(.5)
 def main(out, W, H, fps, kbps, secs=None):
     if out == 'KEY': out = os.environ['STREAM_TO']
     show = Show(W, H, fps, REPO, GROUND); base = time.time() + AHEAD; P = Live(show, base); base = time.time() + AHEAD; P.parts[0][0] = P.parts[0][2].t0 = base; P.parts[0][1] = base + P.parts[0][2].secs; P.now = base; music = songs(os.environ.get('MUSIC', os.path.join(os.path.dirname(GROUND), 'm4a')), secs)
@@ -136,7 +144,7 @@ def main(out, W, H, fps, kbps, secs=None):
         while True:
             b = pack.stdout.read1(65536); way.give(b)
             if not b: return
-    A = threading.Thread(target=collect, daemon=True); A.start(); n = late = bad = 0; f = None; begun = tell = time.time(); cpu = time.process_time(); note = os.environ.get('NOTE')
+    A = threading.Thread(target=collect, daemon=True); A.start(); n = late = bad = 0; f = None; threading.Thread(target=Whole.watch, daemon=True).start(); begun = tell = time.time(); cpu = time.process_time(); note = os.environ.get('NOTE')
     while not secs or n < secs * fps:
         t = base + n / fps; lead = t - time.time()
         if lead > AHEAD: time.sleep(min(.5, lead - AHEAD)); continue
@@ -151,7 +159,7 @@ def main(out, W, H, fps, kbps, secs=None):
                 if f is None or bad > fps * 3: raise
         pack.stdin.write(f); n += 1
         if time.time() - tell > 60:
-            j = {'at': int(time.time()), 'since': int(begun), 'version': os.environ.get('VERSION', ''), 'ahead': round(lead, 1), 'twice': late, 'drawing': round((time.process_time() - cpu) / (time.time() - tell), 2), 'memory': int(open('/proc/self/statm').read().split()[1]) // 256, 'waits': way.waits() >> 10, 'breaks': way.breaks, 'scene': type(P.parts[P.current()][2]).__name__, 'scenes': len(P.parts), 'load': round(os.getloadavg()[0], 2)}; tell = time.time(); cpu = time.process_time(); print(json.dumps(j), file=sys.stderr, flush=True)
+            j = {'at': int(time.time()), 'since': int(begun), 'version': os.environ.get('VERSION', ''), 'ahead': round(lead, 1), 'twice': late, 'drawing': round((time.process_time() - cpu) / (time.time() - tell), 2), 'memory': int(open('/proc/self/statm').read().split()[1]) // 256, 'waits': way.waits() >> 10, 'breaks': way.breaks, 'scene': type(P.parts[P.current()][2]).__name__, 'scenes': len(P.parts), 'load': round(os.getloadavg()[0], 2)}; tell = time.time(); cpu = time.process_time(); j.update(whole=Whole.now, most=Whole.most, past=run.past()); print(json.dumps(j), file=sys.stderr, flush=True)
             if note:
                 for name, b in (('stream.json', json.dumps(j).encode()), ('stream.jpg', cv2.imencode('.jpg', g, [1, 70])[1].tobytes())):
                     with open(f'{note}/{name}.new', 'wb') as h: h.write(b)

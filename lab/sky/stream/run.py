@@ -26,6 +26,26 @@ def stop(p):
         try: os.killpg(p.pid, signal.SIGKILL)  # its ffmpegs
         except OSError: pass
 LOG = '/tmp/oradaro_stream.log'  # /tmp is the service's own
+def cgroup(name):  # what the service itself uses, with its ffmpegs
+    try: return open('/sys/fs/cgroup' + open('/proc/self/cgroup').read().strip().rsplit(':', 1)[-1] + '/' + name).read()
+    except OSError: return ''
+def past(why=None):  # the last ten beginnings and why the one before ended: a new beginning would otherwise wipe that out
+    p = D + '/live/stream-past.json'
+    try: L = json.load(open(p))
+    except (OSError, ValueError): L = []
+    if why:
+        try: j = json.load(open(D + '/live/stream.json'))
+        except (OSError, ValueError): j = {}
+        L = (L + [[int(time.time()), why, {k: j[k] for k in ('at', 'since', 'memory', 'most', 'load', 'ahead', 'twice') if k in j}, ' '.join(l.strip() for l in cgroup('memory.events').splitlines() if 'oom' in l)]])[-10:]
+        try:
+            with open(p + '.new', 'w') as f: json.dump(L, f)
+            os.replace(p + '.new', p)
+        except OSError as e: print('past', e, flush=True)
+    return L
+def last():  # the last line it said that isn't one of its regular reports
+    try:
+        with open(LOG, 'rb') as f: f.seek(max(0, os.path.getsize(LOG) - 4000)); L = [l for l in f.read().decode('utf8', 'replace').splitlines() if l.strip() and l[0] != '{']; return ' / '.join(([l for l in L if l[0] != '['] or L)[-2:])[:300]
+    except OSError: return ''
 def tell(code):  # nobody can look into the server from outside: so the reason stands where stream.json stands
     try:
         with open(LOG, 'rb') as f: f.seek(max(0, os.path.getsize(LOG) - 1500)); said = f.read().decode('utf8', 'replace')
@@ -34,14 +54,15 @@ def tell(code):  # nobody can look into the server from outside: so the reason s
         os.replace(D + '/live/stream.json.new', D + '/live/stream.json')
     except OSError as e: print('tell', e, flush=True)
 def main():
-    p, was, wait, since, me = None, None, 5, 0, files().get('run.py'); signal.signal(signal.SIGTERM, lambda *a: (stop(p), sys.exit(0)))
+    p, was, wait, since, me = None, None, 5, 0, files().get('run.py'); signal.signal(signal.SIGTERM, lambda *a: (stop(p), past('told to stop'), sys.exit(0)))
+    past('the service began')
     while True:
         now = files()
         if not now: time.sleep(20); continue  # the site is being changed
-        if now.get('run.py') != me: stop(p); return  # a new version of this program: systemd starts it
+        if now.get('run.py') != me: past('a new run.py'); stop(p); return  # a new version of this program: systemd starts it
         c = json.load(open(HERE + '/on.json')); now = now, locks()
-        if p and p.poll() is not None: print('stopped, code', p.returncode, flush=True); tell(p.returncode); stop(p); p = None; wait = 5 if time.time() - since > 600 else min(300, wait * 2); time.sleep(wait)
-        if p and now != was: print('something new is here', flush=True); stop(p); p = None
+        if p and p.poll() is not None: print('stopped, code', p.returncode, flush=True); past(f'stopped, code {p.returncode}: ' + last()); tell(p.returncode); stop(p); p = None; wait = 5 if time.time() - since > 600 else min(300, wait * 2); time.sleep(wait)
+        if p and now != was: print('something new is here', flush=True); past('new files' if now[0] != was[0] else 'new keys'); stop(p); p = None
         if not p and c.get('on'):
             k = key('youtube') if c.get('youtube') else ''
             if c.get('youtube') and not k: print('no key', flush=True); time.sleep(60); continue

@@ -91,7 +91,8 @@ class Show:
         if a <= 0 or not ids: return
         x, y, see = cam.to(s.tp[ids])
         for i, X, Y, ok in zip(ids, x, y, see):
-            a_ = a * smooth((X / s.S - 640) / 70)  # not under the words on the left
+            a_ = a * smooth((X / s.S - 640) / 70) * smooth((985 - Y / s.S) / 40)  # not under the words on the left and at the bottom
+            if X / s.S + 24 + len(s.towns[i][0]) * 13 > 1670: a_ *= smooth((Y / s.S - 125) / 40)  # nor under the clock
             if ok and a_ > .02 and X < s.W + 50 and -50 < Y < s.H + 50: s.dot(f, X, Y, 4.4, (20, 20, 20)); s.dot(f, X, Y, 3, WHITE); s.label(f, X + 10 * s.S, Y + 8 * s.S, s.towns[i][0], 23, (236, 236, 236), 540, a_)
 
 class Scene:

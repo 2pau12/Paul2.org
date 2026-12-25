@@ -34,12 +34,11 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-co
 /* what lies over it: a card that asks something, and the bar, which is only there while somebody touches the board */
 #low { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; pointer-events: none; font-size: var(--text); }
 .card { pointer-events: auto; flex: 0 1 auto; min-height: 0; overflow: auto; width: 29em; max-width: calc(100% - 8 * var(--u)); margin: 14px calc(4 * var(--u)); background: #1c1e22; border-radius: 14px; padding: 1.3em 1.4em; box-shadow: 0 10px 40px #000; cursor: auto; }
-.card h2 { font-size: 1.45em; font-weight: 720; letter-spacing: -.01em; line-height: 1.12; text-wrap: balance; } .card p { margin-top: .5em; line-height: 1.35; } .card .dim, #set p { color: var(--dim); } .card .dim { font-size: .85em; margin-top: .9em; }
+.card h2 { font-size: 1.45em; font-weight: 720; letter-spacing: -.01em; line-height: 1.12; text-wrap: balance; } .card p { margin-top: .5em; line-height: 1.35; } #set p { color: var(--dim); }
 button, input { font: inherit; }
 button { font-weight: 640; border: 0; border-radius: 10px; background: #33373d; color: var(--ink); padding: .62em 1em; cursor: pointer; }
 a:focus, input:focus, button:focus { outline: 3px solid var(--ink); outline-offset: 2px; } :focus:not(:focus-visible) { outline: 0; }
 #here { background: var(--sun); color: #0f1012; }
-.row { margin: .7em -.25em 0; } .row button { margin: .25em; }
 #town { display: grid; grid-template-columns: 1fr auto; grid-gap: 10px; margin-top: 1em; } #town input { min-width: 0; padding: .55em .8em; border-radius: 10px; border: 2px solid #5b616a; background: #0d0e11; color: var(--ink); } #town input::placeholder { color: var(--dim); opacity: 1; }
 #town-m:empty { display: none; } #town-l { list-style: none; } #town-l:not(:empty) { margin-top: .5em; } #town-l button { display: block; width: 100%; text-align: left; background: none; border-top: 1px solid var(--line); border-radius: 0; padding: .6em 2px; } #town-l li:first-child button { border-top: 0; } #town-l span { color: var(--dim); font-weight: 460; margin-left: .6em; }
 #bar { pointer-events: auto; flex: none; align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; background: #101114; padding: 9px calc(4 * var(--u) - 5px); padding-bottom: calc(9px + var(--bottom)); transform: translateY(100%); visibility: hidden; transition: transform .25s, visibility .25s; }

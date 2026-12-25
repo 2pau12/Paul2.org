@@ -1,5 +1,5 @@
 // What the two screens that stay on have in common, the board on the wall (board.js) and the sky on the ceiling (ceiling.js): the place and the card that asks for it, the planes,
-// the bar, a screen that doesn't go dark, and the question whether it is worth something to people.
+// the bar, a screen that doesn't go dark, and the counts that say whether people really use them.
 // Old TVs and tablets run it too, so this file and all it loads do without the newest words of JavaScript: tools/tv.mjs says where one slipped in.
 import { makeSpot, life } from './ground.js';
 import { read, townOf } from './flight.js';
@@ -10,7 +10,7 @@ import { search, loadTowns, townsReady } from './search.js';
 import { zoneCity } from './zone.js';
 import { count } from './count.js';
 
-const VERSION = 1; // goes up together with board/version.txt when screens that are on already have to start again, see the end
+const VERSION = 2; // goes up together with board/version.txt when screens that are on already have to start again, see the end
 export const $ = (s) => document.querySelector(s), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const set = (e, x) => { if (e.textContent !== x) e.textContent = x; }, fill = (e, ...x) => { e.textContent = ''; e.append(...x); };
 export const keep = { get: (k) => { try { return JSON.parse(localStorage.getItem('sky-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch { /* private window */ } } };
@@ -50,7 +50,7 @@ $('#here').onclick = () => {
   const no = () => set($('#town-m'), tr("This browser can't share your location. Search for your town instead.")); if (!navigator.geolocation) return no(); set($('#town-m'), tr('Asking your device'));
   navigator.geolocation.getCurrentPosition((p) => settle(p.coords.latitude, p.coords.longitude), no, { enableHighAccuracy: true, timeout: 20000 });
 };
-$('#move').onclick = () => { show('#ask', false); show('#set', $('#set').hidden); if (!$('#set').hidden) { q.value = ''; find(); q.focus(); } };
+$('#move').onclick = () => { show('#set', $('#set').hidden); if (!$('#set').hidden) { q.value = ''; find(); q.focus(); } };
 $('#lit').hidden = !!navigator.wakeLock || !matchMedia('(hover: none)').matches;
 // The keyboard of a phone lies over the page: the card moves up above it.
 const view = window.visualViewport, low = $('#low'), fit = () => { const up = document.activeElement === q && innerHeight - view.height > 100; body.classList.toggle('typing', up); low.style.bottom = up ? 'auto' : ''; low.style.top = up ? view.offsetTop + 'px' : ''; low.style.height = up ? view.height + 'px' : ''; };
@@ -74,29 +74,23 @@ export const lineOf = (p) => { const w = planeWords(p), line = w.line || cap(w.w
 const awake = () => { if (navigator.wakeLock && spot && !demo && !document.hidden) navigator.wakeLock.request('screen').catch(() => {}); };
 document.addEventListener('visibilitychange', () => { awake(); if (!document.hidden && spot) load(); });
 setInterval(() => { const m = Math.floor(Date.now() / 6e4) % 4; $('#all').style.transform = `translate(${[0, 6, 6, 0][m]}px, ${[0, 0, 5, 5][m]}px)`; }, 6e4); // moves a little, so that nothing burns into the screen
-const show = (card, x) => { $(card).hidden = !x; }, close = () => { show('#ask', false); if (!demo) show('#set', false); };
+const show = (card, x) => { $(card).hidden = !x; }, close = () => { if (!demo) show('#set', false); };
 let quiet = 0; const busy = () => { touched = Date.now(); body.classList.add('moved'); clearTimeout(quiet); quiet = setTimeout(() => body.classList.remove('moved'), 5000); };
 for (const k of ['pointermove', 'pointerdown', 'touchstart', 'keydown']) addEventListener(k, busy, { passive: true }); busy();
-addEventListener('click', (e) => { if (e.target.isConnected && !low.contains(e.target)) close(); }); // an answer that was tapped is gone from the page already, and its thanks stay
+addEventListener('click', (e) => { if (!low.contains(e.target)) close(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 const root = document.documentElement, whole = root.requestFullscreen || root.webkitRequestFullscreen, leave = document.exitFullscreen || document.webkitExitFullscreen; // TVs from 2020 and old iPads know only the second name
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || !whole) $('#full').hidden = true; // an iPhone has no such thing: there the page goes on the Home Screen
 $('#full').onclick = () => { const p = document.fullscreenElement || document.webkitFullscreenElement ? leave.call(document) : whole.call(root); if (p) p.catch(() => {}); };
 
-/* ---------- the test: is it worth something to people? ---------- */
-// Only counts, see count.js: how many pick a place, leave it on for an hour, still use it after a week, and would pay. Each page counts for itself, but whoever has answered isn't asked again on the other one.
-const first = keep.get('board-first') || Date.now(), told = keep.get('board-told') || {}, note = (k, v) => { told[k] = v; keep.set('board-told', told); }; keep.set('board-first', first);
-function once(what) { const own = face.name === 'board' ? what : `${face.name}-${what}`; if (told[own]) return; note(own, 1); count(`${face.name}-${what}`, true); }
-const ask = $('#ask'), buy = $('#buy'), WEEK = 7 * 864e5; buy.hidden = !!told.answer;
-buy.onclick = () => { show('#set', false); show('#ask', ask.hidden); if (!ask.hidden) $('#ask button').focus(); };
-ask.onclick = (e) => {
-  const say = e.target.dataset.say; if (!say) return; note('answer', 1); once(say); buy.hidden = true;
-  fill(ask, el('h2', '', tr('Thank you')), el('p', '', say === 'no' ? tr('Enjoy it while the test runs.') : tr('As soon as that is possible, this page tells you. Until then it stays free.'))); setTimeout(() => show('#ask', false), 7000);
-};
-// By itself it asks only twice: when somebody has watched it for a minute, and one evening after a week. Without an answer the question goes away again.
-const opened = Date.now(); setInterval(() => {
-  if (demo || guest || document.hidden) return; const t = Date.now(), h = new Date().getHours(), times = told.asked || 0; if (t - opened > 36e5) once('hour'); if (t - first > WEEK && seen > 60) once('week');
-  if (told.answer || !$('#set').hidden || seen < 60 || !(times === 0 || (times === 1 && t - first > WEEK && h > 16 && h < 22))) return; note('asked', times + 1); show('#ask', true); setTimeout(() => { if (!told.answer) show('#ask', false); }, times ? 18e5 : 9e4);
+/* ---------- how they are used ---------- */
+// Only counts, see count.js: how many pick a place, leave it on for an hour, and still use it after a week and after a month. Each page counts for itself, and nobody is asked anything.
+// In its first hours, on December 25, 2026, it asked whether people would pay for it. Whoever said yes (told.yes, told['ceiling-yes']) was promised that this page tells them when that is possible.
+const first = keep.get('board-first') || Date.now(), told = keep.get('board-told') || {}, opened = Date.now(), DAY = 864e5; keep.set('board-first', first);
+function once(what) { const own = face.name === 'board' ? what : `${face.name}-${what}`; if (told[own]) return; told[own] = 1; keep.set('board-told', told); count(`${face.name}-${what}`, true); }
+setInterval(() => {
+  if (demo || guest || document.hidden) return; const t = Date.now(); if (t - opened > 36e5) once('hour');
+  if (seen > 60) { if (t - first > 7 * DAY) once('week'); if (t - first > 30 * DAY) once('month'); }
 }, 5000);
 
 /* ---------- a newer version ---------- */

@@ -500,9 +500,6 @@ export default {
   "Quiet sky": "Cer liniștit",
   "It tries again by itself.": "Încearcă din nou singur.",
   "No plane within {0} km right now.": "Niciun avion pe o rază de {0} km acum.",
-  "Thank you": "Mulțumim",
-  "Enjoy it while the test runs.": "Bucură-te de el cât ține testul.",
-  "As soon as that is possible, this page tells you. Until then it stays free.": "Când va fi posibil, pagina aceasta îți spune. Până atunci rămâne gratuit.",
   // calendar.js
   "Add to my calendar": "Adaugă în calendarul meu",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Calendarul îți amintește cu 10 minute înainte.",
@@ -1012,7 +1009,6 @@ export default {
   // board/index.html
   "This browser is too old for the board. Try another device.": "Browserul acesta e prea vechi pentru panou. Încearcă un alt dispozitiv.",
   "Sources": "Surse",
-  "I'd rather donate": "Prefer să donez",
   "Set this device so that its screen stays on.": "Setează dispozitivul astfel încât ecranul să rămână aprins.",
   "Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.": "Deschide oradaro.com/board pe un televizor, o tabletă veche sau un telefon și lasă ecranul aprins. Panoul le arată pe rând, singur.",
   "Oradaro board: the planes over your home": "Panoul Oradaro: avioanele de deasupra casei tale",
@@ -1020,11 +1016,6 @@ export default {
   "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak": "Date de zbor: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Sateliți: CelesTrak",
   "Full screen": "Ecran complet",
   "Another place": "Alt loc",
-  "Would you pay for this?": "Ai plăti pentru asta?",
-  "The board is free while we test it. Later it would cost 19 euros a year.": "Panoul e gratuit cât îl testăm. Mai târziu ar costa 19 euro pe an.",
-  "Yes, I would": "Da, aș plăti",
-  "No": "Nu",
-  "You pay nothing now. We only count the answers, not who gave them.": "Acum nu plătești nimic. Numărăm doar răspunsurile, nu și cine le-a dat.",
   "Your town": "Orașul tău",
   // confirm.html
   "Back to the map": "Înapoi la hartă",
@@ -1040,7 +1031,6 @@ export default {
   "The sky over your home, on your ceiling": "Cerul de deasupra casei tale, pe tavanul tău",
   "The sky over you: planes, stars and satellites": "Cerul de deasupra ta: avioane, stele și sateliți",
   "Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.": "Îndreaptă un proiector spre tavan și deschide oradaro.com/ceiling. Avioane, stele și sateliți alunecă pe deasupra patului tău, toate chiar acolo unde sunt acum cu adevărat.",
-  "It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.": "E gratuit cât îl testăm. Mai târziu ar costa 19 euro pe an, împreună cu panoul pentru perete.",
   "Turn the sky": "Rotește cerul",
   "Help": "Ajutor",
   "Board": "Panou",

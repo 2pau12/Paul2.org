@@ -500,9 +500,6 @@ export default {
   "Quiet sky": "Ciel calme",
   "It tries again by itself.": "Un nouvel essai se fait tout seul.",
   "No plane within {0} km right now.": "Aucun avion à moins de {0} km en ce moment.",
-  "Thank you": "Merci",
-  "Enjoy it while the test runs.": "Profites-en pendant le test.",
-  "As soon as that is possible, this page tells you. Until then it stays free.": "Dès que ce sera possible, cette page te le dira. D’ici là, c’est gratuit.",
   // calendar.js
   "Add to my calendar": "Ajouter à mon calendrier",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Ton calendrier te le rappelle 10 minutes avant.",
@@ -1012,7 +1009,6 @@ export default {
   // board/index.html
   "This browser is too old for the board. Try another device.": "Ce navigateur est trop ancien pour le tableau. Essaie un autre appareil.",
   "Sources": "Sources",
-  "I'd rather donate": "Je préfère faire un don",
   "Set this device so that its screen stays on.": "Règle cet appareil pour que son écran reste allumé.",
   "Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.": "Ouvre oradaro.com/board sur une télé, une vieille tablette ou un téléphone et laisse l’écran allumé. Le tableau les montre un par un, tout seul.",
   "Oradaro board: the planes over your home": "Tableau Oradaro : les avions au-dessus de chez toi",
@@ -1020,11 +1016,6 @@ export default {
   "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak": "Données de vol : FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites : CelesTrak",
   "Full screen": "Plein écran",
   "Another place": "Autre lieu",
-  "Would you pay for this?": "Tu paierais pour ça ?",
-  "The board is free while we test it. Later it would cost 19 euros a year.": "Le tableau est gratuit pendant le test. Plus tard, il coûterait 19 euros par an.",
-  "Yes, I would": "Oui",
-  "No": "Non",
-  "You pay nothing now. We only count the answers, not who gave them.": "Tu ne paies rien maintenant. Nous comptons seulement les réponses, pas qui les a données.",
   "Your town": "Ta ville",
   // confirm.html
   "Back to the map": "Retour à la carte",
@@ -1040,7 +1031,6 @@ export default {
   "The sky over your home, on your ceiling": "Le ciel au-dessus de chez toi, sur ton plafond",
   "The sky over you: planes, stars and satellites": "Le ciel au-dessus de toi : avions, étoiles et satellites",
   "Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.": "Pointe un projecteur vers le plafond et ouvre oradaro.com/ceiling. Avions, étoiles et satellites glissent au-dessus de ton lit, tous là où ils sont vraiment en ce moment.",
-  "It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.": "C’est gratuit pendant le test. Plus tard, cela coûterait 19 euros par an, avec le tableau pour le mur.",
   "Turn the sky": "Tourner le ciel",
   "Help": "Aide",
   "Board": "Tableau",

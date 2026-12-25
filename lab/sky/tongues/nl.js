@@ -500,9 +500,6 @@ export default {
   "Quiet sky": "Rustige lucht",
   "It tries again by itself.": "Het probeert het vanzelf opnieuw.",
   "No plane within {0} km right now.": "Nu geen vliegtuig binnen {0} km.",
-  "Thank you": "Bedankt",
-  "Enjoy it while the test runs.": "Veel plezier ermee zolang de test loopt.",
-  "As soon as that is possible, this page tells you. Until then it stays free.": "Zodra dat kan, laat deze pagina het je weten. Tot dan blijft het gratis.",
   // calendar.js
   "Add to my calendar": "In mijn agenda zetten",
   "{0}. Your calendar reminds you 10 minutes before.": "{0}. Je agenda herinnert je er 10 minuten van tevoren aan.",
@@ -1012,7 +1009,6 @@ export default {
   // board/index.html
   "This browser is too old for the board. Try another device.": "Deze browser is te oud voor het bord. Probeer een ander apparaat.",
   "Sources": "Bronnen",
-  "I'd rather donate": "Ik doneer liever",
   "Set this device so that its screen stays on.": "Stel dit apparaat zo in dat het scherm aan blijft.",
   "Open oradaro.com/board on a TV, an old tablet or a phone and leave it on. It shows them one by one, all by itself.": "Open oradaro.com/board op een tv, een oude tablet of een telefoon en laat het scherm aan. Het bord toont ze een voor een, helemaal vanzelf.",
   "Oradaro board: the planes over your home": "Oradaro-bord: de vliegtuigen boven je huis",
@@ -1020,11 +1016,6 @@ export default {
   "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellites: CelesTrak": "Vluchtgegevens: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0. ADSB.lol, ODbL. Satellieten: CelesTrak",
   "Full screen": "Volledig scherm",
   "Another place": "Andere plaats",
-  "Would you pay for this?": "Zou je hiervoor betalen?",
-  "The board is free while we test it. Later it would cost 19 euros a year.": "Het bord is gratis zolang we het testen. Later zou het 19 euro per jaar kosten.",
-  "Yes, I would": "Ja, dat zou ik doen",
-  "No": "Nee",
-  "You pay nothing now. We only count the answers, not who gave them.": "Je betaalt nu niets. We tellen alleen de antwoorden, niet wie ze gaf.",
   "Your town": "Je woonplaats",
   // confirm.html
   "Back to the map": "Terug naar de kaart",
@@ -1040,7 +1031,6 @@ export default {
   "The sky over your home, on your ceiling": "De hemel boven je huis, op je plafond",
   "The sky over you: planes, stars and satellites": "De hemel boven je: vliegtuigen, sterren en satellieten",
   "Point a projector at the ceiling and open oradaro.com/ceiling. Planes, stars and satellites glide over your bed, each where it really is right now.": "Richt een beamer op het plafond en open oradaro.com/ceiling. Vliegtuigen, sterren en satellieten glijden over je bed, allemaal precies waar ze nu echt zijn.",
-  "It is free while we test it. Later it would cost 19 euros a year, together with the board for the wall.": "Dit is gratis zolang we het testen. Later zou het 19 euro per jaar kosten, samen met het bord voor de muur.",
   "Turn the sky": "Hemel draaien",
   "Help": "Hulp",
   "Board": "Bord",

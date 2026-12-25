@@ -3,24 +3,6 @@
     python3 lab/sky/tools/live.py [https://oradaro.com]
 
 By hand on one of GitHub's computers: Actions > Oradaro on an iPhone > Run workflow > part: live."""
-import sys, urllib.request, urllib.error
-SITE = "https://oradaro.com"
-def ask(path, **h):
-    q = urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (check)", "Accept-Encoding": "gzip, deflate, br", **{k.replace("_", "-"): v for k, v in h.items()}})
-    try:
-        with urllib.request.urlopen(q, timeout=30) as r:
-            return r.status, dict(r.headers), len(r.read())
-    except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), len(e.read())
-for p in ("/", "/index.html", "/app.js", "/share.js", "/theme.js", "/start.js", "/app.css", "/tongues/de.js", "/lib/icons.js", "/art/share/1/kit.json", "/now/iss"):
-    c, h, n = ask(p); l = {k.lower(): v for k, v in h.items()}
-    e, m = l.get("etag"), l.get("last-modified")
-    a = ask(p, If_None_Match=e or '"x"')[0]
-    b = ask(p, If_None_Match='"dabcdefgh12"', If_Modified_Since="Fri, 25 Dec 2026 08:21:00 GMT")
-    d = ask(p, If_Modified_Since="Fri, 25 Dec 2026 08:21:00 GMT")[0]
-    print(p, c, n, "| keep:", l.get("cache-control"), "| etag:", e, "| changed:", m, "| vary:", l.get("vary"), "| age:", l.get("age"), "| via:", l.get("via"), l.get("alt-svc"), "| same etag:", a, "| old etag:", b[0], b[2], "| only an old date:", d, flush=True)
-
-sys.exit()
 import gzip
 import json
 import math

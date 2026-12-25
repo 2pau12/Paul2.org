@@ -25,13 +25,13 @@ jobs:
       - run: python3 lab/sky/tools/live.py
   link:
     if: inputs.part == 'link'
-    runs-on: macos-15-intel     # the newer Macs often have a queue of an hour, and this needs no map
+    runs-on: ${{ inputs.mac == 'xcode-27' && 'macos-15-intel' || inputs.mac }}     # the newer Macs often have a queue of an hour, and this needs no map
     timeout-minutes: 8
     env:
       LINKS: ${{ inputs.links }}
     steps:
       - uses: actions/checkout@v5
-      - run: swift lab/sky/tools/link.swift $LINKS
+      - run: if [ "$LINKS" = stale ]; then bash lab/sky/tools/stale.sh; else swift lab/sky/tools/link.swift $LINKS; fi
   safari:
     if: inputs.part != 'live' && inputs.part != 'link'
     runs-on: ${{ inputs.mac || 'xcode-27' }}     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map

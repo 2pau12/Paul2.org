@@ -9,7 +9,6 @@ import { insist } from './things.js';
 
 const gst = (date) => S.gstime(date) * DEG; // how far the Earth has turned
 const STEP = 8000; // ms: so long the graphics card moves the many planes on by itself
-const TURN = 1150; // ms: in this time all planes turn into pigs (pigs.js)
 // The point of the Earth right under the Sun, Moon or a planet, and how far away it is.
 export function under(name, date) {
   const e = A.Equator(name, date, new A.Observer(0, 0, 0), true, false);
@@ -249,37 +248,19 @@ ${HID}
 void main(){ if (behind(v_p * max(1., 1. / length(v_p)))) discard; float a = clamp(u_w * .5 + .5 - abs(v_s), 0., 1.) * v_al * u_c.a; o = vec4(u_c.rgb * a, a); }`;
 const SHIP_V = `#version 300 es
 precision highp float;
-in vec3 a_a, a_b; in vec4 a_i; uniform mat4 u_m; uniform vec2 u_px, u_grid; uniform vec3 u_all; uniform float u_light, u_turn; uniform vec4 u_ink; out vec2 v_uv; flat out vec4 v_rim; flat out vec2 v_x; // u_all: how far on the way from a to b, half the width, how solid. a_i: which picture and, behind the point, when it turns into a pig; half the width, the line around it, how solid
+in vec3 a_a, a_b; in vec4 a_i; uniform mat4 u_m; uniform vec2 u_px, u_grid; uniform vec3 u_all; uniform float u_light; uniform vec4 u_ink; out vec2 v_uv; flat out vec4 v_rim; flat out vec2 v_x; // u_all: how far on the way from a to b, half the width, how solid
 ${HID}
 void main(){
   vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.; vec3 p = mix(a_a, a_b, u_all.x);
   vec4 A = u_m * vec4(p, 1.), B = u_m * vec4(p + a_b - a_a, 1.);
   if (A.w <= 0. || behind(p)) { gl_Position = vec4(9., 9., 0., 1.); return; }
   vec2 d = (B.xy / B.w - A.xy / A.w) / u_px; d = length(d) > 0. ? normalize(d) : vec2(0., 1.);
-  float k = floor(a_i.x), gone = a_i.z == 0. || a_i.z > 1.5 ? clamp((u_turn - (a_i.x - k) * .75) * 10., 0., 1.) : 0.;
-  gl_Position = vec4(A.xy + (q.x * vec2(d.y, -d.x) + q.y * d) * a_i.y * (1. - gone) * u_all.y * u_px * A.w, 0., A.w);
-  v_uv = (vec2(mod(k, u_grid.x), floor(k / u_grid.x)) + vec2(q.x * .5 + .5, .5 - q.y * .5)) / u_grid;
+  gl_Position = vec4(A.xy + (q.x * vec2(d.y, -d.x) + q.y * d) * a_i.y * u_all.y * u_px * A.w, 0., A.w);
+  v_uv = (vec2(mod(a_i.x, u_grid.x), floor(a_i.x / u_grid.x)) + vec2(q.x * .5 + .5, .5 - q.y * .5)) / u_grid;
   bool gold = a_i.z > 1.5 && u_light > .5; // a yellow edge around a white plane is lost on the light map: there the plane itself is yellow
   v_rim = a_i.z > .5 && !gold ? vec4(1., .776, .16, 1.) : a_i.z < -.5 ? (u_light > .5 ? vec4(1.) : vec4(.86, .9, .96, .5)) : u_light > .5 ? vec4(.13, .16, .2, gold ? 1. : .9) : vec4(.03, .035, .045, .9); v_x = vec2(a_i.w * u_all.z, gold ? -1. : 1.);
   if (a_i.z == 0.) { v_x.y = 2.; if (u_light > .5) v_rim = mix(v_rim, vec4(1.), u_ink.a); } // small ones are drawn in one colour, their picture would only be a grey spot
 }`;
-// A plane as a pig. It always stands upright and looks to the side it flies to; one that flies straight up or down the screen stays with the side it has.
-const PIG_V = (at) => `#version 300 es
-precision highp float;
-layout(location=${at.a_a}) in vec3 a_a; layout(location=${at.a_b}) in vec3 a_b; layout(location=${at.a_i}) in vec4 a_i; uniform mat4 u_m; uniform vec2 u_px; uniform vec3 u_all; uniform float u_turn, u_beat, u_shape, u_least; out vec2 v_uv; flat out vec2 v_x;
-${HID}
-void main(){
-  vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.; vec3 p = mix(a_a, a_b, u_all.x);
-  vec4 A = u_m * vec4(p, 1.), B = u_m * vec4(p + a_b - a_a, 1.); float own = fract(a_i.x), t = ((u_turn - own * .75) * 4. - .4) / .6;
-  if (A.w <= 0. || behind(p) || t <= 0. || a_i.z < -.5 || a_i.z == 1.) { gl_Position = vec4(9., 9., 0., 1.); return; }
-  t = min(t, 1.) - 1.; float pop = 1. + 3.4 * t * t * t + 2.4 * t * t, beat = mod(u_beat + own * 4., 4.); // a little too large at first
-  vec2 d = (B.xy / B.w - A.xy / A.w) / u_px; float s = d.x / max(length(d), 1e-9), left = (abs(s) < .07 ? own - .5 : s) < 0. ? -1. : 1.;
-  gl_Position = vec4(A.xy + (vec2(q.x * left, q.y * u_shape) + vec2(0., .05 * sin(beat * 1.5708))) * max(a_i.y * u_all.y, u_least) * pop * u_px * A.w, 0., A.w);
-  v_uv = vec2(((beat < 3. ? floor(beat) : 1.) + q.x * .5 + .5) / 3., .5 - q.y * .5); v_x = vec2(a_i.w * u_all.z, a_i.z > 1.5 ? 1. : 0.);
-}`;
-const PIG_F = `#version 300 es
-precision mediump float; in vec2 v_uv; flat in vec2 v_x; uniform sampler2D u_t, u_r; out vec4 o;
-void main(){ vec4 t = texture(u_t, v_uv, -.5); float r = texture(u_r, v_uv).a * v_x.y * (1. - t.a); o = vec4(t.rgb + vec3(1., .776, .16) * r, t.a + r) * v_x.x; }`; // a yellow line around those over your head
 const PIC_F = `#version 300 es
 precision mediump float; in vec2 v_uv; flat in vec4 v_rim; flat in vec2 v_x; uniform sampler2D u_t, u_r; uniform highp vec4 u_ink; out vec4 o;
 void main(){ vec4 t = texture(u_t, v_uv); if (v_x.y > 1.5) t.rgb = mix(t.rgb, u_ink.rgb * t.a, u_ink.a); float r = texture(u_r, v_uv).a * v_rim.a * (1. - t.a); o = vec4(t.rgb * (v_x.y < 0. ? vec3(1., .79, .2) : vec3(min(v_x.y, 1.))) + v_rim.rgb * r, t.a + r) * v_x.x; }`;
@@ -427,15 +408,12 @@ export class Earth {
   setYou(lat, lon) { this.you = { lat, lon, v: onGlobe(lat, lon) }; }
   // planes and stations: { id, shape: which picture, size, sat: hangs in space, pick, tail, at(t) -> { a, b: where it is and where it flies, alpha, over } }
   setShips(list) { this.ships = list; }
-  // "When pigs fly": every plane turns into a pig, each in its own moment, or back again. pic: { body, rim, shape: height by width }, its three pictures side by side
-  pigs(on, pic, still) { const t = performance.now(), T = this.turned(); this.pig = { ...(this.pig || {}), ...(pic ? { pic } : {}), on, still, t0: t - (on ? T : 1 - T) * TURN }; this.fleetAt = -1e9; this.map.triggerRepaint(); }
-  turned() { const p = this.pig, f = p ? clamp((performance.now() - p.t0) / TURN, 0, 1) : 0; return p && p.on ? f : p ? 1 - f : 0; } // 0: all are planes, 1: all are pigs
   // The planes of the whole visible map, up to a few thousand. For each its place now and eight seconds later is worked out, and in between the graphics card moves them along.
   // list: { id, shape, size, at(t): [place, place eight seconds later, how solid] }, the first ones are drawn when not all of them have room
   setFleet(list) { this.fleet = list; this.fleetAt = -1e9; if (list.length || this.fleetHad) this.map.triggerRepaint(); this.fleetHad = list.length > 0; }
   fly(t) {
     if (t >= this.fleetAt && t < this.fleetAt + STEP) return; const l = this.fleet, d = this.fleetD = new Float32Array(l.length * 10); this.fleetAt = t;
-    for (let i = 0, k = 0; i < l.length; i++, k += 10) { const [a, b, al] = l[i].at(t); d[k] = a[0]; d[k + 1] = a[1]; d[k + 2] = a[2]; d[k + 3] = b[0]; d[k + 4] = b[1]; d[k + 5] = b[2]; d[k + 6] = l[i].shape + (l[i].own || 0); d[k + 7] = l[i].size; d[k + 9] = al; } this.fleetNew = true;
+    for (let i = 0, k = 0; i < l.length; i++, k += 10) { const [a, b, al] = l[i].at(t); d[k] = a[0]; d[k + 1] = a[1]; d[k + 2] = a[2]; d[k + 3] = b[0]; d[k + 4] = b[1]; d[k + 5] = b[2]; d[k + 6] = l[i].shape; d[k + 7] = l[i].size; d[k + 9] = al; } this.fleetNew = true;
   }
   inFleet(i, t) { const d = this.fleetD, k = i * 10, f = clamp((t - this.fleetAt) / STEP, 0, 1); return d && k < d.length && d[k + 9] > 0 ? [0, 1, 2].map((j) => d[k + j] + (d[k + 3 + j] - d[k + j]) * f) : null; } // where one of them is
   half(s) { return (s.sat ? this.most : s.pick ? Math.max(this.plane, 32) : this.plane) * (s.size || 1) * .5; } // half its width in pixels
@@ -515,8 +493,7 @@ export class Earth {
   flatness() { return clamp((this.map.getZoom() - 3.4) / 1.4, 0, 1); }
   // how wide the pictures are, in pixels, before their own size: satellites at most, planes always
   get most() { const z = this.map.getZoom(); return clamp(z < 5 ? 22 + z * 2 : 32 + (z - 5) * 5, 18, 46); }
-  get plane() { return Math.max(11, clamp(15 + this.map.getZoom() * 3, 14, 42) * this.crowd) * this.fat; } // crowd: smaller where many of them share the screen
-  get fat() { return 1 + .55 * this.turned(); } // a pig needs more room than a plane, or nobody sees that it is one
+  get plane() { return Math.max(11, clamp(15 + this.map.getZoom() * 3, 14, 42) * this.crowd); } // crowd: smaller where many of them share the screen
   wide(i) { const v = this.satAt(i), r = v ? Math.hypot(...v) : 1; return Math.min(this.most, this.perKm() * (r < 1.32 ? 112 : r < 5.6 ? 3000 : 300)) * (this.pics ? this.pics[i * 2 + 1] : 1); }
   nearest(pt, reach = 22) {
     let best = null; if (!this.sats || !this.m) return null;
@@ -665,7 +642,7 @@ export class Earth {
     }
   }
   thingsLayer() {
-    const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, fv, fb, pics = null, PP = null, pork = null;
+    const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, fv, fb, pics = null;
     // The pictures: their colours, and the same shapes a little fatter for the line around them.
     const picture = (gl, unit, im) => {
       const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -689,7 +666,7 @@ export class Earth {
     return {
       id: 'things', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = wv = fv = PP = pork = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
+        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = wv = fv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
         ba = gl.createBuffer(); bb = gl.createBuffer(); bk = gl.createBuffer(); bs = gl.createBuffer();
         sv = gl.createVertexArray(); gl.bindVertexArray(sv); E.buf(gl, SP.a.a_a, 3, null, { b: ba }); E.buf(gl, SP.a.a_b, 3, null, { b: bb }); E.buf(gl, SP.a.a_k, 1, null, { b: bk }); E.buf(gl, SP.a.a_s, 2, null, { b: bs });
         bv = gl.createVertexArray(); gl.bindVertexArray(bv); E.buf(gl, BP.a.a_a, 3, null, { b: ba, div: 1 }); E.buf(gl, BP.a.a_b, 3, null, { b: bb, div: 1 }); E.buf(gl, BP.a.a_k, 1, null, { b: bk, div: 1 }); E.buf(gl, BP.a.a_s, 2, null, { b: bs, div: 1 });
@@ -734,22 +711,16 @@ export class Earth {
           both(SP); move(SP); size(SP); gl.uniform1f(SP.u.u_pics, pics ? 1 : 0); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, n);
           if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, pick); gl.bindVertexArray(bv); for (const over of E.only >= 0 || E.perKm() > 1 || flat <= .5 ? [0, 1] : [1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } } // what is over your head comes last; from the middle distance the others are only dots
         }
-        const T = E.turned(), fat = E.fat; if (T && !PP && E.pig.pic) { PP = program(gl, PIG_V(HP.a), PIG_F); pork = [picture(gl, 0, E.pig.pic.body), picture(gl, 1, E.pig.pic.rim)]; } if (T > 0 && T < 1) E.map.triggerRepaint();
-        // the same planes once more, as pigs: those whose turn it was
-        const herd = (all, n) => {
-          if (!T || !PP) return; both(PP); pork.forEach((x, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(PP.u.u_t, 0); gl.uniform1i(PP.u.u_r, 1);
-          gl.uniform2fv(PP.u.u_px, px); gl.uniform3fv(PP.u.u_all, all); gl.uniform1f(PP.u.u_turn, T); gl.uniform1f(PP.u.u_beat, E.pig.still ? 0 : performance.now() / 150 % 4); gl.uniform1f(PP.u.u_shape, E.pig.pic.shape); gl.uniform1f(PP.u.u_least, 12); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-        };
-        const ship = (all) => { both(HP); sheet(gl, HP); gl.uniform1f(HP.u.u_turn, PP ? T : 0); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0); gl.uniform3fv(HP.u.u_all, all); const k = clamp((27 - E.plane / fat) / 7, 0, 1); gl.uniform4fv(HP.u.u_ink, E.light ? [.1, .11, .14, k] : [1, 1, 1, k]); };
+        const ship = (all) => { both(HP); sheet(gl, HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0); gl.uniform3fv(HP.u.u_all, all); const k = clamp((27 - E.plane) / 7, 0, 1); gl.uniform4fv(HP.u.u_ink, E.light ? [.1, .11, .14, k] : [1, 1, 1, k]); };
         if (pics && E.fleet.length && E.fleetFade > 0) {
           if (!fv) { fb = gl.createBuffer(); fv = gl.createVertexArray(); gl.bindVertexArray(fv); E.buf(gl, HP.a.a_a, 3, null, { b: fb, div: 1, stride: 40 }); E.buf(gl, HP.a.a_b, 3, null, { b: fb, div: 1, stride: 40, off: 12 }); E.buf(gl, HP.a.a_i, 4, null, { b: fb, div: 1, stride: 40, off: 24 }); E.fleetAt = -1e9; }
           gl.bindVertexArray(fv); E.fly(t); if (E.fleetNew) { E.fleetNew = false; gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, E.fleetD, gl.DYNAMIC_DRAW); }
-          const f = (t - E.fleetAt) / STEP, n = Math.min(E.fleet.length, E.fleetShow); if (T < 1) { ship([f, E.plane / fat * .5, E.fleetFade]); gl.bindVertexArray(fv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } herd([f, E.plane * .5, E.fleetFade], n);
+          ship([(t - E.fleetAt) / STEP, E.plane * .5, E.fleetFade]); gl.bindVertexArray(fv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.min(E.fleet.length, E.fleetShow));
         }
         if (pics && E.ships.length) {
-          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => { const p = s.at(t), r = s.sat ? Math.hypot(...p.a) : 0; return r > E.reach ? { ...p, a: p.a.map((v) => v * E.reach / r), b: p.b.map((v) => v * E.reach / r) } : p; }); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape + (s.own || 0), E.half(s) / (s.sat ? 1 : fat), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
+          const d = new Float32Array(E.ships.length * 10), at = E.ships.map((s) => { const p = s.at(t), r = s.sat ? Math.hypot(...p.a) : 0; return r > E.reach ? { ...p, a: p.a.map((v) => v * E.reach / r), b: p.b.map((v) => v * E.reach / r) } : p; }); tails(gl, at, t, both, px, flat); E.ships.forEach((s, i) => { const p = at[i]; d.set(p.a, i * 10); d.set(p.b, i * 10 + 3); d.set([s.shape, E.half(s), s.pick || p.over ? (s.sat ? 1 : 2) : s.sat ? -1 : 0, p.alpha ?? 1], i * 10 + 6); });
           ship([0, 1, 1]);
-          gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length); herd([0, fat, 1], E.ships.length);
+          gl.bindVertexArray(hv); gl.bindBuffer(gl.ARRAY_BUFFER, hb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, E.ships.length);
         }
         gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
         E.emit('drawn', t);

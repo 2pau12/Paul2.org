@@ -10,7 +10,7 @@ const rank = (hex) => Math.imul(parseInt(hex.replace('~', ''), 16) || 1, 2654435
 
 export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, thing: (p) => [number of its picture, size], picked: () => hex, changed, broken: it doesn't work now, missing: (percent of the planes on the screen that are still on their way, null: just asked for) }
   const got = new Map(); let timer = 0, busy = null, again = false, list = [], off = 0; // busy: the question that is on its way
-  const self = { all: new Map(), cut: 2 ** 32, rank, own: (hex) => rank(hex) % 997 / 1024, ask, draw, crowd, get off() { return Date.now() < off; } };
+  const self = { all: new Map(), cut: 2 ** 32, rank, ask, draw, crowd, get off() { return Date.now() < off; } };
   const areas = () => (h.S.planes.areas || []).filter((a) => Date.now() - a.t < 60000), inside = (lat, lon) => areas().some((a) => apart(a.lat, a.lon, lat, lon) < NEAR);
   const on = () => h.wanted() && h.shown() > 0 && h.earth().map.getZoom() < 7.6;
   // The cells on the screen, the middle first. Places that lie in an area whose planes are here anyway don't count.
@@ -50,7 +50,7 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
     const e = h.earth(); if (!e || e.none) return; const t = h.now(), pick = h.picked(), have = new Set(h.S.planes.list.map((p) => p.hex)); list = [];
     if (h.live() && h.shown() > 0 && h.S.planes.state !== 'off') for (const p of self.all.values()) {
       if (have.has(p.hex) || p.hex === pick || self.gone(p)) continue; const [shape, size] = h.thing(p), end = p.at + life(p);
-      list.push({ id: p.hex, rank: rank(p.hex), own: self.own(p.hex), shape, size, at: (t) => { const a = planeNow(p, new Date(t)), b = planeNow(p, new Date(t + 8000)); return [onGlobe(a.lat, a.lon), onGlobe(b.lat, b.lon), clamp((end - t) / 2e4, 0, 1)]; } });
+      list.push({ id: p.hex, rank: rank(p.hex), shape, size, at: (t) => { const a = planeNow(p, new Date(t)), b = planeNow(p, new Date(t + 8000)); return [onGlobe(a.lat, a.lon), onGlobe(b.lat, b.lon), clamp((end - t) / 2e4, 0, 1)]; } });
     }
     list.sort((a, b) => a.rank - b.rank); e.setFleet(list); crowd(true);
   }
@@ -61,13 +61,13 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
     if (fresh || t - counted > 300) {
       counted = t; const f = h.free(), at = h.now(), x0 = f.side, y1 = innerHeight - f.low, here = (v) => { const p = v && e.at(v); return p && !p.hidden && p.x > x0 && p.x < innerWidth && p.y > f.top && p.y < y1; }; let n = 0, m = 0;
       if (!e.fleetD || fresh) e.fly(at); for (let i = 0; i < list.length; i++) if (here(e.inFleet(i, at))) n++; for (const q of e.ships) if (!q.sat && here(q.at(at).a)) m++;
-      const room = Math.max(1, (innerWidth - x0) * (y1 - f.top)), all = n + m, fit = room / (e.turned() ? 1300 : 400), part = Math.min(1, fit / Math.max(1, all)); e.fleetShow = Math.ceil(list.length * part); self.cut = part * 2 ** 32;
+      const room = Math.max(1, (innerWidth - x0) * (y1 - f.top)), all = n + m, fit = room / 400, part = Math.min(1, fit / Math.max(1, all)); e.fleetShow = Math.ceil(list.length * part); self.cut = part * 2 ** 32;
       goal = clamp(.56 * Math.sqrt(room / Math.max(1, Math.min(all, fit))) / clamp(15 + e.map.getZoom() * 3, 14, 42), .2, 1);
     }
     e.crowd = Math.abs(goal - e.crowd) < .01 ? goal : e.crowd + (goal - e.crowd) * .2;
   }
   self.under = (pt, reach) => { // the plane under a finger or the mouse
-    const e = h.earth(), t = h.now(); let b = null; if (e && h.shown() > 0) for (let i = 0; i < Math.min(list.length, e.fleetShow); i++) { const v = e.inFleet(i, t), p = v && e.at(v); if (!p || p.hidden) continue; const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < Math.max(reach, e.turned() * e.plane * .45) && (!b || d < b.d)) b = { d, hex: list[i].id }; } return b;
+    const e = h.earth(), t = h.now(); let b = null; if (e && h.shown() > 0) for (let i = 0; i < Math.min(list.length, e.fleetShow); i++) { const v = e.inFleet(i, t), p = v && e.at(v); if (!p || p.hidden) continue; const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < reach && (!b || d < b.d)) b = { d, hex: list[i].id }; } return b;
   };
   self.from = () => new Set([...got.values()].map((c) => c.src).filter(Boolean)); self.count = () => list.length; timer = setTimeout(ask, 1500); return self;
 }

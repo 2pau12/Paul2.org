@@ -37,10 +37,13 @@ import { $, el, set, load, place, satellites, clockOff } from './near.js';
     const r = lands.rows[Math.max(0, Math.min(lands.rows.length - 1, Math.floor((52.5 - lat) * 2)))]; let x = Math.floor((lon + 180) * 2) % 720, i = 0;
     while (x >= num(r, i + 2)) { x -= num(r, i + 2); i += 4; } const n = num(r, i); return lands.seas[n] || country(lands.codes[n - lands.seas.length]);
   }
+  function legs(way) { // everything it flies over, one after the other: { n: name, from, to }. The times are always the same ones, so the words below don't change their mind
+    const out = []; for (let t = Math.ceil((way.t - MIN) / 5000) * 5000, p; (p = at(way, t)); t += 5000) { const n = under(p), last = out[out.length - 1]; if (last && last.n === n) last.to = t + 5000; else out.push({ n, from: t, to: t + 5000 }); }
+    return out;
+  }
   function belowIt(way, t) { // where it is, and what comes next. What it crosses in less than half a minute isn't worth a word
-    const here = under(at(way, t)); let next = '', k = .5;
-    for (; k < 60 && !next; k += .5) { const p = at(way, t + k * MIN), q = at(way, t + (k + .5) * MIN); if (!q) break; const n = under(p); if (n !== here && under(q) === n) next = n; }
-    return cap(next ? tr('{0}, in {1} min {2}', here, Math.ceil(k - .5), next) : here);
+    way.legs = way.legs || legs(way); const here = under(at(way, t)), next = way.legs.find((l) => l.from > t && l.from < t + 60 * MIN && l.to - l.from >= MIN / 2 && l.n !== here);
+    return cap(next ? tr('{0}, in {1} min {2}', here, Math.ceil((next.from - t) / MIN), next.n) : here);
   }
 
   /* ---------- the map: day and night, both stations and the way they take next ---------- */

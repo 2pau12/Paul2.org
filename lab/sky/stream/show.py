@@ -194,11 +194,11 @@ class Station(Rider):
         if s.turnsat and s.turnsat[0] > t: m, sec = divmod(int(s.turnsat[0] - t), 60); show.line(out, 90, y, f"{'Sunrise' if s.turnsat[1] else 'Sunset'} for its crew in {m}:{sec:02}. They get 16 a day.", 34, WHITE, 500, a=a)
         show.facts(out, 90, y + 58, [('People on board', str(n)), ('Speed', nf(v / 10, 10) + ' km/h'), ('Height', nf(km) + ' km')], a, (250, 270))
 class Named(Rider):
-    """A satellite with a name that somebody gave it for fun."""
-    name = 'a satellite with a funny name'
+    """A satellite that many know by its name."""
+    name = 'a famous satellite'
     def __init__(s, i, title, story, pic, secs=26): super().__init__(i, pic, secs, 620); s.title, s.story = title, story
     def words(s, show, out, t):
-        a = smooth((t - s.t0) / .7); y = 500; km, v, at = s.height(show, t); show.tag(out, 90, y, getattr(s, 'tag', 'A real satellite with this name'), a); big = show.fit(s.title, 104, 700, 780); show.line(out, 87, y + 74 + big * .82, s.title, big, WHITE, 780, a=a); y += 74 + big * .82 + 56
+        a = smooth((t - s.t0) / .7); y = 500; km, v, at = s.height(show, t); show.tag(out, 90, y, getattr(s, 'tag', 'You are flying with'), a); big = show.fit(s.title, 104, 700, 780); show.line(out, 87, y + 74 + big * .82, s.title, big, WHITE, 780, a=a); y += 74 + big * .82 + 56
         for l in s.story: show.line(out, 90, y, l, 32, WHITE, 480, a=a); y += 43
         show.facts(out, 90, y + 22, [('Over', sky.cap(show.below.at(*at))), ('Height', nf(km) + ' km')], a, 420)
 

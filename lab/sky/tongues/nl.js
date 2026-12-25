@@ -104,7 +104,7 @@ export default {
   "It stands still above the equator and brings internet to houses, ships and planes without a cable.": "Hij staat stil boven de evenaar en brengt internet zonder kabel naar huizen, schepen en vliegtuigen.",
   "Containers, trucks and ships report through it where they are.": "Containers, vrachtwagens en schepen melden via hem waar ze zijn.",
   "Three of them fly together: from the tiny differences between their signals they find the sender.": "Drie ervan vliegen samen: uit de piepkleine verschillen tussen hun signalen vinden ze de zender.",
-  "Most of them are not larger than a wine bottle in its box. Their weather data go into forecasts.": "De meeste zijn niet groter dan een wijnfles in de doos. Hun weergegevens gaan naar de weerberichten.",
+  "Whoever works at Spire may name one, so some of the names are jokes. Most of them are not larger than a wine bottle in its box.": "Wie bij Spire werkt, mag er eentje een naam geven, daarom zijn sommige namen een grap. De meeste zijn niet groter dan een wijnfles in de doos.",
   "It is small and light. After a flood such pictures show within hours which streets are under water.": "Hij is klein en licht. Na een overstroming laten zulke beelden binnen een paar uur zien welke straten onder water staan.",
   "About a hundred of them photograph all land on Earth once a day. Each is not larger than a loaf of bread.": "Ongeveer honderd ervan fotograferen elke dag al het land op aarde. Ze zijn niet groter dan een brood.",
   "It can tell single cars apart.": "Hij kan losse auto’s onderscheiden.",

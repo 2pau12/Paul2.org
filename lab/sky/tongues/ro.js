@@ -104,7 +104,7 @@ export default {
   "It stands still above the equator and brings internet to houses, ships and planes without a cable.": "Stă nemișcat deasupra ecuatorului și duce internet fără cablu la case, nave și avioane.",
   "Containers, trucks and ships report through it where they are.": "Containere, camioane și nave raportează prin el unde se află.",
   "Three of them fly together: from the tiny differences between their signals they find the sender.": "Trei dintre ei zboară împreună: din diferențele minuscule dintre semnalele lor găsesc emițătorul.",
-  "Most of them are not larger than a wine bottle in its box. Their weather data go into forecasts.": "Cei mai mulți nu sunt mai mari decât o sticlă de vin în cutia ei. Datele lor intră în prognoza meteo.",
+  "Whoever works at Spire may name one, so some of the names are jokes. Most of them are not larger than a wine bottle in its box.": "Cine lucrează la Spire poate boteza unul dintre ei, de aceea unele nume sunt glume. Cei mai mulți nu sunt mai mari decât o sticlă de vin în cutia ei.",
   "It is small and light. After a flood such pictures show within hours which streets are under water.": "E mic și ușor. După o inundație, astfel de imagini arată în câteva ore ce străzi sunt sub apă.",
   "About a hundred of them photograph all land on Earth once a day. Each is not larger than a loaf of bread.": "Vreo sută dintre ei fotografiază o dată pe zi tot uscatul de pe Pământ. Niciunul nu e mai mare decât o pâine.",
   "It can tell single cars apart.": "Poate deosebi mașinile una de alta.",

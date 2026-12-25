@@ -55,7 +55,7 @@ const MORE = [
   [/^(THURAYA|TIANTONG|SKYTERRA|TERRESTAR|MEXSAT|ALPHASAT)/, tr('Its dish is so large that a small phone reaches it from 36,000 km below.'), tr('It carries satellite phone calls.')],
   [/^GEESAT/, tr('The Chinese car maker Geely builds this network, to link its cars and to find their exact position.')], [/^KINEIS/, tr('It is French. With it people also follow sea turtles, birds and buoys.')], [/^O3B/, tr('It flies 8,000 km high, much lower than television satellites. So the answers come faster.')], [/^(VIASAT|HYLAS|JUPITER|SKY MUSTER|HULIANWAN GAO)/, tr('It stands still above the equator and brings internet to houses, ships and planes without a cable.')],
   [/^ORBCOMM/, tr('Containers, trucks and ships report through it where they are.')], [/^HAWK-/, tr('Three of them fly together: from the tiny differences between their signals they find the sender.')],
-  [/^LEMUR/, tr('Most of them are not larger than a wine bottle in its box. Their weather data go into forecasts.')],
+  [/^LEMUR/, tr('Whoever works at Spire may name one, so some of the names are jokes. Most of them are not larger than a wine bottle in its box.')],
   [/^(ICEYE|CAPELLA|UMBRA|STRIX|QPS-SAR)/, tr('It is small and light. After a flood such pictures show within hours which streets are under water.')],
   [/^FLOCK/, tr('About a hundred of them photograph all land on Earth once a day. Each is not larger than a loaf of bread.')],
   [/^(SKYSAT|PELICAN)/, tr('It can tell single cars apart.')], [/^(WORLDVIEW|LEGION)/, tr('It sees things of 30 to 50 centimetres. Many pictures in online maps come from this family.')],

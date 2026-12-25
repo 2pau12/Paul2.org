@@ -56,7 +56,7 @@ class Ground:
                     im = s.kept.get(p)
                     if im is None:
                         im = s.coarse(kind, ty, tx % cols, T) if not os.path.exists(p) else cv2.imread(p); s.kept[p] = im
-                        while len(s.kept) > 40: s.kept.pop(next(iter(s.kept)))
+                        while len(s.kept) > 18: s.kept.pop(next(iter(s.kept)))
                     a, b = max(y0, ty * T), min(y1, ty * T + T); c, d = max(x0, tx * T), min(x1, tx * T + T); out[a - y0:b - y0, c - x0:d - x0] = im[a - ty * T:b - ty * T, c - tx * T:d - tx * T]
             return out
         return s._cut(get, k, round(180 * k), w, e, so, n)
@@ -66,7 +66,7 @@ class Ground:
         x0, x1 = math.floor((w + 180) * k) - 2, math.ceil((e + 180) * k) + 2; y0, y1 = max(0, math.floor((90 - n) * k) - 2), min(H, math.ceil((90 - so) * k) + 2); return get(x0, x1, y0, y1), (x0 / k - 180, x1 / k - 180, 90 - y1 / k, 90 - y0 / k)
     def make(s, lat, lon, half_lat, half_lon, deg, t, lines=1.):  # deg: degrees of latitude in one pixel
         n, so = min(90, lat + half_lat), max(-90, lat - half_lat); half_lon = min(180, half_lon); w, e = lon - half_lon, lon + half_lon; c = max(.2, math.cos(min(80, abs(lat)) * RAD)) if half_lon < 180 else 1
-        wd, h = round((e - w) / deg * c), round((n - so) / deg); im = np.empty((h, wd, 3), np.uint8); step = 512
+        wd, h = round((e - w) / deg * c), round((n - so) / deg); im = np.empty((h, wd, 3), np.uint8); step = 256
         for y in range(0, h, step): m = min(h, y + step); im[y:m] = s.strip(w, e, n - m / h * (n - so), n - y / h * (n - so), wd, m - y, deg, t)  # piece by piece, so that it needs little memory
         s.kept.clear(); s.whole.clear(); tex = Tex(im, w, e, so, n)
         if lines: s.draw(tex, lines)

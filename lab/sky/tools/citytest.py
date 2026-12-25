@@ -169,11 +169,14 @@ def a_day():
     shutil.copytree(os.path.join(HERE, "..", "data"), os.path.join(p.DIR, "site", "data"))
     p.read_cities()
     clock = p.time = Clock()
-    p.get = lambda *a, **k: (200, json.dumps({"now": clock.now * 1000, "ac": [{"hex": "4ca001", "flight": "EIN1", "t": "A320", "category": "A3", "lat": 51.5, "lon": -.1, "alt_baro": 30000, "gs": 440, "track": 90, "baro_rate": 0, "seen_pos": 1}]}).encode(), {"X-FIA-Limit-Per-Min": "30", "X-FIA-Quota-Month": "300000", "X-FIA-Used-Month": "60000"})
+    p.get = lambda *a, **k: (200, json.dumps({"now": clock.now * 1000, "ac": [{"hex": "4ca001", "flight": "EIN1", "t": "A320", "category": "A3", "lat": 51.5, "lon": -.1, "alt_baro": 30000, "gs": 440, "track": 90, "baro_rate": 0, "seen_pos": 1}]}).encode(), {"X-FIA-Limit-Per-Min": "30", "X-FIA-Quota-Month": "300000", "X-FIA-Used-Month": str(month)})
     p.use_key("pretended")
     s = p.SOURCES[0]
-    out = []
-    for used, what in ((0, p.AREA), (int(.4 * s.easy), p.AREA), (int(.5 * s.easy), p.AREA), (5000, p.TV)):
+    out, month = [], 0
+    for even, used, what in ((14000, 0, p.AREA), (14000, 8000, p.AREA), (14000, 10000, p.AREA), (14000, 12000, p.AREA), (14000, 5000, p.TV), (6000, 2500, p.AREA), (6000, 4500, p.AREA)):  # even: what every day left of the month gets when all get the same
+        since, end = p.month_of(clock.now)
+        month = int(.97 * 300000 - even * (end - clock.now) / 86400)
+        s.month = [since, 300000, month]
         s.asked.clear()
         s.n[:] = [0] * 5
         p.city_asked.clear()
@@ -185,7 +188,7 @@ def a_day():
             p.cities_job()
             clock.now += 8
         out.append(len(s.asked) - before)
-    check("requests for the towns in a day", 4000 < out[0] < 4330 and 1800 < out[1] < 1970 and out[2] == out[3] == 0, f"{out[0]}, when people used 40 percent {out[1]}, 50 percent {out[2]}, when screens used 5000 {out[3]}")
+    check("requests for the towns in a day", all(a <= n <= b for n, (a, b) in zip(out, ((3100, 3250), (3100, 3250), (1800, 2600), (0, 0), (0, 0), (2500, 3000), (0, 0)))), f"{out[0]}, when people used 8000 {out[1]}, 10000 {out[2]}, 12000 {out[3]}, when screens used 5000 {out[4]}. With little left of the month, when people used 2500 {out[5]}, 4500 {out[6]}")
     s.asked.clear()
     s.n[:] = [0] * 5
     p.city_asked.clear()
@@ -198,7 +201,7 @@ def a_day():
     p.cities.clear()
     p.load_cities()
     p.read_cities()
-    check("after a new start it goes on as often as before", before == (p.city_gap(), len(p.city_asked)) and before[0] and before[1] > 1500, str(before))
+    check("after a new start it goes on as often as before", before == (p.city_gap(), len(p.city_asked)) and before[0] and before[1] > 1400, str(before))
     r = p.region_of(51, 0)
     clock.now += 1000
     s.asked.clear()

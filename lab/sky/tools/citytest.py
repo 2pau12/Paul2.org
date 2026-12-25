@@ -120,7 +120,7 @@ def pretended():
         truth[kind] += near <= 10
 
     def circles(first, last, dist=4):  # a helicopter that goes round and round over the town
-        return "heli", lambda t: (dist * math.sin(t / 60), dist * math.cos(t / 60), 300, .05, t / 60 + math.pi / 2, 0) if first < t < last else None
+        return "heli", lambda t: (dist * math.sin(t / 47), dist * math.cos(t / 47), 300, .05, t / 47 + math.pi / 2, 0) if first < t < last else None
     planes += [circles(zero + 3600, zero + 6000), circles(zero + 9000, zero + 9700, 7), circles(zero + 4000, zero + 9000, 14)]
     area, t, looks = Area(), zero, 0
     while t <= zero + 6 * 3600:
@@ -143,7 +143,7 @@ def pretended():
     check("planes counted over the town", abs(n - real) < .05 * real, f"{n}, really {real} ({truth})")
     check("two days, the watched time is right", sorted(c["days"]) == ["2026-07-01", "2026-07-02"] and abs(sum(sum(d["w"]) for d in c["days"].values()) - 380 * (looks - 1)) < 60, str([(k, sum(d["w"]) // 60) for k, d in c["days"].items()]))
     v = [[round((x[1] / 1000 - zero) / 60), round((x[2] / 1000 - zero) / 60), *x[3:]] for x in c["heli"]]
-    check("two helicopters over the town, the third stayed 14 km away", len(v) == 2 and 60 <= v[1][0] <= 67 and 93 <= v[1][1] <= 100 and 150 <= v[0][0] <= 157 and v[1][2:4] == ["EC45", "UKP"] and abs(v[1][4] - 300) < 5 and 2.5 < v[1][5] <= 4.1, str(v))
+    check("two helicopters over the town, the third stayed 14 km away", len(v) == 2 and 60 <= v[1][0] <= 67 and 93 <= v[1][1] <= 100 and 150 <= v[0][0] <= 157 and v[1][2:4] == ["EC45", "UKP"] and abs(v[1][4] - 300) < 5 and 2.5 < v[1][5] <= 4.1 and math.hypot(*v[1][6:8]) < 3 and v[1][8] == 6, str(v))
     p.tell_cities(t)
     with open(os.path.join(p.LIVE, "over-town.json")) as f:
         o = json.load(f)
@@ -186,11 +186,17 @@ def a_day():
             clock.now += 8
         out.append(len(s.asked) - before)
     check("requests for the towns in a day", 4000 < out[0] < 4330 and 1800 < out[1] < 1970 and out[2] == out[3] == 0, f"{out[0]}, when people used 40 percent {out[1]}, 50 percent {out[2]}, when screens used 5000 {out[3]}")
+    r = p.region_of(51, 0)
+    clock.now += 1000
+    s.asked.clear()
+    s.n[:] = [0] * 5
+    p.cities_job()
+    with open(os.path.join(p.LIVE, "over-leeds.json")) as f:
+        check("a look is in the files at once", json.load(f)["looked"] == int(p.cities["leeds"]["looked"] * 1000) and r.t >= clock.now - 5, f"{clock.now - r.t:.0f} s old")
     check("every town has its file", sorted(os.listdir(p.LIVE)) == [f"over-{k}.json" for k in sorted(p.cities)] + ["over.json"], str(len(p.cities)))
     away = {k: min(p.km(c["lat"], c["lon"], *(lambda r: (r.lat, r.lon))(p.region_of(*a))) for a in p.around) for k, c in p.cities.items()}
     check("an area holds every town", max(away.values()) < 420, max(away, key=away.get))
-    p.city_asked.append(clock.now)
-    check("the status page says it", p.status()["cities"][0] == len(p.cities) and p.status()["boards"][1] == 5000 - 1 and not p.trouble, str(p.status()["cities"]) + str(p.trouble))
+    check("the status page says it", p.status()["cities"][0] == len(p.cities) and p.status()["boards"][1] == 0 and not p.trouble, str(p.status()["cities"]) + str(p.trouble))
     p.count_cities = lambda *a: 1 / 0  # a mistake in the counting
     clock.now += 1000
     r = p.region_of(51, 0)

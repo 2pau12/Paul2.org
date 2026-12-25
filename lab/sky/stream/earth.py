@@ -45,7 +45,7 @@ class Ground:
     def take(s, kind, w, e, so, n, deg):  # a rectangle in degrees, one pixel at most deg
         if kind not in s.whole and os.path.exists(f'{s.root}/{kind}.jpg'): s.whole[kind] = cv2.imread(f'{s.root}/{kind}.jpg')
         lv = [l for l in s.meta.get('levels', []) if l['deg'] <= deg * 1.9] ; l = max(lv, key=lambda l: l['deg']) if lv else (min(s.meta['levels'], key=lambda l: l['deg']) if s.meta.get('levels') else None)
-        if l is None or l['deg'] > 360 / s.whole[kind].shape[1] * .9:
+        if l is None or 360 / s.whole[kind].shape[1] <= deg * 1.05:
             im = s.whole[kind]; k = im.shape[1] / 360; return s._cut(lambda x0, x1, y0, y1: np.take(im[y0:y1], range(x0, x1), axis=1, mode='wrap'), k, im.shape[0], w, e, so, n)
         k = 1 / l['deg']; T = l['size']; cols = round(360 * k / T)
         def get(x0, x1, y0, y1):

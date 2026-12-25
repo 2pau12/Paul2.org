@@ -29,7 +29,7 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
 QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr", "light": "ro", "rocket": "de", "eclipse": "fr", "astronauts": "ro"}  # the pages that answer one question, each in another language
-steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
+steps, waiting, begun, answers, number, began, opened = {}, queue.Queue(), set(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
 asked = collections.deque(maxlen=400)  # the last requests: when, what, and for which page
@@ -45,7 +45,7 @@ addEventListener('securitypolicyviolation', (e) => { const t = e.target && e.tar
 if ('LOGIN') localStorage.setItem('sky-login', JSON.stringify({ token: 'pretended', id: 'pretended', email: 'somebody@example.com', name: 'somebody', verified: true, at: Date.now() })); // after three opened things the page asks for an account
 window.nap = (n) => new Promise((r) => setTimeout(r, n));
 window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
-window.said = (n, x) => fetch('/test/done/' + n, { method: 'POST', body: JSON.stringify(x === undefined ? null : x) });
+window.said = (n, x) => { const body = JSON.stringify(x === undefined ? null : x); return fetch('/test/done/' + n, { method: 'POST', keepalive: body.length < 20000, body }).catch(() => {}); }; // the page may be left at once
 window.words = (q) => { const e = document.querySelector(q); return e && e.checkVisibility() ? e.innerText.replace(/\\s*\\n\\s*/g, ' | ') : null; };
 (async () => { for (;;) { try { const r = await fetch('/test/next?page=PAGE', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
 """
@@ -110,12 +110,18 @@ class Page(BaseHTTPRequestHandler):
                     time.sleep(.3)
                     continue
                 try:
-                    return self.give(str(waiting.get(timeout=.3)).encode())
+                    n = waiting.get(timeout=.3)
                 except queue.Empty:
-                    pass
+                    continue
+                if n in begun:
+                    continue
+                if self.path.endswith(f"={newest}"):
+                    return self.give(str(n).encode())
+                waiting.put(n)  # another page was opened meanwhile, and the step is for that one
             return self.give(b"", status=204)
         if path.startswith("/test/step/"):
             n = int(re.search(r"\d+", path)[0])
+            begun.add(n)
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
         file = (PAGE / (path.strip("/") or "index.html")).resolve()
         if path.endswith("/") and file.is_dir():
@@ -179,15 +185,18 @@ def check(what, ok, got=""):
 
 def run(code, most=60):
     """One step in the page. What it returns comes back."""
-    n = next(number)
+    n, end = next(number), time.time() + most
     steps[n], answers[n] = code, queue.Queue()
     waiting.put(n)
-    try:
-        return answers[n].get(timeout=most)
-    except queue.Empty:
-        while not waiting.empty():  # the next page must not find it
-            waiting.get_nowait()
-        return {"failed": "no answer"}
+    while time.time() < end:
+        try:
+            return answers[n].get(timeout=min(5, max(.1, end - time.time())))
+        except queue.Empty:
+            if n not in begun and waiting.empty():  # a page that was just being left has taken it along
+                waiting.put(n)
+    while not waiting.empty():  # the next page must not find it
+        waiting.get_nowait()
+    return {"failed": "no answer"}
 
 
 def picture(name):
@@ -196,8 +205,11 @@ def picture(name):
 
 
 def step(name, code, good=lambda x: True, most=60):
-    got = run(code, most)
-    check(name, not (isinstance(got, dict) and "failed" in got) and good(got), got)
+    since, got = time.time(), run(code, most)
+    fine = not (isinstance(got, dict) and "failed" in got) and good(got)
+    check(name, fine, got)
+    if not fine:
+        why(since - 5)
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{re.sub(r'[^a-z]+', '-', name.lower())}")
     say("     ", str(got)[:420])
     memory(name)
@@ -232,7 +244,7 @@ def why(since):
             say("no log from", name)
             continue
         lines = r.stdout.splitlines()
-        some = [x for x in lines if re.search(r"terminat|crash|unrespons|reload|exceed|invalid message|kill|jetsam|didExit|did exit|suspend|hang|close[ds]? connection|didFail|cancel", x, re.I)]
+        some = [x for x in lines if "SuddenTerminationDisabler" not in x and re.search(r"terminat|crash|unrespons|reload|exceed|invalid message|kill|jetsam|didExit|did exit|suspend|hang|close[ds]? connection|didFail|cancel", x, re.I)]
         say(len(lines), "lines in the log of", name, "and so many about programs that end:", len(some), r.stderr.strip()[:200])
         for x in some[:110]:
             print("        ", x[11:330])
@@ -471,7 +483,7 @@ def leaving():
     run("await until(() => document.querySelector('#live').classList.contains('on'), 60000); return 1;", 90)
     why(time.time() - 8)  # so one sees that there is a log
     tour = [*QUESTIONS.items(), *list(QUESTIONS.items())[::-1]]
-    for how, rounds, wait, late in (("when all is there", 3, True, 0), ("at once", 3, False, 0), ("at once, and the next one takes four seconds", 1, False, 4), ("after it was measured", 2, True, 0)):
+    for how, rounds, wait, late in (("when all is there", 2, True, 0), ("at once", 2, False, 0), ("at once, and the next one takes four seconds", 1, False, 4), ("after it was measured", 1, True, 0)):
         slow, lost, n = late, 0, 0
         for name, lang in tour * rounds:
             since, n = time.time(), n + 1

@@ -1641,7 +1641,7 @@ def load_cities():
     except (OSError, ValueError):
         return
     with city_lock:
-        cities.update({k: {"looked": c["looked"], "days": c["days"], "heli": c["heli"], "last": c["last"], "ports": c["ports"]} for k, c in j.items()})
+        cities.update({k: {"looked": c["looked"], "days": c["days"], "heli": [e for e in c["heli"] if len(e) == 10], "last": c["last"], "ports": c["ports"]} for k, c in j.items()})
 
 
 def keep_cities():
@@ -1678,7 +1678,7 @@ def between(a, b):
 
 
 def closest(way):
-    """Where a way comes closest to the middle of the town: (km, when, how high)"""
+    """Where a way comes closest to the middle of the town: (km, when, how high, km east of it, km north)"""
     best = None
     for a, b in zip(way, way[1:]) if len(way) > 1 else [(way[0], way[0])]:
         x, y = b[0] - a[0], b[1] - a[1]
@@ -1686,7 +1686,7 @@ def closest(way):
         f = max(0., min(1., -(a[0] * x + a[1] * y) / l2)) if l2 else 1.
         d = math.hypot(a[0] + x * f, a[1] + y * f)
         if not best or d < best[0]:
-            best = d, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f
+            best = d, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f, a[0] + x * f, a[1] + y * f
     return best
 
 
@@ -1720,7 +1720,9 @@ def count_cities(r, now):
             if old:
                 a = (*place(old[1], old[2]), old[0], *old[3:])
                 if math.hypot(x, y) + math.hypot(a[0], a[1]) < 1.3 * max(v, math.hypot(a[4], a[5])) * (t - a[2]) + 2 * OVER:  # else both ends are too far away for a way over the town
-                    way = [a[:4], here[:4]] if rotor else between(a, here)
+                    e, n, w = x - a[0], y - a[1], math.hypot(a[4], a[5])  # helicopters go round and round: only when one flew straight on, the line between two looks is its way
+                    straight = min(e * dx + n * dy - .75 * math.hypot(e, n) * v, e * a[4] + n * a[5] - .75 * math.hypot(e, n) * w) > 0
+                    way = between(a, here) if not rotor else [a[:4], here[:4]] if straight else []
             elif not rotor and v and c["gap"] < BRIDGE:  # new here: it flew in from outside, or it took off since the look before, climbing at least as steeply as now
                 s = min(c["gap"], max(0, high) / max(.1, climb * 5.08e-6 / v) / v if climb > 300 and high < 3.5 else BRIDGE)
                 way = [(x - dx * s, y - dy * s, t - s, ft - climb * s / 60)]
@@ -1730,19 +1732,21 @@ def count_cities(r, now):
             if not rotor and v and climb < -300 and 0 < high < 1.6:  # about to land, on the slope of 3 degrees that every airport uses: the next look won't see it any more
                 s = high / .0524 / v
                 way.append((x + dx * s, y + dy * s, t + s, c["up"]))
-            d, at, ft_at = closest(way)
+            d, at, ft_at, east, north = closest(way)
             if d > OVER:
                 continue
             m = max(0, round((ft_at - c["up"]) * .3048))
             if rotor:
-                since = int(at * 1000)
-                until = int(t * 1000) if math.hypot(x, y) <= OVER else since
+                since = until = int(at * 1000)
+                if math.hypot(x, y) <= OVER:  # it is there right now
+                    until, east, north = int(t * 1000), x, y
                 e = next((e for e in c["heli"] if e[0] == hx and at - e[2] / 1000 < 1800), None)
                 if e:  # still the same visit
-                    e[1:3], e[5:7] = [min(e[1], since), max(e[2], until)], [min(e[5], m), min(e[6], round(d, 1))]
+                    n = e[9]
+                    e[1:3], e[5:] = [min(e[1], since), max(e[2], until)], [min(e[5], m), min(e[6], round(d, 1)), round((e[7] * n + east) / (n + 1), 1), round((e[8] * n + north) / (n + 1), 1), n + 1]
                 else:
                     word = re.match(r"[A-Z]{3,7}(?=\d)", call)  # who flies: police and rescue have words of their own. The names of private ones aren't written down
-                    c["heli"].insert(0, [hx, since, until, kind, word[0] if word else "", m, round(d, 1)])
+                    c["heli"].insert(0, [hx, since, until, kind, word[0] if word else "", m, round(d, 1), round(east, 1), round(north, 1), 1])  # from, until, type, who, lowest height, nearest, where it was most of the time, how often it was seen
                     city_day(c, at)[0]["h"] += 1
                 continue
             if now - city_flew.get((k, hx), 0) < 1500:
@@ -1780,11 +1784,11 @@ def watch_cities(r):
 def tell_cities(now):
     """A small file for each town, and over.json with the last days of all of them: their pages ask nobody for planes to say what flew there."""
     with city_lock:
-        if now - city_told.get("", 0) > 170 and any(c["looked"] > city_told.get("", 0) for c in cities.values()):
+        if now - city_told.get("", 0) > 50 and any(c["looked"] > city_told.get("", 0) for c in cities.values()):
             city_told[""] = now
             put(os.path.join(LIVE, "over.json"), json.dumps({"now": int(now * 1000), "towns": {k: [[o, sum(d["w"]), sum(d["n"]), d["h"]] for o, d in sorted(c["days"].items())[-3:]] for k, c in cities.items()}}, separators=(",", ":")).encode())
         for k, c in cities.items():
-            if "zone" not in c or city_told.get(k, 0) >= c["looked"] or now - city_told.get(k, 0) < 170:
+            if "zone" not in c or city_told.get(k, 0) >= c["looked"] or now - city_told.get(k, 0) < 50:
                 continue
             city_told[k] = now
             days = sorted(c["days"].items())
@@ -1821,7 +1825,7 @@ def cities_job():
         refresh(r, gap=gap, what=TV)
         if r.t >= now:
             city_asked.append(now)
-    tell_cities(now)
+    tell_cities(time.time())
 
 
 class Sky:

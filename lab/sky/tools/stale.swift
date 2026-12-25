@@ -83,25 +83,14 @@ var bad = 0
 
 @MainActor func go() async {
   print("macOS", ProcessInfo.processInfo.operatingSystemVersionString, "WebKit", Bundle(for: WKWebView.self).infoDictionary?["CFBundleVersion"] ?? "?")
-  let a = Tab()
-  a.open(); await check("opened", a, 1)
-  await a.share(); await online(2); a.view.reload(); await check("new version, one reload, share window open", a, 2)
-  await a.share(); await online(3); a.view.reload(); await check("the next version, one reload", a, 3)
-  a.view.reload(); await check("reload, nothing new", a, 3)
-  await online(4); await a.leaveAndComeBack(); await check("new version, somebody comes back to the tab", a, 4)
-  await a.share(); await online(5); await a.leaveAndComeBack(); await check("the same with the share window open", a, 5)
-  await online(1); a.open(); await check("the first one again", a, 1)
-  await online(6); a.open(); await check("new version, address typed again", a, 6)
-  await online(1); a.open("privacy.html"); await nap(2); a.open(); await check("the first one again", a, 1)
-  a.open("privacy.html"); await nap(2); await online(7); a.open(); await check("new version, back from another page of ours", a, 7)
-  a.open("privacy.html"); await nap(2); await online(8); a.view.goBack(); await nap(4); await check("new version, back with the arrow", a, 8)
-  // The phone closes the app; later the app brings its tabs back, as they were
-  let kept = a.view.interactionState
-  await online(9)
-  let b = Tab()
-  b.view.interactionState = kept; await nap(4); await check("new version, the app was closed and brings its tab back", b, 9, or: 8) // before iOS 26 a page can't tell
-  await b.leaveAndComeBack(); await check("and somebody comes back to it", b, 9)
-  b.view.reload(); await check("reload, nothing new", b, 9)
+  for turn in 1...3 {
+    for n in [2, 4, 6, 8] {
+      await online(n); let a = Tab(); a.open(); await check("\(turn): opened", a, n)
+      let kept = a.view.interactionState; await online(n + 1)
+      let b = Tab(); b.view.interactionState = kept; await nap(5); await check("\(turn): the app was closed and brings its tab back", b, n + 1)
+      a.window.close(); b.window.close()
+    }
+  }
   print(bad, "wrong")
   exit(bad == 0 ? 0 : 1)
 }

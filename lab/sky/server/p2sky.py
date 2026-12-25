@@ -2657,7 +2657,20 @@ def own_address(site):
     if new != page:
         put(index, new.encode())
         put(index + ".gz", gzip.compress(new.encode(), 9, mtime=0))
+    pigs_page(site, new)
     return name
+
+
+def pigs_page(site, page):
+    """oradaro.com/pigs, "When pigs fly": the map's own page with other words in its first lines. It begins with the planes, and pigs.js turns every one of them into a pig."""
+    title, words, home = "When pigs fly", "They do. See how many are near you right now, live.", "https://oradaro.com/"
+    for a, b in ((r'<html ([^>]*)data-page="sats"', r'<html \1data-page="planes" data-pigs'), (r'(<link rel="canonical" href=")[^"]*', rf"\g<1>{home}pigs"), (r"<title>[^<]*", f"<title>{title}"),
+                 (r'(<meta (?:name="|property="og:)description" content=")[^"]*', rf"\g<1>{words}"), (r'(<meta property="og:url" content=")[^"]*', rf"\g<1>{home}pigs"), (r'(<meta property="og:title" content=")[^"]*', rf"\g<1>{title}"),
+                 (r'(<meta property="og:image" content=")[^"]*', rf"\g<1>{home}art/share/pigs-1.jpg"), (r'(<meta property="og:image:alt" content=")[^"]*', r"\g<1>Pink pigs with wings fly over a map"),
+                 (r'<div id="tab-sats">', '<div id="tab-sats" hidden>'), (r'<div id="tab-planes" hidden>', '<div id="tab-planes">'), (r">Listening for planes<", ">Listening for pigs<")):
+        page = re.sub(a, b, page)
+    put(os.path.join(site, "pigs.html"), page.encode())
+    put(os.path.join(site, "pigs.html.gz"), gzip.compress(page.encode(), 9, mtime=0))
 
 
 def keep_addresses(was, new):
@@ -2721,7 +2734,7 @@ def get_site():
             if d.startswith("site-") and d not in (new, was):
                 shutil.rmtree(os.path.join(DIR, d), ignore_errors=True)
         say("page online:", sha[:12])
-    elif not os.path.isdir(os.path.join(DIR, new, "art", "p")):  # the version of this program before this one put it there
+    elif not os.path.isfile(os.path.join(DIR, new, "pigs.html")):  # the version of this program before this one put it there
         own_address(os.path.join(DIR, new))
     site.update(etag=h.get("ETag") or "", sha=sha[:12])
     read_hidden()

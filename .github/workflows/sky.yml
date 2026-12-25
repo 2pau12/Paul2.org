@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:            # a newer version of the same pull request stops the test of the older one
-  group: ${{ github.workflow }} ${{ github.ref }}
+  group: ${{ github.workflow }} ${{ github.ref }} ${{ inputs.part }}
   cancel-in-progress: true
 jobs:
   live:

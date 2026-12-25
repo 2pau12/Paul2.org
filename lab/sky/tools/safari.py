@@ -69,11 +69,20 @@ class Page(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def pass_on(self):
-        c = http.client.HTTPSConnection(LIVE, timeout=40)
-        c.request("GET", self.path, headers={"Accept-Encoding": self.headers.get("Accept-Encoding", ""), "User-Agent": "test"})
-        r = c.getresponse()
-        self.give(r.read(), r.getheader("Content-Type", ""), r.status, **{k: r.getheader(k.replace("_", "-")) for k in ("Content_Encoding", "Last_Modified") if r.getheader(k.replace("_", "-"))})
-        c.close()
+        for again in (True, False):  # once in a while GitHub's Mac doesn't get through. Then the page rightly said that nothing loads, and the test was lost
+            c = http.client.HTTPSConnection(LIVE, timeout=20)
+            try:
+                c.request("GET", self.path, headers={"Accept-Encoding": self.headers.get("Accept-Encoding", ""), "User-Agent": "test"})
+                r = c.getresponse()
+                body = r.read()
+                break
+            except (OSError, http.client.HTTPException) as e:
+                say("the live server didn't answer:", self.path.split("?")[0], repr(e)[:160])
+                if not again:
+                    return self.give(b"", status=502)
+            finally:
+                c.close()
+        self.give(body, r.getheader("Content-Type", ""), r.status, **{k: r.getheader(k.replace("_", "-")) for k in ("Content_Encoding", "Last_Modified") if r.getheader(k.replace("_", "-"))})
 
     def do_HEAD(self):
         self.do_GET()

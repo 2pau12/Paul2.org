@@ -50,7 +50,7 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   const place = /\/art\/p\/(\w+)\/theme\.js/, mine = (place.exec(document.currentScript.src) || [])[1]; let gone = 0, touched = 0, newer = '', asking = false; if (!mine) return;
   const typed = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.nodeName) && !!a.value; };
   const load = (since) => {
-    if (!newer || document.hidden || touched > since || typed() || document.fullscreenElement) return;
+    if (!newer || document.hidden || document.readyState !== 'complete' || touched > since || typed() || document.fullscreenElement) return; // Apple's engine can freeze when a page that is still loading is loaded again
     try { // not again and again, should a browser keep the older page whatever we do. One that can't remember this never does it
       const [did, when] = (sessionStorage.getItem('sky-fresh') || '').split(' '); if (did === newer && Date.now() - when < 6e5) return oops('still the older page after loading it again');
       if (!dispatchEvent(new CustomEvent('fresh', { cancelable: true }))) return; sessionStorage.setItem('sky-fresh', newer + ' ' + Date.now());
@@ -64,8 +64,8 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) gone = Date.now(); else if (newer || Date.now() - gone > 6e4) ask(); });
   addEventListener('pageshow', (e) => { if (e.persisted) ask(); });
-  // A tab that comes back with its app is loaded from what the browser has kept, without asking us. Only when everything is there: Apple's engine freezes when a page is loaded again earlier than that
-  const n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; addEventListener('load', () => { if ((performance.navigation && performance.navigation.type === 2) || (n && n.transferSize === 0)) setTimeout(ask, 500); });
+  // A tab that comes back with its app is loaded from what the browser has kept, without asking us. iOS 18 only shows it by the size
+  addEventListener('load', () => { const n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((performance.navigation && performance.navigation.type === 2) || (n && n.transferSize === 0)) setTimeout(ask, 500); });
 })();
 
 // Light or dark. Without a choice both follow the device. The board (data-only) is always dark.

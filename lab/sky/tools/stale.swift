@@ -16,6 +16,7 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 390, height: 760), styleMask: [.titled], backing: .buffered, defer: false)
     super.init()
     window.contentView = view
+    window.isReleasedWhenClosed = false
     window.orderFrontRegardless()
   }
   // When the page loads itself again in the middle of it, an older engine never answers

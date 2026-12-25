@@ -2,6 +2,7 @@
 """Oradaro in the real Safari of an iPhone: in the simulator of a Mac, GitHub has some (.github/workflows/sky.yml).
 It goes through the pages, says what is wrong and prints small pictures as text (base64 -d makes a picture of a block again).
 The page comes from this folder; satellites, planes and rockets come from the live server. python3 safari.py "iPhone 18 Pro" [27] """
+import collections
 import glob
 import hashlib
 import http.client
@@ -28,9 +29,11 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
 QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr", "light": "ro", "rocket": "de", "eclipse": "fr", "astronauts": "ro"}  # the pages that answer one question, each in another language
-steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
+steps, waiting, begun, answers, number, began, opened = {}, queue.Queue(), set(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
+asked = collections.deque(maxlen=400)  # the last requests: when, what, and for which page
+slow = 0  # so many seconds every new page takes to come, as with a bad connection. What a page asks for itself comes at once
 
 # In the page: notes what goes wrong, and runs the steps it is given. As files, because the page allows no other scripts.
 PROBE = """
@@ -42,7 +45,7 @@ addEventListener('securitypolicyviolation', (e) => { const t = e.target && e.tar
 if ('LOGIN') localStorage.setItem('sky-login', JSON.stringify({ token: 'pretended', id: 'pretended', email: 'somebody@example.com', name: 'somebody', verified: true, at: Date.now() })); // after three opened things the page asks for an account
 window.nap = (n) => new Promise((r) => setTimeout(r, n));
 window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
-window.said = (n, x) => fetch('/test/done/' + n, { method: 'POST', body: JSON.stringify(x === undefined ? null : x) });
+window.said = (n, x) => { const body = JSON.stringify(x === undefined ? null : x); return fetch('/test/done/' + n, { method: 'POST', keepalive: body.length < 20000, body }).catch(() => {}); }; // the page may be left at once
 window.words = (q) => { const e = document.querySelector(q); return e && e.checkVisibility() ? e.innerText.replace(/\\s*\\n\\s*/g, ' | ') : null; };
 (async () => { for (;;) { try { const r = await fetch('/test/next?page=PAGE', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
 """
@@ -90,6 +93,7 @@ class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         global newest
         path = self.path.split("?")[0]
+        asked.append((time.time(), self.path, (self.headers.get("Referer") or "").split(f":{PORT}")[-1]))
         if path == "/now/marks" and part != "finger":  # for the pretended account
             return self.give(b'{"marks": [], "most": 5, "days": 14}', KIND[".json"])
         if path == "/now/remind.ics":  # as the server in this folder makes it, not the live one
@@ -106,12 +110,18 @@ class Page(BaseHTTPRequestHandler):
                     time.sleep(.3)
                     continue
                 try:
-                    return self.give(str(waiting.get(timeout=.3)).encode())
+                    n = waiting.get(timeout=.3)
                 except queue.Empty:
-                    pass
+                    continue
+                if n in begun:
+                    continue
+                if self.path.endswith(f"={newest}"):
+                    return self.give(str(n).encode())
+                waiting.put(n)  # another page was opened meanwhile, and the step is for that one
             return self.give(b"", status=204)
         if path.startswith("/test/step/"):
             n = int(re.search(r"\d+", path)[0])
+            begun.add(n)
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
         file = (PAGE / (path.strip("/") or "index.html")).resolve()
         if path.endswith("/") and file.is_dir():
@@ -120,6 +130,10 @@ class Page(BaseHTTPRequestHandler):
             return self.give(b"not here", status=404)
         body = file.read_bytes()
         given.append(file.name)
+        if slow and self.headers.get("Sec-Fetch-Dest") == "document":
+            time.sleep(slow)
+        if file.suffix == ".html" and part in ("questions", "leaving"):
+            say("      opened", self.path)
         if file.name == "index.html":
             loads.append(time.time())
         if file.name == "index.html" or file.stem in QUESTIONS:
@@ -130,6 +144,8 @@ class Page(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.path.startswith("/test/done/"):
             answers[int(self.path.rsplit("/", 1)[1])].put(json.loads(body))
+        elif self.path == "/now/oops":  # what went wrong there, in the page's own words
+            say("      the page says:", body.decode("utf-8", "replace")[:400])
         self.give(b"")
 
 
@@ -169,15 +185,18 @@ def check(what, ok, got=""):
 
 def run(code, most=60):
     """One step in the page. What it returns comes back."""
-    n = next(number)
+    n, end = next(number), time.time() + most
     steps[n], answers[n] = code, queue.Queue()
     waiting.put(n)
-    try:
-        return answers[n].get(timeout=most)
-    except queue.Empty:
-        while not waiting.empty():  # the next page must not find it
-            waiting.get_nowait()
-        return {"failed": "no answer"}
+    while time.time() < end:
+        try:
+            return answers[n].get(timeout=min(5, max(.1, end - time.time())))
+        except queue.Empty:
+            if n not in begun and waiting.empty():  # a page that was just being left has taken it along
+                waiting.put(n)
+    while not waiting.empty():  # the next page must not find it
+        waiting.get_nowait()
+    return {"failed": "no answer"}
 
 
 def picture(name):
@@ -186,8 +205,11 @@ def picture(name):
 
 
 def step(name, code, good=lambda x: True, most=60):
-    got = run(code, most)
-    check(name, not (isinstance(got, dict) and "failed" in got) and good(got), got)
+    since, got = time.time(), run(code, most)
+    fine = not (isinstance(got, dict) and "failed" in got) and good(got)
+    check(name, fine, got)
+    if not fine:
+        why(since - 5)
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{re.sub(r'[^a-z]+', '-', name.lower())}")
     say("     ", str(got)[:420])
     memory(name)
@@ -206,6 +228,28 @@ def memory(name="", parts=0):
                 for line in r.splitlines()[-60:] if parts else []:
                     if re.match(r"\s*\d+(\.\d+)? MB", line):
                         print("              ", line.rstrip()[:130])
+
+
+def why(since):
+    """A page gave no answer, or another one is there: how busy the Mac is, what was asked for since then, and what Safari wrote down about its own programs."""
+    say("the Mac:", *(round(n, 1) for n in os.getloadavg()), "of", os.cpu_count())
+    for at, what, page in list(asked):
+        if at > since:
+            print(f"        {at - began:7.1f} s  {what[:80]}  for {page[:40]}")
+    clock, words = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)), 'subsystem == "com.apple.WebKit" OR process == "MobileSafari"'
+    for name, start in (("the phone", ["xcrun", "simctl", "spawn", ID]), ("the Mac", [])):
+        try:
+            r = subprocess.run([*start, "log", "show", "--style", "compact", "--start", clock(since - 1), "--end", clock(min(time.time(), since + 100)), "--predicate", words], capture_output=True, text=True, timeout=200)
+        except subprocess.TimeoutExpired:
+            say("no log from", name)
+            continue
+        lines = r.stdout.splitlines()
+        some = [x for x in lines if "SuddenTerminationDisabler" not in x and re.search(r"terminat|crash|unrespons|reload|exceed|invalid message|kill|jetsam|didExit|did exit|suspend|hang|close[ds]? connection|didFail|cancel", x, re.I)]
+        say(len(lines), "lines in the log of", name, "and so many about programs that end:", len(some), r.stderr.strip()[:200])
+        for x in some[:110]:
+            print("        ", x[11:330])
+        if len(lines) > 5:
+            return
 
 
 def crashes():
@@ -262,10 +306,10 @@ def there(path):
     """The same tab goes to another page."""
     was = newest
     run(f"setTimeout(() => {{ location.href = '{path}'; }}, 100);", 10)
-    for _ in range(60):
+    for _ in range(300):
         if newest > was:
             break
-        time.sleep(1)
+        time.sleep(.2)
 
 
 POINT = "window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let k = 0; const f = () => { k += .02; const h = (az + Math.sin(k) * wave + 720) % 360; over.look.feel({ type: 'deviceorientation', alpha: (360 - h) % 360, beta: 90 + alt, gamma: 0, webkitCompassHeading: h, webkitCompassAccuracy: 10 }); }; f(); window.hand = setInterval(f, 16); }; "  # a simulated iPhone can't be held up, so it is told where it points
@@ -408,12 +452,13 @@ def board():
 
 def questions():
     """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
-    look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
+    look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, page: document.documentElement.dataset.page, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
     fresh("/plane.html", 300)
     for name, lang in QUESTIONS.items():
         if name != "plane":
             there(f"/{lang}/{name}.html")
-        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["page"] == name and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+    tour("like somebody who only looks around")
     there("/station.html")
     step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
          lambda x: x["place"].startswith("Quito") and x["other"] and "-0.2" in x["kept"] and x["wrong"] == [])
@@ -421,12 +466,46 @@ def questions():
     there("/rocket.html")
     step("The countdown to the next rocket", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#count'); await nap(2500); return { head: words('#live-h'), was, now: words('#count'), hidden: document.querySelector('#count').hidden, facts: words('#lift-f'), seconds: document.querySelectorAll('#count > :not([hidden])').length, wrong };",
          lambda x: x["head"] and x["facts"] and (x["hidden"] or "seconds" not in x["was"] or x["was"] != x["now"]) and x["wrong"] == [])
+    run("localStorage.setItem('sky-spot', JSON.stringify({ lat: 41.9, lon: 12.5, h: 0, how: 'town', town: 'Rome' }));")  # one doesn't see it from Quito
     there("/eclipse.html")
     step("The eclipse with the slider", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(4000); const r = document.querySelector('#run'), c = document.querySelector('#disc'), ink = () => c.toDataURL().length, top = [words('#run-t'), words('#run-p'), ink()]; r.value = 200; r.dispatchEvent(new Event('input')); await nap(300); return { head: words('#live-h'), top, then: [words('#run-t'), words('#run-p'), ink()], stops: words('#stops'), size: [c.clientWidth, c.width], wrong };",
          lambda x: "%" in x["head"] and x["top"][1] != x["then"][1] and x["top"][2] != x["then"][2] and x["wrong"] == [])
     there("/astronauts.html")
     step("The people in space and the small world", "await until(() => document.querySelector('.crew dl:not([hidden])'), 90000); const c = document.querySelector('#world'), was = words('#flown'), ink = c.toDataURL().length; await nap(4000); return { head: words('#live-h'), people: document.querySelectorAll('.crew li').length, facts: words('.crew dl'), was, now: words('#flown'), ink, size: [c.clientWidth, c.clientHeight, c.width, c.height], see: words('#see-s'), wrong };",
          lambda x: x["people"] > 1 and str(x["people"]) in x["head"] and x["was"] != x["now"] and x["ink"] > 90000 and x["see"] and x["wrong"] == [], 150)
+    crashes()
+
+
+def tour(how, rounds=1, wait=True, measured=False):
+    """From one page that answers a question to the next, there and back: does the next one always open, and does it tell nobody of faults that are none?"""
+    lost, way = 0, [*QUESTIONS.items(), *list(QUESTIONS.items())[::-1]] * rounds
+    for name, lang in way:
+        since = time.time()
+        there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
+        there_now = "document.querySelector('#live') && document.querySelector('#live').classList.contains('on')" if wait else "document.documentElement.dataset.page"
+        got = run(f"await until(() => {there_now}, 60000); return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 65)
+        if got != [name, None, []]:
+            lost += 1
+            say(f"      LOST on the way to {name}:", got)
+            if lost < 4:
+                why(since)
+            fresh("/plane.html")
+        if measured:
+            picture("99-measured")
+            memory(name)
+    check(f"from page to page, {how}: {len(way)} times", not lost, f"{lost} lost")
+
+
+def leaving():
+    """Two of 60 page changes seemed to go wrong on Dec 25, 2026. It was this test: the page that was just being left took the step for the next one along."""
+    global slow
+    fresh("/plane.html", 300)
+    tour("when all is there", 2)
+    tour("at once", 2, wait=False)
+    slow = 4
+    tour("at once, and the next one takes four seconds", wait=False)
+    slow = 0
+    tour("after it was measured", measured=True)
     crashes()
 
 
@@ -506,7 +585,7 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    if part not in ("board", "questions"):
+    if part not in ("board", "questions", "leaving"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
@@ -517,6 +596,8 @@ if __name__ == "__main__":
         board()
     elif part == "questions":
         questions()
+    elif part == "leaving":
+        leaving()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

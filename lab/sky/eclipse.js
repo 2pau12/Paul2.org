@@ -19,7 +19,7 @@ import { sunAt, course } from './shadow.js';
   }
   function show(t) { shown = t; const q = sunAt(spot.lat, spot.lon, t); draw($('#disc'), q); set($('#run-t'), hm(t)); set($('#run-p'), q.covered >= 1 ? tr('The whole Sun is covered') : tr('{0}% of the Sun is covered', part(q.covered))); set($('#run-w'), whereWords(q)); run.style.setProperty('--at', `${(t - way.from) / (way.till - way.from) * 100}%`); }
   const timeOf = (v) => way.from + (way.till - way.from) * v / 1000; function slide(t) { run.value = Math.round((t - way.from) / (way.till - way.from) * 1000); show(t); }
-  run.oninput = () => { hand = true; cancelAnimationFrame(rolls); show(timeOf(+run.value)); };
+  run.oninput = () => { if (!way) return; hand = true; cancelAnimationFrame(rolls); show(timeOf(+run.value)); };
   function roll() { // once from the first touch to the most, so that one sees what the slider is for
     cancelAnimationFrame(rolls); const a = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (still || document.hidden) return slide(way.top);
     const step = (b) => { const f = Math.min(1, (b - a) / 2600), e = f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2; slide(way.from + (way.top - way.from) * e); if (f < 1) rolls = requestAnimationFrame(step); }; rolls = requestAnimationFrame(step);

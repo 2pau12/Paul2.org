@@ -32,7 +32,7 @@ const keep = {
   get: (k, d) => { try { const v = localStorage.getItem('sky-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem('sky-' + k, JSON.stringify(v)); } catch { /* private window */ } },
 };
-const PIGS = 'pigs' in document.documentElement.dataset; // oradaro.com/pigs
+const PIGS = 'pigs' in document.documentElement.dataset, NEAR = 100; // oradaro.com/pigs, and how many km away a pig may fly to be "near you"
 const LIVE = '/live/', PLANES = '/now/planes'; // made by server/p2sky.py, like everything else under /now/
 const STEP = 10000;
 
@@ -433,7 +433,7 @@ function paintNow() {
   layers.set(all.sats);
 }
 function paintPlanes(t) {
-  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), n = l.filter((o) => o.head).length, h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n, P = pigs && pigs.on ? pigs : null, near = P && !n ? l.filter((o) => o.r.ground < 100).length : 0, is = key + (P ? ' pigs' + near : '');
+  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), n = l.filter((o) => o.head).length, h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n, P = pigs && pigs.on ? pigs : null, near = P && !n ? l.filter((o) => o.r.ground < NEAR).length : 0, is = key + (P ? ' pigs' + near : '');
   if (h.key !== is) { h.key = is; if (key === n && (n || near)) number(h, n || near, ' ' + (n ? (P ? P.over(n) : tr('{0?plane is|planes are} over your head right now', n)) : P.near(near))); else h.replaceChildren(rest ? tr('The planes are taking a break') : off ? tr('No signals from planes') : wait ? (P ? P.wait : tr('Listening for planes')) : P ? P.none : tr('No plane is over your head right now')); }
   const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and they come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? (P ? P.zoom : tr('Zoom in to see planes on the map.')) : n ? (P ? P.look(n, lightAt(t).sun.alt < -4, T.veil(cloud(t))) : `${one.see.why}.`) : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : tr('And none is near you.'), pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
   if (Date.now() - orderAt > 5000 || !order.length) { order = l.map((o) => o.id); orderAt = Date.now(); } else { const at = new Map(order.map((k, i) => [k, i])); l = [...l].sort((a, b) => (at.get(a.id) ?? 999) - (at.get(b.id) ?? 999)); } // not a new order every second
@@ -788,8 +788,14 @@ function find() {
 /* ---------- when pigs fly ---------- */
 // oradaro.com/pigs is this same page (pigs_page() in server/p2sky.py): it begins with the planes, and they turn into pigs. The word typed into the search does the same.
 let pigs = null, fetching = null; const getPigs = () => fetching ||= import('./pigs.js').then((m) => {
-  pigs = m.makePigs({ earth: () => earth, hand, still: () => moves.less.matches, seen: () => planeFade() > .9 && S.planes.list.length + fleet.count() > 0, all: () => { ships(); refreshTags(); line(); even(); if (S.sel) paintCard(); else paintNow(); }, down: () => { if (!wide()) $('#scroll').scrollTo({ top: 0, behavior: 'smooth' }); } }); $('#planes-note').after(pigs.box);
+  pigs = m.makePigs({ earth: () => earth, hand, still: () => moves.less.matches, seen: () => planeFade() > .9 && S.planes.list.length + fleet.count() > 0, closer, all: () => { ships(); refreshTags(); line(); even(); if (S.sel) paintCard(); else paintNow(); }, down: () => { if (!wide()) $('#scroll').scrollTo({ top: 0, behavior: 'smooth' }); } }); $('#planes-note').after(pigs.box);
 }, (e) => { fetching = null; throw e; });
+// Whoever opened the link has no view of their own yet: over a crowded area the map comes closer first, until each pig near you has about 50 x 50 pixels
+let came = false; const closer = () => {
+  if (came || !PIGS || S.touched || !atHome()) return false; came = true;
+  const n = S.planes.list.filter((p) => { const r = E.planeLook(p, new Date(now()), S.spot); return r.alt > 0 && r.ground < NEAR; }).length, z = Math.min(across(2.1 * NEAR), Math.log2(50 * Math.sqrt(n / Math.PI) / NEAR * 40075 * Math.cos(S.spot.lat * E.RAD) / 512));
+  if (z < view().zoom + .2) return false; flyTo({ center: [S.spot.lon, S.spot.lat], zoom: z, duration: 900 }); return true;
+};
 function pigsFly(typed) { getPigs().then(() => { if (page !== 'planes' || S.sel) tab('planes'); if (typed && planeFade() < 1) home(); pigs.start(); }).catch(() => { /* no connection: then they stay planes */ }); }
 
 /* ---------- the pages of the card ---------- */

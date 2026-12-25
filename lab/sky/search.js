@@ -65,7 +65,7 @@ let ports = null, fetched = null;
 export function loadPorts() {
   return fetched = fetched || fetch('data/ports.txt').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then((text) => {
     const keys = soft(text).split('\n');
-    ports = text.trim().split('\n').map((l, i) => { const [code, , at, name, c, lat, lon] = l.split('|'), k = keys[i].split('|'), n = own(at, c), full = (x) => (name ? `${x} ${name}` : x); return { code, name, n: full(n), c, lat: +lat, lon: +lon, codes: k.slice(0, 2), at: n === at ? [k[2]] : [k[2], loose(n)], k: [...(name ? [`${k[2]} ${k[3]}`, k[3], loose(full(n))] : []), NICK[code] || ''] }; });
+    ports = text.trim().split('\n').map((l, i) => { const [code, , at, name, c, lat, lon] = l.split('|'), k = keys[i].split('|'), n = own(at, c), full = (x) => (name ? `${x} ${name}` : x); return { code, name, town: at, n: full(n), c, lat: +lat, lon: +lon, codes: k.slice(0, 2), at: n === at ? [k[2]] : [k[2], loose(n)], k: [...(name ? [`${k[2]} ${k[3]}`, k[3], loose(full(n))] : []), NICK[code] || ''] }; });
   }).catch(() => { fetched = null; });
 }
 const beside = (t, a) => Math.abs(a.lat - t.lat) < .7 && Math.abs((a.lon - t.lon) * Math.cos(a.lat * Math.PI / 180)) < .7; // not more than 80 km

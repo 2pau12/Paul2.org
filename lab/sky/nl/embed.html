@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="nl" data-page="embed">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/nl/embed.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/embed.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/embed.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/embed.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/embed.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/embed.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/embed.html">
+<meta name="theme-color" content="#000000">
+<title>Een live vluchtkaart voor je website</title>
+<meta name="description" content="Een kleine livekaart met de vliegtuigen boven jouw stad of vliegveld, voor je eigen website. Kies de plek, kopieer één regel code, klaar. Zonder account en zonder kosten.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/nl/embed.html">
+<meta property="og:title" content="Een live vluchtkaart voor je website">
+<meta property="og:description" content="Een kleine livekaart met de vliegtuigen boven jouw stad of vliegveld, voor je eigen website. Kies de plek, kopieer één regel code, klaar. Zonder account en zonder kosten.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<header><a href="./">Terug naar de kaart</a></header>
+<main>
+<h1>Een live vluchtkaart voor je website</h1>
+<p class="lead">Deze kaart laat zien wat er nu boven jouw stad of vliegveld vliegt, met vliegtuigen die echt bewegen. Kies een plek, kopieer één regel code en plak die in je pagina. Je hebt er geen account voor nodig en het kost niets.</p>
+
+<form id="town" autocomplete="off"><label for="town-q">Welke stad of welk vliegveld?</label><input id="town-q" type="text" placeholder="Je stad of vliegveld" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<div id="how">
+<label class="pick"><span>Taal</span><select id="tongue"><option value="en">English</option><option value="de">Deutsch</option><option value="nl" selected>Nederlands</option><option value="fr">Français</option><option value="ro">Română</option></select></label>
+<label class="pick"><span>Kleuren</span><select id="look"><option value="dark" selected>Donker</option><option value="light">Licht</option><option value="auto">Zoals het apparaat van de bezoeker</option></select></label>
+<label class="pick"><span>Hoogte</span><select id="high"><option value="320">Laag</option><option value="420" selected>Middel</option><option value="560">Hoog</option></select></label>
+</div>
+<div id="show"></div>
+
+<label id="line"><span>Jouw regel code</span><textarea id="code" rows="4" readonly spellcheck="false" wrap="soft"></textarea></label>
+<button id="copy" type="button">Code kopiëren</button>
+<p id="done" role="status"></p>
+
+<h2>Waar komt die regel?</h2>
+<p>In WordPress in een blok met de naam “Aangepaste HTML”. Wix, Squarespace, Jimdo en Google Sites hebben hetzelfde onder “Insluiten” of “HTML”. Op een pagina die je zelf hebt geschreven, zet je hem waar de kaart moet komen. De kaart neemt altijd de hele breedte die er is.</p>
+
+<h2>Voor wie is de kaart?</h2>
+<p>Voor iedereen met een website: hotels bij een vliegveld, scholen, vliegclubs, vliegtuigspotters, blogs, gemeenten en kranten. Zet de kaart op zoveel pagina’s als je wilt, ook als je er geld mee verdient. Laat onze naam en de bronnen er alsjeblieft op staan. Wat er verder geldt, staat in onze <a href="nl/rules.html">regels</a>.</p>
+
+<h2>Hoe live is de kaart?</h2>
+<p>Vliegtuigen zeggen via de radio waar ze zijn, en vrijwilligers met kleine ontvangers geven dat door. Onze server kijkt ongeveer één keer per minuut, en daartussen vliegen de vliegtuigen verder op hun koers. Sommige ontbreken: een paar militaire zeggen niets, en sommige eigenaars willen niet getoond worden. Waar geen ontvangers in de buurt zijn, kunnen er gaten zijn. De kaart is gemaakt voor nieuwsgierigen, niet om mee te vliegen.</p>
+
+<h2>Hoe zit het met de gegevens van mijn bezoekers?</h2>
+<p>De kaart komt van onze server in Finland en nergens anders vandaan. Er worden geen cookies geplaatst, er wordt niets op het apparaat bewaard en er wordt nooit gevraagd waar iemand is. Zoals bij elke website ziet onze server het internetadres dat iets vraagt. Hij houdt het ongeveer een uur in zijn geheugen, zodat iedereen zijn deel van de vliegtuigen krijgt, en schrijft het niet op. We tellen hoeveel kaarten er op een dag worden geopend en op hoeveel websites, verder niets.</p>
+<p>Dit kun je in je eigen privacyverklaring zetten:</p>
+<blockquote>“Deze pagina toont een livekaart van Oradaro (oradaro.com). Je browser laadt die van hun server in Finland, die daarvoor je internetadres ziet. De kaart plaatst geen cookies en bewaart niets op je apparaat. Meer: https://oradaro.com/nl/privacy.html”</blockquote>
+
+<h2>En voor een scherm aan de muur?</h2>
+<p>Voor een tv in een lobby, een klaslokaal of een wachtkamer is er het <a href="nl/tv.html">Oradaro-bord</a>. Dat vult het hele scherm en blijft de hele dag aan.</p>
+
+<h2>Mis je iets?</h2>
+<p>Een andere taal, een ander formaat, iets dat op jouw pagina niet werkt: schrijf naar <a href="mailto:contact@paul2.org">contact@paul2.org</a>.</p>
+</main>
+<footer><a href="./">Kaart</a><a href="nl/privacy.html">Je gegevens</a><a href="nl/rules.html">Regels</a><a href="nl/credits.html">Bronnen en licenties</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="embed.html" lang="en" hreflang="en">English</a><a href="de/embed.html" lang="de" hreflang="de">Deutsch</a><b lang="nl">Nederlands</b><a href="fr/embed.html" lang="fr" hreflang="fr">Français</a><a href="ro/embed.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="embed.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

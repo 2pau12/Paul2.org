@@ -1221,6 +1221,8 @@ export default {
   "{0} {0?flight|flights} came closer than {1}.": "{0} {0?vlucht|vluchten} {0?kwam|kwamen} dichterbij dan {1}.",
   "Where is the Beluga?": "Waar is de Beluga?",
   "The plane that looks like a whale, live on a map": "Het vliegtuig dat op een walvis lijkt, live op een kaart",
+  "The map for your own website": "De kaart voor je eigen website",
+  "The planes over your town, with one line of code": "De vliegtuigen boven je stad, met één regel code",
   "Where are the other Belugas?": "Waar zijn de andere Beluga’s?",
   "It carries wings and other parts that are too large for a truck, from factory to factory.": "Hij brengt vleugels en andere onderdelen die te groot zijn voor een vrachtwagen van fabriek naar fabriek.",
   // the search: what this site has a page for, and famous things that no longer fly (known.js)
@@ -1249,6 +1251,16 @@ export default {
   "Elon Musk's old car, with a doll in a spacesuit. Since February 2018 it has been flying around the Sun, not around the Earth.": "De oude auto van Elon Musk met een pop in een ruimtepak. Sinds februari 2018 vliegt hij om de zon, niet om de aarde.",
   "It flies around the Sun, about {0} away from the Earth. That is too far out for this map.": "Hij vliegt om de zon, zo’n {0} van de aarde. Dat is te ver weg voor deze kaart.",
   "Voyager 1 and 2 have left all the planets behind. They are too far out for this map.": "Voyager 1 en 2 hebben alle planeten achter zich gelaten. Ze zijn te ver weg voor deze kaart.",
+  // the small map for other websites (small.js, embed.js)
+  "What's flying over {0} right now": "Wat er nu boven {0} vliegt",
+  "{0?plane is|planes are} over {1} right now": "{0?vliegtuig vliegt|vliegtuigen vliegen} nu boven {1}",
+  "{0?plane is|planes are} near {1} right now": "{0?vliegtuig vliegt|vliegtuigen vliegen} nu in de buurt van {1}",
+  "{0?plane is|planes are} around {1} airport right now": "{0?vliegtuig vliegt|vliegtuigen vliegen} nu rond vliegveld {1}",
+  "No plane is near {0} right now": "Er vliegt nu geen vliegtuig in de buurt van {0}",
+  "until {0}": "tot {0}",
+  "See more on {0}": "Meer op {0}",
+  "Copied. Now paste it into your page, where the map should be.": "Gekopieerd. Plak de regel nu in je pagina, op de plek waar de kaart moet komen.",
+  "Copying didn't work. Select the text and copy it yourself.": "Kopiëren is niet gelukt. Selecteer de tekst en kopieer die zelf.",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Aachen": "Aken|DE",
   "@Addis Ababa": "Addis Abeba|ET",

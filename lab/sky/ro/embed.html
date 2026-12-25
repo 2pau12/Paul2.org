@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ro" data-page="embed">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/ro/embed.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/embed.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/embed.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/embed.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/embed.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/embed.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/embed.html">
+<meta name="theme-color" content="#000000">
+<title>O hartă live a zborurilor pentru site-ul tău</title>
+<meta name="description" content="O hartă mică, în direct, cu avioanele de deasupra orașului sau aeroportului tău, pentru propriul tău site. Alege locul, copiază o linie de cod și gata. Fără cont și fără costuri.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/ro/embed.html">
+<meta property="og:title" content="O hartă live a zborurilor pentru site-ul tău">
+<meta property="og:description" content="O hartă mică, în direct, cu avioanele de deasupra orașului sau aeroportului tău, pentru propriul tău site. Alege locul, copiază o linie de cod și gata. Fără cont și fără costuri.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="embed.css">
+</head>
+<body>
+<header><a href="./">Înapoi la hartă</a></header>
+<main>
+<h1>O hartă live a zborurilor pentru site-ul tău</h1>
+<p class="lead">Arată ce zboară acum deasupra orașului sau aeroportului tău, cu avioane care chiar se mișcă. Alege un loc, copiază o linie de cod și lipește-o în pagina ta. Nu ai nevoie de cont și nu costă nimic.</p>
+
+<form id="town" autocomplete="off"><label for="town-q">Ce oraș sau ce aeroport?</label><input id="town-q" type="text" placeholder="Orașul sau aeroportul tău" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+<div id="how">
+<label class="pick"><span>Limbă</span><select id="tongue"><option value="en">English</option><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="fr">Français</option><option value="ro" selected>Română</option></select></label>
+<label class="pick"><span>Culori</span><select id="look"><option value="dark" selected>Închis</option><option value="light">Deschis</option><option value="auto">Ca dispozitivul vizitatorului</option></select></label>
+<label class="pick"><span>Înălțime</span><select id="high"><option value="320">Mică</option><option value="420" selected>Medie</option><option value="560">Mare</option></select></label>
+</div>
+<div id="show"></div>
+
+<label id="line"><span>Linia ta de cod</span><textarea id="code" rows="4" readonly spellcheck="false" wrap="soft"></textarea></label>
+<button id="copy" type="button">Copiază codul</button>
+<p id="done" role="status"></p>
+
+<h2>Unde pun linia?</h2>
+<p>În WordPress, într-un bloc numit „HTML personalizat”. Wix, Squarespace, Jimdo și Google Sites au același lucru la „Încorporare” sau „HTML”. Pe o pagină scrisă de tine, pune-o acolo unde trebuie să apară harta. Harta ocupă mereu toată lățimea pe care o primește.</p>
+
+<h2>Pentru cine este?</h2>
+<p>Pentru oricine are un site: hoteluri de lângă un aeroport, școli, aerocluburi, pasionați de avioane, bloguri, primării și ziare. O poți pune pe câte pagini vrei, chiar și dacă ele îți aduc bani. Te rugăm doar să lași pe ea numele nostru și sursele. Ce mai e valabil găsești în <a href="ro/rules.html">regulile</a> noastre.</p>
+
+<h2>Cât de live este?</h2>
+<p>Avioanele spun prin radio unde sunt, iar voluntari cu receptoare mici transmit mai departe. Serverul nostru se uită cam o dată pe minut, iar între timp avioanele zboară mai departe pe cursul lor. Unele lipsesc: câteva avioane militare nu spun nimic, iar unii proprietari nu vor să fie arătați. Unde nu sunt receptoare în apropiere pot apărea goluri. Harta este făcută pentru curioși, nu pentru pilotaj.</p>
+
+<h2>Ce se întâmplă cu datele vizitatorilor mei?</h2>
+<p>Harta vine de pe serverul nostru din Finlanda și de nicăieri altundeva. Nu pune cookie-uri, nu salvează nimic pe dispozitiv și nu întreabă niciodată unde se află cineva. Ca la orice site, serverul nostru vede adresa de internet care întreabă. O ține în memorie cam o oră, ca toți să primească partea lor de avioane, și nu o notează nicăieri. Numărăm câte hărți se deschid într-o zi și pe câte site-uri, nimic altceva.</p>
+<p>Poți pune asta în propria ta pagină de confidențialitate:</p>
+<blockquote>„Această pagină arată o hartă live de la Oradaro (oradaro.com). Browserul tău o încarcă de pe serverul lor din Finlanda, care vede pentru asta adresa ta de internet. Harta nu pune cookie-uri și nu salvează nimic pe dispozitivul tău. Mai multe: https://oradaro.com/ro/privacy.html”</blockquote>
+
+<h2>Și pentru un ecran pe perete?</h2>
+<p>Pentru un televizor într-un hol, într-o clasă sau într-o sală de așteptare există <a href="ro/tv.html">panoul Oradaro</a>. Umple tot ecranul și rămâne pornit toată ziua.</p>
+
+<h2>Lipsește ceva?</h2>
+<p>Altă limbă, altă mărime, ceva ce nu merge pe pagina ta: scrie la <a href="mailto:contact@paul2.org">contact@paul2.org</a>.</p>
+</main>
+<footer><a href="./">Hartă</a><a href="ro/privacy.html">Datele tale</a><a href="ro/rules.html">Reguli</a><a href="ro/credits.html">Surse și licențe</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="embed.html" lang="en" hreflang="en">English</a><a href="de/embed.html" lang="de" hreflang="de">Deutsch</a><a href="nl/embed.html" lang="nl" hreflang="nl">Nederlands</a><a href="fr/embed.html" lang="fr" hreflang="fr">Français</a><b lang="ro">Română</b></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="embed.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

@@ -86,7 +86,7 @@ class Page(BaseHTTPRequestHandler):
                     return self.give(b"", status=502)
             finally:
                 c.close()
-        self.give(body, r.getheader("Content-Type", ""), r.status, **{k: r.getheader(k.replace("_", "-")) for k in ("Content_Encoding", "Last_Modified") if r.getheader(k.replace("_", "-"))})
+        self.give(body, r.getheader("Content-Type", ""), r.status, **{k: r.getheader(k.replace("_", "-")) for k in ("Content_Encoding", "Last_Modified", *(("Content_Security_Policy", "X_Frame_Options") if self.path.startswith("/now/map/") else ())) if r.getheader(k.replace("_", "-"))})
 
     def do_HEAD(self):
         self.do_GET()
@@ -137,7 +137,7 @@ class Page(BaseHTTPRequestHandler):
             say("      opened", self.path)
         if file.name == "index.html":
             loads.append(time.time())
-        if file.name == "index.html" or file.stem in QUESTIONS:
+        if file.name == "index.html" or file.stem in QUESTIONS or file.stem == "embed":
             body = body.replace(b"<head>", b'<head><script src="/test/probe.js"></script>', 1)
         self.give(body, KIND.get(file.suffix, "application/octet-stream"))
 
@@ -485,6 +485,9 @@ def questions():
     there("/beluga.html")
     step("The last flights of the Belugas once more", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(2500); const a = document.querySelector('#again'), at = () => ['#again', '#ways', '#flown'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)).join(); if (a.hidden) return { flies: true, head: words('#live-h'), wrong }; const was = [words('#live-h'), at()], button = Math.round(a.getBoundingClientRect().bottom), seen = new Set(), places = new Set(); a.click(); let n = 0, on = true; const t = performance.now(); requestAnimationFrame(function f() { n++; if (on) requestAnimationFrame(f); }); while (performance.now() - t < 8000) { seen.add(words('#live-h')); places.add(at()); await nap(120); } on = false; const m = document.querySelector('#ways').getBoundingClientRect(), v = visualViewport; return { was, button, pace: Math.round(n / 8), seen: [...seen], say: words('#live-s'), places: [...places], map: [Math.round(document.querySelector('#live-h').getBoundingClientRect().top), Math.round(m.top), Math.round(m.bottom)], high: [innerHeight, Math.round(v.height), document.documentElement.clientHeight], word: words('#again'), wrong };",
          lambda x: x.get("flies") or len(x["seen"]) > 1 and x["seen"][0] != x["was"][0] and x["places"] == [x["was"][1]] and x["word"] == "Stop" and x["wrong"] == [], 90)
+    there("/de/embed.html")  # every answer of the live server says that nobody may frame it, only the one of the small map says otherwise: does Safari go by that?
+    step("The small map for other websites", "const f = await until(() => document.querySelector('#show iframe'), 30000), q = (s) => f.contentDocument && f.contentDocument.querySelector(s), say = (s) => (q(s) ? q(s).innerText : ''); f.scrollIntoView({ block: 'center' }); await until(() => /Flugzeug/.test(say('#head')), 60000); await nap(6000); return { head: say('#head'), card: say('#card'), station: say('#iss'), ink: q('#map') ? q('#map').toDataURL().length : 0, code: document.querySelector('#code').value.length, wide: document.documentElement.scrollWidth - innerWidth, wrong };",
+         lambda x: "Flugzeug" in x["head"] and x["ink"] > 20000 and x["code"] > 150 and x["wide"] <= 0 and x["wrong"] == [], 120)
     crashes()
 
 

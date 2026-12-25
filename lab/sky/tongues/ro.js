@@ -1221,6 +1221,8 @@ export default {
   "{0} {0?flight|flights} came closer than {1}.": "{0} {0?zbor a trecut|zboruri au trecut|de zboruri au trecut} la mai puțin de {1}.",
   "Where is the Beluga?": "Unde este avionul Beluga?",
   "The plane that looks like a whale, live on a map": "Avionul care arată ca o balenă, în direct pe o hartă",
+  "The map for your own website": "Harta pentru propriul tău site",
+  "The planes over your town, with one line of code": "Avioanele de deasupra orașului tău, cu o singură linie de cod",
   "Where are the other Belugas?": "Unde sunt celelalte avioane Beluga?",
   "It carries wings and other parts that are too large for a truck, from factory to factory.": "Duce aripi și alte piese prea mari pentru un camion, de la o fabrică la alta.",
   // the search: what this site has a page for, and famous things that no longer fly (known.js)
@@ -1249,6 +1251,16 @@ export default {
   "Elon Musk's old car, with a doll in a spacesuit. Since February 2018 it has been flying around the Sun, not around the Earth.": "Fosta mașină a lui Elon Musk, cu un manechin în costum spațial. Din februarie 2018 se învârte în jurul Soarelui, nu în jurul Pământului.",
   "It flies around the Sun, about {0} away from the Earth. That is too far out for this map.": "Se învârte în jurul Soarelui, la vreo {0} de Pământ. E prea departe pentru harta asta.",
   "Voyager 1 and 2 have left all the planets behind. They are too far out for this map.": "Voyager 1 și 2 au lăsat în urmă toate planetele. Sunt prea departe pentru harta asta.",
+  // the small map for other websites (small.js, embed.js)
+  "What's flying over {0} right now": "Ce zboară acum deasupra orașului {0}",
+  "{0?plane is|planes are} over {1} right now": "{0?avion zboară|avioane zboară|de avioane zboară} acum deasupra orașului {1}",
+  "{0?plane is|planes are} near {1} right now": "{0?avion zboară|avioane zboară|de avioane zboară} acum lângă {1}",
+  "{0?plane is|planes are} around {1} airport right now": "{0?avion zboară|avioane zboară|de avioane zboară} acum în jurul aeroportului {1}",
+  "No plane is near {0} right now": "Niciun avion nu zboară acum lângă {0}",
+  "until {0}": "până la {0}",
+  "See more on {0}": "Mai mult pe {0}",
+  "Copied. Now paste it into your page, where the map should be.": "Linia a fost copiată. Lipește-o acum în pagina ta, acolo unde trebuie să apară harta.",
+  "Copying didn't work. Select the text and copy it yourself.": "Copierea nu a mers. Selectează textul și copiază-l tu.",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Addis Ababa": "Addis Abeba|ET",
   "@Aleppo": "Alep|SY",

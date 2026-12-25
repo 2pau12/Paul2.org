@@ -1221,6 +1221,8 @@ export default {
   "{0} {0?flight|flights} came closer than {1}.": "{0} {0?vol est passé|vols sont passés} à moins de {1}.",
   "Where is the Beluga?": "Où est le Beluga ?",
   "The plane that looks like a whale, live on a map": "L’avion qui ressemble à une baleine, en direct sur une carte",
+  "The map for your own website": "La carte pour ton propre site",
+  "The planes over your town, with one line of code": "Les avions au-dessus de ta ville, avec une ligne de code",
   "Where are the other Belugas?": "Où sont les autres Beluga ?",
   "It carries wings and other parts that are too large for a truck, from factory to factory.": "Il transporte des ailes et d’autres pièces trop grandes pour un camion, d’une usine à l’autre.",
   // the search: what this site has a page for, and famous things that no longer fly (known.js)
@@ -1249,6 +1251,16 @@ export default {
   "Elon Musk's old car, with a doll in a spacesuit. Since February 2018 it has been flying around the Sun, not around the Earth.": "L’ancienne voiture d’Elon Musk, avec un mannequin en combinaison spatiale. Depuis février 2018, elle tourne autour du Soleil, pas autour de la Terre.",
   "It flies around the Sun, about {0} away from the Earth. That is too far out for this map.": "Il tourne autour du Soleil, à environ {0} de la Terre. C’est trop loin pour cette carte.",
   "Voyager 1 and 2 have left all the planets behind. They are too far out for this map.": "Voyager 1 et 2 ont laissé toutes les planètes derrière elles. Elles sont trop loin pour cette carte.",
+  // the small map for other websites (small.js, embed.js)
+  "What's flying over {0} right now": "Ce qui vole au-dessus {0} en ce moment",
+  "{0?plane is|planes are} over {1} right now": "{0?avion vole|avions volent} au-dessus {1} en ce moment",
+  "{0?plane is|planes are} near {1} right now": "{0?avion vole|avions volent} près {1} en ce moment",
+  "{0?plane is|planes are} around {1} airport right now": "{0?avion vole|avions volent} autour de l’aéroport {1} en ce moment",
+  "No plane is near {0} right now": "Aucun avion près {0} en ce moment",
+  "until {0}": "jusqu’à {0}",
+  "See more on {0}": "Voir plus sur {0}",
+  "Copied. Now paste it into your page, where the map should be.": "Ligne copiée. Colle-la maintenant dans ta page, à l’endroit où la carte doit apparaître.",
+  "Copying didn't work. Select the text and copy it yourself.": "La copie n’a pas marché. Sélectionne le texte et copie-le toi-même.",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@A Coruña": "La Corogne|ES",
   "@Aachen": "Aix-la-Chapelle|DE",

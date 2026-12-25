@@ -242,6 +242,7 @@ async function getLaunches() {
   launchedAt = Date.now(); try { const r = await fetch(LIVE + 'launches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); S.launches = j.list; paintRockets(); linkedLaunch(); if (S.sel && S.sel.kind === 'rocket') paintCard(); if (!askedPasses || Date.now() - askedPasses > 25 * 60000) askPasses(); } catch { if (!S.launches.length) setTimeout(getLaunches, Math.min(60000, 4000 * 2 ** noLaunches++)); }
 }
 async function getClouds() {
+  if (!S.spot) return; // back from another app before the place was known. It asks again then
   const s = S.spot, k = `${s.lat.toFixed(1)}/${s.lon.toFixed(1)}`, old = keep.get('clouds', null), here = () => k === `${S.spot.lat.toFixed(1)}/${S.spot.lon.toFixed(1)}`; S.clouds = null;
   const use = (j) => { if (here()) { S.clouds = j.t; paintAll(); } };
   if (old && old.k === k && Date.now() - old.got < 40 * 60000) return use(old);

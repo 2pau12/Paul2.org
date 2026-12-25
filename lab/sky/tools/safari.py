@@ -27,7 +27,7 @@ WORK = pathlib.Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "oradaro"
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml",
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
-QUESTIONS = ("plane", "helicopter", "station", "starlink", "light")  # the pages that answer one question
+QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr", "light": "ro", "rocket": "de", "eclipse": "fr"}  # the pages that answer one question, each in another language
 steps, waiting, answers, number, began, opened = {}, queue.Queue(), {}, itertools.count(1), time.time(), itertools.count(1)
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
@@ -407,7 +407,7 @@ def questions():
     """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
     look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
     fresh("/plane.html", 300)
-    for name, lang in zip(QUESTIONS, ("en", "de", "nl", "fr", "ro")):
+    for name, lang in QUESTIONS.items():
         if name != "plane":
             there(f"/{lang}/{name}.html")
         step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
@@ -415,6 +415,12 @@ def questions():
     step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
          lambda x: x["place"].startswith("Quito") and x["other"] and "-0.2" in x["kept"] and x["wrong"] == [])
     step("The reminder", "const b = document.querySelector('#remind-b'); if (b.hidden) return 'nothing to see for days'; b.scrollIntoView({ block: 'center' }); b.click(); await nap(1500); return words('#remind');", lambda x: "Which calendar" in x or "for days" in x)
+    there("/rocket.html")
+    step("The countdown to the next rocket", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#count'); await nap(2500); return { head: words('#live-h'), was, now: words('#count'), hidden: document.querySelector('#count').hidden, facts: words('#lift-f'), seconds: document.querySelectorAll('#count > :not([hidden])').length, wrong };",
+         lambda x: x["head"] and x["facts"] and (x["hidden"] or "seconds" not in x["was"] or x["was"] != x["now"]) and x["wrong"] == [])
+    there("/eclipse.html")
+    step("The eclipse with the slider", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(4000); const r = document.querySelector('#run'), c = document.querySelector('#disc'), ink = () => c.toDataURL().length, top = [words('#run-t'), words('#run-p'), ink()]; r.value = 200; r.dispatchEvent(new Event('input')); await nap(300); return { head: words('#live-h'), top, then: [words('#run-t'), words('#run-p'), ink()], stops: words('#stops'), size: [c.clientWidth, c.width], wrong };",
+         lambda x: "%" in x["head"] and x["top"][1] != x["then"][1] and x["top"][2] != x["then"][2] and x["wrong"] == [])
     crashes()
 
 

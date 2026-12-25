@@ -1,0 +1,3397 @@
+CDG|LFPG|Paris|Charles de Gaulle|FR|49.01|2.55
+LGW|EGKK|London|Gatwick|GB|51.15|-0.19
+AMS|EHAM|Amsterdam|Schiphol|NL|52.31|4.76
+AYT|LTAI|Antalya||TR|36.9|30.8
+MAD|LEMD|Madrid|Barajas|ES|40.49|-3.57
+BCN|LEBL|Barcelona||ES|41.3|2.08
+ORY|LFPO|Paris|Orly|FR|48.73|2.36
+PMI|LEPA|Palma de Mallorca||ES|39.55|2.74
+FRA|EDDF|Frankfurt||DE|50.03|8.54
+STN|EGSS|London|Stansted|GB|51.88|0.23
+MAN|EGCC|Manchester||GB|53.35|-2.27
+BRU|EBBR|Brussels||BE|50.9|4.48
+MXP|LIMC|Milan|Malpensa|IT|45.63|8.73
+MUC|EDDM|Munich||DE|48.35|11.79
+DUS|EDDL|Düsseldorf||DE|51.29|6.77
+ORD|KORD|Chicago|O'Hare|US|41.98|-87.9
+LTN|EGGW|London|Luton|GB|51.87|-0.37
+GVA|LSGG|Geneva|Cointrin|CH|46.24|6.11
+FCO|LIRF|Rome|Fiumicino|IT|41.8|12.25
+BER|EDDB|Berlin|Brandenburg|DE|52.36|13.5
+VIE|LOWW|Vienna||AT|48.11|16.57
+DUB|EIDW|Dublin||IE|53.42|-6.27
+IST|LTFM|Istanbul||TR|41.26|28.71
+LHR|EGLL|London|Heathrow|GB|51.47|-0.46
+CPH|EKCH|Copenhagen|Kastrup|DK|55.62|12.66
+SAW|LTFJ|Istanbul|Sabiha Gökçen|TR|40.9|29.31
+AGP|LEMG|Málaga||ES|36.67|-4.5
+LIS|LPPT|Lisbon|Portela|PT|38.78|-9.14
+ZRH|LSZH|Zürich||CH|47.46|8.55
+DEL|VIDP|New Delhi|Indira Gandhi|IN|28.57|77.1
+EDI|EGPH|Edinburgh||GB|55.95|-3.37
+LPA|GCLP|Gran Canaria||ES|27.93|-15.39
+NCE|LFMN|Nice|Côte d'Azur|FR|43.66|7.22
+ARN|ESSA|Stockholm|Arlanda|SE|59.65|17.92
+CGN|EDDK|Cologne|Bonn|DE|50.87|7.14
+OTP|LROP|Bucharest|Henri Coandă|RO|44.57|26.1
+ALC|LEAL|Alicante||ES|38.28|-0.56
+YYZ|CYYZ|Toronto|Pearson|CA|43.68|-79.63
+PRG|LKPR|Prague|Ruzyně|CZ|50.1|14.26
+HAM|EDDH|Hamburg||DE|53.63|9.99
+HEL|EFHK|Helsinki|Vantaa|FI|60.32|24.96
+BRS|EGGD|Bristol||GB|51.38|-2.72
+HKG|VHHH|Hong Kong|Chek Lap Kok|HK|22.31|113.92
+LYS|LFLL|Lyon|Saint-Exupéry|FR|45.73|5.09
+DEN|KDEN|Denver||US|39.86|-104.67
+LAX|KLAX|Los Angeles||US|33.94|-118.41
+WAW|EPWA|Warsaw|Chopin|PL|52.17|20.97
+BUD|LHBP|Budapest|Ferenc Liszt|HU|47.44|19.26
+TFS|GCTS|Tenerife|South|ES|28.04|-16.57
+PVG|ZSPD|Shanghai|Pudong|CN|31.14|121.81
+EAP|LFSB|Basel|EuroAirport Mulhouse-Freiburg|FR|47.59|7.53
+DOH|OTHH|Doha|Hamad|QA|25.27|51.61
+BHX|EGBB|Birmingham||GB|52.45|-1.75
+ICN|RKSI|Seoul|Incheon|KR|37.47|126.45
+OSL|ENGM|Oslo|Gardermoen|NO|60.19|11.1
+ATH|LGAV|Athens|Eleftherios Venizelos|GR|37.94|23.94
+OPO|LPPR|Porto|Francisco de Sá Carneiro|PT|41.25|-8.68
+DXB|OMDB|Dubai||AE|25.25|55.36
+BOM|VABB|Mumbai|Chhatrapati Shivaji|IN|19.09|72.87
+EWR|KEWR|Newark|Liberty|US|40.69|-74.17
+NAP|LIRN|Naples|Napoli|IT|40.89|14.29
+BGY|LIME|Bergamo|Orio Al Serio|IT|45.67|9.7
+ATL|KATL|Atlanta|Hartsfield Jackson|US|33.64|-84.43
+JFK|KJFK|New York|Kennedy|US|40.64|-73.78
+SVO|UUEE|Moscow|Sheremetyevo|RU|55.97|37.41
+TLS|LFBO|Toulouse|Blagnac|FR|43.63|1.36
+IAH|KIAH|Houston|Intercontinental|US|29.98|-95.34
+TLV|LLBG|Tel Aviv|Ben Gurion|IL|32.01|34.89
+BFS|EGAA|Belfast||GB|54.66|-6.22
+STR|EDDS|Stuttgart||DE|48.69|9.22
+MIA|KMIA|Miami||US|25.79|-80.29
+FAO|LPFR|Faro||PT|37.01|-7.97
+GLA|EGPF|Glasgow||GB|55.87|-4.43
+HER|LGIR|Heraklion|Nikos Kazantzakis|GR|35.34|25.18
+BLR|VOBL|Bangalore|Bengaluru|IN|13.2|77.71
+DFW|KDFW|Dallas-Fort Worth|Dallas Fort Worth|US|32.9|-97.04
+NTE|LFRS|Nantes|Atlantique|FR|47.15|-1.61
+IBZ|LEIB|Ibiza||ES|38.87|1.37
+MRS|LFML|Marseille|Provence|FR|43.44|5.22
+DME|UUDD|Moscow|Domodedovo|RU|55.41|37.91
+VCE|LIPZ|Venice|Venezia|IT|45.51|12.35
+CAN|ZGGG|Guangzhou|Baiyun|CN|23.39|113.3
+PHL|KPHL|Philadelphia||US|39.87|-75.24
+SYD|YSSY|Sydney|Kingsford Smith|AU|-33.95|151.18
+CLT|KCLT|Charlotte|Douglas|US|35.21|-80.94
+ACE|GCRR|Lanzarote||ES|28.95|-13.61
+KUL|WMKK|Kuala Lumpur||MY|2.75|101.71
+RHO|LGRP|Rhodes|Diagoras|GR|36.41|28.09
+HRG|HEGN|Hurghada||EG|27.18|33.8
+BOS|KBOS|Boston|General Edward Lawrence Logan|US|42.36|-71.01
+LUX|ELLX|Luxembourg|Findel|LU|49.63|6.21
+MEX|MMMX|Mexico City|Licenciado Benito Juarez|MX|19.44|-99.07
+CRL|EBCI|Brussels|Charleroi|BE|50.46|4.45
+SIN|WSSS|Singapore|Changi|SG|1.35|103.99
+KRK|EPKK|Kraków|John Paul II Balice|PL|50.08|19.78
+BKK|VTBS|Bangkok|Suvarnabhumi|TH|13.68|100.75
+SFO|KSFO|San Francisco||US|37.62|-122.38
+BOD|LFBD|Bordeaux|Mérignac|FR|44.83|-0.72
+MCO|KMCO|Orlando||US|28.43|-81.31
+PHX|KPHX|Phoenix|Sky Harbor|US|33.43|-112.01
+LEJ|EDDP|Leipzig|Halle|DE|51.43|12.24
+VLC|LEVC|Valencia||ES|39.49|-0.48
+LPL|EGGP|Liverpool|John Lennon|GB|53.33|-2.85
+YUL|CYUL|Montréal|Trudeau|CA|45.47|-73.74
+LAS|KLAS|Las Vegas|Harry Reid|US|36.08|-115.15
+CTA|LICC|Catania|Fontanarossa|IT|37.47|15.07
+SZX|ZGSZ|Shenzhen|Bao'an|CN|22.64|113.81
+GRU|SBGR|São Paulo|Guarulhos|BR|-23.44|-46.47
+FUE|GCFV|Fuerteventura||ES|28.45|-13.86
+LCA|LCLK|Larnaca||CY|34.88|33.62
+EMA|EGNX|Nottingham|East Midlands|GB|52.83|-1.33
+IAD|KIAD|Washington|Dulles|US|38.94|-77.46
+PEK|ZBAA|Beijing|Capital|CN|40.08|116.58
+ADB|LTBJ|İzmir|Adnan Menderes|TR|38.29|27.16
+NRT|RJAA|Tokyo|Narita|JP|35.76|140.39
+BLQ|LIPE|Bologna|Borgo Panigale|IT|44.54|11.29
+MEL|YMML|Melbourne||AU|-37.67|144.84
+NCL|EGNT|Newcastle||GB|55.04|-1.69
+RAK|GMMX|Marrakech|Menara|MA|31.61|-8.04
+HAJ|EDDV|Hannover||DE|52.46|9.69
+BEG|LYBE|Belgrade|Nikola Tesla|RS|44.82|20.31
+SVQ|LEZL|Seville|Sevilla|ES|37.42|-5.89
+TXL|EDDT|Berlin|Tegel|DE|52.56|13.29
+BOG|SKBO|Bogotá|El Dorado|CO|4.7|-74.15
+AKL|NZAA|Auckland||NZ|-37.01|174.79
+CGK|WIII|Jakarta|Soekarno-Hatta|ID|-6.13|106.66
+LED|ULLI|St. Petersburg|Pulkovo|RU|59.8|30.26
+SEA|KSEA|Seattle|Tacoma|US|47.45|-122.31
+SOF|LBSF|Sofia||BG|42.7|23.41
+SCL|SCEL|Santiago|Comodoro Arturo Merino Benítez|CL|-33.39|-70.79
+SGN|VVTS|Ho Chi Minh City|Tan Son Nhat|VN|10.82|106.65
+LGA|KLGA|New York|La Guardia|US|40.78|-73.87
+HND|RJTT|Tokyo|Haneda|JP|35.55|139.78
+SDF|KSDF|Louisville|Standiford Field|US|38.17|-85.74
+TFU|ZUTF|Chengdu|Tianfu|CN|30.32|104.44
+MNL|RPLL|Manila|Ninoy Aquino|PH|14.51|121.02
+CKG|ZUCK|Chongqing|Jiangbei|CN|29.72|106.64
+YVR|CYVR|Vancouver||CA|49.19|-123.18
+JED|OEJN|Jeddah|King Abdulaziz|SA|21.68|39.16
+TPE|RCTP|Taipei|Taiwan Taoyuan|TW|25.08|121.23
+KTW|EPKT|Katowice||PL|50.47|19.08
+EIN|EHEH|Eindhoven||NL|51.45|5.37
+MLA|LMML|Malta|Luqa|MT|35.86|14.48
+BNE|YBBN|Brisbane||AU|-27.38|153.12
+CUN|MMUN|Cancún||MX|21.04|-86.88
+GOT|ESGG|Gothenburg|Landvetter|SE|57.66|12.28
+HGH|ZSHC|Hangzhou|Xiaoshan|CN|30.23|120.43
+HAN|VVNB|Hanoi|Noi Bai|VN|21.22|105.81
+TIA|LATI|Tirana|Mother Teresa|AL|41.41|19.72
+HYD|VOHS|Hyderabad|Rajiv Gandhi , Shamshabad|IN|17.23|78.43
+DCA|KDCA|Washington|Reagan|US|38.85|-77.04
+MSP|KMSP|Minneapolis|St Paul|US|44.88|-93.22
+ESB|LTAC|Ankara|Esenboğa|TR|40.13|33.0
+PMO|LICJ|Palermo|Punta Raisi|IT|38.18|13.09
+AUH|OMAA|Abu Dhabi||AE|24.43|54.65
+ANC|PANC|Anchorage|Ted Stevens|US|61.17|-150.0
+BIO|LEBB|Bilbao||ES|43.3|-2.91
+GDN|EPGD|Gdańsk|Lech Wałęsa|PL|54.38|18.47
+LGG|EBLG|Liège||BE|50.64|5.44
+CFU|LGKR|Corfu|Ioannis Kapodistrias|GR|39.6|19.91
+YYC|CYYC|Calgary||CA|51.11|-114.02
+XIY|ZLXY|Xi'an|Xianyang|CN|34.45|108.75
+KMG|ZPPP|Kunming|Changshui|CN|25.11|102.94
+ISL|LTBA|Istanbul|Atatürk|TR|40.98|28.81
+BGO|ENBR|Bergen|Flesland|NO|60.29|5.22
+VKO|UUWW|Moscow|Vnukovo|RU|55.59|37.26
+SSH|HESH|Sharm el-Sheikh|Sharm El Sheikh|EG|27.98|34.4
+CAI|HECA|Cairo||EG|30.12|31.41
+NUE|EDDN|Nuremberg|Nürnberg|DE|49.5|11.07
+PKX|ZBAD|Beijing|Daxing|CN|39.51|116.41
+DLM|LTBS|Dalaman||TR|36.71|28.79
+CVG|KCVG|Cincinnati|Northern Kentucky|US|39.05|-84.67
+FLL|KFLL|Fort Lauderdale|Hollywood|US|26.07|-80.15
+BOJ|LBBG|Burgas||BG|42.57|27.52
+MAH|LEMH|Menorca||ES|39.86|4.22
+SKG|LGTS|Thessaloniki|Macedonia|GR|40.52|22.97
+BRI|LIBD|Bari|Palese|IT|41.14|16.76
+BWI|KBWI|Baltimore|Washington Thurgood Marshal|US|39.18|-76.67
+BLL|EKBI|Billund||DK|55.74|9.15
+DTW|KDTW|Detroit|Metropolitan Wayne County|US|42.21|-83.35
+JNB|FAOR|Johannesburg|OR Tambo|ZA|-26.14|28.25
+LIN|LIML|Milan|Linate|IT|45.45|9.28
+MAA|VOMM|Chennai||IN|12.99|80.17
+KIX|RJBB|Osaka|Kansai|JP|34.43|135.24
+PSA|LIRP|Pisa|San Giusto|IT|43.68|10.39
+RUH|OERK|Riyadh|King Khaled|SA|24.96|46.7
+TRN|LIMF|Turin|Torino|IT|45.2|7.65
+BVA|LFOB|Beauvais|Paris Tillé|FR|49.45|2.11
+LBA|EGNM|Leeds|Bradford|GB|53.87|-1.66
+CHQ|LGSA|Chania||GR|35.53|24.15
+LIM|SPJC|Lima|Jorge Chávez|PE|-12.02|-77.11
+TFN|GCXO|Tenerife|North|ES|28.48|-16.34
+LCY|EGLC|London|City|GB|51.51|0.06
+KGS|LGKO|Kos||GR|36.79|27.09
+FNC|LPMA|Funchal|Madeira|PT|32.7|-16.77
+CMN|GMMN|Casablanca|Mohammed V|MA|33.37|-7.59
+HNL|PHNL|Honolulu||US|21.32|-157.92
+CCU|VECC|Kolkata|Netaji Subhash Chandra Bose|IN|22.65|88.45
+SAN|KSAN|San Diego||US|32.73|-117.19
+PER|YPPH|Perth||AU|-31.94|115.97
+MEM|KMEM|Memphis||US|35.04|-89.98
+BNA|KBNA|Nashville||US|36.12|-86.68
+BJV|LTFE|Bodrum|Milas|TR|37.25|27.66
+WRO|EPWR|Wrocław|Copernicus|PL|51.1|16.89
+DMK|VTBD|Bangkok|Don Mueang|TH|13.91|100.61
+PFO|LCPH|Paphos||CY|34.72|32.49
+VRN|LIPX|Verona|Villafranca|IT|45.4|10.89
+NKG|ZSNJ|Nanjing|Lukou|CN|31.74|118.86
+CTU|ZUUU|Chengdu|Shuangliu|CN|30.58|103.95
+CGO|ZHCC|Zhengzhou|Xinzheng|CN|34.52|113.84
+HAK|ZJHK|Haikou|Meilan|CN|19.93|110.46
+RIX|EVRA|Riga||LV|56.92|23.97
+OLB|LIEO|Olbia|Costa Smeralda|IT|40.9|9.52
+OVB|UNNT|Novosibirsk|Tolmachevo|RU|55.01|82.65
+TPA|KTPA|Tampa||US|27.98|-82.53
+CHC|NZCH|Christchurch||NZ|-43.49|172.53
+KEF|BIKF|Reykjavík|Keflavik|IS|63.99|-22.61
+VAR|LBWN|Varna||BG|43.23|27.83
+LIL|LFQQ|Lille|Lesquin|FR|50.56|3.09
+GDL|MMGL|Guadalajara||MX|20.52|-103.31
+PDX|KPDX|Portland||US|45.59|-122.6
+CAG|LIEE|Cagliari|Elmas|IT|39.25|9.05
+HHN|EDFH|Hahn|Frankfurt|DE|49.95|7.26
+CGH|SBSP|São Paulo|Congonhas|BR|-23.63|-46.66
+SPU|LDSP|Split||HR|43.54|16.3
+KBP|UKBB|Kyiv|Boryspil|UA|50.35|30.89
+CJU|RKPC|Jeju||KR|33.51|126.49
+SHA|ZSSS|Shanghai|Hongqiao|CN|31.2|121.34
+TAO|ZSQD|Qingdao|Jiaodong|CN|36.27|120.37
+IND|KIND|Indianapolis||US|39.72|-86.29
+SLC|KSLC|Salt Lake City||US|40.79|-111.98
+CLJ|LRCL|Cluj-Napoca||RO|46.79|23.69
+ABZ|EGPD|Aberdeen|Dyce|GB|57.2|-2.2
+VNO|EYVI|Vilnius||LT|54.63|25.29
+AEP|SABE|Buenos Aires|Jorge Newbery Airpark|AR|-34.56|-58.42
+KWI|OKKK|Kuwait City|Kuwait|KW|29.23|47.97
+DBV|LDDU|Dubrovnik||HR|42.56|18.27
+SZG|LOWS|Salzburg||AT|47.79|13.0
+GYD|UBBB|Baku|Heydar Aliyev|AZ|40.47|50.05
+CSX|ZGHA|Changsha|Huanghua|CN|28.19|113.22
+CIA|LIRA|Rome|Ciampino|IT|41.8|12.59
+AMM|OJAI|Amman|Queen Alia|JO|31.72|35.99
+RDU|KRDU|Raleigh|Durham|US|35.88|-78.79
+VCP|SBKP|Campinas|Viracopos|BR|-23.01|-47.13
+WLG|NZWN|Wellington||NZ|-41.33|174.8
+HRB|ZYHB|Harbin|Taiping|CN|45.62|126.25
+GIG|SBGL|Rio de Janeiro|Galeão|BR|-22.81|-43.25
+URC|ZWWW|Ürümqi|Tianshan|CN|43.91|87.47
+WUH|ZHHH|Wuhan|Tianhe|CN|30.78|114.21
+ALA|UAAA|Almaty||KZ|43.35|77.04
+RTM|EHRD|Rotterdam||NL|51.96|4.44
+XMN|ZSAM|Xiamen|Gaoqi|CN|24.54|118.13
+DTM|EDLW|Dortmund||DE|51.52|7.61
+CLE|KCLE|Cleveland|Hopkins|US|41.41|-81.85
+CEB|RPVM|Cebu|Mactan|PH|10.31|123.98
+SHJ|OMSJ|Sharjah||AE|25.33|55.52
+TLL|EETN|Tallinn||EE|59.41|24.83
+BTS|LZIB|Bratislava|M. R. Štefánik|SK|48.17|17.21
+AUS|KAUS|Austin|Bergstrom|US|30.19|-97.67
+POZ|EPPO|Poznań|Ławica|PL|52.42|16.83
+ADL|YPAD|Adelaide||AU|-34.95|138.53
+TSN|ZBTJ|Tianjin|Binhai|CN|39.12|117.35
+AER|URSS|Sochi||RU|43.45|39.96
+FLR|LIRQ|Florence|Firenze|IT|43.81|11.21
+PUJ|MDPC|Punta Cana||DO|18.57|-68.36
+HKT|VTSP|Phuket||TH|8.11|98.32
+SJU|TJSJ|San Juan|Luis Munoz Marin|PR|18.44|-66.0
+SVX|USSS|Yekaterinburg|Koltsovo|RU|56.74|60.8
+TRD|ENVA|Trondheim|Værnes|NO|63.46|10.92
+GMP|RKSS|Seoul|Gimpo|KR|37.56|126.79
+DPS|WADD|Bali|Ngurah Rai|ID|-8.75|115.17
+KWE|ZUGY|Guiyang|Longdongbao|CN|26.54|106.8
+PUS|RKPK|Busan|Gimhae|KR|35.18|128.94
+ZTH|LGZA|Zakynthos|Dionysios Solomos|GR|37.75|20.88
+CTS|RJCC|Sapporo|New Chitose|JP|42.78|141.69
+AGA|GMAD|Agadir|Al Massira|MA|30.33|-9.41
+RMO|LUKK|Chişinău||MD|46.93|28.93
+MKE|KMKE|Milwaukee|General Mitchell|US|42.95|-87.9
+WMI|EPMO|Warsaw|Modlin|PL|52.45|20.65
+BRE|EDDW|Bremen||DE|53.05|8.79
+SHE|ZYTX|Shenyang|Taoxian|CN|41.64|123.48
+NGB|ZSNB|Ningbo|Lishe|CN|29.83|121.46
+ALG|DAAG|Algiers|Houari Boumediene|DZ|36.69|3.22
+ONT|KONT|Ontario||US|34.06|-117.6
+ZAG|LDZA|Zagreb||HR|45.74|16.07
+YOW|CYOW|Ottawa|Macdonald-Cartier|CA|45.32|-75.67
+FUK|RJFF|Fukuoka||JP|33.59|130.45
+MCT|OOMS|Muscat||OM|23.59|58.28
+PRN|BKPR|Prishtina|Priština|KS|42.57|21.04
+MTY|MMMY|Monterrey|General Mariano Escobedo|MX|25.78|-100.11
+YEG|CYEG|Edmonton||CA|53.31|-113.58
+ORK|EICK|Cork||IE|51.84|-8.49
+CPT|FACT|Cape Town||ZA|-33.96|18.6
+DJE|DTTJ|Djerba|Zarzis|TN|33.88|10.78
+SYX|ZJSY|Sanya|Phoenix|CN|18.3|109.41
+SCQ|LEST|Santiago de Compostela||ES|42.9|-8.42
+STL|KSTL|St Louis|Lambert|US|38.75|-90.37
+PIT|KPIT|Pittsburgh||US|40.49|-80.23
+MDW|KMDW|Chicago|Midway|US|41.79|-87.75
+AMD|VAAH|Ahmedabad|Sardar Vallabhbhai Patel|IN|23.08|72.63
+CNF|SBCF|Belo Horizonte|Tancredo Neves|BR|-19.62|-43.97
+BAH|OBBI|Bahrain||BH|26.27|50.63
+SVG|ENZV|Stavanger|Sola|NO|58.88|5.64
+FMM|EDJA|Memmingen|Allgau|DE|47.99|10.24
+SKP|LWSK|Skopje|Alexander the Great|MK|41.96|21.62
+EVN|UDYZ|Yerevan|Zvartnots|AM|40.15|44.4
+BSB|SBBR|Brasília|Presidente Juscelino Kubistschek|BR|-15.87|-47.92
+MPL|LFMT|Montpellier|Méditerranée|FR|43.58|3.96
+BDS|LIBR|Brindisi|Casale|IT|40.66|17.95
+MCI|KMCI|Kansas City||US|39.3|-94.71
+COK|VOCI|Cochin||IN|10.15|76.4
+DWC|OMDW|Dubai|Al Maktoum|AE|24.9|55.16
+DLC|ZYTL|Dalian|Zhoushuizi|CN|38.97|121.54
+PTY|MPTO|Panama City|Tocumen|PA|9.07|-79.38
+TUN|DTTA|Tunis|Carthage|TN|36.85|10.23
+TAS|UTTT|Tashkent||UZ|41.26|69.28
+EZE|SAEZ|Buenos Aires|Ministro Pistarini|AR|-34.82|-58.54
+LHW|ZLLL|Lanzhou|Zhongchuan|CN|36.52|103.62
+RSW|KRSW|Fort Myers|Southwest Florida|US|26.54|-81.76
+TSF|LIPH|Treviso|Sant'Angelo|IT|45.65|12.19
+SXB|LFST|Strasbourg||FR|48.54|7.63
+SMF|KSMF|Sacramento||US|38.7|-121.59
+DAD|VVDN|Da Nang||VN|16.04|108.2
+DAC|VGHS|Dhaka|Hazrat Shahjalal|BD|23.84|90.4
+OKA|ROAH|Okinawa|Naha|JP|26.2|127.65
+BEY|OLBA|Beirut|Rafic Hariri|LB|33.82|35.49
+JTR|LGSR|Santorini||GR|36.4|25.48
+NGO|RJGG|Nagoya|Chubu Centrair|JP|34.86|136.8
+INN|LOWI|Innsbruck||AT|47.26|11.34
+OAK|KOAK|Oakland|Metropolitan|US|37.72|-122.22
+BIA|LFKB|Bastia|Poretta|FR|42.55|9.48
+PNQ|VAPO|Pune||IN|18.58|73.92
+REC|SBRF|Recife|Guararapes|BR|-8.13|-34.92
+FOC|ZSFZ|Fuzhou|Changle|CN|25.94|119.66
+JER|EGJJ|Jersey||JE|49.21|-2.2
+YHZ|CYHZ|Halifax|Stanfield|CA|44.88|-63.51
+OVD|LEAS|Asturias||ES|43.56|-6.03
+MIR|DTMB|Monastir|Habib Bourguiba|TN|35.76|10.75
+TNA|ZSJN|Jinan|Yaoqiang|CN|36.86|117.22
+DMM|OEDF|Dammam|King Fahd|SA|26.47|49.8
+TNG|GMTT|Tangier|Ibn Batouta|MA|35.73|-5.92
+AJA|LFKJ|Ajaccio|Napoléon Bonaparte|FR|41.92|8.8
+CGQ|ZYCC|Changchun|Longjia|CN|44.0|125.68
+NNG|ZGNN|Nanning|Wuxu|CN|22.61|108.17
+CMH|KCMH|Columbus||US|40.0|-82.89
+NRN|EDLV|Weeze|Niederrhein|DE|51.6|6.14
+BHD|EGAC|Belfast|City|GB|54.62|-5.87
+SUF|LICA|Lamezia Terme||IT|38.91|16.24
+WNZ|ZSWZ|Wenzhou|Longwan|CN|27.91|120.85
+GRO|LEGE|Girona||ES|41.9|2.76
+TBS|UGTB|Tbilisi||GE|41.67|44.95
+NBO|HKJK|Nairobi|Jomo Kenyatta|KE|-1.32|36.93
+TZX|LTCG|Trabzon||TR|41.0|39.79
+RMF|HEMA|Marsa Alam||EG|25.56|34.58
+TIJ|MMTJ|Tijuana|General Abelardo L. Rodríguez|MX|32.54|-116.97
+TOS|ENTC|Tromsø||NO|69.68|18.92
+SNA|KSNA|Santa Ana|John Wayne -Orange County|US|33.68|-117.87
+SUB|WARR|Surabaya|Juanda|ID|-7.38|112.79
+TRF|ENTO|Sandefjord|Torp|NO|59.19|10.26
+LJU|LJLJ|Ljubljana|Jože Pučnik|SI|46.22|14.46
+FKB|EDSB|Baden-Baden|Karlsruhe|DE|48.78|8.08
+IAS|LRIA|Iaşi||RO|47.18|27.62
+ADD|HAAB|Addis Ababa|Bole|ET|8.98|38.8
+MMX|ESMS|Malmö|Sturup|SE|55.54|13.38
+SNN|EINN|Shannon||IE|52.7|-8.92
+SJC|KSJC|San Jose|Norman Y. Mineta|US|37.36|-121.93
+ZUH|ZGSD|Zhuhai||CN|22.01|113.38
+ASR|LTAU|Kayseri|Erkilet|TR|38.77|35.5
+DRS|EDDC|Dresden||DE|51.13|13.77
+MSY|KMSY|New Orleans|Louis Armstrong|US|29.99|-90.26
+DAL|KDAL|Dallas|Love Field|US|32.85|-96.85
+SJO|MROC|San José|Juan Santamaria|CR|9.99|-84.21
+POA|SBPA|Porto Alegre|Salgado Filho|BR|-29.99|-51.17
+PEN|WMKP|Penang||MY|5.3|100.28
+TSR|LRTR|Timişoara|Traian Vuia|RO|45.81|21.34
+NLU|MMSM|Mexico City|Felipe Ángeles|MX|19.76|-99.02
+TYN|ZBYN|Taiyuan|Wusu|CN|37.75|112.63
+SAT|KSAT|San Antonio||US|29.53|-98.47
+BIQ|LFBZ|Biarritz|Anglet-Bayonne|FR|43.47|-1.52
+JMK|LGMK|Mykonos|Mikonos|GR|37.44|25.35
+SWA|ZGOW|Shantou|Jieyang Chaoshan|CN|23.55|116.51
+HET|ZBHH|Hohhot|Shengle|CN|40.48|111.57
+RGN|VYYY|Yangon||MM|16.91|96.13
+SSA|SBSV|Salvador|Deputado Luiz Eduardo Magalhães|BR|-12.91|-38.32
+MDE|SKRG|Medellín|Jose Maria Córdova|CO|6.16|-75.42
+BDL|KBDL|Hartford|Bradley|US|41.94|-72.68
+CBR|YSCB|Canberra||AU|-35.31|149.2
+SDU|SBRJ|Rio de Janeiro|Santos Dumont|BR|-22.91|-43.16
+KJA|UNKL|Krasnoyarsk|Yemelyanovo|RU|56.17|92.49
+SIP|UKFF|Simferopol||UA|45.05|33.98
+SJW|ZBSJ|Shijiazhuang|Zhengding|CN|38.28|114.7
+SEN|EGMC|Southend||GB|51.57|0.7
+BKI|WBKK|Kota Kinabalu||MY|5.94|116.05
+BES|LFRB|Brest|Bretagne|FR|48.45|-4.42
+HFE|ZSOF|Hefei|Xinqiao|CN|31.99|116.99
+NQZ|UACC|Astana||KZ|51.02|71.47
+ITM|RJOO|Osaka||JP|34.79|135.44
+BOO|ENBO|Bodø||NO|67.27|14.37
+CWL|EGFF|Cardiff||GB|51.4|-3.34
+ZAD|LDZD|Zadar|Zemunik|HR|44.11|15.35
+YWG|CYWG|Winnipeg|James Armstrong Richardson|CA|49.91|-97.24
+MED|OEMA|Medina|Prince Mohammad Bin Abdulaziz|SA|24.55|39.71
+WUX|ZSWX|Wuxi|Sunan Shuofang|CN|31.49|120.43
+KZN|UWKD|Kazan||RU|55.61|49.28
+AHO|LIEA|Alghero|Fertilia|IT|40.63|8.29
+CXR|VVCR|Nha Trang|Cam Ranh|VN|12.0|109.22
+SDQ|MDSD|Santo Domingo|Las Américas|DO|18.43|-69.67
+FSC|LFKF|Figari|Sud-Corse|FR|41.5|9.1
+HOU|KHOU|Houston|Hobby|US|29.65|-95.28
+KHN|ZSCN|Nanchang|Changbei|CN|28.86|115.9
+BOH|EGHH|Bournemouth||GB|50.78|-1.84
+FMO|EDDG|Münster|Osnabrück|DE|52.13|7.68
+FEZ|GMFF|Fes|Saïss|MA|33.93|-4.98
+MFM|VMMC|Macau||MO|22.15|113.59
+NBE|DTNH|Enfidha|Hammamet|ES|36.08|10.44
+KTM|VNKT|Kathmandu|Tribhuvan|NP|27.7|85.36
+YQB|CYQB|Quebec|Jean Lesage|CA|46.79|-71.39
+RIC|KRIC|Richmond||US|37.51|-77.32
+RBA|GMME|Rabat|Salé|MA|34.05|-6.75
+SFB|KSFB|Orlando|Sanford|US|28.78|-81.24
+JAX|KJAX|Jacksonville||US|30.49|-81.69
+RVN|EFRO|Rovaniemi||FI|66.56|25.83
+CWB|SBCT|Curitiba|Afonso Pena|BR|-25.53|-49.18
+CHS|KCHS|Charleston|Air Force Base|US|32.9|-80.04
+REU|LERS|Reus||ES|41.15|1.17
+JHG|ZPJH|Jinghong|Xishuangbanna Gasa|CN|21.97|100.76
+YTZ|CYTZ|Toronto|City|CA|43.63|-79.4
+DJT|KDJT|West Palm Beach|Palm Beach|US|26.68|-80.1
+KUN|EYKA|Kaunas||LT|54.96|24.08
+CNX|VTCC|Chiang Mai||TH|18.77|98.96
+MRV|URMM|Mineralnye Vody|Mineralnyye Vody|RU|44.23|43.08
+ADA|LTAF|Adana||TR|36.98|35.28
+BGI|TBPB|Bridgetown|Sir Grantley Adams|BB|13.07|-59.49
+BUR|KBUR|Burbank|Bob Hope|US|34.2|-118.36
+CMB|VCBI|Colombo|Bandaranaike|LK|7.18|79.88
+INC|ZLIC|Yinchuan||CN|38.48|106.01
+JJN|ZSQZ|Quanzhou||CN|24.8|118.59
+RNS|LFRN|Rennes|Saint-Jacques|FR|48.07|-1.73
+BUF|KBUF|Buffalo|Niagara|US|42.94|-78.73
+AAL|EKYT|Aalborg||DK|57.09|9.85
+PVR|MMPR|Puerto Vallarta|Licenciado Gustavo Díaz Ordaz|MX|20.68|-105.25
+MSQ|UMMS|Minsk||BY|53.88|28.03
+IKT|UIII|Irkutsk||RU|52.27|104.39
+XNN|ZLXN|Xining|Caojiabu|CN|36.53|102.04
+UIO|SEQM|Quito|Nuevo Aeropuerto Internacional Mariscal Sucre|EC|-0.13|-78.36
+BMA|ESSB|Stockholm|Bromma|SE|59.35|17.94
+KTT|EFKT|Kittila||FI|67.7|24.85
+FOR|SBFZ|Fortaleza|Pinto Martins|BR|-3.78|-38.53
+NDR|GMMW|Nador||MA|34.99|-3.03
+MST|EHBK|Maastricht|Aachen|NL|50.91|5.77
+SPC|GCLA|La Palma||ES|28.63|-17.76
+OMA|KOMA|Omaha|Eppley Airfield|US|41.3|-95.89
+SJJ|LQSA|Sarajevo||BA|43.82|18.33
+LKO|VILK|Lucknow|Chaudhary Charan Singh|IN|26.76|80.89
+KRR|URKK|Krasnodar||RU|45.03|39.17
+UFA|UWUU|Ufa||RU|54.56|55.87
+DUR|FALE|Durban|King Shaka|ZA|-29.61|31.12
+PVK|LGPZ|Preveza|Aktion National|GR|38.93|20.77
+SID|GVAC|Sal|Amílcar Cabral|CV|16.74|-22.95
+ECN|LCEN|Nicosia|Ercan|CY|35.15|33.5
+TIV|LYTV|Tivat||ME|42.4|18.72
+SZB|WMSA|Subang|Sultan Abdul Aziz Shah|MY|3.13|101.55
+ORF|KORF|Norfolk||US|36.89|-76.2
+EFL|LGKF|Kefalonia|Kefallinia|GR|38.12|20.5
+KHH|RCKH|Kaohsiung||TW|22.58|120.35
+OOL|YBCG|Gold Coast||AU|-28.16|153.51
+CRK|RPLC|Clark|Diosdado Macapagal|PH|15.19|120.56
+GRR|KGRR|Grand Rapids|Gerald R. Ford|US|42.88|-85.52
+OGG|PHOG|Maui|Kahului|US|20.9|-156.43
+CCS|SVMI|Caracas|Maiquetía|VE|10.6|-66.99
+GOA|LIMJ|Genoa|Genova|IT|44.41|8.84
+PDL|LPPD|Ponta Delgada|João Paulo II|PT|37.74|-25.7
+FLN|SBFL|Florianópolis|Hercílio Luz|BR|-27.67|-48.55
+GRZ|LOWG|Graz||AT|46.99|15.44
+RFD|KRFD|Rockford|Chicago|US|42.2|-89.1
+GOI|VOGO|Goa|Dabolim|IN|15.38|73.83
+YNT|ZSYT|Yantai|Laishan|CN|37.4|121.37
+MBJ|MKJS|Montego Bay|Sangster|JM|18.5|-77.91
+RZE|EPRZ|Rzeszów|Jasionka|PL|50.11|22.02
+BOI|KBOI|Boise|Air Terminal|US|43.56|-116.22
+TYS|KTYS|Knoxville|McGhee Tyson|US|35.81|-83.99
+LJG|ZPLJ|Lijiang||CN|26.88|100.23
+IKA|OIIE|Tehran|Imam Khomeini|IR|35.42|51.15
+TGD|LYPG|Podgorica||ME|42.36|19.25
+EHU|ZHEC|Ezhou|Huahu|CN|30.34|115.03
+OUD|GMFO|Oujda|Angads|MA|34.79|-1.92
+ROC|KROC|Rochester|Greater|US|43.12|-77.67
+LEI|LEAM|Almería||ES|36.84|-2.37
+SAL|MSLP|San Salvador|El Salvador|SV|13.44|-89.06
+SOU|EGHI|Southampton||GB|50.95|-1.36
+NYO|ESKN|Stockholm|Skavsta|SE|58.79|16.91
+XRY|LEJR|Jerez de la Frontera|Jerez|ES|36.74|-6.06
+GZT|LTAJ|Gaziantep||TR|36.95|37.48
+PUY|LDPL|Pula||HR|44.89|13.92
+SDR|LEXJ|Santander||ES|43.43|-3.82
+CNS|YBCS|Cairns||AU|-16.89|145.76
+KUT|UGKO|Kutaisi|Kopitnari|GE|42.18|42.48
+DSA|EGCN|Doncaster|Robin Hood Sheffield|GB|53.48|-1.01
+KUF|UWWW|Samara||RU|53.5|50.16
+LOS|DNMM|Lagos|Murtala Muhammed|NG|6.58|3.32
+MLE|VRMM|Malé||MV|4.19|73.53
+PIK|EGPK|Glasgow|Prestwick|GB|55.51|-4.59
+ABQ|KABQ|Albuquerque|Sunport|US|35.04|-106.61
+DVO|RPMD|Davao|Francisco Bangoy|PH|7.13|125.65
+INV|EGPE|Inverness||GB|57.54|-4.05
+HAV|MUHA|Havana|José Martí|CU|22.99|-82.41
+PQC|VVPQ|Phu Quoc||VN|10.23|103.97
+GSP|KGSP|Greenville|Spartanburg|US|34.9|-82.22
+OST|EBOS|Ostend|Bruges|BE|51.2|2.86
+GNB|LFLS|Grenoble|Isère|FR|45.36|5.33
+JAI|VIJP|Jaipur||IN|26.82|75.81
+DSM|KDSM|Des Moines||US|41.53|-93.66
+PVD|KPVD|Providence|Theodore Francis Green State|US|41.73|-71.42
+SJD|MMSD|San José del Cabo|Los Cabos|MX|23.15|-109.72
+ZAZ|LEZG|Zaragoza|Air Base|ES|41.67|-1.04
+BGW|ORBI|Baghdad||IQ|33.26|44.23
+PIE|KPIE|St Petersburg|Clearwater|US|27.91|-82.69
+SYR|KSYR|Syracuse|Hancock|US|43.11|-76.11
+NSN|NZNS|Nelson||NZ|-41.3|173.22
+CLO|SKCL|Cali|Alfonso Bonilla Aragon|CO|3.54|-76.38
+TRV|VOTV|Trivandrum||IN|8.48|76.92
+KNO|WIMM|Medan|Kuala Namu|ID|3.64|98.87
+BBI|VEBS|Bhubaneswar|Biju Patnaik|IN|20.24|85.82
+TSA|RCSS|Taipei|Songshan|TW|25.07|121.55
+OKC|KOKC|Oklahoma City|Will Rogers World|US|35.39|-97.6
+SRQ|KSRQ|Sarasota|Bradenton|US|27.4|-82.55
+GOX|VOGA|Mopa|New Goa|IN|15.74|73.86
+TPS|LICT|Trapani|Birgi|IT|37.91|12.49
+GZP|LTFG|Alanya|Gazipaşa|TR|36.3|32.3
+KHI|OPKC|Karachi|Jinnah|PK|24.91|67.16
+KCH|WBGG|Kuching||MY|1.48|110.35
+MDT|KMDT|Harrisburg||US|40.19|-76.76
+YLW|CYLW|Kelowna||CA|49.96|-119.38
+CTG|SKCG|Cartagena|Rafael Nuñez|CO|10.44|-75.51
+SZF|LTFH|Samsun|Çarşamba|TR|41.25|36.57
+KWL|ZGKL|Guilin|Liangjiang|CN|25.22|110.04
+GRX|LEGR|Granada|Federico Garcia Lorca|ES|37.19|-3.78
+MID|MMMD|Mérida|Licenciado Manuel Crescencio Rejon Int|MX|20.94|-89.66
+ORN|DAOO|Oran|Es Senia|DZ|35.62|-0.62
+IOM|EGNS|Castletown|Isle of Man|IM|54.08|-4.62
+CLY|LFKC|Calvi|Sainte-Catherine|FR|42.53|8.79
+MRU|FIMP|Port Louis|Sir Seewoosagur Ramgoolam|MU|-20.43|57.68
+GUA|MGGT|Guatemala City|La Aurora|GT|14.58|-90.53
+GEG|KGEG|Spokane||US|47.62|-117.53
+PTP|TFFR|Pointe-à-Pitre|Le Raizet|GP|16.27|-61.53
+PAD|EDLP|Paderborn|Lippstadt|DE|51.61|8.62
+LCG|LECO|Culleredo|A Coruña|ES|43.3|-8.38
+RNO|KRNO|Reno|Tahoe|US|39.5|-119.77
+GSO|KGSO|Greensboro|Piedmont Triad|US|36.1|-79.94
+GAU|VEGT|Guwahati|Lokpriya Gopinath Bordoloi|IN|26.11|91.59
+SAV|KSAV|Savannah|Hilton Head|US|32.13|-81.2
+KGD|UMKK|Kaliningrad|Khrabrovo|RU|54.89|20.59
+GCI|EGJB|Guernsey||GG|49.44|-2.6
+LHE|OPLA|Lahore|Alama Iqbal|PK|31.52|74.4
+TRS|LIPQ|Trieste|Ronchi Dei Legionari|IT|45.83|13.47
+PGD|KPGD|Punta Gorda|Charlotte County|US|26.92|-81.99
+PWM|KPWM|Portland|Jetport|US|43.65|-70.31
+COV|LTDB|Mersin|Çukurova|TR|36.9|35.07
+FDH|EDNY|Friedrichshafen||DE|47.67|9.51
+PAT|VEPT|Patna|Lok Nayak Jayaprakash|IN|25.59|85.09
+KSC|LZKZ|Košice||SK|48.66|21.24
+POS|TTPP|Port of Spain|Piarco|TT|10.6|-61.34
+IXC|VICG|Chandigarh||IN|30.67|76.79
+DSS|GOBD|Diass|Blaise Diagne|SN|14.67|-17.07
+NAS|MYNN|Nassau|Lynden Pindling|BS|25.04|-77.47
+MAO|SBEG|Manaus|Eduardo Gomes|BR|-3.04|-60.05
+BRQ|LKTB|Brno|Tuřany|CZ|49.15|16.69
+NOC|EIKN|Charleston|Ireland West Knock|IE|53.91|-8.82
+MVD|SUMU|Montevideo|Carrasco|UY|-34.84|-56.03
+IDR|VAID|Indore|Devi Ahilyabai Holkar|IN|22.72|75.8
+MHT|KMHT|Manchester||US|42.93|-71.44
+ALB|KALB|Albany||US|42.75|-73.8
+CRA|LRCV|Craiova||RO|44.32|23.89
+HPN|KHPN|White Plains|Westchester County|US|41.07|-73.71
+PSR|LIBP|Pescara||IT|42.43|14.18
+LNZ|LOWL|Linz||AT|48.23|14.19
+BCM|LRBC|Bacău||RO|46.52|26.91
+VNS|VEBN|Varanasi|Lal Bahadur Shastri|IN|25.45|82.86
+DAY|KDAY|Dayton|James M Cox|US|39.9|-84.22
+YYJ|CYYJ|Victoria||CA|48.65|-123.43
+VRA|MUVR|Varadero|Juan Gualberto Gomez|CU|23.03|-81.44
+IEV|UKKK|Kyiv|Zhuliany|UA|50.4|30.45
+THR|OIII|Tehran|Mehrabad|IR|35.69|51.31
+CUZ|SPZO|Cusco|Alejandro Velasco Astete|PE|-13.54|-71.94
+SXM|TNCM|Saint Martin|Princess Juliana|SX|18.04|-63.11
+UPG|WAAA|Makassar|Hasanuddin|ID|-5.06|119.55
+CJJ|RKTU|Cheongju||KR|36.72|127.5
+XFW|EDHI|Hamburg|Finkenwerder|DE|53.54|9.84
+FDF|TFFF|Fort-de-France|Martinique Aimé Césaire|MQ|14.59|-61.0
+TUL|KTUL|Tulsa||US|36.2|-95.89
+BSZ|UCFM|Bishkek|Manas|KG|43.06|74.48
+NTG|ZSNT|Nantong|Xingdong|CN|32.07|120.98
+TLN|LFTH|Toulon|Hyères|FR|43.1|6.15
+ERF|EDDE|Erfurt||DE|50.98|10.96
+TUS|KTUS|Tucson||US|32.12|-110.94
+VGO|LEVX|Vigo||ES|42.23|-8.63
+PSP|KPSP|Palm Springs||US|33.83|-116.51
+RMU|LEMI|Murcia|Región de|ES|37.79|-1.14
+YYT|CYYT|St. John's||CA|47.62|-52.75
+KOA|PHKO|Kona|At Keahole|US|19.74|-156.05
+LXA|ZULS|Lhasa|Gonggar|CN|29.3|90.91
+YXE|CYXE|Saskatoon|John G. Diefenbaker|CA|52.17|-106.7
+XNA|KXNA|Fayetteville|Northwest Arkansas Regional|US|36.28|-94.31
+LDE|LFBT|Lourdes|Tarbes-Pyrénées|FR|43.18|-0.01
+JHB|WMKJ|Senai||MY|1.64|103.67
+SDJ|RJSS|Sendai||JP|38.14|140.92
+AZA|KIWA|Phoenix|Mesa-Gateway|US|33.31|-111.65
+SXR|VISR|Srinagar|Sheikh ul Alam|IN|33.99|74.77
+EXT|EGTE|Exeter||GB|50.73|-3.41
+HBE|HEBA|Alexandria|Borg El Arab|EG|30.92|29.7
+CCP|SCIE|Concepcion|Carriel Sur|CL|-36.77|-73.06
+PGF|LFMP|Perpignan|Rivesaltes|FR|42.74|2.87
+CJC|SCCF|Calama|El Loa|CL|-22.5|-68.9
+LIH|PHLI|Lihue||US|21.98|-159.34
+VVO|UHWW|Vladivostok||RU|43.4|132.15
+MLN|GEML|Melilla||ES|35.28|-2.96
+ATQ|VIAR|Amritsar|Sri Guru Ram Dass Jee|IN|31.71|74.8
+JSI|LGSK|Skiathos|Island National|GR|39.18|23.5
+KYA|LTAN|Konya||TR|37.98|32.56
+MZG|RCQC|Makung City|Makung|TW|23.57|119.63
+BEL|SBBE|Belém|Val de Cans|BR|-1.38|-48.48
+MYR|KMYR|Myrtle Beach||US|33.68|-78.93
+TJM|USTR|Tyumen|Roshchino|RU|57.19|65.32
+OUL|EFOU|Oulu||FI|64.93|25.35
+AAR|EKAH|Aarhus||DK|56.3|10.62
+GYE|SEGU|Guayaquil|Simon Bolivar|EC|-2.16|-79.88
+HBA|YMHB|Hobart||AU|-42.84|147.51
+SCV|LRSV|Suceava|Stefan cel Mare|RO|47.69|26.35
+KOJ|RJFK|Kagoshima||JP|31.8|130.72
+COR|SACO|Cordoba|Ingeniero Ambrosio Taravella|AR|-31.32|-64.21
+LWO|UKLL|Lviv||UA|49.81|23.96
+HVN|KHVN|New Haven|Tweed|US|41.26|-72.89
+RMQ|RCMQ|Taichung City|Taichung Ching Chuang Kang|TW|24.26|120.62
+HLD|ZBLA|Hailar|Dongshan|CN|49.21|119.82
+CJB|VOCB|Coimbatore||IN|11.03|77.04
+DAR|HTDA|Dar es Salaam|Mwalimu Julius K. Nyerere|TZ|-6.88|39.2
+AAQ|URKA|Anapa||RU|45.0|37.35
+MJV|LELC|San Javier||ES|37.78|-0.81
+ISB|OPIS|Islamabad||PK|33.55|72.83
+DAM|OSDI|Damascus||SY|33.41|36.52
+AUA|TNCA|Oranjestad|Queen Beatrix|AW|12.5|-70.02
+VIX|SBVT|Vitória|Eurico de Aguiar Salles|BR|-20.26|-40.29
+KIN|MKJP|Kingston|Norman Manley|JM|17.94|-76.79
+CAE|KCAE|Columbia|Metropolitan|US|33.94|-81.12
+PUF|LFBP|Pau|Pyrénées|FR|43.38|-0.42
+DIY|LTCC|Diyarbakir||TR|37.89|40.2
+ZQN|NZQN|Queenstown||NZ|-45.02|168.74
+CCJ|VOCL|Calicut||IN|11.14|75.96
+SBZ|LRSB|Sibiu||RO|45.79|24.09
+CUR|TNCC|Willemstad|Hato|CW|12.19|-68.96
+COS|KCOS|Colorado Springs|City of Municipal|US|38.81|-104.7
+MSN|KMSN|Madison|Dane County Regional Truax Field|US|43.14|-89.34
+TAE|RKTN|Daegu||KR|35.89|128.66
+CZX|ZSCG|Changzhou|Benniu|CN|31.94|119.71
+BTV|KBTV|Burlington||US|44.47|-73.15
+RVI|URRR|Rostov-on-Don|Rostov-na-Donu|RU|47.26|39.82
+YQR|CYQR|Regina||CA|50.43|-104.67
+ANF|SCFA|Antofagasta|Cerro Moreno|CL|-23.44|-70.45
+GOJ|UWGG|Nizhny Novgorod||RU|56.23|43.78
+BTH|WIDD|Batam|Hang Nadim|ID|1.12|104.12
+IXB|VEBD|Siliguri|Bagdogra|IN|26.68|88.33
+ZHA|ZGZJ|Zhanjiang||CN|21.21|110.36
+OSR|LKMT|Ostrava|Leos Janáček|CZ|49.7|18.11
+GUM|PGUM|Guam|Antonio B. Won Pat|GU|13.48|144.8
+ASB|UTAA|Ashgabat||TM|37.99|58.36
+YHM|CYHM|Hamilton|John C. Munro|CA|43.17|-79.93
+SMI|LGSM|Samos||GR|37.69|26.91
+AOI|LIPY|Ancona|Falconara|IT|43.62|13.36
+LUM|ZPMS|Mangshi in Dehong|Dehong Mangshi|CN|24.4|98.53
+OMS|UNOO|Omsk|Central|RU|54.97|73.31
+AVL|KAVL|Asheville|Regional|US|35.44|-82.54
+CAK|KCAK|Akron|Canton Regional|US|40.92|-81.44
+PEE|USPP|Perm|Bolshoye Savino|RU|57.91|56.02
+SCN|EDDR|Saarbrücken||DE|49.21|7.11
+TSV|YBTL|Townsville||AU|-19.25|146.76
+TZL|LQTZ|Tuzla||BA|44.46|18.72
+BHE|NZWB|Blenheim|Woodbourne|NZ|-41.52|173.87
+EBL|ORER|Arbil|Erbil|IQ|36.24|43.96
+USM|VTSM|Ko Samui|Samui|TH|9.55|100.06
+DRW|YPDN|Darwin||AU|-12.41|130.88
+DLU|ZPDL|Dali City|Dali|CN|25.65|100.32
+LUZ|EPLB|Lublin||PL|51.24|22.71
+CEK|USCC|Chelyabinsk|Balandino|RU|55.31|61.5
+NAG|VANP|Naqpur|Dr. Babasaheb Ambedkar|IN|21.09|79.05
+MJI|HLLM|Tripoli|Mitiga|LY|32.89|13.28
+ELP|KELP|El Paso||US|31.81|-106.38
+NAN|NFFN|Nadi||FJ|-17.76|177.44
+SZZ|EPSC|Goleniow|Szczecin-Goleniów Solidarność|PL|53.58|14.9
+ABE|KABE|Allentown|Lehigh Valley|US|40.65|-75.44
+FAT|KFAT|Fresno|Yosemite|US|36.78|-119.72
+ABJ|DIAP|Abidjan|Port Bouet|CI|5.26|-3.93
+LXR|HELX|Luxor||EG|25.67|32.71
+CFR|LFRK|Caen|Carpiquet|FR|49.17|-0.45
+KRS|ENCN|Kjevik|Kristiansand|NO|58.2|8.09
+YTY|ZSYA|Yangzhou|Taizhou|CN|32.56|119.72
+ANR|EBAW|Antwerp||BE|51.19|4.46
+HSV|KHSV|Huntsville|Carl T Jones Field|US|34.64|-86.78
+VPS|KVPS|Destin|Fort Walton Beach|US|30.48|-86.53
+INI|LYNI|Nis||RS|43.34|21.85
+NQY|EGHQ|Newquay|Cornwall|GB|50.44|-5.0
+AES|ENAL|Ålesund||NO|62.56|6.12
+HUZ|ZGHZ|Pingtan|Huizhou|CN|23.05|114.6
+MCZ|SBMO|Maceió|Zumbi dos Palmares|BR|-9.51|-35.79
+KHG|ZWSH|Kashgar||CN|39.54|76.02
+RUN|FMEE|St Denis|Roland Garros|RE|-20.89|55.51
+MCX|URML|Makhachkala|Uytash|RU|42.82|47.65
+NWI|EGSH|Norwich||GB|52.68|1.28
+PMR|NZPM|Palmerston North||NZ|-40.32|175.62
+NMI|VANM|Navi Mumbai||IN|18.99|73.06
+KBV|VTSG|Krabi||TH|8.1|98.99
+BPN|WALL|Balikpapan|Sultan Aji Muhamad Sulaiman|ID|-1.27|116.89
+GYN|SBGO|Goiânia|Santa Genoveva|BR|-16.63|-49.22
+HAU|ENHD|Karmøy|Haugesund|NO|59.35|5.21
+ILM|KILM|Wilmington||US|34.27|-77.9
+ACC|DGAA|Accra|Kotoka|GH|5.61|-0.17
+SGC|USRR|Surgut||RU|61.34|73.4
+TKU|EFTU|Turku||FI|60.51|22.26
+BHM|KBHM|Birmingham|Shuttlesworth|US|33.56|-86.75
+LIT|KLIT|Little Rock|Adams Field|US|34.73|-92.22
+KLX|LGKL|Kalamata||GR|37.07|22.03
+VTE|VLVT|Vientiane|Wattay|LA|17.99|102.56
+CIT|UAII|Shymkent||KZ|42.36|69.48
+ICT|KICT|Wichita|Mid Continent|US|37.65|-97.43
+QRO|MMQT|Querétaro|Intercontinental|MX|20.62|-100.19
+CGY|RPML|Cagayan de Oro City|Cagayan De Oro|PH|8.42|124.61
+BVC|GVBA|Rabil||CV|16.14|-22.89
+VIT|LEVT|Alava|Vitoria|ES|42.88|-2.72
+CMF|LFLB|Chambéry|Savoie|FR|45.64|5.88
+UME|ESNU|Umeå||SE|63.79|20.28
+BPS|SBPS|Porto Seguro||BR|-16.44|-39.08
+BHY|ZGBH|Beihai||CN|21.54|109.29
+TRZ|VOTR|Tiruchirappally|Tiruchirapally Civil|IN|10.77|78.71
+CID|KCID|Cedar Rapids|The Eastern Iowa|US|41.88|-91.71
+EUG|KEUG|Eugene|Mahlon Sweet Field|US|44.12|-123.21
+IQQ|SCDA|Iquique|Diego Aracena|CL|-20.54|-70.18
+FSD|KFSD|Sioux Falls|Joe Foss Field|US|43.58|-96.74
+BRC|SAZS|San Carlos de Bariloche||AR|-41.15|-71.16
+PMC|SCTE|Puerto Montt|El Tepual|CL|-41.44|-73.09
+KNH|RCBS|Shang-I|Kinmen|TW|24.43|118.36
+BUS|UGSB|Batumi||GE|41.61|41.6
+TGZ|MMTG|Tuxtla Gutiérrez|Angel Albino Corzo|MX|16.56|-93.02
+LSI|EGPB|Lerwick|Sumburgh|GB|59.88|-1.3
+CGB|SBCY|Cuiabá|Marechal Rondon|BR|-15.65|-56.12
+ABV|DNAA|Abuja|Nnamdi Azikiwe|NG|9.01|7.26
+RMI|LIPR|Rimini|Miramare|IT|44.02|12.61
+LIR|MRLB|Liberia|Daniel Oduber Quiros|CR|10.59|-85.54
+KMI|RJFM|Miyazaki||JP|31.88|131.45
+LEX|KLEX|Lexington|Blue Grass|US|38.04|-84.61
+BJX|MMLO|Silao|Del Bajío|MX|20.99|-101.48
+ANU|TAPA|St. George|V.C. Bird|AG|17.14|-61.79
+ZIA|UUBW|Zhukovsky|Ramenskoye|RU|55.55|38.15
+VTZ|VOVZ|Visakhapatnam|Vishakhapatnam|IN|17.72|83.22
+ILO|RPVI|Iloilo City|Iloilo|PH|10.83|122.49
+LLA|ESPA|Luleå||SE|65.54|22.12
+DEB|LHDC|Debrecen||HU|47.49|21.62
+KTI|VDTI|Phnom Penh|Techo|KH|11.36|104.92
+IXE|VOML|Mangalore||IN|12.96|74.89
+YIA|WAHI|Temon district|Yogyakarta|ID|-7.91|110.05
+LCJ|EPLL|Łódź|Władysław Reymont|PL|51.72|19.4
+ODS|UKOO|Odessa||UA|46.43|30.68
+LST|YMLT|Launceston||AU|-41.55|147.21
+EVE|ENEV|Evenes|Harstad|NO|68.49|16.68
+ZNZ|HTZA|Kiembi Samaki|Zanzibar|TZ|-6.22|39.22
+KLO|RPVK|Kalibo||PH|11.68|122.38
+LGB|KLGB|Long Beach|Daugherty Field|US|33.82|-118.15
+VSA|MMVA|Villahermosa|Carlos Rovirosa Pérez|MX|18.0|-92.82
+TER|LPLA|Lajes|Field|PT|38.76|-27.09
+RKT|OMRK|Ras Al Khaimah||AE|25.61|55.94
+MME|EGNV|Darlington|Teesside|GB|54.51|-1.43
+BBU|LRBS|Bucharest|Băneasa|RO|44.5|26.1
+HRK|UKHH|Kharkiv||UA|49.92|36.29
+DSN|ZBDS|Ordos|Ejin Horo|CN|39.49|109.86
+ISP|KISP|Islip|Long Island Mac Arthur|US|40.8|-73.1
+MJT|LGMT|Mytilene||GR|39.06|26.6
+OSS|UCFO|Osh||KG|40.61|72.79
+VBY|ESSV|Visby||SE|57.66|18.35
+ATW|KATW|Appleton|Outagamie County Regional|US|44.26|-88.52
+HPH|VVCI|Haiphong|Cat Bi|VN|20.82|106.72
+DYG|ZGDY|Zhangjiajie|Hehua|CN|29.1|110.44
+DUD|NZDN|Dunedin||NZ|-45.93|170.2
+SNU|MUSC|Santa Clara|Abel Santamaria|CU|22.49|-79.94
+BAQ|SKBQ|Barranquilla|Ernesto Cortissoz|CO|10.89|-74.78
+XUZ|ZSXZ|Xuzhou|Guanyin|CN|34.16|117.11
+PLZ|FAPE|Port Elizabeth||ZA|-33.98|25.62
+RPR|VERP|Raipur||IN|21.18|81.74
+HLP|WIHH|Jakarta|Halim Perdanakusuma|ID|-6.27|106.89
+SBA|KSBA|Santa Barbara|Municipal|US|34.43|-119.84
+SGF|KSGF|Springfield|Branson National|US|37.25|-93.39
+GIB|LXGB|Gibraltar||GI|36.15|-5.35
+UKB|RJBE|Kobe||JP|34.63|135.22
+YQM|CYQM|Moncton|Greater|CA|46.11|-64.68
+RYG|ENRY|Rygge|Moss|NO|59.38|10.79
+STS|KSTS|Santa Rosa|Charles M. Schulz Sonoma County|US|38.51|-122.81
+NGS|RJFU|Nagasaki||JP|32.92|129.91
+VGA|VOBZ|Gannavaram|Vijayawada|IN|16.53|80.8
+YQT|CYQT|Thunder Bay||CA|48.37|-89.32
+RLG|ETNL|Rostock|Laage|DE|53.92|12.28
+AFW|KAFW|Fort Worth|Alliance|US|32.99|-97.32
+KVA|LGKV|Kavala|Alexander the Great|GR|40.91|24.62
+VAN|LTCI|Van|Ferit Melen|TR|38.47|43.33
+KMJ|RJFT|Kumamoto||JP|32.84|130.85
+IVL|EFIV|Ivalo||FI|68.61|27.41
+MDZ|SAME|Mendoza|El Plumerillo|AR|-32.83|-68.79
+EOH|SKMD|Medellín|Enrique Olaya Herrera|CO|6.22|-75.59
+OHD|LWOH|Ohrid|St. Paul the Apostle|MK|41.18|20.74
+DYU|UTDD|Dushanbe||TJ|38.54|68.82
+EZS|LTCA|Elazığ||TR|38.61|39.29
+KHV|UHHH|Khabarovsk|Novy|RU|48.53|135.19
+CIY|LICB|Comiso|Vincenzo Magliocco|IT|36.99|14.61
+POP|MDPP|Puerto Plata|Gregorio Luperon|DO|19.76|-70.57
+TRG|NZTG|Tauranga||NZ|-37.67|176.2
+GRQ|EHGG|Groningen|Eelde|NL|53.12|6.58
+PEG|LIRZ|Perugia|San Egidio|IT|43.1|12.51
+UDR|VAUD|Udaipur|Maharana Pratap|IN|24.62|73.9
+OGU|LTCB|Ordu|Giresun|TR|40.97|38.08
+BZG|EPBY|Bydgoszcz|Ignacy Jan Paderewski|PL|53.1|17.98
+TGM|LRTM|Târgu Mureş|Transilvania|RO|46.47|24.41
+NAT|SBSG|Natal|Aeroporto Internacional de|BR|-5.72|-35.37
+MCY|YBSU|Maroochydore|Sunshine Coast|AU|-26.6|153.09
+EBB|HUEN|Kampala|Entebbe|UG|0.04|32.44
+FAR|KFAR|Fargo|Hector|US|46.92|-96.82
+LCK|KLCK|Columbus|Rickenbacker|US|39.81|-82.93
+ITO|PHTO|Hilo||US|19.72|-155.05
+PEI|SKPE|Pereira|Matecaña|CO|4.81|-75.74
+DED|VIDN|Dehradun||IN|30.19|78.18
+TIP|HLLT|Tripoli||LY|32.66|13.16
+OAX|MMOX|Oaxaca|Xoxocotlán|MX|17.0|-96.73
+NPE|NZNR|Napier||NZ|-39.47|176.87
+PNH|VDPP|Phnom Penh||KH|11.55|104.84
+PNS|KPNS|Pensacola|Regional|US|30.47|-87.19
+BEN|HLLB|Benghazi|Benina|LY|32.1|20.27
+SMR|SKSM|Santa Marta|Simón Bolívar|CO|11.12|-74.23
+IXR|VERC|Ranchi|Birsa Munda|IN|23.31|85.32
+SRG|WAHS|Semarang|Achmad Yani|ID|-6.97|110.38
+YIN|ZWYN|Yining||CN|43.96|81.33
+TNR|FMMI|Antananarivo|Ivato|MG|-18.8|47.48
+MBA|HKMO|Mombasa|Moi|KE|-4.03|39.59
+CFE|LFLC|Clermont-Ferrand|Auvergne|FR|45.79|3.17
+HMO|MMHO|Hermosillo|General Ignacio P. Garcia|MX|29.1|-111.05
+HDY|VTSS|Hat Yai||TH|6.93|100.39
+LSC|SCSE|La Serena-Coquimbo|La Florida|CL|-29.92|-71.2
+LRH|LFBH|La Rochelle|Île de Ré|FR|46.18|-1.2
+VER|MMVR|Veracruz|General Heriberto Jara|MX|19.15|-96.19
+AQP|SPQU|Arequipa|Rodríguez Ballón|PE|-16.34|-71.58
+LIG|LFBL|Limoges||FR|45.86|1.18
+VVI|SLVR|Santa Cruz|Viru Viru|BO|-17.64|-63.14
+NTL|YWLM|Williamtown|Newcastle|AU|-32.79|151.83
+RNN|EKRN|Rønne|Bornholm|DK|55.06|14.76
+YIH|ZHYC|Yichang||CN|30.67|111.44
+PAE|KPAE|Everett|Snohomish County|US|47.91|-122.28
+RDM|KRDM|Redmond|Roberts Field|US|44.25|-121.15
+NVT|SBNF|Navegantes|Ministro Victor Konder|BR|-26.88|-48.65
+PKU|WIBB|Pekanbaru|Sultan Syarif Kasim Ii|ID|0.46|101.44
+ROK|YBRK|Rockhampton||AU|-23.38|150.48
+YIW|ZSYW|Yiwu||CN|29.34|120.03
+CCF|LFMK|Carcassonne||FR|43.22|2.31
+AOK|LGKP|Karpathos||GR|35.42|27.15
+GCM|MWCR|Georgetown|Owen Roberts|KY|19.29|-81.36
+BJL|GBYD|Banjul||GM|13.34|-16.65
+CJS|MMCS|Ciudad Juárez|Abraham González|MX|31.64|-106.43
+PPT|NTAA|Papeete|Faa'a|PF|-17.55|-149.61
+HLZ|NZHN|Hamilton||NZ|-37.87|175.33
+IXM|VOMD|Madurai||IN|9.83|78.09
+MIG|ZUMY|Mianyang||CN|31.43|104.74
+ADZ|SKSP|San Andrés|Gustavo Rojas Pinilla|CO|12.58|-81.71
+UYN|ZLYL|Yulin|Yuyang|CN|38.27|109.73
+EAS|LESO|Hondarribia|San Sebastian|ES|43.36|-1.79
+LGK|WMKL|Langkawi||MY|6.33|99.73
+LBB|KLBB|Lubbock|Preston Smith|US|33.66|-101.82
+OMR|LROD|Oradea||RO|47.03|21.9
+IGU|SBFI|Foz Do Iguaçu|Cataratas|BR|-25.6|-54.49
+BGR|KBGR|Bangor||US|44.81|-68.83
+MLM|MMMM|Morelia|General Francisco J. Mujica|MX|19.85|-101.03
+MPH|RPVE|Malay|Godofredo P. Ramos|PH|11.92|121.95
+TAG|RPVT|Tagbilaran City|Tagbilaran|PH|9.66|123.85
+SCO|UATE|Aktau||KZ|43.86|51.09
+BZN|KBZN|Bozeman|Gallatin Field|US|45.78|-111.15
+KEJ|UNEE|Kemerovo||RU|55.27|86.11
+BIL|KBIL|Billings|Logan|US|45.81|-108.54
+HUX|MMBT|Huatulco|Bahías de|MX|15.78|-96.26
+TLC|MMTO|Toluca|Licenciado Adolfo Lopez Mateos|MX|19.34|-99.57
+JPA|SBJP|João Pessoa|Presidente Castro Pinto|BR|-7.15|-34.95
+MKY|YBMK|Mackay||AU|-21.17|149.18
+AHB|OEAB|Abha|Regional|SA|18.24|42.66
+MDL|VYMD|Mandalay||MM|21.7|95.98
+KRL|ZWKL|Korla||CN|41.7|86.13
+KAO|EFKS|Kuusamo||FI|65.99|29.24
+KIR|EIKY|Killarney|Kerry|IE|52.18|-9.52
+BFI|KBFI|Seattle|Boeing Field King County|US|47.53|-122.3
+MLI|KMLI|Moline|Quad City|US|41.45|-90.51
+ERZ|LTCE|Erzurum||TR|39.96|41.17
+SBN|KSBN|South Bend|Regional|US|41.71|-86.32
+BNX|LQBK|Banja Luka||BA|44.94|17.3
+KBR|WMKC|Kota Baharu|Sultan Ismail Petra|MY|6.17|102.29
+HYN|ZSLQ|Huangyan|Luqiao|CN|28.56|121.43
+SPX|HESX|Cairo|Sphinx|EG|30.11|30.89
+PIA|KPIA|Peoria|Greater Regional|US|40.66|-89.69
+MHD|OIMM|Mashhad||IR|36.24|59.64
+SLL|OOSA|Salalah||OM|17.04|54.09
+TIR|VOTP|Tirupati||IN|13.63|79.54
+ASU|SGAS|Asunción|Silvio Pettirossi|PY|-25.24|-57.52
+VOG|URWW|Volgograd||RU|48.78|44.35
+VII|VVVH|Vinh||VN|18.74|105.67
+CIF|ZBCF|Chifeng||CN|42.23|118.91
+ROA|KROA|Roanoke|Regional Woodrum Field|US|37.33|-79.98
+LRM|MDLR|La Romana|Casa De Campo|DO|18.45|-68.91
+TOF|UNTT|Tomsk|Bogashevo|RU|56.38|85.21
+TMP|EFTP|Tampere|Pirkkala|FI|61.41|23.6
+FAE|EKVG|Vagar||FO|62.06|-7.28
+NPL|NZNP|New Plymouth||NZ|-39.01|174.18
+PDG|WIEE|Padang|Minangkabau|ID|-0.79|100.29
+PNK|WIOO|Pontianak|Supadio|ID|-0.15|109.4
+HSN|ZSZS|Zhoushan||CN|29.93|122.36
+FNT|KFNT|Flint|Bishop|US|42.97|-83.74
+RJK|LDRI|Rijeka||HR|45.22|14.57
+SLP|MMSP|San Luis Potosí|Ponciano Arriaga|MX|22.25|-100.93
+NJF|ORNI|Najaf|Al|IQ|31.99|44.4
+VAA|EFVA|Vaasa||FI|63.05|21.76
+BZR|LFMU|Béziers|Vias|FR|43.32|3.35
+RZV|LTFO|Yeşilköy|Rize–Artvin|TR|41.17|40.83
+BCD|RPVB|Bacolod City|Bacolod-Silay|PH|10.64|122.93
+FWA|KFWA|Fort Wayne||US|40.98|-85.2
+IGR|SARI|Puerto Iguazu|Cataratas Del Iguazú|AR|-25.74|-54.47
+BZZ|EGVN|Brize Norton|RAF|GB|51.75|-1.58
+KRT|HSSS|Khartoum||SD|15.59|32.55
+PUQ|SCCI|Punta Arenas|Pdte. carlos Ibañez del Campo|CL|-53.0|-70.85
+BWN|WBSB|Bandar Seri Begawan|Brunei|BN|4.94|114.93
+MAF|KMAF|Midland||US|31.94|-102.2
+HOG|MUHG|Holguin|Frank Pais|CU|20.79|-76.32
+GOH|BGGH|Nuuk|Godthaab|GL|64.19|-51.68
+CHA|KCHA|Chattanooga|Lovell Field|US|35.04|-85.2
+YKS|UEEE|Yakutsk||RU|62.09|129.77
+ROV|URRP|Rostov-on-Don|Platov|RU|47.49|39.93
+SKD|UTSS|Samarkand||UZ|39.7|66.98
+CZL|DABC|Constantine|Mohamed Boudiaf|DZ|36.28|6.62
+SBH|TFFJ|Gustavia|Gustaf III|BL|17.9|-62.84
+RAI|GVNP|Praia||CV|14.92|-23.49
+MRY|KMRY|Monterey|Peninsula|US|36.59|-121.84
+STV|VASU|Surat||IN|21.12|72.74
+LMP|LICD|Lampedusa||IT|35.5|12.62
+BHO|VABP|Bhopal|Raja Bhoj|IN|23.29|77.34
+LOP|WADL|Mataram|Bandara Lombok|ID|-8.76|116.28
+AOE|LTBY|Eskişehir|Anadolu University|TR|39.81|30.52
+HIJ|RJOA|Hiroshima||JP|34.44|132.92
+MYJ|RJOM|Matsuyama||JP|33.83|132.7
+KIJ|RJSN|Niigata||JP|37.96|139.12
+BQN|TJBQ|Aguadilla|Rafael Hernandez|PR|18.49|-67.13
+DLI|VVDL|Dalat|Lien Khuong|VN|11.75|108.37
+HUI|VVPB|Hue|Phu Bai|VN|16.4|107.7
+YCU|ZBYC|Yuncheng|Guangong|CN|35.12|111.03
+WEH|ZSWH|Weihai||CN|37.19|122.23
+YFC|CYFC|Fredericton||CA|45.87|-66.54
+ESU|GMMI|Essaouira|Mogador|MA|31.4|-9.68
+PLM|WIPP|Palembang|Sultan Mahmud Badaruddin Ii|ID|-2.9|104.7
+YBP|ZUYB|Yibin|Caiba|CN|28.8|104.55
+OIT|RJFO|Oita||JP|33.48|131.74
+UBN|ZMCK|Ulaanbaatar|Chinggis Khaan|MN|47.65|106.82
+ASF|URWA|Astrakhan||RU|46.28|48.01
+BDQ|VABO|Vadodara||IN|22.34|73.23
+ISG|ROIG|Ishigaki||JP|24.34|124.19
+CNN|VOKN|Mattanur|Kannur|IN|11.92|75.55
+VCS|VVCS|Con Ong|Co Ong|VN|8.73|106.63
+LFW|DXXX|Lomé|Tokoin|TG|6.17|1.25
+PDV|LBPD|Plovdiv||BG|42.07|24.85
+MGA|MNMG|Managua|Augusto C. Sandino|NI|12.14|-86.17
+OLP|YOLD|Olympic Dam||AU|-30.49|136.88
+MYY|WBGR|Miri||MY|4.32|113.99
+LZO|ZULZ|Luzhou||CN|28.85|105.39
+CCC|MUCC|Cayo Coco|Jardines Del Rey|CU|22.46|-78.33
+TAC|RPVA|Tacloban City|Daniel Z. Romualdez|PH|11.23|125.03
+YNZ|ZSYN|Yancheng||CN|33.39|120.12
+AKU|ZWAK|Aksu||CN|41.26|80.29
+YYG|CYYG|Charlottetown||CA|46.29|-63.12
+VLL|LEVD|Valladolid||ES|41.71|-4.85
+GHV|LRBV|Brașov|Ghimbav|RO|45.71|25.52
+CND|LRCK|Constanţa|Mihail Kogălniceanu|RO|44.36|28.49
+MLX|LTAT|Malatya|Erhaç|TR|38.44|38.09
+MOV|YMRB|Moranbah||AU|-22.06|148.08
+YXS|CYXS|Prince George||CA|53.89|-122.68
+YXU|CYXU|London||CA|43.04|-81.15
+KBL|OAKB|Kabul||AF|34.57|69.21
+DLA|FKKD|Douala||CM|4.01|9.72
+MZT|MMMZ|Mazatlán|General Rafael Buelna|MX|23.16|-106.27
+BAV|ZBOW|Baotou||CN|40.56|110.0
+EGC|LFBE|Bergerac|Roumanière|FR|44.83|0.52
+IVC|NZNV|Invercargill||NZ|-46.41|168.31
+NJC|USNN|Nizhnevartovsk||RU|60.95|76.48
+VXO|ESMX|Växjö|Kronoberg|SE|56.93|14.73
+PVU|KPVU|Provo|Municipal|US|40.22|-111.72
+GNY|LTCS|Şanlıurfa|GAP|TR|37.45|38.9
+CUL|MMCL|Culiacán|Federal de Bachigualato|MX|24.76|-107.47
+CEG|EGNR|Hawarden||GB|53.18|-2.98
+GRB|KGRB|Green Bay|Austin Straubel|US|44.49|-88.13
+HTY|LTDA|Hatay||TR|36.36|36.28
+PLS|MBPV|Providenciales||TC|21.77|-72.27
+CUU|MMCU|Chihuahua|General Roberto Fierro Villalobos|MX|28.7|-105.96
+RAO|SBRP|Ribeirão Preto|Leite Lopes|BR|-21.14|-47.78
+TTN|KTTN|Trenton|Mercer|US|40.28|-74.81
+NOU|NWWW|Nouméa|La Tontouta|NC|-22.01|166.21
+KMQ|RJNK|Kanazawa|Komatsu|JP|36.39|136.41
+ENI|RPEN|El Nido||PH|11.2|119.42
+BGA|SKBG|Bucaramanga|Palonegro|CO|7.13|-73.18
+KUO|EFKU|Kuopio||FI|63.01|27.8
+HLA|FALA|Johannesburg|Lanseria|ZA|-25.94|27.93
+VBS|LIPO|Brescia|Montichiari|IT|45.43|10.33
+TUU|OETB|Tabuk|Regional|SA|28.37|36.62
+REG|LICR|Reggio Calabria||IT|38.07|15.65
+CGR|SBCG|Campo Grande||BR|-20.47|-54.67
+BDJ|WAOO|Banjarmasin|Syamsudin Noor|ID|-3.44|114.76
+BDO|WICC|Bandung|Husein Sastranegara|ID|-6.9|107.58
+ROT|NZRO|Rotorua|Regional|NZ|-38.11|176.32
+HKD|RJCH|Hakodate||JP|41.77|140.82
+GUW|UATG|Atyrau||KZ|47.12|51.82
+MMK|ULMM|Murmansk||RU|68.78|32.75
+NUX|USMU|Novy Urengoy||RU|66.07|76.52
+LDY|EGAE|Derry|City of|GB|55.04|-7.16
+ORB|ESOE|Örebro||SE|59.22|15.04
+XCR|LFOK|Châlons|Vatry Air Base|FR|48.78|4.18
+LPB|SLLP|La Paz|El Alto|BO|-16.51|-68.19
+IXZ|VOPB|Port Blair|Vir Savarkar|IN|11.64|92.73
+GRJ|FAGG|George||ZA|-34.01|22.38
+RAP|KRAP|Rapid City|Regional|US|44.05|-103.06
+SAP|MHLM|La Mesa|Ramón Villeda Morales|HN|15.45|-87.92
+KKJ|RJFR|Kitakyūshū||JP|33.85|131.04
+TTU|GMTN|Tetouan|Saniat Rmel|MA|35.59|-5.32
+GPA|LGRX|Patras|Araxos|GR|38.15|21.43
+MXL|MMML|Mexicali|General Rodolfo Sánchez Taboada|MX|32.63|-115.24
+GEA|NWWM|Nouméa|Magenta|NC|-22.26|166.47
+UDI|SBUL|Uberlândia|Ten. Cel. Aviador César Bombonato|BR|-18.88|-48.23
+FUO|ZGFS|Foshan|Shadi|CN|23.08|113.07
+BKO|GABS|Senou||ML|12.53|-7.95
+ACK|KACK|Nantucket|Memorial|US|41.25|-70.06
+SBD|KSBD|San Bernardino||US|34.1|-117.24
+EDO|LTFD|Edremit|Balıkesir Körfez|TR|39.55|27.01
+PPS|RPVP|Puerto Princesa City|Puerto Princesa|PH|9.74|118.76
+DNH|ZLDH|Dunhuang||CN|40.09|94.48
+LYI|ZSLY|Linyi|Qiyang|CN|35.05|118.41
+YXY|CYXY|Whitehorse|Erik Nielsen|CA|60.71|-135.07
+ILN|KILN|Wilmington|Airborne Airpark|US|39.43|-83.79
+NOZ|UNWW|Novokuznetsk|Spichenkovo|RU|53.81|86.88
+CDT|LECH|Castellón de la Plana|Castellón-Costa Azahar|ES|40.21|0.07
+SNR|LFRZ|Saint-Nazaire|Montoir|FR|47.31|-2.15
+EIS|TUPJ|Road Town|Terrance B. Lettsome|VG|18.44|-64.54
+ABX|YMAY|Albury||AU|-36.07|146.96
+YMM|CYMM|Fort McMurray||CA|56.65|-111.22
+YXX|CYXX|Abbotsford||CA|49.03|-122.36
+EYW|KEYW|Key West||US|24.56|-81.76
+KSY|LTCF|Kars||TR|40.56|43.12
+SLA|SASA|Salta|Martin Miguel De Guemes|AR|-24.86|-65.49
+REN|UWOO|Orenburg|Central|RU|51.8|55.46
+GJT|KGJT|Grand Junction|Regional|US|39.12|-108.53
+USA|KJQF|Concord|Regional|US|35.39|-80.71
+LAL|KLAL|Lakeland|Linder Regional|US|27.99|-82.02
+ZIH|MMZH|Ixtapa|Zihuatanejo|MX|17.6|-101.46
+XIL|ZBXH|Xilinhot||CN|43.92|115.96
+LYG|ZSLG|Lianyungang||CN|34.55|119.25
+AQJ|OJAQ|Aqaba|King Hussein|JO|29.61|35.02
+FAI|PAFA|Fairbanks||US|64.82|-147.86
+TAK|RJOT|Takamatsu||JP|34.21|134.02
+ZAM|RPMZ|Zamboanga City|Zamboanga|PH|6.92|122.06
+PMV|SVMG|Isla Margarita|Del Caribe Santiago Mariño|VE|10.91|-63.97
+KGF|UAKK|Karaganda|Sary-Arka|KZ|49.67|73.33
+TWU|WBKW|Tawau||MY|4.32|118.13
+CFS|YCFS|Coffs Harbour||AU|-30.32|153.12
+GLT|YGLA|Gladstone||AU|-23.87|151.22
+SEZ|FSIA|Mahe|Seychelles|SC|-4.67|55.52
+CHO|KCHO|Charlottesville|Albemarle|US|38.14|-78.45
+PSC|KPSC|Pasco|Tri Cities|US|46.26|-119.12
+AGU|MMAS|Aguascalientes|Jesus Teran|MX|21.71|-102.32
+OUA|DFFD|Ouagadougou||BF|12.35|-1.51
+MOL|ENML|Årø|Molde|NO|62.74|7.26
+MFR|KMFR|Medford|Rogue Valley|US|42.37|-122.87
+MSO|KMSO|Missoula||US|46.92|-114.09
+USH|SAWH|Ushuahia|Malvinas Argentinas|AR|-54.84|-68.3
+ARH|ULAA|Archangelsk|Talagi|RU|64.6|40.72
+TGO|ZBTL|Tongliao||CN|43.56|122.2
+HUY|EGNJ|Grimsby|Humberside|GB|53.57|-0.35
+KGL|HRYR|Kigali||RW|-1.97|30.14
+MFE|KMFE|Mc Allen|Miller|US|26.18|-98.24
+PNA|LEPP|Pamplona||ES|42.77|-1.65
+BAL|LTCJ|Batman||TR|37.93|41.12
+PBC|MMPB|Puebla|Hermanos Serdán|MX|19.16|-98.37
+GIZ|OEGN|Jizan|Regional|SA|16.9|42.59
+IXJ|VIJU|Jammu||IN|32.69|74.84
+UTH|VTUD|Udon Thani||TH|17.39|102.79
+UIH|VVPC|Quy Nohn|Phu Cat|VN|13.96|109.04
+MDC|WAMM|Manado|Sam Ratulangi|ID|1.55|124.93
+RKV|BIRK|Reykjavik||IS|64.13|-21.94
+HRE|FVRG|Harare|Robert Gabriel Mugabe|ZW|-17.93|31.09
+DOV|KDOV|Dover|Air Force Base|US|39.13|-75.47
+JAN|KJAN|Jackson|Evers|US|32.31|-90.08
+TVC|KTVC|Traverse City|Cherry Capital|US|44.74|-85.58
+YXT|CYXT|Terrace||CA|54.47|-128.58
+COO|DBBB|Cotonou|Cadjehoun|BJ|6.36|2.38
+SHV|KSHV|Shreveport|Regional|US|32.45|-93.83
+KLU|LOWK|Klagenfurt am Wörthersee|Klagenfurt|AT|46.64|14.34
+BDA|TXKF|Hamilton|L.F. Wade|BM|32.36|-64.68
+IXA|VEAT|Agartala||IN|23.89|91.24
+LAD|FNLU|Luanda|Quatro De Fevereiro|AO|-8.86|13.23
+MPM|FQMA|Maputo||MZ|-25.92|32.57
+GIS|NZGS|Gisborne||NZ|-38.66|177.98
+GEO|SYCJ|Georgetown|Cheddi Jagan|GY|6.5|-58.25
+CEI|VTCT|Chiang Rai||TH|19.95|99.88
+JUZ|ZSJU|Quzhou||CN|28.97|118.9
+HIA|ZSSH|Huai'an Lianshui Airport|Huai'an Lianshui|CN|33.79|119.12
+KOK|EFKK|Kokkola|Kruunupyy|FI|63.72|23.14
+NRK|ESSP|Norrköping||SE|58.59|16.25
+YMX|CYMX|Montréal|Mirabel|CA|45.68|-74.04
+YSJ|CYSJ|Saint John||CA|45.32|-65.89
+KRP|EKKA|Karup||DK|56.3|9.12
+LAN|KLAN|Lansing|Capital City|US|42.78|-84.59
+SBP|KSBP|San Luis Obispo|San Luis County Regional|US|35.24|-120.64
+DOL|LFRG|Deauville|Saint-Gatien|FR|49.37|0.15
+BRN|LSZB|Bern|Belp|CH|46.91|7.5
+UUD|UIUU|Ulan Ude|Ulan-Ude|RU|51.81|107.44
+OZH|UKDE|Zaporizhia|Zaporizhzhia|UA|47.87|35.32
+CGP|VGEG|Chittagong|Shah Amanat|BD|22.25|91.81
+KTA|YPKA|Karratha||AU|-20.71|116.77
+RMS|ETAR|Ramstein|Air Base|DE|49.44|7.6
+PED|LKPD|Pardubice||CZ|50.01|15.74
+MQM|LTCR|Mardin||TR|37.22|40.63
+VLI|NVVV|Port Vila|Bauerfield|VU|-17.7|168.32
+LBD|UTDL|Khudzhand||TJ|40.22|69.69
+HLH|ZBUL|Ulanhot||CN|46.13|122.8
+ACX|ZUYI|Xingyi||CN|25.09|104.96
+YNJ|ZYYJ|Yanji|Chaoyangchuan|CN|42.88|129.45
+LBV|FOOL|Libreville|Leon M Ba|GA|0.46|9.41
+BAX|UNBB|Barnaul||RU|53.36|83.54
+TCZ|ZPTC|Tengchong|Tuofeng|CN|24.94|98.49
+KEM|EFKE|Kemi|Tornio|FI|65.78|24.58
+MHR|KMHR|Sacramento|Mather|US|38.55|-121.3
+PXO|LPPS|Vila Baleira|Porto Santo|PT|33.07|-16.35
+RJA|VORY|Rajahmundry||IN|17.11|81.82
+YCD|CYCD|Nanaimo||CA|49.05|-123.87
+LBC|EDHL|Lübeck|Blankensee|DE|53.81|10.72
+TLH|KTLH|Tallahassee|Regional|US|30.4|-84.35
+TAT|LZTT|Poprad|Tatry|SK|49.07|20.24
+TIF|OETF|Taif||SA|21.48|40.54
+KIH|OIBK|Kish||IR|26.53|53.98
+SYZ|OISS|Shiraz|Shahid Dastghaib|IR|29.54|52.59
+MWX|RKJB|Muan||KR|34.99|126.38
+STT|TIST|Charlotte Amalie|Cyril E. King|VI|18.34|-64.97
+UTP|VTBU|Rayong|U-Tapao|TH|12.68|101.0
+DBO|YSDU|Dubbo|City Regional|AU|-32.22|148.57
+XIC|ZUXC|Xichang|Qingshan|CN|27.99|102.18
+AAT|ZWAT|Altay City|Altay|CN|47.75|88.08
+VOL|LGBL|Nea Anchialos||GR|39.22|22.79
+ETM|LLER|Southern District|Ramon|IL|29.72|35.01
+NAV|LTAZ|Nevşehir|Kapadokya|TR|38.77|34.53
+MSR|LTCK|Muş||TR|38.75|41.66
+KWJ|RKJJ|Gwangju||KR|35.13|126.81
+TPP|SPST|Tarapoto|Cadete FAP Guillermo Del Castillo Paredes|PE|-6.51|-76.37
+BON|TNCB|Kralendijk|Flamingo|BQ|12.13|-68.27
+BAR|ZJQH|Qionghai|Bo'ao|CN|19.14|110.46
+YHU|CYHU|Montréal|Saint-Hubert|CA|45.52|-73.42
+YZF|CYZF|Yellowknife||CA|62.46|-114.44
+FIH|FZAA|Kinshasa|Ndjili|CD|-4.39|15.44
+WDS|ZHSY|Shiyan|Wudangshan|CN|32.59|110.91
+NBS|ZYBS|Baishan|Changbaishan|CN|42.07|127.61
+BJA|DAAE|Béjaïa|Soummam|DZ|36.71|5.07
+PLQ|EYPA|Palanga||LT|55.97|21.09
+CZM|MMCZ|Cozumel||MX|20.52|-86.93
+AGH|ESTA|Ängelholm|Helsingborg|SE|56.3|12.85
+NQN|SAZN|Neuquen|Presidente Peron|AR|-38.95|-68.16
+PLU|SBBH|Belo Horizonte|Pampulha|BR|-19.85|-43.95
+SZY|EPSY|Olsztyn-Mazury||PL|53.48|20.94
+CRP|KCRP|Corpus Christi||US|27.77|-97.5
+ACA|MMAA|Acapulco|General Juan N Alvarez|MX|16.76|-99.75
+MKK|PHMK|Kaunakakai|Molokai|US|21.15|-157.1
+JNH|ZSJX|Jiaxing|Nanhu|CN|30.71|120.68
+FRO|ENFL|Florø||NO|61.58|5.02
+KKN|ENKR|Kirkenes|Høybuktmoen|NO|69.73|29.89
+HOV|ENOV|Ørsta|Volda , Hovden|NO|62.18|6.07
+DKR|GOOY|Dakar|Léopold Sédar Senghor|SN|14.74|-17.49
+OKD|RJCO|Sapporo|Okadama|JP|43.12|141.38
+UVF|TLPL|Vieux Fort|Hewanorra|LC|13.73|-60.95
+GRV|URMG|Grozny|North|RU|43.37|45.7
+WGA|YSWG|Wagga Wagga||AU|-35.17|147.47
+SGU|KSGU|St George|Municipal|US|37.04|-113.51
+FRL|LIPK|Forlì||IT|44.19|12.07
+STI|MDST|Santiago|Cibao|DO|19.41|-70.6
+AKJ|RJEC|Asahikawa||JP|43.67|142.45
+IXD|VIAL|Allahabad||IN|25.44|81.73
+IXL|VILH|Leh|Kushok Bakula Rimpochee|IN|34.14|77.55
+HEH|VYHH|Heho||MM|20.75|96.79
+YKA|CYKA|Kamloops||CA|50.7|-120.44
+NSI|FKYS|Yaoundé|Nsimalen|CM|3.72|11.55
+AHU|GMTA|Al Hoceima|Cherif Al Idrissi|MA|35.18|-3.84
+BIS|KBIS|Bismarck|Municipal|US|46.77|-100.75
+ELQ|OEGS|Gassim||SA|26.3|43.77
+PEW|OPPS|Peshawar||PK|33.99|71.51
+AOJ|RJSA|Aomori||JP|40.73|140.69
+BBA|SCBA|Balmaceda||CL|-45.92|-71.69
+MTR|SKMR|Montería|Los Garzones|CO|8.82|-75.83
+CBB|SLCB|Cochabamba|Jorge Wilsterman|BO|-17.42|-66.18
+JOG|WAHH|Yogyakarta|Adi Sutjipto|ID|-7.79|110.43
+KLR|ESMQ|Kalkmar|Kalmar|SE|56.69|16.29
+NKC|GQNO|Nouakchott||MR|18.1|-15.95
+BMI|KBMI|Bloomington-Normal|Central Illinois Regional at|US|40.48|-88.92
+BTR|KBTR|Baton Rouge|Metropolitan, Ryan Field|US|30.53|-91.15
+ZCO|SCQP|Araucanía|Temuco|CL|-38.92|-72.65
+UUS|UHSS|Yuzhno-Sakhalinsk||RU|46.89|142.72
+NMA|UTFN|Namangan||UZ|40.98|71.56
+VOZ|UUOO|Voronezh||RU|51.81|39.23
+IMF|VEIM|Imphal||IN|24.76|93.9
+PQQ|YPMQ|Port Macquarie||AU|-31.44|152.86
+WHA|ZSWA|Wanzhi|Wuhu Xuanzhou|CN|31.1|118.67
+KSU|ENKB|Kvernberget|Kristiansund|NO|63.11|7.82
+AJR|ESNX|Arvidsjaur||SE|65.59|19.28
+WDH|FYWH|Windhoek|Hosea Kutako|NA|-22.48|17.47
+BFL|KBFL|Bakersfield|Meadows Field|US|35.43|-119.06
+SWF|KSWF|Newburgh|Stewart|US|41.5|-74.1
+AVV|YMAV|Melbourne|Avalon|AU|-38.04|144.47
+AEY|BIAR|Akureyri||IS|65.66|-18.07
+ELS|FAEL|East London|Ben Schoeman|ZA|-33.04|27.83
+CKY|GUCY|Conakry||GN|9.58|-13.61
+AVP|KAVP|Wilkes-Barre|Wilkes Barre Scranton|US|41.34|-75.72
+CRW|KCRW|Charleston|Yeager|US|38.37|-81.59
+MLB|KMLB|Melbourne||US|28.1|-80.65
+MVY|KMVY|Martha's Vineyard||US|41.39|-70.61
+TUF|LFOT|Tours|Val-de-Loire|FR|47.43|0.73
+OKJ|RJOB|Okayama City|Okayama|JP|34.76|133.85
+AKX|UATT|Aktyuinsk|Aktobe|KZ|50.25|57.21
+MJZ|UERR|Mirny||RU|62.53|114.04
+ZNE|YNWN|Newman||AU|-23.42|119.8
+LZY|ZUNZ|Nyingchi||CN|29.3|94.34
+YKF|CYKF|Kitchener|Waterloo|CA|43.46|-80.38
+DZA|FMCZ|Dzaoudzi|Pamandzi|YT|-12.8|45.28
+PHF|KPHF|Newport News|Williamsburg|US|37.13|-76.49
+ETZ|LFJL|Metz|Nancy-Lorraine|FR|48.98|6.25
+TAM|MMTM|Tampico|General Francisco Javier Mina|MX|22.3|-97.87
+KCZ|RJOK|Nankoku|Kōchi Ryōma|JP|33.55|133.67
+TUC|SANT|San Miguel de Tucuman|Teniente Benjamin Matienzo|AR|-26.84|-65.1
+HTA|UIAA|Chita|Kadala|RU|52.03|113.31
+HSR|VAHS|Rajkot||IN|22.39|71.03
+GOP|VEGK|Gorakhpur||IN|26.74|83.45
+URT|VTSB|Surat Thani||TH|9.13|99.14
+APW|NSFA|Apia|Faleolo|WS|-13.83|-172.01
+GND|TGPY|Saint George's|Point Salines|GD|12.0|-61.79
+THD|VVTX|Sao Vàng|Tho Xuan|VN|19.9|105.47
+XFN|ZHXF|Xiangfan||CN|32.15|112.29
+JMU|ZYJM|Heilongjiang|Jiamusi Songjiang|CN|46.84|130.46
+ALF|ENAT|Alta||NO|69.98|23.37
+MOB|KMOB|Mobile|Regional|US|30.69|-88.24
+HOR|LPHR|Horta||PT|38.52|-28.72
+VAS|LTAR|Sivas||TR|39.81|36.9
+ONQ|LTAS|Zonguldak||TR|41.51|32.09
+BXU|RPME|Butuan City|Bancasi|PH|8.95|125.48
+KOW|ZSGZ|Ganzhou||CN|25.83|114.91
+KOI|EGPA|Orkney Islands|Kirkwall|GB|58.96|-2.9
+HFT|ENHF|Hammerfest||NO|70.68|23.67
+PSM|KPSM|Portsmouth|at Pease|US|43.08|-70.82
+LEN|LELN|León|Leon|ES|42.59|-5.66
+BSR|ORMM|Basrah||IQ|30.55|47.66
+TAB|TTCP|Scarborough|Tobago-Crown Point|TT|11.15|-60.83
+JGN|ZLJQ|Jiayuguan||CN|39.86|98.34
+DZH|ZUDA|Dachuan District|Dazhou Jinya|CN|31.05|107.44
+YDF|CYDF|Deer Lake||CA|49.21|-57.39
+LFT|KLFT|Lafayette|Regional|US|30.21|-91.99
+QSR|LIRI|Salerno|Pontecagnano|IT|40.62|14.91
+NKM|RJNA|Nagoya||JP|35.26|136.92
+USU|RPVV|Coron|Francisco B. Reyes|PH|12.12|120.1
+ROS|SAAR|Rosario|Islas Malvinas|AR|-32.9|-60.78
+BQS|UHBB|Blagoveschensk|Ignatyevo|RU|50.43|127.41
+IJK|USII|Izhevsk||RU|56.83|53.46
+KGI|YPKG|Kalgoorlie|Boulder|AU|-30.79|121.46
+TLM|DAON|Tlemcen|Zenata|DZ|35.02|-1.45
+JYV|EFJY|Jyväskylän Maalaiskunta|Jyvaskyla|FI|62.4|25.68
+VXE|GVSV|São Pedro||CV|16.83|-25.06
+IDA|KIDA|Idaho Falls|Regional|US|43.51|-112.07
+FNI|LFTW|Nîmes|Arles-Camargue|FR|43.76|4.42
+SKT|OPST|Sialkot||PK|32.54|74.36
+ARI|SCAR|Arica|Chacalluta|CL|-18.35|-70.34
+OSD|ESNZ|Östersund||SE|63.19|14.5
+PZU|HSPN|Port Sudan|New|SD|19.43|37.23
+LAP|MMLP|La Paz|Manuel Márquez de León|MX|24.07|-110.36
+BND|OIKB|Bandar Abbas||IR|27.22|56.38
+FSZ|RJNS|Shizuoka|Mount Fuji|JP|34.8|138.19
+FEG|UTFF|Fergana||UZ|40.36|71.75
+NBC|UWKE|Naberezhnye Chelny|Begishevo|RU|55.56|52.09
+HTN|ZWTN|Hotan||CN|37.04|79.86
+YQU|CYQU|Grande Prairie||CA|55.18|-118.89
+ASW|HESN|Aswan||EG|23.96|32.82
+AGS|KAGS|Augusta|Regional At Bush Field|US|33.37|-81.96
+ILG|KILG|Wilmington|New Castle|US|39.68|-75.61
+ERC|LTCD|Erzincan||TR|39.71|39.53
+KKE|NZKK|Kerikeri||NZ|-35.26|173.91
+MUX|OPMT|Multan||PK|30.2|71.42
+LNY|PHNY|Lanai City|Lanai|US|20.79|-156.95
+CUC|SKCC|Cúcuta|Camilo Daza|CO|7.93|-72.51
+MAR|SVMC|Maracaibo|La Chinita|VE|10.56|-71.73
+SAI|VDSA|Soutr Nikom|Siem Reap–Angkor|KH|13.38|104.22
+ZYI|ZUZY|Zunyi|Xinzhou|CN|27.59|107.0
+JOE|EFJO|Joensuu||FI|62.66|29.61
+SDL|ESNN|Sundsvall|Härnösand|SE|62.53|17.44
+VST|ESOW|Stockholm|Västerås|SE|59.59|16.63
+JRO|HTKJ|Arusha|Kilimanjaro|TZ|-3.43|37.07
+SCE|KUNV|State College|University Park|US|40.85|-77.85
+SUJ|LRSM|Satu Mare||RO|47.7|22.89
+LDB|SBLO|Londrina|Governador José Richa|BR|-23.33|-51.13
+THE|SBTE|Teresina|Senador Petrônio Portela|BR|-5.06|-42.82
+SKB|TKPK|Basseterre|Robert L. Bradshaw|KN|17.31|-62.72
+EGO|UUOB|Belgorod||RU|50.64|36.59
+BMV|VVBM|Buon Ma Thuot||VN|12.67|108.12
+ASP|YBAS|Alice Springs||AU|-23.81|133.9
+YQG|CYQG|Windsor||CA|42.28|-82.96
+LKN|ENLK|Leknes||NO|68.15|13.61
+SFT|ESNS|Skellefteå||SE|64.62|21.08
+AMA|KAMA|Amarillo|Rick Husband|US|35.22|-101.71
+HRL|KHRL|Harlingen|Valley|US|26.23|-97.65
+BJZ|LEBZ|Badajoz||ES|38.89|-6.82
+PIS|LFBI|Poitiers|Biard|FR|46.59|0.31
+GSV|UWSG|Saratov|Gagarin|RU|51.71|46.17
+JDH|VIJO|Jodhpur||IN|26.25|73.05
+SBW|WBGS|Sibu||MY|2.26|111.99
+PLO|YPLC|Port Lincoln||AU|-34.61|135.88
+PHE|YPPD|Port Hedland||AU|-20.38|118.63
+FDE|ENBL|Førde|Bringeland|NO|61.39|5.76
+RDO|EPRA|Radom||PL|51.39|21.21
+SCK|KSCK|Stockton|Metropolitan|US|37.89|-121.24
+TRC|MMTC|Torreón|Francisco Sarabia|MX|25.57|-103.41
+RAR|NCRG|Avarua|Rarotonga|CK|-21.2|-159.81
+MMY|ROMY|Miyako City|Miyako|JP|24.78|125.29
+SJP|SBSR|São José Do Rio Preto||BR|-20.82|-49.41
+DOM|TDPD|Marigot|Melville Hall|DM|15.55|-61.3
+NSK|UOOO|Norilsk|Alykel|RU|69.31|87.33
+REP|VDSR|Siem Reap|Angkor|KH|13.41|103.81
+TKG|WILL|Bandar Lampung|Radin Inten II|ID|-5.24|105.18
+KSF|EDVK|Kassel|Calden|DE|51.41|9.38
+JKG|ESGJ|Jönköping||SE|57.76|14.07
+MRA|HLMS|Misratah||LY|32.33|15.06
+WRI|KWRI|Wrightstown|Mc Guire Air Force Base|US|40.02|-74.59
+TQO|MMTL|Tulum||MX|20.17|-87.67
+PAP|MTPP|Port-au-Prince|Toussaint Louverture|HT|18.58|-72.29
+FPO|MYGF|Freeport|Grand Bahama|BS|26.56|-78.7
+AXT|RJSK|Akita||JP|39.62|140.22
+SLZ|SBSL|São Luís|Marechal Cunha Machado|BR|-2.59|-44.23
+CPO|SCAT|Copiapo|Desierto de Atacama|CL|-27.26|-70.78
+TRU|SPRU|Trujillo|Capitan FAP Carlos Martinez De Pinillos|PE|-8.08|-79.11
+VCA|VVCT|Can Tho|Trà Nóc|VN|10.09|105.71
+KAJ|EFKI|Kajaani||FI|64.29|27.69
+DRO|KDRO|Durango|La Plata County|US|37.15|-107.75
+FCA|KGPI|Kalispell|Glacier Park|US|48.31|-114.26
+LNK|KLNK|Lincoln||US|40.85|-96.76
+DNZ|LTAY|Denizli|Çardak|TR|37.79|29.7
+DGT|RPVD|Dumaguete City|Sibulan|PH|9.33|123.3
+IOS|SBIL|Ilhéus|Bahia|BR|-14.82|-39.03
+SFG|TFFG|Grand Case|L'Espérance|MF|18.1|-63.05
+DNK|UKDD|Dnipropetrovsk||UA|48.36|35.1
+UGC|UTNU|Urgench||UZ|41.58|60.64
+SOC|WAHQ|Sukarata|Adi Sumarmo Wiryokusumo|ID|-7.52|110.76
+LZH|ZGZH|Liuzhou|Bailian|CN|24.21|109.39
+ENY|ZLYA|Yan'an||CN|36.64|109.55
+GWT|EDXW|Westerland|Sylt|DE|54.91|8.34
+ASE|KASE|Aspen|Pitkin Co|US|39.22|-106.87
+BLI|KBLI|Bellingham||US|48.79|-122.54
+IZO|RJOC|Izumo||JP|35.41|132.89
+FTE|SAWC|El Calafate||AR|-50.28|-72.05
+AJU|SBAR|Aracaju|Santa Maria|BR|-10.98|-37.07
+NBJ|FNBJ|Luanda|Dr. Antonio Agostinho Neto|AO|9.03|13.51
+ROB|GLRB|Monrovia|Roberts|LR|6.23|-10.36
+ACV|KACV|Arcata||US|40.98|-124.11
+CLD|KCRQ|Carlsbad|Mc Clellan-Palomar|US|33.13|-117.28
+GPT|KGPT|Gulfport|Biloxi|US|30.41|-89.07
+PBG|KPBG|Plattsburgh||US|44.65|-73.47
+CUF|LIMZ|Cuneo|Levaldigi|IT|44.55|7.62
+GES|RPMR|General Santos|Tambler|PH|6.06|125.1
+NVI|UTSA|Navoi||UZ|40.12|65.17
+HBX|VOHB|Hubli||IN|15.36|75.08
+KKC|VTUK|Khon Kaen||TH|16.47|102.78
+SDK|WBKS|Sandakan||MY|5.9|118.06
+NAO|ZUNC|Nanchong||CN|30.75|106.06
+ECP|KECP|Panama City Beach|Northwest Florida Beaches|US|30.34|-85.8
+YEI|LTBR|Bursa|Yenişehir|TR|40.26|29.56
+RTB|MHRO|Roatan|Juan Manuel Galvez|HN|16.32|-86.52
+GBZ|NZGB|Claris|Great Barrier|NZ|-36.24|175.47
+IFN|OIFM|Isfahan|Esfahan Shahid Beheshti|IR|32.75|51.86
+SLU|TLPC|Castries|George F. L. Charles|LC|14.02|-60.99
+PKC|UHPP|Petropavlovsk-Kamchatsky|Yelizovo|RU|53.17|158.45
+STW|URMT|Stavropol|Shpakovskoye|RU|45.11|42.11
+SCW|UUYY|Syktyvkar||RU|61.65|50.85
+IXU|VAAU|Aurangabad||IN|19.86|75.4
+HDO|VIDX|Ghaziabad|Hindon|IN|28.71|77.34
+LBU|WBKL|Labuan||MY|5.3|115.25
+DJB|WIPA|Jambi|Sultan Thaha|ID|-1.64|103.64
+AOR|WMKA|Alor Satar|Sultan Abdul Halim|MY|6.19|100.4
+MQL|YMIA|Mildura||AU|-34.23|142.09
+TMW|YSTW|Tamworth||AU|-31.08|150.85
+YSB|CYSB|Sudbury||CA|46.62|-80.8
+BNN|ENBN|Brønnøy|Brønnøysund|NO|65.46|12.22
+GTF|KGTF|Great Falls||US|47.48|-111.37
+IAO|RPNS|Del Carmen|Siargao|PH|9.86|126.01
+PIU|SPUR|Piura|Capitán FAP Guillermo Concha Iberico|PE|-5.21|-80.62
+PZO|SVPR|Puerto Ordaz-Ciudad Guayana|General Manuel Carlos Piar|VE|8.29|-62.76
+VCL|VVCA|Dung Quat Bay|Chu Lai|VN|15.4|108.71
+FUG|ZSFY|Fuyang|Xiguan|CN|32.88|115.73
+EVV|KEVV|Evansville|Regional|US|38.04|-87.53
+SCF|KSDL|Scottsdale||US|33.62|-111.91
+RDZ|LFCR|Rodez|Marcillac|FR|44.41|2.48
+JKH|LGHI|Chios|Island National|GR|38.34|26.14
+IGD|LTCT|Iğdır||TR|39.98|43.87
+AZS|MDCY|Samana|Samaná El Catey|DO|19.27|-69.74
+ISU|ORSU|Sulaymaniyah||IQ|35.56|45.32
+HZG|ZLHZ|Shaanxi|Hanzhong Chenggu|CN|33.14|107.2
+TXN|ZSTX|Huangshan|Tunxi|CN|29.73|118.26
+JAV|BGJN|Ilulissat||GL|69.24|-51.06
+SFJ|BGSF|Kangerlussuaq||GL|67.01|-50.71
+VDS|ENVD|Vadsø||NO|70.07|29.84
+PNL|LICG|Pantelleria||IT|36.82|11.97
+BZO|LIPB|Bolzano||IT|46.46|11.33
+PXM|MMPS|Puerto Escondido||MX|15.88|-97.09
+TAP|MMTP|Tapachula||MX|14.79|-92.37
+TKS|RJOS|Tokushima||JP|34.13|134.61
+RGK|UNBG|Gorno-Altaysk||RU|51.97|85.83
+GDZ|URKG|Gelendzhik||RU|44.58|38.01
+UBP|VTUU|Ubon Ratchathani||TH|15.25|104.87
+TGG|WMKN|Kuala Terengganu|Sultan Mahmud|MY|5.38|103.1
+DAT|ZBDT|Datong||CN|40.06|113.48
+NNY|ZHNY|Nanyang||CN|32.98|112.61
+JNG|ZSJG|Jining|Da'an|CN|35.65|116.74
+HMI|ZWHM|Hami||CN|42.84|93.67
+YQQ|CYQQ|Comox||CA|49.71|-124.89
+AAE|DABB|Annabah|Annaba|DZ|36.82|7.81
+RNB|ESDF|Ronneby||SE|56.27|15.27
+LUN|FLKK|Lusaka|Kenneth Kaunda|ZM|-15.33|28.45
+RDD|KRDD|Redding|Municipal|US|40.51|-122.29
+TRI|KTRI|Bristol|Tri Cities Regional Tn Va|US|36.48|-82.41
+HFA|LLHA|Haifa||IL|32.81|35.04
+PKR|VNPK|Pokhara||NP|28.2|83.98
+NST|VTSF|Nakhon Si Thammarat||TH|8.54|99.94
+SVJ|ENSH|Svolvær|Helle|NO|68.24|14.67
+BRO|KBRO|Brownsville|South Padre Island|US|25.91|-97.43
+REX|MMRX|Reynosa|General Lucio Blanco|MX|26.01|-98.23
+SVD|TVSA|Kingstown|Argyle|VC|13.16|-61.15
+CXB|VGCB|Cox's Bazar||BD|21.45|91.96
+ENH|ZHES|Enshi||CN|30.32|109.49
+WMT|ZUMT|Renhuai|Zunyi Maotai|CN|27.97|106.44
+RIV|KRIV|Riverside|March ARB|US|33.88|-117.26
+DLE|LFGJ|Dole|Tavaux|FR|47.04|5.43
+PMF|LIMP|Parma||IT|44.82|10.3
+TUO|NZAP|Taupo||NZ|-38.74|176.08
+ALP|OSAP|Aleppo||SY|36.18|37.22
+HNA|RJSI|Hanamaki||JP|39.43|141.14
+OGZ|URMO|Beslan||RU|43.21|44.61
+AYJ|VEAY|Ayodhya||IN|26.75|82.15
+EMD|YEML|Emerald||AU|-23.57|148.18
+SHS|ZHJZ|Shashi||CN|30.32|112.28
+DGO|MMDO|Durango|General Guadalupe Victoria|MX|24.12|-104.53
+BZE|MZBZ|Belize City|Philip S. W. Goldson|BZ|17.54|-88.31
+MMB|RJCM|Ōzora|Memanbetsu|JP|43.88|144.16
+AXM|SKAR|Armenia|El Eden|CO|4.45|-75.77
+KSN|UAUU|Kostanay|West|KZ|53.21|63.55
+ZYL|VGSY|Sylhet|Osmany|BD|24.96|91.87
+LFQ|ZBLF|Linfen|Qiaoli|CN|36.13|111.66
+HNY|ZGHY|Hengyang|Nanyue|CN|26.72|112.62
+MQN|ENRA|Mo i Rana|Røssvoll|NO|66.36|14.3
+BFN|FABL|Bloemfontain|Bram Fischer|ZA|-29.09|26.3
+NOS|FMNN|Nosy Be|Fascene|MG|-13.31|48.31
+BLV|KBLV|Belleville|Scott AFB|US|38.55|-89.84
+CPR|KCPR|Casper|Natrona County|US|42.91|-106.46
+LRD|KLRD|Laredo||US|27.54|-99.46
+VRB|KVRB|Vero Beach|Municipal|US|27.66|-80.42
+CME|MMCE|Ciudad del Carmen||MX|18.65|-91.8
+CAY|SOCA|Cayenne|Rochambeau|GF|4.82|-52.36
+SAG|VASD|Shirdi||IN|19.69|74.38
+BNK|YBNA|Ballina|Byron Gateway|AU|-28.83|153.56
+PXH|YPMH|Prominent Hill||AU|-29.72|135.52
+TLQ|ZWTL|Turpan|Jiaohe|CN|43.03|89.1
+GBE|FBSK|Gaborone|Sir Seretse Khama|BW|-24.56|25.92
+NKT|LTCV|Cizre|Şırnak Şerafettin Elçi|TR|37.36|42.06
+TEN|ZUTR|Tongren|Fenghuang|CN|27.88|109.31
+DQA|ZYDQ|Daqing|Sartu|CN|46.59|125.23
+GSE|ESGP|Gothenburg|City|SE|57.77|11.87
+AZO|KAZO|Kalamazoo|Battle Creek|US|42.23|-85.55
+GRK|KGRK|Fort Hood|Robert Gray Army Air Field|US|31.07|-97.83
+TEB|KTEB|Teterboro||US|40.85|-74.06
+TOL|KTOL|Toledo|Express|US|41.59|-83.81
+WRE|NZWR|Whangarei||NZ|-35.77|174.37
+ROR|PTRO|Babelthuap Island|Babelthuap|PW|7.37|134.54
+PVH|SBPV|Porto Velho|Governador Jorge Teixeira de Oliveira|BR|-8.71|-63.9
+IQT|SPQT|Iquitos|Coronel FAP Francisco Secada Vignetta|PE|-3.78|-73.31
+PXU|VVPK|Pleiku||VN|14.0|108.02
+THL|VYTL|Tachileik||MM|20.48|99.94
+SKN|ENSK|Hadsel|Stokmarknes Skagen|NO|68.58|15.03
+SSJ|ENST|Alstahaug|Sandnessjøen , Stokka|NO|65.96|12.47
+BZV|FCBB|Brazzaville|Maya-Maya|CG|-4.25|15.25
+AEX|KAEX|Alexandria||US|31.33|-92.55
+CWA|KCWA|Mosinee|Central Wisconsin|US|44.78|-89.67
+GNV|KGNV|Gainesville|Regional|US|29.69|-82.27
+BAY|LRBM|Baia Mare|Tautii Magheraus|RO|47.66|23.47
+ENA|PAEN|Kenai|Municipal|US|60.57|-151.24
+KUH|RJCK|Kushiro||JP|43.04|144.19
+PBM|SMJP|Zandery|Johan Adolf Pengel|SR|5.45|-55.19
+DBR|VE89|Darbhanga||IN|26.19|85.92
+VDH|VVDH|Dong Hoi||VN|17.52|106.59
+HTI|YBHM|Hamilton Island||AU|-20.36|148.95
+RMA|YROM|Roma||AU|-26.55|148.77
+BSD|ZPBS|Baoshan|Yunrui|CN|25.05|99.17
+YXJ|CYXJ|Fort St.John|Fort St John|CA|56.24|-120.74
+SGD|EKSB|Sønderborg||DK|54.96|9.79
+OZZ|GMMZ|Ouarzazate||MA|30.94|-6.91
+ATZ|HEAT|Assiut||EG|27.05|31.01
+OAJ|KOAJ|Jacksonville|Albert J Ellis|US|34.83|-77.61
+BHK|UTSB|Bukhara||UZ|39.78|64.48
+IXG|VOBM|Belgaum||IN|15.86|74.62
+LYA|ZHLY|Luoyang||CN|34.74|112.39
+YQY|CYQY|Sydney|J.A. Douglas McCurdy|CA|46.16|-60.05
+NIM|DRRN|Niamey|Diori Hamani|NE|13.48|2.18
+FNA|GFLL|Freetown|Lungi|SL|8.62|-13.2
+SBY|KSBY|Salisbury|Ocean City Wicomico Regional|US|38.34|-75.51
+ADF|LTCP|Adıyaman||TR|37.73|38.47
+OTZ|PAOT|Kotzebue|Ralph Wien Memorial|US|66.88|-162.6
+VLN|SVVA|Valencia|Arturo Michelena|VE|10.15|-67.93
+BWA|VNBW|Bhairawa|Bhairahawa|NP|27.51|83.42
+BME|YBRM|Broome||AU|-17.94|122.23
+CIH|ZBCZ|Changzhi||CN|36.25|113.13
+NDG|ZYQQ|Qiqihar|Sanjiazi|CN|47.24|123.92
+YAM|CYAM|Sault Ste Marie||CA|46.49|-84.51
+HAD|ESMT|Halmstad||SE|56.69|12.82
+JIB|HDAM|Djibouti City|Djibouti-Ambouli|DJ|11.55|43.16
+DEC|KDEC|Decatur||US|39.83|-88.87
+ERI|KERI|Erie|Tom Ridge Field|US|42.08|-80.17
+LBG|LFPB|Paris|Le Bourget|FR|48.97|2.44
+SPN|PGSN|Saipan|Francisco C. Ada|MP|15.12|145.73
+TOY|RJNT|Toyama||JP|36.65|137.19
+CIX|SPHI|Chiclayo|Capitan FAP Jose A Quinones Gonzales|PE|-6.79|-79.83
+PGK|WIPK|Pangkal Pinang||ID|-2.16|106.14
+CGD|ZGCD|Changde||CN|28.92|111.64
+YQX|CYQX|Gander||CA|48.94|-54.57
+YTS|CYTS|Timmins|Victor M. Power|CA|48.57|-81.38
+SYY|EGPO|Stornoway||GB|58.22|-6.33
+SAF|KSAF|Santa Fe|Municipal|US|35.62|-106.09
+VDA|LLOV|Eilat|Ovda|IL|29.94|34.94
+CTM|MMCM|Chetumal||MX|18.5|-88.33
+PNZ|SBPL|Petrolina|Senador Nilo Coelho|BR|-9.36|-40.57
+TLK|UECT|Yakutia|Talakan|RU|59.87|111.03
+CEE|ULWC|Cherepovets||RU|59.27|38.02
+ARM|YARM|Armidale||AU|-30.53|151.62
+NZH|ZBMZ|Manzhouli|Xijiao|CN|49.57|117.33
+RVK|ENRM|Rørvik|Ryum|NO|64.84|11.15
+HMB|HESG|Sohag||EG|26.34|31.74
+EGE|KEGE|Eagle|County Regional|US|39.64|-106.92
+LSE|KLSE|La Crosse|Municipal|US|43.88|-91.26
+CRV|LIBC|Crotone||IT|39.0|17.08
+PIX|LPPI|Pico||PT|38.55|-28.44
+KCM|LTCN|Kahramanmaraş||TR|37.54|36.95
+HAS|OEHL|Hail||SA|27.44|41.69
+MGF|SBMG|Maringá|Regional de Sílvio Nane Junior|BR|-23.48|-52.01
+URA|UARR|Uralsk||KZ|51.15|51.54
+RDP|VEDG|Andal|Kazi Nazrul Islam|IN|23.62|87.24
+DIB|VEMN|Dibrugarh||IN|27.48|95.02
+PBH|VQPR|Paro||BT|27.4|89.42
+PUG|YPAG|Port Augusta||AU|-32.51|137.72
+BPE|ZBDH|Qinhuangdao|Beidaihe|CN|39.67|119.06
+WUA|ZBUH|Wuhai||CN|39.79|106.8
+WXN|ZUWX|Wanzhou|Wuqiao|CN|30.8|108.43
+KSD|ESOK|Karlstad||SE|59.44|13.34
+SSG|FGSL|Malabo||GQ|3.76|8.71
+ABI|KABI|Abilene|Regional|US|32.41|-99.68
+DLH|KDLH|Duluth||US|46.84|-92.19
+JDO|SBJU|Juazeiro Do Norte|Orlando Bezerra de Menezes|BR|-7.22|-39.27
+STX|TISX|Christiansted|Henry E Rohlsen|VI|17.7|-64.8
+NER|UELL|Chulman||RU|56.91|124.91
+ISK|VANR|Nashik|Gandhinagar|IN|19.96|73.81
+MES|WIMK|Medan|Polonia|ID|3.56|98.67
+BHQ|YBHI|Broken Hill||AU|-32.0|141.47
+PPP|YBPN|Proserpine|Whitsunday Coast|AU|-20.5|148.55
+MHQ|EFMA|Mariehamn||FI|60.12|19.9
+MJF|ENMS|Mosjoen|Mosjøen|NO|65.78|13.21
+LXS|LGLM|Limnos||GR|39.92|25.24
+UBJ|RJDC|Ube|Yamaguchi|JP|33.93|131.28
+PMW|SBPJ|Palmas|Brigadeiro Lysias Rodrigues|BR|-10.29|-48.36
+KOS|VDSV|Sihanukville|Sihanoukville|KH|10.58|103.64
+JRG|VEJH|Jharsuguda|Veer Surendra Sai|IN|21.91|84.05
+LDH|YLHI|Lord Howe Island||AU|-31.54|159.08
+KRY|ZWKM|Karamay||CN|45.47|84.95
+HME|DAUH|Hassi Messaoud|Oued Irara|DZ|31.67|6.14
+OSY|ENNM|Namsos|Høknesøra|NO|64.47|11.58
+DAB|KDAB|Daytona Beach||US|29.18|-81.06
+MEI|KMEI|Meridian|Key Field|US|32.33|-88.75
+RST|KRST|Rochester||US|43.91|-92.5
+AJI|LTCO|Ağrı||TR|39.65|43.03
+TBU|NFTF|Nuku'alofa|Fua'amotu|TO|-21.24|-175.15
+PDP|SULS|Punta del Este|Capitan Corbeta CA Curbelo|UY|-34.86|-55.09
+GDX|UHMM|Magadan|Sokol|RU|59.91|150.72
+DHM|VIGG|Gaggal|Kangra|IN|32.16|76.26
+WYA|YWHA|Whyalla||AU|-33.06|137.51
+YFI|CFG6|Suncor Energy Site|Fort Mackay|CA|57.28|-110.98
+SOG|ENSG|Sogndal||NO|61.16|7.14
+VIL|GMMH|Dakhla||EH|23.72|-15.93
+JAC|KJAC|Jackson|Hole|US|43.61|-110.74
+LMM|MMLM|Los Mochis|Valle del Fuerte|MX|25.69|-109.08
+YNB|OEYN|Yenbo||SA|24.14|38.06
+AWZ|OIAW|Ahwaz||IR|31.34|48.76
+TBZ|OITT|Tabriz||IR|38.13|46.24
+MOC|SBMK|Montes Claros|Mário Ribeiro|BR|-16.71|-43.82
+NAJ|UBBN|Nakhchivan||AZ|39.19|45.46
+BTJ|WITT|Banda Aceh|Sultan Iskandar Muda|ID|5.52|95.42
+OCM|YBGD|Brockman 4 Mine|Boolgeeda|AU|-22.54|117.28
+YUY|CYUY|Rouyn-Noranda|Rouyn Noranda|CA|48.21|-78.84
+PHC|DNPO|Port Harcourt||NG|5.02|6.95
+LPP|EFLP|Lappeenranta||FI|61.04|28.14
+COU|KCOU|Columbia|Regional|US|38.82|-92.22
+EWN|KEWN|New Bern|Coastal Carolina Regional|US|35.07|-77.04
+MTJ|KMTJ|Montrose|Regional|US|38.51|-107.89
+PAS|LGPA|Paros||GR|37.01|25.13
+ZCL|MMZC|Zacatecas|General Leobardo C. Ruiz|MX|22.9|-102.69
+XQP|MRQP|Quepos|Managua|CR|9.44|-84.13
+ADJ|OJAM|Amman|Marka|JO|31.97|35.99
+BET|PABE|Bethel||US|60.78|-161.84
+IBR|RJAH|Omitama|Hyakuri|JP|36.18|140.41
+UKK|UASK|Ust Kamenogorsk|Ust-Kamennogorsk|KZ|50.04|82.49
+BIR|VNVT|Biratnagar||NP|26.48|87.26
+MIM|YMER|Merimbula||AU|-36.91|149.9
+KCA|ZWKC|Kuqa||CN|41.72|82.99
+ISC|EGHE|St. Mary's||GB|49.91|-6.29
+LKL|ENNA|Lakselv|Banak|NO|70.07|24.97
+AXD|LGAL|Alexandroupolis|Dimokritos|GR|40.86|25.96
+WLS|NLWW|Wallis|Hihifo|WF|-13.24|-176.2
+EAM|OENG|Najran|Domestic|SA|17.62|44.42
+ADE|OYAA|Aden||YE|12.83|45.03
+FKS|RJSF|Sukagawa|Fukushima|JP|37.23|140.43
+FEN|SBFN|Fernando de Noronha||BR|-3.85|-32.42
+GAY|VEGY|Gaya||IN|24.74|84.95
+KOE|WATT|Kupang|El Tari|ID|-10.17|123.67
+KGC|YKSC|Kingscote||AU|-35.71|137.52
+OAG|YORG|Orange||AU|-33.38|149.13
+IQN|ZLQY|Qingyang||CN|35.8|107.6
+RIZ|ZSRZ|Rizhao Shanzihe Airport|Rizhao Shanzihe|CN|35.4|119.32
+YZV|CYZV|Sept-Îles||CA|50.22|-66.27
+NDJ|FTTJ|N'Djamena||TD|12.13|15.03
+JUB|HSSJ|Juba||SS|4.87|31.6
+JLN|KJLN|Joplin|Regional|US|37.15|-94.5
+KLV|LKKV|Karlovy Vary||CZ|50.2|12.91
+JNU|PAJN|Juneau||US|58.35|-134.58
+ULV|UWLL|Ulyanovsk|Baratayevka|RU|54.27|48.23
+SPD|VGSD|Saidpur||BD|25.76|88.91
+LBJ|WATO|Labuan Bajo|Komodo|ID|-8.49|119.89
+HVB|YHBA|Hervey Bay||AU|-25.32|152.88
+BWT|YWYY|Burnie|Wynyard|AU|-41.0|145.73
+HDG|ZBHD|Handan||CN|36.53|114.43
+BZX|ZUBZ|Bazhong|Enyang|CN|31.74|106.64
+YYR|CYYR|Goose Bay||CA|53.32|-60.43
+POR|EFPO|Pori||FI|61.46|21.8
+SCR|ESKS|Rörbäcksnäs|Sälen Trysil|SE|61.16|12.84
+VDE|GCHI|El Hierro|Hierro|ES|27.81|-17.89
+FAY|KFAY|Fayetteville|Regional Grannis Field|US|34.99|-78.88
+MGM|KMGM|Montgomery|Regional|US|32.3|-86.39
+MOT|KMOT|Minot||US|48.26|-101.28
+SLN|KSLN|Salina|Municipal|US|38.79|-97.65
+BVE|LFBV|Brive-la-Gaillarde|Brive-La Roche|FR|45.15|1.47
+OMO|LQMO|Mostar||BA|43.28|17.85
+TGU|MHTG|Tegucigalpa|Toncontín|HN|14.06|-87.22
+SAH|OYSN|Sana'a||YE|15.48|44.22
+LZN|RCFG|Nangang Island|Matsu Nangan|TW|26.16|119.96
+OBO|RJCB|Obihiro|Tokachi|JP|42.73|143.22
+YGJ|RJOH|Yonago|Miho|JP|35.49|133.24
+KRW|UTAK|Krasnovodsk|Turkmenbashi|TM|40.06|53.01
+JLR|VAJB|Jabalpur||IN|23.18|80.06
+PKY|WAOP|Palangkaraya-Kalimantan Tengah|Tjilik Riwut|ID|-2.23|113.94
+ISA|YBMA|Mount Isa||AU|-20.66|139.49
+TVS|ZBSN|Tangshan|Sannühe|CN|39.72|118.0
+ULN|ZMUB|Ulan Bator|Buyant-Ukhaa|MN|47.84|106.77
+DOY|ZSDY|Dongying||CN|37.27|118.28
+LIJ|ZSLI|Zhejiang|Lishui|CN|28.38|119.84
+ACI|EGJA|Saint Anne|Alderney|GG|49.71|-2.21
+OLA|ENOL|Ørland||NO|63.7|9.6
+ITH|KITH|Ithaca|Tompkins Regional|US|42.49|-76.46
+PIR|KPIR|Pierre|Regional|US|44.38|-100.29
+SPI|KSPI|Springfield|Abraham Lincoln Capital|US|39.84|-89.68
+CEN|MMCN|Ciudad Obregón||MX|27.39|-109.83
+WHK|NZWK|Whakatane||NZ|-37.92|176.91
+WAG|NZWU|Wanganui||NZ|-39.96|175.02
+GAJ|RJSC|Yamagata||JP|38.41|140.37
+IPN|SBIP|Ipatinga|Usiminas|BR|-19.47|-42.49
+NVA|SKNV|Neiva|Benito Salas|CO|2.95|-75.29
+UIB|SKUI|Quibdó|El Caraño|CO|5.69|-76.64
+HMA|USHH|Khanty-Mansiysk|Khanty Mansiysk|RU|61.03|69.09
+NOJ|USRO|Noyabrsk||RU|63.18|75.27
+KLF|UUBC|Kaluga|Grabtsevo|RU|54.55|36.37
+DGH|VEDO|Deoghar||IN|24.44|86.7
+BTU|WBGB|Bintulu||MY|3.12|113.02
+WSI|YSWS|Badgerys Creek|Western Sydney|AU|-33.89|150.71
+YYA|ZGYY|Yueyang|Sanhe|CN|29.31|113.28
+POM|AYPY|Port Moresby|Jacksons|PG|-9.44|147.22
+HZP|CYNR|Fort Mackay|Horizon|CA|57.38|-111.7
+RRS|ENRO|Røros||NO|62.58|11.34
+KRN|ESNQ|Kiruna||SE|67.82|20.34
+VFA|FVFA|Victoria Falls||ZW|-18.1|25.84
+FOD|KFOD|Fort Dodge|Regional|US|42.55|-94.19
+MCW|KMCW|Mason City|Municipal|US|43.16|-93.33
+SLK|KSLK|Saranac Lake|Adirondack Regional|US|44.39|-74.21
+ILD|LEDA|Lleida|Alguaire|ES|41.73|0.54
+ACH|LSZR|Altenrhein|St Gallen|CH|47.49|9.56
+KZR|LTBZ|Kütahya|Zafer|TR|39.11|30.13
+MHH|MYAM|Marsh Harbour||BS|26.51|-77.08
+SUV|NFNA|Nausori||FJ|-18.04|178.56
+PPQ|NZPP|Paraparaumu|Kapiti Coast|NZ|-40.9|174.99
+RSU|RKJY|Yeosu||KR|34.84|127.62
+JOI|SBJV|Joinville|Lauro Carneiro de Loyola|BR|-26.22|-48.8
+ZAL|SCVD|Valdivia|Pichoy|CL|-39.65|-73.09
+KZO|UAOO|Kzyl-Orda|Southwest|KZ|44.71|65.59
+MYT|VYMK|Myitkyina||MM|25.38|97.35
+AKY|VYSW|Sittwe||MM|20.13|92.87
+IPH|WMKI|Ipoh|Sultan Azlan Shah|MY|4.57|101.09
+WLP|YANG|West Angelas||AU|-23.14|118.71
+GFF|YGTH|Griffith||AU|-34.25|146.07
+PBO|YPBO|Paraburdoo||AU|-23.17|117.75
+WUT|ZBXZ|Dingxiang County|Xinzhou Wutaishan|CN|38.6|112.97
+SQD|ZSSR|Shangrao|Sanqingshan|CN|28.38|117.96
+QSF|DAAS|Sétif|Ain Arnat|DZ|36.18|5.32
+MGQ|HCMM|Mogadishu|Aden Adde|SO|2.01|45.3
+DBB|HEAL|El Alamein||EG|30.92|28.46
+OPF|KOPF|Miami|Opa-locka Executive|US|25.91|-80.28
+PRC|KPRC|Prescott|Ernest A. Love Field|US|34.65|-112.42
+IOA|LGIO|Ioannina||GR|39.7|20.82
+JNX|LGNX|Naxos||GR|37.08|25.37
+FJR|OMFJ|Fujeirah|Fujairah|AE|25.11|56.32
+TCR|VOTK|Tuticorin Airport|Tuticorin|IN|8.72|78.03
+KDI|WAWW|Kendari|Wolter Monginsidi|ID|-4.08|122.42
+PKE|YPKS|Parkes||AU|-33.13|148.24
+LLV|ZBLL|Lüliang||CN|37.68|111.14
+YBG|CYBG|Bagotville|CFB|CA|48.33|-71.0
+YVO|CYVO|Val-d'Or||CA|48.05|-77.78
+YVP|CYVP|Kuujjuaq||CA|58.1|-68.43
+YWK|CYWK|Wabush||CA|52.92|-66.86
+YXC|CYXC|Cranbrook||CA|49.61|-115.78
+IEG|EPZG|Babimost|Zielona Góra|PL|52.14|15.8
+CMI|KCMI|Champaign|University of Illinois Willard|US|40.04|-88.28
+HYS|KHYS|Hays|Regional|US|38.84|-99.27
+MBS|KMBS|Saginaw|MBS|US|43.53|-84.08
+AUR|LFLW|Aurillac||FR|44.89|2.42
+XAP|SBCH|Chapecó||BR|-27.13|-52.66
+EYP|SKYP|El Yopal||CO|5.32|-72.38
+KVX|USKK|Kirov|Pobedilovo|RU|58.5|49.35
+CRZ|UTAV|Türkmenabat|Turkmenabat|TM|39.08|63.61
+BHJ|VABJ|Bhuj||IN|23.29|69.67
+AAP|WALS|Samarinda|Aji Pangeran Tumenggung Pranoto|ID|-0.37|117.26
+JGS|ZSGS|Ji An|Jing Gang Shan|CN|26.9|114.74
+HZA|ZSHZ|Heze|Peony|CN|35.21|115.74
+YFB|CYFB|Iqaluit||CA|63.76|-68.56
+TMR|DAAT|Tamanrasset|Aguenar|DZ|22.81|5.45
+SFA|DTTX|Sfax|Thyna|TN|34.72|10.69
+GEV|ESNG|Gällivare||SE|67.13|20.81
+ACY|KACY|Atlantic City||US|39.46|-74.58
+ELM|KELM|Elmira|Corning Regional|US|42.16|-76.89
+UIP|LFRQ|Quimper|Cornouaille|FR|47.97|-4.17
+OMM|OOMX|Marmul||OM|18.14|55.18
+USN|RKPU|Ulsan||KR|35.59|129.35
+KLH|VAKP|Kolhapur||IN|74.29|16.66
+NYU|VYBG|Nyaung U|Bagan|MM|21.18|94.93
+BDB|YBUD|Bundaberg||AU|-24.9|152.32
+WTB|YBWW|Wellcamp|Brisbane West|AU|-27.56|151.79
+MGB|YMTG|Mount Gambier||AU|-37.75|140.79
+ZAT|ZPZT|Zhaotong||CN|27.33|103.76
+BWE|EDVE|Braunschweig|Wolfsburg|DE|52.32|10.56
+LYR|ENSB|Longyearbyen|Svalbard , Longyear|NO|78.25|15.47
+KRF|ESNK|Kramfors|Sollefteå|SE|63.05|17.77
+TCP|HETB|Taba||EG|29.59|34.78
+HDN|KHDN|Hayden|Yampa Valley|US|40.48|-107.22
+HYA|KHYA|Hyannis|Barnstable Municipal Boardman Polando Field|US|41.67|-70.28
+YUM|KNYL|Yuma|MCAS|US|32.66|-114.61
+FLW|LPFL|Santa Cruz das Flores|Flores|PT|39.46|-31.13
+MZH|LTAP|Amasya|Merzifon|TR|40.83|35.52
+CKZ|LTBH|Çanakkale||TR|40.14|26.43
+ZLO|MMZO|Manzanillo|Playa De Oro|MX|19.14|-104.56
+TNO|MRTM|Tamarindo||CR|10.32|-85.82
+TNN|RCNN|Tainan City|Tainan|TW|22.95|120.21
+JUJ|SASJ|San Salvador de Jujuy|Gobernador Horacio Guzman|AR|-24.39|-65.1
+CRD|SAVC|Comodoro Rivadavia|General E. Mosconi|AR|-45.79|-67.47
+SLY|USDD|Salekhard||RU|66.59|66.61
+TMJ|UTST|Termez||UZ|37.29|67.31
+PHS|VTPP|Phitsanulok||TH|16.78|100.28
+LSH|VYLS|Lashio||MM|22.98|97.75
+DPO|YDPO|Devonport||AU|-41.17|146.43
+SQJ|ZSSM|Sanming|Shaxian|CN|26.43|117.84
+GYS|ZUGU|Guangyuan||CN|32.39|105.7
+YYF|CYYF|Penticton||CA|49.46|-119.6
+FAB|EGLF|Farnborough||GB|51.28|-0.78
+WIC|EGPC|Wick||GB|58.46|-3.09
+FLG|KFLG|Flagstaff|Pulliam|US|35.14|-111.67
+XWA|KXWA|Williston|Basin|US|48.26|-103.75
+MLO|LGML|Milos||GR|36.7|24.48
+NOP|LTCM|Sinop||TR|42.02|35.07
+SLD|LZSL|Sliač||SK|48.64|19.13
+LIF|NWWL|Lifou||NC|-20.77|167.24
+HKK|NZHK|Hokitika||NZ|-42.71|170.99
+AKN|PAKN|King Salmon||US|58.68|-156.65
+DPL|RPMG|Dipolog City|Dipolog|PH|8.6|123.34
+VVC|SKVV|Villavicencio|Vanguardia|CO|4.17|-73.61
+PCL|SPCL|Pucallpa|Cap FAP David Abenzur Rengifo|PE|-8.38|-74.57
+BYP|YBRY|Barimunya||AU|-22.67|119.17
+KNS|YKII|Currie|King Island|AU|-39.88|143.88
+ONS|YOLW|Onslow||AU|-21.67|115.11
+MXZ|ZGMX|Meizhou|Meixian|CN|24.27|116.1
+WUS|ZSWY|Wuyishan|Nanping|CN|27.7|118.0
+ACF|ZWAL|Alaer|Talimu|CN|40.46|81.25
+JHL|CAL4|Albian Village|Fort MacKay|CA|57.22|-111.42
+SDN|ENSD|Sandane|Anda|NO|61.83|6.11
+PNR|FCPP|Pointe Noire||CG|-4.82|11.89
+LYH|KLYH|Lynchburg|Regional Preston Glenn Field|US|37.33|-79.2
+SUN|KSUN|Hailey|Friedman Memorial|US|43.5|-114.3
+UVE|NWWV|Ouvéa||NC|-20.64|166.57
+AJF|OESK|Al-Jawf|Domestic|SA|29.79|40.1
+DIA|OTBD|Doha||QA|25.26|51.57
+HSG|RJFS|Saga||JP|33.15|130.3
+JTC|SBAE|Bauru|Arealva|BR|-22.16|-49.07
+MCP|SBMQ|Macapá|Alberto Alcolumbre|BR|0.05|-51.07
+STM|SBSN|Santarém|Maestro Wilson Fonseca|BR|-2.42|-54.79
+PNT|SCNT|Puerto Natales|Tte. Julio Gallardo|CL|-51.67|-72.53
+CUE|SECU|Cuenca|Mariscal Lamar|EC|-2.89|-78.98
+HSA|UAIT|Turkistan||KZ|43.31|68.55
+MQF|USCM|Magnitogorsk||RU|53.39|58.76
+NYM|USMM|Nadym||RU|65.48|72.7
+PEZ|UWPP|Penza||RU|53.11|45.02
+LPQ|VLLB|Luang Phabang||LA|19.9|102.16
+KEP|VNNG|Nepalgunj||NP|28.1|81.67
+DJJ|WAJJ|Jayapura|Sentani|ID|-2.58|140.52
+ZHY|ZLZW|Zhongwei|Shapotou|CN|37.57|105.15
+WEF|ZSWF|Weifang||CN|36.65|119.12
+BFJ|ZUBJ|Bijie|Feixiong|CN|27.27|105.47
+PZI|ZUZH|Panzhihua||CN|26.54|101.8
+BPL|ZWBL|Bole|Alashankou|CN|44.9|82.3
+SHF|ZWHZ|Shihezi|Huayuan|CN|44.24|85.89
+BLE|ESSD|Borlange||SE|60.42|15.52
+LPI|ESSL|Linköping|City|SE|58.41|15.68
+MUH|HEMM|Mersa Matruh||EG|31.33|27.22
+HTS|KHTS|Huntington|Tri-State|US|38.37|-82.56
+PIB|KPIB|Hattiesburg|Laurel Regional|US|31.47|-89.34
+TEQ|LTBU|Çorlu|Tekirdağ|TR|41.14|27.92
+MTT|MMMT|Minatitlán|Coatzacoalcos National|MX|18.1|-94.58
+SCU|MUCU|Santiago|Antonio Maceo|CU|19.97|-75.84
+GGT|MYEF|George Town|Exuma|BS|23.56|-75.88
+FUT|NLWF|Futuna|Pointe Vele|WF|-14.31|-178.07
+GSM|OIKQ|Dayrestan|Qeshm|IR|26.75|55.9
+TSJ|RJDT|Tsushima||JP|34.28|129.33
+SHI|RORS|Shimojishima||JP|24.83|125.14
+JUL|SPJL|Juliaca|Inca Manco Capac|PE|-15.47|-70.16
+CJA|SPJR|Cajamarca|Mayor General FAP Armando Revoredo Iglesias|PE|-7.14|-78.49
+TCQ|SPTN|Tacna|Coronel FAP Carlos Ciriani Santa Rosa|PE|-18.05|-70.28
+MUN|SVMT|Maturin||VE|9.75|-63.15
+PWQ|UASP|Pavlodar||KZ|52.2|77.07
+CSY|UWKS|Cheboksary||RU|56.09|47.35
+TBB|VVTH|Tuy Hoa|Dong Tac|VN|13.05|109.33
+AMQ|WAPP|Ambon|Pattimura|ID|-3.71|128.09
+HCZ|ZGCZ|Huatang|Chenzhou Beihu|CN|25.75|112.85
+JDZ|ZSJD|Jingdezhen||CN|29.34|117.18
+ANX|ENAN|Andenes|Andøya|NO|69.29|16.14
+EUN|GMML|El Aaiún|Hassan I|EH|27.15|-13.22
+APA|KAPA|Denver|Centennial|US|39.57|-104.85
+NGU|KNGU|Norfolk|Ns|US|36.94|-76.29
+MQT|KSAW|Marquette|Sawyer|US|46.35|-87.4
+CHR|LFLX|Châteauroux|Déols Marcel Dassault|FR|46.86|1.73
+DNR|LFRD|Dinard|Pleurtuit-Saint-Malo|FR|48.59|-2.08
+BGG|LTCU|Bingöl|Cewlik|TR|38.86|40.59
+PAC|MPMG|Albrook|Marcos A. Gelabert|PA|8.97|-79.56
+CMW|MUCM|Camaguey|Ignacio Agramonte|CU|21.42|-77.85
+ASJ|RJKA|Amami||JP|28.43|129.71
+DRP|RPLK|Daraga|Bicol|PH|13.11|123.68
+VDC|SBQV|Vitória Da Conquista||BR|-14.86|-40.86
+ZOS|SCJO|Osorno|Cañal Bajo Carlos|CL|-40.61|-73.06
+PLX|UASS|Semey|Semipalatinsk|KZ|50.35|80.23
+TJU|UTDK|Kulyab|Kulob|TJ|37.99|69.81
+AJL|VEAZ|Aizawl|Tuirial|IN|23.75|92.8
+PLW|WAML|Palu|Mutiara|ID|-0.92|119.91
+BKS|WIGG|Bengkulu|Fatmawati Soekarno|ID|-3.86|102.34
+AKA|ZLAK|Ankang|Fuqiang|CN|32.71|108.94
+YZY|ZLZY|Zhangye|Ganzhou|CN|38.8|100.68
+BDU|ENDU|Målselv|Bardufoss|NO|69.06|18.54
+LYC|ESNL|Lycksele||SE|64.55|18.72
+BJM|HBBA|Bujumbura||BI|-3.32|29.32
+BHB|KBHB|Bar Harbor|Hancock County|US|44.45|-68.36
+EAU|KEAU|Eau Claire|Chippewa Valley Regional|US|44.87|-91.48
+PAH|KPAH|Paducah|Barkley Regional|US|37.06|-88.77
+AKT|LCRA|Akrotiri||CY|34.59|32.99
+DCM|LFCK|Castres|Mazamet|FR|43.56|2.29
+SJZ|LPSJ|Velas|São Jorge|PT|38.67|-28.18
+CYO|MUCL|Cayo Largo del Sur|Vilo Acuna|CU|21.62|-81.55
+NUM|OENN|Neom||SA|27.93|35.29
+PSS|SARP|Posadas|Libertador Gral D Jose De San Martin|AR|-27.39|-55.97
+PPB|SBDN|Presidente Prudente||BR|-22.18|-51.42
+RRJ|SBJR|Rio de Janeiro|Jacarepaguá|BR|-22.99|-43.37
+IBE|SKIB|Ibagué|Perales|CO|4.42|-75.13
+VUP|SKVP|Valledupar|Alfonso López Pumarejo|CO|10.44|-73.25
+ABA|UNAA|Abakan||RU|53.74|91.39
+TTE|WAEE|Ternate|Sultan Babullah|ID|0.83|127.38
+TJQ|WIKT|Tanjung Pandan|H.A.S. Hanandjoeddin|ID|-2.75|107.75
+DIL|WPDL|Dili|Presidente Nicolau Lobato|TL|-8.55|125.53
+OOM|YCOM|Cooma|Snowy Mountains|AU|-36.3|148.97
+ZQZ|ZBZJ|Zhangjiakou|Ningyuan|CN|40.74|114.93
+TWC|ZWTS|Tumxuk|Tangwangcheng|CN|39.88|78.99
+KAN|DNKN|Kano|Mallam Aminu|NG|12.05|8.52
+SCS|EGPM|Shetland Islands|Scatsta|GB|60.43|-1.3
+HMV|ESUT|Hemavan|Tärnaby|SE|65.81|15.08
+BJR|HABD|Bahir Dar||ET|11.61|37.32
+KIS|HKKI|Kisumu||KE|-0.09|34.73
+GUC|KGUC|Gunnison|Crested Butte Regional|US|38.53|-106.93
+PLN|KPLN|Pellston|Regional of Emmet County|US|45.57|-84.8
+UIN|KUIN|Quincy|Regional Baldwin Field|US|39.94|-91.19
+FOG|LIBF|Foggia|Gino Lisa|IT|41.43|15.54
+GRW|LPGR|Santa Cruz da Graciosa|Graciosa|PT|39.09|-28.03
+RIH|MPSM|Río Hato||PA|8.38|-80.13
+AAN|OMAL|Al Ain||AE|24.26|55.61
+FAU|OOFD|Fahud||OM|22.35|56.48
+UET|OPQT|Quetta||PK|30.25|66.94
+MSJ|RJSM|Misawa||JP|40.7|141.37
+OZC|RPMO|Ozamiz City|Labo|PH|8.18|123.84
+DMB|UADD|Taraz||KZ|42.85|71.3
+KVK|ULMK|Apatity|Kirovsk|RU|67.46|33.59
+JSR|VGJR|Jashahor|Jessore|BD|23.18|89.16
+JIC|ZLJC|Jinchang|Jinchuan|CN|38.54|102.35
+LNL|ZLLN|Longnan|Chengzhou|CN|33.79|105.8
+YGR|CYGR|Îles-de-la-Madeleine||CA|47.42|-61.78
+YYB|CYYB|North Bay||CA|46.36|-79.42
+HDF|EDAH|Heringsdorf||DE|53.88|14.15
+THN|ESGT|Trollhättan|Vänersborg|SE|58.32|12.35
+MQP|FAKN|Mpumalanga|Kruger|ZA|-25.38|31.11
+ASM|HHAS|Asmara||ER|15.29|38.91
+CKB|KCKB|Clarksburg|North Central West Virginia|US|39.3|-80.23
+MGW|KMGW|Morgantown|Municipal Walter L. Bill Hart Field|US|39.64|-79.92
+PGV|KPGV|Greenville|Pitt|US|35.64|-77.39
+SMX|KSMX|Santa Maria|Pub|US|34.9|-120.46
+ETH|LLET|Eilat||IL|29.56|34.96
+CPE|MMCP|Campeche|Ingeniero Alberto Acuña Ongay|MX|19.82|-90.5
+AZI|OMAD|Abu Dhabi|Bateen|AE|24.43|54.46
+LGP|RPLP|Legazpi City||PH|13.16|123.73
+EJA|SKEJ|Barrancabermeja|Yariguíes|CO|7.02|-73.81
+AXA|TQPF|The Valley|Wallblake|AI|18.2|-63.06
+GNJ|UBBG|Ganja||AZ|40.74|46.32
+BDP|VNCG|Bhadrapur||NP|26.57|88.08
+CDP|VOCP|Andhra Pradesh|Kadapa|IN|14.51|78.77
+BWB|YBWX|Barrow Island||AU|-20.87|115.4
+CPD|YCBP|Coober Pedy||AU|-29.04|134.72
+GET|YGEL|Geraldton||AU|-28.8|114.7
+DIG|ZPDQ|Shangri-La|Diqing|CN|27.79|99.68
+SVL|EFSA|Savonlinna||FI|61.94|28.95
+DND|EGPN|Dundee||GB|56.45|-3.03
+HDS|FAHS|Hoedspruit|Air Force Base|ZA|-24.37|31.05
+HAH|FMCH|Moroni|Prince Said Ibrahim|KM|-11.53|43.27
+TMM|FMMT|Toamasina||MG|-18.11|49.39
+LAR|KLAR|Laramie|Regional|US|41.31|-105.68
+MKG|KMKG|Muskegon|County|US|43.17|-86.24
+ROW|KROW|Roswell|Air Center|US|33.3|-104.53
+ARW|LRAR|Arad||RO|46.18|21.26
+LUG|LSZA|Lugano||CH|46.0|8.91
+XPL|MHSC|Comayagua|Coronel Enrique Soto Cano Air Base|HN|14.38|-87.62
+LIO|MRLM|Puerto Limon|Limon|CR|9.96|-83.02
+CAP|MTCH|Cap Haitien||HT|19.73|-72.19
+LYP|OPFA|Faisalabad||PK|31.36|72.99
+HOM|PAHO|Homer||US|59.65|-151.48
+MMJ|RJAF|Matsumoto||JP|36.17|137.92
+RXS|RPVR|Roxas City|Roxas|PH|11.6|122.75
+CAC|SBCA|Cascavel||BR|-25.0|-53.5
+CFB|SBCB|Cabo Frio||BR|-22.92|-42.07
+MAB|SBMA|Marabá||BR|-5.37|-49.14
+BTK|UIBB|Bratsk||RU|56.37|101.7
+NAL|URMN|Nalchik||RU|43.51|43.64
+NNT|VTCN|Nan||TH|-17.75|177.45
+MAQ|VTPM|Mae Sot||TH|16.7|98.55
+SNW|VYTD|Thandwe||MM|18.46|94.3
+SOQ|WASS|Sorong||ID|-0.93|131.12
+XSP|WSSL|Seletar||SG|1.42|103.87
+BQB|YBLN|Busselton|Regional|AU|-33.69|115.4
+BHS|YBTH|Bathurst||AU|-33.41|149.65
+CED|YCDU|Ceduna||AU|-32.13|133.71
+CJF|YCWA|Coondewanna||AU|-22.97|118.8
+GYU|ZLGY|Guyuan|Liupanshan|CN|36.08|106.22
+YUS|ZLYS|Yushu|Batang|CN|32.84|97.04
+JUH|ZSJH|Chizhou|Jiuhuashan|CN|30.74|117.69
+YIC|ZSYC|Jiangxi|Yichun Mingyueshan|CN|27.8|114.31
+TCG|ZWTC|Tacheng||CN|46.67|83.34
+EGS|BIEG|Egilsstaðir||IS|65.28|-14.4
+TOE|DTTZ|Tozeur|Nefta|TN|33.94|8.11
+SJT|KSJT|San Angelo|Regional Mathis Field|US|31.36|-100.5
+EBU|LFMH|Saint-Étienne|Bouthéon|FR|45.54|4.3
+SMA|LPAZ|Vila do Porto|Santa Maria|PT|36.97|-25.17
+TJK|LTAW|Tokat||TR|40.31|36.37
+MEE|NWWR|Maré||NC|-21.48|168.04
+MZR|OAMS|Mazar-i-Sharif Airport|Mazar-i-Sharif|AF|36.71|67.21
+FUJ|RJFE|Goto|Fukue|JP|32.67|128.83
+HIN|RKPS|Sacheon|Air Base|KR|35.09|128.07
+MDQ|SAZM|Mar del Plata|Ástor Piazzola|AR|-37.93|-57.57
+IZA|SBZM|Juiz de Fora|Zona da Mata Regional|BR|-21.51|-43.17
+ESR|SCES|El Salvador|Ricardo García Posada|CL|-26.31|-69.77
+MEC|SEMT|Manta|Eloy Alfaro|EC|-0.95|-80.68
+PSO|SKPS|Pasto|Antonio Narino|CO|1.4|-77.29
+LWN|UDSG|Gyumri|Shirak|AM|40.75|43.86
+TAZ|UTAT|Daşoguz||TM|41.76|59.83
+IWA|UUBI|Ivanovo|South|RU|56.94|40.94
+JGA|VAJM|Jamnagar||IN|22.47|70.01
+GWL|VIGR|Gwalior||IN|26.29|78.23
+KNU|VIKA|Chakeri|Kanpur|IN|26.4|80.41
+TVY|VYDW|Dawei||MM|14.1|98.2
+GBW|YGIA|Roy Hill Mine|Ginbata|AU|-22.34|120.2
+MYA|YMRY|Moruya||AU|-35.9|150.14
+WNH|ZPWS|Wenshan City|Wenshan Puzhehei|CN|23.56|104.33
+MDG|ZYMD|Mudanjiang|Hailang|CN|44.52|129.57
+HIR|AGGH|Honiara||SB|-9.43|160.05
+AZR|DAUA|Adrar|Touat Cheikh Sidi Mohamed Belkebir|DZ|27.84|-0.19
+SJY|EFSI|Seinäjoki||FI|62.69|22.83
+CFN|EIDL|Donegal||IE|55.04|-8.34
+PZB|FAPM|Pietermaritzburg||ZA|-29.65|30.4
+DIE|FMNA|Antsiranana|Arrachart|MG|-12.35|49.29
+DIR|HADR|Dire Dawa|Aba Tenna Dejazmach Yilma|ET|9.62|41.85
+DUJ|KDUJ|Dubois|DuBois Regional|US|41.18|-78.9
+LBL|KLBL|Liberal|Mid-America Regional|US|37.04|-100.96
+LNS|KLNS|Lancaster||US|40.12|-76.3
+RKD|KRKD|Rockland|Knox County Regional|US|44.06|-69.1
+OSI|LDOS|Osijek||HR|45.46|18.81
+SLM|LESA|Salamanca||ES|40.95|-5.5
+LRT|LFRH|Lorient|South Brittany|FR|47.76|-3.44
+PJM|MRPJ|Puerto Jimenez||CR|8.53|-83.3
+ILP|NWWE|Île des Pins||NC|-22.59|167.46
+TIU|NZTU|Timaru||NZ|-44.3|171.23
+WKA|NZWF|Wanaka||NZ|-44.72|169.25
+KER|OIKK|Kerman||IR|30.27|56.95
+CBO|RPMC|Cotabato City|Awang|PH|7.17|124.21
+EPA|SADP|El Palomar||AR|-34.61|-58.61
+BVB|SBBV|Boa Vista|Atlas Brasil Cantanhede|BR|2.84|-60.69
+PFB|SBPF|Passo Fundo|Lauro Kurtz|BR|-28.24|-52.33
+LET|SKLT|Leticia|Alfredo Vásquez Cobo|CO|-4.19|-69.94
+SBT|USDA|Sabetta||RU|71.24|72.15
+BHR|VNBP|Bharatpur||NP|27.68|84.43
+RLK|ZBYZ|Bayannur||CN|40.93|107.74
+AQG|ZSAQ|Anqing|Tianzhushan|CN|30.58|117.05
+JXA|ZYJX|Jixi|Xingkaihu|CN|45.3|131.18
+YRT|CYRT|Rankin Inlet||CA|62.81|-92.12
+BSK|DAUB|Biskra||DZ|34.79|5.74
+ENU|DNEN|Enegu|Akanu Ibiam|NG|6.47|7.56
+SRP|ENSO|Leirvik|Stord|NO|59.79|5.34
+SOJ|ENSR|Sørkjosen||NO|69.79|20.96
+BGF|FEFF|Bangui|M'Poko|CF|4.4|18.52
+BJC|KBJC|Denver|Rocky Mountain Metropolitan|US|39.91|-105.12
+IPL|KIPL|Imperial|County|US|32.83|-115.58
+LCH|KLCH|Lake Charles|Regional|US|30.13|-93.22
+SUX|KSUX|Sioux City|Sioux Gateway Col. Bud Day Field|US|42.4|-96.38
+JBQ|MDJB|La Isabela||DO|18.57|-69.99
+BLB|MPHO|Panamá City|Howard|PA|8.91|-79.6
+SYO|RJSY|Shonai||JP|38.81|139.79
+BHI|SAZB|Bahia Blanca|Comandante Espora|AR|-38.73|-62.17
+JJD|SBJE|Jericoacoara|Comte Ariston Pessoa|BR|-2.91|-40.36
+PZS|SCTC|Temuco|Maquehue|CL|-38.77|-72.64
+GPS|SEGS|Baltra|Seymour|EC|-0.45|-90.27
+MZL|SKMZ|Manizales|La Nubia|CO|5.03|-75.46
+RCH|SKRH|Riohacha|Almirante Padilla|CO|11.53|-72.93
+TLU|SKTL|Tolú||CO|9.51|-75.59
+IKU|UCFL|Tamchy|Issyk-Kul|KG|42.59|76.71
+PES|ULPB|Petrozavodsk||RU|61.89|34.15
+DMU|VEMR|Dimapur||IN|25.88|93.77
+TST|VTST|Trang||TH|7.5|99.62
+MGZ|VYME|Mkeik|Myeik|MM|12.44|98.62
+PKN|WAGI|Pangkalanbun|Iskandar|ID|-2.71|111.67
+LDU|WBKD|Lahad Datu||MY|5.03|118.32
+LER|YLST|Leinster||AU|-27.84|120.7
+BPX|ZUBD|Bangda|Qamdo|CN|30.55|97.11
+QSZ|ZWSC|Yarkant|Shache|CN|38.24|77.06
+KUS|BGKK|Kulusuk||GL|65.57|-37.12
+CBG|EGSC|Cambridge||GB|52.21|0.17
+EBJ|EKEB|Esbjerg||DK|55.53|8.55
+KIM|FAKM|Kimberley||ZA|-28.8|24.77
+NLA|FLSK|Ndola||ZM|-13.0|28.66
+LLW|FWKI|Lilongwe||MW|-13.79|33.78
+MQX|HAMK|Mek'ele|Alula Aba Nega|ET|13.47|39.53
+ABR|KABR|Aberdeen|Regional|US|45.45|-98.42
+ABY|KABY|Albany|Southwest Georgia Regional|US|31.54|-84.19
+ADW|KADW|Camp Springs|Andrews Air Force Base|US|38.81|-76.87
+BYF|LFAQ|Albert|Bray|FR|49.97|2.7
+JSH|LGST|Crete|Sitia|GR|35.22|26.1
+KFS|LTAL|Kastamonu||TR|41.31|33.8
+FRS|MGTK|San Benito|Mundo Maya|GT|16.91|-89.87
+CSW|MMSL|Cabo San Lucas||MX|22.95|-109.94
+ELH|MYEH|North Eleuthera||BS|25.47|-76.68
+PAG|RPMP|Pagadian City|Pagadian|PH|7.83|123.46
+QNS|SBCO|Porto Alegre|Canoas|BR|-29.95|-51.14
+CXJ|SBCX|Caxias Do Sul|Campo dos Bugres|BR|-29.2|-51.19
+OPS|SBSI|Sinop|Presidente João Batista Figueiredo|BR|-11.88|-55.59
+UBA|SBUR|Uberaba|Mário de Almeida Franco|BR|-19.76|-47.97
+PPN|SKPP|Popayán|Guillermo León Valencia|CO|2.45|-76.61
+OGL|SYEC|Ogle||GY|6.81|-58.11
+DOK|UKCC|Donetsk||UA|48.07|37.74
+IXS|VEKU|Silchar||IN|24.91|92.98
+JSA|VIJR|Rajasthan|Jaisalmer|IN|26.88|70.86
+AGX|VOAT|Agatti Island|Agatti|IN|10.83|72.18
+MYQ|VOMY|Mysore||IN|12.31|76.65
+SXV|VOSM|Salem||IN|11.78|78.06
+LVO|YLTN|Laverton||AU|-28.61|122.42
+MEB|YMEN|Melbourne|Essendon|AU|-37.73|144.9
+NLK|YSNF|Burnt Pine|Norfolk Island|NF|-29.04|167.94
+HSC|ZGSG|Shaoguan|Danxia|CN|24.98|113.42
+YLX|ZGYL|Yulin|Fumian|CN|22.44|110.12
+JBK|ZWQT|Changji|Qitai Jiangbulake|CN|44.16|89.56
+YCG|CYCG|Castlegar|West Kootenay Regional|CA|49.3|-117.63
+TIN|DAOF|Tindouf||DZ|27.7|-8.17
+BLK|EGNH|Blackpool||GB|53.77|-3.03
+FTU|FMSD|Tôlanaro||MG|-25.04|46.96
+BUQ|FVJN|Bulawayo|Joshua Mqabuko Nkomo|ZW|-20.02|28.62
+FBM|FZQA|Lubumbashi||CD|-11.59|27.53
+JIJ|HAJJ|Jijiga||ET|9.33|42.91
+ARK|HTAR|Arusha||TZ|-3.37|36.63
+BKW|KBKW|Beckley|Raleigh County Memorial|US|37.79|-81.12
+HHH|KHXD|Hilton Head Island|Hilton Head|US|32.22|-80.7
+IAG|KIAG|Niagara Falls||US|43.11|-78.95
+MLU|KMLU|Monroe|Regional|US|32.51|-92.04
+TSM|KSKX|Taos|Regional|US|36.46|-105.67
+SUU|KSUU|Fairfield|Travis Air Force Base|US|38.26|-121.93
+KVO|LYKV|Kraljevo|Ladevci|RS|43.82|20.59
+DAV|MPDA|David|Enrique Malek|PA|8.39|-82.43
+GLF|MRGF|Golfito||CR|8.65|-83.18
+KAT|NZKT|Kaitaia||NZ|-35.07|173.29
+ULH|OEAO|Al-'Ula|Prince Abdul Majeed bin Abdulaziz|SA|26.48|38.12
+ABT|OEBA|Al-Baha|Domestic|SA|20.3|41.63
+PGU|OIBP|Assaluyeh|Persian Gulf|IR|27.38|52.74
+HUN|RCYU|Hualien City|Hualien|TW|24.02|121.62
+IWK|RJOI|Iwakuni|Marine Corps Air Station|JP|34.14|132.24
+RGL|SAWG|Rio Gallegos|Piloto Civil N. Fernández|AR|-51.61|-69.31
+KHE|UKOH|Kherson|Chernobayevka|UA|46.68|32.51
+PKV|ULOO|Pskov||RU|57.78|28.4
+KGP|USRK|Kogalym||RU|62.19|74.53
+NCU|UTNN|Nukus||UZ|42.49|59.62
+SKX|UWPS|Saransk||RU|54.13|45.21
+AGR|VIAG|Agra||IN|27.16|77.97
+GAN|VRMG|Gan||MV|-0.69|73.16
+BFV|VTUO|Buri Ram||TH|15.23|103.25
+KAW|VYKT|Kawthoung||MM|10.05|98.54
+BEJ|WAQT|Tanjung Redep|Barau|ID|2.16|117.43
+DTB|WIMN|Tingkeum|Silangit|ID|2.26|98.99
+KUA|WMKD|Kuantan||MY|3.78|103.21
+MKZ|WMKM|Malacca||MY|2.26|102.25
+AYQ|YAYE|Ayers Rock|Connellan|AU|-25.19|130.98
+LRE|YLRE|Longreach||AU|-23.43|144.28
+WUI|YMMI|Murrin Murrin||AU|-28.71|121.89
+MOO|YOOM|Moomba||AU|-28.1|140.2
+BWU|YSBK|Sydney|Bankstown|AU|-33.92|150.99
+BLJ|DABT|Batna||DZ|35.75|6.31
+ODE|EKOD|Odense||DK|55.48|10.33
+OER|ESNO|Örnsköldsvik||SE|63.41|18.99
+AOO|KAOO|Altoona|Blair County|US|40.3|-78.32
+FLO|KFLO|Florence|Regional|US|34.19|-79.72
+GRI|KGRI|Grand Island|Central Nebraska Regional|US|40.97|-98.31
+HLN|KHLN|Helena|Regional|US|46.61|-111.98
+IPT|KIPT|Williamsport|Regional|US|41.24|-76.92
+LAF|KLAF|Lafayette|Purdue University|US|40.41|-86.94
+MCN|KMCN|Macon|Middle Georgia Regional|US|32.69|-83.65
+PIH|KPIH|Pocatello|Regional|US|42.91|-112.6
+RHI|KRHI|Rhinelander|Oneida County|US|45.63|-89.47
+TWF|KTWF|Twin Falls|Joslin Field Magic Valley Regional|US|42.48|-114.49
+RJL|LERJ|Logroño|Agoncillo|ES|42.46|-2.32
+SLW|MMIO|Saltillo|Plan De Guadalupe|MX|25.55|-100.93
+PDS|MMPG|Piedras Negras||MX|28.62|-100.53
+BOC|MPBO|Isla Colón|Bocas Del Toro|PA|9.34|-82.25
+CFG|MUCF|Cienfuegos|Jaime Gonzalez|CU|22.15|-80.41
+SON|NVSS|Luganville|Santo Pekoa|VU|-15.51|167.22
+TTT|RCFN|Taitung City|Taitung|TW|22.75|121.1
+SHB|RJCN|Nakashibetsu||JP|43.58|144.96
+KUM|RJFC|Yakushima||JP|30.39|130.66
+KUV|RKJK|Gunsan||KR|35.9|126.62
+KPO|RKTH|Pohang||KR|35.99|129.42
+GVR|SBGV|Governador Valadares||BR|-18.9|-41.98
+PET|SBPK|Pelotas||BR|-31.72|-52.33
+APO|SKLC|Carepa|Antonio Roldan Betancourt|CO|7.81|-76.72
+STD|SVSO|Santo Domingo|Mayor Buenaventura Vivas|VE|7.57|-72.04
+AZN|UTFA|Andizhan||UZ|40.73|72.29
+BEK|VIBY|Bareilly||IN|28.42|79.45
+JKR|VNJP|Janakpur||NP|26.71|85.92
+MLG|WARA|Malang|Abdul Rachman Saleh|ID|-7.93|112.71
+TNJ|WIDN|Tanjung Pinang|Kijang|ID|0.92|104.53
+AXF|ZBAL|Bayanhot|Alxa Left Banner|CN|38.75|105.59
+SYM|ZPSM|Pu'er|Simao|CN|22.8|100.96
+AVA|ZUAS|Anshun|Huangguoshu|CN|26.26|105.87
+DHH|ZWLK|Barkol|Balikun Dahe|CN|43.75|93.14
+OHE|ZYMH|Mohe|Gu-Lian|CN|52.91|122.43
+YGK|CYGK|Kingston|Norman Rogers|CA|44.23|-76.6
+YYY|CYYY|Mont-Joli|Mont Joli|CA|48.61|-68.21
+ABB|DNAS|Asaba||NG|6.2|6.66
+BNI|DNBE|Benin||NG|6.32|5.6
+QOW|DNIM|Owerri|Sam Mbakwe|NG|5.43|7.21
+HVG|ENHV|Honningsvåg|Valan|NO|71.01|25.98
+KID|ESMK|Kristianstad||SE|55.92|14.09
+VHM|ESNV|Vilhelmina||SE|64.58|16.83
+SVB|FMNS|Sambava|Ambodisatrana|MG|-14.28|50.18
+OXB|GGOV|Bissau|Osvaldo Vieira|GW|11.89|-15.65
+BFD|KBFD|Bradford|Regional|US|41.8|-78.64
+BGM|KBGM|Binghamton|Greater Edwin A Link field|US|42.21|-75.98
+CCR|KCCR|Concord|Buchanan Field|US|37.99|-122.06
+CLL|KCLL|College Station|Easterwood Field|US|30.59|-96.36
+CMX|KCMX|Hancock|Houghton County Memorial|US|47.17|-88.49
+GCC|KGCC|Gillette|Campbell County|US|44.35|-105.54
+JST|KJST|Johnstown|John Murtha Cambria County|US|40.32|-78.83
+PKB|KPKB|Parkersburg|Mid Ohio Valley Regional|US|39.35|-81.44
+PUB|KPUB|Pueblo|Memorial|US|38.29|-104.5
+SHD|KSHD|Staunton|Shenandoah Valley Regional|US|38.26|-78.9
+VCV|KVCV|Victorville|Southern California Logistics|US|34.6|-117.38
+YKM|KYKM|Yakima|Air Terminal McAllister Field|US|46.57|-120.54
+TPQ|MMEP|Tepic|Amado Nervo National|MX|21.42|-104.84
+NLD|MMNL|Nuevo Laredo|Quetzalcóatl|MX|27.44|-99.57
+BUZ|OIBB|Bushehr||IR|28.94|50.83
+CLV|SBCN|Caldas Novas||BR|-17.73|-48.61
+IMP|SBIZ|Imperatriz|Prefeito Renato Moreira|BR|-5.53|-47.46
+CPV|SBKG|Campina Grande|Presidente João Suassuna|BR|-7.27|-35.9
+BLA|SVBC|Barcelona|General Jose Antonio Anzoategui|VE|10.11|-64.69
+BRM|SVBM|Barquisimeto||VE|10.04|-69.36
+KOV|UACK|Kokshetau||KZ|53.33|69.59
+GME|UMGG|Gomel||BY|52.53|31.02
+MYP|UTAM|Mary||TM|37.62|61.9
+UCT|UUYH|Ukhta||RU|63.57|53.8
+PGH|VIPT|Pantnagar||IN|29.03|79.47
+KYP|VYKP|Kyaukpyu||MM|19.43|93.53
+TMC|WATK|Waikabubak|Tambolaka|ID|-9.41|119.24
+KFE|YFDF|Cloudbreak|Fortescue Dave Forrest|AU|-22.28|119.43
+KDB|YKBL|Kambalda||AU|-31.19|121.6
+TRO|YTRE|Taree||AU|-31.89|152.51
+YYD|CYYD|Smithers||CA|54.82|-127.18
+ZBF|CZBF|Bathurst||CA|47.63|-65.74
+CBH|DAOR|Béchar|Boudghene Ben Ali Lotfi|DZ|31.65|-2.27
+WVB|FYWB|Walvis Bay||NA|-22.98|14.65
+ERS|FYWE|Windhoek|Eros|NA|-22.61|17.08
+HGA|HCMH|Hargeisa|Egal|SO|9.52|44.09
+EDL|HKEL|Eldoret||KE|0.4|35.24
+ALO|KALO|Waterloo|Regional|US|42.56|-92.4
+CYS|KCYS|Cheyenne|Regional Jerry Olson Field|US|41.16|-104.81
+GFK|KGFK|Grand Forks||US|47.95|-97.18
+OGS|KOGS|Ogdensburg||US|44.68|-75.47
+PQI|KPQI|Presque Isle|Northern Maine Regional at|US|46.69|-68.04
+LEH|LFOH|Le Havre|Octeville|FR|49.53|0.09
+TMU|MRTR|Nicoya|Tambor|CR|9.74|-85.01
+WSZ|NZWS|Westport||NZ|-41.74|171.58
+BHH|OEBH|Bisha|Domestic|SA|19.98|42.62
+OMH|OITR|Urmia||IR|37.67|45.07
+YNY|RKNY|Sokcho|Yangyang|KR|38.06|128.67
+RBR|SBRB|Rio Branco|Plácido de Castro|BR|-9.87|-67.9
+AGT|SGES|Ciudad del Este|Guarani|PY|-25.46|-54.84
+FLA|SKFL|Florencia|Gustavo Artunduaga Paredes|CO|1.59|-75.56
+NNM|ULAM|Naryan Mar||RU|67.64|53.12
+BQT|UMBB|Brest||BY|52.11|23.9
+HRI|VCRI|Hambantota|Mattala Rajapaksa|TH|6.28|81.12
+SHL|VEBI|Shillong||IN|25.7|91.98
+DXN|VIND|Jewar|Noida|IN|28.18|77.61
+DHI|VNDH|Dhangarhi||NP|28.75|80.58
+RQY|VOSH|Shivamogga||IN|13.85|75.61
+KOP|VTUW|Nakhon Phanom||TH|17.4|104.75
+DIN|VVDB|Dien Bien Phu||VN|21.4|103.01
+NYT|VYNT|Pyinmana|Nay Pyi Taw|MM|19.62|96.2
+WEI|YBWP|Weipa||AU|-12.68|141.93
+GFN|YGFN|Grafton||AU|-29.76|153.03
+HID|YHID|Horn Island||AU|-10.59|142.29
+WME|YMNE|Mount Keith||AU|-27.29|120.55
+ERL|ZBER|Erenhot|Saiwusu|CN|43.42|112.1
+GOQ|ZLGM|Golmud||CN|36.4|94.79
+BZJ|ZSBO|Anhui|Bozhou|CN|33.56|115.91
+DDG|ZYDD|Dandong||CN|40.03|124.29
+JHS|BGSS|Sisimiut||GL|66.95|-53.73
+YGP|CYGP|Gaspé||CA|48.78|-64.48
+ZQW|EDRZ|Zweibrücken||DE|49.21|7.4
+BWF|EGNL|Barrow-in-Furness|Barrow Walney Island|GB|54.13|-3.26
+VAW|ENSS|Vardø|Svartnes|NO|70.36|31.04
+MWZ|HTMW|Mwanza||TZ|-2.44|32.93
+ATY|KATY|Watertown|Regional|US|44.91|-97.15
+BFM|KBFM|Mobile|Downtown|US|30.63|-88.07
+BRL|KBRL|Burlington|Southeast Iowa Regional|US|40.78|-91.13
+ELD|KELD|El Dorado|South Arkansas Regional At Goodwin Field|US|33.22|-92.81
+HGR|KHGR|Hagerstown|Regional Richard A Henson Field|US|39.71|-77.73
+HOB|KHOB|Hobbs|Lea County Regional|US|32.69|-103.22
+LEB|KLEB|Lebanon|Municipal|US|43.63|-72.3
+LWB|KLWB|Lewisburg|Greenbrier Valley|US|37.86|-80.4
+SHR|KSHR|Sheridan|County|US|44.77|-106.98
+SOW|KSOW|Show Low|Regional|US|34.27|-110.01
+VCT|KVCT|Victoria|Regional|US|28.85|-96.92
+BWK|LDSB|Brač Island|Bol|HR|43.29|16.68
+SOB|LHSM|Sármellék||HU|46.69|17.16
+HOF|OEAH|Al-ahsa|Al Ahsa|SA|25.29|49.49
+URY|OEGT|Guriat||SA|31.41|37.28
+RAE|OERR|Arar|Domestic|SA|30.91|41.14
+ABD|OIAA|Abadan||IR|30.37|48.23
+LRR|OISL|Lar||IR|27.67|54.38
+OHS|OOSH|Sohar||OM|24.46|56.63
+ADQ|PADQ|Kodiak||US|57.75|-152.49
+REL|SAVT|Chubut|Almirante Marco Andres Zar|AR|-43.21|-65.27
+CPC|SAZY|Chapelco|Aviador C. Campos|AR|-40.08|-71.14
+AFL|SBAT|Alta Floresta||BR|-9.87|-56.1
+CKS|SBCJ|Carajás||BR|-6.12|-50.0
+SJK|SBSJ|São José Dos Campos|Professor Urbano Ernesto Stumpf|BR|-23.23|-45.86
+IPC|SCIP|Isla de Pascua|Mataveri|CL|-27.16|-109.42
+AYP|SPHO|Ayacucho|Coronel FAP Alfredo Mendivil Duarte|PE|-13.15|-74.2
+TBP|SPME|Tumbes|Capitan FAP Pedro Canga Rodriguez|PE|-3.55|-80.38
+IFO|UKLI|Ivano-Frankivsk||UA|48.88|24.69
+IAR|UUDL|Yaroslavl||RU|57.56|40.16
+LPK|UUOL|Lipetsk||RU|52.7|39.54
+PKZ|VLPS|Pakse||LA|15.13|105.78
+PNY|VOPC|Puducherry|Pondicherry|IN|11.97|79.81
+LPT|VTCL|Lampang||TH|18.27|99.5
+SNO|VTUI|Sakon Nakhon||TH|17.18|104.1
+SMQ|WAGS|Sampit||ID|-2.5|112.97
+CDE|ZBCD|Chengde|Puning|CN|41.12|118.07
+HJJ|ZGCJ|Huaihua|Zhijiang|CN|27.44|109.7
+HQQ|ZHQQ|Anyang|Hongqiqu|CN|35.87|114.47
+CWJ|ZPCW|Cangyuan|Washan|CN|23.28|99.37
+JZH|ZUJZ|Jiuzhaigou|Jiuzhai Huanglong|CN|32.85|103.68
+ZFL|ZWZS|Ili|Zhaosu Tianma|CN|43.09|81.23
+JNZ|ZYJZ|Jinzhou||CN|41.1|121.06
+TNH|ZYTN|Tonghua|Sanyuanpu|CN|42.25|125.7
+YXL|CYXL|Sioux Lookout||CA|50.11|-91.91
+KMS|DGSI|Kumasi||GH|6.71|-1.59
+AGB|EDMA|Augsburg||DE|48.43|10.93
+URE|EEKE|Kuressaare||EE|58.23|22.51
+TAY|EETU|Tartu||EE|58.31|26.69
+WRT|EGNO|Warton||GB|53.75|-2.88
+MUB|FBMN|Maun||BW|-19.97|23.43
+ZSE|FMEP|St Pierre|Pierrefonds|RE|-21.32|55.42
+TMS|FPST|São Tomé||ST|0.38|6.71
+ALY|HEAX|Alexandria|El Nouzha|EG|31.18|29.95
+ART|KART|Watertown||US|43.99|-76.02
+BIF|KBIF|Fort Bliss|Biggs Army Air Field|US|31.85|-106.38
+CDC|KCDC|Cedar City|Regional|US|37.7|-113.1
+CIU|KCIU|Sault Ste Marie|Chippewa County|US|46.25|-84.47
+CNY|KCNY|Moab|Canyonlands Field|US|38.76|-109.75
+DHN|KDHN|Dothan|Regional|US|31.32|-85.45
+EAR|KEAR|Kearney|Regional|US|40.73|-99.01
+HIO|KHIO|Portland|Hillsboro|US|45.54|-122.95
+MHK|KMHK|Manhattan|Regional|US|39.14|-96.67
+ORH|KORH|Worcester|Regional|US|42.27|-71.88
+RUT|KRUT|Rutland|Southern Vermont Regional|US|43.53|-72.95
+SLE|KSLE|Salem|Municipal|US|44.91|-123.0
+SDV|LLSD|Tel Aviv|Sde Dov|IL|32.11|34.78
+PZY|LZPP|Piešťany||SK|48.63|17.83
+TTJ|RJOR|Tottori||JP|35.53|134.17
+DNA|RODN|Kadena|Air Base|JP|26.36|127.77
+UAQ|SANU|San Juan|Domingo Faustino Sarmiento|AR|-31.57|-68.42
+CNQ|SARC|Corrientes||AR|-27.45|-58.76
+CCM|SBCM|Criciúma|Forquilhinha|BR|-28.72|-49.42
+ATM|SBHT|Altamira||BR|-3.25|-52.25
+JDF|SBJF|Juiz de Fora|Francisco de Assis|BR|-21.79|-43.39
+MEA|SBME|Macaé||BR|-22.34|-41.77
+MHC|SCPQ|Castro|Mocopulli|CL|-42.35|-73.71
+CZU|SKCZ|Corozal|Las Brujas|CO|9.33|-75.29
+AUC|SKUC|Arauca|Santiago Perez|CO|7.07|-70.74
+PEM|SPTU|Puerto Maldonado|Padre Aldamiz|PE|-12.61|-69.23
+DYR|UHMA|Anadyr|Ugolny|RU|64.73|177.74
+KSQ|UTSL|Khanabad|Karshi|UZ|38.83|65.92
+JLG|VAJL|Jalgaon||IN|20.96|75.63
+JAF|VCCJ|Jaffna|Kankesanturai|LK|9.79|80.07
+JGB|VEJR|Chhattisgarh|Jagdalpur|IN|19.07|82.04
+SIF|VNSI|Simara||NP|27.16|84.98
+KJB|VOKU|Orvakal|Kurnool|IN|15.71|78.16
+LMN|WBGJ|Limbang||MY|4.81|115.01
+KJT|WICA|Majalengka Regency|Kertajati|ID|-6.67|108.19
+GNS|WIMB|Gunung Sitoli|Binaka|ID|1.17|97.7
+LNO|YLEO|Leonora||AU|-28.88|121.32
+LSY|YLIS|Lismore||AU|-28.83|153.26
+MKR|YMEK|Meekatharra||AU|-26.61|118.55
+SLJ|YSOL|Mt Sheila|Solomon Mine|AU|-22.26|117.76
+YIE|ZBES|Yi'ershi|Arxan|CN|47.31|119.91
+LLF|ZGLG|Yongzhou|Lingling|CN|26.34|111.61
+DXJ|ZGXX|Xiangxi|Biancheng|CN|28.49|109.52
+XAI|ZHXY|Xinyang Zhumadian|Xinyang Minggang|CN|32.54|114.08
+LCX|ZSLO|Longyan|Guanzhishan|CN|25.67|116.75
+LZG|ZULA|Langzhong|Gucheng|CN|31.5|106.03
+RKZ|ZURK|Shigatse|Peace|CN|29.35|89.31
+JGD|ZYJD|Jiagedaqi|Daxing'anling Oroqen|CN|50.37|124.12
+LDS|ZYLD|Heilongjiang|Yichun Lindu|CN|47.75|129.02
+DJG|DAAJ|Djanet|Inedbirene|DZ|24.29|9.45
+GHA|DAUG|Ghardaïa|Noumérat|DZ|32.38|3.79
+BRR|EGPR|Eoligarry|Barra|GB|57.02|-7.44
+HAA|ENHK|Hasvik||NO|70.49|22.14
+SFL|GVSF|São Filipe||CV|14.88|-24.48
+SEB|HLLS|Sabha||LY|26.99|14.47
+BJI|KBJI|Bemidji|Regional|US|47.51|-94.93
+CEC|KCEC|Crescent City|Jack Mc Namara Field|US|41.78|-124.24
+CGI|KCGI|Cape Girardeau|Regional|US|37.23|-89.57
+CSG|KCSG|Columbus|Metropolitan|US|32.52|-84.94
+EAT|KEAT|Wenatchee|Pangborn Memorial|US|47.4|-120.21
+FXE|KFXE|Fort Lauderdale|Executive|US|26.2|-80.17
+MMU|KMMU|Morristown|Municipal|US|40.8|-74.41
+MSL|KMSL|Muscle Shoals|Northwest Alabama Regional|US|34.75|-87.61
+POB|KPOB|Fayetteville|Pope Field|US|35.17|-79.01
+PUW|KPUW|Pullman|Moscow Regional|US|46.74|-117.11
+TYR|KTYR|Tyler|Pounds Regional|US|32.35|-95.4
+VIS|KVIS|Visalia|Municipal|US|36.32|-119.39
+TAR|LIBG|Grottaglie|Taranto|IT|40.52|17.4
+YKO|LTCW|Yüksekova|Hakkari|TR|37.55|44.23
+ISE|LTFC|Isparta|Süleyman Demirel|TR|37.86|30.37
+MAM|MMMA|Matamoros|General Servando Canales|MX|25.77|-97.53
+PCN|NZPN|Picton||NZ|-41.35|173.96
+ZBR|OIZC|Chabahar|Konarak|IR|25.44|60.38
+KIK|ORKK|Kirkuk|Air Base|IQ|35.47|44.35
+XJD|OTBH|Ar Rayyan|Al Udeid Air Base|QA|25.12|51.31
+KTN|PAKT|Ketchikan||US|55.36|-131.71
+SHM|RJBD|Shirahama|Nanki|JP|33.66|135.36
+IKI|RJDB|Iki||JP|33.75|129.79
+OKO|RJTY|Fussa|Yokota Air Base|JP|35.75|139.35
+RES|SARE|Resistencia||AR|-27.45|-59.06
+PMY|SAVY|Puerto Madryn|El Tehuelche|AR|-42.76|-65.1
+CAW|SBCP|Campos Dos Goytacazes|Bartolomeu Lisandro|BR|-21.7|-41.3
+ROO|SBRD|Rondonópolis||BR|-16.59|-54.72
+PSE|TJPS|Ponce|Mercedita|PR|18.01|-66.56
+KQT|UTDT|Kurgan-Tyube|Qurghonteppa|TJ|37.87|68.86
+ULY|UWLW|Ulyanovsk|East|RU|54.4|48.8
+OSW|UWOR|Orsk||RU|51.07|58.6
+PXN|VEPU|Purnea|Purnia|IN|25.76|87.41
+KQH|VIKG|Kishangarh||IN|26.6|74.81
+GTO|WAMG|Gorontalo|Jalaluddin|ID|0.64|122.85
+TRK|WAQQ|Tarakan|Juwata|ID|3.33|117.57
+TIM|WAYY|Timika|Moses Kilangin|ID|-4.53|136.89
+ALH|YABA|Albany||AU|-34.94|117.81
+NRA|YNAR|Narrandera||AU|-34.7|146.51
+LEA|YPLM|Exmouth|Learmonth|AU|-22.24|114.09
+WOL|YSHL|Wollongong|Shellharbour|AU|-34.56|150.79
+JMJ|ZPJM|Lancang Lahu|Lancang Jingmai|CN|22.42|99.79
+NGQ|ZUAL|Shiquanhe|Ngari Gunsa|CN|32.1|80.05
+JIQ|ZUQJ|Zhoubai|Qianjiang Wulingshan|CN|29.51|108.84
+YPR|CYPR|Prince Rupert||CA|54.29|-130.45
+ELU|DAUO|Guemar||DZ|33.51|6.78
+OGX|DAUU|Ouargla|Ain el Beida|DZ|31.92|5.41
+IAM|DAUZ|Aménas|In|DZ|28.05|9.64
+ILY|EGPI|Port Ellen|Islay|GB|55.68|-6.26
+BEB|EGPL|Balivanich|Benbecula|GB|57.48|-7.36
+MPN|EGYP|Mount Pleasant||FK|-51.82|-58.45
+GKE|ETNG|Geilenkirchen||DE|50.96|6.04
+RCB|FARB|Richards Bay||ZA|-28.74|32.09
+UTN|FAUP|Upington|Pierre Van Ryneveld|ZA|-28.4|21.26
+MJN|FMNM|Mahajanga|Amborovy|MG|-15.67|46.35
+TLE|FMST|Toliara||MG|-23.38|43.73
+BEW|FQBR|Beira||MZ|-19.8|34.91
+GMZ|GCGM|Alajero|La Gomera|ES|28.03|-17.21
+CSK|GOGS|Cap Skirring||SN|12.41|-16.75
+MYD|HKML|Malindi||KE|-3.23|40.1
+ALS|KALS|Alamosa|San Luis Valley Regional Bergman Field|US|37.43|-105.87
+BTM|KBTM|Butte|Bert Mooney|US|45.95|-112.5
+DBQ|KDBQ|Dubuque|Regional|US|42.4|-90.71
+JBR|KJBR|Jonesboro|Municipal|US|35.83|-90.65
+LBF|KLBF|North Platte|Regional Lee Bird Field|US|41.13|-100.68
+SKU|LGSY|Skiros||GR|38.97|24.49
+UPN|MMPN|Uruapan|Lic. Y Gen. Ignacio Lopez Rayon|MX|19.4|-102.04
+CYB|MWCB|Cayman Brac|Gerrard Smith|KY|19.69|-79.88
+KNQ|NWWD|Koné||NC|-21.05|164.84
+AQI|OEPA|Qaisumah|Hafr Al Batin|SA|28.34|46.13
+RSI|OERS|Hanak|Red Sea|SA|25.63|37.08
+KSH|OICC|Kermanshah|Shahid Ashrafi Esfahani|IR|34.35|47.16
+AZD|OIYY|Yazd|Shahid Sadooghi|IR|31.9|54.28
+WKJ|RJCW|Wakkanai||JP|45.4|141.8
+SUG|RPMS|Surigao City|Surigao|PH|9.76|125.48
+IPI|SKIP|Ipiales|San Luis|CO|0.86|-77.67
+DOU|SSDO|Dourados||BR|-22.2|-54.93
+IAA|UOII|Igarka||RU|67.44|86.62
+KRO|USUU|Kurgan||RU|55.48|65.42
+URS|UUOK|Kursk|East|RU|51.75|36.3
+DIU|VA1P|Diu||IN|20.71|70.92
+NDC|VAND|Nanded||IN|19.18|77.32
+SDW|VOSR|Chipi-Parule|Sindhudurg|IN|16.0|73.53
+DDD|VRMU|Kudahuvadhoo|Dhaalu|MV|2.67|72.89
+VDO|VVVD|Van Don||VN|21.12|107.41
+PBU|VYPT|Putao||MM|27.33|97.43
+EPR|YESP|Gibson|Esperance|AU|-33.68|121.82
+OOD|YKDD|Gudai-Darri Mine||AU|-22.51|119.07
+MRZ|YMOR|Moree||AU|-29.5|149.85
+XCH|YPXM|Christmas Island||CX|-10.45|105.69
+UCB|ZBUC|Ulanqab|Jining|CN|41.13|113.11
+XNT|ZBXT|Xingtai|Dalian|CN|36.88|114.43
+BFY|ZSBA|Bengbu|Tenghu|CN|32.85|117.32
+YTW|ZWYT|Yutian|Wanfang|CN|36.81|81.78
+AOG|ZYAS|Anshan|Teng'ao|CN|41.11|122.87
+DBC|ZYBA|Baicheng|Chang'an|CN|45.51|123.02
+INU|ANYN|Yaren District|Nauru|NR|-0.55|166.92
+IFJ|BIIS|Ísafjörður||IS|66.06|-23.14
+YGL|CYGL|La Grande Rivière||CA|53.63|-77.7
+YQZ|CYQZ|Quesnel||CA|53.03|-122.51
+TBJ|DTKA|Tabarka|7 Novembre|TN|36.98|8.88
+BJF|ENBS|Båtsfjord||NO|70.6|29.69
+BVG|ENBV|Berlevåg||NO|70.87|29.03
+RRG|FIMR|Port Mathurin|Sir Charles Gaetan Duval|MU|-19.76|63.36
+APL|FQNP|Nampula||MZ|-15.11|39.28
+GLN|GMAG|Guelmim||MA|29.02|-10.07
+DSE|HADC|Dessie|Combolcha|ET|11.08|39.71
+GDQ|HAGN|Gondar|Gonder|ET|12.52|37.43
+EKO|KEKO|Elko|Regional|US|40.82|-115.79
+LMT|KLMT|Klamath Falls||US|42.16|-121.73
+LWS|KLWS|Lewiston|Nez Perce County|US|46.37|-117.01
+LZU|KLZU|Lawrenceville|Gwinnett County Briscoe Field|US|33.98|-83.96
+MKL|KMKL|Jackson|Mc Kellar Sipes Regional|US|35.6|-88.92
+OTH|KOTH|North Bend|Southwest Oregon Regional|US|43.42|-124.25
+RIW|KRIW|Riverton|Regional|US|43.06|-108.46
+MBX|LJMB|Maribor|Edvard Rusjan|SI|46.48|15.69
+ZSA|MYSM|San Salvador||BS|24.06|-74.52
+AIT|NCAI|Aitutaki||CK|-18.83|-159.76
+LBS|NFNL|Lambasa|Labasa|FJ|-16.47|179.34
+ZAH|OIZH|Zahedan||IR|29.48|60.91
+SCC|PASC|Deadhorse||US|70.19|-148.46
+SIT|PASI|Sitka|Rocky Gutierrez|US|57.05|-135.36
+RIS|RJER|Rishiri||JP|45.24|141.19
+UEO|ROKJ|Kumejima||JP|26.36|126.71
+LAO|RPLI|Laoag City|Laoag|PH|18.18|120.53
+ARU|SBAU|Araçatuba||BR|-21.14|-50.42
+RIA|SBSM|Santa Maria||BR|-29.71|-53.69
+SAB|TNCS|Saba|Juancho E. Yrausquin|BQ|17.64|-63.22
+KYZ|UNKY|Kyzyl||RU|51.67|94.4
+IGT|URMS|Magas||RU|43.32|45.01
+TBW|UUOT|Tambov|Donskoye|RU|52.81|41.48
+RJH|VGRJ|Rajshahi|Shah Mokhdum|BD|24.44|88.62
+SKH|VNSK|Surkhet||NP|28.59|81.64
+GKK|VRMO|Huvadhu Atoll|Kooddoo|MV|0.73|73.43
+CJM|VTSE|Chumphon||TH|10.71|99.36
+UNN|VTSR|Ratchakrut|Ranong|TH|9.78|98.59
+LOE|VTUL|Loei||TH|17.44|101.72
+KET|VYKG|Kengtung||MM|21.3|99.64
+KMV|VYKL|Kalemyo|Kalay|MM|23.19|94.05
+MZV|WBMU|Mulu||MY|4.05|114.81
+CKW|YCHK|Christmas Creek||AU|-22.36|119.65
+KQR|YKAR|Karara||AU|-29.22|116.69
+KNX|YPKU|Kununurra||AU|-15.78|128.71
+WGN|ZGSY|Shaoyang|Wugang|CN|26.8|110.64
+WUZ|ZGWZ|Wuzhou|Changzhoudao|CN|23.46|111.25
+GXH|ZLXH|Gannan|Xiahe|CN|34.81|102.64
+UAK|BGBW|Narsarsuaq||GL|61.16|-45.43
+TMX|DAUT|Timimoun||DZ|29.24|0.28
+ENF|EFET|Enontekio||FI|68.36|23.42
+QLA|EGHL|Lasham||GB|51.19|-1.03
+RKE|EKRK|Copenhagen|Roskilde|DK|55.59|12.13
+MEH|ENMH|Mehamn||NO|71.03|27.83
+EVG|ESND|Sveg|Härjedalen|SE|62.05|14.42
+SZK|FASZ|Skukuza||ZA|-24.96|31.59
+LVI|FLHN|Livingstone|Harry Mwanga Nkumbula|ZM|-17.82|25.82
+SMS|FMMS|Île Sainte-Marie|Sainte-Marie|MG|-17.1|49.82
+BLZ|FWCL|Blantyre|Chileka|MW|-15.68|34.97
+NDB|GQPP|Nouadhibou||MR|20.93|-17.03
+ABS|HEBL|Abu Simbel||EG|22.38|31.61
+APC|KAPC|Napa|County|US|38.21|-122.28
+BRD|KBRD|Brainerd|Lakes Regional|US|46.4|-94.14
+CEZ|KCEZ|Cortez|Municipal|US|37.3|-108.63
+COD|KCOD|Cody|Yellowstone Regional|US|44.52|-109.02
+DSI|KDTS|Destin|Fort Walton Beach|US|30.4|-86.47
+GLH|KGLH|Greenville|Mid Delta Regional|US|33.48|-90.99
+HOT|KHOT|Hot Springs|Memorial Field|US|34.48|-93.1
+IFP|KIFP|Bullhead City|Laughlin Bullhead|US|35.16|-114.56
+MOD|KMOD|Modesto|City Co-Harry Sham Field|US|37.63|-120.95
+SDY|KSDY|Sidney|Richland Municipal|US|47.71|-104.19
+SKF|KSKF|San Antonio|Lackland Air Force Base|US|29.38|-98.58
+SQL|KSQL|San Carlos||US|37.51|-122.25
+TVF|KTVF|Thief River Falls|Regional|US|48.07|-96.18
+CVU|LPCR|Vila do Corvo|Corvo|PT|39.67|-31.11
+CLQ|MMIA|Colima|Lic. Miguel de la Madrid|MX|19.28|-103.58
+OAI|OAIX|Bagram|Air Base|AF|34.95|69.26
+SHW|OESH|Sharurah|Domestic|SA|17.47|47.12
+MRX|OIAM|Mahshahr||IR|30.56|49.15
+DLG|PADL|Dillingham||US|59.04|-158.51
+JHM|PHJH|Lahaina|Kapalua|US|20.96|-156.67
+MFK|RCMT|Beigan Island|Matsu Beigan|TW|26.22|120.0
+TNE|RJFG|Tanegashima||JP|30.61|130.99
+WJU|RKNW|Wonju||KR|37.44|127.96
+OSN|RKSO|Osan|Air Base|KR|37.09|127.03
+CGM|RPMH|Camiguin||PH|9.25|124.71
+CYP|RPVC|Calbayog City|Calbayog|PH|12.07|124.54
+GEL|SBNM|Santo Ângelo||BR|-28.28|-54.17
+TFF|SBTF|Tefé||BR|-3.38|-64.72
+SCY|SEST|San Cristóbal||EC|-0.91|-89.62
+PDA|SKPD|Puerto Inírida|Obando|CO|3.85|-67.91
+TYL|SPYL|Talara|Aeropuerto Internacional Capitán FAP Víctor Montes Arias|PE|-4.58|-81.26
+EUX|TNCE|Sint Eustatius|F. D. Roosevelt|BQ|17.5|-62.98
+VIJ|TUPW|Spanish Town|Virgin Gorda|VG|18.45|-64.43
+PYJ|UERP|Yakutia|Polyarny|RU|66.4|112.03
+RTW|UWSS|Saratov|Central|RU|51.56|46.05
+BZL|VGBR|Barisal||BD|22.8|90.3
+HAQ|VRMH|Haa Dhaalu Atoll|Hanimaadhoo|MV|6.74|73.17
+BMU|WADB|Bima|Muhammad Salahuddin|ID|-8.54|118.69
+BWX|WADY|Banyuwangi||ID|-8.31|114.34
+KTE|WMKE|Kerteh||MY|4.54|103.43
+BXG|YBDG|Bendigo||AU|-36.74|144.33
+CVQ|YCAR|Carnarvon||AU|-24.88|113.67
+GOV|YPGV|Nhulunbuy|Gove|AU|-12.27|136.82
+SZH|ZBSG|Shuozhou|Zirun|CN|39.47|112.6
+GMQ|ZLGL|Golog Tibetan Autonomous Prefecture|Golog Maqin|CN|34.42|100.3
+LNJ|ZPLC|Lincang||CN|23.74|100.03
+JIU|ZSJJ|Jiujiang|Lushan|CN|29.73|115.98
+JRJ|ZSRJ|Ganzhou|Ruijin|CN|25.96|116.08
+LPF|ZUPS|Liupanshui|Yuezhao|CN|26.61|104.98
+RQA|ZWRQ|Ruoqiang County|Ruoqiang Loulan|CN|88.01|38.97
+HEK|ZYHE|Heihe||CN|50.17|127.31
+GLO|EGBJ|Staverton|Gloucestershire|GB|51.89|-2.17
+RET|ENRS|Røst||NO|67.53|12.1
+HFS|ESOH|Råda|Hagfors|SE|13.58|60.02
+ASI|FHAW|Ascension Island|RAF|SH|-7.97|-14.39
+ERH|GMFK|Errachidia|Moulay Ali Cherif|MA|31.95|-4.4
+LAQ|HLLQ|Al Bayda'|La Abraq|LY|32.79|21.96
+APF|KAPF|Naples|Municipal|US|26.15|-81.78
+BFF|KBFF|Scottsbluff|Western Neb. Rgnl|US|41.87|-103.6
+BPT|KBPT|Beaumont|Southeast Texas Regional|US|29.95|-94.02
+DDC|KDDC|Dodge City|Regional|US|37.76|-99.97
+ESC|KESC|Escanaba|Delta County|US|45.72|-87.09
+GCK|KGCK|Garden City|Regional|US|37.93|-100.72
+IAB|KIAB|Wichita|Mc Connell Air Force Base|US|37.62|-97.27
+RDG|KRDG|Reading|Regional Carl A Spaatz Field|US|40.38|-75.97
+TUP|KTUP|Tupelo|Regional|US|34.27|-88.77
+VEL|KVEL|Vernal|Regional|US|40.44|-109.51
+YIP|KYIP|Detroit|Willow Run|US|42.24|-83.53
+ODB|LEBA|Córdoba||ES|37.84|-4.85
+LEU|LESU|Montferrer|Aeròdrom dels Pirineus-Alt Urgell|ES|42.34|1.41
+AVN|LFMV|Avignon|Caumont|FR|43.91|4.9
+VIY|LFPV|Villacoublay|Vélizy Air Base|FR|48.77|2.2
+JIK|LGIK|Ikaria||GR|37.68|26.35
+KIT|LGKC|Kithira||GR|36.27|23.02
+SIR|LSGS|Sion||CH|46.22|7.33
+CVM|MMCV|Ciudad Victoria|General Pedro Jose Mendez|MX|23.7|-98.96
+LTO|MMLT|Loreto||MX|25.99|-111.35
+NOB|MRNS|Nicoya|Nosara|CR|9.98|-85.65
+KDH|OAKN|Kandahar||AF|31.51|65.85
+ADU|OITL|Ardabil||IR|38.33|48.42
+ZDY|OMDL|Dalma Island|Dalma|AE|24.5|52.34
+GXF|OYSY|Sayun||YE|15.97|48.79
+BRW|PABR|Barrow|Wiley Post Will Rogers Memorial|US|71.29|-156.77
+MAJ|PKMJ|Majuro Atoll|Marshall Islands|MH|7.06|171.27
+TKK|PTKK|Weno Island|Chuuk|FM|7.46|151.84
+ONJ|RJSR|Odate|Noshiro|JP|40.19|140.37
+HAC|RJTH|Hachijojima||JP|33.12|139.79
+WNP|RPUN|Naga||PH|13.58|123.27
+BSO|RPUO|Basco||PH|20.45|121.98
+SFN|SAAV|Santa Fe|Sauce Viejo|AR|-31.71|-60.81
+AQA|SBAQ|Araraquara||BR|-21.81|-48.13
+AAX|SBAX|Araxá||BR|-19.56|-46.96
+BYO|SBDB|Bonito||BR|-21.25|-56.45
+ITB|SBIH|Itaituba||BR|-4.24|-56.0
+UNA|SBTC|Una|Hotel Transamérica|BR|-15.36|-39.0
+TBT|SBTT|Tabatinga||BR|-4.26|-69.94
+PUU|SKAS|Puerto Asís|Tres De Mayo|CO|0.51|-76.5
+TCO|SKCO|Tumaco|La Florida|CO|1.81|-78.75
+OAL|SSKW|Cacoal||BR|-11.49|-61.18
+CAJ|SVCN|Canaima||VE|6.23|-62.85
+VIG|SVVG|El Vigía|Juan Pablo Pérez Alfonso|VE|8.62|-71.67
+CPX|TJCP|Culebra Island|Benjamin Rivera Noriega|PR|18.31|-65.3
+LLK|UBBL|Lankaran||AZ|38.75|48.82
+BZK|UUBP|Bryansk||RU|53.21|34.18
+RAJ|VARK|Rajkot||IN|22.31|70.78
+ROI|VTUV|Roi Et Airport|Roi Et|TH|16.12|103.77
+CNJ|YCCY|Cloncurry||AU|-20.67|140.5
+GTE|YGTE|Groote Eylandt||AU|-13.97|136.46
+TEF|YTEF|Telfer Mine|Telfer|AU|-21.71|122.23
+GTS|YTGT|The Granites||AU|-20.55|130.35
+JUV|BGUK|Upernavik||GL|72.79|-56.13
+YKU|CSU2|Chisasibi||CA|53.81|-78.92
+YZP|CYZP|Sandspit||CA|53.25|-131.81
+VVZ|DAAP|Illizi|Takhamalt|DZ|26.72|8.62
+ILR|DNIL|Ilorin||NG|8.44|4.49
+IGS|ETSI|Manching|Ingolstadt|DE|48.72|11.53
+UTT|FAUT|Mthatha|K. D. Matanzima|ZA|-31.55|28.67
+BEM|FEFL|Bossembélé||CF|5.27|17.63
+CAB|FNCA|Cabinda||AO|-5.6|12.19
+POL|FQPB|Pemba||MZ|-12.99|40.52
+TET|FQTT|Tete|Chingozi|MZ|-16.1|33.64
+AWA|HALA|Awassa||ET|7.07|38.5
+ASO|HASO|Asosa||ET|10.02|34.59
+UKA|HKUK|Ukunda|Airstrip|KE|-4.29|39.57
+AUG|KAUG|Augusta|State|US|44.32|-69.8
+BED|KBED|Bedford|Laurence G Hanscom Field|US|42.47|-71.29
+CIC|KCIC|Chico|Municipal|US|39.8|-121.86
+GYY|KGYY|Gary|Chicago|US|41.62|-87.41
+HIB|KHIB|Hibbing|Chisholm|US|47.39|-92.84
+IRK|KIRK|Kirksville|Regional|US|40.09|-92.54
+MSS|KMSS|Massena|Richards Field|US|44.94|-74.85
+TBN|KTBN|Fort Leonard Wood|Waynesville-St. Robert Regional Forney field|US|37.74|-92.14
+WVL|KWVL|Waterville|Robert Lafleur|US|44.53|-69.68
+RGS|LEBG|Burgos||ES|42.36|-3.62
+ANE|LFJR|Angers|Loire|FR|47.56|-0.31
+FSP|LFVP|Saint-Pierre|St Pierre|PM|46.76|-56.17
+JCL|LKCS|České Budějovice||CZ|48.95|14.43
+UAB|LTAG|Adana|İncirlik Air Base|TR|37.0|35.43
+LCE|MHLC|La Ceiba|Goloson|HN|15.74|-86.85
+IZT|MMIT|Ixtepec Oaxaca|IXTEPEC|MX|16.47|-95.1
+DRK|MRDK|Puntarenas|Drake Bay|CR|8.72|-83.64
+NBW|MUGM|Guantanamo Bay Naval Station|Leeward Point Field|CU|19.91|-75.21
+BIM|MYBS|South Bimini||BS|25.7|-79.26
+BOB|NTTB|Motu Mute|Bora Bora|PF|-16.44|-151.75
+RAS|OIGG|Rasht|Sardar-e-Jangal|IR|37.32|49.62
+RDB|PADG|Red Dog||US|68.03|-162.9
+ANI|PANI|Aniak||US|61.58|-159.54
+PNI|PTPN|Pohnpei Island|Pohnpei|FM|6.99|158.21
+TUG|RPUT|Tuguegarao City|Tuguegarao|PH|17.64|121.73
+MII|SBML|Marília||BR|-22.2|-49.93
+VAG|SBVG|Varginha|Major Brigadeiro Trompowsky|BR|-21.59|-45.47
+WPU|SCGZ|Puerto Williams|Guardiamarina Zañartu|CL|-54.93|-67.63
+TJA|SLTJ|Tarija|Capitan Oriel Lea Plaza|BO|-21.56|-64.7
+TDD|SLTR|Trinidad|Teniente Av. Jorge Henrich Arauz|BO|-14.82|-64.92
+BRA|SNBR|Barreiras||BR|-12.08|-45.01
+JAU|SPJJ|Jauja|Francisco Carle|PE|-11.78|-75.47
+MQS|TVSM|Mustique Island|Mustique|VC|12.89|-61.18
+PPK|UACP|Petropavlosk|South|KZ|54.77|69.18
+GBB|UBBQ|Gabala||AZ|40.83|47.71
+PWE|UHMP|Pevek||RU|69.78|170.6
+NLV|UKON|Nikolayev|Mykolaiv|UA|47.06|31.92
+ESL|URWI|Elista||RU|46.37|44.33
+UUA|UWKB|Bugulma||RU|54.64|52.8
+REW|VERW|Rewa||IN|24.5|81.22
+AIP|VIAX|Adampur||IN|31.43|75.76
+KUU|VIBR|Bhuntar|Kullu–Manali|IN|31.88|77.15
+HSS|VIHR|Hisar||IN|29.18|75.76
+LXG|VLLN|Luang Namtha||LA|20.97|101.4
+GSN|YMGN|Mount Gunson||AU|-31.46|137.17
+HUO|ZBHZ|Holingol|Huolinhe|CN|45.48|119.41
+NZL|ZBZL|Zhalantun|Chengjisihan|CN|47.87|122.77
+AEB|ZGBS|Baise|Bama|CN|23.72|106.96
+HXD|ZLDL|Haixi|Delingha|CN|37.13|97.27
+DCY|ZUDC|Daocheng|Yading|CN|29.32|100.05
+IQM|ZWCM|Qiemo||CN|38.15|85.53
+HSF|ZYSD|Suifenhe|Dongning|CN|44.46|130.84
+YSQ|ZYSQ|Songyuan|Chaganhu|CN|44.94|124.55
+YKH|ZYYK|Yingkou|Lanqi|CN|40.54|122.36
+JJU|BGJH|Qaqortoq|Heliport|GL|60.72|-46.03
+JSU|BGMQ|Maniitsoq||GL|65.41|-52.94
+YBL|CYBL|Campbell River||CA|49.95|-125.27
+YCY|CYCY|Clyde River||CA|70.49|-68.52
+YNS|CYHH|Nemiscau||CA|51.69|-76.14
+YWL|CYWL|Williams Lake||CA|52.18|-122.05
+YYQ|CYYQ|Churchill||CA|58.74|-94.07
+EPU|EEPU|Pärnu||EE|58.42|24.47
+CAL|EGEC|Campbeltown||GB|55.44|-5.69
+CAX|EGNC|Carlisle||GB|54.94|-2.81
+TRE|EGPU|Balemartine|Tiree|GB|56.5|-6.87
+NKW|FJDG|Diego Garcia|Naval Support Facility|IO|-7.31|72.41
+VNX|FQVL|Vilanculo|Vilankulo|MZ|-22.02|35.31
+PRI|FSPP|Praslin||SC|-4.32|55.69
+ATR|GQPA|Atar||MR|20.51|-13.04
+SNE|GVSN|Preguiça||CV|16.59|-24.28
+CDR|KCDR|Chadron|Municipal|US|42.84|-103.1
+DIK|KDIK|Dickinson|Theodore Roosevelt Regional|US|46.8|-102.8
+IWD|KIWD|Ironwood|Gogebic Iron County|US|46.53|-90.13
+OWB|KOWB|Owensboro|Daviess County|US|37.74|-87.17
+PGA|KPGA|Page|Municipal|US|36.93|-111.45
+AGF|LFBA|Agen|La Garenne|FR|44.17|0.59
+QXB|LFMA|Lyon|Aix-en-Provence|FR|43.51|5.37
+JTY|LGPL|Astypalaia||GR|36.58|26.38
+GDT|MBGT|Cockburn Town|JAGS McCartney|TC|21.44|-71.14
+RSD|MYER|Rock Sound||BS|24.9|-76.18
+RFP|NTTR|Uturoa|Raiatea|PF|-16.72|-151.47
+GBT|OING|Gorgan||IR|36.91|54.4
+SRY|OINZ|Sari|Dasht-e Naz|IR|36.64|53.19
+NHD|OMDM|Dubai|Al Minhad Air Base|AE|25.03|55.37
+UKH|OOMK|Mukhaizna Oil Field|Mukhaizna|OM|19.39|56.4
+KDU|OPSD|Skardu||PK|35.34|75.54
+LTK|OSLK|Latakia|Bassel Al-Assad|SY|35.4|35.95
+OME|PAOM|Nome||US|64.51|-165.45
+NTQ|RJNW|Wajima|Noto|JP|37.29|136.96
+IWJ|RJOW|Masuda|Iwami|JP|34.68|131.79
+CRM|RPVF|Catarman|National|PH|12.5|124.64
+MBT|RPVJ|Masbate|Moises R. Espinosa|PH|12.37|123.63
+CAU|SNRU|Caruaru||BR|-8.28|-36.01
+JAE|SPJE|Jaén|Shumba|PE|-5.59|-78.77
+UMU|SSUM|Umuarama||BR|-23.8|-53.31
+AUX|SWGN|Araguaína||BR|-7.23|-48.24
+PIN|SWPI|Parintins||BR|-2.67|-56.78
+CWC|UKLN|Chernivtsi||UA|48.26|25.98
+VIN|UKWW|Vinnitsa|Vinnytsia|UA|49.24|28.61
+VTB|UMII|Vitebsk|East|BY|55.13|30.35
+BVJ|USDB|Bovanenkovo||RU|70.3|68.33
+IXY|VAKE|Kandla||IN|23.11|70.1
+HJR|VAKJ|Khajuraho||IN|24.82|79.92
+HGI|VEHO|Hollongi|Donyi Polo|IN|26.97|93.66
+BKB|VIBK|Bikaner|Nal|IN|28.07|73.21
+BPM|VOHY|Hyderabad|Begumpet|IN|17.45|78.47
+TDX|VTBO|Trat||TH|12.27|102.32
+NAW|VTSC|Narathiwat||TH|6.52|101.75
+MKQ|WAKK|Merauke|Mopah|ID|-8.52|140.42
+FLS|YFLI|Flinders Island||AU|-40.09|147.99
+DGE|YMDG|Mudgee||AU|-32.56|149.61
+FNJ|ZKPY|Pyongyang|Sunan|KP|39.22|125.67
+JEG|BGAA|Aasiaat||GL|68.72|-52.78
+THU|BGTL|Thule|Air Base|GL|76.53|-68.7
+YBR|CYBR|Brandon|Municipal|CA|49.91|-99.95
+YFO|CYFO|Flin Flon||CA|54.68|-101.68
+YGW|CYGW|Kuujjuarapik||CA|55.28|-77.77
+YMT|CYMT|Chibougamau|Chapais|CA|49.77|-74.53
+YPN|CYPN|Port-Menier|Port Menier|CA|49.84|-64.29
+YPX|CYPX|Puvirnituq||CA|60.05|-77.29
+ZMT|CZMT|Masset||CA|54.03|-132.12
+GJL|DAAV|Jijel|Ferhat Abbas|DZ|36.8|5.87
+CBQ|DNCA|Calabar|Margaret Ekpo|NG|4.98|8.35
+QRW|DNSU|Osubi|Warri|NG|5.6|5.82
+SZW|EDOP|Parchim|Schwerin|DE|53.43|11.78
+BQH|EGKB|London|Biggin Hill|GB|51.33|0.03
+OXF|EGTK|Kidlington|Oxford|GB|51.84|-1.32
+QCY|EGXC|Coningsby|RAF|GB|53.09|-0.17
+VDB|ENFG|Fagernes|Leirin|NO|61.02|9.29
+TYF|ESST|Torsby||SE|12.99|60.16
+WMN|FMNR|Maroantsetra||MG|-15.44|49.69
+MSU|FXMM|Maseru|Moshoeshoe I|LS|-29.46|27.55
+AMH|HAAM|Arba Minch||ET|6.04|37.59
+AXU|HAAX|Axum||ET|14.14|38.78
+JIM|HAJM|Jimma||ET|7.67|36.82
+WIL|HKNW|Nairobi|Wilson|KE|-1.32|36.81
+DOD|HTDO|Dodoma||TZ|-6.17|35.75
+TKQ|HTKA|Kigoma||TZ|-4.89|29.67
+ACT|KACT|Waco|Regional|US|31.61|-97.23
+APN|KAPN|Alpena|County Regional|US|45.08|-83.56
+BIH|KBIH|Bishop|Eastern Sierra Regional|US|37.37|-118.36
+CNM|KCNM|Carlsbad|Cavern City Air Terminal|US|32.34|-104.26
+DPA|KDPA|Chicago|Dupage|US|41.91|-88.25
+DRT|KDRT|Del Rio||US|29.37|-100.93
+GTR|KGTR|Columbus|Golden Triangle Regional|US|33.45|-88.59
+HRO|KHRO|Harrison|Boone County|US|36.26|-93.15
+IMT|KIMT|Iron Mountain Kingsford|Ford|US|45.82|-88.11
+MBL|KMBL|Manistee|Co Blacker|US|44.27|-86.25
+MCE|KMCE|Merced|Regional Macready Field|US|37.28|-120.51
+UKI|KUKI|Ukiah|Municipal|US|39.13|-123.2
+LAI|LFRO|Lannion|Côte de Granit|FR|48.75|-3.47
+JKL|LGKY|Kalymnos||GR|36.96|26.94
+LRS|LGLE|Leros||GR|37.18|26.8
+IUE|NIUE|Alofi|Niue|NU|-19.08|-169.93
+TOU|NWWU|Touho||NC|-20.79|165.26
+CHT|NZCI|Waitangi|Chatham Islands-Tuuta|NZ|-43.81|-176.46
+KHK|OIBQ|Kharg||IR|29.26|50.32
+RIY|OYRN|Riyan|Mukalla|YE|14.66|49.38
+SCT|OYSQ|Socotra Islands|Socotra|YE|12.63|53.91
+EDF|PAED|Anchorage|Elmendorf Air Force Base|US|61.25|-149.81
+UUK|PAKU|Kuparuk|Ugnu|US|70.33|-149.6
+WLK|PASK|Selawik||US|66.6|-159.99
+WTK|PAWN|Noatak||US|67.57|-162.98
+KWA|PKWA|Kwajalein|Bucholz Army Air Field|MH|8.72|167.73
+TJH|RJBT|Tajima||JP|35.51|134.79
+AXJ|RJDA|Amakusa|Airfield|JP|32.48|130.16
+CYZ|RPUY|Cauayan City|Cauayan|PH|16.93|121.75
+SDE|SANE|Santiago del Estero|Vicecomodoro Angel D. La Paz Aragonés|AR|-27.77|-64.31
+RGA|SAWE|Rio Grande|Hermes Quijada|AR|-53.78|-67.75
+JJG|SBJA|Jaguaruna|Regional|BR|-28.68|-49.06
+MEU|SBMD|Almeirim|Monte Dourado|BR|-0.89|-52.6
+BVH|SBVH|Vilhena||BR|-12.69|-60.1
+LOH|SETM|La Toma|Camilo Ponce Enriquez|EC|-4.0|-79.37
+SRE|SLSU|Sucre|Juana Azurduy De Padilla|BO|-19.01|-65.29
+PTO|SSPB|Pato Branco||BR|-26.22|-52.69
+LSP|SVJC|Paraguaná|Josefa Camejo|VE|11.78|-70.15
+NEV|TKPN|Charlestown|Vance W. Amory|KN|17.21|-62.59
+DZN|UAKD|Zhezkazgan||KZ|47.71|67.73
+AYK|UAUR|Arkalyk|North|KZ|50.32|66.95
+KXK|UHKK|Komsomolsk-on-Amur||RU|50.41|136.93
+USK|UUYS|Usinsk||RU|66.0|57.37
+PAB|VEBU|Chakarbhatta|Bilaspur|IN|21.99|82.11
+JRH|VEJT|Jorhat||IN|26.73|94.18
+BUP|VIBT|Bathinda||IN|30.27|74.76
+SLV|VISM|Shimla||IN|31.08|77.07
+VDY|VOJV|Vidyanagar|Jindal Vijaynagar|IN|15.18|76.63
+KDM|VRMT|Huvadhu Atoll|Kaadedhdhoo|MV|0.49|73.0
+CAH|VVCM|Ca Mau City|Cà Mau|VN|9.18|105.18
+BMO|VYBM|Banmaw||MM|24.27|97.25
+KHM|VYKI|Kanti||MM|25.99|95.67
+NBX|WABI|Nabire||ID|-3.37|135.5
+SKJ|WIOD|Singbebas|Singkawang|ID|0.8|108.96
+RDN|WMPR|Redang|LTS Pulau|MY|5.77|103.01
+CTL|YBCV|Charleville||AU|-26.41|146.26
+CUY|YCUE|Cue||AU|-27.45|117.92
+WHB|YEWA|Eliwana Mine|Eliwana|AU|-22.43|116.89
+GYZ|YGRM|Gruyere||AU|-28.03|123.82
+NAA|YNBR|Narrabri||AU|-30.32|149.83
+WCD|YSCD|Cundeelee|Carosue Dam|AU|-30.18|122.33
+ZBL|ZBL|Biloela||AU|-24.4|150.52
+DDR|ZUDR|Tibet|Shigatse Tingri|CN|28.6|86.81
+LGZ|ZUSH|Tibet|Shannan Longzi|CN|28.42|92.34
+FYN|ZWFY|Fuyun County|Fuyun Koktokay|CN|46.8|89.54
+KJI|ZWKN|Kanas|Burqin|CN|48.22|87.01
+FYJ|ZYFY|Nongqiao|Fuyuan Dongji|CN|48.2|134.37
+YKL|CYKL|Schefferville||CA|54.81|-66.81
+YQL|CYQL|Lethbridge|County|CA|49.63|-112.8
+YRQ|CYRQ|Trois-Rivières||CA|46.35|-72.68
+YTH|CYTH|Thompson||CA|55.8|-97.86
+YZG|CYZG|Salluit||CA|62.18|-75.67
+INZ|DAUI|In Salah||DZ|27.25|2.51
+TGR|DAUK|Touggourt|Sidi Madhi|DZ|33.07|6.09
+TML|DGLE|Tamale||GH|9.56|-0.86
+QUO|DNAI|Uyo|Akwa Ibom|NG|4.87|8.09
+YOL|DNYO|Yola||NG|9.26|12.43
+KDL|EEKA|Kärdla||EE|58.99|22.83
+DGX|EGDX|St. Athan|MOD|GB|51.4|-3.44
+MHZ|EGUN|Mildenhall|RAF|GB|52.36|0.49
+PJA|ESUP|Pajala|Ylläs|SE|67.25|23.07
+MGH|FAMG|Margate||ZA|-30.86|30.34
+PTG|FAPP|Potgietersrus|Polokwane|ZA|-23.85|29.46
+BBK|FBKE|Kasane||BW|-17.83|25.16
+GMB|HAGM|Gambela|Gambella|ET|8.13|34.56
+BKZ|HTBU|Bukoba||TZ|-1.33|31.82
+ALW|KALW|Walla Walla|Regional|US|46.09|-118.29
+BCT|KBCT|Boca Raton||US|26.38|-80.11
+BQK|KBQK|Brunswick|Golden Isles|US|31.26|-81.47
+BWD|KBWD|Brownwood|Regional|US|31.79|-98.96
+DVL|KDVL|Devils Lake|Regional|US|48.11|-98.91
+FRD|KFHR|Friday Harbor||US|48.52|-123.02
+INL|KINL|International Falls|Falls|US|48.57|-93.4
+IYK|KIYK|Inyokern||US|35.66|-117.83
+JHW|KJHW|Jamestown|Chautauqua County|US|42.15|-79.26
+LAW|KLAW|Lawton|Fort Sill Regional|US|34.57|-98.42
+MKC|KMKC|Kansas City|Charles B. Wheeler Downtown|US|39.12|-94.59
+OSC|KOSC|Oscoda|Wurtsmith|US|44.45|-83.39
+RKS|KRKS|Rock Springs|Sweetwater County|US|41.59|-109.07
+SPS|KSPS|Wichita Falls|Sheppard Air Force Base-Municipal|US|33.99|-98.49
+VLD|KVLD|Valdosta|Regional|US|30.78|-83.28
+EVX|LFOE|Évreux|Fauville Air Base|FR|49.03|1.22
+CAT|LPCS|Cascais||PT|38.72|-9.36
+SXZ|LTCL|Siirt||TR|37.98|41.84
+TCB|MYAT|Treasure Cay||BS|26.75|-77.39
+PPG|NSTU|Pago Pago||AS|-14.33|-170.71
+HUH|NTTH|Fare|Huahine|PF|-16.69|-151.02
+TAH|NVVW|Whitegrass||VU|-19.45|169.22
+TGJ|NWWA|Tiga||NC|-21.1|167.8
+HEA|OAHR|Herat||AF|34.21|62.23
+WAE|OEWD|Wadi al-Dawasir|Domestic|SA|20.5|45.2
+SXI|OIBS|Sirri|Island|IR|25.91|54.54
+IIL|OICI|Ilam||IR|33.59|46.4
+DQM|OODQ|Duqm||OM|19.5|57.64
+KHS|OOKB|Khasab|Air Base|OM|26.17|56.24
+IAN|PAIK|Kiana|Bob Baker Memorial|US|66.98|-160.44
+PSG|PAPG|Petersburg|James A Johnson|US|56.8|-132.95
+UNK|PAUN|Unalakleet||US|63.89|-160.8
+VDZ|PAVD|Valdez|Pioneer Field|US|61.13|-146.25
+KVL|PAVL|Kivalina||US|67.74|-164.56
+UAM|PGUA|Andersen|Air Force Base|GU|13.58|144.93
+CYI|RCKU|Chiayi City|Chiayi|TW|23.46|120.39
+OIR|RJEO|Okushiri||JP|42.07|139.43
+OKE|RJKB|Wadomari|Okinoerabu|JP|27.43|128.71
+KKX|RJKI|Kikai||JP|28.32|129.93
+TWT|RPMN|Sanga-Sanga||PH|5.05|119.74
+PRA|SAAP|Parana|General Urquiza|AR|-31.79|-60.48
+FMA|SARF|Formosa||AR|-26.21|-58.23
+CMG|SBCR|Corumbá||BR|-19.01|-57.67
+PGZ|SBPG|Ponta Grossa||BR|-25.18|-50.14
+SJL|SBUA|São Gabriel Da Cachoeira||BR|-0.15|-66.99
+URG|SBUG|Uruguaiana|Rubem Berta|BR|-29.78|-57.04
+RIG|SJRG|Rio Grande||BR|-32.08|-52.16
+BSC|SKBS|Bahía Solano|José Celestino Mutis|CO|6.2|-77.39
+MSK|SKMO|Puerto Gaitán|Morelía|CO|3.75|-71.46
+PCR|SKPC|Puerto Carreño|German Olano|CO|6.18|-67.49
+DIQ|SNDV|Divinópolis||BR|-20.18|-44.87
+GNM|SNGI|Guanambi||BR|-14.21|-42.75
+ILQ|SPLO|Ilo||PE|-17.7|-71.34
+CIZ|SWKO|Coari||BR|-4.13|-63.13
+GNA|UMMG|Hrodna||BY|53.6|24.05
+MVQ|UMOO|Mogilev||BY|53.95|30.1
+OVS|USHS|Sovetskiy||RU|61.33|63.6
+OSF|UUMO|Moscow|Ostafyevo|RU|55.51|37.51
+BHU|VABV|Bhavnagar||IN|21.75|72.19
+GDB|VAGD|Gondia||IN|21.52|80.01
+SSE|VASL|Solapur||IN|17.63|75.93
+RUP|VERU|Kokrajhar|Rupsi|IN|26.14|89.91
+DRV|VRMD|Dharavandhoo||MV|5.16|73.13
+KDO|VRMK|Kadhdhoo||MV|1.86|73.52
+VKG|VVRG|Rach Gia||VN|9.96|105.13
+LIW|VYLK|Loikaw||MM|19.69|97.21
+MOG|VYMS|Mong Hsat||MM|20.52|99.26
+LUW|WAMW|Luwok|Bubung|ID|-1.04|122.77
+MKM|WBGK|Mukah||MY|2.91|112.08
+NTX|WIDO|Ranai-Natuna Besar|Ranai|ID|3.91|108.39
+QPG|WSAP|Paya Lebar||SG|1.36|103.91
+CAZ|YCBA|Cobar||AU|-31.54|145.79
+CCK|YPCC|Cocos|Islands|CC|-12.19|96.83
+WWI|YWWI|Woodie Woodie Mine|Woodie Woodie|AU|-21.64|121.19
+THQ|ZLTS|Tianshui|Maijishan|CN|34.56|105.86
+GZG|ZUGZ|Garzê|Garze Gesar|CN|31.76|99.55
+KJH|ZUKJ|Kaili|Huangping|CN|26.97|107.98
+CHG|ZYCY|Chaoyang||CN|41.54|120.44
+JSJ|ZYJS|Jiansanjiang|Shidi|CN|47.11|132.66
+NAQ|BGQQ|Qaanaaq||GL|77.49|-69.39
+JQA|BGUQ|Uummannaq|Qaarsut|GL|70.73|-52.7
+YAR|CYAD|La Grande-3||CA|53.57|-76.2
+YAH|CYAH|La Grande-4||CA|53.75|-73.68
+YBC|CYBC|Baie-Comeau|Baie Comeau|CA|49.13|-68.2
+YCB|CYCB|Cambridge Bay||CA|69.11|-105.14
+YGX|CYGX|Gillam||CA|56.36|-94.71
+YQC|CYHA|Quaqtaq||CA|61.05|-69.62
+YWB|CYKG|Kangiqsujuaq||CA|61.59|-71.93
+YQD|CYQD|The Pas||CA|53.97|-101.09
+YXH|CYXH|Medicine Hat||CA|50.02|-110.72
+TEE|DABS|Tébessi|Cheikh Larbi|DZ|35.43|8.12
+CFK|DAOI|Chlef||DZ|36.21|1.33
+BMW|DATM|Bordj Badji Mokhtar||DZ|21.38|0.92
+BOY|DFOO|Bobo Dioulasso||BF|11.16|-4.33
+AKR|DNAK|Akure||NG|7.25|5.3
+SKO|DNSO|Sokoto|Sadiq Abubakar III|NG|12.92|5.21
+MHG|EDFM|Mannheim|City|DE|49.47|8.51
+CVT|EGBE|Coventry||GB|52.37|-1.48
+LEQ|EGHC|Land's End||GB|50.1|-5.67
+MSE|EGMH|Manston|Kent|GB|51.34|1.35
+HLY|EGOV|Angelsey|Anglesey|GB|53.25|-4.54
+LMO|EGQS|Lossiemouth|RAF|GB|57.71|-3.34
+FFD|EGVA|Fairford|RAF|GB|51.68|-1.79
+LEY|EHLE|Lelystad||NL|52.46|5.53
+WOE|EHWO|Bergen Op Zoom|Woensdrecht Air Base|NL|51.45|4.34
+PRY|FAWB|Pretoria|Wonderboom|ZA|-25.65|28.22
+SDD|FNUB|Lubango||AO|-14.92|13.57
+POG|FOOG|Port Gentil||GA|-0.71|8.75
+ZIG|GOGG|Ziguinchor||SN|12.56|-16.28
+LLI|HALL|Lalibela|Lalibella|ET|11.97|38.98
+SZE|HASM|Semera||ET|11.79|40.99
+LAU|HKLU|Lamu|Manda Airstrip|KE|-2.25|40.91
+MYW|HTMT|Mtwara||TZ|-10.34|40.18
+PMA|HTPE|Chake|Pemba|TZ|-5.26|39.81
+CLM|KCLM|Port Angeles|William R Fairchild|US|48.12|-123.5
+CVN|KCVN|Clovis|Municipal|US|34.43|-103.08
+FMN|KFMN|Farmington|Four Corners Regional|US|36.74|-108.23
+IGM|KIGM|Kingman||US|35.26|-113.94
+ISN|KISN|Williston|Sloulin Field|US|48.18|-103.64
+JMS|KJMS|Jamestown|Regional|US|46.93|-98.68
+SWO|KSWO|Stillwater|Regional|US|36.16|-97.09
+TEX|KTEX|Telluride|Regional|US|37.95|-107.91
+LPY|LFHP|Le Puy|Loudes|FR|45.08|3.76
+KZI|LGKZ|Kozani|Filippos|GR|40.29|21.84
+JSY|LGSO|Syros||GR|37.42|24.95
+BGC|LPBG|Bragança||PT|41.86|-6.71
+PRM|LPPM|Portimão||PT|37.15|-8.58
+VRL|LPVR|Vila Real||PT|41.27|-7.72
+VSE|LPVZ|Viseu|Aerodromo Goncalves Lobato|PT|40.73|-7.89
+ILZ|LZZI|Žilina||SK|49.23|18.61
+PQM|MMPQ|Palenque|Aeropuerto|MX|17.54|-92.02
+FON|MRAN|La Fortuna|Arenal|CR|10.48|-84.63
+LGI|MYLD|Deadman's Cay||BS|23.18|-75.09
+NHV|NTMD|Nuku Hiva||PF|-8.8|-140.22
+KOC|NWWK|Koumac||NC|-20.55|164.26
+DWD|OEDW|Dawadmi|Domestic|SA|24.5|44.4
+RAH|OERF|Rafha|Domestic|SA|29.63|43.49
+TUI|OETR|Turaif|Domestic|SA|31.68|38.72
+MSH|OOMA|Masirah|Air Base|OM|20.68|58.89
+DUT|PADU|Unalaska||US|53.9|-166.54
+MUE|PHMU|Kamuela|Waimea Kohala|US|20.0|-155.67
+KSA|PTSA|Okat|Kosrae|FM|5.36|162.96
+RNJ|RORY|Yoronjima|Yoron|JP|27.04|128.4
+SJI|RPUH|San Jose||PH|12.36|121.05
+VRC|RPUV|Virac||PH|13.58|124.21
+LUQ|SAOU|San Luis|Brigadier Mayor D Cesar Raul Ojeda|AR|-33.27|-66.36
+EQS|SAVE|Esquel|Brigadier Antonio Parodi|AR|-42.91|-71.14
+LEC|SBLE|Lençóis|Chapada Diamantina|BR|-12.48|-41.28
+MVF|SBMS|Mossoró|Dix-Sept Rosado|BR|-5.2|-37.36
+SMT|SBSO|Sorriso||BR|-12.47|-55.67
+TOW|SBTD|Toledo||BR|-24.69|-53.7
+TJL|SBTG|Três Lagoas|Plínio Alarcom|BR|-20.75|-51.68
+TUR|SBTU|Tucuruí||BR|-3.79|-49.72
+LTX|SELT|Latacunga|Cotopaxi|EC|-0.91|-78.62
+SHC|SHC|Shire||ET|14.1|38.28
+FRC|SIMK|Franca||BR|-20.59|-47.38
+MVP|SKMU|Mitú|Fabio Alberto Leon Bentley|CO|1.25|-70.23
+PTX|SKPI|Pitalito||CO|1.86|-76.09
+PQE|SKPQ|La Dorada|German Olano Air Base|CO|5.48|-74.66
+PVA|SKPV|Providencia|El Embrujo|CO|13.36|-81.36
+SJE|SKSJ|San José Del Guaviare|Jorge E. Gonzalez Torres|CO|2.58|-72.64
+UYU|SLUY|Quijarro|Uyuni|BO|-20.45|-66.85
+JDR|SNJR|São João Del Rei|Prefeito Octávio de Almeida Neves|BR|-21.08|-44.22
+ORX|SNOX|Oriximiná||BR|-1.71|-55.84
+CBL|SVCB|Ciudad Bolívar|Aeropuerto General Tomás de Heres|VE|8.12|-63.54
+SVZ|SVSA|San Antonio del Táchira|Aeropuerto Internacional General Juan Vicente Gómez|VE|7.85|-72.44
+ERN|SWEI|Eirunepé||BR|-6.64|-69.88
+LBR|SWLB|Lábrea||BR|-7.28|-64.77
+RVD|SWLC|Rio Verde|General Leite de Castro|BR|-17.83|-50.96
+MNI|TRPG|Gerald's Park|John A. Osborne|MS|16.79|-62.19
+TDK|UAAT|Taldykorgan||KZ|45.13|78.45
+EYK|USHQ|Beloyarsk|Beloyarsky|RU|63.69|66.7
+JOK|UWKJ|Yoshkar-Ola||RU|56.7|47.9
+XKH|VLXK|Xieng Khouang||LA|19.45|103.16
+LUA|VNLK|Lukla||NP|27.69|86.73
+THS|VTPO|Sukhothai||TH|17.01|99.83
+BIK|WABB|Biak|Frans Kaisiepo|ID|-1.19|136.11
+KBU|WAOK|Laut|Stagen|ID|-3.29|116.17
+MOF|WATC|Maumere||ID|-8.64|122.24
+ENE|WATE|Ende||ID|-8.85|121.66
+MKW|WAUU|Manokwari|Rendani|ID|-0.89|134.05
+IBM|YIBO|Port Hedland|Iron Bridge Mine|AU|-21.29|118.88
+MCV|YMHU|McArthur River Mine||AU|-16.44|136.08
+MJK|YSHK|Denham|Shark Bay|AU|-25.89|113.58
+TTX|YTST|Anjo Peninsula|Mungalalu Truscott Airbase|AU|-14.09|126.38
+HCJ|ZGHC|Hechi|Jinchengjiang|CN|24.78|107.7
+HPG|ZHSN|Hongping|Shennongjia|CN|31.63|110.34
+HTT|ZLHX|Qinghai|Huatugou|CN|38.2|90.84
+NLH|ZPNL|Hongqiao|Ninglang Luguhu|CN|27.54|100.76
+ZZH|ZSZF|Shandong|Zaozhuang Yiyun|CN|34.91|117.4
+AHJ|ZUHY|Ngawa|Hongyuan|CN|32.52|102.36
+LLB|ZULB|Libo County|Libo|CN|25.45|107.96
+LSG|ZULF|Sichuan|Leshan|CN|29.44|103.75
+WSK|ZUWS|Wushan County|Chongqing Wushan|CN|31.06|109.71
+LTJ|ZWLT|Bayingolin|Luntai|CN|41.59|84.29
+HQL|ZWTK|Kashgar|Tashkurgan Khunjerab|CN|37.65|75.29
+YAU|CTP9|Kattiniq|Donaldson|CA|61.66|-73.32
+YFS|CYFS|Fort Simpson||CA|61.76|-121.24
+YGV|CYGV|Havre St-Pierre|Havre St Pierre|CA|50.28|-63.61
+YJT|CYJT|Stephenville||CA|48.54|-58.55
+YPH|CYPH|Inukjuak||CA|58.47|-78.08
+YZD|CYZD|Toronto|Downsview|CA|43.74|-79.47
+IBA|DNIB|Ibadan||NG|7.36|3.98
+PBZ|FAPG|Plettenberg Bay||ZA|-34.09|23.33
+MOQ|FMMV|Morondava||MG|-20.28|44.32
+NOV|FNHU|Huambo|Nova Lisboa|AO|-12.81|15.76
+OND|FYOA|Ondangwa||NA|-17.88|15.95
+OMD|FYOG|Oranjemund||NA|-28.58|16.45
+MDK|FZEA|Mbandaka||CD|0.02|18.29
+DBM|HADM|Debra Marcos||ET|10.35|37.72
+GDE|HAGO|Gode||ET|5.94|43.58
+BSA|HCMF|Bosaso||SO|11.28|49.15
+TOB|HLGN|Tobruk|Gamal Abdel Nasser|LY|31.86|23.91
+UYL|HSNN|Nyala||SD|12.05|24.96
+MBI|HTMB|Mbeya||TZ|-8.92|33.47
+ADS|KADS|Dallas|Addison|US|32.97|-96.84
+AGC|KAGC|Pittsburgh|Allegheny County|US|40.35|-79.93
+CEF|KCEF|Springfield|Westover ARB|US|42.19|-72.53
+COF|KCOF|Cocoa Beach|Patrick Air Force Base|US|28.23|-80.61
+EWB|KEWB|New Bedford|Regional|US|41.68|-70.96
+FHU|KFHU|Fort Huachuca Sierra Vista|Sierra Vista Municipal Libby Army Air Field|US|31.59|-110.34
+FKL|KFKL|Franklin|Venango Regional|US|41.38|-79.86
+FSM|KFSM|Fort Smith|Regional|US|35.34|-94.37
+LUK|KLUK|Cincinnati|Municipal Lunken Field|US|39.1|-84.42
+NZY|KNZY|San Diego|North Island Naval Air Station-Halsey Field|US|32.7|-117.21
+OGD|KOGD|Ogden|Hinckley|US|41.2|-112.01
+ESD|KORS|Eastsound|Orcas Island|US|48.71|-122.91
+STC|KSTC|St Cloud|Regional|US|45.55|-94.06
+TXK|KTXK|Texarkana|Regional Webb Field|US|33.45|-93.99
+KFZ|LAKU|Kukës||AL|42.03|20.42
+CEQ|LFMD|Cannes|Mandelieu|FR|43.54|6.95
+XSC|MBSC|South Caicos|Norman B. Saunders Sr.|TC|21.52|-71.53
+RNI|MNCI|Corn Island||NI|12.16|-83.06
+CTD|MPCE|Chitré|Alonso Valderrama|PA|7.99|-80.41
+MZO|MUMZ|Manzanillo|Sierra Maestra|CU|20.29|-77.09
+IGA|MYIG|Matthew Town|Inagua|BS|20.98|-73.67
+MYG|MYMM|Mayaguana||BS|22.38|-73.01
+FAV|NTGF|Fakarava||PF|-16.05|-145.66
+MRO|NZMS|Masterton|Hood|NZ|-40.97|175.63
+DEF|OIAD|Dezful||IR|48.4|32.43
+XBJ|OIMB|Birjand||IR|32.9|59.27
+LFM|OISR|Lamerd||IR|27.37|53.19
+TTH|OOTH|Thumrait|Air Base|OM|17.67|54.02
+TUK|OPTU|Turbat||PK|25.99|63.03
+IQA|ORAA|Hīt|Al Asad Air Base|IQ|33.79|42.44
+CDV|PACV|Cordova|Merle K Smith|US|60.49|-145.48
+PHO|PAPO|Point Hope||US|68.35|-166.8
+SHH|PASH|Shishmaref||US|66.25|-166.09
+KSM|PASM|St Mary's||US|62.06|-163.3
+SNP|PASN|St Paul Island||US|57.17|-170.22
+YAK|PAYA|Yakutat||US|59.5|-139.66
+QKL|QKL|Cologne|Railway|DE|50.9|7.18
+MBE|RJEB|Monbetsu||JP|44.3|143.4
+OIM|RJTO|Izu Oshima|Oshima|JP|34.78|139.36
+TDG|RPMW|Tandag||PH|9.07|126.17
+BPA|RPVW|Borongan City|Borongan|PH|11.67|125.48
+AFA|SAMR|San Rafael|Suboficial Ay Santiago Germano|AR|-34.59|-68.4
+IRJ|SANL|La Rioja|Capitan V A Almonacid|AR|-29.38|-66.8
+CZS|SBCZ|Cruzeiro Do Sul||BR|-7.6|-72.77
+GPB|SBGU|Guarapuava|Tancredo Thomas de Faria|BR|-25.39|-51.52
+LAJ|SBLJ|Lages||BR|-27.78|-50.28
+LAZ|SBLP|Bom Jesus Da Lapa||BR|-13.26|-43.41
+QSC|SDSC|São Carlos||BR|-21.88|-47.9
+ETR|SERO|Santa Rosa|Coronel Artilleria Victor Larrea|EC|-3.44|-79.98
+MTB|SKML|Montelíbano|Montelibano|CO|7.97|-75.43
+NQU|SKNQ|Nuquí|Reyes Murillo|CO|5.7|-77.28
+CIJ|SLCO|Cobija|Capitán Aníbal Arab|BO|-11.04|-68.78
+POJ|SNPD|Patos de Minas||BR|-18.67|-46.49
+BAZ|SWBC|Barcelos||BR|-0.98|-62.92
+JPR|SWJI|Ji-Paraná||BR|-10.87|-61.85
+SIG|TJIG|San Juan|Fernando Luis Ribas Dominicci|PR|18.46|-66.1
+OHH|UHSH|Okha||RU|53.52|142.89
+KWG|UKDR|Kryvyi Rih||UA|48.04|33.21
+ODY|VLOS|Oudomsay||LA|20.68|101.99
+NEU|VLSN|Xam Neua|Nathong|LA|20.42|104.07
+GBI|VOGB|Kalaburgi|Kalaburagi|IN|17.31|76.96
+HDK|VRBK|Kulhudhuffushi||MV|6.63|73.07
+NMF|VRDA|Maafaru||MV|5.82|73.47
+MUM|VRKM|Muli||MV|2.91|73.58
+FVM|VRMF|Fuvahmulah Island|Fuvahmulah|MV|-0.31|73.44
+VAM|VRMV|Maamigili|Villa|MV|3.47|72.84
+PRH|VTCP|Phrae||TH|18.13|100.16
+HHQ|VTPH|Hua Hin||TH|12.64|99.95
+HOX|VYHL|Hommalinn||MM|24.9|94.91
+DUM|WIBD|Dumai|Pinang Kampai|ID|1.61|101.43
+LLJ|WIPB|Lubuk Linggau|Silampari|ID|-3.28|102.92
+WLE|YMLS|Miles||AU|-26.88|150.25
+RVT|YNRV|Ravensthorpe||AU|-33.8|120.21
+DAX|ZUDX|Dazhou|Dachuan|CN|31.3|107.5
+BIU|BIBD|Bildudalur||IS|65.64|-23.55
+HFN|BIHN|Hornafjordur||IS|64.3|-15.23
+VEY|BIVM|Vestmannaeyjar||IS|63.42|-20.28
+DVK|CDK2|Diavik||CA|64.51|-110.29
+DAS|CFF4|Great Bear Lake||CA|66.7|-119.71
+YKG|CYAS|Kangirsuk||CA|60.03|-70.0
+YAY|CYAY|St. Anthony||CA|51.39|-56.08
+YBX|CYBX|Lourdes-De-Blanc-Sablon|Lourdes de Blanc Sablon|CA|51.44|-57.19
+YCO|CYCO|Kugluktuk||CA|67.82|-115.14
+YDL|CYDL|Dease Lake||CA|58.42|-130.03
+YHY|CYHY|Hay River|Merlyn Carter|CA|60.84|-115.78
+YUD|CYMU|Umiujaq||CA|56.54|-76.52
+YQH|CYQH|Watson Lake||CA|60.12|-128.82
+YSK|CYSK|Sanikiluaq||CA|56.54|-79.25
+YXZ|CYXZ|Wawa||CA|47.97|-84.79
+TID|DAOB|Tiaret|Bou Chekif|DZ|35.34|1.46
+LOO|DAUL|Laghouat||DZ|33.76|2.93
+TKD|DGTK|Sekondi-Takoradi|Takoradi|GH|4.9|-1.77
+HGO|DIKO|Korhogo||CI|9.39|-5.56
+SPY|DISP|San Pédro||CI|-6.66|4.75
+MIU|DNMA|Maiduguri||NG|11.86|13.08
+GAE|DTTG|Gabès|Matmata|TN|33.88|10.1
+KJK|EBKT|Wevelgem||BE|50.82|3.2
+OBF|EDMO|Oberpfaffenhofen||DE|48.08|11.28
+HEM|EFHF|Helsinki|Malmi|FI|60.25|25.04
+KAU|EFKA|Kauhava||FI|63.13|23.05
+VRK|EFVR|Varkaus||FI|62.17|27.87
+LYX|EGMD|Lydd||GB|50.96|0.94
+BYR|EKLS|Læsø||DK|57.28|11.0
+SKS|EKSP|Vojens|Skrydstrup|DK|55.23|9.26
+KVB|ESGR|Skövde||SE|58.46|13.97
+MXX|ESKM|Mora|Siljan|SE|60.96|14.51
+SQQ|EYSA|Šiauliai||LT|55.89|23.39
+FRW|FBFT|Francistown||BW|-21.16|27.47
+HLE|FHSH|Longwood|Saint Helena|SH|-15.96|-5.65
+OUR|FKKI|Batouri||CM|4.47|14.36
+MVR|FKKL|Maroua|Salak|CM|10.45|14.26
+AJN|FMCV|Ouani||KM|-12.13|44.43
+DUE|FNDU|Chitato|Dundo|AO|-7.4|20.82
+VPE|FNGI|Ngiva|Ngjiva Pereira|AO|-17.04|15.68
+SVP|FNKU|Kuito||AO|-12.4|16.95
+SPP|FNME|Menongue||AO|-14.66|17.72
+MSZ|FNMO|Namibe||AO|-15.26|12.15
+VHC|FNSA|Saurimo||AO|-9.69|20.43
+SZA|FNSO|Soyo||AO|-6.14|12.37
+OYE|FOGO|Oyem||GA|1.54|11.58
+VXC|FQLC|Lichinga||MZ|-13.27|35.27
+MNC|FQNC|Nacala||MZ|-14.49|40.71
+UEL|FQQL|Quelimane||MZ|-17.86|36.87
+MPA|FYKM|Mpacha|Katima Mulilo|NA|-17.63|24.18
+GOM|FZNA|Goma||CD|-1.67|29.24
+TTA|GMAT|Tan Tan||MA|28.45|-11.16
+OZG|GMAZ|Zagora||MA|30.32|-5.87
+MMO|GVMA|Vila do Maio|Maio|CV|15.16|-23.21
+BCO|HABC|Jinka|Baco|ET|5.75|36.56
+GOB|HAGB|Goba|Robe|ET|7.02|40.0
+ABK|HAKD|Kabri Dehar||ET|6.73|44.25
+MTF|HAMT|Mizan Teferi||ET|6.96|35.55
+WJR|HKWJ|Wajir||KE|1.73|40.09
+AKF|HLKF|Kufra||LY|24.18|23.31
+DOG|HSDN|Dongola||SD|19.15|30.43
+EBD|HSOB|Al-Ubayyid|El Obeid|SD|13.15|30.23
+WUU|HSWW|Wau||SS|7.73|27.98
+IRI|HTIR|Nduli|Iringa|TZ|-7.67|35.75
+SGX|HTSO|Songea||TZ|-10.68|35.58
+ARB|KARB|Ann Arbor|Municipal|US|42.22|-83.75
+AST|KAST|Astoria|Regional|US|46.16|-123.88
+AWM|KAWM|West Memphis|Municipal|US|35.14|-90.23
+AXN|KAXN|Alexandria|Chandler Field|US|45.87|-95.39
+BAD|KBAD|Bossier City|Barksdale Air Force Base|US|32.5|-93.66
+BKG|KBBG|Branson||US|36.53|-93.2
+BBW|KBBW|Broken Bow|Municipal|US|41.44|-99.64
+BDR|KBDR|Bridgeport|Igor I Sikorsky Memorial|US|41.16|-73.13
+BLH|KBLH|Blythe||US|33.62|-114.72
+DNV|KDNV|Danville|Vermilion Regional|US|40.2|-87.6
+EDC|KEDC|Austin|Executive|US|30.4|-97.57
+FOE|KFOE|Topeka|Forbes Field|US|38.95|-95.66
+GCN|KGCN|Grand Canyon|National Park|US|35.95|-112.15
+GGG|KGGG|Longview|East Texas Regional|US|32.38|-94.71
+GLR|KGLR|Gaylord|Regional|US|45.01|-84.7
+OXR|KOXR|Oxnard||US|34.2|-119.21
+RXE|KRXE|Rexburg|Madison County|US|43.83|-111.81
+SVC|KSVC|Silver City|Grant County|US|32.64|-108.16
+TAD|KTAD|Trinidad|Perry Stokes|US|37.26|-104.34
+OTK|KTMK|Tillamook||US|45.42|-123.81
+VQQ|KVQQ|Jacksonville|Cecil Field|US|30.22|-81.88
+WYS|KWYS|West Yellowstone|Yellowstone|US|44.69|-111.12
+ROZ|LERT|Rota|Naval Station|ES|36.65|-6.35
+SOZ|LFKS|Solenzara|Air Base|FR|41.92|9.41
+QIE|LFMI|Istres|Le Tubé|FR|43.52|4.92
+LME|LFRM|Le Mans|Arnage|FR|47.95|0.2
+MXN|LFRU|Morlaix|Ploujean|FR|48.6|-3.82
+DIJ|LFSD|Dijon|Bourgogne|FR|47.27|5.09
+EPL|LFSG|Épinal|Mirecourt|FR|48.33|6.07
+KSO|LGKA|Kastoria|National|GR|40.45|21.28
+KSJ|LGKS|Kasos||GR|35.42|26.91
+PEV|LHPP|Pécs-Pogány||HU|45.99|18.24
+QGY|LHPR|Győr|Pér|HU|47.62|17.81
+NSY|LICZ|Sigonella||IT|37.4|14.92
+CDF|LIDI|Cortina D'Ampezzo|Cortina|IT|46.57|12.12
+AVB|LIPA|Aviano|Air Base|IT|46.03|12.6
+GRS|LIRS|Grosetto|Grosseto|IT|42.76|11.07
+USQ|LTBO|Uşak||TR|38.68|29.47
+KCO|LTBQ|İzmit|Cengiz Topel Naval Air Station|TR|40.74|30.08
+PBR|MGPB|Puerto Barrios||GT|15.73|-88.58
+PAZ|MMPA|Poza Rica|El Tajín National|MX|20.6|-97.46
+CHX|MPCH|Changuinola|Cap Manuel Niño|PA|9.46|-82.52
+PMZ|MRPM|Palmar Sur||CR|8.95|-83.47
+SVU|NFNS|Savusavu||FJ|-16.8|179.34
+TRW|NGTA|Tarawa|Bonriki|KI|1.38|173.15
+AUQ|NTMN|Atuona||PF|-9.77|-139.01
+BMY|NWWC|Waala|Île Art|NC|-19.72|163.66
+WTZ|NZDT|Waikato|Whitiangā Airfield|NZ|-36.83|175.68
+JAA|OAJL|Jalal-Abad||AF|34.4|70.5
+KHT|OAKS|Khost||AF|33.33|69.95
+KHB|OHKB|Awali|Sakhir Air Base|BH|26.03|50.52
+GCH|OIAH|Gachsaran||IR|30.34|50.83
+AEU|OIBA|Abu Musa||IR|25.88|55.03
+BDH|OIBL|Bandar Lengeh||IR|26.53|54.82
+CQD|OIFS|Shahrekord||IR|32.3|50.84
+JYR|OIKJ|Jiroft||IR|28.73|57.67
+BHV|OPBW|Bahawalpur||PK|29.35|71.72
+GWD|OPGD|Gwadar||PK|25.23|62.33
+GIL|OPGT|Gilgit||PK|35.92|74.33
+RYK|OPRK|Rahim Yar Khan|Shaikh Zaid|PK|28.38|70.28
+SKZ|OPSK|Mirpur Khas|Sukkur|PK|27.72|68.79
+EIL|PAEI|Fairbanks|Eielson Air Force Base|US|64.67|-147.1
+GBH|PAGB|Galbraith Lake||US|68.48|-149.49
+NUI|PAQT|Nuiqsut||US|70.21|-151.01
+WRG|PAWG|Wrangell||US|56.48|-132.37
+ORV|PFNO|Noorvik|Robert Curtis Memorial|US|66.82|-161.02
+CXI|PLCH|Banana|Cassidy|KI|1.99|-157.35
+YAP|PTYA|Yap Island|Yap|FM|9.5|138.08
+TKN|RJKN|Tokunoshima||JP|27.84|128.88
+OKI|RJNO|Okinoshima|Oki|JP|36.18|133.32
+MYE|RJTQ|Miyakejima||JP|34.07|139.56
+SSN|RKSM|Seoul East|Seoul Ab|KR|37.45|127.11
+BAG|RPUB|Baguio City|Loakan|PH|16.38|120.62
+OMC|RPVO|Ormoc City|Ormoc|PH|11.06|124.57
+EUQ|RPVS|San Jose|Evelio Javier|PH|10.77|121.93
+RHD|SANH|Rio Hondo|Las Termas|AR|-27.47|-64.91
+VDM|SAVV|Viedma|Gobernador Castello|AR|-40.87|-63.0
+RSA|SAZR|Santa Rosa||AR|-36.59|-64.28
+CDJ|SBAA|Conceição Do Araguaia||BR|-8.35|-49.3
+BGX|SBBG|Bagé|Comandante Gustavo Kraemer|BR|-31.39|-54.11
+CFC|SBCD|Caçador||BR|-26.79|-50.94
+JMR|SBMI|Maricá||BR|-22.92|-42.83
+PHB|SBPB|Parnaíba|Prefeito Doutor João Silva Filho|BR|-2.89|-41.73
+PMG|SBPP|Ponta Porã||BR|-22.55|-55.7
+TMT|SBTB|Oriximiná|Trombetas|BR|-1.49|-56.4
+PAV|SBUF|Paulo Afonso||BR|-9.4|-38.25
+OCC|SECO|Coca|Francisco De Orellana|EC|-0.46|-76.99
+ESM|SETN|Tachina|General Rivadeneira|EC|0.98|-79.63
+ACD|SKAD|Acandí|Alcides Fernández|CO|8.52|-77.3
+BUN|SKBU|Buenaventura|Gerardo Tobar López|CO|3.82|-76.99
+CAQ|SKCU|Caucasia|Juan H White|CO|7.97|-75.2
+EBG|SKEB|El Bagre||CO|7.6|-74.81
+MMP|SKIO|Limón|Cicuco|CO|9.27|-74.65
+LQM|SKLG|Puerto Leguízamo|Caucaya|CO|-0.18|-74.77
+LMC|SKNA|La Macarena||CO|2.17|-73.79
+TME|SKTM|Tame|Gustavo Vargas|CO|6.45|-71.76
+VGZ|SKVG|Villa Garzón||CO|0.98|-76.61
+EEA|SNCP|Correia Pinto|Planalto Serrano Regional|BR|-27.63|-50.36
+RDC|SNDC|Redenção||BR|-8.03|-49.98
+DTI|SNDT|Diamantina||BR|-18.23|-43.65
+QGP|SNGN|Garanhuns||BR|-8.83|-36.47
+TFL|SNTO|Teófilo Otoni|Juscelino Kubitscheck|BR|-17.89|-41.51
+ATA|SPHZ|Anta|Comandante FAP German Arias Graziani|PE|-9.35|-77.6
+PIO|SPSO|Pisco|Capitán FAP Renán Elías Olivera|PE|-13.74|-76.22
+QCN|SSCN|Canela||BR|-29.37|-50.83
+ERM|SSER|Erechim||BR|-27.66|-52.27
+JCB|SSJA|Joaçaba|Santa Terezinha|BR|-27.17|-51.55
+QVB|SSUV|União Da Vitória||BR|-26.23|-51.07
+BNS|SVBI|Barinas||VE|8.62|-70.22
+CZE|SVCR|Coro|José Leonardo Chirinos|VE|11.41|-69.68
+CUM|SVCU|Cumaná|Aeropuerto Internacional Antonio José de Sucre|VE|10.45|-64.13
+LFR|SVLF|La Fría|Aeropuerto Internacional Francisco García de Hevia|VE|8.24|-72.27
+PYH|SVPA|Puerto Ayacucho|Aeropuerto Cacique Aramare|VE|5.62|-67.61
+SXO|SWFX|São Félix Do Araguaia||BR|-11.63|-50.69
+GRP|SWGI|Gurupi||BR|-11.74|-49.13
+BXH|UAAH|Balkhash||KZ|46.89|75.0
+USJ|UAAL|Usharal||KZ|46.2|80.83
+SUI|UGSS|Sukhumi|Dranda|GE|42.86|41.13
+UKX|UITT|Ust-Kut||RU|56.86|105.73
+UDJ|UKLU|Uzhhorod||UA|48.63|22.26
+HTG|UOHH|Khatanga||RU|71.98|102.49
+RMZ|USTJ|Tobolsk|Remezov|RU|58.06|68.35
+MOK|UTNM|Muynak||UZ|43.76|59.03
+RBZ|UTSH|Shakhristabz||UZ|39.07|66.75
+OMN|UTTZ|Zomin||UZ|40.01|68.41
+IYO|UZSR|Sariasiya||UZ|38.41|67.96
+AVR|VAAM|Amravati||IN|20.81|77.72
+IXK|VAKS|Keshod||IN|21.32|70.27
+IXI|VELR|Lilabari|North Lakhimpur|IN|27.3|94.1
+RRK|VERK|Rourkela||IN|22.26|84.81
+HWR|VIHX|Halwara|Ludhiana|IN|30.75|75.63
+LUH|VILD|Ludhiana||IN|30.85|75.95
+BOR|VLBK|Bokeo Province|Bokeo|LA|20.32|100.17
+MEY|VNMG|Meghauli||NP|27.58|84.23
+PPL|VNPL|Phaplu||NP|27.52|86.58
+RJB|VNRB|Rajbiraj||NP|26.52|86.75
+TMI|VNTR|Tumling Tar||NP|27.32|87.19
+IXX|VOBR|Chidri|Bidar|IN|17.9|77.47
+RUL|VRQM|Maavarulu||MV|21.2|73.51
+HGN|VTCH|Mae Hong Son||TH|19.3|97.97
+MNU|VYMM|Mawlamyine||MM|16.44|97.66
+SWQ|WADS|Sumbawa|Besar|ID|-8.49|117.41
+PSJ|WAFP|Poso|Kasiguncu|ID|-1.42|120.66
+WMX|WAJW|Wamena||ID|-4.1|138.96
+MWS|WAMP|Morowali|Indonesia Industrial Park|ID|-2.8|122.14
+DHX|WARD|Kediri|Dhoho|ID|-7.76|111.95
+SUP|WART|Sumenep|Trunojoyo|ID|-7.02|113.89
+WNI|WAWD|Wangi|Bandar Udara Matahora|ID|-5.32|123.58
+RAQ|WAWR|Muna Regency|Bandar Udara Sugimanuru|ID|-4.76|122.57
+LMU|WIDL|Bukit Padi|Letung|ID|2.96|105.75
+SIQ|WIDS|Pasirkuning|Dabo|ID|-0.48|104.58
+KTG|WIOK|Ketapang||ID|-1.82|109.96
+MWK|WIOM|Matak|Tarempa|ID|3.35|106.26
+BUU|WIPI|Muara Bungo||ID|-1.13|102.14
+MEQ|WITC|Peureumeue|Seunagan|ID|4.25|96.22
+LSW|WITM|Lhok Seumawe|Malikus Saleh|ID|5.23|96.95
+AUT|WPAT|Atauro||TL|-8.21|125.62
+GYL|YARG|Lake Argyle|Argyle|AU|-16.64|128.45
+BCI|YBAR|Barcaldine||AU|-23.57|145.31
+BKQ|YBCK|Blackall||AU|-24.43|145.43
+CCL|YCCA|Chinchilla||AU|-26.77|150.62
+MNG|YMGD|Maningrida||AU|-12.06|134.23
+WMB|YWBL|Warrnambool||AU|-38.29|142.45
+XYI|ZJYX|Yongxing|Sansha|CN|16.83|112.34
+HBQ|ZLHB|Haibei|Qilian|CN|38.01|100.64
+DEJ|ZUDJ|Guizhou|Tongren Dejiang|CN|28.13|108.16
+KGT|ZUKD|Kangding||CN|30.16|101.73
+APJ|ZUPL|Burang|Ali Pulan|CN|30.39|81.14
+HJB|ZWHJ|Xinjiang|Hejing Bayinbuluke|CN|42.98|83.97
+NLT|ZWNL|Nalati|Xinyuan|CN|43.43|83.38
+DTU|ZYDU|Wudalianchi|Dedu|CN|48.45|126.13

@@ -19,7 +19,7 @@ import * as moves from './moves.js';
 import { makeAccount } from './account.js';
 import { makeRemind, save } from './remind.js';
 import { makeMarks, pin } from './marks.js';
-import { search, satNamed, loadTowns, townsReady, townAt } from './search.js';
+import { search, satNamed, loadTowns, loadPorts, townsReady, townAt } from './search.js';
 import { zoneCity } from './zone.js';
 import { pull } from './pull.js';
 import { tr, town, lang, locale } from './tongue.js';
@@ -419,7 +419,7 @@ let upWas = []; function upThings() {
   const south = (S.over || []).filter((o) => !had.has(o.i) && o.up / o.km > Math.sin(TV * E.RAD) && /^(tv|weather)$/.test(KINDS[S.sats.flag[o.i] & 127])).map((o) => ({ i: o.i, r: satHere(o.i, t), k: KINDS[S.sats.flag[o.i] & 127] })).filter((o) => Math.abs(o.r.high - 35786) < 150), tv = south.filter((o) => o.k === 'tv'), a0 = Math.min(...tv.map((o) => o.r.az)), wide = Math.max(...tv.map((o) => o.r.az)) - a0 + .01, bins = [];
   for (const o of tv) { const b = Math.floor((o.r.az - a0) / wide * 6); if (!bins[b] || o.r.alt > bins[b].r.alt) bins[b] = o; } bins.push(south.filter((o) => o.k === 'weather').sort((a, b) => b.r.alt - a.r.alt)[0]);
   for (const o of bins) if (o) sat(o.i, o.r, { sub: tr('{0} high, {1.in}, {2}° up', highText(o.r.high), W.wind(o.r.az), Math.round(o.r.alt)) });
-  for (const i of [...S.stations, S.hubble]) if (i >= 0 && !had.has(i)) { const r = satHere(i, t); if (r) sat(i, r, { off: true, sub: tr('Flies here, but it is {0} from you now', W.far(r.km)) }); }
+  for (const i of [...S.stations, S.hubble]) if (i >= 0 && !had.has(i)) { const r = satHere(i, t); if (r) sat(i, r, all.look.some((o) => o.i === i) ? { on: true } : { off: true, sub: tr('Flies here, but it is {0} from you now', W.far(r.km)) }); } // low in the sky one can see it too
   for (const o of all.planes.filter((q) => q.r.km < 60).slice(0, 12)) { const w = W.planeWords(o.p), what = [o.p.to ? tr('To {0}', air.townOf(o.p.to)) : w.flight, highText(o.r.m / 1000)]; out.push({ id: o.id, thing: planeThing(o.p), title: w.title, sub: o.head ? tr('{0}, {1} high, over you', ...what) : tr('{0}, {1} high, {2} away', ...what, W.far(o.r.ground)), km: o.r.m / 1000, on: o.head, go: { kind: 'plane', hex: o.hex }, at: (q) => { const r = E.planeLook(o.p, new Date(q), S.spot); return { ...side(r), deg: facing(o.p, r) }; } }); }
   return upWas = out;
 }
@@ -698,6 +698,8 @@ function find() {
       const w = satTitle(i), r = many || w.phone ? satHere(i, now()) : null, up = !r || r.alt > 0; return { pic: inside(S.things[i], 60, 44), name: w.title, sub: w.off ? w.what : up ? (many && r ? W.whereWords(r) : w.what) : `${W.first(w.what)} ${tr('Below your horizon')}.`, go: () => select({ kind: 'sat', i }, true) };
     },
     town: (t, name, land) => ({ pic: pin().el, name, sub: only ? land : tr("{0}. See what's above it", land), go: to(t.lat, t.lon, 12.5, 'town', t.en) }),
+    port: (a, land) => ({ pic: el('b', 'gate', a.code), name: a.name ? a.n : tr('{0} airport', a.n), sub: only ? land : tr('{0}. See the planes there', land), go: () => { if (!only) { tab('planes'); stand(a.lat, a.lon, a.n); } flyTo({ center: [a.lon, a.lat], zoom: across(70, a.lat), duration: 1700 }); } }),
+    land: only ? null : (name, where) => ({ pic: inside(planeThing({ type: 'A320' }), 60, 40), name, sub: tr('See the planes over it'), go: () => { const b = where(), f = free(), fit = Math.log2(Math.min(f.w / b.w, f.h / b.h) / 1.25 * 40075 * Math.cos(b.lat * E.RAD) / 512), least = planeFrom() + .4; tab('planes'); S.touched = true; flyTo({ center: fit < least ? [b.big.lon, b.big.lat] : [b.lon, b.lat], zoom: E.clamp(fit, least, 9), duration: 1700 }); } }), // too large for the screen: its largest town in the middle
     point: (a, b) => ({ pic: pin().el, name: `${a}, ${b}`, sub: tr('This exact point'), go: to(a, b, 15, 'typed', '') }),
   });
   ol.replaceChildren(); if (found.close || found.note) ol.append(el('li', found.note ? 'note' : 'dim', found.note || tr('Nothing is called exactly that. These come close:')));
@@ -748,7 +750,7 @@ const ICON = { // drawn for this page: filled shapes, no outlines
   theme: 'M10 1.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17Zm0 2.700v11.600a5.800 5.800 0 0 1 0-11.600Z',
 };
 const stand = (lat, lon, name, how = 'town') => { setSpot(lat, lon, 0, how, null, name); select(null); if (page !== 'planes') tab('sats'); home(); }; // the sky above another place: its page comes too, from wherever one was
-const openSearch = () => { $('#search').showModal(); listen(); $('#q').focus(); $('#q').select(); loadTowns().then(find); };
+const openSearch = () => { $('#search').showModal(); listen(); $('#q').focus(); $('#q').select(); loadTowns().then(find); loadPorts().then(find); };
 function controls() {
   for (const [id, k, f] of [['find', 'find', openSearch], ['t-me', 'me', toMe], ['t-far', 'far', () => toFar()], ['t-in', 'in', () => earth.map.zoomIn()], ['t-out', 'out', () => earth.map.zoomOut()], ['look-2', 'theme', () => theme.set(theme.now === 'light' ? 'dark' : 'light')]]) { const b = $('#' + id); b.prepend(draw(ICON[k], '0 0 20 20').s); b.onclick = () => { if (id[0] === 't') { S.touched = true; left = null; } f(); }; }
   for (const b of [$('#look'), $('#look-1')]) { const a = draw(ARROW).s; a.setAttribute('width', 19); a.setAttribute('height', 19); b.prepend(a); b.onclick = () => lookUp(null); }

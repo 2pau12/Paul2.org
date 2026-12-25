@@ -742,6 +742,8 @@ CALLED = {"FCO": "Fiumicino", "CRL": "Charleroi", "JFK": "Kennedy", "YUL": "Trud
 
 def town_of(code, text, land):
     s = re.split(r"\s*[,/(]", text)[0].strip()
+    if s == "Roma" and land != "IT":  # one is in Australia
+        return s
     if land in ("GR", "ES", "PT", "ID", "IR", "SC", "TC", "HN", "MP", "WF"):  # "Kos Island", "Denpasar-Bali Island"
         s = re.sub(r"(?:-[A-Z]\w+)? Island$", "", s)
     return TOWNS.get(code) or TOWNS.get(s) or s.replace(" De ", " de ")

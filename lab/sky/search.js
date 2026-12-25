@@ -44,6 +44,42 @@ function findTowns(q, T) { // T: how both sides are compared, same or tight
   return hit.sort((a, b) => a.r - b.r || a.i - b.i);
 }
 
+/* ---------- countries: known by their towns ---------- */
+const ALSO = { US: 'usa|america|states', GB: 'uk|england|great britain|scotland|wales', NL: 'holland', CZ: 'czech republic', TR: 'turkey', AE: 'uae|emirates', KR: 'south korea', KP: 'north korea', CI: 'ivory coast', MM: 'burma', MK: 'macedonia', CD: 'congo', VA: 'vatican' };
+let lands = null; const english = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return names; } })();
+function findLands(q, T) {
+  if (!names || !towns) return []; if (!lands) lands = [...new Set(towns.map((t) => t.c))].map((c) => ({ c, name: country(c), k: [country(c), english.of(c), ...(ALSO[c] || '').split('|')].filter(Boolean).map(loose) }));
+  return lands.map((l) => ({ ...l, r: Math.min(...l.k.map((k) => { const f = fits(T(k), q); return f < 0 ? 9 : f; })) })).filter((l) => l.r < 3).sort((a, b) => a.r - b.r).slice(0, 2);
+}
+// Where it is, without the few towns far out: Hawaii, the Canary Islands. w and h in km, big: its largest town.
+function around(c) {
+  const l = towns.filter((t) => t.c === c && !t.part), o = l[0], x = l.map((t) => (t.lon - o.lon + 540) % 360 - 180).sort((a, b) => a - b), y = l.map((t) => t.lat).sort((a, b) => a - b), n = Math.floor(l.length * .06), m = l.length - 1 - n, lat = (y[n] + y[m]) / 2;
+  return { lat, lon: o.lon + (x[n] + x[m]) / 2, w: (x[m] - x[n]) * 111.2 * Math.cos(lat * Math.PI / 180), h: (y[m] - y[n]) * 111.2, big: o };
+}
+
+/* ---------- airports: data/ports.txt, the busiest first ---------- */
+const NICK = { OTP: 'otopeni', BBU: 'baneasa', BRU: 'zaventem', ZRH: 'kloten', OSL: 'gardermoen', HEL: 'vantaa', MUC: 'erding', EIN: 'welschap', LEJ: 'schkeuditz', SXF: 'schonefeld', CLJ: 'someseni' };
+const AIR = /\b(airports?|flughafen|flugplatz|luchthaven|vliegveld|aeroport(ul)?|aeropuerto|aeroporto)\b( (de|du|d'|din|von|van|of)\b ?)?/; // "airport london", "flughafen berlin", "aeroport de nice"
+let ports = null, fetched = null;
+export function loadPorts() {
+  return fetched = fetched || fetch('data/ports.txt').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then((text) => {
+    const keys = soft(text).split('\n');
+    ports = text.trim().split('\n').map((l, i) => { const [code, , at, name, c, lat, lon] = l.split('|'), k = keys[i].split('|'), n = own(at, c), full = (x) => (name ? `${x} ${name}` : x); return { code, name, n: full(n), c, lat: +lat, lon: +lon, codes: k.slice(0, 2), at: n === at ? [k[2]] : [k[2], loose(n)], k: [...(name ? [`${k[2]} ${k[3]}`, k[3], loose(full(n))] : []), NICK[code] || ''] }; });
+  }).catch(() => { fetched = null; });
+}
+const beside = (t, a) => Math.abs(a.lat - t.lat) < .7 && Math.abs((a.lon - t.lon) * Math.cos(a.lat * Math.PI / 180)) < .7; // not more than 80 km
+function findPorts(q, T, most) {
+  const hit = []; (ports || []).forEach((a, i) => { // .5: the town is called exactly that, then all its airports come right after it
+    let r = a.codes.includes(q) ? (i < 700 ? 0 : 1) : 9; const see = (k, town) => { const f = fits(T(k), q); if (f >= 0 && f < 3) r = Math.min(r, town && !f ? .5 : f); }; for (const k of a.k) see(k); for (const k of a.at) see(k, true); if (r < 9) hit.push({ a, r, i });
+  });
+  hit.sort((a, b) => a.r - b.r || a.i - b.i); return hit.slice(0, hit.length && hit[0].r === .5 ? most * 2 : most);
+}
+// "flughafen münchen", "airport brussels": also the ones around the town, whatever people call it and whatever is on the airport's own sign
+function portsOf(q, T) {
+  const hit = findPorts(q, T, 6), t = findTowns(q, T)[0]; if (!t || t.r > 1) return hit;
+  (ports || []).forEach((a) => { if (beside(t.t, a) && !hit.some((h) => h.a === a)) hit.push({ a, r: 2 }); }); return hit.slice(0, 8);
+}
+
 /* ---------- satellites: by the name in the catalogue, the name on this page, or the number ---------- */
 let book = null, of = null;
 // What people call them, by number. At Spire the staff may choose the names, and somebody wrote ketchup without the t.
@@ -69,7 +105,7 @@ export function satNamed(text, { S, title, skip, family }) {
 
 /* ---------- the list ---------- */
 // parts: what the page knows. Each row: { r: how well it fits, big: people are likely to mean it, pic, name, sub, go }
-export function search(text, { S, title, skip, family, planes, rockets, sat, town, point, only }) {
+export function search(text, { S, title, skip, family, planes, rockets, sat, town, port, land, point, only }) {
   const at = text.trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)$/); if (at) { const a = +at[1].replace(',', '.'), b = +at[2].replace(',', '.'); if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return { list: [point(a, b)] }; }
   let note = ''; const look = (raw, T = same) => {
     const q = T(loose(raw)), out = [], many = !only && S.sats && all(q, family); note = many ? many.note : ''; if (q.length < (T === same ? 2 : 4)) return out; const short = q.length < 3 ? 1 : 3; // two letters: only beginnings
@@ -78,7 +114,10 @@ export function search(text, { S, title, skip, family, planes, rockets, sat, tow
       some(planes, 4); some(rockets, 3); // a plane that flies to Paris comes after Paris
       if (many) many.list.forEach((i) => out.push({ r: 0, w: 0, ...sat(i, true) })); else if (S.sats) findSats(S, T(meant(q)), title, skip, T).filter((h) => h.r <= short).slice(0, 6).forEach((h) => out.push({ r: h.r, w: h.first ? 0 : h.big ? 1 : 3, ...sat(h.i) }));
     }
-    let n = 0; for (const h of findTowns(q, T)) { if (h.r > short || n >= (only ? 10 : 6) || (h.r > 1 && n > 3)) break; n++; out.push({ r: h.r, w: h.i < 400 ? 1 : 2, ...town(h.t, h.name, country(h.t.c)) }); }
+    const air = port && AIR.test(q) && q.replace(AIR, ' ').trim(); if (air) { portsOf(air, T).forEach((h) => out.push({ r: h.r, w: 0, ...port(h.a, country(h.a.c)) })); if (out.length) return out; }
+    const seen = []; for (const h of findTowns(q, T)) { const n = seen.length, w = h.i < 400 ? 1 : 2; if (h.r > short || n >= (only ? 10 : 6) || (h.r > 1 && n > 3)) break; seen.push({ t: h.t, at: h.r * 10 + w }); out.push({ r: h.r, w, ...town(h.t, h.name, country(h.t.c)) }); }
+    if (land && short > 1) findLands(q, T).forEach((l) => out.push({ r: l.r, w: 1.2, ...land(l.name, () => around(l.c)) })); // Paris before Paraguay
+    if (port && short > 1) findPorts(q, T, 3).forEach((h) => { const t = seen.find((x) => beside(x.t, h.a)); out.push({ r: h.r, w: Math.max(2.1, t ? t.at + .1 - h.r * 10 : 0), ...port(h.a, country(h.a.c)) }); }); // the town first, then its airports
     return out.map((o, i) => [o.r * 10 + o.w, i, o]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((o) => o[2]).slice(0, many ? 24 : 14);
   };
   let list = look(text); if (!list.length || list[0].r > 2) { const l = look(text, tight); if (l.length && (!list.length || l[0].r < 2)) list = l; } if (list.length) return { list, note }; // "laquila" is L'Aquila before it is a piece of Villaquilambre

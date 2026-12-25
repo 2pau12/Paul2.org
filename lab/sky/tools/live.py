@@ -62,8 +62,9 @@ def wide(name, *place, seconds=8):
         time.sleep(j["wait"] / 1000)
 
 
-for p in ("/", "/app.js", "/app.css", "/theme.js", "/art/earth-day-small.webp", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/plane.html", "/de/helicopter.html", "/station.html", "/fr/starlink.html", "/light.html", "/near.js", "/above.js", "/tonight.js", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
+for p in ("/", "/app.js", "/app.css", "/theme.js", "/art/earth-day-small.webp", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/plane.html", "/de/helicopter.html", "/station.html", "/fr/starlink.html", "/light.html", "/rocket.html", "/nl/eclipse.html", "/astronauts.html", "/near.js", "/above.js", "/tonight.js", "/liftoff.js", "/eclipse.js", "/shadow.js", "/crew.js", "/data/below.json", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
     ask(p)
+ask("/live/crew.json", "who is in space, asked in the last twelve hours", lambda code, body: code == 200 and time.time() - json.loads(body)["made"] / 1000 < 43200)
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)
 ask("/now/oops", "a fault is taken (tools/oops.py shows it ten minutes later)", data=b'{"what":"test of the live check","at":"","page":"/"}')
 wide("a phone over Germany", 51.1, 10.2, 4, 5.5)

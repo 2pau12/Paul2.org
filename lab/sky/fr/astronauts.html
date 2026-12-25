@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr" data-page="astronauts">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; child-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://oradaro.goatcounter.com; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://oradaro.com/fr/astronauts.html">
+<link rel="alternate" hreflang="en" href="https://oradaro.com/astronauts.html">
+<link rel="alternate" hreflang="de" href="https://oradaro.com/de/astronauts.html">
+<link rel="alternate" hreflang="nl" href="https://oradaro.com/nl/astronauts.html">
+<link rel="alternate" hreflang="fr" href="https://oradaro.com/fr/astronauts.html">
+<link rel="alternate" hreflang="ro" href="https://oradaro.com/ro/astronauts.html">
+<link rel="alternate" hreflang="x-default" href="https://oradaro.com/astronauts.html">
+<meta name="theme-color" content="#000000">
+<title>Combien de personnes sont dans l’espace en ce moment ?</title>
+<meta name="description" content="Le plus souvent dix : sept dans la Station spatiale internationale et trois dans la station chinoise Tiangong. Tous les noms, pays et jours dans l’espace, et une carte en direct qui montre où sont les deux stations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oradaro.com/fr/astronauts.html">
+<meta property="og:title" content="Combien de personnes sont dans l’espace en ce moment ?">
+<meta property="og:description" content="Le plus souvent dix : sept dans la Station spatiale internationale et trois dans la station chinoise Tiangong. Tous les noms, pays et jours dans l’espace, et une carte en direct qui montre où sont les deux stations.">
+<meta property="og:image" content="https://oradaro.com/art/crew-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><a href="./">Retour à la carte</a></header>
+<main>
+<h1>Combien de personnes sont dans l’espace en ce moment ?</h1>
+<p class="lead">Qui elles sont, depuis combien de temps elles sont là-haut, et ce qui se trouve en dessous d’elles en ce moment.</p>
+<section id="live">
+<h2 id="live-h">Comptage en cours.</h2>
+<canvas id="world" role="img" aria-label="Carte du monde avec les deux stations spatiales, jour et nuit"></canvas>
+<p id="flown"></p>
+<div id="crews"></div>
+<div id="up" class="more" hidden><h2>Qui monte ensuite ?</h2><ol id="up-l"></ol></div>
+<div id="see" class="more"><h2>Peux-tu les voir de chez toi ?</h2>
+<p id="near"><i></i><span id="near-t">Nous cherchons ta région</span><button id="here" type="button">Ma position exacte</button></p>
+<p id="near-m" role="status"></p>
+<p id="see-s"></p>
+<form id="town"><input id="town-q" type="text" placeholder="Ta ville" aria-label="Ta ville" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></form>
+<p id="town-m" role="status"></p>
+<ol id="town-l"></ol>
+</div>
+<noscript><p>La liste en direct a besoin de JavaScript.</p></noscript>
+<p id="from"><span id="asked"></span> Personnes et vols : Launch Library 2 de The Space Devs. Orbites : CelesTrak. Images de la Terre : NASA. Contours : Natural Earth.</p>
+</section>
+<a class="go" href="fr/station.html">Quand puis-je voir la station spatiale ?</a>
+
+<h2>Pourquoi sont-elles le plus souvent dix ?</h2>
+<p>Parce que deux stations spatiales sont habitées : sept personnes vivent dans la Station spatiale internationale et trois dans Tiangong, la station chinoise. Quand un nouvel équipage prend la relève, l’ancien reste encore quelques jours, et elles sont alors plus nombreuses. Le record est de 19 personnes, en septembre 2024.</p>
+
+<h2>Depuis quand y a-t-il toujours quelqu’un là-haut ?</h2>
+<p>Depuis le 31 octobre 2000. Ce jour-là, le premier équipage de la Station spatiale internationale a décollé, et l’espace n’a plus jamais été vide depuis. En tout, plus de 700 personnes sont déjà montées à plus de 100 kilomètres.</p>
+
+<h2>Combien de temps restent-elles ?</h2>
+<p>Le plus souvent six à huit mois, parfois une année entière. Le plus long vol a duré 437 jours : le médecin russe Valeri Poliakov les a passés dans la station Mir, jusqu’en mars 1995.</p>
+
+<h2>Pourquoi flottent-elles ?</h2>
+<p>Pas parce qu’il n’y a pas de gravité : à 420 kilomètres d’altitude, elle vaut encore près de neuf dixièmes de ce qu’elle est au sol. La station tombe sans arrêt, mais elle va si vite, presque 28 000 kilomètres à l’heure, qu’elle tombe toujours à côté de la Terre. Et tout le monde à bord tombe avec elle.</p>
+
+<h2>Qui est compté ici ?</h2>
+<p>Toutes les personnes qui tournent en ce moment autour de la Terre ou qui sont encore plus loin. Les touristes qui ne montent que quelques minutes ne comptent pas : ils sont redescendus avant qu’une liste le sache. La liste est tenue à la main par The Space Devs, et notre serveur la redemande à quelques heures d’intervalle. Après un lancement ou un atterrissage, le nombre peut donc avoir un peu de retard.</p>
+
+<h2>Le ciel dans ta chambre</h2>
+<p>Sur une télé, une vieille tablette ou un téléphone, Oradaro montre en grosses lettres les avions au-dessus de toi et te dit quand la station spatiale revient. Un bouton en fait tout ton ciel : les étoiles, la station spatiale et les avions, tels qu’ils sont vraiment à ce moment-là. C’est gratuit pendant le test.</p>
+<div class="rooms">
+<a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>En grosses lettres</b>Toujours l’avion au-dessus de toi</a>
+<a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Parmi les étoiles</b>Tous les avions autour de toi</a>
+</div>
+
+<h2>D’autres questions</h2>
+<ul class="asks">
+<li><a href="fr/plane.html">Quel avion passe au-dessus de moi en ce moment ?</a></li>
+<li><a href="fr/helicopter.html">Quel hélicoptère passe au-dessus de moi en ce moment ?</a></li>
+<li><a href="fr/station.html">Quand voir l’ISS dans le ciel ce soir ?</a></li>
+<li><a href="fr/starlink.html">Une file de lumières dans le ciel : c’était Starlink ?</a></li>
+<li><a href="fr/light.html">C’était quoi, cette lumière dans le ciel ?</a></li>
+<li><a href="fr/rocket.html">Quand décolle la prochaine fusée ?</a></li>
+<li><a href="fr/eclipse.html">Éclipse de Soleil du 2 août 2027 : que verras-tu ?</a></li>
+</ul>
+
+<h2>Bon à savoir</h2>
+<p>Ton lieu reste sur cet appareil, et ton appareil calcule lui-même quand les stations passent au-dessus de toi. <a href="fr/privacy.html">Tes données</a></p>
+</main>
+<footer><a href="./">Carte</a><a href="fr/privacy.html">Tes données</a><a href="fr/rules.html">Règles</a><a href="fr/credits.html">Sources et licences</a><a href="mailto:contact@paul2.org">contact@paul2.org</a></footer>
+<nav id="tongues"><a href="astronauts.html" lang="en" hreflang="en">English</a><a href="de/astronauts.html" lang="de" hreflang="de">Deutsch</a><a href="nl/astronauts.html" lang="nl" hreflang="nl">Nederlands</a><b lang="fr">Français</b><a href="ro/astronauts.html" lang="ro" hreflang="ro">Română</a></nav>
+<script type="module" src="page.js"></script>
+<script type="module" src="crew.js"></script>
+<script type="module" src="count.js"></script>
+</body>
+</html>

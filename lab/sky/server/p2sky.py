@@ -1437,6 +1437,39 @@ def get_launches():
     say("launches:", len(out))
 
 
+def get_crew():
+    """Who is in space right now, on which station, and who flies up next. Three questions to the library that knows the rockets."""
+    def ask(q):
+        asked_launches.append(time.time())  # they count among the 15 an hour
+        s, b, _ = get("https://ll.thespacedevs.com/2.3.0/" + q, timeout=60)
+        if s != 200:
+            raise RuntimeError(f"Launch Library answered {s} about the crews")
+        return json.loads(b)["results"]
+
+    def days(x):  # "P254DT12H24M37S"
+        m = re.match(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?)?", x or "")
+        return round(int(m[1] or 0) + int(m[2] or 0) / 24, 1) if m else 0
+    ms = lambda x: int(datetime.fromisoformat(x.replace("Z", "+00:00")).timestamp() * 1000)  # noqa: E731
+    at, people, up = {}, [], []
+    for x in ask("expeditions/?is_active=true&mode=detailed&limit=10"):
+        for c in x.get("crew") or []:
+            at[c["astronaut"]["id"]] = {4: "ISS", 18: "Tiangong"}.get(x["spacestation"]["id"]) or x["spacestation"]["name"]
+    for p in ask("astronauts/?in_space=true&mode=normal&limit=60"):
+        if (p.get("type") or {}).get("name") == "Non-Human" or not p.get("last_flight"):  # the doll in the car and the dog Laika are on that list, too
+            continue
+        people.append({"n": p["name"], "of": [[c["alpha_2_code"], c["name"]] for c in p.get("nationality") or [] if re.fullmatch("[A-Z]{2}", c.get("alpha_2_code") or "")],
+                       "up": ms(p["last_flight"]), "f": p.get("flights_count") or 0, "all": days(p.get("time_in_space")), "at": at.get(p["id"], "")})
+    if not 2 <= len(people) <= 60:  # since 2000 there have always been two at least
+        raise ValueError(f"{len(people)} people in space can't be right")
+    for r in ask("launches/upcoming/?is_crewed=true&mode=detailed&limit=5"):
+        if ((r.get("mission") or {}).get("orbit") or {}).get("name") == "Suborbital":  # up and down again within minutes
+            continue
+        who = [c["astronaut"]["name"] for s in (r.get("rocket") or {}).get("spacecraft_stage") or [] for c in s.get("launch_crew") or [] if c.get("astronaut")]
+        up.append({"n": r["name"].split(" | ")[-1], "t": ms(r["net"]), "exact": (r.get("net_precision") or {}).get("abbrev") or "", "who": who})
+    put(os.path.join(LIVE, "crew.json"), json.dumps({"made": int(time.time() * 1000), "list": people, "next": up}, ensure_ascii=False, separators=(",", ":")).encode())
+    say("people in space:", len(people))
+
+
 def get_about():
     """Who sent up each satellite, when and from where. CelesTrak's catalogue, once a day."""
     s, b, _ = get("https://celestrak.org/pub/satcat.csv", timeout=120)
@@ -2193,6 +2226,20 @@ def about_job():
         get_about()
 
 
+def crew_job():
+    """Every three hours, but not around a launch: then launches_job needs its questions."""
+    now = time.time()
+    if age("crew.json") < 3 * 3600 - 60 or sum(now - t < 3600 for t in list(asked_launches)) > 7:
+        return
+    try:
+        with open(os.path.join(LIVE, "launches.json")) as f:
+            if any(-3600 < now - x["t"] / 1000 < (10800 if x.get("state") == "Hold" else 3600) for x in json.load(f)["list"] if x["exact"] in ("SEC", "MIN")):
+                return
+    except (OSError, ValueError, KeyError):
+        pass
+    get_crew()
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version, sys_version, protocol_version = "p2sky", "", "HTTP/1.1"
     disable_nagle_algorithm = True  # an answer goes out at once, not 40 ms later
@@ -2363,6 +2410,7 @@ def main():
     every(600, sats_job, 1)
     every(120, launches_job, 3)
     every(3600, about_job, 45)
+    every(600, crew_job, 60)
     every(3600, ways_job, 15)
     every(30, mark_regions, 20)
     every(4, ahead, 25)

@@ -17,6 +17,16 @@ for v in range(2, 10):
     with open(to + "/share.js", encoding="utf-8") as f:
         text = f.read()
     p2sky.put(to + "/share.js", f"{text}\nexport const VERSION = {v};\n".encode())
+    with open(to + "/theme.js", encoding="utf-8") as f:
+        theme = f.read()
+    was = "    location.reload();\n"
+    assert theme.count(was) == 1
+    how = {4: "location.reload()", 5: "location.reload()", 6: "", 7: "", 8: "location.replace(location.href)", 9: "location.replace(location.href)"}.get(v)
+    if how:
+        theme = theme.replace(was, f"    const go = () => setTimeout(() => {how}, 100); if (document.readyState === 'complete') go(); else addEventListener('load', go);\n")
+    elif how == "":
+        theme = theme.replace(was, "    location.replace(location.href);\n")
+    p2sky.put(to + "/theme.js", theme.encode())
     p2sky.own_address(to)
     if last:
         p2sky.keep_addresses(last, to)

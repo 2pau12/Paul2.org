@@ -455,13 +455,17 @@ def board():
     crashes()
 
 
+def address(name, lang):
+    return f"/{name}.html" if lang == "en" else f"/{lang}/{name}.html"
+
+
 def questions():
     """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
     look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, page: document.documentElement.dataset.page, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
     fresh("/plane.html", 300)
     for name, lang in QUESTIONS.items():
         if name != "plane":
-            there(f"/{lang}/{name}.html")
+            there(address(name, lang))
         step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["page"] == name and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
     tour("like somebody who only looks around")
     there("/station.html")
@@ -478,6 +482,9 @@ def questions():
     there("/astronauts.html")
     step("The people in space and the small world", "await until(() => document.querySelector('.crew dl:not([hidden])'), 90000); const c = document.querySelector('#world'), was = words('#flown'), ink = c.toDataURL().length; await nap(4000); return { head: words('#live-h'), people: document.querySelectorAll('.crew li').length, facts: words('.crew dl'), was, now: words('#flown'), ink, size: [c.clientWidth, c.clientHeight, c.width, c.height], see: words('#see-s'), wrong };",
          lambda x: x["people"] > 1 and str(x["people"]) in x["head"] and x["was"] != x["now"] and x["ink"] > 90000 and x["see"] and x["wrong"] == [], 150)
+    there("/beluga.html")
+    step("The last flights of the Belugas once more", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(2500); const a = document.querySelector('#again'), at = () => ['#again', '#ways', '#flown'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)).join(); if (a.hidden) return { flies: true, head: words('#live-h'), wrong }; const was = [words('#live-h'), at()], button = Math.round(a.getBoundingClientRect().bottom), seen = new Set(), places = new Set(); a.click(); let n = 0, on = true; const t = performance.now(); requestAnimationFrame(function f() { n++; if (on) requestAnimationFrame(f); }); while (performance.now() - t < 8000) { seen.add(words('#live-h')); places.add(at()); await nap(120); } on = false; const m = document.querySelector('#ways').getBoundingClientRect(), v = visualViewport; return { was, button, pace: Math.round(n / 8), seen: [...seen], say: words('#live-s'), places: [...places], map: [Math.round(document.querySelector('#live-h').getBoundingClientRect().top), Math.round(m.top), Math.round(m.bottom)], high: [innerHeight, Math.round(v.height), document.documentElement.clientHeight], word: words('#again'), wrong };",
+         lambda x: x.get("flies") or len(x["seen"]) > 1 and x["seen"][0] != x["was"][0] and x["places"] == [x["was"][1]] and x["word"] == "Stop" and x["wrong"] == [], 90)
     crashes()
 
 
@@ -486,7 +493,7 @@ def tour(how, rounds=1, wait=True, measured=False):
     lost, way = 0, [*QUESTIONS.items(), *list(QUESTIONS.items())[::-1]] * rounds
     for name, lang in way:
         since = time.time()
-        there(f"/{lang}/{name}.html" if lang != "en" else f"/{name}.html")
+        there(address(name, lang))
         there_now = "document.querySelector('#live') && document.querySelector('#live').classList.contains('on')" if wait else "document.documentElement.dataset.page"
         got = run(f"await until(() => {there_now}, 60000); return [document.documentElement.dataset.page, sessionStorage.getItem('sky-again'), wrong];", 65)
         if got != [name, None, []]:

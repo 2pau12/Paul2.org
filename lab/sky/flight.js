@@ -72,29 +72,34 @@ export function wholeWay(p, f) {
 }
 
 /* ---------- flights somebody follows ---------- */
-export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight, changed, member }
+export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight, changed, kept }
   const q = (s) => document.querySelector(s), form = q('#fly-f'), input = q('#fly-q'), msg = q('#fly-m'), hits = h.rows(q('#fly-h')), list = h.rows(q('#fly-l'));
   const over = (e, t) => (e.down ? t - e.down > 3 * 36e5 : t - e.p.at > 2 * 36e5 && (!e.at || t - e.at > 3 * 36e5)); // landed three hours ago, or lost
   let mine = [], timer = 0, next = 0, looking = false, found = [], stale = 27e4; // stale: so long after its last signal a plane that is followed is still shown on the map
   const whole = (e) => !!e && !!e.p && /^~?[0-9a-f]{6}$/.test(e.hex) && e.p.hex === e.hex && typeof e.p.flight === 'string' && ['lat', 'lon', 'ft', 'kt', 'at'].every((k) => Number.isFinite(e.p[k])), kept = h.keep.get('flights', []); if (Array.isArray(kept)) mine = kept.filter((e) => whole(e) && !over(e, h.now()));
-  const save = () => h.keep.set('flights', mine), of = (hex) => mine.find((e) => e.hex === hex);
+  let guest = null; // the flight somebody looked up and doesn't follow: as long as its card is open it is known like the others, but it is in no list and never saved
+  const every = () => (guest ? [guest, ...mine] : mine), save = () => h.keep.set('flights', mine), of = (hex) => every().find((e) => e.hex === hex), has = (hex) => mine.some((e) => e.hex === hex);
   const nameOf = (e) => { const w = planeWords(e.p), n = (e.p.flight || '').slice(3); return e.typed || (w.line && n ? `${w.line} ${n}` : e.p.flight || e.p.reg || w.title); };
-  function add(p, typed) { const e = of(p.hex); if (e) { if (typed) e.typed = typed; return e; } const n = { hex: p.hex, typed: typed || '', p, from: p.from, to: p.to, at: 0, down: 0 }; mine.unshift(n); mine.length = Math.min(mine.length, 8); save(); listen(); return n; }
+  const entry = (p, typed) => ({ hex: p.hex, typed: typed || '', p, from: p.from, to: p.to, at: 0, down: 0 });
+  function add(p, typed) { let e = of(p.hex); if (e && typed) e.typed = typed; if (has(p.hex)) return; if (!e) e = entry(p, typed); if (e === guest) guest = null; mine.unshift(e); mine.length = Math.min(mine.length, 8); save(); listen(); }
   function drop(hex) { mine = mine.filter((e) => e.hex !== hex); save(); h.changed(); }
+  function leave(hex) { if (!guest || guest.hex === hex) return false; guest = null; return true; } // another card opens, or none
+  // Whoever has an account follows what they looked up, until it lands. For everybody else, and for the link of a friend, it just opens.
+  function show(p, typed, how) { if (h.kept() && how !== 'link') add(p, typed); else if (!has(p.hex)) { guest = entry(p, typed); listen(); } h.open(p, how || true); }
   // Newer numbers from anywhere: the area on the map, or the question about these planes alone.
   function take(all, t) {
     let hit = false; const again = new Set(); // planes that are on their next flight: the one that was followed is over
-    for (const e of mine) {
+    for (const e of every()) {
       const p = all.find((x) => x.hex === e.hex && x.at > e.p.at + 500), since = p && p.at - (e.down || e.p.at); if (!p) continue; hit = true;
       if (since > 18e5 && (e.down || (p.flight && e.p.flight && p.flight !== e.p.flight))) again.add(e); else { e.p = { ...p, from: p.from || e.from, to: p.to || e.to }; e.down = 0; e.lost = false; }
     }
-    if (again.size) mine = mine.filter((e) => !again.has(e));
-    for (const e of mine) { const f = flightOf(e.p, t); if (f.from) e.from = f.from; if (f.to) e.to = f.to; e.at = f.to ? f.at : 0; if (!e.down && f.to && t - e.p.at > 24e4 && e.p.ft < 9000 && f.km < 45) e.down = Math.min(t, f.at); } // its last signal came from right before the runway
+    if (again.size) mine = mine.filter((e) => !again.has(e)); if (again.has(guest)) guest = null;
+    for (const e of every()) { const f = flightOf(e.p, t); if (f.from) e.from = f.from; if (f.to) e.to = f.to; e.at = f.to ? f.at : 0; if (!e.down && f.to && t - e.p.at > 24e4 && e.p.ft < 9000 && f.km < 45) e.down = Math.min(t, f.at); } // its last signal came from right before the runway
     if (hit) save();
   }
   const listen = () => { clearTimeout(timer); timer = setTimeout(refresh, Math.max(0, next - Date.now())); };
   async function refresh() {
-    clearTimeout(timer); const t = h.now(), n = mine.length; mine = mine.filter((e) => !over(e, t)); if (mine.length !== n) { save(); h.changed(); } const want = mine.filter((e) => !e.down && t - e.p.at > 4e4); if (!mine.length) return;
+    clearTimeout(timer); const t = h.now(), n = mine.length; mine = mine.filter((e) => !over(e, t)); if (mine.length !== n) { save(); h.changed(); } const all = every(), want = all.filter((e) => !e.down && t - e.p.at > 4e4); if (!all.length) return;
     if (document.hidden || !h.wanted() || !want.length) { timer = setTimeout(refresh, 4000); return; } next = Date.now() + 6e4;
     try {
       const r = await fetch('/now/flights?hex=' + want.map((e) => e.hex).join(',')); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now;
@@ -106,27 +111,26 @@ export function makeFlights(h) { // h: { keep, now, wanted, rows, open, inSight,
   }
   function paint(t) {
     list(mine.map((e) => ({ id: e.hex, e })), ({ e }) => { const [val, small, on] = side(e, t); return { name: nameOf(e), sub: route(e) || planeWords(e.p).title, val, small, on, dir: undefined, plane: e.p, face: 65 }; }, ({ e }) => h.open(e.p, true));
-    hits(found.map((p) => ({ id: p.hex, p })), ({ p }) => ({ name: planeWords(p).line ? `${planeWords(p).line} ${p.flight.slice(3)}` : p.flight || p.reg, sub: route(p) || planeWords(p).title, val: tr('Follow'), small: '', on: false, dir: undefined, plane: p, face: 65 }), ({ p }) => { tell(''); add(p, ''); h.open(p, true); });
+    hits(found.map((p) => ({ id: p.hex, p })), ({ p }) => { const [val, small, on] = side({ p, down: 0, lost: false }, t); return { name: planeWords(p).line ? `${planeWords(p).line} ${p.flight.slice(3)}` : p.flight || p.reg, sub: route(p) || planeWords(p).title, val, small, on, dir: undefined, plane: p, face: 65 }; }, ({ p }) => { tell(''); show(p, ''); });
   }
   function tell(text, planes = []) { found = planes; set(msg, text); msg.hidden = !text; h.changed(); }
   function answer(text, planes) { // it has to be seen: the keyboard goes, and the page moves up to it
     tell(text, planes); if (matchMedia('(hover: none)').matches) input.blur(); h.inSight(msg, q('#fly-h'));
   }
-  // A flight number, a registration, or what the plane calls itself on the radio.
-  // free: a friend sent the link to it, then nobody has to have an account to see it.
-  async function find(text, free) {
-    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer(tr('A flight number has letters and digits, like RO391. It is on the ticket.')); if (!free && !h.member(s, () => find(text))) return;
+  // A flight number, a registration, or what the plane calls itself on the radio. how: 'link' when a friend sent it.
+  async function find(text, how) {
+    const s = text.toUpperCase().replace(/[^A-Z0-9-]/g, ''), say = s; if (looking) return; if (s.length < 3 || s.length > 9 || !/[A-Z]/.test(s) || !/\d|-/.test(s)) return answer(tr('A flight number has letters and digits, like RO391. It is on the ticket.'));
     looking = true; tell(tr('Looking for {0}', say)); form.classList.add('busy');
     try {
       const r = await fetch('/now/find?q=' + encodeURIComponent(s)); if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), lag = h.now() - j.now, list = read(j, j.list, lag), like = read(j, j.like, lag), way = j.from && j.to ? [port(j.from), port(j.to)] : null;
-      if (list.length === 1) { tell(''); input.value = ''; input.blur(); add(list[0], say); return h.open(list[0], free ? 'link' : true); }
+      if (list.length === 1) { tell(''); input.value = ''; input.blur(); return show(list[0], say, how); }
       if (list.length) return answer(tr('Several planes use this number. Which one is yours?'), list);
       if (!j.ok) return answer(tr("That can't be looked up right now. Try again in a minute."));
-      if (free && !like.length) return answer(tr("{0} isn't in the air right now. Maybe it has landed already, or it hasn't taken off yet.", say));
+      if (how === 'link' && !like.length) return answer(tr("{0} isn't in the air right now. Maybe it has landed already, or it hasn't taken off yet.", say));
       if (like.length && way) return answer(tr('No plane calls itself {0} right now. Airlines often use another number on the radio. {1?This one flies|These fly} from {2} to {3} at the moment:', say, like.length, ...way), like);
       answer(way ? tr("{0} isn't in the air right now. It flies from {1} to {2}. Try again when it has taken off.", say, ...way) : tr('No plane with the number {0} is in the air right now. Look at the number again, or tap the plane on the map.', say));
     } catch { answer(navigator.onLine === false ? tr('You are offline, so nothing can be looked up.') : tr("That can't be looked up right now. Try again in a minute.")); } finally { looking = false; form.classList.remove('busy'); }
   }
   form.onsubmit = (e) => { e.preventDefault(); find(input.value); }; input.oninput = () => { if (!input.value && !looking) tell(''); }; listen();
-  return { of, add, drop, take, paint, find, listen, get list() { return mine; }, get stale() { return stale; } };
+  return { of, has, add, drop, leave, take, paint, find, listen, get list() { return every(); }, get stale() { return stale; } };
 }

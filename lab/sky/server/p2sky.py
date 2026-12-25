@@ -176,6 +176,16 @@ def month_before(name):
         return None
 
 
+def unknown(s, b, url):
+    """The source answers that it hears no such plane, or that nothing was recorded of it. That is an answer and no trouble."""
+    return s == 404 and ("/trace/" in url or "/history/" in url or any(k in b for k in (b'"tried"', b'"hint"', b'"last_seen"')))
+
+
+def kind_in(url):
+    """What a question about single planes is about: callsign, hex, reg, trace or history."""
+    return "".join(url.split("/")[4:5])
+
+
 def month_of(t):
     """The first second of a month and of the next one. FlyItalyADSB counts by the clock of Greenwich."""
     d = datetime.fromtimestamp(t, timezone.utc)
@@ -189,18 +199,21 @@ ONES = 110                 # so many of a day's requests may be about single fli
 class Source:
     """One provider of live planes, and how often it may be asked."""
 
-    def __init__(self, name, gap, minute, day, url, headers=None, box="", wide=0, keep=0, boards=40):
+    def __init__(self, name, gap, minute, day, url, headers=None, box="", wide=0, keep=0, boards=40, ones=ONES, names=150, together=False):
         self.name, self.gap, self.minute, self.day, self.url, self.headers = name, gap, minute, day, url, headers or {}
         self.asked, self.rest = deque(asked_before(name)), 0  # asked: (when, what for) of the last 24 hours, what for: AREA, MARK, ONE, WIDE or TV
         self.n = [sum(q[1] == k for q in self.asked) for k in (AREA, MARK, ONE, WIDE, TV)]  # how many of them were for what
         self.box, self.wide, self.keep = box, wide, keep  # the address for a piece of the map (without one: around its middle), how many of a day's requests may be about those, and how many of a minute's they always leave for the areas
         self.boards = boards  # how many of a day's requests the boards may use
-        self.usual = self.easy, self.easy_wide, self.easy_boards = day, wide, boards  # easy: so many of a day's requests are used at full speed, those above it slowly, see plan()
+        self.names, self.together = names, together  # names: so many planes can be asked for by name in one request; together: its limit of a minute is one for everything, single flights too
+        self.usual = (day, wide, boards, ones)
+        self.easy, self.easy_wide, self.easy_boards = day, wide, boards  # easy: so many of a day's requests are used at full speed, those above it slowly, see plan()
         self.month, self.heard = month_before(name), 0  # month: [since when, how many it holds, how many are used], for a source that says so; heard: when it did
-        self.share, self.ones = 0, ONES  # how many of a day's requests belong to the markers, and how many may be about single flights
+        self.share, self.ones = 0, ones  # how many of a day's requests belong to the markers, and how many may be about single flights
         self.lock, self.tight, self.hungry = threading.Lock(), 0, 0  # tight: when an area had to wait because the minute was full; hungry: when that happened to somebody who missed most of the planes on the map
         self.failed, self.wide_rest = 0, 0           # pieces of the map: how often in a row it didn't work, and until when they are left alone
         self.no_time, self.no = 0, []                # no_time: how often in a row it was too busy for the rest; no: what it said when it sent no planes, see note()
+        self.shut = {}                               # questions about single planes that didn't work (callsign, hex, reg, trace, history) -> until when that kind isn't asked
 
     def may(self, what=0, room=1.0):
         """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. room: how much of a minute's requests for the map this one may use, see FIRST. For a board: 1 when it still has planes to show, more when somebody waits for the first ones."""
@@ -211,9 +224,10 @@ class Source:
             full = len(self.asked) >= self.day or (n[MARK] >= self.share if what == MARK else n[AREA] + n[ONE] + n[WIDE] + n[TV] >= self.day - self.share or (what == TV and n[TV] >= self.boards) or (what == ONE and n[ONE] >= self.ones) or (what == WIDE and n[WIDE] >= self.wide))
             if what == WIDE:  # the areas come first: these get what is left of a minute, and never all of it
                 left = 1 - n[WIDE] / max(1, self.easy_wide)
-                most = min(self.minute - max(self.keep, last.count(AREA) + 2) - last.count(MARK) - last.count(TV), 99 if left > .4 else 18 if room >= FIRST else 12 if left > .15 else 6)  # little left of an easy day: slower, so that it lasts. Hardly slower for the planes somebody misses
+                most = min(self.minute - max(self.keep, last.count(AREA) + 2) - last.count(MARK) - last.count(TV) - (last.count(ONE) if self.together else 0), 99 if left > .4 else 18 if room >= FIRST else 12 if left > .15 else 6)  # little left of an easy day: slower, so that it lasts. Hardly slower for the planes somebody misses
                 full = full or last.count(WIDE) >= most * room or t - self.tight < 10 or t < self.wide_rest
-            busy = sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1) - (8 if what == TV and room <= 1 else 0)  # a board can wait: some of every minute stays free for the people at the map
+            wait = 8 if what == TV and room <= 1 else 0  # a board can wait: some of every minute stays free for the people at the map
+            busy = len(last) >= self.minute - (8 if what == ONE and last.count(ONE) >= self.minute // 3 else wait) if self.together else sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1) - wait  # single flights: a third of a minute, and more when nobody else needs it
             if busy and what in (AREA, MARK):
                 self.tight = t
             if t < self.rest or busy:
@@ -263,12 +277,13 @@ class Source:
             self.month = [since, self.month[1], 0]  # it counts from 0 again
         most, days = self.month[1], (end - t) / 86400
         k, left = min(5, most / 300_000), .97 * most - self.month[2]  # k: the usual numbers are made for 300,000 a month
-        day, wide, boards = (x * k for x in self.usual)
+        day, wide, boards, ones = (x * k for x in self.usual)
         even, spare = max(0, left / max(1, days)), max(0, left - 5000 * k * days)  # even: when every day gets the same; spare: what nobody misses later
         more = spare / max(1, days)
         self.day = int(min(self.minute * 1440, max(even, min(5000 * k + 8 * more, len(self.asked) + spare))))  # after a week full of visitors it gets less bit by bit, not from one day to the next
         less = min(1, self.day / day)  # a month that is nearly used up: less of everything
         self.wide, self.boards = int(self.day * wide / day * less), int(boards * less + min(2 * boards, 2 * more))  # boards stay on for weeks, so they get only a part of what nobody misses
+        self.ones = int(ones * less + min(3 * ones, 2 * more))
         slow = min(less, even / max(1, len(self.asked)))
         self.easy, self.easy_wide, self.easy_boards = int(day * slow), int(wide * slow), int(boards * slow)
 
@@ -289,17 +304,22 @@ class Source:
     def pace(self):
         """Seconds between two looks at the same area: slower when most of today's requests are used, when many areas are looked at or when the map misses planes, never so slow that planes go missing."""
         n, t = self.n, time.time()
-        used = (n[AREA] + n[ONE]) / max(1, self.easy - self.share - n[WIDE] - n[TV])
+        easy = max(self.easy, self.day // 2) if self.month else self.easy  # as long as the month has much left, a day with many visitors stays fast too
+        used = (n[AREA] + n[ONE]) / max(1, easy - self.share - n[WIDE] - n[TV])
         many = sum(t - r.wanted < 60 for r in list(regions.values()))
-        return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - (14 if t - self.hungry < 45 else 4))))
+        with self.lock:
+            ones = sum(q[1] == ONE for q in self.recent(t)) if self.together else 0
+        return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - ones - (14 if t - self.hungry < 45 else 4))))
 
     def ask(self, lat, lon, what=AREA, again=False):
         return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), what, again)
 
-    def leave(self, seconds, what=AREA, wish=0):
-        """Something went wrong: nothing is asked for a while. Trouble with a piece of the map only stops those, never the areas around people: hardly the first time, then more and more seldom. wish: the seconds the source itself named."""
+    def leave(self, seconds, what=AREA, wish=0, url=""):
+        """Something went wrong: nothing is asked for a while. Trouble with a piece of the map only stops those, never the areas around people: hardly the first time, then more and more seldom. wish: the seconds the source itself named. Trouble with a single plane only stops this kind of question."""
         t = time.time()
-        if what != WIDE:
+        if what == ONE:
+            self.shut[kind_in(url)] = t + seconds
+        elif what != WIDE:
             self.rest = max(self.rest, t + seconds)
         elif t >= self.wide_rest:  # several at the same time count once
             self.failed += 1
@@ -325,10 +345,10 @@ class Source:
             s, b, h = get(url, self.headers, 12)
         except Exception as e:  # nobody answered: leave it alone for a while, so that not everybody has to wait for it
             self.note(what, type(e).__name__)
-            self.leave(60, what)
+            self.leave(60, what, url=url)
             raise
         self.told(h, t)
-        return s, b, h, self.note(what, f"{s} after {after(h)} s: {b[:400].decode('utf-8', 'replace')}") if s != 200 and not (s == 404 and "/trace/" in url) else None
+        return s, b, h, self.note(what, f"{s} after {after(h)} s: {b[:400].decode('utf-8', 'replace')}") if s != 200 and not unknown(s, b, url) else None
 
     def fetch(self, url, what=AREA, again=False):
         """The answer as an object. again: when the source has no time right now (503), the same is asked up to two more times. FlyItalyADSB serves paying customers first and wants those who don't pay to come back a few seconds later."""
@@ -342,8 +362,8 @@ class Source:
             s, b, h, _ = self.send(url, what)
             no[4] += 1
             no[5] = s == 200
-        if s == 404 and "/trace/" in url:
-            return {}  # nothing recorded of this plane
+        if unknown(s, b, url):
+            return {}
         if s != 200:
             wait = 60
             if s == 429:
@@ -352,18 +372,18 @@ class Source:
                 wait = 600
             elif s == 503 and what != WIDE:  # often only for a moment: soon again, then more and more seldom
                 wait = max(after(h), (2, 10, 30, 90, 120)[min(self.no_time, 4)])
-                self.no_time += 1
-            self.leave(wait, AREA if s in (401, 429) else what, after(h))  # a wrong key and too many requests concern everything
+                self.no_time += what != ONE
+            self.leave(wait, AREA if s in (401, 429) else what, after(h), url)  # a wrong key and too many requests concern everything
             raise RuntimeError(f"{self.name} answered {s}")
         try:
             j = json.loads(b)
         except ValueError:  # a page for people instead of numbers
             self.note(what, "no numbers: " + b[:400].decode("utf-8", "replace"))
-            self.leave(60, what)
+            self.leave(60, what, url=url)
             raise
         if what == WIDE:
             self.failed = 0
-        else:
+        elif what != ONE:
             self.no_time = 0
         return j
 
@@ -375,9 +395,9 @@ def use_key(key):
     """With a key FlyItalyADSB comes first: 300,000 requests a month instead of 500 a day."""
     if key and not any(s.headers.get("X-Api-Key") == key for s in SOURCES):
         fi = Source("FlyItalyADSB", 12, 28, 9800, "https://api.flyitalyadsb.com/v2/lat/{lat}/lon/{lon}/dist/463", {"X-Api-Key": key},
-                    box="https://api.flyitalyadsb.com/v2/box/{:.4f}/{:.4f}/{:.4f}/{:.4f}?fields=light", wide=5000, keep=5, boards=4000)
+                    box="https://api.flyitalyadsb.com/v2/box/{:.4f}/{:.4f}/{:.4f}/{:.4f}?fields=light", wide=5000, keep=5, boards=4000, ones=3000, names=50, together=True)
         SOURCES[:] = [fi] + [s for s in SOURCES if s.name != fi.name]
-        SOURCES[-1].ones = 420  # it is hardly needed for areas any more
+        SOURCES[-1].ones = 420  # it is hardly needed for areas any more, but for the recorded ways of single flights
         say("a key for FlyItalyADSB is in use")
 
 
@@ -966,7 +986,7 @@ def thin(pts, most=130):
 
 
 far_off, far_lock = {}, threading.Lock()  # planes somebody asked for by name or follows: hex -> [row or None, when we asked, when somebody wanted it, is it on the ground?]
-far_ask = threading.Lock()  # held while we ask about them
+far_ask, far_both = threading.Lock(), 0  # far_ask: held while we ask about them; far_both: when we last asked the second source as well
 tracks, tracks_lock = {}, threading.Lock()  # hex -> [when we asked, flight number, the way with few points, its first two points, ground]
 
 
@@ -981,12 +1001,74 @@ def newest(hx):
     return best if best and t - best[11] / 1000 < 900 else None
 
 
-def about_one(path, fair=None):
-    """A question about single planes, wherever they are. None: not now, the requests for that are used up."""
-    s = SOURCES[-1]
-    if time.time() < s.rest or (fair and not fair()) or not s.may(ONE):
+def about_one(s, path):
+    """A question about single planes to one source. None: not now, its requests for that are used up."""
+    url = s.url.split("/v2/")[0] + path
+    if time.time() < max(s.rest, s.shut.get(kind_in(url), 0)) or not s.may(ONE):
         return None
-    return s.fetch(s.url.split("/v2/")[0] + path, ONE, True)
+    return s.fetch(url, ONE, True)
+
+
+def anywhere(kind, names, fair=None, enough=lambda rows, down: rows, both=True):
+    """Planes wherever they are, by their flight number on the radio (callsign), their registration (reg) or their own number (hex): (those in the air by their number, the numbers of those on the ground). None: nobody can be asked right now.
+    Our first source hears more of them. The second one is asked too when that wasn't enough (both), as long as it has plenty left: it is needed for the ways they came."""
+    if fair and not fair():
+        return None
+    rows, down, heard, broken = {}, set(), False, None
+    for s in list(SOURCES):
+        if heard and (not both or s.n[ONE] > .6 * s.ones):
+            break
+        for k in range(0, len(names), s.names):
+            try:
+                j = about_one(s, f"/v2/{kind}/" + ",".join(names[k:k + s.names]))
+            except Exception as e:  # noqa: BLE001 - then the next one
+                broken = e
+                break
+            if j is None:
+                break
+            j, heard = {"ac": [j]} if "hex" in j else j, True  # asked for one plane, FlyItalyADSB sends just that one
+            for p in slim(j, time.time()):
+                rows.setdefault(p[0], p)
+            down |= {str(a.get("hex", "")).lower() for a in j.get("ac") or [] if a.get("alt_baro") == "ground"}
+            if enough(rows, down):
+                return rows, down
+    if broken and not heard:
+        raise broken
+    return (rows, down) if heard else None
+
+
+def recorded(p):
+    """The flight a plane is on out of what was recorded of it: (its points, the point on the ground before). None: not now."""
+    first, last, broken = SOURCES[0], SOURCES[-1], None
+    try:
+        j = about_one(last, "/1/trace/full/" + p[0])
+        if j is not None:
+            pts, ground = last_flight(p, j)
+            if len(pts) < 2:  # written before this flight began: the newest part is kept separately
+                pts, ground = last_flight(p, j, about_one(last, "/1/trace/recent/" + p[0]) or {})
+            if len(pts) > 1 or first is last:
+                return pts, ground
+    except Exception as e:  # noqa: BLE001 - then the other one
+        broken, j = e, None
+        wrong("track", e)
+    if first is not last:
+        t, days = p[11] / 1000, []
+        try:
+            for n in (0, 1):  # it keeps one file for each day by the clock of Greenwich
+                k = about_one(first, f"/v2/history/{p[0]}/{datetime.fromtimestamp(t - n * 86400, timezone.utc):%Y-%m-%d}")
+                if k is None:
+                    break
+                days.insert(0, k)
+                pts, ground = last_flight(p, *days)
+                if ground or len(pts) > 1 and pts[0][0] % 86400 > 900:  # it took off today
+                    break
+        except Exception as e:  # noqa: BLE001 - then with what is there
+            wrong("track", e)
+        if days:
+            return pts, ground
+    if broken:
+        raise broken
+    return (pts, ground) if j is not None else None
 
 
 def track_of(p, ip):
@@ -998,21 +1080,16 @@ def track_of(p, ip):
         if old and old[1] == p[1] and t - old[0] < 1500:
             return old
         try:
-            j = about_one("/1/trace/full/" + p[0], fair_for(ip, 40, 10, "track ") if ip else None)
+            got = recorded(p) if not ip or fair_for(ip, 40, 10, "track ")() else None
         except Exception as e:  # noqa: BLE001 - then without it
             wrong("track", e)
-            j = None
-        if j is None:
+            got = None
+        if not got:
             return old if old and old[1] == p[1] else None
         if len(tracks) > 600:
             for k in sorted(tracks, key=lambda k: tracks[k][0])[:200]:
                 del tracks[k]
-        pts, ground = last_flight(p, j)
-        if len(pts) < 2:  # written before this flight began: the newest part is kept separately
-            try:
-                pts, ground = last_flight(p, j, about_one("/1/trace/recent/" + p[0]) or {})
-            except Exception as e:  # noqa: BLE001 - then without it
-                wrong("track", e)
+        pts, ground = got
         tracks[p[0]] = [t, p[1], thin(pts), pts[:2], ground]
         return tracks[p[0]]
     finally:
@@ -1043,9 +1120,10 @@ def keep_far(rows, t):
 
 def flights(hexes, ip=""):
     """The planes somebody follows. Everybody's are asked for in one question: every three minutes, every minute when one is low, less often when most of a day's requests are used."""
-    t, s = time.time(), SOURCES[-1]
-    left = s.ones - s.n[ONE]
-    slow = 1 if left > s.ones / 2 else 2 if left > s.ones / 5 else 4
+    global far_both
+    t = time.time()
+    left = max((1 - s.n[ONE] / max(1, s.ones) for s in SOURCES if t >= s.rest), default=0)
+    slow = 1 if left > .5 else 2 if left > .2 else 4
     heard = lambda h: (newest(h) or [0] * 12)[11] / 1000  # noqa: E731
     pause = lambda h: slow * (60 if (newest(h) or [99999] * 8)[7] < 12000 else 180)  # noqa: E731
     with far_lock:
@@ -1055,14 +1133,14 @@ def flights(hexes, ip=""):
         ask = sorted((h for h, q in far_off.items() if t - q[2] < 400 * slow and h not in hidden), key=lambda h: far_off[h][1])[:150] if old else []
     if ask and far_ask.acquire(blocking=False):  # while somebody else asks, what we know has to do
         try:
-            j = about_one("/v2/hex/" + ",".join(ask), fair_for(ip, 90, 4, "far ") if ip else None)
-            if j is not None:
-                rows = {p[0]: p for p in slim(j, time.time())}
-                down = {str(a.get("hex", "")).lower() for a in j.get("ac") or [] if a.get("alt_baro") == "ground"}
+            both = t - far_both > 480  # over the sea nobody hears them, so the second one is asked now and then
+            got = anywhere("hex", ask, fair_for(ip, 90, 4, "far ") if ip else None, lambda rows, down: all(h in rows or h in down for h in ask), both)
+            far_both = t if both else far_both
+            if got:
                 with far_lock:
                     for h in ask:
                         q = far_off.setdefault(h, [None, 0, t, False])
-                        q[0], q[1], q[3] = rows.get(h) or q[0], time.time(), h in down
+                        q[0], q[1], q[3] = got[0].get(h) or q[0], time.time(), h in got[1]
         except Exception as e:  # noqa: BLE001 - next time
             wrong("followed planes", e)
         finally:
@@ -1095,27 +1173,35 @@ def find(text, ip=""):
     calls, fair = names_of(s.replace("-", "")), fair_for(ip, 60, 10, "find ") if ip else None
     out = {"list": [], "like": [], "from": None, "to": None, "ok": True}
 
-    def look(names, path):
-        have = {p[0]: p for r in list(regions.values()) if t - r.t < 45 for p in r.planes if p[1] in names or p[2].upper() == s}
+    bare = lambda call: re.sub(r"^([A-Z]{3})0+(?=\d)", r"\1", call)  # noqa: E731 - DAL012 and DAL12 are the same
+
+    def look(names, kind="callsign", others=()):
+        """The planes with one of these names. others: flights that weren't meant, but could help. FlyItalyADSB knows more airlines than our list, so whatever isn't one of those is the right one."""
+        have = {p[0]: p for r in list(regions.values()) if t - r.t < 45 for p in r.planes if p[1] in calls or p[2].upper() == s}
         if not have:
-            j = about_one(path + ",".join(sorted(names)), fair)
-            if j is None:
+            got = anywhere(kind, names, fair, lambda rows, down: any(bare(p[1]) not in others for p in rows.values()))
+            if not got:
                 out["ok"] = False
                 return []
-            have = {p[0]: p for p in slim(j, time.time())}
+            have = got[0]
             keep_far(have.values(), time.time())
-        return [p for p in have.values() if p[0] not in hidden][:12]
+        return [p for p in have.values() if p[0] not in hidden]
     try:
-        out["list"] = look({s}, "/v2/reg/") if REG.match(s) else look(set(calls), "/v2/callsign/")
-        if not out["list"] and out["ok"]:
+        if REG.match(s):
+            out["list"] = look([s], "reg")[:12]
+        else:
             with Ways() as w:
-                call = next((k for k in calls if w.way(k)), None)
+                call, same = next((k for k in calls if w.way(k)), None), []
                 if call:
                     way = w.way(call)
-                    out["from"], out["to"] = w.show(w.port(way[0])), w.show(w.port(way[-1] if way[-1] != way[0] else way[-2]))
                     line = set(sum((v for v in LINES.values() if call[:3] in v and len(v) < 4), [])) | {call[:3]}
-                    same = [r["call"] for r in w.rows("select call from ways where way = ?", "-".join(way)) if r["call"][:3] in line and r["call"] not in calls][:120]
-                    out["like"] = [p for p in look(set(same), "/v2/callsign/") if leg_of(w, p)[1]] if same else []  # only those really on that way
+                    same = [r["call"] for r in w.rows("select call from ways where way = ?", "-".join(way)) if r["call"][:3] in line and r["call"] not in calls][:100 - len(calls)]
+                others = {bare(c) for c in same}
+                have = look(calls + same, others=others)
+                out["list"] = [p for p in have if bare(p[1]) not in others][:12]
+                if call and not out["list"] and out["ok"]:
+                    out["from"], out["to"] = w.show(w.port(way[0])), w.show(w.port(way[-1] if way[-1] != way[0] else way[-2]))
+                    out["like"] = [p for p in have if leg_of(w, p)[1]][:12]  # only those really on that way
     except (RuntimeError, OSError) as e:
         wrong("search", e)
         out["ok"] = False
@@ -2481,7 +2567,7 @@ def status():
             n[s.name] = list(s.today(t))
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
-            "asked_today": {k: sum(v) for k, v in n.items()}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
+            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
 
 
 def launches_job():

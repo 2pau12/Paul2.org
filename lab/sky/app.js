@@ -225,7 +225,7 @@ function linked() {
   const i = link.to === 'find' && idle() && page === 'sats' ? satNamed(link.text, { S, title: satTitle, skip: visitor, family }) : -1; if (link.to === 'find') link.to = ''; if (i < 0) return false;
   link.k = `sat ${S.sats.ids[i]}`; select({ kind: 'sat', i }, true); return true;
 }
-function linkedFlight() { if (link.to !== 'flight') return; link.to = ''; S.touched = true; tab('planes'); flights.find(link.text, true); }
+function linkedFlight() { if (link.to !== 'flight') return; link.to = ''; S.touched = true; tab('planes'); flights.find(link.text, 'link'); }
 function linkedLaunch() { if (link.to !== 'launch') return; link.to = ''; if (!idle()) return; S.touched = true; const q = link.text.length > 7 && S.launches.find((l) => idOf(l).startsWith(link.text)); if (!q) return tab('rockets'); link.k = 'rocket ' + idOf(q); select({ kind: 'rocket', id: idOf(q) }, true); }
 function unlink() { if (byLink(S.sel) || (!S.sel && !link.k)) return; link.left = true; const u = new URL(location.href), n = LINKS.filter((k) => u.searchParams.has(k)); if (!n.length) return; for (const k of n) u.searchParams.delete(k); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
 // The opening: everything flies along its path to where it is right now, then the map goes down to your spot.
@@ -486,7 +486,7 @@ let cameFrom = null; // where the keyboard was in the lists before a card opened
 // Three planes, satellites or rockets open just like that. After those the page offers a free account, and what was tapped opens as soon as there is one. What was open before stays free.
 const FREE = 3;
 function may(o, then) {
-  if (account.me || !['sat', 'plane', 'rocket'].includes(o.kind) || (o.kind === 'plane' && flights.of(o.hex))) return true;
+  if (account.me || !['sat', 'plane', 'rocket'].includes(o.kind) || (o.kind === 'plane' && flights.has(o.hex))) return true;
   const k = keyOf(o), was = keep.get('opened', []), l = Array.isArray(was) ? was : []; if (k === link.k || l.includes(k)) return true; if (l.length < FREE) { keep.set('opened', [...l, k]); return true; }
   const p = o.kind === 'plane' && planeOf(o.hex), q = o.kind === 'rocket' && rocketOf(o.id), w = p && W.planeWords(p), n = w ? (w.line ? w.title : w.what) : q ? rocketName(q) : satTitle(o.i).title, thing = p ? planeThing(p) : q ? rocketThing(rocketName(q)) : S.things[o.i];
   account.join({ then, pic: () => inside(thing, 190, 104), text: p ? (air.route(p) ? tr('This {0} flies from {1}. See when it lands and how far it still has to go.', n, air.route(p)) : tr('See how high and how fast this {0} is flying right now, and which way.', n)) : q ? tr('See what {0} carries, when it lifts off and where to watch it live.', n) : tr('{0}: see what it does, how fast it flies and when you can see it.', n) }); return false;
@@ -500,7 +500,7 @@ export function select(o, fly) {
   if (o && !may(o, () => select(o, fly))) return;
   if (o && fly) leave(); else if (!o) left = null;
   const at = document.activeElement; if (o && $('#home').contains(at)) cameFrom = at; const own0 = o && PAGE[o.kind]; if (own0 && own0 !== page) setPage(own0); if (!o && S.ahead) { S.ahead = false; goLive(); }
-  S.sel = o; S.follow = false; unlink(); set($('#card-x'), byLink(o) ? tr("What's over you?") : tr('Back')); $('#card').classList.toggle('sent', byLink(o)); $('#card-share').hidden = !o || !['sat', 'plane', 'rocket'].includes(o.kind); if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); }
+  S.sel = o; S.follow = false; if (flights.leave(o && o.hex)) { S.planes.list = mix(S.planes.list); trails(); } unlink(); set($('#card-x'), byLink(o) ? tr("What's over you?") : tr('Back')); $('#card').classList.toggle('sent', byLink(o)); $('#card-share').hidden = !o || !['sat', 'plane', 'rocket'].includes(o.kind); if (earth) { earth.calmTo = o && o.kind === 'sat' ? .42 : 1; for (const k of ['track', 'sight', 'ring', 'flown', 'rest']) earth.setLine(k); }
   const own = marks.owns(o), putting = !!o && o.kind === 'put'; $('#home').hidden = !!o; $('#card').hidden = !o || own; $('#mark').hidden = !own || putting; $('#put').hidden = !putting; $('#pin').classList.toggle('on', putting);
   const was = onCard; onCard = o && JSON.stringify([o.kind, o.i, o.hex, o.id, o.lat, o.lon]);
   const html = document.documentElement.classList, shape = putting ? 'put' : o && o.kind === 'plane' ? 'plane' : ''; html.toggle('putting', putting); html.toggle('flight', shape === 'plane'); if (shape !== S.shape) { S.shape = shape; if (shape !== 'plane') even(); } // a plane's card stands a little higher, so that both airports are seen
@@ -576,7 +576,7 @@ let tallest = 0; function tall(trip) {
 // Is this ship at its station? Both orbits are known to a few kilometres.
 function moored(i) { const v = earth.satAt(i); return !!v && S.stations.some((k) => { const q = earth.satAt(k); return !!q && Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]) * EARTH_KM < 30; }); }
 const countdown = (ms) => { const s = Math.abs(Math.round(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, p = (v) => String(v).padStart(2, '0'); return d ? tr('{0} d {1} h', d, h) : `${h}:${p(m)}:${p(s % 60)}`; };
-function paintFollow() { $('#card-follow').textContent = S.sel && S.sel.kind === 'rocket' ? tr('Remind me') : S.sel && S.sel.kind === 'place' ? tr("See what's above") : (S.sel && S.sel.kind === 'plane' ? flights.of(S.sel.hex) : S.follow) ? tr('Stop following') : tr('Follow it'); }
+function paintFollow() { $('#card-follow').textContent = S.sel && S.sel.kind === 'rocket' ? tr('Remind me') : S.sel && S.sel.kind === 'place' ? tr("See what's above") : (S.sel && S.sel.kind === 'plane' ? flights.has(S.sel.hex) : S.follow) ? tr('Stop following') : tr('Follow it'); }
 
 /* ---------- sharing ---------- */
 // The name of a satellite in a link: the same in every language, and it leads back to exactly this one. Else its number in the catalogue.
@@ -789,7 +789,7 @@ function controls() {
   if (matchMedia('(hover: hover)').matches) set($('#themes [data-theme=auto]'), tr('Like my computer')); paintTheme(); for (const s of document.querySelectorAll('.tongue')) { s.value = lang; s.onchange = () => { keep.set('lang', s.value); location.reload(); }; } addEventListener('theme', (e) => { if (earth) earth.setTheme(e.detail); paintTheme(); });
   $('#exact').onclick = () => exact(); $('#up-go').onclick = () => goUp(0); $('#more').onclick = () => { S.most = S.most > 4 ? 4 : 15; $('#more').textContent = S.most > 4 ? tr('Show fewer') : tr('Show more'); paintNow(); }; $('#next-more').onclick = () => { S.nextMost = S.nextMost > 3 ? 3 : 8; $('#next-more').textContent = S.nextMost > 3 ? tr('Show fewer') : tr('Show more'); paintNext(); };
   const toMap = () => { if (!wide()) $('#scroll').scrollTo({ top: 0, behavior: 'smooth' }); }; // on a phone the card may lie over what the button changes
-  $('#card-x').onclick = () => { if (byLink(S.sel)) { tab('sats'); home(); } else back(); }; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket') return ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, S.sel.name); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.of(S.sel.hex); if (on && !member($('#card-t').textContent, () => { if (S.sel && S.sel.kind === 'plane' && !flights.of(S.sel.hex)) $('#card-follow').click(); })) return; if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
+  $('#card-x').onclick = () => { if (byLink(S.sel)) { tab('sats'); home(); } else back(); }; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket') return ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, S.sel.name); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.has(S.sel.hex); if (on && !member($('#card-t').textContent, () => { if (S.sel && S.sel.kind === 'plane' && !flights.has(S.sel.hex)) $('#card-follow').click(); })) return; if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
   $('#card-way').onclick = () => { if (S.sel.whole) { S.sel.whole = false; const v = placeOf(S.sel, now()), g = v && offGlobe(v); if (g) flyTo({ center: [g.lon, g.lat], zoom: 8, duration: 1100 }); } else wholeWay(); paintCard(); toMap(); };
   $('#card-go').onclick = () => { if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
   for (const id of ['card-share', 'share-sky']) $('#' + id).prepend(draw(ICON.share, '0 0 20 20').s); $('#card-share').onclick = () => share(S.sel); $('#share-sky').onclick = $('#share-more').onclick = () => share(null);
@@ -847,7 +847,7 @@ const marks = makeMarks({ S, keep, account, select, leave, back, near, free, pad
 const flights = air.makeFlights({
   keep, now: () => real(), wanted: () => live() && !resting() && (page === 'planes' || (!!S.sel && S.sel.kind === 'plane')), rows: (ol) => { const l = lister(ol); return (list, words, tap) => l(list, (o) => { const w = words(o); return { ...w, thing: planeThing(w.plane) }; }, tap); },
   inSight, changed: () => { S.planes.list = mix(S.planes.list); trails(); ships(); if (page === 'planes' && !S.sel) flights.paint(real()); else if (S.sel && S.sel.kind === 'plane') { paintCard(); paintFollow(); } },
-  open: (p, how) => { S.planes.list = mix(S.planes.list); trails(); if (how === 'link') link.k = 'plane ' + p.hex; select({ kind: 'plane', hex: p.hex }, 'whole'); }, member,
+  open: (p, how) => { S.planes.list = mix(S.planes.list); trails(); if (how === 'link') link.k = 'plane ' + p.hex; select({ kind: 'plane', hex: p.hex }, 'whole'); }, kept: () => !!account.me,
 });
 const brand = logo(); $('#brand').append(brand.el); $('#brand').onclick = () => brand.roll(); document.title = tr("{0}: what's flying over you", NAME);
 controls();

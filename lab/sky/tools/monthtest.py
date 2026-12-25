@@ -76,17 +76,17 @@ def case(name):
     clock.now = at(2026, 12, 25)
     spec.loader.exec_module(p)
     p.time, p.say = clock, lambda *_: None
-    kinds = p.AREA, p.WIDE, p.TV
+    kinds = p.AREA, p.WIDE, p.TV, p.ONE
     made = p.SOURCES[0]
 
     def again():
         """It fell over and starts again: it only knows what is written down. What it asked in the last minute may be missing there, and a few questions too many in that minute do no harm."""
         fia.last.clear()
-        s = p.SOURCES[0] = p.Source(made.name, made.gap, 28, made.usual[0], made.url, made.headers, box=made.box, wide=made.usual[1], keep=made.keep, boards=made.usual[2])
+        s = p.SOURCES[0] = p.Source(made.name, made.gap, 28, made.usual[0], made.url, made.headers, box=made.box, wide=made.usual[1], keep=made.keep, boards=made.usual[2], ones=made.usual[3], names=made.names, together=made.together)
         return s
 
-    def go(until, a_day, restarts=False):
-        """Until then so many wishes a day come in, at random moments. Returns how many of them were granted, by kind."""
+    def go(until, a_day, restarts=False, mix=(5, 3, 2, 1)):
+        """Until then so many wishes a day come in, at random moments. mix: how many of them are for areas, pieces of the map, boards and single flights. Returns how many of them were granted, by kind."""
         s, got, asked, stop, kept = p.SOURCES[0], [0] * 5, [0] * 5, clock.now + random.uniform(.3, 1.2) * DAY, False
         while clock.now < until:
             clock.now += random.expovariate(a_day / DAY)
@@ -94,7 +94,7 @@ def case(name):
                 kept = p.keep_asked() is None
             if restarts and clock.now > stop:
                 s, stop, kept = again(), clock.now + random.uniform(.3, 1.2) * DAY, False
-            k = random.choices(kinds, (5, 3, 2))[0]
+            k = random.choices(kinds, mix)[0]
             asked[k] += 1
             if s.may(k):
                 got[k] += 1
@@ -109,7 +109,7 @@ def case(name):
     s, notes = p.SOURCES[0], []
     if name == "quiet days":
         share, _ = go(at(2027, 1, 3), 2400)
-        fine = min(share[p.AREA], share[p.WIDE], share[p.TV]) > .99 and s.easy == 9800 and s.day > 40000 and s.pace() == s.gap
+        fine = min(share[k] for k in kinds) > .99 and s.easy == 9800 and s.day > 40000 and s.pace() == s.gap
         notes = [f"{share[p.AREA]:.0%} of the wishes granted", f"a day may hold {s.day}, {s.easy} of them at full speed"]
     elif name == "many people around New Year":
         go(at(2026, 12, 30, 18), 2400)
@@ -118,6 +118,12 @@ def case(name):
         after, _ = go(at(2027, 1, 31, 23), 2400, restarts=True)
         fine = min(rush[p.AREA], rush[p.WIDE]) > .5 and gap < 700 and after[p.AREA] > .97
         notes = [f"in the rush {rush[p.AREA]:.0%} of the areas and {rush[p.WIDE]:.0%} of the map", f"never longer than {gap:.0f} s without planes, also at midnight", f"afterwards {after[p.AREA]:.0%}"]
+    elif name == "a film brings many flight numbers":
+        go(at(2026, 12, 28, 18), 2400)
+        rush, _ = go(at(2026, 12, 31, 18), 30_000, restarts=True, mix=(4, 2, 1, 8))
+        after, _ = go(at(2027, 1, 31, 23), 3000, restarts=True)
+        fine = rush[p.AREA] > .9 and rush[p.ONE] > .5 and min(after[p.AREA], after[p.ONE]) > .97
+        notes = [f"in the rush {rush[p.AREA]:.0%} of the areas and {rush[p.ONE]:.0%} of the single flights", f"afterwards {after[p.AREA]:.0%} and {after[p.ONE]:.0%}"]
     elif name == "far too many for a whole month":
         go(at(2027, 1, 1), 2400)
         fia.gap = 0
@@ -190,7 +196,7 @@ def case(name):
     return name, bool(fine and not over and not fia.wrong), notes
 
 
-CASES = ["quiet days", "many people around New Year", "far too many for a whole month", "forty boards all day", "it says nothing about the month any more", "it never said anything", "nonsense in the file and in the answers", "a bigger plan is bought"]
+CASES = ["quiet days", "many people around New Year", "a film brings many flight numbers", "far too many for a whole month", "forty boards all day", "it says nothing about the month any more", "it never said anything", "nonsense in the file and in the answers", "a bigger plan is bought"]
 
 if __name__ == "__main__":
     bad = 0

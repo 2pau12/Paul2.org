@@ -7,6 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. board: the board and the ceiling on an iPhone and an iPad. questions: the pages that answer one question, like "What plane is flying over me right now?". leaving: from one of these pages to the next, many times and quickly. live: asks the live site what a page asks, without an iPhone. link: what Messages finds behind a shared link', type: choice, options: [pages, finger, speed, board, questions, leaving, live, link], default: pages }
+      mac: { description: 'the computer for all parts with an iPhone. The usual one has the newest iPhones, but sometimes a queue of hours. macos-15-intel is free at once, but far too slow for the map: only for pages without it', default: 'xcode-27' }
+      phone: { description: 'which iPhone, and behind a comma its iOS', default: 'iPhone 18 Pro' }
       links: { description: 'for part link: one or more addresses, with spaces between them', default: 'https://oradaro.com/now/iss https://oradaro.com/now/flight-RO391?a320.de https://oradaro.com/' }
 permissions:
   contents: read
@@ -32,7 +34,7 @@ jobs:
       - run: swift lab/sky/tools/link.swift $LINKS
   safari:
     if: inputs.part != 'live' && inputs.part != 'link'
-    runs-on: xcode-27     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
+    runs-on: ${{ inputs.mac || 'xcode-27' }}     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 45
     env:
       PART: ${{ inputs.part || 'pages' }}
@@ -45,4 +47,8 @@ jobs:
           sudo systemsetup -settimezone Europe/Bucharest > /dev/null 2>&1 || true
           date
       - name: Go through the page
-        run: python3 lab/sky/tools/safari.py "iPhone 18 Pro"
+        env:
+          PHONE: ${{ inputs.phone || 'iPhone 18 Pro' }}
+        run: |
+          IFS=, read -r phone ios <<< "$PHONE"
+          python3 lab/sky/tools/safari.py "$phone" ${ios:+"$ios"}

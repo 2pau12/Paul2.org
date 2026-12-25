@@ -80,6 +80,11 @@ def satellites(code, body):
 
 for p in ("/", "/app.js", "/app.css", "/theme.js", "/art/earth-day-small.webp", "/board/", "/ceiling", "/wall.js", "/ceiling.js", "/sats-worker.js", "/data/stars.json", "/art/milkyway.webp", "/ceiling/share.jpg", "/tv.html", "/projector.html", "/ro/projector.html", "/plane.html", "/de/helicopter.html", "/station.html", "/fr/starlink.html", "/light.html", "/rocket.html", "/nl/eclipse.html", "/astronauts.html", "/near.js", "/above.js", "/tonight.js", "/liftoff.js", "/eclipse.js", "/shadow.js", "/crew.js", "/data/below.json", "/sitemap.xml", "/live/sats.gz", "/live/launches.json", "/live/about.json", "/now/soon?lat=44.43&lon=26.10", "/now/planes?lat=44.43&lon=26.10", "/now/clouds?lat=44.43&lon=26.10"):
     ask(p)
+own = set(re.findall(r'"/art/p/(\w+)/', ask("/", "the map page once more").decode()))  # every version of its programs has its own address
+wrong += len(own) != 1
+print("      its programs lie at", *own or ["the same address in every version: WRONG"])
+for p in ("theme.js", "start.js", "count.js", "app.js", "sats-worker.js", "share.js", "tongues/ro.js", "lib/gunzip.js"):
+    ask(f"/art/p/{min(own, default='nowhere')}/{p}")
 ask("/live/sats.gz", "the satellites", satellites)
 ask("/live/crew.json", "who is in space, asked in the last twelve hours", lambda code, body: code == 200 and time.time() - json.loads(body)["made"] / 1000 < 43200)
 ask("/now/wide?c=99.1.0", "a piece that doesn't exist is refused", lambda code, body: code == 400)

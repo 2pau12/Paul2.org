@@ -1,16 +1,24 @@
-"""Two versions of the page behind the live server's rules for keeping files. /test/swap?2 puts the second one online,
-/test/asked says which programs of the map page nobody asked for since the last time."""
+"""Versions of the page (its arguments) behind the live server's rules for keeping files. /test/swap?2 puts the second one online,
+/test/asked says how many programs of the map page were asked for since the last time."""
 import pathlib
 import re
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-ROOT = [None, pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])]
+ROOT = [None, *map(pathlib.Path, sys.argv[1:])]
 KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
         ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
-now, made, asked = 1, {1: int(time.time()) - 7200, 2: int(time.time()) - 60}, {}
-OWN = ["/theme.js", "/start.js", "/app.css", "/sats-worker.js"] + ["/" + f for f in re.search(r'data-early="([^"]+)"', (ROOT[2] / "index.html").read_text())[1].split()]
+now, made, asked = 1, {n: int(time.time()) - 7200 // n for n in range(1, len(ROOT))}, {}
+
+
+lost = []
+
+
+def own():
+    """The programs that the page asks for by name."""
+    page = (ROOT[now] / "index.html").read_text()
+    return ["/" + p.lstrip("/") for p in re.findall(r'<(?:script|link rel="modulepreload")(?: [^<>]*)? (?:src|href)="([^"]+)"', page)]
 
 
 def b36(n):
@@ -53,13 +61,16 @@ class H(BaseHTTPRequestHandler):
             print(f"---- version {now} is online", flush=True)
             return self.give(200, b"ok", Cache_Control="no-store")
         if path == "/test/asked":
-            text = f"programs asked for: {sum(p in asked for p in OWN)} of {len(OWN)} (new {sum(asked.get(p) == 200 for p in OWN)}, unchanged {sum(asked.get(p) == 304 for p in OWN)}), not asked for:" + "".join(f" {p[1:]}" for p in OWN if p not in asked)
+            all_ = own()
+            text = f"programs asked for: {sum(p in asked for p in all_)} of {len(all_)} (new {sum(asked.get(p) == 200 for p in all_)}, unchanged {sum(asked.get(p) == 304 for p in all_)})" + (f", missing: {lost}" if lost else "")
+            lost.clear()
             asked.clear()
             return self.give(200, text.encode(), Content_Type="text/plain", Cache_Control="no-store")
         if path.startswith(("/live/", "/now/", "/api/")):
             return self.give(404, b"{}", Cache_Control="no-store")
         f = ROOT[now] / (path.strip("/") or "index.html")
         if not f.is_file():
+            lost.append(path)
             return self.give(404, b"", Cache_Control="no-store")
         b = f.read_bytes()
         tag, long = f'"{b36(made[now])}{b36(len(b))}"', path.startswith(("/vendor/", "/fonts/", "/art/"))

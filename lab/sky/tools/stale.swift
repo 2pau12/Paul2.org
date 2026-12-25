@@ -1,4 +1,4 @@
-// What a browser shows after a new version went online. Most browsers on an iPhone are a window onto Apple's engine, and their round arrow calls reload().
+// What a browser shows after a new version went online. Every browser on an iPhone is a window onto Apple's engine, and their round arrow calls reload().
 import AppKit
 import WebKit
 
@@ -21,6 +21,7 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
   func js(_ code: String) async -> String {
     do { return "\(try await view.callAsyncJavaScript(code, arguments: [:], in: nil, contentWorld: .page) ?? "nothing")" } catch { return "failed: \(error.localizedDescription)" }
   }
+  func open(_ path: String = "") { view.load(URLRequest(url: URL(string: site + path)!)) }
   func ready() async -> Bool {
     for _ in 0..<240 {
       if await js("return !!(window.over && document.readyState === 'complete')") == "1" { return true }
@@ -28,54 +29,54 @@ func nap(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)
     }
     return false
   }
-  // Which version of each part runs: the newest share.js can make a number for somebody's sky, the first one couldn't
-  func seen() async -> String {
+  // The number of the version whose share.js runs on the page (the first one has none), taken from where the page itself has it
+  func version() async -> String {
     guard await ready() else { return "never ready: " + (await js("return document.readyState + ' ' + document.body.innerText.slice(0, 200)")) }
     return await js("""
-      const m = await import('/share.js'), w = await import('/words.js'); document.querySelector('#share-sky').click(); await new Promise((r) => setTimeout(r, 1500));
-      return ['share.js ' + ('ownSky' in m ? 'NEW' : 'old'), 'words.js ' + ('far' in w ? 'NEW' : 'old'), 'page of ' + document.lastModified, 'link ' + (document.querySelector('#share .lead b') || {}).textContent,
-        'steps ' + history.length + ' ' + JSON.stringify(history.state), 'came by ' + performance.getEntriesByType('navigation')[0].type].join(', ')
+      const m = await import(document.querySelector('script[src*="start.js"]').src.replace(/start\\.js.*/, 'share.js'));
+      return String(m.VERSION || ('ownSky' in m ? 'one without a number' : 1))
       """)
   }
-  func close() async { _ = await js("document.querySelector('#share .close').click(); await new Promise((r) => setTimeout(r, 600)); return 1") }
+  func share() async { _ = await js("document.querySelector('#share-sky').click(); await new Promise((r) => setTimeout(r, 1200)); return 1") }
 }
 
 func ask(_ what: String) async -> String {
   guard let (data, _) = try? await URLSession.shared.data(from: URL(string: site + "test/" + what)!) else { return "no answer" }
   return String(decoding: data, as: UTF8.self)
 }
-func swap(_ n: Int) async { _ = await ask("asked"); _ = await ask("swap?\(n)") }
+func online(_ n: Int) async { _ = await ask("asked"); _ = await ask("swap?\(n)") }
+
+var bad = 0
+@MainActor func check(_ what: String, _ tab: Tab, _ want: [String]) async {
+  await nap(1.5)
+  let got = await tab.version(), asked = await ask("asked"), right = want.contains(got) && !asked.contains("missing")
+  if !right { bad += 1 }
+  print(right ? "OK " : "NOT", what, "| version", got, want.contains(got) ? "" : "instead of " + want.joined(separator: " or "), "|", asked)
+}
 
 @MainActor func go() async {
   print("macOS", ProcessInfo.processInfo.operatingSystemVersionString, "WebKit", Bundle(for: WKWebView.self).infoDictionary?["CFBundleVersion"] ?? "?")
   let a = Tab()
-  a.view.load(URLRequest(url: URL(string: site)!))
-  print("1. opened:                            ", await a.seen()); print("     ", await ask("asked"))
-  await swap(2); a.view.reload(); await nap(2)
-  print("2. new version, reload, window open:  ", await a.seen()); print("     ", await ask("asked"))
-  await swap(1); a.view.reload(); await nap(2)
-  print("3. back to the old one, reload:       ", await a.seen()); print("     ", await ask("asked"))
-  await a.close(); await swap(2); a.view.reload(); await nap(2)
-  print("4. new version, reload, window closed:", await a.seen()); print("     ", await ask("asked"))
-  await swap(1); a.view.reload(); await nap(2)
-  print("5. back to the old one, reload:       ", await a.seen()); print("     ", await ask("asked"))
+  a.open(); await check("opened", a, ["1"])
+  await a.share(); await online(2); a.view.reload(); await check("new version, one reload, share window open", a, ["2"])
+  await a.share(); await online(3); a.view.reload(); await check("the next version, one reload", a, ["3"])
+  a.view.reload(); await check("reload, nothing new", a, ["3"])
+  await online(1); a.open(); await check("back to the first one", a, ["1", "3"]) // the page of before is asked for, its programs aren't: that was the fault
+  await online(1); a.open(); await check("and again", a, ["1"])
+  await online(3); a.open(); await check("new version, address typed again", a, ["3"])
+  await online(1); a.open("privacy.html"); await nap(2); a.open(); await check("back to the first one", a, ["1"])
+  a.open("privacy.html"); await nap(2); await online(2); a.open(); await check("new version, back from another page of ours", a, ["2"])
+  await online(3); a.open("privacy.html"); await nap(2); a.view.goBack(); await check("new version, back with the arrow", a, ["2", "3"]) // what was open before may come back as it was
+  a.view.reload(); await check("and one reload", a, ["3"])
   // The phone closes the app; later the app brings its tabs back
+  await online(2); a.open(); await check("an older one again", a, ["2"])
   let kept = a.view.interactionState
-  await swap(2)
+  await online(3)
   let b = Tab()
-  b.view.interactionState = kept; await nap(2)
-  print("6. new version, the tab comes back:   ", await b.seen()); print("     ", await ask("asked"))
-  b.view.reload(); await nap(2)
-  print("7. and now reload:                    ", await b.seen()); print("     ", await ask("asked"))
-  b.view.reload(); await nap(2)
-  print("8. once more:                         ", await b.seen()); print("     ", await ask("asked"))
-  await swap(2); b.view.reload(); await nap(2)
-  print("9. a newer one again, reload:         ", await b.seen()); print("     ", await ask("asked"))
-  await swap(2); b.view.load(URLRequest(url: URL(string: site)!)); await nap(2)
-  print("10. a newer one, address typed again: ", await b.seen()); print("     ", await ask("asked"))
-  _ = await b.js("location.href = '/privacy.html'; return 1"); await nap(2); await swap(2); _ = await b.js("location.href = '/'; return 1"); await nap(2)
-  print("11. from another page back to the map:", await b.seen()); print("     ", await ask("asked"))
-  exit(0)
+  b.view.interactionState = kept; await check("new version, the app was closed and brings its tab back", b, ["2", "3"])
+  b.view.reload(); await check("and one reload", b, ["3"])
+  print(bad, "wrong")
+  exit(bad == 0 ? 0 : 1)
 }
 
 let app = NSApplication.shared

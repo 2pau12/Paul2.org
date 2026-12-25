@@ -8,9 +8,11 @@ on the server by hand, and every page test would still be right (that was in PR 
 a pretended GitHub and start.sh: the version of now fetches the one of this folder, and that one fetches a later one. At the end
 the helper is told to stop the way systemd does it, start.sh and the program at once, and has to be gone quickly.
 """
+import gzip
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -62,7 +64,11 @@ def run_helper(github, path):
 def pack(to, sha, helper):
     with tarfile.open(os.path.join(to, sha), "w:gz") as t:
         for name in ("index.html", "app.js", "app.css"):
-            t.add(os.path.join(HERE, "..", name), "x/lab/sky/" + name)
+            with open(os.path.join(HERE, "..", name), "rb") as f:
+                b = f.read() + (b"\n// " + sha.encode() if name == "app.js" else b"")  # every version has other programs
+            m = tarfile.TarInfo("x/lab/sky/" + name)
+            m.size = len(b)
+            t.addfile(m, io.BytesIO(b))
         m = tarfile.TarInfo("x/lab/sky/server/p2sky.py")
         m.size = len(helper)
         t.addfile(m, io.BytesIO(helper))
@@ -117,6 +123,22 @@ def main():
             return False
         return starts > n and there == code and s["page"] == sha[:12]
 
+    def addresses(sha, before):
+        """Does the page fetch its programs from an address of their own, and are those of the versions before still there?"""
+        site = os.path.join(files, "site")
+        try:
+            with open(os.path.join(site, "index.html"), encoding="utf-8") as f:
+                page = f.read()
+            with gzip.open(os.path.join(site, "index.html.gz"), "rt", encoding="utf-8") as f:
+                packed = f.read()
+            now, there = set(re.findall(r'"/art/p/(\w+)/', page)), set(os.listdir(os.path.join(site, "art", "p")))
+            with open(os.path.join(site, "art", "p", *now, "app.js"), encoding="utf-8") as f:
+                right = f.read().endswith(sha)
+        except (OSError, TypeError):
+            return False
+        return right and page == packed and len(now) == 1 and len(there) == before + 1 and now <= there and not re.search(r'<script[^>]* src="[^/]', page)
+
+    before = 0
     for n, (what, code) in enumerate((("the version of now fetches the one of this folder and starts it", new), ("this one fetches a later one and starts it", later))):
         if code == old:
             print("       (this folder has the version that runs now)")
@@ -126,6 +148,8 @@ def main():
         with open(os.path.join(github, "newest"), "w") as f:
             f.write(sha)
         until(what, lambda n=starts: runs(code, sha, n))
+        until("  its programs have an address of their own, and those of the versions before are still there", lambda: addresses(sha, before), 10)
+        before += 1
     os.killpg(p.pid, signal.SIGTERM)  # everybody in the group, and start.sh tells the program once more
     try:
         p.wait(10)

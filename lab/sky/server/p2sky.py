@@ -45,6 +45,7 @@ is asked, run tools/monthtest.py too: do the planes last until the end of the mo
 """
 import base64
 import csv
+import glob
 import gzip
 import hashlib
 import io
@@ -2398,6 +2399,53 @@ def unpack(sha, to):
     return helper
 
 
+def programs(site):
+    """The programs of the page: everything it loads that is written by us."""
+    return sorted(os.path.relpath(f, site) for d in ("", "lib", "tongues") for f in glob.glob(os.path.join(site, d, "*js")) if f.endswith((".js", ".mjs")))
+
+
+def own_address(site):
+    """Every version of the programs gets an address that no other version has, art/p/<ten letters made of what is in them>, and the map page fetches
+    them from there. A browser can go on using programs that it has already: Apple's engine takes what a page asked for in advance (modulepreload)
+    from the page before, even after a reload and without asking us. A new address can't bring an old program. It also saves time: what is under art/
+    is kept for a week. Everything else of ours still lies where it was, for the other pages."""
+    files, h = programs(site), hashlib.sha256()
+    for f in files:
+        with open(os.path.join(site, f), "rb") as r:
+            h.update(f.encode() + b"\0" + hashlib.sha256(r.read()).digest())
+    name = "art/p/" + h.hexdigest()[:10]
+    to = os.path.join(site, name)
+    if not os.path.isdir(to):
+        shutil.rmtree(to + ".part", ignore_errors=True)
+        for f in files:
+            for end in ("", ".gz"):
+                if os.path.exists(os.path.join(site, f + end)):
+                    os.makedirs(os.path.dirname(os.path.join(to + ".part", f)), exist_ok=True)
+                    os.link(os.path.join(site, f + end), os.path.join(to + ".part", f + end))
+        os.rename(to + ".part", to)
+        for d in (os.path.join(site, "art"), os.path.join(site, "art", "p"), *(x[0] for x in os.walk(to))):
+            os.chmod(d, 0o755)
+    index = os.path.join(site, "index.html")
+    with open(index, encoding="utf-8") as r:
+        page = r.read()
+    new = re.sub(r'(<(?:script|link rel="modulepreload")(?: [^<>]*)? (?:src|href)=")(?!/|https?:|vendor/)', lambda m: f"{m[1]}/{name}/", page)
+    if new != page:
+        put(index, new.encode())
+        put(index + ".gz", gzip.compress(new.encode(), 9, mtime=0))
+    return name
+
+
+def keep_addresses(was, new):
+    """Whoever has an older page open still finds its programs, for a week."""
+    try:
+        old = sorted((d for d in os.scandir(os.path.join(was, "art", "p")) if d.is_dir() and not d.name.endswith(".part") and d.stat().st_mtime > time.time() - 8 * 86400), key=lambda d: -d.stat().st_mtime)
+    except OSError:
+        return  # there were none yet
+    for d in old[:12]:
+        if not os.path.exists(os.path.join(new, "art", "p", d.name)):
+            shutil.copytree(d.path, os.path.join(new, "art", "p", d.name), copy_function=os.link)
+
+
 def renew(code):
     """A newer version of this program came with the page: check it, put it in place and start again (see start.sh)."""
     own = os.path.join(DIR, "own")
@@ -2435,6 +2483,9 @@ def get_site():
         os.makedirs(tmp)
         helper = unpack(sha, tmp)
         put(os.path.join(tmp, ".helper"), helper)
+        own_address(tmp)
+        if was:
+            keep_addresses(os.path.join(DIR, was), tmp)
         shutil.rmtree(os.path.join(DIR, new), ignore_errors=True)
         os.rename(tmp, os.path.join(DIR, new))
         if os.path.lexists(link + ".new"):
@@ -2445,6 +2496,8 @@ def get_site():
             if d.startswith("site-") and d not in (new, was):
                 shutil.rmtree(os.path.join(DIR, d), ignore_errors=True)
         say("page online:", sha[:12])
+    elif not os.path.isdir(os.path.join(DIR, new, "art", "p")):  # the version of this program before this one put it there
+        own_address(os.path.join(DIR, new))
     site.update(etag=h.get("ETag") or "", sha=sha[:12])
     read_hidden()
     read_keys()

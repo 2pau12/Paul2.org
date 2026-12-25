@@ -202,7 +202,7 @@ function gotFrame(m) {
   const mine = m.key === era(); S.waiting = ''; if (!mine) return restart();
   if (!S.k0) { S.k0 = m; return ask(m.t + stepNow()); }
   if (S.k1) { S.k2 = m; return; }
-  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (window.opened) window.opened(); askPasses(); opening(); openAgain('sat'); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
+  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (window.opened) window.opened(); setTimeout(wholePage, 1500); askPasses(); opening(); openAgain('sat'); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
 }
 function swap() { earth.moveSats(S.k0.t, S.k1.t - S.k0.t, S.k0.v, S.k1.v); }
 const between = (t) => (S.k1 ? (t - S.k0.t) / (S.k1.t - S.k0.t) : 0);
@@ -234,11 +234,17 @@ function linkedMoon(l) { if (l.length && idle()) openMoon(l[0], link.away); else
 function linkedFlight() { if (link.to !== 'flight') return; link.to = ''; S.touched = true; tab('planes'); flights.find(link.text, 'link'); }
 function linkedLaunch() { if (link.to !== 'launch') return; link.to = ''; if (!idle()) return; S.touched = true; const q = link.text.length > 7 && S.launches.find((l) => idOf(l).startsWith(link.text)); if (!q) return tab('rockets'); link.k = 'rocket ' + idOf(q); select({ kind: 'rocket', id: idOf(q) }, true); }
 function unlink() { if (byLink(S.sel) || (!S.sel && !link.k)) return; link.left = true; const u = new URL(location.href), n = LINKS.filter((k) => u.searchParams.has(k)); if (!n.length) return; for (const k of n) u.searchParams.delete(k); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
-// Somebody came back to a tab that was open for long, and theme.js loads a newer version of the page. Afterwards everything is where it was: the page, the map, and the card of a satellite or a rocket.
-const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem('sky-back')); sessionStorage.removeItem('sky-back'); return o && Date.now() - o.t < 6e4 && !location.search ? o : null; } catch { return null; } })();
+// Somebody came back to a tab that was open for long, and theme.js loads a newer version of the page. Or they come back from another page with the browser's own button, and the browser didn't keep this one.
+// Then everything is where it was: the page, the map, and the card of a satellite or a rocket.
+const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem('sky-back')), [how] = performance.getEntriesByType('navigation'); sessionStorage.removeItem('sky-back'); return o && !location.search && (o.left ? how && how.type === 'back_forward' && Date.now() - o.t < 18e5 : Date.now() - o.t < 6e4) ? o : null; } catch { return null; } })();
+function keepAll(left) {
+  if (!earth || !S.on) return; const o = S.sel, { center, zoom, pitch, bearing } = view(), one = o && (o.kind === 'sat' || o.kind === 'rocket');
+  try { sessionStorage.setItem('sky-back', JSON.stringify({ t: Date.now(), left, page, top: Math.round($('#scroll').scrollTop), view: S.touched || o ? { center, zoom, pitch, bearing } : null, sat: one && o.kind === 'sat' ? S.sats.ids[o.i] : 0, rocket: one && o.kind === 'rocket' ? o.id : '' })); } catch { /* it starts from the beginning */ }
+}
+addEventListener('pagehide', () => { try { const o = JSON.parse(sessionStorage.getItem('sky-back')); if (!o || o.left) keepAll(true); } catch { /* nothing is kept in this browser */ } }); // unless a newer version is about to load
 addEventListener('fresh', (e) => {
   const o = S.sel; if (look.isOpen || up.isOpen || account.open || reminder.isOpen || $('#search').open || !live() || document.querySelector('iframe') || (o && o.kind !== 'sat' && o.kind !== 'rocket')) return e.preventDefault();
-  if (!earth || !S.on) return; const { center, zoom, pitch, bearing } = view(); sessionStorage.setItem('sky-back', JSON.stringify({ t: Date.now(), page, top: Math.round($('#scroll').scrollTop), view: S.touched || o ? { center, zoom, pitch, bearing } : null, sat: o && o.kind === 'sat' ? S.sats.ids[o.i] : 0, rocket: o && o.kind === 'rocket' ? o.id : '' }));
+  keepAll(false);
 });
 function comeBack() {
   if (!kept) return; if (kept.page in LAYER || kept.page === 'more') { setPage(kept.page); if (page === 'planes') flights.listen(); } if (kept.view) S.touched = true; setTimeout(() => $('#scroll').scrollTo(0, kept.top), 300);
@@ -494,7 +500,7 @@ let moonpic = null; function openMoon(c, away = false) { // away: over another t
 }
 function paintNext() {
   if (!S.spot || page !== 'sats') return; const ev = events(), ol = $('#next'); ol.replaceChildren(); $('#next-more').hidden = ev.length <= 3;
-  for (const e of firstOf(ev, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', e.moon ? W.hms(e.t) : about1(e.t, !!e.about), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => (e.moon ? openMoon(e.moon) : ahead(e))); if (e === ev[0] && !e.moon) li.append(remind({ ...e, a: tr('Look up: {0}', e.a), b: `${e.b}, ${e.top}`, pic: S.things[e.i] })); ol.append(li); }
+  for (const e of firstOf(ev, S.nextMost)) { const li = timeRow(e === ev[0] ? 'tap sign' : 'tap', about1(e.t, !!e.about), dayWord(e.t), e.a, [e.b, e.c], S.things[e.i], 58, () => (e.moon ? openMoon(e.moon) : ahead(e))); if (e === ev[0] && !e.moon) li.append(remind({ ...e, a: tr('Look up: {0}', e.a), b: `${e.b}, ${e.top}`, pic: S.things[e.i] })); ol.append(li); }
   if (!ev.length) { ol.append(el('li', '', '')); ol.firstChild.append(el('time'), el('span', '', S.passes.stations ? tr('Nothing bright passes over you in the next days.') : S.sats || !satTries ? tr('Working it out.') : tr('Waiting for the satellites.'))); }
 }
 const ics = (e) => reminder.open(e, `${dayWord(e.t)}, ${[].concat(about1(e.t, !!e.about)).join(' ')}`, inside(e.pic, 190, 104));
@@ -782,7 +788,7 @@ const LAYER = { sats: 'sats', planes: 'planes', rockets: 'rockets', places: 'mar
 const ORDER = ['sats', 'planes', 'rockets', 'places', 'more'];
 function setPage(k) {
   const side = Math.sign(ORDER.indexOf(k) - ORDER.indexOf(page)); page = k; S.layer = LAYER[k] || S.layer; document.documentElement.dataset.page = k; for (const n of ['sats', 'planes', 'rockets', 'places', 'more']) $('#tab-' + n).hidden = n !== k;
-  if (k === 'sats' || k === 'planes') $(k === 'sats' ? '#next-more' : '#tab-planes').after($('#rooms')); // the board and its sky: under what can be seen next, and under the planes
+  $(k === 'sats' ? '#next-more' : k === 'planes' ? '#tab-planes' : '#finds').after($('#rooms')); // the board and its sky: under what can be seen next, under the planes, and else among the other things to discover
   const on = k === 'places' && !wide() ? 'more' : k; for (const b of document.querySelectorAll('#tabs [data-tab]')) if (b.dataset.tab === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   if (k === 'planes') large(); if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer(); if (side) moves.page($('#tab-' + k), side); line();
 }
@@ -796,7 +802,7 @@ function inSight(...l) { // an answer has to be seen: on a phone the card comes 
 function tab(k) {
   const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (k === 'planes') flights.listen(); if ((S.on || satTries) && !same) { S.touched = true; goLayer(was); }
   if (wide()) sc.scrollTop = 0; else { // on a phone these come up over the map; a second tap puts them down again
-    const top = !/places|more/.test(k) || (same && sc.scrollTop > 40) ? 0 : Math.round(innerHeight * .4), go = () => sc.scrollTo({ top, behavior: 'smooth' });
+    const top = !/places|more/.test(k) || (same && sc.scrollTop > 40) ? 0 : k === 'more' ? $('#space').offsetHeight : Math.round(innerHeight * .4), go = () => sc.scrollTo({ top, behavior: 'smooth' });
     // Two quick taps, or a slow phone: the browser can still be on the way to the first page and forget the second. So look again, a few times.
     const there = () => top ? sc.scrollTop > Math.min(top, sc.scrollHeight - sc.clientHeight) - 40 : sc.scrollTop < 40; // it may stop higher: it snaps to the upper edge of the card
     const look = (n) => { settle = setTimeout(() => { if (!n || there()) return calm(); go(); look(n - 1); }, 800); };
@@ -804,17 +810,29 @@ function tab(k) {
   }
   paintAll();
 }
+// The page with everything there is to discover: its first pictures come while the finger is still on the button, and two of them say what is going on right now.
+const wholePage = () => document.documentElement.classList.add('all'); setTimeout(wholePage, 9000); // a PC shows it at the end of every page, a moment after the start
+const ready = () => { for (const i of document.querySelectorAll('#finds img')) i.loading = 'eager'; };
+let aliveAt = 0;
+function alive() {
+  if (Date.now() - aliveAt < 3 * 60000) return; aliveAt = Date.now(); const take = (n) => fetch(`live/${n}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+  const say = (page, x) => { const a = $(`#finds [href$="${page}.html"]`); let i = a.querySelector('i'); if (!i) { if (!x) return; a.append(i = el('i')); } i.hidden = !x; set(i, x); };
+  take('beluga').then((o) => { const n = Date.now() - o.looked < 15 * 60000 ? o.planes.filter((p) => p[2]).length : 0; say('beluga', n ? tr('{0} {0?Beluga|Belugas} in the air', n) : ''); }, () => say('beluga', ''));
+  take('crew').then((o) => say('astronauts', o.list.length ? tr('{0} {0?person|people}', o.list.length) : ''), () => { /* the card says enough without the number */ });
+}
+function toSettings() { const sc = $('#scroll'), h = $('#settings h2'); calm(); sc.scrollTo({ top: sc.scrollTop + h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 20, behavior: 'smooth' }); h.focus({ preventScroll: true }); }
 function paintTheme() { for (const b of document.querySelectorAll('#themes button')) b.setAttribute('aria-checked', b.dataset.theme === theme.choice); }
 
 /* ---------- buttons ---------- */
-const SIGN = { // the four pages, like the signs in an airport; the first three are drawn upright and turned
+const SIGN = { // the pages, like the signs in an airport; all but the last are drawn upright and turned
   sats: 'M9.300 7.900h5.400v8.200H9.300ZM.700 9h3.200v6H.700ZM4.800 9h3.200v6H4.800ZM16 9h3.200v6H16ZM20.100 9h3.200v6h-3.200ZM8 11.100h1.300v1.800H8ZM14.700 11.100H16v1.800h-1.300ZM8.900 17.300h6.200a3.100 3.100 0 0 1-6.200 0Z',
   planes: air.PLANE,
   rockets: 'M12 .600c2.700 2.200 4 5.200 4 8.700v7.500H8V9.300C8 5.800 9.300 2.800 12 .600ZM6.700 11.800v7l-3.600 2v-4.700ZM17.300 11.800v7l3.600 2v-4.700ZM9.500 18.100h5l1 3.900h-7Z',
-  more: 'M5 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400ZM12 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400ZM19 9.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400Z',
+  more: 'M5.500 3.600h3.300a.7.7 0 0 1 .7.7v2.200H4.800V4.300a.7.7 0 0 1 .7-.7ZM15.200 3.600h3.300a.7.7 0 0 1 .7.7v2.200h-4.700V4.300a.7.7 0 0 1 .7-.7ZM4.500 7.700h5.200l.7 2.300v7.300H1.100v-1.500c0-.6.1-1.100.3-1.700ZM14.300 7.700h5.200l3.100 6.400c.2.6.3 1.100.3 1.700v1.500h-9.300V10ZM10.200 9.900h3.600v4.300h-3.600ZM1.100 18.500h9.300v1.200a1.200 1.200 0 0 1-1.200 1.200H2.300a1.200 1.200 0 0 1-1.200-1.200ZM13.600 18.500h9.300v1.200a1.200 1.200 0 0 1-1.200 1.200h-6.900a1.200 1.200 0 0 1-1.200-1.200Z', // binoculars
 };
 const ICON = { // drawn for this page: filled shapes, no outlines
   find: 'M8.300 1.500a6.800 6.800 0 1 0 3.900 12.370l4.150 4.150a1.250 1.250 0 0 0 1.770-1.770l-4.150-4.150A6.800 6.800 0 0 0 8.300 1.500Zm0 2.700a4.100 4.100 0 1 1 0 8.200 4.100 4.100 0 0 1 0-8.200Z', me: 'M17.6 2.3 2.5 8.4c-.8.3-.7 1.4.1 1.6l6 1.4 1.4 6c.2.8 1.3.9 1.6.1l6.1-15.1c.2-.4-.1-.7-.1-.1Z', far: 'M9 4.600a6.700 6.700 0 1 0 0 13.400A6.700 6.700 0 0 0 9 4.600ZM16.600 1.700a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800Z', in: 'M8.7 3h2.600v5.700H17v2.600h-5.700V17H8.700v-5.700H3V8.700h5.700Z', out: 'M3 8.700h14v2.600H3Z',
+  gear: 'M10.300 1.800h3.400l.5 2.700c.6.2 1.200.5 1.700.8l2.300-1.500 2.400 2.400-1.500 2.300c.3.5.6 1.100.8 1.700l2.700.5v3.400l-2.700.5c-.2.6-.5 1.200-.8 1.700l1.500 2.300-2.400 2.400-2.300-1.500c-.5.3-1.100.6-1.700.8l-.5 2.700h-3.400l-.5-2.700c-.6-.2-1.200-.5-1.700-.8l-2.300 1.500-2.400-2.400 1.500-2.300c-.3-.5-.6-1.100-.8-1.700l-2.700-.5v-3.400l2.700-.5c.2-.6.5-1.200.8-1.700L3.400 6.200l2.400-2.400 2.300 1.500c.5-.3 1.100-.6 1.700-.8ZM12 8.300a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400Z',
   theme: 'M10 1.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17Zm0 2.700v11.600a5.800 5.800 0 0 1 0-11.600Z',
   share: 'M11.900 2.500 18.700 8.900a.85.85 0 0 1 0 1.250l-6.800 6.350V12.700C7.700 12.600 4.600 13.900 1.900 17.300 2.300 11.300 5.600 7 11.900 6.300Z',
 };
@@ -825,7 +843,7 @@ function controls() {
   for (const b of [$('#look'), $('#look-1')]) { const a = draw(ARROW).s; a.setAttribute('width', 19); a.setAttribute('height', 19); b.prepend(a); b.onclick = () => lookUp(null); }
   for (const b of document.querySelectorAll('#tabs span')) b.dataset.t = b.textContent;
   // With a mouse the page is there as soon as the button goes down, and the planes are asked for when the mouse comes near.
-  for (const b of document.querySelectorAll('#tabs [data-tab]')) { const open = () => { moves.sign(b.querySelector('svg'), b.dataset.tab); tab(b.dataset.tab); }; let done = false; b.onpointerdown = (e) => { done = e.pointerType === 'mouse' && !e.button; if (done) open(); }; b.onclick = (e) => { if (done && e.detail) done = false; else open(); }; if (b.dataset.tab === 'planes') b.onpointerenter = () => { if (!planesWanted()) { hinted = Date.now(); listen(); } }; if (SIGN[b.dataset.tab]) { const a = draw(SIGN[b.dataset.tab]); if (b.dataset.tab !== 'more') a.p.setAttribute('transform', 'rotate(45 12 12)'); b.prepend(a.s); } } $('#go-places').onclick = () => tab('places'); for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) { const open = () => { moves.sign(b.querySelector('svg'), b.dataset.tab); tab(b.dataset.tab); }; let done = false; b.onpointerdown = (e) => { if (b.dataset.tab === 'more') ready(); done = e.pointerType === 'mouse' && !e.button; if (done) open(); }; b.onclick = (e) => { if (done && e.detail) done = false; else open(); }; if (b.dataset.tab === 'planes') b.onpointerenter = () => { if (!planesWanted()) { hinted = Date.now(); listen(); } }; if (SIGN[b.dataset.tab]) { const a = draw(SIGN[b.dataset.tab]); if (b.dataset.tab !== 'more') a.p.setAttribute('transform', 'rotate(45 12 12)'); b.prepend(a.s); } } $('#go-places').onclick = () => tab('places'); $('#go-set').append(draw(ICON.gear).s); $('#go-set').onclick = toSettings; if (window.IntersectionObserver) new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) alive(); }).observe($('#finds')); for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
   if (matchMedia('(hover: hover)').matches) set($('#themes [data-theme=auto]'), tr('Like my computer')); paintTheme(); for (const s of document.querySelectorAll('.tongue')) { s.value = lang; s.onchange = () => { keep.set('lang', s.value); location.reload(); }; } addEventListener('theme', (e) => { if (earth) earth.setTheme(e.detail); paintTheme(); });
   if (lang === 'en') { // kilometres or miles: only the English page has both, so the choice stands only there
     const both = [['km', 'Kilometres'], ['mi', 'Miles']], is = W.miles ? 'mi' : 'km', take = (v) => { if (v !== is) { keep.set('units', v); location.reload(); } }, box = el('div', 'set'), g = el('div'), l = el('label', 'language'), s = el('select'); g.id = 'units'; g.setAttribute('role', 'radiogroup');

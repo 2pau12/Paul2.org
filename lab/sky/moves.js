@@ -31,7 +31,7 @@ const gone = (x, y, at) => ({ transform: `translate(${x}px, ${y}px)`, opacity: 0
   planes: [560, [HERE, { ...gone(17, -17, .42), easing: 'steps(1, end)' }, gone(-17, 17, .43), HERE]], // it flies out at the top and comes back in from below
   rockets: [760, [HERE, { transform: 'translate(-2px, 2px)', opacity: 1, offset: .2 }, { ...gone(20, -20, .5), easing: 'steps(1, end)' }, gone(-13, 13, .51), HERE]], // so does this one, but first it gathers strength
   sats: [900, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }]],
-  more: [420, [{ transform: 'none' }, { transform: 'scaleX(1.32)' }, { transform: 'none' }]],
+  more: [620, [{ transform: 'none' }, { transform: 'rotate(-15deg)' }, { transform: 'rotate(12deg)' }, { transform: 'none' }]], // somebody looks around with them
 };
 export const sign = (e, k) => { const q = SIGNS[k]; if (q && e) move(e, q[1], q[0]); };
 

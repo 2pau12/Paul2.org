@@ -132,7 +132,7 @@ function about(i) {
   const r = recs[i], now = new Date(), pv = S.propagate(r, now), v = pv && pv.velocity;
   return {
     i, id: P.id[i], name: P.name[i], cospar: P.cospar[i], flag: P.flag[i], epoch: epochOf(P, i),
-    kms: v ? Math.hypot(v.x, v.y, v.z) : null, height: pv && pv.position ? Math.hypot(pv.position.x, pv.position.y, pv.position.z) - 6371 : null,
+    kms: v ? Math.hypot(v.x, v.y, v.z) : null,
     minutes: 1440 / (P.mm[i] / 1e8), tilt: P.inc[i] / 1e4,
   };
 }

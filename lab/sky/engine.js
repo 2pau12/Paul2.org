@@ -95,7 +95,6 @@ export function satLook(rec, date, spot) {
   const e = S.eciToEcf(pv.position, S.gstime(date));
   const r = lookAt(spot, [e.x, e.y, e.z]);
   r.eci = pv.position;
-  r.height = Math.hypot(e.x, e.y, e.z) - 6371;
   return r;
 }
 let sunCache = { t: 0, v: null };

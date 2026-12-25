@@ -332,7 +332,7 @@ export default {
   "{0?plane is|planes are} over your head right now": "{0?avion este|avioane sunt|de avioane sunt} acum deasupra capului tău",
   "The planes are taking a break": "Avioanele iau o pauză",
   "No signals from planes": "Niciun semnal de la avioane",
-  "Listening for planes": "Ascultăm după avioane",
+  "Listening for planes": "Căutăm avioane",
   "No plane is over your head right now": "Acum nu e niciun avion deasupra capului tău",
   "Nobody has touched this page for a while. Touch or click it anywhere and they come back.": "Nimeni n-a atins pagina de o vreme. Atinge sau dă clic oriunde și se întorc.",
   "So none are shown, this page never guesses one. It tries again by itself.": "De aceea nu apare niciunul, pagina nu ghicește niciodată. Încearcă din nou singură.",

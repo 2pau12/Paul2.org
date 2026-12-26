@@ -94,9 +94,9 @@ body:not(.away) #live { display: none; }
 #fast { display: none !important; }
 /* who the map and the data come from: written out at first, then folded into the © */
 #credit { flex: 0 1 auto; min-width: 0; font-size: 9.5px; font-weight: 450; line-height: 1.28; color: var(--dim); }
-#credit p { color: var(--soft); text-shadow: 0 0 2px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo); }
+#credit p { color: var(--soft); background: var(--panel); border-radius: 6px; padding: 3px 7px; margin-left: -4px; } /* a ground of its own, or it runs into the names on the map */
 #credit a { text-decoration: none; }
-#credit #credit-b { width: 30px; height: 30px; margin: 0 0 -6px -8px; padding: 0; justify-content: center; font-size: 15px; font-weight: 500; color: var(--soft); background: none; box-shadow: none; text-shadow: 0 0 2px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo); }
+#credit #credit-b { width: 30px; height: 30px; margin: 0 0 -6px -8px; padding: 0; justify-content: center; font-size: 15px; font-weight: 500; line-height: 1; color: var(--soft); background: radial-gradient(circle, var(--panel) 10px, transparent 10.5px); box-shadow: none; }
 #credit.folded p, #credit:not(.folded) #credit-b { display: none; }
 
 /* the pages */

@@ -42,15 +42,15 @@ export function seeSat(o, L, v, date, spot) {
   if (v === 'fog' || v === 'clouds') return Object.assign(NO(shut[v]), { mag });
   const how = howBright(mag) + gap(v); return Object.assign(YES(tr('Look now: {0}', how)), { mag, how });
 }
-// o: { alt, km, m (height) }
+// o: { alt, km, m (height) }   many: the same said about several of them
 export function seePlane(o, L, v) {
   const night = L.sun.alt < -5;
   if (o.km >= (night ? 70 : 45)) return NO(tr('Too far away to see')); // whatever the weather is like
   if (o.alt < 0) return NO(tr('Below your horizon'));
   if (v === 'fog') return NO(shut.fog);
-  if (v === 'clouds' && o.m > 2500) return NO(o.km < 16 ? tr('Above the clouds, so you can only hear it') : tr('Behind the clouds'));
+  if (v === 'clouds' && o.m > 2500) return o.km < 16 ? { ...NO(tr('Above the clouds, so you can only hear it')), many: tr('Above the clouds, so you can only hear them') } : NO(tr('Behind the clouds'));
   if (o.alt < 3) return NO(tr('Too low, behind houses and trees'));
-  return YES((night ? tr('Look for its blinking lights') : tr('You can see it now')) + gap(v));
+  return { ...YES((night ? tr('Look for blinking lights') : tr('You can see it now')) + gap(v)), many: (night ? tr('Look for blinking lights') : tr('You can see them now')) + gap(v) };
 }
 /* ---------- rockets: could you see it climb from here? ---------- */
 export function seeRocket(km, az, t, spot) {

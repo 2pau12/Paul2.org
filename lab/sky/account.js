@@ -16,7 +16,7 @@ export const tooLong = (p) => new TextEncoder().encode(p).length > 72; // the se
 const isMail = (s) => /^\S+@\S+\.\S+$/.test(s);
 
 // keep: storage on this device. changed(): somebody logged in or out. more(): what else belongs into a download.
-export function makeAccount({ keep, changed, save, more }) {
+export function makeAccount({ keep, changed, save, more, stops }) {
   let me = keep.get('login', null), box = null, typed = '', asked = null; // asked: why somebody sees this window. { name } of a marker, or { pic, text, then }: what they wanted to open, which happens as soon as they are in
   const store = (a) => { me = a ? { token: a.token, id: a.record.id, email: a.record.email, name: a.record.username, verified: !!a.record.verified, at: Date.now() } : null; keep.set('login', me); };
   const welcome = (a) => { const then = asked && asked.then; store(a); box.close(); changed(true); if (then) then(); };
@@ -50,14 +50,14 @@ export function makeAccount({ keep, changed, save, more }) {
   function join(why) {
     if (why) asked = why; const { name, pic, text } = asked || {};
     show({
-      title: name ? tr('Keep {0}', name) : tr('Create a free account'), pic, text: name ? tr('Your marker is ready. With a free account it stays, and from now on we write down what flies over it.') : text, list: name ? [] : [tr('Open every plane, satellite and rocket'), tr('Follow flights until they land'), tr('Mark places and see what flew over them')],
+      title: name ? tr('Keep {0}', name) : tr('Create a free account'), pic, text: name ? tr('Your marker is ready. With a free account it stays, and from now on we write down what flies over it.') : text, list: name ? [] : [...(stops ? [tr('Open every plane, satellite and rocket')] : []), tr('Follow flights until they land'), tr('Mark places and see what flew over them')],
       fields: [MAIL, { ...PASS, auto: 'new-password', hint: tr('At least 8 characters.') }], tick: mixed("I'm 13 or older, I accept the {0} and have read what happens with {1}.", link(page('rules'), tr('rules')), link(page('privacy'), tr('my data'))), go: tr('Create my account'),
       links: [[tr('I already have an account'), () => login()]],
       async run({ email, pass, ok }) {
         if (!isMail(email)) return tr("That email doesn't look right."); if (pass.length < 8) return tr('Your password needs at least 8 characters.'); if (tooLong(pass)) return tr('That password is too long. Use at most 72 characters.'); if (!ok) return tr('Please tick the box first.');
         for (let i = 0; i < 6; i++) { // the server wants a username, this page never shows it
           const r = await call(USERS + 'records', { body: { email, password: pass, passwordConfirm: pass, username: 'user' + String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000), age_ok: true, emailVisibility: false, lang } }), d = r.data.data || {};
-          if (r.ok) { dispatchEvent(new Event('joined')); await call(USERS + 'request-verification', { body: { email, lang } }); return (await enter(email, pass)) && void show({ title: tr('Your account is ready'), text: tr("Only logging in didn't work right away. Try it once more."), go: tr('Log in'), run: () => { login(); } }); }
+          if (r.ok) { dispatchEvent(new Event('joined')); await call(USERS + 'request-verification', { body: { email, lang } }); return (await enter(email, pass)) && void show({ title: tr('Your account is ready'), text: tr("Logging in didn't work right away. Try it once more."), go: tr('Log in'), run: () => { login(); } }); }
           if (/username/i.test(r.data.message || '') || d.username) continue;
           return trouble(r, d.email ? (d.email.code === 'validation_not_unique' ? tr('There is already an account with this email. Log in with it.') : tr("That email doesn't work. Try another one.")) : d.password ? tr('Try another password: {0}', d.password.message) : (lang === 'en' && r.data.message) || tr("That didn't work. Try again."));
         }
@@ -90,7 +90,7 @@ export function makeAccount({ keep, changed, save, more }) {
   }
   function code(email, otpId, mfaId) {
     show({
-      title: tr('Look into your email'), text: tr('If {0} has an account, a code is on its way there. It works for 5 minutes.', email), fields: [{ name: 'code', label: tr('Code'), auto: 'one-time-code', mode: 'numeric', max: 10 }], go: tr('Log in'), links: [[tr('Send a new code'), async (b, say) => { b.disabled = true; const t = await sendCode(email, mfaId); if (t) { say(t); b.disabled = false; } }], [tr('Back'), login]],
+      title: tr('Check your email'), text: tr('If {0} has an account, a code is on its way there. It works for 5 minutes.', email), fields: [{ name: 'code', label: tr('Code'), auto: 'one-time-code', mode: 'numeric', max: 10 }], go: tr('Log in'), links: [[tr('Send a new code'), async (b, say) => { b.disabled = true; const t = await sendCode(email, mfaId); if (t) { say(t); b.disabled = false; } }], [tr('Back'), login]],
       async run({ code: c }) {
         if (!c) return tr('Type the code from the email.'); const r = await call(USERS + 'auth-with-otp', { body: { otpId, password: c.replace(/\s/g, ''), lang, ...(mfaId && { mfaId }) } }); if (r.ok) return welcome(r.data);
         if (r.status === 401 && r.data.mfaId) return void show({ title: tr('Two-step login'), text: tr('The code is right. Now your password.'), fields: [PASS], go: tr('Log in'), links: [[tr('Forgot your password?'), forgot]], run: ({ pass }) => (pass ? enter(email, pass, r.data.mfaId) : tr('Type your password.')) });
@@ -100,9 +100,9 @@ export function makeAccount({ keep, changed, save, more }) {
   }
   function forgot() {
     if (!isMail(typed)) typed = '';
-    show({ title: tr('Choose a new password'), text: tr('We email you a link for it.'), fields: [MAIL], go: tr('Send the link'), links: [[tr('Back'), login]], async run({ email }) { if (!isMail(email)) return tr("That email doesn't look right."); const r = await call(USERS + 'request-password-reset', { body: { email, lang } }); if (!r.ok) return trouble(r, tr("That didn't work. Try again.")); note(tr('Look into your email'), tr('If {0} has an account, the link is on its way there. It works for 30 minutes.', email)); } });
+    show({ title: tr('Choose a new password'), text: tr('We email you a link for it.'), fields: [MAIL], go: tr('Send the link'), links: [[tr('Back'), login]], async run({ email }) { if (!isMail(email)) return tr("That email doesn't look right."); const r = await call(USERS + 'request-password-reset', { body: { email, lang } }); if (!r.ok) return trouble(r, tr("That didn't work. Try again.")); note(tr('Check your email'), tr('If {0} has an account, the link is on its way there. It works for 30 minutes.', email)); } });
   }
-  const note = (title, text) => show({ title, text, go: tr('Good'), run: () => { box.close(); } });
+  const note = (title, text) => show({ title, text, go: tr('OK'), run: () => { box.close(); } });
 
   /* ----- your account ----- */
   function mine() {
@@ -119,7 +119,7 @@ export function makeAccount({ keep, changed, save, more }) {
   }
   function goodbye() {
     show({
-      title: tr('Delete your account?'), text: tr('Your markers and everything that flew over them go too. Nobody can bring them back.'), go: tr('Delete everything'), links: [[tr('Keep my account'), mine]],
+      title: tr('Delete your account?'), text: tr("Your markers and everything that flew over them are deleted too. This can't be undone."), go: tr('Delete everything'), links: [[tr('Keep my account'), mine]],
       async run() {
         const a = await call('/now/marks', { method: 'DELETE', token: me.token }); if (!a.ok) return trouble(a, tr('Log in again first.'));
         const r = await call(USERS + 'records/' + me.id, { method: 'DELETE', token: me.token }); if (!r.ok) return trouble(r, tr("That didn't work. Try again.")); out(); note(tr('Your account is deleted'), tr('You can still use the map without one.'));

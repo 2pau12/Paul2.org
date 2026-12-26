@@ -65,7 +65,8 @@ export const ODD = {
 };
 
 // From far away the tiles come from our own server, made small beforehand (tools/world.mjs). get: how the map itself would fetch a tile.
-const FAR = 4, WORLD = 2; // up to this zoom; goes up by one when they change, because browsers keep them for a week
+export const FAR = 4; // up to this zoom
+const WORLD = 2; // goes up by one when they change, because browsers keep them for a week
 export const loader = (get) => async (request, abort) => {
   const [address, q] = request.url.split('?'), url = address.replace(/^thin:/, 'https:'), [, z, x, y] = /(\d+)\/(\d+)\/(\d+)\.\w+$/.exec(url);
   if (z <= FAR) try { return await get({ ...request, url: new URL(`/art/world/${z}/${x}/${y}.pbf?${WORLD}`, import.meta.url).href }, abort); } catch (e) { if (abort && abort.signal.aborted) throw e; } // not there: then the large one

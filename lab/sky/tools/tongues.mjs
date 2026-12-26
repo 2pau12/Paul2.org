@@ -24,6 +24,7 @@ for (const l of ['de', 'nl', 'fr', 'ro']) {
   if (ask.length && !ask.includes(l)) continue; if (!existsSync(new URL(`tongues/${l}.js`, HERE))) { wrong(`${l}: there is no tongues/${l}.js`); continue; }
   const book = (await import(new URL(`tongues/${l}.js`, HERE))).default, missing = [...texts].filter(([x]) => typeof book[x] !== 'string' || !book[x]);
   for (const [x, f] of missing) wrong(`${l}: missing (${f}): ${x}`);
+  const keys = [...read(`tongues/${l}.js`).matchAll(/^ {2}("(?:[^"\\]|\\.)*"): /gm)].map((m) => m[1]); for (const x of keys.filter((k, i) => keys.indexOf(k) !== i)) wrong(`${l}: this stands there twice: ${x}`);
   for (const [x, y] of Object.entries(book)) {
     if (x[0] === '@') continue; if (!texts.has(x)) { wrong(`${l}: nobody uses this: ${x}`); continue; }
     if (holes(x) !== holes(y) && !/#less$/.test(x)) wrong(`${l}: {0} and so on: ${x} -> ${y}`); if (/^\s|\s$/.test(y)) wrong(`${l}: a space too many: ${y}`);

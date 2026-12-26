@@ -338,7 +338,6 @@ export default {
   "A free account keeps your places and the flights you follow.": "Un cont gratuit îți păstrează locurile și zborurile pe care le urmărești.",
   "Log in and settings": "Conectare și setări",
   "On a TV or tablet": "Pe televizor sau tabletă",
-  "No plane is near you right now": "Acum nu e niciun avion aproape de tine",
   "No plane is over your head right now": "Acum nu e niciun avion deasupra capului tău",
   "Nobody has touched this page for a while. Touch or click it anywhere and they come back.": "Nimeni n-a atins pagina de o vreme. Atinge sau dă clic oriunde și se întorc.",
   "So none are shown, this page never guesses one. It tries again by itself.": "De aceea nu apare niciunul, pagina nu ghicește niciodată. Încearcă din nou singură.",

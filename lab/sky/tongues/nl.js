@@ -338,7 +338,6 @@ export default {
   "A free account keeps your places and the flights you follow.": "Een gratis account onthoudt je plekken en de vluchten die je volgt.",
   "Log in and settings": "Inloggen en instellingen",
   "On a TV or tablet": "Op een tv of tablet",
-  "No plane is near you right now": "Er is nu geen vliegtuig bij jou in de buurt",
   "No plane is over your head right now": "Er is nu geen vliegtuig boven je hoofd",
   "Nobody has touched this page for a while. Touch or click it anywhere and they come back.": "Niemand heeft deze pagina een tijdje aangeraakt. Tik of klik ergens en ze komen terug.",
   "So none are shown, this page never guesses one. It tries again by itself.": "Daarom staan er geen op, deze pagina gokt nooit. Ze probeert het vanzelf opnieuw.",

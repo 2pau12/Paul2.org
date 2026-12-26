@@ -30,7 +30,7 @@ KIND = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=ut
         ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"}
 PORT = 8141
 QUESTIONS = {"plane": "en", "helicopter": "de", "station": "nl", "starlink": "fr", "light": "ro", "rocket": "de", "eclipse": "fr", "astronauts": "ro", "moon": "nl", "beluga": "en"}  # the pages that answer one question, each in another language
-steps, waiting, begun, answers, number, began, opened = {}, queue.Queue(), set(), {}, itertools.count(1), time.time(), itertools.count(1)
+steps, waiting, begun, answers, number, began, opened = {}, queue.Queue(), {}, {}, itertools.count(1), time.time(), itertools.count(1)  # begun: which page has taken which step
 newest = 0  # the page that was opened last. Only this one is given steps, not one in a tab behind it
 loads, given, seen = [], [], set()  # when the page was loaded; files that were asked for; crash reports that were printed
 asked = collections.deque(maxlen=400)  # the last requests: when, what, and for which page
@@ -122,7 +122,7 @@ class Page(BaseHTTPRequestHandler):
             return self.give(b"", status=204)
         if path.startswith("/test/step/"):
             n = int(re.search(r"\d+", path)[0])
-            begun.add(n)
+            begun[n] = newest
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
         file = (SITE / (path.strip("/") or "index.html")).resolve()
         if path.endswith("/") and file.is_dir():
@@ -184,8 +184,8 @@ def check(what, ok, got=""):
         bad.append(what)
 
 
-def run(code, most=60):
-    """One step in the page. What it returns comes back."""
+def run(code, most=60, again=False):
+    """One step in the page. What it returns comes back. again: the step only looks at the page, so it is asked once more when Safari has loaded the page anew before it could answer. The phone does that by itself some minutes after its start ("Reloading non-hibernated tabs due to web content filter change", Dec 26, 2026)."""
     n, end = next(number), time.time() + most
     steps[n], answers[n] = code, queue.Queue()
     waiting.put(n)
@@ -194,6 +194,10 @@ def run(code, most=60):
             return answers[n].get(timeout=min(5, max(.1, end - time.time())))
         except queue.Empty:
             if n not in begun and waiting.empty():  # a page that was just being left has taken it along
+                waiting.put(n)
+            elif again and begun.get(n, newest) < newest:
+                say("      the page was loaded anew before it answered, so it is asked once more")
+                del begun[n]
                 waiting.put(n)
     while not waiting.empty():  # the next page must not find it
         waiting.get_nowait()
@@ -205,8 +209,8 @@ def picture(name):
     ctl("io", ID, "screenshot", str(WORK / f"{name}.png"), must=False)
 
 
-def step(name, code, good=lambda x: True, most=60):
-    since, before, got = time.time(), len(loads), run(code, most)
+def step(name, code, good=lambda x: True, most=60, again=False):
+    since, before, got = time.time(), len(loads), run(code, most, again)
     fine = not (isinstance(got, dict) and "failed" in got) and good(got)
     check(name, fine, got)
     if not fine:
@@ -304,6 +308,22 @@ def fresh(path, most=60):
         if newest > was:
             break
         time.sleep(1)
+
+
+def awake(path):
+    """Opens the first page and waits until it answers. A phone that has just started keeps GitHub's Mac busy for up to twenty minutes, and Safari that was opened in the middle of that never answered again (Dec 25 and 26, 2026). Then it is closed and opened once more."""
+    end = time.time() + 300
+    while os.getloadavg()[0] > 25 and time.time() < end:
+        time.sleep(5)
+    for _ in range(5):
+        say("the Mac:", *(round(n, 1) for n in os.getloadavg()), "of", os.cpu_count())
+        fresh(path, 200)
+        if run("return true;", 60, True) is True:
+            return True
+        ctl("terminate", ID, "com.apple.mobilesafari", must=False)
+        time.sleep(5)
+    check("Safari answers", False, "not once in five tries")
+    return False
 
 
 def there(path):
@@ -465,11 +485,16 @@ def address(name, lang):
 def questions():
     """The pages that answer one question with a live list on top (oradaro.com/plane.html and so on), each in another language. Then a town, and the reminder for the calendar."""
     look = "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(3000); return { head: words('#live-h'), say: words('#live-s'), place: words('#near-t'), rows: document.querySelectorAll('#live-l li').length, page: document.documentElement.dataset.page, lang: document.documentElement.lang, font: getComputedStyle(document.body).fontFamily, wide: document.documentElement.scrollWidth - innerWidth, wrong };"
-    fresh("/plane.html", 300)
+    if not awake("/plane.html"):
+        return
+    stuck = False
     for name, lang in QUESTIONS.items():
-        if name != "plane":
+        if stuck:
+            fresh(address(name, lang), 200)
+        elif name != "plane":
             there(address(name, lang))
-        step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["page"] == name and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100)
+        got = step(f"The page {name}", look, lambda x: x["head"] and x["place"] and x["page"] == name and x["lang"] == lang and x["wide"] <= 0 and x["wrong"] == [], 100, True)
+        stuck = got == {"failed": "no answer"}  # then it can't lead to the next one either
     tour("like somebody who only looks around")
     there("/station.html")
     step("A town on the page station", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); const was = words('#live-l'), q = document.querySelector('#town-q'); q.focus(); q.value = 'Quito'; q.dispatchEvent(new Event('input')); const b = await until(() => document.querySelector('#town-l button')); b.click(); await nap(9000); return { place: words('#near-t'), head: words('#live-h'), other: words('#live-l') !== was, kept: localStorage.getItem('sky-spot'), wrong };",
@@ -489,8 +514,8 @@ def questions():
     step("The last flights of the Belugas once more", "await until(() => document.querySelector('#live').classList.contains('on'), 60000); await nap(2500); const a = document.querySelector('#again'), at = () => ['#again', '#ways', '#flown'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY)).join(); if (a.hidden) return { flies: true, head: words('#live-h'), wrong }; const was = [words('#live-h'), at()], button = Math.round(a.getBoundingClientRect().bottom), seen = new Set(), places = new Set(); a.click(); let n = 0, on = true; const t = performance.now(); requestAnimationFrame(function f() { n++; if (on) requestAnimationFrame(f); }); while (performance.now() - t < 8000) { seen.add(words('#live-h')); places.add(at()); await nap(120); } on = false; const m = document.querySelector('#ways').getBoundingClientRect(), v = visualViewport; return { was, button, pace: Math.round(n / 8), seen: [...seen], say: words('#live-s'), places: [...places], map: [Math.round(document.querySelector('#live-h').getBoundingClientRect().top), Math.round(m.top), Math.round(m.bottom)], high: [innerHeight, Math.round(v.height), document.documentElement.clientHeight], word: words('#again'), wrong };",
          lambda x: x.get("flies") or len(x["seen"]) > 1 and x["seen"][0] != x["was"][0] and x["places"] == [x["was"][1]] and x["word"] == "Stop" and x["wrong"] == [], 90)
     there("/de/embed.html")  # every answer of the live server says that nobody may frame it, only the one of the small map says otherwise: does Safari go by that?
-    step("The small map for other websites", "const f = await until(() => document.querySelector('#show iframe'), 30000), q = (s) => f.contentDocument && f.contentDocument.querySelector(s), say = (s) => (q(s) ? q(s).innerText : ''); f.scrollIntoView({ block: 'center' }); await until(() => /Flugzeug/.test(say('#head')), 60000); await nap(6000); return { head: say('#head'), card: say('#card'), station: say('#iss'), ink: q('#map') ? q('#map').toDataURL().length : 0, code: document.querySelector('#code').value.length, wide: document.documentElement.scrollWidth - innerWidth, wrong };",
-         lambda x: "Flugzeug" in x["head"] and x["ink"] > 20000 and x["code"] > 150 and x["wide"] <= 0 and x["wrong"] == [], 120)
+    step("The small map for other websites", "const f = await until(() => document.querySelector('#show iframe'), 30000), q = (s) => f.contentDocument && f.contentDocument.querySelector(s), say = (s) => (q(s) ? q(s).innerText : ''); f.scrollIntoView({ block: 'center' }); await until(() => /Flugzeug/.test(say('#head')), 60000); await nap(6000); return { head: say('#head'), card: say('#card'), station: say('#iss'), ink: q('#map') ? q('#map').toDataURL().length : 0, code: document.querySelector('#code').value.length, wide: document.documentElement.scrollWidth - innerWidth, menus: document.querySelectorAll('select').length, wrong };",
+         lambda x: "Flugzeug" in x["head"] and x["ink"] > 20000 and x["code"] > 150 and x["wide"] <= 0 and x["wrong"] == ["refused: style-src-attr inline at #document"] * min(x["menus"], len(x["wrong"])), 120)  # what Safari refuses its own menus, once for each
     crashes()
 
 

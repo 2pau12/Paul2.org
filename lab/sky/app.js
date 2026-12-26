@@ -432,14 +432,14 @@ const passNow = (l, i, t) => (l || []).find((p) => p.i === i && p.start.t <= t &
 const lookList = lister($('#now')), planeList = lister($('#planes')); let headKey = '', order = [], orderAt = 0;
 const upTo = (r) => (r.alt >= 80 ? null : r.az), number = (h, v, say) => { let b = h.n; const old = b && b.parentNode === h; if (!old) { b = h.n = el('b', 'n'); h.replaceChildren(b, say); } else if (b.nextSibling.data !== say) b.nextSibling.data = say; moves.board(b, W.nf(v), !old); };
 function paintHead(t) {
-  const m = all.sats.length, w = live() ? tr('{0?satellite is|satellites are} over your head right now', m) : tr('{0?satellite is|satellites are} over your head at {1}', m, W.hm(t)), key = m + w; if (key === headKey) return; headKey = key;
+  const m = all.sats.length, w = live() ? tr('{0?satellite is|satellites are} over you right now', m) : tr('{0?satellite is|satellites are} over you at {1}', m, W.hm(t)), key = m + w; if (key === headKey) return; headKey = key;
   number($('#head'), m, ' ' + w);
 }
 // Under it: how to find them on the map, and with your eyes. From far away: what all the dots are.
 let far = false, eyesSay = '';
 function paintSee() {
   const e = $('#see'), key = !S.on ? '' : far ? 'far' : eyesSay; if (e.key === key) return; e.key = key; if (key !== 'far') return void e.replaceChildren(key);
-  e.replaceChildren(tr('Every dot is a real satellite.') + ' ', ...[['over', tr('over your head')], ['', tr('in sunlight')], ['dark', tr('in the dark')]].map(([c, x]) => { const s = el('span', 'key'); s.append(el('i', c), x); return s; }));
+  e.replaceChildren(tr('Every dot is a real satellite.') + ' ', ...[['over', tr('over you')], ['', tr('in sunlight')], ['dark', tr('in the dark')]].map(([c, x]) => { const s = el('span', 'key'); s.append(el('i', c), x); return s; }));
 }
 function paintNow() {
   if (!S.spot || (!S.k1 && page !== 'planes')) return; const t = now(); all = gather(t); if (page === 'planes') return paintPlanes(t); if (page !== 'sats') return;
@@ -452,7 +452,7 @@ function paintNow() {
 }
 function paintPlanes(t) {
   let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && !aware(), above = l.filter((o) => o.head), n = above.length, seen = above.filter((o) => o.see.yes).length, round = l.filter((o) => o.r.ground < 150), near = round.length, /* as far as the map shows at first */ old = Math.max(0, ...round.map((o) => o.age)), h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n || -near;
-  if (h.key !== key) { h.key = key; if (key > 0) number(h, n, ' ' + tr('{0?plane is|planes are} over your head right now', n)); else if (key < 0) number(h, near, ' ' + tr('{0?plane is|planes are} flying near you right now', near)); else h.replaceChildren(rest ? tr('The live view is paused') : off ? tr('No signals from planes') : wait ? tr('Listening for planes') : tr('No plane is near you right now')); }
+  if (h.key !== key) { h.key = key; if (key > 0) number(h, n, ' ' + tr('{0?plane is|planes are} over you right now', n)); else if (key < 0) number(h, near, ' ' + tr('{0?plane is|planes are} flying near you right now', near)); else h.replaceChildren(rest ? tr('The live view is paused') : off ? tr('No signals from planes') : wait ? tr('Listening for planes') : tr('No plane is near you right now')); }
   const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and the planes come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? tr('Zoom in to see planes on the map.') : n ? `${n === 1 ? one.see.why : seen && seen < n ? tr('You can see {0} of them now', seen) : one.see.many || one.see.why}.` : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : '', aged = !rest && !off && !wait && l.some((o) => o.p.slow) ? tr('Positions are up to {0} min old.', Math.max(1, Math.ceil(old / 60))) : '', pn = $('#planes-note'); set(pn, [say, aged].filter(Boolean).join(' ')); pn.hidden = !pn.textContent; // aged: many people look at once
   if (document.documentElement.classList.contains('aged') !== !!aged) { document.documentElement.classList.toggle('aged', !!aged); even(); }
   const up = $('#higher'), sats = all.sats.length; if (sats && live()) set(up, tr('And {0} {0?satellite|satellites} higher up', sats)); up.classList.toggle('later', !sats || !live()); // its place is kept until the satellites are loaded, so that the list doesn't jump
@@ -651,11 +651,11 @@ function heading(i, t) { const at = (m) => { const r = satHere(i, m), a = r.az *
 function share(o) {
   const t = now(), sky = address('sky'), when = [W.hm(t), new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })], up = (km) => tr('{0} up', highWords(km)), ask = tr("What's over you?");
   if (!o) {
-    const l = S.on ? gather(t).sats : [], n = W.nf(l.length), own = ownSky(t, W.TWELVE, real()), say = live() ? tr('{0?satellite is|satellites are} over my head right now', l.length) : tr('{0?satellite is|satellites are} over my head at {1}', l.length, W.hm(t));
+    const l = S.on ? gather(t).sats : [], n = W.nf(l.length), own = ownSky(t, W.TWELVE, real()), say = live() ? tr('{0?satellite is|satellites are} over me right now', l.length) : tr('{0?satellite is|satellites are} over me at {1}', l.length, W.hm(t));
     return sharing.open(l.length ? { n, head: say, when, sky: l.map(({ i, r }) => ({ thing: S.things[i], az: r.az, alt: r.alt, turn: heading(i, t) })), text: `${n} ${say}. ${ask}`, ...own } : { head: tr("See what's flying over you"), thing: 'iss', text: tr("See what's flying over you: satellites, space stations, planes and rockets, live."), link: sky });
   }
   if (o.kind === 'sat') {
-    const { title } = satTitle(o.i), r = satHere(o.i, t), a = o.about, over = r && live() && r.alt >= 45 ? tr('Over my head right now: {0}', title) : '', p = (o.passes || []).find((q) => q.start.t > real());
+    const { title } = satTitle(o.i), r = satHere(o.i, t), a = o.about, over = r && live() && r.alt >= 45 ? tr('Over me right now: {0}', title) : '', p = (o.passes || []).find((q) => q.start.t > real());
     return sharing.open({ head: over || title, sub: [r ? up(r.high) : '', a && a.kms ? W.speed(a.kms * 3600, 10) : ''].filter(Boolean).join(', '), when, thing: S.things[o.i], text: over ? `${over}. ${ask}` : p ? tr('{0}: visible here {1} at {2}. And where you are?', title, W.onDay(p.start.t), W.hm(p.start.t)) : tr('{0}, live on the map.', title), link: address(linkName(o.i), S.things[o.i]) });
   }
   if (o.kind === 'plane') { // not that it is over you: with its number and the time one could work out where that was

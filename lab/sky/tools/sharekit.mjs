@@ -1,5 +1,6 @@
 // The pictures that WhatsApp, iMessage and others show under a shared link (1200 x 630), taken from the page's own drawing programs:
 //   node tools/sharekit.mjs http://127.0.0.1:8141/          all of it goes into art/share
+//   node tools/sharekit.mjs http://127.0.0.1:8141/ kit      only the kit, when the words change (only our server reads it, so it keeps its name)
 // <thing>.jpg  a satellite, plane or rocket of its own. No words, so one picture is enough for all languages.
 // kit.json, kit.bin  what server/p2sky.py needs to paint somebody's sky: the paper, the words in five languages, digits, letters and every satellite from above.
 // Browsers and messengers keep art/ for a week: a picture that changes needs a new name, so raise PICTURES here and in p2sky.py (the folder is called after it).
@@ -9,8 +10,8 @@ import { deflateSync } from 'node:zlib';
 const { chromium } = createRequire(import.meta.url)('playwright'), page = process.argv[2] || 'http://127.0.0.1:8141/', only = process.argv[3], PICTURES = 1, OUT = new URL(`../art/share/${PICTURES}/`, import.meta.url);
 // one, a few (only in Romanian), many. The time stands below, so there is no "right now": whoever gets the link reads it later.
 const WORDS = {
-  en: ['satellite is over my head', 'satellites are over my head'], de: ['Satellit ist über meinem Kopf', 'Satelliten sind über meinem Kopf'], nl: ['satelliet is boven mijn hoofd', 'satellieten zijn boven mijn hoofd'],
-  fr: ['satellite est au-dessus de ma tête', 'satellites sont au-dessus de ma tête'], ro: ['satelit este deasupra capului meu', 'sateliți sunt deasupra capului meu', 'de sateliți sunt deasupra capului meu'],
+  en: ['satellite is over me', 'satellites are over me'], de: ['Satellit ist über mir', 'Satelliten sind über mir'], nl: ['satelliet is boven mij', 'satellieten zijn boven mij'],
+  fr: ['satellite est au-dessus de moi', 'satellites sont au-dessus de moi'], ro: ['satelit este deasupra mea', 'sateliți sunt deasupra mea', 'de sateliți sunt deasupra mea'],
 };
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 900, height: 700 }, bypassCSP: true })).newPage(); await p.goto(new URL('lost.html', page).href);
 const made = await p.evaluate(async ([WORDS, only]) => {
@@ -41,5 +42,5 @@ const made = await p.evaluate(async ([WORDS, only]) => {
 }, [WORDS, only]);
 await b.close(); if (!only) rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true }); let sum = 0;
 for (const [n, d] of Object.entries(made.pictures)) { const q = Buffer.from(d, 'base64'); sum += q.length; writeFileSync(new URL(n + '.jpg', OUT), q); }
-if (only) process.exit(0); const parts = [], where = {}; let at = 0; for (const [n, a] of Object.entries(made.arrays)) { const q = Buffer.from(a.data, 'base64'); where[n] = [a.shape, at]; at += q.length; parts.push(q); }
+if (only && only !== 'kit') process.exit(0); const parts = [], where = {}; let at = 0; for (const [n, a] of Object.entries(made.arrays)) { const q = Buffer.from(a.data, 'base64'); where[n] = [a.shape, at]; at += q.length; parts.push(q); }
 const bin = deflateSync(Buffer.concat(parts), { level: 9 }); writeFileSync(new URL('kit.bin', OUT), bin); writeFileSync(new URL('kit.json', OUT), JSON.stringify({ ...made.say, where })); console.log(`${Object.keys(made.pictures).length} pictures, ${Math.round(sum / 1024)} KB; the kit has ${parts.length} parts, ${Math.round(bin.length / 1024)} KB`, JSON.stringify(made.say.words));

@@ -27,7 +27,7 @@ let shown = '', pic = null, next = '-';
 const room = () => { $('#pic').textContent = ''; return $('#set').getBoundingClientRect().top - $('#who').getBoundingClientRect().bottom - 8; }; // for somebody new, a card covers half of a phone: how high the picture may be, so that no word gets under it
 function paintPlane({ p, r }, d) {
   const w = planeWords(p), way = goes(p), key = p.hex + (way ? way.join() : ''), who = (!way && w.line && w.number ? w.number : lineOf(p)) + (w.line ? ', ' + w.what : '');
-  set($('#say'), demo ? tr('Over {0} right now', demo) : overhead(p, d, spot) ? tr('Over your head now') : tr('Look {0}', wind(r.az).to));
+  set($('#say'), demo ? tr('Over {0} right now', demo) : overhead(p, d, spot) ? tr('Over you now') : tr('Look {0}', wind(r.az).to));
   if (key !== shown) {
     shown = key; const box = $('#way'); if (way) fill(box, el('small', '', way[0]), way[1]); else fill(box, w.line || cap(w.what));
     const n = Math.max(way ? way[1].length : 0, way ? way[0].length * .42 : (w.line || w.what).length); box.style.setProperty('--big', /\S{16}/.test(box.lastChild.data) ? 5 : n > 13 ? 6.2 : n > 9 ? 7.4 : 9.4); // Thiruvananthapuram

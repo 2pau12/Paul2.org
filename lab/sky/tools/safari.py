@@ -380,7 +380,7 @@ def first():
 
 
 def pages():
-    step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#tab-' + document.documentElement.dataset.page), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and re.search("over your head|around you|near you", x["head"] or ""), 230)
+    step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#tab-' + document.documentElement.dataset.page), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and re.search("over you|around you|near you", x["head"] or ""), 230)
     if bad:
         say("Without that the rest makes no sense.", run("return wrong;", 20))
         return crashes()

@@ -83,7 +83,7 @@ ok("nobody's sky: the words of the map", (b := page("/now/sky"))["title"] == "Se
 threading.Timer(1, lambda: ask("/now/share", sky())).start()
 t = time.time()
 b = page("/now/sky-" + ME)
-ok("the messenger is faster than the page", b["title"] == "3 satellites are over my head" and b["image"] == f"https://oradaro.com/now/sky-{ME}.png" and .9 < time.time() - t < 3, b | {"html": ""})
+ok("the messenger is faster than the page", b["title"] == "3 satellites are over me" and b["image"] == f"https://oradaro.com/now/sky-{ME}.png" and .9 < time.time() - t < 3, b | {"html": ""})
 code, kind, im = ask(f"/now/sky-{ME}.png")
 size = struct.unpack(">II", im[16:24])
 raw = zlib.decompress(im[im.index(b"IDAT") + 4:im.rindex(b"IEND") - 8])
@@ -98,7 +98,7 @@ for i, (k, v) in enumerate(wrong.items()):
 ok("refused: far too long", ask("/now/share", sky(id="aaaaaaaaaa", s={"iss": [0, 0, 0, 100] * 2000}), ip="2.2.3.1")[0] == 413)
 ok("none of these is kept", P.some_sky("aaaaaaaaaa") is None)
 ok("a small phone can't send hundreds", [ask("/now/share", sky(id=f"abcdefgh{i:02d}"), ip="3.3.3.3")[0] for i in range(12)] == [200] * 8 + [400] * 4)
-for lang, n, want in (("en", 1, "1 satellite is over my head"), ("ro", 1, "1 satelit este deasupra capului meu"), ("ro", 7, "7 sateliți sunt"), ("ro", 20, "20 de sateliți sunt"), ("ro", 101, "101 sateliți sunt"), ("ro", 121, "121 de sateliți sunt"), ("fr", 58, "58 satellites sont au-dessus de ma tête")):
+for lang, n, want in (("en", 1, "1 satellite is over me"), ("ro", 1, "1 satelit este deasupra mea"), ("ro", 7, "7 sateliți sunt"), ("ro", 20, "20 de sateliți sunt"), ("ro", 101, "101 sateliți sunt"), ("ro", 121, "121 de sateliți sunt"), ("fr", 58, "58 satellites sont au-dessus de moi")):
     i = number(f"{lang}{n:04d}")
     ask("/now/share", sky(id=i, l=lang, at="7:05 PM", s={"cube": [0, 0, 0, 100] * n}), ip=f"4.{n}.{len(lang)}.{ord(lang[0])}")
     ok(f"{lang} {n}", (b := page("/now/sky-" + i))["title"].startswith(want) and ask(f"/now/sky-{i}.png")[0] == 200, b | {"html": ""})

@@ -541,8 +541,10 @@ function paintRockets() {
 /* ---------- one thing up close ---------- */
 const PAGE = { sat: 'sats', plane: 'planes', rocket: 'rockets', mark: 'places', put: 'places' }; // the page a thing belongs to
 let cameFrom = null; // where the keyboard was in the lists before a card opened
-// Three planes, satellites or rockets open just like that. After those the page offers a free account, and what was tapped opens as soon as there is one. What was open before stays free.
-const FREE = 3; // Infinity: no stop, everybody can open everything
+// Looking is free: everybody opens every plane, satellite and rocket. An account is for places and followed flights (Paul2, Dec 26, 2026).
+// With a number here the page offers a free account after so many of them: what was tapped opens as soon as there is one, and what was open before stays free. Then the privacy page has to say again what the browser remembers for it.
+const FREE = Infinity;
+if (FREE === Infinity) try { localStorage.removeItem('sky-opened'); } catch { /* private window */ } // what the browser remembered when three were free
 function may(o, then) {
   if (FREE === Infinity || account.me || !['sat', 'plane', 'rocket'].includes(o.kind) || (o.kind === 'plane' && flights.has(o.hex))) return true;
   const k = keyOf(o), was = keep.get('opened', []), l = Array.isArray(was) ? was : []; if (k === link.k || l.includes(k)) return true; if (l.length < FREE) { keep.set('opened', [...l, k]); return true; }

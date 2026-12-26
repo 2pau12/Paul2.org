@@ -1,4 +1,4 @@
-// Accounts, kept on our own server. Nobody needs one to look around. Markers, following a flight, and opening more than a few planes and satellites do (may() in app.js).
+// Accounts, kept on our own server. Nobody needs one to look around. Markers and following a flight do.
 import { tr, mixed, page, lang } from './tongue.js';
 
 const USERS = '/api/collections/users/';

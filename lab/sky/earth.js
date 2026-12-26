@@ -1,7 +1,7 @@
 // The Earth you can turn and zoom, from space down to your street, with everything that moves above it.
 // The map underneath is MapLibre with OpenStreetMap data; the Earth's face, the satellites, planes and lines are drawn here.
 import * as ML from '/vendor/map/maplibre-gl.mjs'; // from the top, because this file has another address in every version (own_address in server/p2sky.py)
-import { loader, ODD } from './tiles.mjs';
+import { loader, ODD, FAR } from './tiles.mjs';
 import * as S from './lib/satellite.js';
 import * as A from './lib/astronomy.js';
 import { RAD, DEG, EARTH_KM, clamp, onGlobe, offGlobe } from './ground.js';
@@ -367,8 +367,12 @@ export class Earth {
       fadeDuration: 180, dragRotate: true, pitchWithRotate: true, renderWorldCopies: true, canvasContextAttributes: { antialias: !!o.smooth, powerPreference: 'high-performance' }, pixelRatio: Math.min(window.devicePixelRatio || 1, 2.5),
     });
     const m = this.map; this.spare();
+    // The first view comes in two steps: a coarse piece of the land from our own server (at most 16 KB) is there long before the sharp ones (100 to 300 KB each) and lies under them until they have come.
+    const coarse = (e) => { const t = e.sourceId === 'osm' && e.tile && e.tile.tileID, l = m.style.tileManagers.osm; if (t && t.overscaledZ > FAR && t.overscaledZ < FAR + 4 && l._addTile) l._addTile(t.scaledTo(FAR)); };
+    const enough = () => { m.off('dataloading', coarse); m.cancelPendingTileRequestsWhileZooming = true; }; // from then on nothing is loaded that somebody has already zoomed past
+    m.cancelPendingTileRequestsWhileZooming = false; m.on('dataloading', coarse); setTimeout(enough, 30000);
     let first = true;
-    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo(o.view || { center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.band) this.strip(this.band); if (this.later) this.setTheme(this.later); this.emit('ready'); });
+    m.on('style.load', () => { m.addLayer(custom.face, 'border'); m.addLayer(custom.things); if (first) m.jumpTo(o.view || { center: [o.lon || 10, o.lat || 30], zoom: o.zoom ?? 1 }); if (first) m.once('zoomstart', enough); first = false; this.styled = true; this.leaning = false; if (this.own) this.mine(this.own); if (this.band) this.strip(this.band); if (this.later) this.setTheme(this.later); this.emit('ready'); });
     // Phones take the graphics card away from pages in the background. When it comes back, the style loads once more and everything is drawn again.
     m.on('webglcontextlost', () => { this.styled = false; el.classList.add('lost'); this.emit('lost', true); }); m.on('webglcontextrestored', () => { el.classList.remove('lost'); this.emit('lost', false); });
     m.on('move', () => { this.moved = performance.now(); }); m.on('render', () => this.time()); const paint = m.triggerRepaint.bind(m); m.triggerRepaint = () => { if (this.waits) this.due = true; else paint(); };
@@ -379,7 +383,19 @@ export class Earth {
     m.on('touchend', (e) => { if (from && !pressed && e.originalEvent.timeStamp - since > 520) press(from); no(); if (pressed) held = e.originalEvent.timeStamp; }); // a slow phone may have missed the moment; and however long the finger stayed, the click that comes now is no tap
     m.on('touchcancel', no); m.on('contextmenu', (e) => press(e.point));
     m.on('click', (e) => { if (e.originalEvent.timeStamp - held > 900) this.emit('tap', e.point); });
-    m.on('error', (e) => { this.emit('trouble', e.error); });
+    this.owed = { list: false, tiles: new Map(), tries: 0, timer: 0, at: 0 }; m.on('error', (e) => { this.emit('trouble', e.error); this.didNotCome(e); }); addEventListener('online', () => { this.owed.tries = 0; this.askAgain(); });
+  }
+  // A tunnel, a lift: what didn't come of the land is asked for again, after 1, 2, 4 seconds and so on, and at once when the internet is back.
+  // Without its helper program the map can't read any land. Then the whole page is loaded once more, like when another of its programs is missing (theme.js),
+  // but only once: an old browser that can't run the helper would never get it.
+  didNotCome(e) {
+    if (/^Worker failed/.test(e.error && e.error.message)) { let n = 1; try { n = +sessionStorage.getItem('sky-again') || 0; } catch { /* private window */ } if (!n && window.stuck) window.stuck(e.error); return; }
+    const g = this.owed, t = e.tile && e.tile.tileID && e.tile.tileID.canonical; if (e.sourceId !== 'osm') return; if (t) g.tiles.set(`${t.z}/${t.x}/${t.y}`, { x: t.x, y: t.y, z: t.z }); else g.list = true; // the list says where the pieces of the land are
+    if (performance.now() - g.at > 90000) g.tries = 0; if (!g.timer && g.tries < 6) g.timer = setTimeout(() => this.askAgain(), 1000 * 2 ** g.tries++);
+  }
+  askAgain() {
+    const g = this.owed, s = this.map.getSource('osm'); clearTimeout(g.timer); g.timer = 0; g.at = performance.now(); if (!s) return;
+    if (g.list) s.setUrl(s.url); else if (g.tiles.size) this.map.refreshTiles('osm', [...g.tiles.values()]); g.list = false; g.tiles.clear();
   }
   spare() { // two steps the map takes before every picture, each over the whole screen: how far away the ground is, for things with a height, and a sky. There is neither here
     const p = this.map.painter; if (!p || !p._renderTilesDepthBuffer || !p.drawFunctions) return; p._renderTilesDepthBuffer = () => {}; p.drawFunctions = { ...p.drawFunctions, sky: () => {} };

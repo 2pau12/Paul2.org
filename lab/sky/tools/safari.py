@@ -45,7 +45,7 @@ window.own = 0; // Safari writes styles into its own menus and refuses them itse
 addEventListener('securitypolicyviolation', (e) => { const t = e.target && e.target.nodeName; if (t === 'SELECT' && e.blockedURI === 'inline') own++; else wrong.push('refused: ' + e.violatedDirective + ' ' + e.blockedURI + ' at ' + t); });
 if ('LOGIN') localStorage.setItem('sky-login', JSON.stringify({ token: 'pretended', id: 'pretended', email: 'somebody@example.com', name: 'somebody', verified: true, at: Date.now() })); // after three opened things the page asks for an account
 window.nap = (n) => new Promise((r) => setTimeout(r, n));
-window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
+window.until = async (f, ms) => { const t = Date.now(); for (;;) { let x = null, why = ''; try { x = f(); } catch (e) { why = ', ' + e.message; } if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f + why); await nap(150); } }; // on a busy Mac a step can begin before the page has come whole
 window.said = (n, x) => { const body = JSON.stringify(x === undefined ? null : x); return fetch('/test/done/' + n, { method: 'POST', keepalive: body.length < 20000, body }).catch(() => {}); }; // the page may be left at once
 window.words = (q) => { const e = document.querySelector(q); return e && e.checkVisibility() ? e.innerText.replace(/\\s*\\n\\s*/g, ' | ') : null; };
 (async () => { for (;;) { try { const r = await fetch('/test/next?page=PAGE', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
@@ -125,6 +125,8 @@ class Page(BaseHTTPRequestHandler):
             begun[n] = newest
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
         file = (SITE / (path.strip("/") or "index.html")).resolve()
+        if path.startswith("/art/p/") and not file.is_file():  # the small map comes from the live server and names the programs of its version. Here there is only this one
+            file = (SITE / path.split("/", 4)[-1]).resolve()
         if path.endswith("/") and file.is_dir():
             file = file / "index.html"
         if SITE not in file.parents or not file.is_file():
@@ -218,7 +220,7 @@ def step(name, code, good=lambda x: True, most=60, again=False):
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{re.sub(r'[^a-z]+', '-', name.lower())}")
     say("     ", str(got)[:420])
     memory(name)
-    if len(loads) > before and part == "pages":  # nobody asked for that. Once, on Dec 25, 2026, Safari did it at 440 MB on a Mac with a load of 367
+    if len(loads) > before and part in ("pages", "first"):  # nobody asked for that. Once, on Dec 25, 2026, Safari did it at 440 MB on a Mac with a load of 367
         say("the page was loaded again after", round(loads[-1] - began), "s")
         why(loads[-1] - 5)
     return got
@@ -362,6 +364,19 @@ def speed():
         say(f"{name}:", run(f"{off} const v = await pace(); {on} return v;"))
     picture("90-look-up")
     say("wrong in the scripts:", run("return wrong;"))
+
+
+def first():
+    """Only how the map page opens, in a quarter of the time of all pages: for changes of what is loaded when. The first time nothing is kept yet, then everything, then in another language."""
+    if not awake("/"):
+        return
+    for how, path in (("the first time", ""), ("once more", "/"), ("in German", "/?lang=de")):
+        if path:
+            fresh(path, 200)
+        step(f"The map page {how}", "await until(() => window.over && over.S.on && over.earth().styled, 200000); over.S.touched = true; const m = over.earth().map; await until(() => m.areTilesLoaded() && over.S.planes.state !== 'wait', 60000); await nap(3000); return { head: words('#planes-h'), planes: over.S.planes.list.length, land: m.queryRenderedFeatures().length, zoom: +m.getZoom().toFixed(1), lang: document.documentElement.lang, letters: [...document.fonts].filter((f) => f.status === 'loaded').length, again: sessionStorage.getItem('sky-again'), wrong };",
+             lambda x: x["head"] and x["planes"] > 0 and x["land"] > 20 and x["letters"] and x["lang"] == ("de" if "German" in how else "en") and x["again"] is None and x["wrong"] == [], 270, True)
+    step("The card of a plane", "const p = over.S.planes.list[0]; if (!p) return 'no plane here now'; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), facts: words('#card-f'), wrong };", lambda x: isinstance(x, str) or x["title"] and x["facts"] and x["wrong"] == [])
+    crashes()
 
 
 def pages():
@@ -631,7 +646,7 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    if part not in ("board", "questions", "leaving"):
+    if part not in ("board", "questions", "leaving", "first"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#tab-' + document.documentElement.dataset.page);", bool, 230)
@@ -644,6 +659,8 @@ if __name__ == "__main__":
         questions()
     elif part == "leaving":
         leaving()
+    elif part == "first":
+        first()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

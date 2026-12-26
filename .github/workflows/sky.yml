@@ -1,12 +1,12 @@
 # Opens Oradaro (lab/sky) in the real Safari of an iPhone, in the simulator of one of GitHub's Macs: goes through its pages,
-# says what is wrong and prints small pictures. Runs when this test itself changes, or by hand (Actions > Run workflow).
+# says what is wrong and prints small pictures. Runs when this test itself changes (then only the part "first"), or by hand (Actions > Run workflow).
 name: Oradaro on an iPhone
 on:
   pull_request:
     paths: ['lab/sky/tools/safari.py', '.github/workflows/sky.yml']
   workflow_dispatch:
     inputs:
-      part: { description: 'pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. board: the board and the ceiling on an iPhone and an iPad. questions: the pages that answer one question, like "What plane is flying over me right now?". leaving: from one of these pages to the next, many times and quickly. live: asks the live site what a page asks, without an iPhone. link: what Messages finds behind a shared link', type: choice, options: [pages, finger, speed, board, questions, leaving, live, link], default: pages }
+      part: { description: 'first: only how the map page opens, a few minutes. pages: a script goes through all pages. finger: real taps, and what the iPhone asks. speed: what costs most in Look up. board: the board and the ceiling on an iPhone and an iPad. questions: the pages that answer one question, like "What plane is flying over me right now?". leaving: from one of these pages to the next, many times and quickly. live: asks the live site what a page asks, without an iPhone. link: what Messages finds behind a shared link', type: choice, options: [first, pages, finger, speed, board, questions, leaving, live, link], default: pages }
       mac: { description: 'the computer for all parts with an iPhone. The usual one has the newest iPhones, but sometimes a queue of hours. macos-15-intel is free at once, but far too slow for the map: only for pages without it', default: 'xcode-27' }
       phone: { description: 'which iPhone, and behind a comma its iOS', default: 'iPhone 18 Pro' }
       links: { description: 'for part link: one or more addresses, with spaces between them', default: 'https://oradaro.com/now/iss https://oradaro.com/now/flight-RO391?a320.de https://oradaro.com/' }
@@ -37,7 +37,7 @@ jobs:
     runs-on: ${{ inputs.mac || 'xcode-27' }}     # it has the newest iPhones. macos-15, macos-26 and macos-latest are no use: their graphics driver falls over when it draws the map
     timeout-minutes: 45
     env:
-      PART: ${{ inputs.part || 'pages' }}
+      PART: ${{ inputs.part || 'first' }}
     steps:
       - uses: actions/checkout@v5
       - name: Newest Xcode, and the clock of Bucharest

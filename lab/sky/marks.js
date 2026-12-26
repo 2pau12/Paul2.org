@@ -75,7 +75,7 @@ export function makeMarks(h) {
     const row = (name, sub, yes) => { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', name), el('span', yes ? 'yes' : '', sub)); b.append(pin().el, x); li.append(b); ol.append(li); return [li, b]; };
     if (d) { const [li, b] = row(d.name, me ? tr('Not saved yet.') : tr('Create a free account to keep it.'), true), k = el('button', 'text', tr('Keep it')), x = el('button', 'text', tr('Drop it')), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1000 }); k.onclick = () => (account.me ? plant(d) : account.join({ name: d.name })); x.onclick = drop; box.append(k, x); li.append(box); }
     for (const m of M.list) { const w = words(m.new), [, b] = row(m.name, w ? `${W.cap(w)} ${since(Math.max(m.seen, m.made))}` : tr('Watching {0}', since(m.made)), !!w); b.onclick = () => select({ kind: 'mark', id: m.id }, true); }
-    const nb = $('#marks-new'); set(nb, M.list.length || d ? tr('Put another marker') : tr('Put a marker')); nb.hidden = !!me && M.list.length >= M.most; $('#marks-in').hidden = !!me || !!d;
+    const nb = $('#marks-new'); set(nb, M.list.length || d ? tr('Put another marker') : tr('Put a marker')); nb.hidden = !!me && M.list.length >= M.most; $('#marks-in').hidden = !!me || !!d; $('#marks-a').hidden = !!me;
     for (const b of document.querySelectorAll('.acc')) set(b, me ? tr('Account') : tr('Log in')); paintNews();
   }
   // What happened while you were away, on top of everything else.

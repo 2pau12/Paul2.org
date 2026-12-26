@@ -71,6 +71,7 @@
   <button class="acc bare pc" type="button">Log in</button>
 </header>
 <button id="find" type="button"><span>Search a plane, satellite, rocket or place</span></button>
+<button id="me" type="button" class="phone" aria-label="Log in and settings"></button>
 <p id="load" role="status" hidden><span>Loading planes</span><i></i></p>
 <div id="tools">
   <button id="t-in" type="button" class="pc" aria-label="Closer"></button>
@@ -86,8 +87,7 @@
   <button type="button" data-tab="sats"><span>Satellites</span></button>
   <button type="button" id="look-1" class="go phone">Look up</button>
   <button type="button" data-tab="rockets"><span>Rockets</span></button>
-  <button type="button" data-tab="places" class="pc"><span>Places</span></button>
-  <button type="button" data-tab="more" class="phone"><span>Discover</span></button>
+  <button type="button" data-tab="places"><span>Places</span></button>
 </nav>
 
 <div id="scroll">
@@ -109,13 +109,6 @@
       <h2>You can see these next</h2>
       <ol id="next" class="times"></ol>
       <button id="next-more" class="text" type="button" hidden>Show more</button>
-
-      <section id="rooms">
-        <h2>This sky in your room</h2>
-        <p>On a TV, an old tablet or a phone</p>
-        <a href="board/"><img src="art/on-tv.webp" width="480" height="270" loading="lazy" alt=""><b>In large letters</b><span>Always the plane over you</span></a>
-        <a href="ceiling/"><img src="art/on-ceiling.webp" width="480" height="270" loading="lazy" alt=""><b>Between the stars</b><span>All the planes around you</span></a>
-      </section>
 
       <h2>Over your head, layer by layer</h2>
       <div id="layers"></div>
@@ -149,30 +142,25 @@
         <h1 id="marks-h">Mark a place</h1>
         <p id="marks-msg" class="warn" role="alert" hidden></p>
         <p id="marks-p"></p>
+        <p id="marks-a" class="dim">A free account keeps your places and the flights you follow.</p>
         <ol id="marks-l" class="list"></ol>
         <div class="acts"><button id="marks-new" class="main" type="button">Put a marker</button><button id="marks-in" class="text" type="button">I have an account</button></div>
       </section>
+      <ul class="menu">
+        <li><a href="light.html">What was that light in the sky?<span>What flew over you in the last two hours</span></a></li>
+        <li><a href="board/">On a TV or tablet<span>Always the plane over you</span></a></li>
+      </ul>
     </div>
 
-    <div id="tab-more" hidden>
-      <div class="phone top"><h1>Discover</h1><button id="go-set" type="button" aria-label="Settings"></button></div>
-      <h2 class="pc">Discover</h2>
-      <div id="finds" class="finds">
-        <button id="go-places" class="big phone" type="button"><img src="art/find-places.webp" width="885" height="400" loading="lazy" alt=""><b>Your places</b><span>See what flew over them while you were away</span></button>
-        <a href="light.html"><img src="art/find-light.webp" width="510" height="384" loading="lazy" alt=""><b>What was that light in the sky?</b><span>What flew over you in the last two hours</span></a>
-        <a href="moon.html"><img src="art/find-moon.webp" width="510" height="384" loading="lazy" alt=""><b>The space station crosses the Moon</b><span>When and where you can see it near you</span></a>
-      </div>
-
-      <section id="settings" class="phone">
-        <h2 tabindex="-1">Settings</h2>
-        <ul class="menu"><li><button class="acc" type="button">Log in</button></li></ul>
-        <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
-        <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
-        <ul class="menu"><li><a href="embed.html">The map for your own website</a></li><li><a href="privacy.html">Your data</a></li><li><a href="rules.html">Rules</a></li><li><a href="credits.html">Sources and licences</a></li></ul>
-      </section>
+    <div id="tab-settings" hidden>
+      <div class="top"><h1>Settings</h1><button id="set-x" class="text" type="button">Close</button></div>
+      <ul class="menu"><li><button class="acc" type="button">Log in</button></li></ul>
+      <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
+      <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
+      <ul class="menu"><li><a href="privacy.html">Your data</a></li><li><a href="rules.html">Rules</a></li><li><a href="credits.html">Sources and licences</a></li></ul>
     </div>
 
-    <footer class="pc"><a href="embed.html">The map for your own website</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
+    <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
   </section>
   <section id="put" hidden>
     <button id="put-x" class="text back" type="button">Back</button>

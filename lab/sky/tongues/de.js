@@ -338,7 +338,6 @@ export default {
   "A free account keeps your places and the flights you follow.": "Ein kostenloses Konto merkt sich deine Orte und die Flüge, denen du folgst.",
   "Log in and settings": "Anmelden und Einstellungen",
   "On a TV or tablet": "Auf dem Fernseher oder Tablet",
-  "No plane is over your head right now": "Gerade ist kein Flugzeug über deinem Kopf",
   "Nobody has touched this page for a while. Touch or click it anywhere and they come back.": "Diese Seite hat eine Weile niemand berührt. Tipp oder klick irgendwohin, dann kommen sie zurück.",
   "So none are shown, this page never guesses one. It tries again by itself.": "Deshalb werden keine gezeigt, denn diese Seite rät nie. Sie versucht es von selbst wieder.",
   "Zoom in to see planes on the map.": "Zoom näher heran, um Flugzeuge auf der Karte zu sehen.",

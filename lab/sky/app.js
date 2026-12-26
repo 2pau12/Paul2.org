@@ -2,7 +2,6 @@
 import * as E from './engine.js';
 import * as W from './words.js';
 import * as T from './truth.js';
-import { Earth } from './earth.js';
 import { onGlobe, offGlobe, EARTH_KM } from './ground.js';
 import { ICONS, COLS, ROWS, big, icons, inside, insist, satThing, planeThing, rocketThing, isLike } from './things.js';
 import * as about from './about.js';
@@ -25,6 +24,7 @@ import { zoneCity } from './zone.js';
 import { pull } from './pull.js';
 import { tr, town, lang, locale } from './tongue.js';
 
+const mapProgram = import('./earth.js'); mapProgram.catch(() => { /* whoever waits for it hears of it */ }); // half of everything there is to load. What flies over you doesn't wait for it
 const $ = (s) => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const set = (e, x) => { if (e.textContent !== x) e.textContent = x; };
@@ -60,12 +60,12 @@ function homeZoom(lat) { // the whole Earth, as large as the free part of the sc
 }
 // The nearest zoom at which something this high (km) still hangs in front of the eye and not behind it
 const seeZoom = (km, lat) => Math.log2(1.5 * innerHeight * 6371 / (2.2 * km) * 2 * Math.PI * Math.cos(lat * E.RAD) / 512);
-let earth = null, fleet = null; // fleet: the planes of the whole visible map
-// A browser without WebGL 2 can't draw the map. Everything else works all the same.
-function noMap() {
+let Earth = null, earth = null, fleet = null; // fleet: the planes of the whole visible map
+// A browser without WebGL 2 can't draw the map. Everything else works all the same. yet: its program is still on its way.
+function noMap(yet) {
   const no = () => null, m = { getZoom: () => 0, getPitch: () => 0, getBearing: () => 0, getCenter: () => ({ lat: S.spot.lat, lng: S.spot.lon }), isZooming: () => false, isMoving: () => false }, e = { map: m, back: 0, only: -1, plane: 0, most: 0, pick: -1, ships: [], sats: null, none: true, on: () => e };
   for (const k of ['triggerRepaint', 'flyTo', 'zoomIn', 'zoomOut', 'setPadding', 'getPadding', 'setCenter', 'jumpTo', 'easeTo', 'panBy', 'fire']) m[k] = no; for (const k of ['flat', 'at', 'setLine', 'satAt', 'setYou', 'ground', 'setTheme', 'setShips', 'setFleet', 'fly', 'inFleet', 'setSats', 'nearest', 'moveSats', 'mine', 'strip', 'half', 'calmTo', 'flatness', 'stand', 'gaze']) e[k] = no;
-  $('#map').replaceChildren(el('p', '', tr("This browser can't draw the map. Everything else works all the same."))); return e;
+  if (!yet) $('#map').replaceChildren(el('p', '', tr("This browser can't draw the map. Everything else works all the same."))); return e;
 }
 function openEarth() {
   const lat = E.clamp(S.spot.lat * .8, -50, 50);
@@ -81,7 +81,7 @@ function newEarth(lat) {
   });
   pad(); earth.setYou(S.spot.lat, S.spot.lon); showLayer();
   if (!fleet) fleet = makeWide({ S, now, live, free, earth: () => earth, shown: () => (planesShown() ? planeFade() : 0), wanted: () => !document.hidden && live() && planesWanted() && !look.isOpen && !up.isOpen && !hurry, thing: (p) => { const k = planeThing(p); return [ICONS.indexOf(k), big(k)]; }, picked: () => (S.sel && S.sel.kind === 'plane' ? S.sel.hex : ''), missing, changed: () => { credit(); if (S.sel && S.sel.kind === 'plane') ships(); }, broken: movedMap });
-  earth.on('drawn', () => { fleet.crowd(); drawTags(); }).on('tap', tap).on('hold', hold).on('ready', () => { beam(); pad(); });
+  earth.on('drawn', () => { fleet.crowd(); drawTags(); }).on('tap', tap).on('hold', hold).on('ready', () => { beam(); pad(); const o = first; first = null; if (o) flyTo(o); });
   let wait = 0; earth.on('lost', (gone) => { // normally the graphics card is back at once
     clearTimeout(wait); const old = $('#map > p'); if (old) old.remove(); if (!gone) return;
     wait = setTimeout(() => { const p = el('p', '', tr('The map stopped.') + ' '), b = el('button', 'text', tr('Load it again')); b.type = 'button'; b.onclick = () => location.reload(); p.append(b); $('#map').append(p); }, 6000);
@@ -94,8 +94,8 @@ function newEarth(lat) {
 }
 const edges = () => { const f = free(); return { left: f.side, top: f.top, right: 0, bottom: f.low }; }; // what lies over the map
 function pad() { earth.map.setPadding(edges()); }
-let goal = null; // where the flight ends that the map is on
-const flyTo = (o) => { const m = earth.map; m.flyTo({ padding: edges(), ...o, duration: (o.duration || 900) * (earth.soft ? .5 : 1) }); goal = m.isMoving() ? { pitch: m.getPitch(), bearing: m.getBearing(), ...o } : null; }; // every flight ends in the middle of what is free
+let goal = null, first = null; // where the flight ends that the map is on; where somebody wanted to go before the map could move
+const flyTo = (o) => { if (!earth.styled) { first = o; return; } const m = earth.map; m.flyTo({ padding: edges(), ...o, duration: (o.duration || 900) * (earth.soft ? .5 : 1) }); goal = m.isMoving() ? { pitch: m.getPitch(), bearing: m.getBearing(), ...o } : null; }; // every flight ends in the middle of what is free
 const view = () => { if (goal) return goal; const m = earth.map, c = m.getCenter(); return { center: [c.lng, c.lat], zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing() }; };
 // "Back" on a card brings the map back too, if the page had moved it for the card and nobody has moved it by hand since.
 let left = null;
@@ -190,7 +190,7 @@ async function getSats() {
 }
 // The first page needs only the planes. The satellites are 25 times as much to load, so they come when the planes are drawn, or as soon as somebody wants them.
 const ofUse = () => { if (window.opened) window.opened(); }; // theme.js measures how long that took
-let needed = false; const needSats = () => { if (needed) return; needed = true; getSats(); };
+let needed = false, mapHere = null; const mapThere = new Promise((r) => { mapHere = r; }), needSats = () => { if (needed) return; needed = true; mapThere.then(getSats); };
 function satsHere() { satAt = Date.now(); satTries = 0; $('#sats-msg').hidden = true; clearTimeout(satTimer); satTimer = setTimeout(getSats, 3 * 36e5); }
 function noSats() { // tried again by itself, first quickly, then every two minutes
   large(); satTag = ''; clearTimeout(satTimer); satTimer = setTimeout(getSats, Math.min(120, 5 * 2 ** satTries++) * 1000); if (S.sats) return;
@@ -243,13 +243,13 @@ function bare() { const u = new URL(location.href), n = LINKS.filter((k) => u.se
 // Then everything is where it was: the page, the map, and the card of a satellite or a rocket.
 const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem('sky-back')), [how] = performance.getEntriesByType('navigation'); sessionStorage.removeItem('sky-back'); return o && !location.search && (o.left ? how && how.type === 'back_forward' && Date.now() - o.t < 18e5 : Date.now() - o.t < 6e4) ? o : null; } catch { return null; } })();
 // The map begins with the planes around you. With slow internet the first seconds belong to what one sees then: these planes and the land under them. All the rest, some of it below the edge of a phone's screen, waits until that is drawn, or until somebody does something.
-let hurry = begin === 'planes' && !kept, relax = null; const seen = new Promise((r) => { relax = () => { hurry = false; document.documentElement.classList.remove('hurry'); large(); r(); }; });
+let hurry = begin === 'planes' && !kept, relax = null; const seen = new Promise((r) => { relax = () => { hurry = false; document.documentElement.classList.remove('hurry'); dispatchEvent(new Event('calm')); large(); r(); }; });
 function hurryUp() {
   let still = 0; const t0 = performance.now(), timer = setInterval(() => {
     const t = performance.now(), land = earth.few && earth.styled && earth.map.isSourceLoaded('osm'); still = land ? still || t : 0;
     if (hurry && t - t0 < 9000 && !earth.none && !(land && (S.planes.state !== 'wait' || t - still > 1500))) return; clearInterval(timer); relax(); // the land is there and the planes are not: when many people come at once that can take a few seconds, and nothing else is on its way
   }, 150);
-  if (!wide()) document.documentElement.classList.add('hurry'); for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, relax, { once: true, capture: true, passive: true });
+  for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, relax, { once: true, capture: true, passive: true });
 }
 function keepAll(left) {
   if (!earth || !S.on) return; const o = S.sel, { center, zoom, pitch, bearing } = view(), one = o && (o.kind === 'sat' || o.kind === 'rocket');
@@ -304,8 +304,9 @@ const lookedAt = () => { if (look.isOpen || up.isOpen || !earth || earth.none) r
 const due = () => yours.t + (lookedAt() ? yours.wait : Math.max(yours.wait, 30000));
 const rough = (lat, lon) => `?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`; // only the rough area is sent, never the exact spot
 async function planesAt(lat, lon) {
-  const r = await fetch(PLANES + rough(lat, lon)); if (!r.ok) throw new Error(String(r.status));
-  const j = await r.json(), t = Date.now(), lag = t - j.now; if (!j.ok) throw Object.assign(new Error('no signal'), { wait: j.slow && j.wait }); // times count from this phone's clock
+  const q = rough(lat, lon), e = window.early; window.early = null; let { j, t } = (e && e.q === q && Date.now() - e.t < 30000 && await e.answer) || {}; // the first question left before this program was here (theme.js)
+  if (!j) { const r = await fetch(PLANES + q); if (!r.ok) throw new Error(String(r.status)); j = await r.json(); t = Date.now(); }
+  const lag = t - j.now; if (!j.ok) throw Object.assign(new Error('no signal'), { wait: j.slow && j.wait }); // times count from this phone's clock
   const wait = j.wait || 12000, of = j.of && { lat: j.of[0], lon: j.of[1] }, till = t + Math.max(60000, wait + 20000); // slow: many people look at once, so everybody gets the planes out of several looks at the sky, and some of these are older
   return { t, wait, till, src: j.src, mids: (j.mids || (j.mid ? [[...j.mid, 0]] : [])).map(([lat, lon, at]) => ({ lat, lon, at: at && at + lag + S.skew, of, till })), list: air.read(j, j.planes, lag + S.skew) };
 }
@@ -922,9 +923,11 @@ const flights = air.makeFlights({
   open: (p, how) => { S.planes.list = mix(S.planes.list); trails(); if (how === 'link') link.k = 'plane ' + p.hex; select({ kind: 'plane', hex: p.hex }, 'whole'); }, kept: () => !!account.me,
 });
 const brand = logo(); $('#brand').append(brand.el); $('#brand').onclick = () => brand.roll(); document.title = tr("{0}: what's flying over you", NAME);
-controls(); S.layer = LAYER[begin]; // a link to another page doesn't ask for planes
+controls(); if (hurry && !wide()) document.documentElement.classList.add('hurry');
+S.layer = LAYER[begin]; // a link to another page doesn't ask for planes
 await firstSpot();
-setPage(begin); if (link.to === 'page') { link.to = ''; bare(); } openEarth(); comeBack(); if (hurry) hurryUp(); else relax(); if (page === 'planes') { flights.listen(); sheet().then(needSats, needSats); seen.then(() => setTimeout(needSats, 6000)); } else needSats(); getLaunches(); linkedFlight(); clockCheck(); requestAnimationFrame(loop);
+setPage(begin); if (link.to === 'page') { link.to = ''; bare(); }
+earth = noMap(true); ({ Earth } = await mapProgram); openEarth(); mapHere(); if (S.sel) select(S.sel, true); /* somebody was quicker than the map */ comeBack(); if (hurry) hurryUp(); else relax(); if (page === 'planes') { flights.listen(); sheet().then(needSats, needSats); seen.then(() => setTimeout(needSats, 6000)); } else needSats(); getLaunches(); linkedFlight(); clockCheck(); requestAnimationFrame(loop);
 function follow(h) { if (h !== '#login') return; if (!account.me) account.login(); history.replaceState(null, '', location.pathname); } // from the page where one chose a new password
 addEventListener('popstate', backPressed); new MutationObserver(backStep).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); backStep();
 follow(location.hash); addEventListener('hashchange', () => follow(location.hash));

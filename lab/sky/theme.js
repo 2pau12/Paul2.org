@@ -90,3 +90,24 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   el.lang = l; if (l === 'en') return; el.classList.add('wait'); setTimeout(() => el.classList.remove('wait'), 5000); // nothing is shown in English first, but nobody waits for ever either
   const p = document.createElement('link'); p.rel = 'modulepreload'; p.href = new URL(`tongues/${l}.js`, document.currentScript.src).href; document.head.append(p);
 })();
+
+// The first page: what flies over you comes first, then the map. Both are asked for in the order in which they are of use, while the programs of the page are still on their way.
+// Chrome doesn't look ahead on a page with a Content-Security-Policy: what stands behind theme.js in index.html is only asked for when theme.js has run. So what the first words and the first number need stands before it.
+(() => {
+  const el = document.documentElement, root = document.currentScript.src.replace(/[^/]*$/, ''); if (el.dataset.page !== 'planes') return;
+  const bring = (f) => { const e = document.createElement('link'); e.rel = 'modulepreload'; e.href = f; document.head.append(e); };
+  if (el.lang !== 'en') for (const f of ['start.js', 'tongue.js', `tongues/${el.lang}.js`]) bring(root + f); // nothing is shown before the words of its language are there, see start.js
+  // The program that draws the map is half of everything there is to load. It is asked for when app.js has come, the largest of the others: so they don't wait for it, and nothing stands still in between.
+  if (window.PerformanceObserver) { const seen = new PerformanceObserver((l) => {
+    if (!l.getEntries().some((e) => /\/app\.js$/.test(e.name))) return; seen.disconnect();
+    for (const f of [root + 'earth.js', root + 'tiles.mjs', '/vendor/map/maplibre-gl.mjs']) bring(f);
+  }); try { seen.observe({ type: 'resource', buffered: true }); } catch { /* then app.js asks for it */ } }
+  // The planes around you. app.js takes the answer from here instead of asking itself (planesAt), and as there only the rough area is sent.
+  if (document.hidden || /[?&](find|see|moon|page|flight|launch)=/.test(location.search)) return;
+  const near = (x) => (Math.round(x * 2) / 2).toFixed(1), ask = (s) => {
+    if (!s || window.early !== undefined) return; const q = `?lat=${near(s.lat)}&lon=${near(s.lon)}`, t = Date.now();
+    window.early = { q, t, answer: fetch('/now/planes' + q).then((r) => (r.ok ? r.json() : null)).then((j) => j && { j, t: Date.now() }).catch(() => null) };
+  };
+  let s = null; try { s = JSON.parse(localStorage.getItem('sky-spot')); } catch { /* private window */ } if (s) return ask(s);
+  window.zones = fetch('data/zones.json').then((r) => r.json()); window.zones.catch(() => { /* zone.js asks again */ }); import(root + 'zone.js').then((m) => m.zoneCity()).then(ask).catch(() => { /* then app.js asks */ });
+})();

@@ -73,7 +73,8 @@ export function picture(name, w) {
   const plane = isPlane(name), e = document.createElement(plane ? 'span' : 'img'), [a, b] = plane ? [1, SHAPE] : SIZE[name]; e.className = 'thing'; e.w = w; e.h = Math.round(w * b / a);
   if (!plane) { e.alt = ''; e.decoding = 'async'; e.draggable = false; e.width = w; e.height = e.h; e.src = at(name); return e; }
   const s = e.style; let was = ''; s.width = w + 'px'; s.height = e.h + 'px'; s.backgroundImage = `url(${at(name)})`; s.backgroundSize = `${w * TURNS}px ${e.h}px`;
-  const im = image(name); if (!im.naturalWidth) im.addEventListener('load', () => { if (!im.late) return; s.backgroundImage = 'none'; void e.offsetWidth; s.backgroundImage = `url(${at(name)})`; }, { once: true }); // a background isn't asked for again by itself
+  const sure = () => { const im = image(name); if (!im.naturalWidth) im.addEventListener('load', () => { if (!im.late) return; s.backgroundImage = 'none'; void e.offsetWidth; s.backgroundImage = `url(${at(name)})`; }, { once: true }); }; // a background isn't asked for again by itself
+  if (document.documentElement.classList.contains('hurry')) addEventListener('calm', sure, { once: true }); else sure(); // in the first seconds of the map page the land comes first
   e.face = (deg) => { const d = ((deg + 540) % 360 + 360) % 360 - 180, k = Math.round(Math.abs(d) / (180 / (TURNS - 1))), key = k + (d < 0 ? '-' : '+'); if (key === was) return; was = key; s.backgroundPosition = `${-k * w}px 0`; s.transform = d < 0 ? 'scaleX(-1)' : ''; };
   e.face(90); return e;
 }

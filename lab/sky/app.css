@@ -72,9 +72,9 @@ ol, ul { list-style: none; padding: 0; }
 .bare { height: 38px; padding: 0 12px; border-radius: 9px; font-weight: 600; font-size: 15px; }
 .bare:active { background: var(--press); }
 .bare svg, .go svg { display: block; fill: currentColor; }
-#find, #load, #tools, #time button { background: var(--panel); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
-#find { position: fixed; z-index: 1; top: calc(10px + var(--safe-t)); right: 12px; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
-#find svg, #tools svg { width: 20px; height: 20px; fill: var(--ink); }
+#find, #me, #load, #tools, #time button { background: var(--panel); box-shadow: 0 0 0 1px var(--edge), var(--lift); }
+#find, #me { position: fixed; z-index: 1; top: calc(10px + var(--safe-t)); right: 64px; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; } #me { right: 12px; }
+#find svg, #me svg, #tools svg { width: 20px; height: 20px; fill: var(--ink); }
 #find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* the planes of the places on the map are still on their way */
 #load { position: fixed; z-index: 1; left: 50%; top: calc(64px + var(--safe-t)); transform: translateX(-50%); height: 38px; padding: 0 16px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
@@ -84,7 +84,7 @@ ol, ul { list-style: none; padding: 0; }
 #tools button { width: 44px; height: 46px; display: grid; place-items: center; }
 #tools button + button { border-top: 1px solid var(--line); }
 #tools .pin { width: 17px; height: 24px; } #tools .pin .body { stroke: none; }
-#tools button:active, #find:active, #time button:active { background: var(--press); }
+#tools button:active, #find:active, #me:active, #time button:active { background: var(--press); }
 #time { position: fixed; z-index: 1; left: 12px; right: 68px; bottom: calc(var(--bar) + var(--peek) + 12px); display: flex; align-items: flex-end; gap: 8px; font-size: 14px; font-weight: 600; pointer-events: none; }
 #time > * { pointer-events: auto; flex: none; }
 #time button { height: 36px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
@@ -130,7 +130,8 @@ h2 { font-weight: 690; font-stretch: 104%; font-size: 18px; letter-spacing: -.01
 #spot i { flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #2fb457; } .away #spot i { background: var(--sun); }
 #spot-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #spot .text { flex: none; margin-left: 12px; color: var(--ink); font-size: 14.5px; }
-[data-page=rockets] #spot, [data-page=places] #spot, [data-page=more] #spot, [data-page=rockets] #spot-msg, [data-page=places] #spot-msg, [data-page=more] #spot-msg { display: none !important; }
+[data-page=rockets] #spot, [data-page=places] #spot, [data-page=settings] #spot, [data-page=rockets] #spot-msg, [data-page=places] #spot-msg, [data-page=settings] #spot-msg { display: none !important; }
+#marks-a { margin-top: 9px; }
 [data-page=planes] #t-far, [data-page=rockets] #t-me { display: none; }
 .text { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; padding: 4px 0; }
 .warn { font-size: 14.5px; margin-top: 8px; font-weight: 560; }
@@ -205,19 +206,10 @@ html { --when: 78px; } .twelve { --when: 84px; } /* 7:16 PM needs more room than
 #mix-w { margin-top: 10px; }
 footer { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 38px; font-size: 13.5px; color: var(--dim); }
 
-/* discover: one picture for each thing. #rooms has the same pictures, it moves along, see setPage() */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; } #go-set { width: 44px; height: 44px; margin: -8px 0; border-radius: 50%; background: var(--raise); display: grid; place-items: center; } #go-set svg { width: 22px; height: 22px; fill: var(--ink); } #go-set:active { background: var(--press); }
-.finds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 14px; margin-top: 16px; } .finds .big { grid-column: 1 / -1; } h2 + .finds { margin-top: 12px; }
-.finds > *, #rooms a { display: grid; align-content: start; text-align: left; color: var(--dim); font-size: 14px; line-height: 1.35; text-decoration: none; }
-.finds b, #rooms b { display: block; margin: 9px 0 1px; color: var(--ink); font-weight: 640; font-size: 16px; line-height: 1.25; } .finds .big b { font-size: 18px; font-weight: 690; letter-spacing: -.012em; } :is(.finds, #rooms) b { text-wrap: balance; } :is(.finds, #rooms) span { text-wrap: pretty; }
-.finds img, #rooms img { display: block; width: 100%; height: auto; border-radius: 10px; background: #0f1115; } .finds .big img { border-radius: 12px; }
-.finds img, .finds i { grid-area: 1 / 1; } .finds i { place-self: end start; margin: 9px; padding: 4px 8px; border-radius: 6px; background: var(--sun); color: var(--on-sun); font-style: normal; font-weight: 690; font-size: 13.5px; line-height: 1.2; } .finds .whale i { place-self: start end; margin: 12px; padding: 5px 10px; background: #0f1115; color: #fff; font-size: 15px; }
-#rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; } #rooms h2, #rooms p { grid-column: 1 / -1; } #rooms p { color: var(--dim); margin: -4px 0 8px; }
-
-html.hurry #planes .thing { background-image: none !important; } html.hurry #rooms { display: none; } /* the first seconds with slow internet, see hurryUp() in app.js */
+html.hurry #planes .thing { background-image: none !important; } /* the first seconds with slow internet, see hurryUp() in app.js */
 
 /* settings */
-#settings { margin-top: 52px; } #settings h2 { outline: none; } #settings h2 + .menu { margin-top: 12px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .set { margin-top: 26px; }
 .set > span { display: block; font-size: 14px; color: var(--dim); margin-bottom: 8px; }
 .language { display: block; position: relative; } .language select { font: inherit; color: inherit; -webkit-appearance: none; appearance: none; border: 0; background: none; cursor: pointer; }
@@ -297,14 +289,15 @@ footer select { padding: 0 16px 0 0; field-sizing: content; } footer .language::
 #mark-log .times time { font-size: 16px; justify-self: start; align-self: start; }
 #mark-more, #mark-del { display: block; margin-top: 18px; }
 #mark-del { color: var(--dim); font-size: 15px; margin-top: 34px; }
-.putting { --peek: 326px; --bar: 0px; }
+:root[data-page=places] { --peek: min(446px, 56dvh); } /* all of it, with the map and its markers above */
+:root.putting { --peek: 326px; --bar: 0px; }
 .putting #tabs, .putting #time { display: none; }
 .news { --peek: 318px; }
 :root.flight { --peek: max(var(--flight, 284px), min(var(--tall, 0px), 50dvh)); }
 .putting .tag.you span { visibility: hidden !important; }
 
 /* looking up: the map stays as the ground, everything else of the page is away */
-.looking :is(#top, #find, #load, #tools, #time, #tabs, #scroll, #space, #tags, #pin) { visibility: hidden; }
+.looking :is(#top, #find, #me, #load, #tools, #time, #tabs, #scroll, #space, #tags, #pin) { visibility: hidden; }
 .look { position: fixed; inset: 0; z-index: 10; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .look canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 .look canvas, .look .low, .where, .then { opacity: var(--in, 1); } /* they come when the map has tilted up */
@@ -421,8 +414,6 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #sheet { min-height: 100%; border-radius: 0; padding: 24px 24px 26px; box-shadow: none; overflow: visible; }
   #sheet::before, #sheet::after { display: none; }
   h1, #card h1 { font-size: 29px; }
-  .all #tab-more[hidden] { display: block !important; } #tab-more { margin-top: 40px; border-top: 1px solid var(--line); } #tab-more > .pc { margin-top: 26px; font-size: 22px; } /* here it stands at the end of every page, a moment after the start: until then its pictures would only slow the map down */
-  [data-page=more] #tab-more { margin-top: 0; border: 0; } [data-page=more] #tab-more > .pc { margin-top: 0; } /* a phone was turned on its side while it was open */
   .go-up { margin-top: 18px; } #look { display: none !important; }
   @media (pointer: coarse) { .go-up { grid-template-columns: 1fr 1.35fr 48px; } .go-up button { padding: 0 8px; } #look { display: flex !important; } #share-sky { justify-content: center; } #share-sky span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } /* a tablet, or a phone on its side */
   .lay:hover { background: var(--press); }
@@ -441,8 +432,8 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
   #time button { height: 48px; border-radius: 12px; padding: 0 16px; font-size: 15px; }
   [data-page=sats] #fast { display: flex !important; }
   #credit { position: fixed; left: calc(var(--L) + var(--card) + 24px); right: var(--R); bottom: 9px; text-align: right; font-size: 10.5px; }
-  .list li > :is(button, a):hover b, .text:hover, :is(.finds, #rooms) > :hover b, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .putting, .news, :root.flight { --peek: 0px; }
+  .list li > :is(button, a):hover b, .text:hover, footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  :root.putting, .news, :root.flight, :root[data-page=places] { --peek: 0px; }
   .putting #tabs { display: flex; }
   :is(#account, #remind, #share) { width: 460px; height: fit-content; max-height: 88vh; margin: auto; border-radius: 16px; padding: 22px 28px 30px; }
   #account form { max-width: none; }
@@ -476,7 +467,7 @@ dialog::backdrop { background: rgba(6,8,12,.55); }
 @media (max-height: 460px) and (max-width: 559px) { :root, :root.flight { --peek: min(208px, 38dvh); } }
 @media (max-width: 300px) {
   #tabs { padding: 0 2px var(--safe-b); grid-template-columns: 1.2fr 1fr 46px 1fr 1fr; } #tabs button { font-size: 10px; letter-spacing: -.02em; } #tabs .go { font-size: 0; gap: 0; }
-  #tools { right: 6px; bottom: calc(var(--bar) + var(--peek) + 8px); } #find { right: 6px; }
+  #tools { right: 6px; bottom: calc(var(--bar) + var(--peek) + 8px); } #me { right: 6px; } #find { right: 54px; }
   .list .pic, .list .thing, .got .pic { display: none; } .got:not([hidden]) { grid-template-columns: 1fr; }
   .list li > button, #now li > button, #tab-planes li > button, #hits li > button { grid-template-columns: 1fr auto; } #hits .told { grid-template-columns: 1fr; } #hits :is(img, .told > .gate) { display: none; } .list .acts { padding-left: 0; } .times li, .row, .sign .row { grid-template-columns: 1fr; } .row .pic { display: none; } .tap > .text, .sign.tap > .text { margin-left: 0; }
   .lay { grid-template-columns: minmax(0, 1fr) 30px; } .lay .pics { display: none; }

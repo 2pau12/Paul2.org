@@ -321,7 +321,7 @@ POINT = "window.point = (az, alt, wave = 0) => { clearInterval(window.hand); let
 
 def speed():
     """How smooth Look up is while one turns around, and what costs most: every line switches one part off."""
-    step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); over.S.touched = true; await nap(4000); return words('#head');", bool, 230)
+    step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); over.S.touched = true; await nap(4000); return words('#tab-' + document.documentElement.dataset.page);", bool, 230)
     run("""window.work = { n: 0, ms: 0 }; const r = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => r((t) => { const a = performance.now(); f(t); work.ms += performance.now() - a; });
         window.pace = async (s = 3) => { await nap(1200); let n = 0; const m = over.earth().map, t = performance.now(), c = () => pace.maps++; pace.maps = 0; m.on('render', c); work.ms = 0; await new Promise((done) => { const f = () => { n++; performance.now() - t > s * 1000 ? done() : r(f); }; r(f); }); m.off('render', c); return `${(n / s).toFixed(1)} pictures a second, ${(pace.maps / s).toFixed(1)} of the map, ${(work.ms / n).toFixed(1)} ms of work for each`; };
         window.shown = (ids, on) => { for (const id of ids) over.earth().map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }; window.flat = () => over.earth().map.getStyle().layers.filter((l) => l.type !== 'custom' && l.type !== 'background').map((l) => l.id);""")
@@ -345,7 +345,7 @@ def speed():
 
 
 def pages():
-    step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#head'), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and "over your head" in (x["head"] or ""), 230)
+    step("The page starts", "await until(() => window.over && over.S.on, 200000); over.S.touched = true; await nap(5000); return { head: words('#tab-' + document.documentElement.dataset.page), spot: words('#spot-t'), size: [innerWidth, innerHeight, devicePixelRatio], map: !!over.earth(), agent: navigator.userAgent };", lambda x: x["map"] and re.search("over your head|around you|near you", x["head"] or ""), 230)
     if bad:
         say("Without that the rest makes no sense.", run("return wrong;", 20))
         return crashes()
@@ -374,7 +374,7 @@ def pages():
     step("Sharing the space station", "document.querySelector('#share .close').click(); await nap(500); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(4000); document.querySelector('#card-share').click(); await nap(300); return shown();", lambda x: x["picture"] == [1080, 1350] and "/now/iss?iss" in x["text"])
     step("The window for the account", "document.querySelector('#share .close').click(); await nap(400); over.select(null); over.account.out(); await nap(500); over.account.login(); await nap(2500); return words('#account');", lambda x: bool(x))
     step("The offer after three things", "document.querySelector('#account').close(); await nap(400); localStorage.setItem('sky-opened', JSON.stringify(['a', 'b', 'c'])); over.select({ kind: 'sat', i: over.S.stations[0] }, true); await nap(2500); return words('#account');", lambda x: "see what" in (x or "").lower())
-    step("Discover, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(2500); return { top: Math.round(document.querySelector('#sheet').getBoundingClientRect().top), pictures: [...document.querySelectorAll('#finds img')].slice(0, 3).map((i) => i.naturalWidth), live: [...document.querySelectorAll('#finds i')].map((i) => i.innerText), text: words('#tab-more') };", lambda x: abs(x["top"]) < 5 and all(x["pictures"]) and "Beluga" in x["text"] and "Settings" in x["text"])
+    step("Discover, in light", "document.querySelector('#account').close(); await nap(400); over.tab('more'); await nap(900); [...document.querySelectorAll('#themes button')].find((b) => b.dataset.theme === 'light').click(); await nap(2500); return { top: Math.round(document.querySelector('#sheet').getBoundingClientRect().top), pictures: [...document.querySelectorAll('#finds img')].slice(0, 3).map((i) => i.naturalWidth), text: words('#tab-more') };", lambda x: abs(x["top"]) < 5 and all(x["pictures"]) and "light in the sky" in x["text"] and "Settings" in x["text"])
     check("the strip behind the clock is light too", strip() > 200, strip())
     step("Start page in light", "over.tab('sats'); await nap(3500); return { head: words('#head'), wide: document.documentElement.scrollWidth - innerWidth };", lambda x: x["wide"] <= 0)
     speed = run("let n = 0, t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 3000 ? r() : requestAnimationFrame(f); }; f(); }); return Math.round(n / 3);")
@@ -406,7 +406,7 @@ def pages():
     fresh("/?see=iss")
     step("A link that a friend sent", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(5000); return { title: words('#card-t'), back: words('#card-x'), wrong };", lambda x: "station" in (x["title"] or "") and x["back"] == "What's over you?" and x["wrong"] == [])
     fresh("/?lang=ro")
-    step("In Romanian", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(4000); return { lang: document.documentElement.lang, head: words('#head'), bar: words('#tabs'), wide: document.documentElement.scrollWidth - innerWidth, wrong };", lambda x: x["lang"] == "ro" and "Avioane" in x["bar"] and x["wide"] <= 0 and x["wrong"] == [])
+    step("In Romanian", "await until(() => window.over && over.S.on && !over.earth().back, 100000); await nap(4000); return { lang: document.documentElement.lang, head: words('#tab-' + document.documentElement.dataset.page), bar: words('#tabs'), wide: document.documentElement.scrollWidth - innerWidth, wrong };", lambda x: x["lang"] == "ro" and "Avioane" in x["bar"] and x["wide"] <= 0 and x["wrong"] == [])
     remind()
     crashes()
 
@@ -609,7 +609,7 @@ if __name__ == "__main__":
     if part not in ("board", "questions", "leaving"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
-        step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#head');", bool, 230)
+        step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#tab-' + document.documentElement.dataset.page);", bool, 230)
         finger()
     elif part == "speed":
         speed()

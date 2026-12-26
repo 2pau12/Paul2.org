@@ -39,7 +39,7 @@ if (typeof globalThis === 'undefined') window.globalThis = window; // TVs from 2
   }, true);
   addEventListener('unhandledrejection', (e) => { const r = e.reason; if (r && r.name !== 'AbortError' && (!r.stack || ours(r.stack))) oops(r.message || r, r.stack); });
   // How long it took until the map page was of use, or that somebody left before. A page that was opened behind another one has to wait, so that says nothing.
-  let done = el.dataset.page !== 'sats' || document.hidden; const once = (is) => { if (!done) { done = true; tell({ is, s: Math.round(performance.now() / 100) / 10 }); } };
+  let done = el.dataset.page !== 'planes' || document.hidden; const once = (is) => { if (!done) { done = true; tell({ is, s: Math.round(performance.now() / 100) / 10 }); } };
   window.opened = () => once('opened'); addEventListener('pagehide', () => once('left')); document.addEventListener('visibilitychange', () => { if (document.hidden) once('left'); });
 })();
 

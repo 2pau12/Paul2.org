@@ -96,9 +96,9 @@ export function drawPlane(x, name, px, py, w, deg, tilt) { // from the side, the
   const im = loaded(name); if (!im) return false; const d = ((deg + 540) % 360 + 360) % 360 - 180, k = Math.round(Math.abs(d) / (180 / (TURNS - 1))), a = im.naturalWidth / TURNS, h = w * SHAPE; x.save(); x.translate(px, py); x.rotate(tilt); if (d < 0) x.scale(-1, 1); x.drawImage(im, k * a, 0, a, im.naturalHeight, -w / 2, -h / 2, w, h); x.restore(); return true;
 }
 
-// All small pictures from above for the map, and the same again a little fatter: that makes the line around them.
-export async function icons() {
-  const im = new Image(); await new Promise((r) => { im.addEventListener('load', r, { once: true }); insist(im, at('icons')); }); await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'), r = 4.4;
+// All small pictures from above for the map, and the same again a little fatter: that makes the line around them. 'planes' has only the planes, half as large: a tenth to load.
+export async function icons(name = 'icons') {
+  const im = new Image(); await new Promise((r) => { im.addEventListener('load', r, { once: true }); insist(im, at(name)); }); await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'), r = im.naturalWidth / 262;
   for (let k = 0; k < 20; k++) x.drawImage(im, Math.cos(k / 20 * 2 * Math.PI) * r, Math.sin(k / 20 * 2 * Math.PI) * r); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
   return { body: im, rim: c };
 }

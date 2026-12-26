@@ -1262,6 +1262,14 @@ export default {
   "See more on {0}": "Meer op {0}",
   "Copied. Now paste it into your page, where the map should be.": "Gekopieerd. Plak de regel nu in je pagina, op de plek waar de kaart moet komen.",
   "Copying didn't work. Select the text and copy it yourself.": "Kopiëren is niet gelukt. Selecteer de tekst en kopieer die zelf.",
+  // who flies a helicopter: rotor.js
+  "Police": "Politie",
+  "Trauma helicopter": "Traumahelikopter",
+  "Air ambulance": "Traumahelikopter",
+  "Rescue helicopter": "Reddingshelikopter",
+  "Ambulance service (SAMU)": "Ambulancedienst (SAMU)",
+  "Fire department": "Brandweer",
+  "Civil protection (Dragon)": "Civiele bescherming (Dragon)",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Aachen": "Aken|DE",
   "@Addis Ababa": "Addis Abeba|ET",

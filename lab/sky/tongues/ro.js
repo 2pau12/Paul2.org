@@ -1262,6 +1262,14 @@ export default {
   "See more on {0}": "Mai mult pe {0}",
   "Copied. Now paste it into your page, where the map should be.": "Linia a fost copiată. Lipește-o acum în pagina ta, acolo unde trebuie să apară harta.",
   "Copying didn't work. Select the text and copy it yourself.": "Copierea nu a mers. Selectează textul și copiază-l tu.",
+  // who flies a helicopter: rotor.js
+  "Police": "Poliția",
+  "Trauma helicopter": "Elicopter medical",
+  "Air ambulance": "Elicopter medical",
+  "Rescue helicopter": "Elicopter de salvare",
+  "Ambulance service (SAMU)": "Ambulanța (SAMU)",
+  "Fire department": "Pompierii",
+  "Civil protection (Dragon)": "Protecția civilă (Dragon)",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Addis Ababa": "Addis Abeba|ET",
   "@Aleppo": "Alep|SY",

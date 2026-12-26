@@ -15,8 +15,10 @@ export function count(page, event) {
   new Image().src = `${HOME}?${q}`;
 }
 
-const page = () => count(document.documentElement.dataset.page || 'sats');
-setTimeout(page, 2500); // the map comes first
-new MutationObserver(page).observe(document.documentElement, { attributes: true, attributeFilter: ['data-page'] });
+// The map has one name, /map, whichever of its parts comes first: that says how many different people open it in a day. The part that comes first isn't
+// counted on top of it, the others are as soon as somebody goes to them. Every other page has the name it carries in its first line.
+const html = document.documentElement, map = !!document.getElementById('tabs'), start = html.dataset.page; let opened = false;
+const page = () => { const k = html.dataset.page; if (!map) return count(k); if (!opened) { opened = true; count('map'); } if (k !== start) count(k); };
+setTimeout(() => { page(); new MutationObserver(page).observe(html, { attributes: true, attributeFilter: ['data-page'] }); }, 2500); // what one came for loads first
 for (const id of ['look', 'look-1']) { const b = document.getElementById(id); if (b) b.addEventListener('click', () => count('look-up', true)); }
 addEventListener('joined', () => count('new-account', true));

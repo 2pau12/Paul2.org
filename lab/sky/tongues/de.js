@@ -1262,6 +1262,14 @@ export default {
   "See more on {0}": "Mehr auf {0}",
   "Copied. Now paste it into your page, where the map should be.": "Kopiert. Füg die Zeile jetzt dort in deine Seite ein, wo die Karte stehen soll.",
   "Copying didn't work. Select the text and copy it yourself.": "Kopieren hat nicht geklappt. Markier den Text und kopier ihn selbst.",
+  // who flies a helicopter: rotor.js
+  "Police": "Polizei",
+  "Trauma helicopter": "Rettungshubschrauber",
+  "Air ambulance": "Rettungshubschrauber",
+  "Rescue helicopter": "Rettungshubschrauber",
+  "Ambulance service (SAMU)": "Rettungsdienst (SAMU)",
+  "Fire department": "Feuerwehr",
+  "Civil protection (Dragon)": "Zivilschutz (Dragon)",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@Addis Ababa": "Addis Abeba|ET",
   "@Algeria": "Algerien",

@@ -6,7 +6,8 @@ of how planes are asked for (Source, refresh, wide and gathered in server/p2sky.
 
 A pretended crowd looks at towns all over the Earth, every page asks as the real one does, and a pretended source allows as many questions
 a minute as FlyItalyADSB. At every place stands a plane that is always there. So it can be counted how long somebody sees nothing, and
-how old the positions are. Half an hour goes by in seconds, each case in its own process. It touches nothing online."""
+how old the positions are. Half an hour goes by in seconds, each case in its own process. In the last two cases people come and go: there it
+counts how soon somebody new sees planes (nine of ten within five seconds, says the thread that decides). It touches nothing online."""
 import concurrent.futures
 import heapq
 import importlib.util
@@ -15,8 +16,11 @@ import math
 import os
 import random
 import re
+import socket
 import sys
 import tempfile
+import threading
+import time
 from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +32,11 @@ CASES = {  # how many pages are open, and where. each: every page looks at anoth
     "300 areas at once": (300, {"each": True}), "300 areas, many planes tapped": (300, {"each": True, "taps": 40, "far": 30}),
     "40 people for four days early in a month": (40, {"minutes": 5760, "every": 60, "begin": 1_798_934_400}),
     "5 people, the source is away for 5 minutes": (5, {"away": (900, 1200)}), "300 people, the source is away for 4 minutes": (300, {"away": (900, 1140)}),
+    "60 new people a minute for an hour": (0, {"come": 60, "minutes": 60}), "10 new people a minute for an hour": (0, {"come": 10, "minutes": 60}),
 }
+EUROPE_AND_AMERICA = "US CA GB DE NL FR BE IT ES PL SE RO CH AT PT CZ".split()
+STAY = 120              # seconds somebody new stays on the page, in the middle
+KNOCK = "300 people at the same moment"
 MINUTES, EVERY = 30, 5  # so long, and every so many seconds it is written down what each page shows
 
 
@@ -60,14 +68,14 @@ class Sky:
 
     def get(self, url, headers=None, timeout=25, limit=0):
         t = self.clock.now
-        while self.last and self.last[0] <= t - 60:
-            self.last.popleft()
-        if "flyitaly" not in url or len(self.last) >= 30:
+        self.last = deque(x for x in self.last if x > t - 61)
+        come = t + random.uniform(.1, 1.2)  # not every question travels equally fast
+        if "flyitaly" not in url or sum(come - 60 < x <= come for x in self.last) >= 30:
             self.refused += "flyitaly" in url
             return 429, b"{}", {}
         if random.random() < .03 or self.away[0] < t < self.away[1]:
             return 503, b"{}", {"Retry-After": "2"}
-        self.last.append(t)
+        self.last.append(come)
         self.asked += 1
         if m := re.search(r"/box/([-\d.]+)/([-\d.]+)/([-\d.]+)/([-\d.]+)", url):
             s, n, w, e = map(float, m.groups())
@@ -123,18 +131,28 @@ class Page:
     """One open page: it asks as app.js does and shows a plane as long as app.js would."""
 
     def __init__(self, i, spot, taps):
-        self.i, self.spot, self.taps, self.missed, self.t, self.ok, self.list, self.head = i, spot, taps, 0, 0, False, {}, {}
+        self.i, self.spot, self.taps, self.missed, self.t, self.ok, self.list, self.head, self.held = i, spot, taps, 0, 0, False, {}, {}, 0
         self.mine = [f"{i * 5 + j + 0x100000:06x}" for j in range(5)]
+
+    def again(self, p, j, now):
+        """There were no planes in the answer: when does the page ask again? In a crowd the answer waits inside the helper for some seconds. Here the page asks again and again instead."""
+        if not j.get("slow"):
+            self.missed += 1
+            return min(30, 6 * 2 ** (self.missed - 1))
+        self.held = self.held or now
+        if now - self.held < getattr(p, "HOLD", 0):
+            return .4
+        self.held = 0
+        return j["wait"] / 1000
 
     def ask(self, p, now):
         la, lo = (round(x * 2) / 2 for x in self.spot)
         j = json.loads(p.planes(la, lo, f"10.0.{self.i // 250}.{self.i % 250}"))
         if not j["ok"]:
-            self.missed += 1
             if now - self.t > 60:
                 self.list = {}
-            return min(30, 6 * 2 ** (self.missed - 1))
-        self.t, self.missed, self.head = now, 0, j
+            return self.again(p, j, now)
+        self.t, self.missed, self.held, self.head = now, 0, 0, j
         self.list = {q[0]: q[11] / 1000 for q in j["planes"] if q[0] in self.mine}
         return max(1, j["wait"] / 1000)
 
@@ -189,17 +207,111 @@ class Screen(Page):
         return any(now - t < 300 for t in self.list.values())
 
 
-def case(name):
-    random.seed(name)
-    folder = tempfile.mkdtemp(prefix="crowd-")
-    os.environ["P2SKY_DIR"], os.environ["P2SKY_FI_KEY"] = folder, "pretended"
+class New(Page):
+    """Somebody new. The page begins at the large city of the time zone, and more than half of them press "Use my exact spot" a little later: then it asks for the planes there. saw: how long each of the two took until there were planes, and how old these were."""
+
+    def __init__(self, i, t, first, own):
+        super().__init__(i, first, 0)
+        self.own, self.end, self.stage, self.since, self.saw = own, t + max(8, random.expovariate(1 / STAY)), 0, t, [None, None]
+
+    def ask(self, p, now, at, sky):
+        k, before = at[rough(self.spot)], sky.asked
+        j = json.loads(p.planes(*rough(self.spot), f"10.{self.i >> 16}.{self.i >> 8 & 255}.{self.i & 255}"))
+        if not j["ok"]:
+            return self.again(p, j, now)
+        self.held = self.missed = 0
+        ages = [now - q[11] / 1000 for q in j["planes"] if q[0] in {f"{k * 5 + n + 0x100000:06x}" for n in range(5)}]
+        if ages and not self.saw[self.stage]:
+            self.saw[self.stage] = now + (random.uniform(.5, 1.5) if sky.asked > before else .2) - self.since, min(ages)
+        return max(1, j["wait"] / 1000)
+
+
+def rough(spot):
+    return tuple(round(x * 2) / 2 for x in spot)
+
+
+def somebody(t, everywhere, zones):
+    """Three of four come from the large towns of North America and Europe, the others from anywhere on Earth. Back come the city of the time zone and the own town."""
+    if random.random() < .75:
+        c = random.choices(EUROPE_AND_AMERICA, [FROM[c] for c in EUROPE_AND_AMERICA])[0]
+        la, lo = t[c][min(len(t[c]) - 1, int(random.paretovariate(.6)) - 1)]
+    else:
+        c, (la, lo) = random.choice(everywhere)
+    west = {"US": ((-87, "New_York"), (-101, "Chicago"), (-114, "Denver"), (-130, "Los_Angeles"), (-180, "Anchorage")), "CA": ((-90, "Toronto"), (-102, "Winnipeg"), (-114, "Edmonton"), (-180, "Vancouver"))}.get(c)
+    zone = zones["America/" + next(z for w, z in west if lo > w)] if west else min(zones.values(), key=lambda q: (q[0] - la) ** 2 + ((q[1] - lo) * math.cos(math.radians(la))) ** 2)
+    return tuple(zone), (la, lo)
+
+
+def arrivals(p, clock, o):
+    """People come and go for an hour, as on the day a large website writes about us. How soon do they see planes?"""
+    with open(os.path.join(HERE, "..", "data", "zones.json"), encoding="utf-8") as f:
+        zones = json.load(f)
+    t, t0, end, come = towns(), clock.now, clock.now + o["minutes"] * 60, []
+    everywhere, now = [(c, q) for c, l in t.items() for q in l], t0
+    while now < end:
+        now += random.expovariate(o["come"] / 60)
+        come.append((now, somebody(t, everywhere, zones)))
+    spots = sorted({rough(q) for _, w in come for q in w})
+    sky, at = Sky(clock, spots), {q: i for i, q in enumerate(spots)}
+    p.get, s = sky.get, p.SOURCES[0]
+    s.month, s.heard = [p.month_of(t0)[0], 300_000, 45_000], t0
+    todo, people, far, n = [(when, i, "come", w) for i, (when, w) in enumerate(come)], [], [Far(p, i, random.choice(spots), sky) for i in range(10)], len(come)
+    todo += [(t0 + 6 * i, n + i, "far", q) for i, q in enumerate(far)]
+    heapq.heapify(todo)
+    n += len(far)
+
+    def later(s, what, who):
+        nonlocal n
+        n += 1
+        heapq.heappush(todo, (clock.now + s, n, what, who))
+    while todo and todo[0][0] < end:
+        when, _, what, w = heapq.heappop(todo)
+        clock.now = max(clock.now, when)
+        if what == "come":
+            q = New(len(people), clock.now, *w)
+            people.append(q)
+            later(.7, "ask", (q, 0))
+            if random.random() < .6:
+                later(random.uniform(4, 20), "exact", q)
+            if random.random() < .5:
+                later(random.uniform(5, 60), "tap", q)
+        elif what == "exact" and clock.now < w.end and rough(w.own) != rough(w.spot):
+            w.stage, w.since, w.missed, w.held, w.spot = 1, clock.now, 0, 0, w.own
+            later(.1, "ask", (w, 1))
+        elif what == "tap" and clock.now < w.end:  # its way is asked for, one or two questions
+            for _ in range(random.choice((1, 2))):
+                if s.may(p.ONE):
+                    sky.get("https://api.flyitalyadsb.com/one/lat/0/lon/0/dist/1")
+        elif what == "far":
+            later(w.ask(p, clock.now), "far", w)
+        elif what == "ask" and clock.now < w[0].end and w[1] == w[0].stage:
+            later(w[0].ask(p, clock.now, at, sky), "ask", w)
+    out = {}
+    for k, say in enumerate(("opens the page", "uses the exact spot")):
+        got = [q.saw[k] for q in people if q.since < end - 60 and q.stage >= k]
+        ages = sorted(a for _, a in filter(None, got))
+        out[say] = len(got), *(sum(bool(g) and g[0] <= s for g in got) / len(got) for s in (5, 15)), ages[len(ages) // 2], ages[int(len(ages) * .9)]
+    return {"new": out, "asked a minute": sky.asked / o["minutes"], "refused": sky.refused}
+
+
+def load():
     sys.dont_write_bytecode = True
     spec = importlib.util.spec_from_file_location("helper", HELPER)
     p = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(p)
+    return p
+
+
+def case(name):
+    random.seed(name)
+    folder = tempfile.mkdtemp(prefix="crowd-")
+    os.environ["P2SKY_DIR"], os.environ["P2SKY_FI_KEY"] = folder, "pretended"
+    p = load()
     clock, (n, o) = Clock(), CASES[name]
     clock.now, every = o.get("begin", clock.now), o.get("every", EVERY)
-    p.time, p.say, p.helpers = clock, lambda *_: None, Now()
+    p.time, p.say, p.helpers, p.wait_for = clock, lambda *_: None, Now(), lambda *_: None  # nobody can wait inside the helper here, see Page.again
+    if "come" in o:
+        return name, 0, arrivals(p, clock, o)
     spots, areas = crowd(p, n, o.get("each"))
     sky, minutes = Sky(clock, spots, o.get("away", (0, 0))), o.get("minutes", MINUTES)
     p.get = sky.get
@@ -250,11 +362,53 @@ def case(name):
     return name, areas, {"nothing over them": gone / k, "nothing around": around / k / 4, "age": [at(ages, .5), at(ages, .9), at(ages, .99)], "first planes after": [at(late, .5), at(late, .95)], "never": n - len(first), "asked a minute": sky.asked / minutes, "refused": sky.refused, "requests a second": per, "far": sum(far) / len(far) if far else None, "screens": sum(screens) / len(screens) if screens else None}
 
 
+def knock(n):
+    """So many people ask at the same moment, for instance when a rocket lifts off. How long do half of them, nine of ten and the last one wait?"""
+    os.environ["P2SKY_DIR"], os.environ["P2SKY_FI_KEY"] = tempfile.mkdtemp(prefix="crowd-"), "pretended"
+    p = load()
+    s = p.Server(("127.0.0.1", 0), p.Handler)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    go, took = threading.Event(), []
+
+    def one():
+        go.wait()
+        t = time.time()
+        try:
+            with socket.create_connection(s.server_address, 20) as c:
+                c.settimeout(20)
+                c.sendall(b"GET /now/status HTTP/1.1\r\nHost: here\r\nConnection: close\r\n\r\n")
+                took.append(time.time() - t if c.recv(99).startswith(b"HTTP/1.1 200") else 99)
+        except OSError:
+            took.append(99)
+    all_ = [threading.Thread(target=one) for _ in range(n)]
+    for q in all_:
+        q.start()
+    time.sleep(.5)
+    go.set()
+    for q in all_:
+        q.join()
+    s.shutdown()
+    took.sort()
+    return took[n // 2], took[int(n * .9)], took[-1]
+
+
 def main():
-    names = sys.argv[1:] or list(CASES)
+    names = sys.argv[1:] or [*CASES, KNOCK]
     bad = 0
+    if KNOCK in names:
+        names.remove(KNOCK)
+        a, b, c = knock(300)
+        bad += b > 1.5
+        print(f"{'ok   ' if b <= 1.5 else 'WRONG'} {KNOCK}: half of them have their answer after {a:.2f} s, nine of ten after {b:.2f} s, the last one after {c:.2f} s")
     with concurrent.futures.ProcessPoolExecutor(3) as pool:
         for name, areas, r in pool.map(case, names):
+            if "new" in r:
+                fine = not r["refused"] and all(q[1] >= .9 for q in r["new"].values())
+                bad += not fine
+                print(f"{'ok   ' if fine else 'WRONG'} {name}: {r['asked a minute']:.1f} questions a minute, {r['refused']} refused. Who sees planes within 5 seconds, and within 15?")
+                for say, (n, a, b, old, older) in r["new"].items():
+                    print(f"       {say}: {a:.1%} and {b:.1%} of {n}. The positions are {old:.0f} s old then, nine of ten below {older:.0f} s")
+                continue
             few = .05 if "areas" in name else .01  # 300 different areas are more than 28 questions a minute can show all the time
             fine = r["nothing over them"] < few and r["nothing around"] < few and r["age"][2] < 600 and not r["never"] and not r["refused"] and (r["far"] is None or r["far"] > .9) and (r["screens"] is None or r["screens"] > .9)
             bad += not fine

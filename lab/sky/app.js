@@ -245,7 +245,10 @@ const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem('sky-bac
 // The map begins with the planes around you. With slow internet the first seconds belong to what one sees then: these planes and the land under them. All the rest, some of it below the edge of a phone's screen, waits until that is drawn, or until somebody does something.
 let hurry = begin === 'planes' && !kept, relax = null; const seen = new Promise((r) => { relax = () => { hurry = false; document.documentElement.classList.remove('hurry'); large(); r(); }; });
 function hurryUp() {
-  const t0 = performance.now(), timer = setInterval(() => { if (hurry && performance.now() - t0 < 9000 && !earth.none && !(earth.few && earth.styled && earth.map.isSourceLoaded('osm') && S.planes.state !== 'wait')) return; clearInterval(timer); relax(); }, 150);
+  let still = 0; const t0 = performance.now(), timer = setInterval(() => {
+    const t = performance.now(), land = earth.few && earth.styled && earth.map.isSourceLoaded('osm'); still = land ? still || t : 0;
+    if (hurry && t - t0 < 9000 && !earth.none && !(land && (S.planes.state !== 'wait' || t - still > 1500))) return; clearInterval(timer); relax(); // the land is there and the planes are not: when many people come at once that can take a few seconds, and nothing else is on its way
+  }, 150);
   if (!wide()) document.documentElement.classList.add('hurry'); for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, relax, { once: true, capture: true, passive: true });
 }
 function keepAll(left) {
@@ -296,6 +299,7 @@ const planesWanted = () => !resting() && (S.layer === 'planes' || look.isOpen ||
 const listen = () => { clearTimeout(planeTimer); if (yours && !missed) planeNext = Math.min(planeNext, due()); planeTimer = setTimeout(getPlanes, Math.max(0, planeNext - Date.now())); };
 // Your own area is asked for every few seconds while somebody looks at it. While the map shows other places twice a minute is enough, so that more of our few questions are left for those places.
 let yours = null; // the last answer about it
+const aware = () => !!yours && Date.now() <= yours.till && air.apart(yours.lat, yours.lon, S.spot.lat, S.spot.lon) < 100; // is known what flies around you? Not yet when you just jumped to your exact spot in another part of the country
 const lookedAt = () => { if (look.isOpen || up.isOpen || !earth || earth.none) return true; const c = earth.map.getCenter(); return earth.map.getZoom() > across(500) - .7 && T.toPlace(S.spot, c.lat, c.lng).km < 600; };
 const due = () => yours.t + (lookedAt() ? yours.wait : Math.max(yours.wait, 30000));
 const rough = (lat, lon) => `?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`; // only the rough area is sent, never the exact spot
@@ -446,7 +450,7 @@ function paintNow() {
   layers.set(all.sats);
 }
 function paintPlanes(t) {
-  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() > S.planes.till), above = l.filter((o) => o.head), n = above.length, seen = above.filter((o) => o.see.yes).length, round = l.filter((o) => o.r.ground < 150), near = round.length, /* as far as the map shows at first */ old = Math.max(0, ...round.map((o) => o.age)), h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n || -near;
+  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && !aware(), above = l.filter((o) => o.head), n = above.length, seen = above.filter((o) => o.see.yes).length, round = l.filter((o) => o.r.ground < 150), near = round.length, /* as far as the map shows at first */ old = Math.max(0, ...round.map((o) => o.age)), h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n || -near;
   if (h.key !== key) { h.key = key; if (key > 0) number(h, n, ' ' + tr('{0?plane is|planes are} over your head right now', n)); else if (key < 0) number(h, near, ' ' + tr('{0?plane is|planes are} flying near you right now', near)); else h.replaceChildren(rest ? tr('The live view is paused') : off ? tr('No signals from planes') : wait ? tr('Listening for planes') : tr('No plane is near you right now')); }
   const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and the planes come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? tr('Zoom in to see planes on the map.') : n ? `${n === 1 ? one.see.why : seen && seen < n ? tr('You can see {0} of them now', seen) : one.see.many || one.see.why}.` : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : '', aged = !rest && !off && !wait && l.some((o) => o.p.slow) ? tr('Positions are up to {0} min old.', Math.max(1, Math.ceil(old / 60))) : '', pn = $('#planes-note'); set(pn, [say, aged].filter(Boolean).join(' ')); pn.hidden = !pn.textContent; // aged: many people look at once
   if (document.documentElement.classList.contains('aged') !== !!aged) { document.documentElement.classList.toggle('aged', !!aged); even(); }
@@ -878,7 +882,7 @@ function controls() {
   addEventListener('keydown', (e) => { const busy = d.open || account.open || reminder.isOpen || sharing.isOpen || /^(INPUT|TEXTAREA)$/.test(e.target.tagName); if (look.isOpen) return; if (e.key === 'Escape' && up.isOpen) return up.close(); if (e.key === 'Escape' && S.sel && !d.open && !account.open && !reminder.isOpen && !sharing.isOpen) $('#card-x').offsetParent ? $('#card-x').click() : back(); if (e.key === '/' && !busy && !up.isOpen) { e.preventDefault(); $('#find').click(); } });
 }
 let nextUp = null, homely = false; const look = makeLook({
-  S, now, live, keep, overNow, satHere, planesNow, titleOf: satTitle, select: openThing, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : tr('This is the sky at {0} {1}', W.hm(t), W.day(t))), arrow: () => draw(ARROW).s,
+  S, now, live, keep, overNow, satHere, planesNow, aware, titleOf: satTitle, select: openThing, stations: () => S.stations || [], cloud, highWords, said, later: (t) => (live() ? '' : tr('This is the sky at {0} {1}', W.hm(t), W.day(t))), arrow: () => draw(ARROW).s,
   declination: () => { try { return declination(S.spot.lat, S.spot.lon, new Date()); } catch { return 0; } }, track: (i, t) => worker.postMessage({ do: 'track', i, t, from: -1, to: 4, n: 20, key: 'look' }),
   next: () => { if (!live()) return ''; if (!nextUp || Date.now() - nextUp.at > 5000) nextUp = { at: Date.now(), e: events().find((e) => e.t < real() + 36 * 36e5) }; const e = nextUp.e; return !e ? '' : e.about ? tr('Next: {0} about {1} {2}', e.a, W.hm(e.t), W.day(e.t, Date.now(), true)) : tr('Next: {0} at {1} {2}', e.a, W.hm(e.t), W.day(e.t, Date.now(), true)); },
   earth: () => earth, light: (day) => { const k = day ? 'day' : 'night'; if (earth.look !== k) earth.setTheme(k); }, // the ground is as bright as the sky
@@ -918,7 +922,7 @@ const flights = air.makeFlights({
   open: (p, how) => { S.planes.list = mix(S.planes.list); trails(); if (how === 'link') link.k = 'plane ' + p.hex; select({ kind: 'plane', hex: p.hex }, 'whole'); }, kept: () => !!account.me,
 });
 const brand = logo(); $('#brand').append(brand.el); $('#brand').onclick = () => brand.roll(); document.title = tr("{0}: what's flying over you", NAME);
-controls();
+controls(); S.layer = LAYER[begin]; // a link to another page doesn't ask for planes
 await firstSpot();
 setPage(begin); if (link.to === 'page') { link.to = ''; bare(); } openEarth(); comeBack(); if (hurry) hurryUp(); else relax(); if (page === 'planes') { flights.listen(); sheet().then(needSats, needSats); seen.then(() => setTimeout(needSats, 6000)); } else needSats(); getLaunches(); linkedFlight(); clockCheck(); requestAnimationFrame(loop);
 function follow(h) { if (h !== '#login') return; if (!account.me) account.login(); history.replaceState(null, '', location.pathname); } // from the page where one chose a new password

@@ -217,7 +217,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   }
   function nothing(t) { // no plane near you, nothing to be seen: what to say then
     const s = app.S.planes, sats = () => app.next(t) || tr('Point at a satellite and you see what it is.'); if (only === 'sat') return [app.live() ? tr('No satellite can be seen right now') : tr('No satellite can be seen then'), sats()]; if (!app.live()) return only ? [tr('Planes are only shown live'), ''] : [tr('No satellite can be seen then'), sats()];
-    if (s.state === 'off') return [tr('No signals from planes'), only ? tr('So none are shown, this page never guesses one. It tries again by itself.') : sats()]; if (s.state === 'wait' || Date.now() > s.till) return [tr('Listening for planes'), only ? '' : sats()];
+    if (s.state === 'off') return [tr('No signals from planes'), only ? tr('So none are shown, this page never guesses one. It tries again by itself.') : sats()]; if (!app.aware()) return [tr('Listening for planes'), only ? '' : sats()];
     const one = only && app.planesNow(t)[0]; return [tr('No plane is near you right now'), only ? (one ? tr('The closest one is {0} away.', W.far(one.r.km)) : '') : sats()];
   }
   function sign(t) { // arrows to what can be seen now, like in an airport

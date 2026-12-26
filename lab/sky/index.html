@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-tongues data-page="sats">
+<html lang="en" data-tongues data-page="planes">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,11 +9,11 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b0c0e">
 <title>Oradaro: what's flying over you</title>
-<meta name="description" content="Every satellite, space station, plane and rocket above your exact spot, live.">
+<meta name="description" content="Every plane, satellite, space station and rocket above your exact spot, live.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oradaro.com/">
 <meta property="og:title" content="Oradaro: what's flying over you">
-<meta property="og:description" content="Every satellite, space station, plane and rocket above your exact spot, live.">
+<meta property="og:description" content="Every plane, satellite, space station and rocket above your exact spot, live.">
 <meta property="og:image" content="https://oradaro.com/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -82,8 +82,8 @@
   <div id="credit"><button id="credit-b" type="button" class="phone" aria-label="Where the map and the data come from" aria-expanded="true">©</button><p id="credit-t"><span><a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>.</span> <span>Earth: NASA<span id="credit-p"></span></span></p></div></div>
 
 <nav id="tabs" aria-label="Pages">
-  <button type="button" data-tab="sats" aria-current="page"><span>Satellites</span></button>
-  <button type="button" data-tab="planes"><span>Planes</span></button>
+  <button type="button" data-tab="planes" aria-current="page"><span>Planes</span></button>
+  <button type="button" data-tab="sats"><span>Satellites</span></button>
   <button type="button" id="look-1" class="go phone">Look up</button>
   <button type="button" data-tab="rockets"><span>Rockets</span></button>
   <button type="button" data-tab="places" class="pc"><span>Places</span></button>
@@ -98,7 +98,7 @@
     <p id="spot"><i></i><span id="spot-t"></span><button id="exact" class="text" type="button">Use my exact spot</button></p>
     <p id="spot-msg" class="warn" hidden></p>
 
-    <div id="tab-sats">
+    <div id="tab-sats" hidden>
       <h1 id="head"><span id="head-t">Finding out what is over your head</span></h1>
       <p id="sats-msg" class="warn" role="status" hidden><span></span> <button class="text" type="button">Try again</button></p>
       <p id="see" class="sub"></p>
@@ -125,15 +125,16 @@
       <p id="mix-w" class="dim" hidden></p></div>
     </div>
 
-    <div id="tab-planes" hidden>
+    <div id="tab-planes">
       <h1 id="planes-h">Listening for planes</h1>
       <p id="planes-note" class="sub"></p>
+      <button id="higher" class="text" type="button">Satellites</button>
+      <ol id="planes" class="list"></ol>
+      <button id="more" class="text" type="button" hidden>Show more</button>
       <form id="fly-f"><input id="fly-q" type="text" maxlength="12" placeholder="Flight number, like RO391" aria-label="Find a flight: its number" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="soft" type="submit">Find</button></form>
       <p id="fly-m" class="sub" role="status" hidden></p>
       <ol id="fly-h" class="list"></ol>
       <ol id="fly-l" class="list"></ol>
-      <ol id="planes" class="list"></ol>
-      <button id="more" class="text" type="button" hidden>Show more</button>
     </div>
 
     <div id="tab-rockets" hidden>
@@ -157,18 +158,9 @@
       <div class="phone top"><h1>Discover</h1><button id="go-set" type="button" aria-label="Settings"></button></div>
       <h2 class="pc">Discover</h2>
       <div id="finds" class="finds">
-        <a class="big whale" href="beluga.html"><img src="art/find-beluga.webp" width="1062" height="600" loading="lazy" alt=""><b>Where is the Beluga?</b><span>The plane that looks like a whale, live on a map</span></a>
-        <a href="moon.html"><img src="art/find-moon.webp" width="510" height="384" loading="lazy" alt=""><b>The space station crosses the Moon</b><span>When and where you can see it near you</span></a>
-        <a href="light.html"><img src="art/find-light.webp" width="510" height="384" loading="lazy" alt=""><b>What was that light in the sky?</b><span>What flew over you in the last two hours</span></a>
         <button id="go-places" class="big phone" type="button"><img src="art/find-places.webp" width="885" height="400" loading="lazy" alt=""><b>Your places</b><span>See what flew over them while you were away</span></button>
-        <a href="astronauts.html"><img src="art/find-space.webp" width="510" height="384" loading="lazy" alt=""><b>Who is in space right now?</b><span>Everybody on board the two space stations</span></a>
-        <a href="eclipse.html"><img src="art/find-eclipse.webp" width="510" height="384" loading="lazy" alt=""><b>Solar eclipse on August 2, 2027</b><span>How much of the Sun disappears at your place</span></a>
-      </div>
-
-      <h2>Pass it on</h2>
-      <div class="finds">
-        <button id="share-more" type="button"><img src="art/find-friend.webp" width="510" height="384" loading="lazy" alt=""><b>Show Oradaro to a friend</b><span>With a picture of what is over you right now</span></button>
-        <a href="embed.html"><img src="art/find-site.webp" width="510" height="384" loading="lazy" alt=""><b>The map for your own website</b><span>The planes over your town, with one line of code</span></a>
+        <a href="light.html"><img src="art/find-light.webp" width="510" height="384" loading="lazy" alt=""><b>What was that light in the sky?</b><span>What flew over you in the last two hours</span></a>
+        <a href="moon.html"><img src="art/find-moon.webp" width="510" height="384" loading="lazy" alt=""><b>The space station crosses the Moon</b><span>When and where you can see it near you</span></a>
       </div>
 
       <section id="settings" class="phone">
@@ -176,11 +168,11 @@
         <ul class="menu"><li><button class="acc" type="button">Log in</button></li></ul>
         <div class="set"><span>Colours</span><div id="themes" role="radiogroup" aria-label="Colours"><button type="button" role="radio" data-theme="auto">Like my phone</button><button type="button" role="radio" data-theme="light">Light</button><button type="button" role="radio" data-theme="dark">Dark</button></div></div>
         <label class="set language"><span>Language</span><select class="tongue"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label>
-        <ul class="menu"><li><a href="privacy.html">Your data</a></li><li><a href="rules.html">Rules</a></li><li><a href="credits.html">Sources and licences</a></li></ul>
+        <ul class="menu"><li><a href="embed.html">The map for your own website</a></li><li><a href="privacy.html">Your data</a></li><li><a href="rules.html">Rules</a></li><li><a href="credits.html">Sources and licences</a></li></ul>
       </section>
     </div>
 
-    <footer class="pc"><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
+    <footer class="pc"><a href="embed.html">The map for your own website</a><a href="privacy.html">Your data</a><a href="rules.html">Rules</a><a href="credits.html">Sources and licences</a><label class="language"><select class="tongue" aria-label="Language"><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="nl" lang="nl">Nederlands</option><option value="ro" lang="ro">Română</option></select></label></footer>
   </section>
   <section id="put" hidden>
     <button id="put-x" class="text back" type="button">Back</button>

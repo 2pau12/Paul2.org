@@ -588,7 +588,7 @@ export class Earth {
     const m = this.map; if (this.waits || this.sky) return; this.waits = true; if (m._frameRequest) { m._frameRequest.abort(); m._frameRequest = null; this.due = true; }
     requestAnimationFrame(() => setTimeout(() => { this.waits = false; if (this.due) { this.due = false; m.triggerRepaint(); } }));
   }
-  // A picture of the Earth: a small one first, so that there is one at once with slow internet too. The sharp one waits for this.o.after.
+  // A picture of the Earth: a small one first, so that there is one at once with slow internet too. The sharp one waits for this.o.after. Where the map begins so close that neither can be seen, both wait (this.o.before).
   tex(gl, url, grey) {
     const t = gl.createTexture(); let sharp = false;
     gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(grey ? [0, 0, 0, 255] : [14, 22, 40, 255]));
@@ -604,7 +604,7 @@ export class Earth {
       if (!best || !window.createImageBitmap) return show(im, best);
       fetch(from, { cache: 'force-cache' }).then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((b) => { show(b, best); b.close(); }).catch(() => show(im, best));
     }; insist(im, from); };
-    load(url.replace('.webp', '-small.webp'), false); Promise.resolve(this.o.after).then(() => load(url, true)); return t;
+    Promise.resolve(this.o.before).then(() => load(url.replace('.webp', '-small.webp'), false)); Promise.resolve(this.o.after).then(() => load(url, true)); return t;
   }
   buf(gl, loc, size, data, { div = 0, stride = 0, off = 0, use = gl.STATIC_DRAW, b = null } = {}) {
     b = b || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, use);
@@ -642,7 +642,7 @@ export class Earth {
     }
   }
   thingsLayer() {
-    const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, fv, fb, pics = null;
+    const E = this; let SP, TP, LP, HP, BP, sv, tv, bv, ba, bb, bk, bs, hv, hb, wv, wb, fv, fb, pics = null, shown = null;
     // The pictures: their colours, and the same shapes a little fatter for the line around them.
     const picture = (gl, unit, im) => {
       const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -666,7 +666,7 @@ export class Earth {
     return {
       id: 'things', type: 'custom', renderingMode: '2d',
       onAdd(map, gl) {
-        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = wv = fv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
+        [SP, TP, LP, HP, BP] = programs(gl, [[SAT_V, DOT_F], [TRAIL_V, TRAIL_F], [LINE_V, LINE_F], [SHIP_V, PIC_F], [BIRD_V, PIC_F]]); pics = shown = wv = fv = null; E.gone = []; for (const L of E.lines) L.v = L.b = null; E.newKinds = E.newSats = true;
         ba = gl.createBuffer(); bb = gl.createBuffer(); bk = gl.createBuffer(); bs = gl.createBuffer();
         sv = gl.createVertexArray(); gl.bindVertexArray(sv); E.buf(gl, SP.a.a_a, 3, null, { b: ba }); E.buf(gl, SP.a.a_b, 3, null, { b: bb }); E.buf(gl, SP.a.a_k, 1, null, { b: bk }); E.buf(gl, SP.a.a_s, 2, null, { b: bs });
         bv = gl.createVertexArray(); gl.bindVertexArray(bv); E.buf(gl, BP.a.a_a, 3, null, { b: ba, div: 1 }); E.buf(gl, BP.a.a_b, 3, null, { b: bb, div: 1 }); E.buf(gl, BP.a.a_k, 1, null, { b: bk, div: 1 }); E.buf(gl, BP.a.a_s, 2, null, { b: bs, div: 1 });
@@ -674,14 +674,14 @@ export class Earth {
         hb = gl.createBuffer(); hv = gl.createVertexArray(); gl.bindVertexArray(hv);
         E.buf(gl, HP.a.a_a, 3, null, { b: hb, div: 1, stride: 40 }); E.buf(gl, HP.a.a_b, 3, null, { b: hb, div: 1, stride: 40, off: 12 }); E.buf(gl, HP.a.a_i, 4, null, { b: hb, div: 1, stride: 40, off: 24 });
         gl.bindVertexArray(null);
-        if (E.o.icons && !E.sheet) E.o.icons.then((s) => { E.sheet = s; map.triggerRepaint(); }).catch((e) => E.emit('trouble', e));
+        for (const k of ['icons', 'few']) if (E.o[k] && !E.sheet) E.o[k].then((s) => { if (k === 'few') E.few = s; else E.sheet = s; map.triggerRepaint(); }).catch((e) => E.emit('trouble', e)); // few: only the planes, they are here much sooner
       },
       render(gl, args) {
         if (E.sky && E.sky.f > .3) return; // whoever looks up sees them in the sky, not on the map
         E.camera(gl, args); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         const px = [2 / E.w, 2 / E.h], z = E.map.getZoom(), t = E.now(), flat = E.flatness();
         const both = (P) => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.u_m, false, E.m); gl.uniform3fv(P.u.u_cam, E.cam); };
-        if (E.sheet && !pics) pics = [picture(gl, 0, E.sheet.body), picture(gl, 1, E.sheet.rim)];
+        const best = E.sheet || E.few; if (best && best !== shown) { if (pics) pics.forEach((x) => gl.deleteTexture(x)); pics = [picture(gl, 0, best.body), picture(gl, 1, best.rim)]; shown = best; }
         // lines first, so that everything else sits on top
         both(LP);
         for (const L of E.gone.splice(0)) { gl.deleteVertexArray(L.v); gl.deleteBuffer(L.b); }
@@ -708,8 +708,8 @@ export class Earth {
           const at = performance.now(), gone = Math.min(250, at - (E.calmAt || at)); E.calmAt = at; E.calm = E.soft || Math.abs(E.calmTo - E.calm) < .01 ? E.calmTo : E.calm + (E.calmTo - E.calm) * (1 - Math.exp(-gone / 150)); if (E.calm !== E.calmTo) E.map.triggerRepaint();
           if (E.trail > 0) { both(TP); move(TP); gl.uniform1f(TP.u.u_len, Math.min(E.trail, 50 / (7.6 * E.perKm()))); gl.uniform1f(TP.u.u_al, E.calm * E.calm); gl.bindVertexArray(tv); gl.drawArraysInstanced(gl.LINES, 0, 2, n); }
           const size = (P) => { gl.uniform1f(P.u.u_km, E.perKm()); gl.uniform1f(P.u.u_most, E.most); gl.uniform1f(P.u.u_al, E.calm); };
-          both(SP); move(SP); size(SP); gl.uniform1f(SP.u.u_pics, pics ? 1 : 0); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, n);
-          if (pics) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, pick); gl.bindVertexArray(bv); for (const over of E.only >= 0 || E.perKm() > 1 || flat <= .5 ? [0, 1] : [1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } } // what is over your head comes last; from the middle distance the others are only dots
+          both(SP); move(SP); size(SP); gl.uniform1f(SP.u.u_pics, E.sheet ? 1 : 0); gl.uniform1f(SP.u.u_dpr, E.dpr); gl.uniform1f(SP.u.u_size, clamp(1.5 + (z + .5) * .42, 1.4, 4.4)); gl.bindVertexArray(sv); gl.drawArrays(gl.POINTS, 0, n);
+          if (E.sheet) { both(BP); move(BP); size(BP); sheet(gl, BP); gl.uniform2fv(BP.u.u_px, px); gl.uniform1i(BP.u.u_pick, pick); gl.bindVertexArray(bv); for (const over of E.only >= 0 || E.perKm() > 1 || flat <= .5 ? [0, 1] : [1]) { gl.uniform1f(BP.u.u_over, over); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } } // what is over your head comes last; from the middle distance the others are only dots
         }
         const ship = (all) => { both(HP); sheet(gl, HP); gl.uniform2fv(HP.u.u_px, px); gl.uniform1f(HP.u.u_light, E.light ? 1 : 0); gl.uniform3fv(HP.u.u_all, all); const k = clamp((27 - E.plane) / 7, 0, 1); gl.uniform4fv(HP.u.u_ink, E.light ? [.1, .11, .14, k] : [1, 1, 1, k]); };
         if (pics && E.fleet.length && E.fleetFade > 0) {

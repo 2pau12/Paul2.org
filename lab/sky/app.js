@@ -37,7 +37,7 @@ const STEP = 10000;
 
 export const S = {
   spot: null, how: '', acc: null, town: '', skew: 0, at: null, from: 0, speed: 1,
-  sats: null, k0: null, k1: null, k2: null, waiting: '', launches: [], clouds: null, planes: { state: 'wait', list: [], t: 0 }, sel: null, follow: false, passes: {}, moon: [], rows: [], next: null, most: 4, nextMost: 3, layer: 'sats', kind: -1, trails: new Map(), heads: new Set(),
+  sats: null, k0: null, k1: null, k2: null, waiting: '', launches: [], clouds: null, planes: { state: 'wait', list: [], t: 0 }, sel: null, follow: false, passes: {}, moon: [], rows: [], next: null, most: 4, nextMost: 3, layer: 'planes', kind: -1, trails: new Map(), heads: new Set(),
 };
 export const now = () => (S.at === null ? Date.now() + S.skew : S.at + (Date.now() - S.from) * S.speed);
 const live = () => S.at === null;
@@ -73,14 +73,14 @@ function openEarth() {
 }
 // With slow internet everything large waits until the satellites are there: the pictures from above and the sharp Earth. Together they were four times as much.
 let large = null; const satsFirst = new Promise((r) => { large = r; setTimeout(r, 20000); });
-let above = null; const sheet = () => above || (above = satsFirst.then(icons)), sharp = () => Promise.race([sheet(), satsFirst.then(() => new Promise((r) => setTimeout(r, 8000)))]); // first the pictures, then the Earth
+let above = null; const sheet = () => above || (above = satsFirst.then(() => icons())), sharp = () => Promise.race([sheet(), satsFirst.then(() => new Promise((r) => setTimeout(r, 8000)))]); // first the pictures, then the Earth
 function newEarth(lat) {
   earth = new Earth($('#map'), {
-    lat, lon: S.spot.lon, zoom: homeZoom(lat), view: kept && kept.view, now, theme: theme.now, font: 'Archivo', lang, icons: sheet(), after: sharp(), grid: [COLS, ROWS], smooth: hand(),
+    lat, lon: S.spot.lon, zoom: homeZoom(lat), view: (kept && kept.view) || (begin === 'planes' ? { center: [S.spot.lon, S.spot.lat], zoom: nearZoom() } : null), now, theme: theme.now, font: 'Archivo', lang, icons: sheet(), after: sharp(), few: begin === 'planes' ? icons('planes') : null, before: seen, grid: [COLS, ROWS], smooth: hand(),
     fontUrl: [{ url: new URL('fonts/archivo.woff2', location.href).href, 'unicode-range': ['U+0-FF', 'U+2000-206F'] }, { url: new URL('fonts/archivo-ext.woff2', location.href).href, 'unicode-range': ['U+100-2BA', 'U+1E00-1EFF'] }],
   });
   pad(); earth.setYou(S.spot.lat, S.spot.lon); showLayer();
-  if (!fleet) fleet = makeWide({ S, now, live, free, earth: () => earth, shown: () => (planesShown() ? planeFade() : 0), wanted: () => !document.hidden && live() && planesWanted() && !look.isOpen && !up.isOpen, thing: (p) => { const k = planeThing(p); return [ICONS.indexOf(k), big(k)]; }, picked: () => (S.sel && S.sel.kind === 'plane' ? S.sel.hex : ''), missing, changed: () => { credit(); if (S.sel && S.sel.kind === 'plane') ships(); }, broken: movedMap });
+  if (!fleet) fleet = makeWide({ S, now, live, free, earth: () => earth, shown: () => (planesShown() ? planeFade() : 0), wanted: () => !document.hidden && live() && planesWanted() && !look.isOpen && !up.isOpen && !hurry, thing: (p) => { const k = planeThing(p); return [ICONS.indexOf(k), big(k)]; }, picked: () => (S.sel && S.sel.kind === 'plane' ? S.sel.hex : ''), missing, changed: () => { credit(); if (S.sel && S.sel.kind === 'plane') ships(); }, broken: movedMap });
   earth.on('drawn', () => { fleet.crowd(); drawTags(); }).on('tap', tap).on('hold', hold).on('ready', () => { beam(); pad(); });
   let wait = 0; earth.on('lost', (gone) => { // normally the graphics card is back at once
     clearTimeout(wait); const old = $('#map > p'); if (old) old.remove(); if (!gone) return;
@@ -142,7 +142,7 @@ function showSpot() {
 }
 // How close the map goes to your spot. Planes: about 500 km around you, that is how far they are asked for. Satellites: far enough to have those over your head on it, near enough to draw each right above its place.
 const across = (km, lat = S.spot.lat) => { const f = free(); return Math.log2(Math.min(f.w, f.h * 1.25) / km * 40075 * Math.cos(lat * E.RAD) / 512); };
-const nearZoom = () => (S.layer === 'sats' ? Math.max(4.85, across(1250)) : across(500));
+const nearZoom = () => (S.layer === 'sats' ? Math.max(4.85, across(1250)) : across(300));
 const atHome = () => { const [lon, lat] = view().center; return T.toPlace(S.spot, lat, lon).km < 25; };
 function toMe() { // a second tap goes down to your streets
   const m = earth.map, z = nearZoom(), here = atHome() && Math.abs(view().zoom - z) < .3; S.follow = false;
@@ -188,6 +188,9 @@ async function getSats() {
     if (S.sats && tag && tag === satTag) return satsHere(); const b = await r.arrayBuffer(); large(); satTag = tag; if (worker.broken) calculator(); worker.postMessage({ do: 'load', data: b }, [b]);
   } catch { noSats(); }
 }
+// The first page needs only the planes. The satellites are 25 times as much to load, so they come when the planes are drawn, or as soon as somebody wants them.
+const ofUse = () => { if (window.opened) window.opened(); }; // theme.js measures how long that took
+let needed = false; const needSats = () => { if (needed) return; needed = true; getSats(); };
 function satsHere() { satAt = Date.now(); satTries = 0; $('#sats-msg').hidden = true; clearTimeout(satTimer); satTimer = setTimeout(getSats, 3 * 36e5); }
 function noSats() { // tried again by itself, first quickly, then every two minutes
   large(); satTag = ''; clearTimeout(satTimer); satTimer = setTimeout(getSats, Math.min(120, 5 * 2 ** satTries++) * 1000); if (S.sats) return;
@@ -202,7 +205,7 @@ function gotFrame(m) {
   const mine = m.key === era(); S.waiting = ''; if (!mine) return restart();
   if (!S.k0) { S.k0 = m; return ask(m.t + stepNow()); }
   if (S.k1) { S.k2 = m; return; }
-  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (window.opened) window.opened(); setTimeout(wholePage, 1500); askPasses(); opening(); openAgain('sat'); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
+  S.k1 = m; S.shown = m.shown; swap(); if (!S.on) { S.on = true; if (page !== 'planes') ofUse(); setTimeout(wholePage, 1500); askPasses(); opening(); openAgain('sat'); $('#up-go').disabled = false; if (upWanted !== null) { const h = upWanted; upWanted = null; setTimeout(() => goUp(h)); } } ships(); paintAll(); if (S.sel) { paintCard(); if (S.sel.kind === 'sat') askTrack(); }
 }
 function swap() { earth.moveSats(S.k0.t, S.k1.t - S.k0.t, S.k0.v, S.k1.v); }
 const between = (t) => (S.k1 ? (t - S.k0.t) / (S.k1.t - S.k0.t) : 0);
@@ -220,7 +223,8 @@ export function overNow(t) { // every satellite above the horizon
 }
 // A link can open one thing at once, as a tap would: oradaro.com/?find=mynameisjeff a satellite, ?flight=RO391 a plane, ?launch= a rocket. With ?see= a friend sent it.
 // It isn't one of the three free ones, and the address loses it as soon as something else is looked at: otherwise it would come back with every reload.
-const LINKS = ['find', 'see', 'flight', 'launch', 'moon'], inLink = new URLSearchParams(location.search), link = { to: LINKS.find((k) => inLink.get(k)) || '', k: '', left: false }; link.text = (inLink.get(link.to) || '').trim().slice(0, 60); if (link.to === 'see') link.to = link.text === 'sky' ? '' : 'find';
+const LINKS = ['find', 'see', 'flight', 'launch', 'moon', 'page'], inLink = new URLSearchParams(location.search), link = { to: LINKS.find((k) => inLink.get(k)) || '', k: '', left: false }; link.text = (inLink.get(link.to) || '').trim().slice(0, 60); if (link.to === 'see') link.to = link.text === 'sky' ? '' : 'find';
+const begin = link.to === 'page' && /^(sats|rockets|places)$/.test(link.text) ? link.text : /^(find|moon)$/.test(link.to) || link.text === 'sky' ? 'sats' : 'planes'; // the map opens on the planes around you, unless the link is about something else
 const keyOf = (o) => `${o.kind} ${o.kind === 'sat' ? S.sats.ids[o.i] : o.hex || o.id}`, byLink = (o) => !!o && !link.left && link.k === keyOf(o), idle = () => !S.sel && !document.querySelector('dialog[open]');
 function linked() {
   if (link.to === 'moon') { // from moon.html: ?moon=25544_1798419201, which station and when, and for a large town also where. The strip is worked out anew, so it is as exact as the newest orbit
@@ -233,10 +237,17 @@ function linked() {
 function linkedMoon(l) { if (l.length && idle()) openMoon(l[0], link.away); else if (!S.sel) home(); }
 function linkedFlight() { if (link.to !== 'flight') return; link.to = ''; S.touched = true; tab('planes'); flights.find(link.text, 'link'); }
 function linkedLaunch() { if (link.to !== 'launch') return; link.to = ''; if (!idle()) return; S.touched = true; const q = link.text.length > 7 && S.launches.find((l) => idOf(l).startsWith(link.text)); if (!q) return tab('rockets'); link.k = 'rocket ' + idOf(q); select({ kind: 'rocket', id: idOf(q) }, true); }
-function unlink() { if (byLink(S.sel) || (!S.sel && !link.k)) return; link.left = true; const u = new URL(location.href), n = LINKS.filter((k) => u.searchParams.has(k)); if (!n.length) return; for (const k of n) u.searchParams.delete(k); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+function unlink() { if (byLink(S.sel) || (!S.sel && !link.k)) return; link.left = true; bare(); }
+function bare() { const u = new URL(location.href), n = LINKS.filter((k) => u.searchParams.has(k)); if (!n.length) return; for (const k of n) u.searchParams.delete(k); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
 // Somebody came back to a tab that was open for long, and theme.js loads a newer version of the page. Or they come back from another page with the browser's own button, and the browser didn't keep this one.
 // Then everything is where it was: the page, the map, and the card of a satellite or a rocket.
 const kept = (() => { try { const o = JSON.parse(sessionStorage.getItem('sky-back')), [how] = performance.getEntriesByType('navigation'); sessionStorage.removeItem('sky-back'); return o && !location.search && (o.left ? how && how.type === 'back_forward' && Date.now() - o.t < 18e5 : Date.now() - o.t < 6e4) ? o : null; } catch { return null; } })();
+// The map begins with the planes around you. With slow internet the first seconds belong to what one sees then: these planes and the land under them. All the rest, some of it below the edge of a phone's screen, waits until that is drawn, or until somebody does something.
+let hurry = begin === 'planes' && !kept, relax = null; const seen = new Promise((r) => { relax = () => { hurry = false; document.documentElement.classList.remove('hurry'); large(); r(); }; });
+function hurryUp() {
+  const t0 = performance.now(), timer = setInterval(() => { if (hurry && performance.now() - t0 < 9000 && !earth.none && !(earth.few && earth.styled && earth.map.isSourceLoaded('osm') && S.planes.state !== 'wait')) return; clearInterval(timer); relax(); }, 150);
+  if (!wide()) document.documentElement.classList.add('hurry'); for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, relax, { once: true, capture: true, passive: true });
+}
 function keepAll(left) {
   if (!earth || !S.on) return; const o = S.sel, { center, zoom, pitch, bearing } = view(), one = o && (o.kind === 'sat' || o.kind === 'rocket');
   try { sessionStorage.setItem('sky-back', JSON.stringify({ t: Date.now(), left, page, top: Math.round($('#scroll').scrollTop), view: S.touched || o ? { center, zoom, pitch, bearing } : null, sat: one && o.kind === 'sat' ? S.sats.ids[o.i] : 0, rocket: one && o.kind === 'rocket' ? o.id : '' })); } catch { /* it starts from the beginning */ }
@@ -250,8 +261,9 @@ function comeBack() {
   if (!kept) return; if (kept.page in LAYER || kept.page === 'more') { setPage(kept.page); if (page === 'planes') flights.listen(); } if (kept.view) S.touched = true; setTimeout(() => $('#scroll').scrollTo(0, kept.top), 300);
 }
 function openAgain(kind) { if (!kept || S.sel) return; const i = kind === 'sat' && kept.sat ? S.sats.ids.indexOf(kept.sat) : -1; if (i >= 0) select({ kind, i }); else if (kind === 'rocket' && kept.rocket && rocketOf(kept.rocket)) select({ kind, id: kept.rocket }); }
-// The opening: everything flies along its path to where it is right now, then the map goes down to your spot.
+// A link to a satellite begins farther out: everything flies along its path to where it is right now, then the map goes down to your spot.
 function opening() {
+  if (begin !== 'sats') return void (page === 'sats' && !S.touched && !S.sel && home());
   const down = () => { if (!linked() && !S.touched && !S.sel) flyTo({ center: [S.spot.lon, S.spot.lat], zoom: nearZoom(), duration: 1700 }); };
   if (moves.less.matches) return void (linked() || earth.map.jumpTo({ center: [S.spot.lon, S.spot.lat], zoom: nearZoom() })); let t0 = performance.now(); const T0 = 1900, B = 2000, html = document.documentElement.classList, end = () => { t0 = -1e9; }; for (const k of ['pointerdown', 'wheel', 'keydown']) addEventListener(k, end, { once: true, capture: true, passive: true }); // whoever does something doesn't have to wait for it
   // They come up from the ground, each to its own height: first the many low ones, then the ones for finding the way, last the ring of the television satellites.
@@ -274,7 +286,7 @@ async function getClouds() {
   } catch { /* no forecast, so nothing is said about clouds */ }
 }
 const cloud = (t) => T.cloudAt(S.clouds, t);
-let planeTimer = 0, planeNext = 0, askedAt = null;
+let planeTimer = 0, planeNext = 0, askedAt = null, onWay = '', onWaySince = 0;
 // Our source allows only so many questions a day. A page that was left open on some desk must not use them up for everybody: after a quarter of an hour without a touch it rests.
 let touchedAt = Date.now(); const resting = () => !look.isOpen && Date.now() - touchedAt > 15 * 60000;
 function awake() { const was = resting(); touchedAt = Date.now(); if (was) { listen(); if (page === 'planes') paintNow(); } }
@@ -302,12 +314,14 @@ async function getPlanes() {
   if (document.hidden || !live() || !planesWanted()) { planeTimer = setTimeout(getPlanes, 2000); return; }
   const s = S.spot, c = middle(), p0 = S.sel && S.sel.kind === 'plane' && planeOf(S.sel.hex), q0 = p0 && E.planeNow(p0, new Date(now())), spots = [s]; let wait = 12000; askedAt = c;
   for (const q of [q0, c && { lat: c.lat, lon: c.lng }]) if (q && spots.every((o) => air.apart(o.lat, o.lon, q.lat, q.lon) > 200)) spots.push(q);
+  const about = spots.map((q) => rough(q.lat, q.lon)).join(); if (about === onWay && Date.now() - onWaySince < 10000) return; onWay = about; onWaySince = Date.now(); // the same question is on its way, its answer also plans the next one
   const kept = yours && !missed && Date.now() < due() - 300 && air.apart(yours.lat, yours.lon, s.lat, s.lon) < 20 ? yours : null;
   try {
     const got = (await Promise.all(spots.map((q, i) => (!i && kept) || planesAt(q.lat, q.lon).then((g) => (i ? g : (yours = Object.assign(g, { lat: s.lat, lon: s.lon })))).catch(() => null)))).filter(Boolean); if (!got.length) throw new Error('none');
     const all = new Map(); for (const g of got) for (const p of g.list) { const o = all.get(p.hex); if (!o || o.at < p.at) all.set(p.hex, p); }
-    S.planes = { state: 'live', t: Math.max(...got.map((g) => g.t)), src: [...new Set(got.map((g) => g.src))], areas: got.map((g) => g.mid).filter(Boolean), list: mix([...all.values()]) }; missed = 0; wait = Math.max(1000, Math.min(...got.map((g) => (g === yours ? due() : g.t + g.wait))) - Date.now()); if (got.length < spots.length) wait = Math.min(wait, 6000); trails();
+    S.planes = { state: 'live', t: Math.max(...got.map((g) => g.t)), src: [...new Set(got.map((g) => g.src))], areas: got.map((g) => g.mid).filter(Boolean), list: mix([...all.values()]) }; missed = 0; wait = Math.max(1000, Math.min(...got.map((g) => (g === yours ? due() : g.t + g.wait))) - Date.now()); if (got.length < spots.length) wait = Math.min(wait, 6000); trails(); if (page === 'planes') ofUse();
   } catch { if (Date.now() - S.planes.t > 60000) S.planes = { state: 'off', list: mix([]), t: S.planes.t }; wait = Math.min(30000, 6000 * 2 ** missed++); }
+  if (onWay === about) onWay = ''; clearTimeout(planeTimer);
   planeNext = Date.now() + wait; ships(); credit(); planeTimer = setTimeout(getPlanes, wait); if (page === 'planes' && !S.sel) paintNow();
 }
 // The tail of a plane: the places it reported in the last minutes. Before the second report it is the way back along its course.
@@ -431,11 +445,12 @@ function paintNow() {
   layers.set(all.sats);
 }
 function paintPlanes(t) {
-  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), n = l.filter((o) => o.head).length, h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n;
-  if (h.key !== key) { h.key = key; if (key === n && n) number(h, n, ' ' + tr('{0?plane is|planes are} over your head right now', n)); else h.replaceChildren(rest ? tr('The planes are taking a break') : off ? tr('No signals from planes') : wait ? tr('Listening for planes') : tr('No plane is over your head right now')); }
-  const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and they come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? tr('Zoom in to see planes on the map.') : n ? `${one.see.why}.` : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : tr('And none is near you.'), pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
+  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), n = l.filter((o) => o.head).length, near = l.filter((o) => o.r.ground < 150).length, /* as far as the map shows at first */ h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n || -near;
+  if (h.key !== key) { h.key = key; if (key > 0) number(h, n, ' ' + tr('{0?plane is|planes are} over your head right now', n)); else if (key < 0) number(h, near, ' ' + tr('{0?plane is|planes are} flying near you right now', near)); else h.replaceChildren(rest ? tr('The planes are taking a break') : off ? tr('No signals from planes') : wait ? tr('Listening for planes') : tr('No plane is near you right now')); }
+  const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and they come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? tr('Zoom in to see planes on the map.') : n ? `${one.see.why}.` : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : '', pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
+  const up = $('#higher'), sats = all.sats.length; if (sats && live()) set(up, tr('And {0} {0?satellite|satellites} higher up', sats)); up.classList.toggle('later', !sats || !live()); // its place is kept until the satellites are loaded, so that the list doesn't jump
   if (Date.now() - orderAt > 5000 || !order.length) { order = l.map((o) => o.id); orderAt = Date.now(); } else { const at = new Map(order.map((k, i) => [k, i])); l = [...l].sort((a, b) => (at.get(a.id) ?? 999) - (at.get(b.id) ?? 999)); } // not a new order every second
-  planeList(l.slice(0, S.most), (o) => ({ name: W.planeWords(o.p).title, sub: air.route(o.p) || tr('{0} high', highWords(o.r.m / 1000)), val: o.head ? tr('over you') : W.far(o.r.ground), small: '', on: o.head, dir: upTo(o.r), thing: planeThing(o.p), face: facing(o.p, o.r) }), (o) => select({ kind: 'plane', hex: o.hex }, true));
+  planeList(l.slice(0, S.most), (o) => ({ name: W.planeWords(o.p).title, sub: air.route(o.p) || tr('{0} high', highWords(o.r.m / 1000)), val: o.head ? tr('over you') : o.soon !== null ? W.inTime(Math.max(6e4, o.soon * 1000)) : W.far(o.r.ground), small: '', on: o.head, dir: upTo(o.r), thing: planeThing(o.p), face: facing(o.p, o.r) }), (o) => select({ kind: 'plane', hex: o.hex }, true));
   $('#more').hidden = l.length <= 4; flights.paint(real());
 }
 /* ---------- the way up: everything above you, by height ---------- */
@@ -784,13 +799,13 @@ function find() {
 }
 
 /* ---------- the pages of the card ---------- */
-const LAYER = { sats: 'sats', planes: 'planes', rockets: 'rockets', places: 'marks' }; let page = 'sats', settle = 0;
-const ORDER = ['sats', 'planes', 'rockets', 'places', 'more'];
+const LAYER = { sats: 'sats', planes: 'planes', rockets: 'rockets', places: 'marks' }; let page = 'planes', settle = 0;
+const ORDER = ['planes', 'sats', 'rockets', 'places', 'more'];
 function setPage(k) {
   const side = Math.sign(ORDER.indexOf(k) - ORDER.indexOf(page)); page = k; S.layer = LAYER[k] || S.layer; document.documentElement.dataset.page = k; for (const n of ['sats', 'planes', 'rockets', 'places', 'more']) $('#tab-' + n).hidden = n !== k;
   $(k === 'sats' ? '#next-more' : k === 'planes' ? '#tab-planes' : '#finds').after($('#rooms')); // the board and its sky: under what can be seen next, under the planes, and else among the other things to discover
   const on = k === 'places' && !wide() ? 'more' : k; for (const b of document.querySelectorAll('#tabs [data-tab]')) if (b.dataset.tab === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  if (k === 'planes') large(); if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer(); if (side) moves.page($('#tab-' + k), side); line();
+  if (k === 'planes' && !hurry) large(); if (k === 'planes' && !live()) { S.ahead = false; goLive(); } showLayer(); if (side) moves.page($('#tab-' + k), side); line();
 }
 // On a computer a yellow line stands under the page that is open. It slides over to the next one.
 function line() { const t = $('#tabs'), b = t.querySelector('[aria-current]'); if (b && wide()) { t.style.setProperty('--x', b.offsetLeft + 'px'); t.style.setProperty('--w', b.offsetWidth); if (!moves.less.matches) setTimeout(() => t.classList.add('glides'), 60); } } // the first time it is just there
@@ -800,7 +815,7 @@ function inSight(...l) { // an answer has to be seen: on a phone the card comes 
   calm(); sc.scrollTo({ top: sc.scrollTop + Math.min(most, wide() ? up : Math.max(up, innerHeight * .4 - sc.scrollTop)), behavior: 'smooth' });
 }
 function tab(k) {
-  const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (k === 'planes') flights.listen(); if ((S.on || satTries) && !same) { S.touched = true; goLayer(was); }
+  const same = k === page && !S.sel, sc = $('#scroll'), was = S.layer; if (S.sel) back(); setPage(k); if (k === 'planes') flights.listen(); if (k === 'sats') needSats(); if ((S.on || satTries || begin === 'planes') && !same) { S.touched = true; goLayer(was); }
   if (wide()) sc.scrollTop = 0; else { // on a phone these come up over the map; a second tap puts them down again
     const top = !/places|more/.test(k) || (same && sc.scrollTop > 40) ? 0 : k === 'more' ? $('#space').offsetHeight : Math.round(innerHeight * .4), go = () => sc.scrollTo({ top, behavior: 'smooth' });
     // Two quick taps, or a slow phone: the browser can still be on the way to the first page and forget the second. So look again, a few times.
@@ -813,13 +828,6 @@ function tab(k) {
 // The page with everything there is to discover: its first pictures come while the finger is still on the button, and two of them say what is going on right now.
 const wholePage = () => document.documentElement.classList.add('all'); setTimeout(wholePage, 9000); // a PC shows it at the end of every page, a moment after the start
 const ready = () => { for (const i of document.querySelectorAll('#finds img')) i.loading = 'eager'; };
-let aliveAt = 0;
-function alive() {
-  if (Date.now() - aliveAt < 3 * 60000) return; aliveAt = Date.now(); const take = (n) => fetch(`live/${n}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-  const say = (page, x) => { const a = $(`#finds [href$="${page}.html"]`); let i = a.querySelector('i'); if (!i) { if (!x) return; a.append(i = el('i')); } i.hidden = !x; set(i, x); };
-  take('beluga').then((o) => { const n = Date.now() - o.looked < 15 * 60000 ? o.planes.filter((p) => p[2]).length : 0; say('beluga', n ? tr('{0} {0?Beluga|Belugas} in the air', n) : ''); }, () => say('beluga', ''));
-  take('crew').then((o) => say('astronauts', o.list.length ? tr('{0} {0?person|people}', o.list.length) : ''), () => { /* the card says enough without the number */ });
-}
 function toSettings() { const sc = $('#scroll'), h = $('#settings h2'); calm(); sc.scrollTo({ top: sc.scrollTop + h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 20, behavior: 'smooth' }); h.focus({ preventScroll: true }); }
 function paintTheme() { for (const b of document.querySelectorAll('#themes button')) b.setAttribute('aria-checked', b.dataset.theme === theme.choice); }
 
@@ -837,13 +845,13 @@ const ICON = { // drawn for this page: filled shapes, no outlines
   share: 'M11.900 2.500 18.700 8.900a.85.85 0 0 1 0 1.250l-6.800 6.350V12.700C7.700 12.600 4.600 13.900 1.900 17.300 2.300 11.300 5.600 7 11.900 6.300Z',
 };
 const stand = (lat, lon, name, how = 'town') => { setSpot(lat, lon, 0, how, null, name); select(null); if (page !== 'planes') tab('sats'); home(); }; // the sky above another place: its page comes too, from wherever one was
-const openSearch = () => { $('#search').showModal(); listen(); $('#q').focus(); $('#q').select(); loadTowns().then(find); loadPorts().then(find); if (!known) loadKnown().then(find); };
+const openSearch = () => { needSats(); $('#search').showModal(); listen(); $('#q').focus(); $('#q').select(); loadTowns().then(find); loadPorts().then(find); if (!known) loadKnown().then(find); };
 function controls() {
   for (const [id, k, f] of [['find', 'find', openSearch], ['t-me', 'me', toMe], ['t-far', 'far', () => toFar()], ['t-in', 'in', () => earth.map.zoomIn()], ['t-out', 'out', () => earth.map.zoomOut()], ['look-2', 'theme', () => theme.set(theme.now === 'light' ? 'dark' : 'light')]]) { const b = $('#' + id); b.prepend(draw(ICON[k], '0 0 20 20').s); b.onclick = () => { if (id[0] === 't') { S.touched = true; left = null; } f(); }; }
   for (const b of [$('#look'), $('#look-1')]) { const a = draw(ARROW).s; a.setAttribute('width', 19); a.setAttribute('height', 19); b.prepend(a); b.onclick = () => lookUp(null); }
   for (const b of document.querySelectorAll('#tabs span')) b.dataset.t = b.textContent;
   // With a mouse the page is there as soon as the button goes down, and the planes are asked for when the mouse comes near.
-  for (const b of document.querySelectorAll('#tabs [data-tab]')) { const open = () => { moves.sign(b.querySelector('svg'), b.dataset.tab); tab(b.dataset.tab); }; let done = false; b.onpointerdown = (e) => { if (b.dataset.tab === 'more') ready(); done = e.pointerType === 'mouse' && !e.button; if (done) open(); }; b.onclick = (e) => { if (done && e.detail) done = false; else open(); }; if (b.dataset.tab === 'planes') b.onpointerenter = () => { if (!planesWanted()) { hinted = Date.now(); listen(); } }; if (SIGN[b.dataset.tab]) { const a = draw(SIGN[b.dataset.tab]); if (b.dataset.tab !== 'more') a.p.setAttribute('transform', 'rotate(45 12 12)'); b.prepend(a.s); } } $('#go-places').onclick = () => tab('places'); $('#go-set').append(draw(ICON.gear).s); $('#go-set').onclick = toSettings; if (window.IntersectionObserver) new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) alive(); }).observe($('#finds')); for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
+  for (const b of document.querySelectorAll('#tabs [data-tab]')) { const open = () => { moves.sign(b.querySelector('svg'), b.dataset.tab); tab(b.dataset.tab); }; let done = false; b.onpointerdown = (e) => { if (b.dataset.tab === 'more') ready(); done = e.pointerType === 'mouse' && !e.button; if (done) open(); }; b.onclick = (e) => { if (done && e.detail) done = false; else open(); }; if (b.dataset.tab === 'planes') b.onpointerenter = () => { if (!planesWanted()) { hinted = Date.now(); listen(); } }; if (SIGN[b.dataset.tab]) { const a = draw(SIGN[b.dataset.tab]); if (b.dataset.tab !== 'more') a.p.setAttribute('transform', 'rotate(45 12 12)'); b.prepend(a.s); } } $('#go-places').onclick = () => tab('places'); $('#higher').onclick = () => tab('sats'); $('#go-set').append(draw(ICON.gear).s); $('#go-set').onclick = toSettings; for (const b of document.querySelectorAll('#themes button')) b.onclick = () => { theme.set(b.dataset.theme); paintTheme(); };
   if (matchMedia('(hover: hover)').matches) set($('#themes [data-theme=auto]'), tr('Like my computer')); paintTheme(); for (const s of document.querySelectorAll('.tongue')) { s.value = lang; s.onchange = () => { keep.set('lang', s.value); location.reload(); }; } addEventListener('theme', (e) => { if (earth) earth.setTheme(e.detail); paintTheme(); });
   if (lang === 'en') { // kilometres or miles: only the English page has both, so the choice stands only there
     const both = [['km', 'Kilometres'], ['mi', 'Miles']], is = W.miles ? 'mi' : 'km', take = (v) => { if (v !== is) { keep.set('units', v); location.reload(); } }, box = el('div', 'set'), g = el('div'), l = el('label', 'language'), s = el('select'); g.id = 'units'; g.setAttribute('role', 'radiogroup');
@@ -855,7 +863,7 @@ function controls() {
   $('#card-x').onclick = () => { if (byLink(S.sel)) { tab('sats'); home(); } else back(); }; $('#card-follow').onclick = () => { if (S.sel.kind === 'rocket' || S.sel.moon) return S.sel.remind && ics(S.sel.remind); if (S.sel.kind === 'place') return stand(S.sel.lat, S.sel.lon, S.sel.name); if (S.sel.kind === 'plane') { const p = planeOf(S.sel.hex), on = !flights.has(S.sel.hex); if (on && !member($('#card-t').textContent, () => { if (S.sel && S.sel.kind === 'plane' && !flights.has(S.sel.hex)) $('#card-follow').click(); })) return; if (on && p) flights.add(p, ''); else { flights.drop(S.sel.hex); if (!p || p.mine) return back(); } S.follow = on; S.sel.whole = false; paintCard(); } else S.follow = !S.follow; paintFollow(); if (S.follow) { toMap(); leave(); glide(); } };
   $('#card-way').onclick = () => { if (S.sel.whole) { S.sel.whole = false; const v = placeOf(S.sel, now()), g = v && offGlobe(v); if (g) flyTo({ center: [g.lon, g.lat], zoom: 8, duration: 1100 }); } else wholeWay(); paintCard(); toMap(); };
   $('#card-go').onclick = () => { if (S.sel.moon) location.href = `${lang === 'en' ? '' : lang + '/'}moon.html${S.sel.moon.t < real() - 3000 ? '' : '#film'}`; else if (S.sel.kind === 'place') marks.begin(S.sel); else lookUp(S.sel); };
-  for (const id of ['card-share', 'share-sky']) $('#' + id).prepend(draw(ICON.share, '0 0 20 20').s); $('#card-share').onclick = () => share(S.sel); $('#share-sky').onclick = $('#share-more').onclick = () => share(null);
+  for (const id of ['card-share', 'share-sky']) $('#' + id).prepend(draw(ICON.share, '0 0 20 20').s); $('#card-share').onclick = () => share(S.sel); $('#share-sky').onclick = () => share(null);
   for (const k of ['touchstart', 'wheel']) $('#scroll').addEventListener(k, calm, { passive: true }); // now somebody scrolls by hand
   pull($('#scroll'), $('#sheet'), { active: () => !wide(), rests: () => [0, $('#space').offsetHeight] });
   $('#credit-b').onclick = () => fold(false); if (innerWidth < 300 || innerHeight < 330) fold(true); else setTimeout(() => fold(true), 8e3);
@@ -882,10 +890,10 @@ let nextUp = null, homely = false; const look = makeLook({
 const hand = () => matchMedia('(pointer: coarse)').matches; // a phone or a tablet: only those can be held up to the sky
 function lookUp(target) { // straight from the tap, or an iPhone won't ask
   if (!hand()) return;
-  if (!live() && !target) { S.ahead = false; goLive(); } if (/^(guess|any|last)$/.test(S.how)) exact(true); const at = document.activeElement; homely = atHome(); look.open(target); if (S.speed > 1) goTo(now(), 1); cover(at); listen();
+  if (!live() && !target) { S.ahead = false; goLive(); } if (/^(guess|any|last)$/.test(S.how)) exact(true); const at = document.activeElement; homely = atHome(); needSats(); look.open(target); if (S.speed > 1) goTo(now(), 1); cover(at); listen();
 }
 
-let upWanted = null; const goUp = (km) => { if (S.on) { const at = document.activeElement; up.open(km, now); cover(at); listen(); } else { upWanted = km; $('#up-go').disabled = !!S.spot && !satTries; } }; // pressed too early: it opens as soon as the satellites are there
+let upWanted = null; const goUp = (km) => { needSats(); if (S.on) { const at = document.activeElement; up.open(km, now); cover(at); listen(); } else { upWanted = km; $('#up-go').disabled = !!S.spot && !satTries; } }; // pressed too early: it opens as soon as the satellites are there
 const whereIs = (n) => (!n ? tr('at your spot') : /^Near /.test(n) ? tr('near {0}', town(n.slice(5))) : n === 'This place' ? tr('at this place') : tr('in {0}#a town', town(n)));
 const layers = makeLayers({ box: $('#layers'), thingOf: (o) => S.things[o.i], go: goUp });
 const up = makeUp({
@@ -915,8 +923,7 @@ const flights = air.makeFlights({
 const brand = logo(); $('#brand').append(brand.el); $('#brand').onclick = () => brand.roll(); document.title = tr("{0}: what's flying over you", NAME);
 controls();
 await firstSpot();
-openEarth(); comeBack(); if (S.spot && !document.hidden) fetch('/now/soon' + rough(S.spot.lat, S.spot.lon)).catch(() => {}); // our server starts looking for planes, so that they are there when you open their page
-getSats(); getLaunches(); linkedFlight(); clockCheck(); requestAnimationFrame(loop);
+setPage(begin); if (link.to === 'page') { link.to = ''; bare(); } openEarth(); comeBack(); if (hurry) hurryUp(); else relax(); if (page === 'planes') { flights.listen(); sheet().then(needSats, needSats); seen.then(() => setTimeout(needSats, 6000)); } else needSats(); getLaunches(); linkedFlight(); clockCheck(); requestAnimationFrame(loop);
 function follow(h) { if (h !== '#login') return; if (!account.me) account.login(); history.replaceState(null, '', location.pathname); } // from the page where one chose a new password
 addEventListener('popstate', backPressed); new MutationObserver(backStep).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); backStep();
 follow(location.hash); addEventListener('hashchange', () => follow(location.hash));

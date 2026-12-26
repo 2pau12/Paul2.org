@@ -97,7 +97,7 @@ for _ in range(4):
 ask("/now/iss?iss.de", "a shared link, with words and a picture for the messenger", lambda code, body: code == 200 and b'data-to="?see=iss"' in body and b'content="Raumstation (ISS)"' in body and b"/iss.jpg" in body)
 ask("/art/share/1/iss.jpg", "its picture")
 ask("/now/share", "somebody shares what is over them", data=json.dumps({"id": me, "l": "en", "at": "11:34", "day": [2026, 12, 25], "s": {"starlink": [0, 0, 45, 220, -500, 300, -90, 220], "iss": [600, -600, 10, 400]}}).encode())
-ask(f"/now/sky-{me}", "the words for the messenger", lambda code, body: b'content="3 satellites are over my head"' in body)
+ask(f"/now/sky-{me}", "the words for the messenger", lambda code, body: b'content="3 satellites are over me"' in body)
 ask(f"/now/sky-{me}.png", "the picture for the messenger", lambda code, body: code == 200 and struct.unpack(">II", body[16:24]) == (1200, 630))
 print(f"      {SITE}/now/sky-{me}")
 wide("a phone over Germany", 51.1, 10.2, 4, 5.5)

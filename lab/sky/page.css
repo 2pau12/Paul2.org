@@ -58,7 +58,7 @@ footer > *, #tongues > * { padding: 4px 0; }
 #town { margin-top: 14px; } #town input { width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--back); padding: 0 16px; font: inherit; color: var(--ink); -webkit-appearance: none; appearance: none; } #town input:focus { outline: none; border-color: var(--ink); }
 #town-l li { padding: 0; } #town-l button { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; margin: 0; padding: 0 2px; background: none; color: var(--ink); font-weight: 600; text-align: left; } #town-l span { color: var(--dim); font-weight: 440; }
 #from { margin-top: 14px; font-size: 13px; line-height: 1.4; color: var(--dim); }
-@media (max-width: 480px) { #live { margin-left: -8px; margin-right: -8px; padding: 14px 16px 18px; } #live h2 { font-size: 23px; } #live :is(#live-l, #still-l, #flown-l, #up-l, #whales, .crew ol) li { gap: 11px; } #live li time { width: 70px; } #live li small { font-size: 13px; } }
+@media (max-width: 480px) { #live-l p span { display: block; margin-right: 0; } #live { margin-left: -8px; margin-right: -8px; padding: 14px 16px 18px; } #live h2 { font-size: 23px; } #live :is(#live-l, #still-l, #flown-l, #up-l, #whales, .crew ol) li { gap: 11px; } #live li time { width: 70px; } #live li small { font-size: 13px; } }
 @media (max-width: 360px) { #live li time ~ .pic { display: none; } }
 /* the countdown to the next rocket (liftoff.js) */
 #lift { display: flex; justify-content: space-between; align-items: center; gap: 16px; } #live #lift h2 { margin: 0; } #lift #live-s b { font-size: 19px; } #live-s span { display: block; } #lift-p { flex: none; } #lift-p[hidden] { display: none; }

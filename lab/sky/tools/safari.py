@@ -45,7 +45,7 @@ window.own = 0; // Safari writes styles into its own menus and refuses them itse
 addEventListener('securitypolicyviolation', (e) => { const t = e.target && e.target.nodeName; if (t === 'SELECT' && e.blockedURI === 'inline') own++; else wrong.push('refused: ' + e.violatedDirective + ' ' + e.blockedURI + ' at ' + t); });
 if ('LOGIN') localStorage.setItem('sky-login', JSON.stringify({ token: 'pretended', id: 'pretended', email: 'somebody@example.com', name: 'somebody', verified: true, at: Date.now() })); // after three opened things the page asks for an account
 window.nap = (n) => new Promise((r) => setTimeout(r, n));
-window.until = async (f, ms) => { const t = Date.now(); for (;;) { const x = f(); if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f); await nap(150); } };
+window.until = async (f, ms) => { const t = Date.now(); for (;;) { let x = null, why = ''; try { x = f(); } catch (e) { why = ', ' + e.message; } if (x) return x; if (Date.now() - t > (ms || 20000)) throw new Error('waited in vain for ' + f + why); await nap(150); } }; // on a busy Mac a step can begin before the page has come whole
 window.said = (n, x) => { const body = JSON.stringify(x === undefined ? null : x); return fetch('/test/done/' + n, { method: 'POST', keepalive: body.length < 20000, body }).catch(() => {}); }; // the page may be left at once
 window.words = (q) => { const e = document.querySelector(q); return e && e.checkVisibility() ? e.innerText.replace(/\\s*\\n\\s*/g, ' | ') : null; };
 (async () => { for (;;) { try { const r = await fetch('/test/next?page=PAGE', { cache: 'no-store' }), n = r.status === 200 && await r.text(); if (n) await new Promise((ok) => { const s = document.createElement('script'); s.src = '/test/step/' + n + '.js'; s.onload = s.onerror = () => { s.remove(); ok(); }; document.head.append(s); }); } catch { await nap(500); } } })();
@@ -125,6 +125,8 @@ class Page(BaseHTTPRequestHandler):
             begun[n] = newest
             return self.give(f"(async () => {{ {steps[n]} }})().then((x) => said({n}, x), (e) => said({n}, {{ failed: String(e && e.message || e) }}));".encode(), KIND[".js"])
         file = (SITE / (path.strip("/") or "index.html")).resolve()
+        if path.startswith("/art/p/") and not file.is_file():  # the small map comes from the live server and names the programs of its version. Here there is only this one
+            file = (SITE / path.split("/", 4)[-1]).resolve()
         if path.endswith("/") and file.is_dir():
             file = file / "index.html"
         if SITE not in file.parents or not file.is_file():

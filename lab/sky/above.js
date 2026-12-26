@@ -1,10 +1,8 @@
 // The pages "What plane is flying over me right now?" (plane.html) and "What helicopter is flying over me right now?" (helicopter.html): what is near somebody, live, and which way to look.
 import { $, el, set, page, together, load as get, place } from './near.js';
 const heli = page === 'helicopter', NEAR = heli ? 40 : 60, MOST = 6; // km: what is listed at all
-// what helicopters are called, by the type they send
-const HELI = { AS50: 'Airbus H125', AS55: 'Airbus AS355', EC20: 'Airbus H120', EC30: 'Airbus H130', EC35: 'Airbus H135', EC45: 'Airbus H145', EC55: 'Airbus H155', EC75: 'Airbus H175', EC25: 'Airbus H225', AS32: 'Airbus Super Puma', AS65: 'Airbus Dauphin', B105: 'Bo 105', BK17: 'BK 117', A109: 'Leonardo AW109', A119: 'Leonardo AW119', A139: 'Leonardo AW139', A169: 'Leonardo AW169', A189: 'Leonardo AW189', EH10: 'Leonardo AW101', B06: 'Bell 206', B407: 'Bell 407', B412: 'Bell 412', B212: 'Bell 212', B222: 'Bell 222', B427: 'Bell 427', B429: 'Bell 429', B430: 'Bell 430', B505: 'Bell 505', B47G: 'Bell 47', R22: 'Robinson R22', R44: 'Robinson R44', R66: 'Robinson R66', H60: 'Sikorsky Black Hawk', S61: 'Sikorsky S-61', S76: 'Sikorsky S-76', S92: 'Sikorsky S-92', H47: 'Boeing Chinook', H64: 'Boeing Apache', H500: 'MD 500', MD52: 'MD 520N', EXPL: 'MD Explorer', G2CA: 'Cabri G2', GAZL: 'Gazelle', NH90: 'NH90', MI8: 'Mil Mi-8' };
 (async () => {
-  const [{ planeLook, overhead, planeOver, norm360, life }, { read, route }, { planeWords, whereWords, far, high, inTime }, { tr }, { planeThing, picture }] = await get('ground', 'flight', 'words', 'tongue', 'things');
+  const [{ planeLook, overhead, planeOver, norm360, life }, { read, route }, { planeWords, whereWords, far, high, inTime }, { tr }, { planeThing, picture }, { HELI, flies }] = await get('ground', 'flight', 'words', 'tongue', 'things', 'rotor');
   let spot = null, planes = [], lag = 0, heard = 0, timer = 0, touched = Date.now(), order = [], ordered = 0;
   const now = () => Date.now() + lag;
 
@@ -26,9 +24,11 @@ const HELI = { AS50: 'Airbus H125', AS55: 'Airbus AS355', EC20: 'Airbus H120', E
   const rows = new Map();
   function row(o) {
     let e = rows.get(o.p.hex); const w = planeWords(o.p), thing = planeThing(o.p);
-    if (!e) { e = el('li'); e.pic = picture(thing, innerWidth < 480 ? 58 : 84); e.t = el('b'); e.s = el('span'); e.l = el('span'); e.h = el('span'); e.d = el('i'); e.append(el('div', 'pic', e.pic), el('div', 'txt', e.t, e.s, el('p', '', e.l, ' ', e.h)), e.d); rows.set(o.p.hex, e); }
+    if (!e) { e = el('li'); e.pic = picture(thing, innerWidth < 480 ? 58 : 84); e.t = el('b'); e.s = el('span'); e.l = el('span'); e.h = el('span'); e.c = el('span'); e.d = el('i'); e.append(el('div', 'pic', e.pic), el('div', 'txt', e.t, e.s, el('p', '', e.l, ' ', e.h, ' ', e.c)), e.d); rows.set(o.p.hex, e); }
     if (e.pic.face) e.pic.face(norm360((o.r.track === undefined ? o.p.track || 0 : o.r.track) - o.r.az));
-    set(e.t, (heli && HELI[o.p.type]) || w.title); set(e.s, heli ? [w.number && tr('Call sign {0}', w.number), o.p.reg && tr('Registration {0}', o.p.reg)].filter(Boolean).join(', ') || w.id : route(o.p) || w.id); set(e.l, whereWords(o.r)); set(e.h, `${tr('Height')} ${high(o.r.m / 1000)}`); set(e.d, o.over ? tr('over you') : far(o.r.ground)); e.classList.toggle('on', o.over); return e;
+    const who = heli ? flies(o.p.flight, o.p.reg) : '', type = heli && HELI[o.p.type]; // a helicopter: who flies it comes first, if its call sign says so
+    set(e.t, who || type || w.title); set(e.s, heli ? (who && type) || '' : route(o.p) || w.id); if (heli) set(e.c, w.number ? tr('Call sign {0}', w.number) : o.p.reg ? tr('Registration {0}', o.p.reg) : w.id);
+    set(e.l, whereWords(o.r)); set(e.h, `${tr('Height')} ${high(o.r.m / 1000)}`); set(e.d, o.over ? tr('over you') : far(o.r.ground)); e.classList.toggle('on', o.over); return e;
   }
   function paint() {
     if (!spot) return; const t = new Date(now()), h = $('#live-h'), s = $('#live-s'), deaf = heard && Date.now() - heard > 9e4 && !rests();

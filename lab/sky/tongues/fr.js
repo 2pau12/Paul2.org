@@ -1262,6 +1262,14 @@ export default {
   "See more on {0}": "Voir plus sur {0}",
   "Copied. Now paste it into your page, where the map should be.": "Ligne copiée. Colle-la maintenant dans ta page, à l’endroit où la carte doit apparaître.",
   "Copying didn't work. Select the text and copy it yourself.": "La copie n’a pas marché. Sélectionne le texte et copie-le toi-même.",
+  // who flies a helicopter: rotor.js
+  "Police": "Police",
+  "Trauma helicopter": "Hélicoptère médical",
+  "Air ambulance": "Hélicoptère médical",
+  "Rescue helicopter": "Hélicoptère de secours",
+  "Ambulance service (SAMU)": "SAMU",
+  "Fire department": "Pompiers",
+  "Civil protection (Dragon)": "Sécurité civile (Dragon)",
   // places and people. Countries come from the browser, everything missing here stays as it is
   "@A Coruña": "La Corogne|ES",
   "@Aachen": "Aix-la-Chapelle|DE",

@@ -2300,8 +2300,10 @@ def who(token, ip=""):
     k, t = hashlib.sha256(token.encode()).digest(), time.time()
     with who_lock:
         hit = who_cache.get(k)
-        if hit and hit[1] > t:
-            return hit[0]
+    if hit and hit[1] > t:
+        if hit[0]:
+            here_today(hit[0])
+        return hit[0]
     as_them = {"Authorization": token, **({"X-Forwarded-For": ip} if ip else {})}
     try:
         user = ask_pb("/api/p2/sky/who", headers=as_them)["id"]
@@ -2313,6 +2315,7 @@ def who(token, ip=""):
         raise Busy from None
     if user:
         newcomer(user, as_them)
+        here_today(user, as_them)
     with who_lock:
         if len(who_cache) > 5000:
             who_cache.clear()
@@ -2333,7 +2336,7 @@ READER = (
     "AB"
 )
 joined, joined_lock = {"since": 0, "newest": 0, "hours": {}}, threading.Lock()  # since: when counting began. newest: when the newest account was made (milliseconds). hours: hour since 1970 -> new accounts
-known, news = set(), {"before": 0, "locked": "", "oops": ""}  # known: accounts that were looked at since this program started. before: those made until then were counted earlier
+known, news = set(), {"before": 0, "locked": "", "inside": "", "oops": ""}  # known: accounts that were looked at since this program started. before: those made until then were counted earlier
 
 
 def keep_joined():
@@ -2387,6 +2390,70 @@ def locked(raw):
     half = os.path.join(DIR, "reader.der")
     put(half, base64.b64decode(READER))
     return base64.b64encode(b"".join(openssl("pkeyutl", "-encrypt", "-pubin", "-keyform", "DER", "-inkey", half, *OAEP, data=raw[i:i + 171]) for i in range(0, len(raw), 171))).decode()
+
+
+# ---------------------------------------------------------------- who comes back
+# On how many different accounts somebody was logged in on a day (in Bucharest). It tells whether people come back, and it is counted here
+# because the visitor's browser gets no mark for it. Only the number is kept, for five weeks. So that nobody counts twice, the server knows
+# until the end of the day who was there already: not the account, only a code that fits this one day, because its salt goes away with the day.
+# On the open status page the numbers stand locked, like the new accounts above.
+INSIDE, DAYS = os.path.join(DIR, "inside.json"), 35
+inside, inside_lock = {"since": "", "today": "", "salt": "", "codes": [], "days": {}, "accounts": 0, "asked": 0}, threading.Lock()  # since: the first day that was counted. days: day -> how many. accounts: how many there are in all, asked last at
+
+
+def keep_inside():
+    put(INSIDE, json.dumps(inside).encode())
+    os.chmod(INSIDE, 0o600)
+
+
+def load_inside():
+    try:
+        with open(INSIDE) as f:
+            inside.update(json.load(f))
+    except FileNotFoundError:
+        pass
+
+
+def turn_day():
+    """At midnight yesterday's codes and their salt go, only its number stays. The caller holds inside_lock."""
+    d = str(datetime.now(ZoneInfo("Europe/Bucharest")).date())
+    if inside["today"] == d:
+        return
+    inside.update(since=inside["since"] or d, today=d, salt=os.urandom(16).hex(), codes=[])
+    for old in sorted(inside["days"])[:-DAYS]:
+        del inside["days"][old]
+    keep_inside()
+
+
+def here_today(user, headers=None):
+    """Somebody is logged in. An account counts once a day. headers: their login, with it the number of all accounts is asked for, once an hour."""
+    try:
+        with inside_lock:
+            turn_day()
+            code = hashlib.blake2b(user.encode(), key=bytes.fromhex(inside["salt"]), digest_size=8).hexdigest()
+            if code not in inside["codes"]:
+                inside["codes"].append(code)
+                inside["days"][inside["today"]] = len(inside["codes"])
+                keep_inside()
+            ask = headers and time.time() - inside["asked"] > 3600
+            if ask:
+                inside["asked"] = int(time.time())
+        if ask:
+            n = ask_pb("/api/collections/users/records?perPage=1&fields=id&filter=verified%3Dtrue", headers=headers)["totalItems"]
+            with inside_lock:
+                inside["accounts"] = n
+                keep_inside()
+    except Exception as e:  # noqa: BLE001 - nobody's login may fail because of this
+        wrong("inside", e)
+
+
+def lock_inside():
+    """The numbers of the last five weeks and of all accounts, for /now/status. Always equally long, new every ten minutes."""
+    with inside_lock:
+        turn_day()
+        day, first, n, days = date.fromisoformat(inside["today"]).toordinal(), date.fromisoformat(inside["since"]).toordinal(), inside["accounts"], dict(inside["days"])
+    zero = date(1970, 1, 1).toordinal()
+    news["inside"] = locked(struct.pack(f">HHI{DAYS}H", day - zero, first - zero, n, *(min(65535, days.get(str(date.fromordinal(day - i)), 0)) for i in range(DAYS))))
 
 
 # ---------------------------------------------------------------- what goes wrong on visitors' screens
@@ -2856,7 +2923,7 @@ def status():
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
             "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked) - len(framed_asked))],
-            "framed": [len(framed_seen), len(framed_on), len(framed_asked), len(glob.glob(os.path.join(GROUND_DIR, "*.gz")))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "shared": shared_today[1:] if shared_today[0] == int(t) // 86400 else [0, 0, 0], "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "oops": news["oops"]}
+            "framed": [len(framed_seen), len(framed_on), len(framed_asked), len(glob.glob(os.path.join(GROUND_DIR, "*.gz")))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "shared": shared_today[1:] if shared_today[0] == int(t) // 86400 else [0, 0, 0], "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "inside": news["inside"], "oops": news["oops"]}
 
 
 def launches_job():
@@ -3720,6 +3787,10 @@ def main():
     except Exception as e:  # noqa: BLE001 - then counting starts again
         wrong("load_joined", e)
     try:
+        load_inside()
+    except Exception as e:  # noqa: BLE001 - then counting starts again
+        wrong("load_inside", e)
+    try:
         load_oops()
     except Exception as e:  # noqa: BLE001 - then without the old ones
         wrong("load_oops", e)
@@ -3747,6 +3818,7 @@ def main():
     every(86400, tidy, 300)
     every(86400, tidy_grounds, 900)
     every(600, lock_joined, 8)
+    every(600, lock_inside, 9)
     every(600, lock_oops, 9)
     read_hidden()
     read_keys()

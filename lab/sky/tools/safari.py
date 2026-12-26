@@ -220,7 +220,7 @@ def step(name, code, good=lambda x: True, most=60, again=False):
     picture(f"{len(list(WORK.glob('*.png'))) + 1:02d}-{re.sub(r'[^a-z]+', '-', name.lower())}")
     say("     ", str(got)[:420])
     memory(name)
-    if len(loads) > before and part == "pages":  # nobody asked for that. Once, on Dec 25, 2026, Safari did it at 440 MB on a Mac with a load of 367
+    if len(loads) > before and part in ("pages", "first"):  # nobody asked for that. Once, on Dec 25, 2026, Safari did it at 440 MB on a Mac with a load of 367
         say("the page was loaded again after", round(loads[-1] - began), "s")
         why(loads[-1] - 5)
     return got
@@ -364,6 +364,19 @@ def speed():
         say(f"{name}:", run(f"{off} const v = await pace(); {on} return v;"))
     picture("90-look-up")
     say("wrong in the scripts:", run("return wrong;"))
+
+
+def first():
+    """Only how the map page opens, in a quarter of the time of all pages: for changes of what is loaded when. The first time nothing is kept yet, then everything, then in another language."""
+    if not awake("/"):
+        return
+    for how, path in (("the first time", ""), ("once more", "/"), ("in German", "/?lang=de")):
+        if path:
+            fresh(path, 200)
+        step(f"The map page {how}", "await until(() => window.over && over.S.on && over.earth().styled, 200000); over.S.touched = true; const m = over.earth().map; await until(() => m.areTilesLoaded() && over.S.planes.state !== 'wait', 60000); await nap(3000); return { head: words('#planes-h'), planes: over.S.planes.list.length, land: m.queryRenderedFeatures().length, zoom: +m.getZoom().toFixed(1), lang: document.documentElement.lang, letters: [...document.fonts].filter((f) => f.status === 'loaded').length, again: sessionStorage.getItem('sky-again'), wrong };",
+             lambda x: x["head"] and x["planes"] > 0 and x["land"] > 20 and x["letters"] and x["lang"] == ("de" if "German" in how else "en") and x["again"] is None and x["wrong"] == [], 270, True)
+    step("The card of a plane", "const p = over.S.planes.list[0]; if (!p) return 'no plane here now'; over.select({ kind: 'plane', hex: p.hex }, true); await nap(5000); return { title: words('#card-t'), facts: words('#card-f'), wrong };", lambda x: isinstance(x, str) or x["title"] and x["facts"] and x["wrong"] == [])
+    crashes()
 
 
 def pages():
@@ -633,7 +646,7 @@ if __name__ == "__main__":
     say(phone["name"], system)
     ctl("bootstatus", ID, "-b", most=600)
     ctl("ui", ID, "appearance", "dark", must=False)
-    if part not in ("board", "questions", "leaving"):
+    if part not in ("board", "questions", "leaving", "first"):
         show(f"http://localhost:{PORT}/")
     if part == "finger":
         step("The page starts", "await until(() => window.over && over.S.on && !over.earth().back, 200000); await nap(3000); return words('#tab-' + document.documentElement.dataset.page);", bool, 230)
@@ -646,6 +659,8 @@ if __name__ == "__main__":
         questions()
     elif part == "leaving":
         leaving()
+    elif part == "first":
+        first()
     else:
         pages()
     for f in sorted(WORK.glob("*.png")):

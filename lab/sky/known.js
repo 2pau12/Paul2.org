@@ -6,7 +6,7 @@ import { far } from './words.js';
 const on = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // The words of all languages stand together, written as tight() of search.js makes them: small, without accents and spaces.
 const PAGES = [ // words, page (with a / where it is the same one for all languages), its name, one line about it
-  ['beluga|belugas|belugaxl|whale|whaleplane|walflugzeug|walvis|baleine|balena', 'beluga', () => tr('Where is the Beluga?'), () => tr('The plane that looks like a whale, live on a map')],
+  ['beluga|belugas|belugaxl|whale|whaleplane|walflugzeug|walvis|baleine|balena', 'beluga', () => tr('Where is the Beluga?'), () => tr("Airbus's transport planes for large parts, live on a map")],
   ['moon|mond|maan|lune|luna', 'moon', () => tr('The space station crosses the Moon'), () => tr('When and where you can see it near you')],
   ['eclipse|eclips|eclipsa|solareclipse|sonnenfinsternis|finsternis|zonsverduistering|verduistering|eclipsesolaire|eclipsadesoare', 'eclipse', () => tr('Solar eclipse on August 2, 2027'), () => tr('How much of the Sun disappears at your place')],
   ['astronaut|astronauts|astronauten|astronaute|astronautes|astronauti|cosmonaut|cosmonauts|kosmonaut|kosmonauten|ruimtevaarder|ruimtevaarders|raumfahrer|spationaute|spationautes', 'astronauts', () => tr('Who is in space right now?'), () => tr('Everybody on board the two space stations')],

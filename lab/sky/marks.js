@@ -58,7 +58,7 @@ export function makeMarks(h) {
   }
   function paintPut() {
     const f = h.free(), c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng); $('#pin').style.transform = `translate(${f.side + f.w / 2}px,${f.top + f.h / 2}px)`;
-    set($('#put-w'), h.earth().map.getZoom() < 7 ? tr('Zoom in to find the exact place.') : n ? W.placed(n) : tr('Far away from any town.')); $('#put-n').placeholder = n ? n.name : tr('Home, school, grandma');
+    set($('#put-w'), h.earth().map.getZoom() < 7 ? tr('Zoom in to find the exact place.') : n ? W.placed(n) : tr('Far away from any town.')); $('#put-n').placeholder = n ? n.name : tr('Home, school, work');
   }
   async function put() {
     const c = h.earth().map.getCenter(), n = h.near(c.lat, c.lng), d = { name: $('#put-n').value.trim() || (n ? n.name : tr('My marker')), lat: +c.lat.toFixed(5), lon: +(((c.lng + 540) % 360) - 180).toFixed(5) };
@@ -73,7 +73,7 @@ export function makeMarks(h) {
     const me = account.me, ol = $('#marks-l'), d = M.draft; ol.replaceChildren(); set($('#marks-h'), M.list.length || d ? tr('Your markers') : tr('Mark a place'));
     const p = $('#marks-p'); p.hidden = !!(M.list.length || d); set(p, me && M.state === 'off' ? tr("Your markers can't be reached right now.") : tr('Put a marker on your home, your school or anywhere else on Earth. It keeps watching while you are away. When you come back, you see what flew over.'));
     const row = (name, sub, yes) => { const li = el('li'), b = el('button'), x = el('span'); b.type = 'button'; x.append(el('b', '', name), el('span', yes ? 'yes' : '', sub)); b.append(pin().el, x); li.append(b); ol.append(li); return [li, b]; };
-    if (d) { const [li, b] = row(d.name, me ? tr('Not saved yet.') : tr('Create a free account to keep it.'), true), k = el('button', 'text', tr('Keep it')), x = el('button', 'text', tr('Drop it')), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1000 }); k.onclick = () => (account.me ? plant(d) : account.join({ name: d.name })); x.onclick = drop; box.append(k, x); li.append(box); }
+    if (d) { const [li, b] = row(d.name, me ? tr('Not saved yet.') : tr('Create a free account to keep it.'), true), k = el('button', 'text', tr('Keep it')), x = el('button', 'text', tr('Discard it')), box = el('div', 'acts'); k.type = x.type = 'button'; b.onclick = () => h.flyTo({ center: [d.lon, d.lat], zoom: 13, duration: 1000 }); k.onclick = () => (account.me ? plant(d) : account.join({ name: d.name })); x.onclick = drop; box.append(k, x); li.append(box); }
     for (const m of M.list) { const w = words(m.new), [, b] = row(m.name, w ? `${W.cap(w)} ${since(Math.max(m.seen, m.made))}` : tr('Watching {0}', since(m.made)), !!w); b.onclick = () => select({ kind: 'mark', id: m.id }, true); }
     const nb = $('#marks-new'); set(nb, M.list.length || d ? tr('Put another marker') : tr('Put a marker')); nb.hidden = !!me && M.list.length >= M.most; $('#marks-in').hidden = !!me || !!d; $('#marks-a').hidden = !!me;
     for (const b of document.querySelectorAll('.acc')) set(b, me ? tr('Account') : tr('Log in')); paintNews();
@@ -122,7 +122,7 @@ export function makeMarks(h) {
   }
   let sure = 0;
   async function remove() {
-    const b = $('#mark-del'), o = M.one; if (Date.now() - sure > 5000) { sure = Date.now(); b.textContent = tr('Tap again: it goes, with everything it has seen'); setTimeout(() => { b.textContent = tr('Remove this marker'); }, 5000); return; }
+    const b = $('#mark-del'), o = M.one; if (Date.now() - sure > 5000) { sure = Date.now(); b.textContent = tr('Tap again to delete it with everything it has seen'); setTimeout(() => { b.textContent = tr('Remove this marker'); }, 5000); return; }
     sure = 0; b.disabled = true; const r = await ask('/' + o.id, { method: 'DELETE' }, b); b.disabled = false; b.textContent = tr('Remove this marker'); if (r) h.back();
   }
 

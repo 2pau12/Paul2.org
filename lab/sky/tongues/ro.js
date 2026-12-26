@@ -343,6 +343,7 @@ export default {
   "Zoom in to see planes on the map.": "Apropie harta ca să vezi avioane pe ea.",
   "The next one is over you {0}.": "Următorul e deasupra ta {0}.",
   "The closest one is {0} away.": "Cel mai apropiat e la {0}.",
+  "Positions are up to {0} min old.": "Pozițiile sunt vechi de cel mult {0} min.",
   "{0} high": "la {0} înălțime",
   "over you": "deasupra ta",
   "{0} high, you can see it now": "la {0} înălțime, se vede acum",

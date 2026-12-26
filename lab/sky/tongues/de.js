@@ -343,6 +343,7 @@ export default {
   "Zoom in to see planes on the map.": "Zoom näher heran, um Flugzeuge auf der Karte zu sehen.",
   "The next one is over you {0}.": "Das nächste ist {0} über dir.",
   "The closest one is {0} away.": "Das nächste ist {0} entfernt.",
+  "Positions are up to {0} min old.": "Die Positionen sind bis zu {0} min alt.",
   "{0} high": "{0} hoch",
   "over you": "über dir",
   "{0} high, you can see it now": "{0} hoch, jetzt zu sehen",

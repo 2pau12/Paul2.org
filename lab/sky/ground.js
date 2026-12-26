@@ -52,11 +52,12 @@ export function lookAt(spot, p) {
 }
 
 /* ---------- planes ---------- */
-// p: lat, lon, ft (height), kt (speed over the ground), track (degrees), turn (degrees a second, to the right), fpm (climb), at (ms, when that was true), mine (somebody follows it: it is asked about every few minutes and carried on longer)
+// p: lat, lon, ft (height), kt (speed over the ground), track (degrees), turn (degrees a second, to the right), fpm (climb), at (ms, when that was true), mine (somebody follows it: it is asked about every few minutes and carried on longer),
+// wide (seen on the map from afar) and slow (many people look at once, so everybody gets planes that were heard some minutes ago): moved on for as long as the course can be trusted
 // A plane that leans over goes on in its curve, which soon gets wider. Measured with real planes: 20 seconds after their last signal that halves the error, from 326 to 168 metres.
 const BEND = 20, course = (p, s) => (p.track || 0) + (p.turn && s > 0 ? p.turn * BEND * (1 - Math.exp(-s / BEND)) : 0);
 export function planeNow(p, date) {
-  const dt = clamp((+date - p.at) / 1000, -120, p.mine || p.wide ? 300 : 120), v = (p.kt || 0) * 1.852 / 3600; let d = v * dt / 6371, b = (p.track || 0) * RAD;
+  const dt = clamp((+date - p.at) / 1000, -120, p.mine ? 300 : p.wide || p.slow ? life(p) / 1000 : 120), v = (p.kt || 0) * 1.852 / 3600; let d = v * dt / 6371, b = (p.track || 0) * RAD;
   if (p.turn && dt > 0) { let x = 0, y = 0; const n = Math.ceil(dt / 2), h = dt / n; for (let i = 0; i < n; i++) { const a = course(p, (i + .5) * h) * RAD; x += Math.sin(a); y += Math.cos(a); } d = Math.hypot(x, y) * v * h / 6371; b = Math.atan2(x, y); }
   const la = p.lat * RAD, la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
   const lo2 = p.lon * RAD + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
@@ -64,6 +65,11 @@ export function planeNow(p, date) {
 }
 // How long a plane is flown on without a new signal: ten minutes high up on its way, much shorter when it is about to land.
 export const life = (p) => (p.fpm < -200 ? clamp((p.ft - 1000) / -p.fpm * 6e4, 7e4, 3e5) : p.ft > 24000 && p.fpm < 500 ? 6e5 : p.ft < 1e4 && p.fpm < 300 ? 15e4 : 3e5);
+// And one near you: a minute, longer only when many people look at once. Measured with real planes over New York, Los Angeles and Frankfurt that were moved on along their course: high up on the way half of them were less than 300 metres off after
+// three minutes, 800 metres after five and 3 km after nine. Those that climb, sink or fly low: 2.5 km after three minutes, 8 km after five. So these are gone after three, and only the others may still be said to be over somebody, for five.
+const steady = (p) => p.ft > 24000 && Math.abs(p.fpm) < 500;
+export const shown = (p) => (!p.slow ? 6e4 : steady(p) ? 6e5 : Math.min(life(p), 18e4));
+export const sure = (p, t) => t - p.at < (steady(p) ? 3e5 : 75e3);
 export function planeLook(p, date, spot) {
   const n = planeNow(p, date), r = lookAt(spot, ecefOf(n.lat, n.lon, n.m / 1000));
   r.m = n.m; r.track = n.track;

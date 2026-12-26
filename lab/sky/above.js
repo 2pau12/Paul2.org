@@ -15,7 +15,7 @@ const heli = page === 'helicopter', NEAR = heli ? 40 : 150, MOST = 6; // km: wha
     clearTimeout(timer); if (!spot || document.hidden || rests()) return; const here = spot; let wait = 20000;
     try {
       const r = await fetch(`now/planes?lat=${Math.round(here.lat * 2) / 2}&lon=${Math.round(here.lon * 2) / 2}`); if (!r.ok) throw new Error(String(r.status)); // only the rough area, as on the map
-      const j = await r.json(); if (spot !== here) return; if (j.ok) { planes = read(j, j.planes, 0); lag = j.now - Date.now(); heard = Date.now(); } wait = Math.max(j.wait || 0, 15000);
+      const j = await r.json(); if (spot !== here) return; if (j.ok) { planes = read(j, j.planes, 0); lag = j.now - Date.now(); heard = Date.now(); } wait = !j.ok && j.slow ? Math.max(j.wait, 500) : Math.max(j.wait || 0, 15000); // slow and nothing yet: many people look at once, and the planes of a new place come in a moment
     } catch { wait = 30000; }
     if (spot === here) { clearTimeout(timer); timer = setTimeout(load, wait); paint(); }
   }

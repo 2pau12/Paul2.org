@@ -343,6 +343,7 @@ export default {
   "Zoom in to see planes on the map.": "Zoom in om vliegtuigen op de kaart te zien.",
   "The next one is over you {0}.": "Het volgende is {0} boven je.",
   "The closest one is {0} away.": "Het dichtstbijzijnde is {0} weg.",
+  "Positions are up to {0} min old.": "De posities zijn tot {0} min oud.",
   "{0} high": "{0} hoog",
   "over you": "boven je",
   "{0} high, you can see it now": "{0} hoog, nu te zien",

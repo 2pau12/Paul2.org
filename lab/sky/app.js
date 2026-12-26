@@ -301,8 +301,9 @@ const due = () => yours.t + (lookedAt() ? yours.wait : Math.max(yours.wait, 3000
 const rough = (lat, lon) => `?lat=${(Math.round(lat * 2) / 2).toFixed(1)}&lon=${(Math.round(lon * 2) / 2).toFixed(1)}`; // only the rough area is sent, never the exact spot
 async function planesAt(lat, lon) {
   const r = await fetch(PLANES + rough(lat, lon)); if (!r.ok) throw new Error(String(r.status));
-  const j = await r.json(), lag = Date.now() - j.now; if (!j.ok) throw new Error('no signal'); // times count from this phone's clock
-  return { t: Date.now(), wait: j.wait || 12000, src: j.src, mid: j.mid && { lat: j.mid[0], lon: j.mid[1], t: Date.now() }, list: air.read(j, j.planes, lag + S.skew) };
+  const j = await r.json(), t = Date.now(), lag = t - j.now; if (!j.ok) throw Object.assign(new Error('no signal'), { wait: j.slow && j.wait }); // times count from this phone's clock
+  const wait = j.wait || 12000, of = j.of && { lat: j.of[0], lon: j.of[1] }, till = t + Math.max(60000, wait + 20000); // slow: many people look at once, so everybody gets the planes out of several looks at the sky, and some of these are older
+  return { t, wait, till, src: j.src, mids: (j.mids || (j.mid ? [[...j.mid, 0]] : [])).map(([lat, lon, at]) => ({ lat, lon, at: at && at + lag + S.skew, of, till })), list: air.read(j, j.planes, lag + S.skew) };
 }
 // The planes of the areas, and those somebody follows, wherever they are.
 function mix(list) {
@@ -317,10 +318,10 @@ async function getPlanes() {
   const about = spots.map((q) => rough(q.lat, q.lon)).join(); if (about === onWay && Date.now() - onWaySince < 10000) return; onWay = about; onWaySince = Date.now(); // the same question is on its way, its answer also plans the next one
   const kept = yours && !missed && Date.now() < due() - 300 && air.apart(yours.lat, yours.lon, s.lat, s.lon) < 20 ? yours : null;
   try {
-    const got = (await Promise.all(spots.map((q, i) => (!i && kept) || planesAt(q.lat, q.lon).then((g) => (i ? g : (yours = Object.assign(g, { lat: s.lat, lon: s.lon })))).catch(() => null)))).filter(Boolean); if (!got.length) throw new Error('none');
+    let soon = 0; const got = (await Promise.all(spots.map((q, i) => (!i && kept) || planesAt(q.lat, q.lon).then((g) => (i ? g : (yours = Object.assign(g, { lat: s.lat, lon: s.lon })))).catch((e) => { soon ||= e.wait; return null; })))).filter(Boolean); if (!got.length) throw Object.assign(new Error('none'), { wait: soon });
     const all = new Map(); for (const g of got) for (const p of g.list) { const o = all.get(p.hex); if (!o || o.at < p.at) all.set(p.hex, p); }
-    S.planes = { state: 'live', t: Math.max(...got.map((g) => g.t)), src: [...new Set(got.map((g) => g.src))], areas: got.map((g) => g.mid).filter(Boolean), list: mix([...all.values()]) }; missed = 0; wait = Math.max(1000, Math.min(...got.map((g) => (g === yours ? due() : g.t + g.wait))) - Date.now()); if (got.length < spots.length) wait = Math.min(wait, 6000); trails(); if (page === 'planes') ofUse();
-  } catch { if (Date.now() - S.planes.t > 60000) S.planes = { state: 'off', list: mix([]), t: S.planes.t }; wait = Math.min(30000, 6000 * 2 ** missed++); }
+    S.planes = { state: 'live', t: Math.max(...got.map((g) => g.t)), till: Math.max(...got.map((g) => g.till)), src: [...new Set(got.flatMap((g) => g.src))], areas: got.flatMap((g) => g.mids), list: mix([...all.values()]) }; missed = 0; wait = Math.max(1000, Math.min(...got.map((g) => (g === yours ? due() : g.t + g.wait))) - Date.now()); if (got.length < spots.length) wait = Math.min(wait, 6000); trails(); if (page === 'planes') ofUse();
+  } catch (e) { if (!e.wait && Date.now() > (S.planes.till || 0)) S.planes = { state: 'off', list: mix([]), t: S.planes.t }; wait = e.wait || Math.min(30000, 6000 * 2 ** missed++); }
   if (onWay === about) onWay = ''; clearTimeout(planeTimer);
   planeNext = Date.now() + wait; ships(); credit(); planeTimer = setTimeout(getPlanes, wait); if (page === 'planes' && !S.sel) paintNow();
 }
@@ -345,10 +346,10 @@ function missing(n) {
   noted = on; clearTimeout(noteTimer); noteTimer = setTimeout(() => { e.hidden = !noted; if (!noted) e.style.removeProperty('--part'); }, on ? 1200 : 200);
 }
 const fold = (on) => { const c = $('#credit'); if (c.classList.contains('folded') === on) return; c.classList.toggle('folded', on); $('#credit-b').setAttribute('aria-expanded', String(!on)); }; // phones: a tap on the © writes it out again
-// Only planes with a signal of the last minute.
+// Only planes with a signal of the last minute, or a little older ones when many people look at once.
 export function planesNow(t) {
   if (!live()) return []; const out = [];
-  for (const p of S.planes.list) { const age = (t - p.at) / 1000; if (age > 60) continue; const r = E.planeLook(p, new Date(t), S.spot); if (r.alt < 0) continue; out.push({ p, r, age }); }
+  for (const p of S.planes.list) { const age = (t - p.at) / 1000; if (age * 1000 > E.shown(p)) continue; const r = E.planeLook(p, new Date(t), S.spot); if (r.alt < 0) continue; out.push({ p, r, age }); }
   return out.sort((a, b) => a.r.km - b.r.km);
 }
 // From very far away planes would only hide the Earth, so they appear on the way down: on a phone when about half of Europe is left, on a large screen a little later, because it shows more of the Earth.
@@ -357,7 +358,7 @@ const planeFrom = () => 3.9 + E.clamp(Math.log2(Math.sqrt(innerWidth * innerHeig
 function ships() {
   if (!earth) return; const list = [], s = S.sel, p0 = s && s.kind === 'plane' && planeOf(s.hex);
   if (live() && planesShown()) for (const p of p0 && p0.wide ? [...S.planes.list, p0] : S.planes.list) {
-    const k = planeThing(p), pick = !!s && s.hex === p.hex, rank = fleet ? fleet.rank(p.hex) : 0, g = (t) => { const q = E.planeNow(p, new Date(t)), n = E.planeNow(p, new Date(t + 4000)); return { a: earth.flat(onGlobe(q.lat, q.lon, q.m / 1000)), b: earth.flat(onGlobe(n.lat, n.lon, n.m / 1000)), alpha: (p.wide ? fleet.gone(p) : t - p.at > (p.mine ? flights.stale : 60000)) ? 0 : pick || p.mine ? 1 : fleet && rank > fleet.cut && !S.heads.has(p.hex) ? 0 : planeFade(), over: S.heads.has(p.hex) }; };
+    const k = planeThing(p), pick = !!s && s.hex === p.hex, rank = fleet ? fleet.rank(p.hex) : 0, g = (t) => { const q = E.planeNow(p, new Date(t)), n = E.planeNow(p, new Date(t + 4000)); return { a: earth.flat(onGlobe(q.lat, q.lon, q.m / 1000)), b: earth.flat(onGlobe(n.lat, n.lon, n.m / 1000)), alpha: (p.wide ? fleet.gone(p) : t - p.at > (p.mine ? flights.stale : E.shown(p))) ? 0 : pick || p.mine ? 1 : fleet && rank > fleet.cut && !S.heads.has(p.hex) ? 0 : planeFade(), over: S.heads.has(p.hex) }; };
     list.push({ id: p.hex, shape: ICONS.indexOf(k), size: big(k), pick, tail: S.trails.get(p.hex), at: g });
   }
   const own = S.stations && S.layer === 'sats' && (S.kind < 0 || KINDS[S.kind] === 'station') ? [...S.stations] : []; if (s && s.kind === 'sat' && !own.includes(s.i)) own.push(s.i); earth.pick = s && s.kind === 'sat' ? s.i : -1;
@@ -388,7 +389,7 @@ const visitor = (i) => (S.sats.flag[i] & 127) === 1 && !(S.stations || []).inclu
 // sats: over your head (higher than halfway up). planes: all near you, with the time they need to be over you. look: what you can really see now.
 function gather(t) {
   const date = new Date(t), over = S.over = overNow(t).filter((o) => !visitor(o.i)), sun = T.sunFixed(date), v = T.veil(cloud(t)), sats = [], look = [], L = lightAt(t);
-  const planes = planesNow(t).map((o) => { const way = E.planeOver(o.p, date, S.spot), head = E.overhead(o.p, date, S.spot), g = { id: 'p' + o.p.hex, hex: o.p.hex, p: o.p, r: o.r, head, soon: !head && way && way.t < 420 ? way.t : null, see: T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, v) }; return g; });
+  const planes = planesNow(t).map((o) => { const sure = E.sure(o.p, t), way = sure && E.planeOver(o.p, date, S.spot), head = sure && E.overhead(o.p, date, S.spot), g = { id: 'p' + o.p.hex, hex: o.p.hex, p: o.p, r: o.r, age: o.age, head, soon: !head && way && way.t < 420 ? way.t : null, see: T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, v) }; return g; });
   for (const o of over) {
     const st = S.stations.includes(o.i), bright = st || !!(S.sats.flag[o.i] & 128) || !!rowAt(o.i), head = o.up / o.km >= Math.SQRT1_2; if (!head && !bright) continue;
     const r = satHere(o.i, t), see = bright ? T.seeSat({ name: S.sats.names[o.i], alt: r.alt, az: r.az, km: r.km, lit: T.lit(sun, r.p), bright }, L, v, date, S.spot) : { yes: false }, q = { id: 's' + o.i, i: o.i, r, high: r.high, see, yes: see.yes, st: st && (S.sats.ids[o.i] === 25544 ? 'station' : 'tiangong') };
@@ -445,9 +446,10 @@ function paintNow() {
   layers.set(all.sats);
 }
 function paintPlanes(t) {
-  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() - S.planes.t > 60000), above = l.filter((o) => o.head), n = above.length, seen = above.filter((o) => o.see.yes).length, near = l.filter((o) => o.r.ground < 150).length, /* as far as the map shows at first */ h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n || -near;
+  let l = all.planes; const rest = resting(), off = S.planes.state === 'off', wait = !off && (S.planes.state === 'wait' || Date.now() > S.planes.till), above = l.filter((o) => o.head), n = above.length, seen = above.filter((o) => o.see.yes).length, round = l.filter((o) => o.r.ground < 150), near = round.length, /* as far as the map shows at first */ old = Math.max(0, ...round.map((o) => o.age)), h = $('#planes-h'), one = l[0], soonest = l.find((o) => o.soon !== null), key = rest ? 'rest' : off ? 'off' : wait ? 'wait' : n || -near;
   if (h.key !== key) { h.key = key; if (key > 0) number(h, n, ' ' + tr('{0?plane is|planes are} over your head right now', n)); else if (key < 0) number(h, near, ' ' + tr('{0?plane is|planes are} flying near you right now', near)); else h.replaceChildren(rest ? tr('The live view is paused') : off ? tr('No signals from planes') : wait ? tr('Listening for planes') : tr('No plane is near you right now')); }
-  const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and the planes come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? tr('Zoom in to see planes on the map.') : n ? `${n === 1 ? one.see.why : seen && seen < n ? tr('You can see {0} of them now', seen) : one.see.many || one.see.why}.` : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : '', pn = $('#planes-note'); set(pn, say); pn.hidden = !say;
+  const say = rest ? tr('Nobody has touched this page for a while. Touch or click it anywhere and the planes come back.') : off ? tr('So none are shown, this page never guesses one. It tries again by itself.') : wait ? '' : planeFade() < .2 && !earth.none ? tr('Zoom in to see planes on the map.') : n ? `${n === 1 ? one.see.why : seen && seen < n ? tr('You can see {0} of them now', seen) : one.see.many || one.see.why}.` : soonest ? tr('The next one is over you {0}.', W.inTime(Math.max(6e4, soonest.soon * 1000))) : one ? tr('The closest one is {0} away.', W.far(one.r.ground)) : '', aged = !rest && !off && !wait && l.some((o) => o.p.slow) ? tr('Positions are up to {0} min old.', Math.max(1, Math.ceil(old / 60))) : '', pn = $('#planes-note'); set(pn, [say, aged].filter(Boolean).join(' ')); pn.hidden = !pn.textContent; // aged: many people look at once
+  if (document.documentElement.classList.contains('aged') !== !!aged) { document.documentElement.classList.toggle('aged', !!aged); even(); }
   const up = $('#higher'), sats = all.sats.length; if (sats && live()) set(up, tr('And {0} {0?satellite|satellites} higher up', sats)); up.classList.toggle('later', !sats || !live()); // its place is kept until the satellites are loaded, so that the list doesn't jump
   if (Date.now() - orderAt > 5000 || !order.length) { order = l.map((o) => o.id); orderAt = Date.now(); } else { const at = new Map(order.map((k, i) => [k, i])); l = [...l].sort((a, b) => (at.get(a.id) ?? 999) - (at.get(b.id) ?? 999)); } // not a new order every second
   planeList(l.slice(0, S.most), (o) => ({ name: W.planeWords(o.p).title, sub: air.route(o.p) || tr('{0} high', highWords(o.r.m / 1000)), val: o.head ? tr('over you') : o.soon !== null ? W.inTime(Math.max(6e4, o.soon * 1000)) : W.far(o.r.ground), small: '', on: o.head, dir: upTo(o.r), thing: planeThing(o.p), face: facing(o.p, o.r) }), (o) => select({ kind: 'plane', hex: o.hex }, true));
@@ -596,7 +598,7 @@ function paintCard() {
     pic = [S.things[o.i]];
     const v = earth.satAt(o.i); if (v) { earth.setLine('ring', around(v), { color: [1, .82, .29, .5], width: 1.2 }); if (r.alt > 0) earth.setLine('sight', [S.spot, null].map((q) => (q ? onGlobe(q.lat, q.lon) : v)), { color: [1, .82, .29, .9], width: 1.3 }); else earth.setLine('sight'); }
   } else if (o.kind === 'plane') {
-    const p = planeOf(o.hex) || (flights.of(o.hex) || {}).p, own = flights.of(o.hex), age = p ? (t - p.at) / 1000 : 99, lost = p && p.wide ? fleet.gone(p) : age > (own ? flights.stale / 1000 : 60), w = p && W.planeWords(p);
+    const p = planeOf(o.hex) || (flights.of(o.hex) || {}).p, own = flights.of(o.hex), age = p ? (t - p.at) / 1000 : 99, lost = p && p.wide ? fleet.gone(p) : age * 1000 > (own ? flights.stale : p ? E.shown(p) : 6e4), w = p && W.planeWords(p);
     if (!p || (lost && !own)) { title = o.title || tr('Plane'); what = tr('Its signal is gone, so it is no longer shown.'); fo.hidden = true; $('#card-share').hidden = true; } else { $('#card-share').hidden = false;
       trip = air.flightOf(p, t); o.trip = trip; o.title = w.title; whale = /^(A337|A3ST)/.test(p.type); title = w.line || w.title; what = (w.line ? W.cap(w.what) + '. ' : '') + (p.reg && w.number ? tr('Flight {0}, registration {1}.', w.number, p.reg) : w.id + '.'); trip.over = own && own.down; r = E.planeLook(p, new Date(t), S.spot); const face = facing(p, r); pic = [planeThing(p), whale ? (E.norm360(face) < 180 ? 112 : -112) : face]; // a Beluga always shows its smile
       if (own && own.down) st = { head: tr('It has landed.'), say: '' };
@@ -681,7 +683,7 @@ function refreshTags() {
 // A marker looks at the plane that is closest to it, or at the space station.
 function watch(g) {
   const v = g.v(), p = v && earth.at(v); if (!p || p.hidden) return; let b = null; const t = now();
-  if (live()) for (const q of S.planes.list) { if (t - q.at > 60000) continue; const u = placeOf({ kind: 'plane', hex: q.hex }, t), d = u && Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); if (u && d < .06 && (!b || d < b.d)) b = { d, u }; }
+  if (live()) for (const q of S.planes.list) { if (t - q.at > E.shown(q)) continue; const u = placeOf({ kind: 'plane', hex: q.hex }, t), d = u && Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); if (u && d < .06 && (!b || d < b.d)) b = { d, u }; }
   const s = b ? b.u : S.stations && S.stations.length ? placeOf({ kind: 'sat', i: S.stations[0] }, t) : null, q = s && earth.at(s); if (q) g.pic.look(q.x - p.x, q.y - (p.y - 21)); else g.pic.look(0, -1);
 }
 function eyes() {

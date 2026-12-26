@@ -95,7 +95,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   function paint(t, c) { // sky and ground take the light of this moment
     const G = app.earth(), cover = c ? (c.fog ? 1 : c.c / 100) : 0, s = L.sun; day = s.alt > -1.5; if (!G.sky) return; Object.assign(G.sky, colours(s.alt, cover), { sun: E.dirOf(s.az, s.alt), cover: E.clamp(cover, 0, 1), haze: c && c.fog ? 6 : day ? 34 : 40, dim: day ? E.clamp((9 - s.alt) / 18, 0, .5) : 0, drift: t / 4e5 % 100 }); app.light(day);
   }
-  const near = (t) => { if (!shows('plane')) return []; const v = T.veil(app.cloud(t)); return app.planesNow(t).filter((o) => o.r.km < 110 || (target && target.hex === o.p.hex)).map((o) => ({ kind: 'plane', hex: o.p.hex, p: o.p, r: o.r, v: E.dirOf(o.r.az, o.r.alt), see: T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, v) })); };
+  const near = (t) => { if (!shows('plane')) return []; const v = T.veil(app.cloud(t)); return app.planesNow(t).filter((o) => (o.r.km < 110 && E.sure(o.p, t)) || (target && target.hex === o.p.hex)).map((o) => ({ kind: 'plane', hex: o.p.hex, p: o.p, r: o.r, v: E.dirOf(o.r.az, o.r.alt), see: T.seePlane({ alt: o.r.alt, km: o.r.km, m: o.r.m }, L, v) })); };
   const same = (a, b) => !!a && !!b && a.kind === b.kind && a.i === b.i && a.hex === b.hex && a.name === b.name;
   const find = (q) => (q.kind === 'plane' ? flight : q.kind === 'body' ? bodies : list).find((o) => same(o, q)) || null;
   const where = (o, t) => (o.kind === 'sat' ? vecSat(o.i, t) : o.v), sees = (o) => (o.kind === 'body' ? o.yes : !!o.see && o.see.yes);
@@ -217,7 +217,7 @@ export function makeLook(app) { // app: { S, now, live, keep, earth, light, next
   }
   function nothing(t) { // no plane near you, nothing to be seen: what to say then
     const s = app.S.planes, sats = () => app.next(t) || tr('Point at a satellite and you see what it is.'); if (only === 'sat') return [app.live() ? tr('No satellite can be seen right now') : tr('No satellite can be seen then'), sats()]; if (!app.live()) return only ? [tr('Planes are only shown live'), ''] : [tr('No satellite can be seen then'), sats()];
-    if (s.state === 'off') return [tr('No signals from planes'), only ? tr('So none are shown, this page never guesses one. It tries again by itself.') : sats()]; if (s.state === 'wait' || Date.now() - s.t > 60000) return [tr('Listening for planes'), only ? '' : sats()];
+    if (s.state === 'off') return [tr('No signals from planes'), only ? tr('So none are shown, this page never guesses one. It tries again by itself.') : sats()]; if (s.state === 'wait' || Date.now() > s.till) return [tr('Listening for planes'), only ? '' : sats()];
     const one = only && app.planesNow(t)[0]; return [tr('No plane is near you right now'), only ? (one ? tr('The closest one is {0} away.', W.far(one.r.km)) : '') : sats()];
   }
   function sign(t) { // arrows to what can be seen now, like in an airport

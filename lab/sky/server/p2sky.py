@@ -23,8 +23,9 @@ It also keeps the satellite and rocket files fresh (/live/), counts what flies o
 (/live/over-<town>.json), and when lab/sky changes on GitHub it puts the new page online and starts the new version
 of itself (server/start.sh goes back if that one fails).
 
-Rules it follows: a plane is only passed on with a signal of the last minute (a board gets older ones,
-it moves them on along their course like the map does from afar); every source is asked
+Rules it follows: a plane is only passed on with a signal of the last minute (a board gets older ones, and so does
+everybody when many people look at once, see gathered(): they are moved on along their course like on the map from afar,
+and the page says how old they are); every source is asked
 less often than it allows; exact places of visitors never reach it (the page rounds them), and
 nothing about visitors is written down, only how many new accounts there are in an hour and what
 went wrong in which browser. It runs as its own user and can't open the account database:
@@ -35,7 +36,8 @@ time on it. Nothing about who or where.
 
 Before a change of this file goes online, run tools/renewtest.py: a version that can't replace
 itself any more would have to be repaired on the server by hand. When it is about how often a source
-is asked, run tools/monthtest.py too: do the planes last until the end of the month? For the towns: tools/citytest.py, for the small map: tools/framedtest.py, for the airports: tools/waystest.py.
+is asked, run tools/monthtest.py too: do the planes last until the end of the month? And tools/crowdtest.py: what does a
+crowd see? For the towns: tools/citytest.py, for the small map: tools/framedtest.py, for the airports: tools/waystest.py.
 
   P2SKY_DIR      where its files are (default /opt/paul2/sky)
   P2SKY_PB       PocketBase (default http://127.0.0.1:8090)
@@ -226,7 +228,7 @@ class Source:
         self.shut = {}                               # questions about single planes that didn't work (callsign, hex, reg, trace, history) -> until when that kind isn't asked
 
     def may(self, what=0, room=1.0):
-        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. room: how much of a minute's requests for the map this one may use, see FIRST. For a board: 1 when it still has planes to show, more when somebody waits for the first ones."""
+        """Is there room for one more request? Markers and the people on the page can't use up each other's, and single flights not those of the areas. room: how much of a minute's requests for the map this one may use, see FIRST. For a board: 1 when it still has planes to show, more when somebody waits for the first ones. For an area below 1: a few of every minute stay free, see look_around."""
         t = time.time()
         with self.lock:
             n, last = self.today(t), [q[1] for q in self.recent(t)]
@@ -235,10 +237,12 @@ class Source:
             if what == WIDE:  # the areas come first: these get what is left of a minute, and never all of it
                 left = 1 - n[WIDE] / max(1, self.easy_wide)
                 most = min(self.minute - max(self.keep, last.count(AREA) + 2) - last.count(MARK) - last.count(TV) - (last.count(ONE) if self.together else 0), 99 if left > .4 else 18 if room >= FIRST else 12 if left > .15 else 6)  # little left of an easy day: slower, so that it lasts. Hardly slower for the planes somebody misses
+                if crowd["on"]:  # the looks around people show most of it as well, see Cell.fill
+                    most = min(most, FEWER)
                 full = full or last.count(WIDE) >= most * room or t - self.tight < 10 or t < self.wide_rest
-            wait = 8 if what == TV and room <= 1 else 0  # a board can wait: some of every minute stays free for the people at the map
-            busy = len(last) >= self.minute - (8 if what == ONE and last.count(ONE) >= self.minute // 3 else wait) if self.together else sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1) - wait  # single flights: a third of a minute, and more when nobody else needs it
-            if busy and what in (AREA, MARK):
+            wait = 8 if what == TV and room <= 1 else KEPT if what == AREA and room < 1 else 0  # a board can wait: some of every minute stays free for the people at the map
+            busy = len(last) >= self.minute - (8 if what == ONE and last.count(ONE) >= self.minute // (5 if crowd["on"] else 3) else wait) if self.together else sum((k == ONE) == (what == ONE) for k in last) >= self.minute * (2 if what == ONE else 1) - wait  # single flights: a third of a minute, and more when nobody else needs it
+            if busy and what in (AREA, MARK) and not wait:
                 self.tight = t
             if t < self.rest or busy:
                 return False
@@ -298,6 +302,17 @@ class Source:
         slow = min(less, even / max(1, len(self.asked)))
         self.easy, self.easy_wide, self.easy_boards = int(day * slow), int(wide * slow), int(boards * slow)
 
+    def free(self):
+        """Is there room for the next look in a crowd? Only a glance, nothing is counted."""
+        t = time.time()
+        with self.lock:
+            return t >= self.rest and len(self.asked) < self.day and len(self.recent(t)) < self.minute - KEPT
+
+    def rate(self):
+        """How many times a minute a crowd may look: as often as there is room, and more seldom when a day's share gets small, so that it lasts through the night."""
+        used, even = len(self.asked) / max(1, self.day), .85 * self.day / 1440
+        return max(1, even + max(0, self.minute - KEPT - even) * max(0, min(1, (.9 - used) / .4)))
+
     def soon(self):
         """Is it only this minute that is full? Then somebody who has no planes yet may ask again in a moment."""
         return time.time() >= self.rest and len(self.asked) < self.day
@@ -312,15 +327,20 @@ class Source:
         many = 86400 * sum(t - r.board < BOARD + 60 for r in list(regions.values()))
         return max(60, min(many / max(1, self.easy_boards), max(BOARD - 60, many / max(1, self.boards))))
 
-    def pace(self):
-        """Seconds between two looks at the same area: slower when most of today's requests are used, when many areas are looked at or when the map misses planes, never so slow that planes go missing."""
-        n, t = self.n, time.time()
+    def rhythm(self):
+        """Seconds between two looks at the same area as long as there is room for all: slower when most of today's requests are used."""
+        n = self.n
         easy = max(self.easy, self.day // 2) if self.month else self.easy  # as long as the month has much left, a day with many visitors stays fast too
         used = (n[AREA] + n[ONE]) / max(1, easy - self.share - n[WIDE] - n[TV])
+        return self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48)
+
+    def pace(self):
+        """Seconds between two looks at the same area: slower too when many areas are looked at or when the map misses planes, never so slow that planes go missing."""
+        t = time.time()
         many = sum(t - r.wanted < 60 for r in list(regions.values()))
         with self.lock:
             ones = sum(q[1] == ONE for q in self.recent(t)) if self.together else 0
-        return max(self.gap if used < .4 else max(self.gap, 32) if used < .7 else max(self.gap, 48), min(50, many * 60 / max(1, self.minute - ones - (14 if t - self.hungry < 45 else 4))))
+        return max(self.rhythm(), min(50, many * 60 / max(1, self.minute - ones - (14 if t - self.hungry < 45 else 4))))
 
     def ask(self, lat, lon, what=AREA, again=False):
         return self.fetch(self.url.format(lat=f"{lat:.2f}", lon=f"{lon:.2f}"), what, again)
@@ -466,7 +486,11 @@ class Region:
     def __init__(self, lat, lon):
         self.lat, self.lon = lat, lon
         self.lock, self.planes, self.ports, self.text, self.t, self.src, self.tried, self.wanted, self.since, self.board = threading.Lock(), [], {}, b'"planes":[]', 0, "", 0, 0, 0, 0  # wanted: when somebody at the map asked last; board: when a board did
-        self.turns, self.framed = {}, 0  # framed: when a small map on somebody's website asked last
+        self.turns, self.framed, self.busy = {}, 0, False  # framed: when a small map on somebody's website asked last; busy: a question about it is on its way, see look_around
+
+    def holds(self, lat, lon, more=0):
+        """Is this place in it, and so many km around it?"""
+        return km(self.lat, self.lon, lat, lon) < BIG - more
 
 
 STEP = 3.0
@@ -486,6 +510,17 @@ def region_of(lat, lon):
         return regions[(i, j)]
 
 
+def take(r, s, what, again):
+    """Asks one source what flies in an area right now."""
+    j = s.ask(r.lat, r.lon, what, again)
+    got = time.time()
+    r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
+    r.turns = {k: w for k, w in turns(j).items() if k not in hidden}
+    r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": r.turns}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
+    watch_planes(r)
+    watch_cities(r)
+
+
 def refresh(r, gap=None, what=AREA, fair=None, empty=None):
     """Ask for the planes of a region unless what we have is young enough. When the first source has a problem the second is asked at once. empty: the room for somebody who has no planes yet, see Source.may."""
     with r.lock:
@@ -501,14 +536,7 @@ def refresh(r, gap=None, what=AREA, fair=None, empty=None):
                 continue
             r.tried, fair = t, None  # the second source doesn't count as one more wish of this visitor
             try:
-                j = s.ask(r.lat, r.lon, what, t - r.t < 60 or s is SOURCES[-1])  # again when there is something to show meanwhile, or nobody else to ask
-                got = time.time()
-                r.planes, r.ports = with_ways([p for p in slim(j, got) if p[0] not in hidden])
-                r.turns = {k: w for k, w in turns(j).items() if k not in hidden}
-                r.text, r.t, r.src = json.dumps({"planes": r.planes, "ports": r.ports, "turns": r.turns}, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], got, s.name
-                watch_planes(r)
-                watch_cities(r)
-                return
+                return take(r, s, what, t - r.t < 60 or s is SOURCES[-1])  # again when there is something to show meanwhile, or nobody else to ask
             except Exception as e:  # noqa: BLE001 - the next source may work
                 wrong("planes", e)
 
@@ -547,6 +575,9 @@ NOTHING = 2  # a board has no planes to show, see Source.may
 
 def planes(lat, lon, ip="", board=False):
     """The answer for the page, ready to send. Everybody in the same area gets the same list; the page leaves out signals older than a minute. board: nobody stands in front of it all the time, so its area is asked for less often."""
+    q = looker(lat, lon, ip, board)
+    if crowded():
+        return gathered(q, board)
     r = region_of(lat, lon)
     if board:
         r.board = time.time()
@@ -560,8 +591,209 @@ def planes(lat, lon, ip="", board=False):
     now = time.time()
     gap = next((s.calm() if board else s.pace() for s in SOURCES if s.name == r.src), 20)
     ok = now - r.t < (BOARD if board else 75)
-    head = {"now": int(now * 1000), "src": r.src, "ok": ok, "mid": [round(r.lat, 3), round(r.lon, 3)], "wait": int(max(4, min(BOARD if board else 60, r.t + gap - now + .5 if ok else 8 if any(s.soon() for s in SOURCES) else 30)) * 1000)}
+    wait = max(4, min(BOARD if board else 60, r.t + gap - now + .5 if ok else 8 if any(s.soon() for s in SOURCES) else 30))
+    if (not ok or not board and now - r.t + wait > 55) and (old := gathered(q, board, False)):  # our source has a problem, and before the page asks again its planes would be older than a minute: then those of some minutes ago are better than none
+        return old
+    head = {"now": int(now * 1000), "src": r.src, "ok": ok, "mid": [round(r.lat, 3), round(r.lon, 3)], "wait": int(wait * 1000)}
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b"," + (r.text if ok else b'"planes":[]') + b"}"
+
+
+# ---------------------------------------------------------------- a crowd
+# Our source answers 28 times a minute. That is enough for about twenty areas, each looked at again before its planes are a minute old. When
+# people look at more of them at once (a rocket lifts off, a large website writes about us), they share: the possible circles lie close
+# together, the next look always goes where it helps most, and everybody gets the planes of all circles around. So a hundred people see
+# planes that are half a minute old, a thousand see them after a little more than a minute, and nobody sees an empty sky.
+BIG, ROUND, NEAR = 463, 150, 440  # km: how far one look reaches; so much around everybody it has to show; how far around a place planes are sent
+CIRCLE = 1.5            # degrees between the middles of two possible circles
+KEPT = 3                # so many requests of every minute stay free in a crowd, for whoever opens a plane or sees the map from afar
+FEWER = 4               # and so many of them at most are for the map from afar
+STAYS = 100             # seconds: whoever hasn't asked for so long is gone
+circles, lookers = {}, {}  # (row, column) -> Region; rough place -> Looker
+crowd = {"on": False, "t": 0, "next": 0, "every": 60, "asks": deque()}  # t: when it was worked out; next: the next look not before; every: seconds between two looks at the same place; asks: when pages asked
+crowd_new = threading.Condition()
+
+
+def middle_of(i, j):
+    n = max(1, int(360 * max(.02, math.cos(math.radians(i * CIRCLE))) / CIRCLE))
+    return i * CIRCLE, (j % n + .5) * 360 / n - 180
+
+
+class Looker:
+    """A rough place that somebody looks at right now. Who, or how many, isn't known."""
+
+    def __init__(self, lat, lon):
+        self.lat, self.lon, self.t, self.board, self.area, self.piece = lat, lon, 0, 0, region_of(lat, lon), cell_at(lat, lon)  # t: when a page asked last; board: when a board or a small map did
+        self.ways, self.key, self.kept, self.made = None, None, b"", 0  # key: the looks the kept answer was made from; made: when
+
+    def shown_by(self):
+        """The possible circles that show this place and ROUND km around it."""
+        if self.ways is None:
+            out, d = {}, (BIG - ROUND) / 111.195
+            for i in range(math.ceil((self.lat - d) / CIRCLE), math.floor((self.lat + d) / CIRCLE) + 1):
+                if abs(i * CIRCLE) < 89:
+                    n = max(1, int(360 * max(.02, math.cos(math.radians(i * CIRCLE))) / CIRCLE))
+                    m = int((self.lon + 180) * n / 360)
+                    out.update({(i, j % n): 1 for j in range(m - 5, m + 6) if km(self.lat, self.lon, *middle_of(i, j)) <= BIG - ROUND})
+            self.ways = list(out)
+        return self.ways
+
+    def looked(self):
+        """When it was looked at last. A look that is on its way counts already."""
+        mine, c = [x for x in map(circles.get, self.shown_by()) if x], cells.get(self.piece)
+        return max([self.area.t, c.t if c and c.holds(self.lat, self.lon, ROUND) else 0] + [max(x.t, x.tried) if x.busy else x.t for x in mine])
+
+
+def looker(lat, lon, ip="", board=False):
+    """Remembers that somebody looks at this place. One visitor can't fill the list by turning the Earth all day: then the place isn't looked at for them, but they get what is there."""
+    now, k = time.time(), (round(lat * 2), round(lon * 2))
+    q = lookers.get(k)
+    if not q:
+        q = Looker(lat, lon)
+        if len(lookers) < 5000 and (not ip or fair_for(ip, 400, 14, "look ")()):
+            q = lookers.setdefault(k, q)
+    if board:
+        q.board = now
+    else:
+        q.t = now
+    return q
+
+
+def crowded():
+    """Do people look at more areas than our sources can show again within a minute, each for itself? It ends later than it begins, so that it doesn't go back and forth."""
+    now = time.time()
+    if now - crowd["t"] >= 5:
+        crowd["t"] = now
+        for k in [k for k, q in list(lookers.items()) if now - max(q.t, q.board) > STAYS]:
+            lookers.pop(k, None)
+        for k in [k for k, c in list(circles.items()) if now - max(c.t, c.tried) > 900 and not c.busy]:
+            circles.pop(k, None)
+        many, room = len({id(q.area) for q in list(lookers.values()) if now - q.t < STAYS}), 0
+        for s in SOURCES[:1] if now > SOURCES[0].rest - 20 else SOURCES[1:]:
+            with s.lock:
+                room += s.minute - KEPT - 1 - (sum(x[1] == ONE for x in s.recent(now)) if s.together else 0)
+        crowd["on"] = many * 60 / max(1, room) > (30 if crowd["on"] else 45)
+    return crowd["on"]
+
+
+def look_around():
+    """In a crowd the next look goes to the circle that brings most: to many places at once, and to those that have waited longest. Boards wait three minutes longer."""
+    with crowd_new:
+        for n in range(4):  # several at once only when somebody sees nothing yet
+            now, first = time.time(), SOURCES[0]
+            free = [s for s in SOURCES if s.free() and (s is first or len(s.asked) < s.day / 2)]  # half of the second one's day is left for the ways of single flights
+            if not free or now < crowd["next"] and not n:
+                return
+            score, least, bare = {}, first.rhythm(), False
+            for q in list(lookers.values()):
+                old = min(SHOWN, now - q.looked())
+                bare = bare or old >= SHOWN and now - q.t < STAYS
+                if now - q.t >= STAYS:
+                    old -= 180
+                if old >= least:
+                    for k in q.shown_by():
+                        score[k] = score.get(k, 0) + old ** 3 * (10 if old >= SHOWN else 1)
+            for k in [k for k in score if k in circles and now - circles[k].tried < 8]:  # just now that didn't work
+                del score[k]
+            k = max(score, key=score.get, default=None)
+            s = k and next((s for s in free if (s is first or bare or now < first.rest) and s.may(AREA, 1 if bare else .9)), None)
+            if not s:
+                crowd["next"] = max(crowd["next"], now + .5)
+                return
+            crowd["next"] = max(crowd["next"], now - 10) + 60 / s.rate()
+            c = circles.setdefault(k, Region(*middle_of(*k)))
+            waited = max((now - q.looked() for q in list(lookers.values()) if k in q.shown_by()), default=SHOWN)
+            if waited < SHOWN:
+                crowd["every"] += (waited - crowd["every"]) * .1
+            c.busy, c.tried = True, now
+            helpers.submit(look_at, c, s)
+            if not bare:
+                return
+
+
+def look_at(c, s):
+    try:
+        take(c, s, AREA, True)
+    except Exception as e:  # noqa: BLE001 - somebody asks again soon
+        wrong("planes", e)
+    finally:
+        with crowd_new:
+            c.busy = False
+            crowd_new.notify_all()
+
+
+def areas():
+    """Every area and every circle something is known about."""
+    return [*list(regions.values()), *list(circles.values())]
+
+
+def looks(now, lat, lon, reach, most=None, more=()):
+    """What was seen around a place lately, the newest first. more: pieces of the map that are looked through as well."""
+    return sorted((r for r in (*areas(), *more) if now - r.t < (most or SHOWN) and abs(r.lat - lat) * 111 < reach and km(lat, lon, r.lat, r.lon) < reach), key=lambda r: -r.t)
+
+
+def moved(p, t):
+    """Where a plane is at that time when it keeps its course."""
+    d, a = p[8] * 1.852 / 3600 * (t - p[11] / 1000) / 111.195, math.radians(p[9])
+    lat = max(-89.9, min(89.9, p[5] + d * math.cos(a)))
+    return lat, (p[6] + d * math.sin(a) / math.cos(math.radians(lat)) + 540) % 360 - 180
+
+
+def merged(near, wanted):
+    """One list out of several looks, the newest first: every plane where it was heard last. One that is missing in a newer look, although it should be there by then, has landed. wanted(plane): does it belong in the list?"""
+    rows, ports, bent = {}, {}, {}
+    for n, r in enumerate(near):
+        for p in r.planes:
+            o = rows.get(p[0])
+            if o and o[11] >= p[11] or not wanted(p) or not o and any(x.holds(*moved(p, x.t), 23) for x in near[:n]):
+                continue
+            rows[p[0]] = p
+            bent.pop(p[0], None)
+            if p[0] in r.turns:
+                bent[p[0]] = r.turns[p[0]]
+            for c in p[12:14]:
+                ports.setdefault(c, r.ports.get(c))
+    return {"planes": list(rows.values()), "ports": ports, "turns": bent}
+
+
+def sources_of(some):
+    """Whose planes these are. All are named on the page."""
+    out = list(dict.fromkeys(filter(None, some)))
+    return out[0] if len(out) == 1 else out
+
+
+def gathered(q, board=False, ask=True):
+    """The answer in a crowd: the planes out of all looks around a place, up to ten minutes old. The page moves them on along their course and says how old they are. Without ask only what is there, or None."""
+    begun = time.time()
+    if ask:
+        if not board:
+            crowd["asks"].append(begun)
+        while crowd["asks"] and crowd["asks"][0] < begun - 60:
+            crowd["asks"].popleft()
+        look_around()
+    while True:
+        now = time.time()
+        near = looks(now, q.lat, q.lon, BIG + NEAR, BOARD if board else None, list(cells.values()))
+        t = next((r.t for r in near if r.holds(q.lat, q.lon, 50)), 0)  # when this place was looked at last
+        if t or not ask or now > begun + 3 or not any(c and c.busy for c in map(circles.get, q.shown_by())):
+            break
+        with crowd_new:  # nobody has looked here yet, but the answer is on its way
+            crowd_new.wait(.5)
+    if not t and not ask:
+        return None
+    key = (t, *(r.t for r in near))
+    if key != q.key and (not q.key or t != q.key[0] or not begun - 20 < q.made <= begun):  # somewhere far from here there is news every few seconds: that can wait a little
+        wide_ = 5.7 / max(.05, math.cos(math.radians(min(85, abs(q.lat) + 4))))
+
+        def wanted(p):
+            if abs(p[5] - q.lat) > 5.7 or 180 - abs(abs(p[6] - q.lon) - 180) > wide_:  # the quick way: more than it flies in ten minutes
+                return False
+            return km(q.lat, q.lon, *moved(p, now)) < NEAR + 20
+        out = merged(near, wanted)
+        out["mids"] = [[round(r.lat, 2), round(r.lon, 2), int(r.t * 1000)] for r in near if isinstance(r, Region)]  # there the list is complete
+        q.key, q.kept, q.made = key, json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode()[1:-1], begun
+    least = max(10, min(60, len(crowd["asks"]) / 160))  # the more pages ask, the longer each of them waits: our own computer is small
+    head = {"now": int(now * 1000), "src": sources_of(r.src for r in near), "ok": bool(t), "slow": 1, "of": [q.lat, q.lon], "wait": int(max(60 if board else least, min(BOARD if board else 60, t + crowd["every"] - now + 1.5)) * 1000) if t else 3000 if SOURCES[0].soon() else 15000}
+    return json.dumps(head, separators=(",", ":")).encode()[:-1] + b"," + (q.kept if t else b'"planes":[]') + b"}"
 
 
 # ---------------------------------------------------------------- planes on the whole visible map
@@ -577,6 +809,11 @@ def columns(i):
     """How many cells a row has. The page counts the same way (wide.js)."""
     edge = min(abs(i * 180 / ROWS - 90), abs((i + 1) * 180 / ROWS - 90))
     return max(1, math.ceil(360 * math.cos(math.radians(edge)) / WIDEST))
+
+
+def cell_at(lat, lon):
+    i = max(0, min(ROWS - 1, int((lat + 90) * ROWS / 180)))
+    return i, int((lon + 180) % 360 / 360 * columns(i)) % columns(i)
 
 
 def guess_usual():
@@ -636,6 +873,34 @@ class Cell:
         w, h = 360 / columns(i), 180 / ROWS
         self.box = (i * h - 90, (i + 1) * h - 90, j * w - 180, (j + 1) * w - 180)
         self.key, self.text, self.v, self.t, self.n, self.tried, self.wanted, self.busy = (i, j), b"", 0, 0, -1, 0, 0, False
+        self.lat, self.lon, self.planes, self.ports, self.turns, self.src = (i + .5) * h - 90, (j + .5) * w - 180, [], {}, {}, ""
+        self.filled, self.part, self.news = (), 0, 0  # what was seen around people in a crowd, see fill: when, over how much of this piece, how new the newest is
+
+    def holds(self, lat, lon, more=0):
+        """Is this place in it, and so many km around it?"""
+        d, e = more / 111, more / 111 / max(.05, math.cos(math.radians(lat)))
+        return self.box[0] + d <= lat <= self.box[1] - d and self.box[2] + e <= lon <= self.box[3] - e
+
+    def there(self, now):
+        """How much of it can be shown, 0 to 1."""
+        return 1 if now - self.t < SHOWN else self.part if now - self.news < SHOWN else 0
+
+    def fill(self, now):
+        """In a crowd hardly a request is left for the map from afar. But the looks around people show most of it as well, so what they saw stands in it too."""
+        south, north, west, east = self.box
+        near = [r for r in looks(now, self.lat, self.lon, BIG + 500) if r.t > self.t]
+        key = tuple(r.t for r in near)
+        if key == self.filled:
+            return
+        self.filled = key
+        if not near:
+            return
+        out = merged([*near, self] if now - self.t < SHOWN else near, lambda p: south <= p[5] <= north and west <= p[6] <= east)
+        spots = [(south + (north - south) * (a + .5) / 5, west + (east - west) * (b + .5) / 5) for a in range(5) for b in range(5)]
+        self.part = sum(any(r.holds(*q) for r in near) for q in spots) / len(spots)
+        if out["planes"] or self.part > .9:
+            self.text = json.dumps({"planes": out["planes"], "ports": out["ports"], "src": sources_of(r.src for r in near)}, ensure_ascii=False, separators=(",", ":")).encode()
+            self.news, self.v = near[0].t, (self.v + 1 + int(now) % 97) % 99990 + 1
 
     def gap(self, many):
         """Seconds between two looks at it: longer the more cells are wanted, and seldom where nobody flies, over seas and deserts."""
@@ -653,6 +918,7 @@ class Cell:
             got = time.time()
             rows, ports = with_ways([p for p in slim(j, got) if p[0] not in hidden and south <= p[5] <= north and west <= p[6] <= east])
             self.text = json.dumps({"planes": rows, "ports": ports, "src": s.name}, ensure_ascii=False, separators=(",", ":")).encode()
+            self.planes, self.ports, self.src, self.filled = rows, ports, s.name, ()
             self.n, self.t, self.v = len(rows), got, int(got) % 99990 + 1
             n, t = seen.get(self.key, (0, 0))
             seen[self.key] = max(self.n / awake(self.key, got), n * .5 ** ((got - t) / 43200)), got  # the most that was counted lately
@@ -672,8 +938,8 @@ def tidy_cells(now):
 def todo(mine, now):
     """Which of the cells somebody sees are asked for, the most important first: those with many planes, above all near the middle, until most of the planes are there. Then the others, then newer planes for those shown."""
     n, out = expected(mine, now), []
-    total, have = sum(n.values()), sum(n[c.key] for c in mine if now - c.t < SHOWN)
-    for i, c in sorted(((i, c) for i, c in enumerate(mine) if now - c.t >= SHOWN), key=lambda q: -n[q[1].key] * (3 if q[0] < 5 else 1)):
+    total, have = sum(n.values()), sum(n[c.key] * c.there(now) for c in mine)
+    for i, c in sorted(((i, c) for i, c in enumerate(mine) if now - c.t >= SHOWN), key=lambda q: -n[q[1].key] * (1 - q[1].there(now)) * (3 if q[0] < 5 else 1)):
         out.append((c, FIRST if not usual or have < MOSTLY * total or len(mine) <= FEW and n[c.key] >= 1 else REST))
         have += n[c.key]
     many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
@@ -689,6 +955,8 @@ def wide(want, ip="", look=False):
         mine = [(cells.setdefault((i, j), Cell(i, j)), v) for i, j, v in want]
         for c, _ in [] if look else mine:
             c.wanted = now
+        for c, _ in mine if crowd["on"] else []:
+            c.fill(now)
         more, fair = 0, fair_for(ip, 1000, 30, "w") if ip else None
         for c, room in [] if look else todo([c for c, _ in mine], now):
             if c.busy or now - c.tried < 15:
@@ -704,14 +972,16 @@ def wide(want, ip="", look=False):
             if fair:
                 fair()
             c.ask(x, now)
-        fresh = lambda: [c for c, v in mine if c.t and c.v != v and time.time() - c.t < SHOWN]  # noqa: E731
+        fresh = lambda: [c for c, v in mine if c.v != v and c.there(time.time())]  # noqa: E731
         while not look and not fresh() and any(c.busy for c, _ in mine) and time.time() < now + 3:
             cells_new.wait(now + 3 - time.time())
-        t, new, busy, ok = time.time(), fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and s.n[WIDE] < s.wide  # not ok: the page asks for the area in the middle of the map instead
+        t, new, busy, ok = time.time(), fresh(), any(c.busy for c, _ in mine), bool(s) and s.failed < 3 and s.n[WIDE] < s.wide or crowd["on"]  # not ok: the page asks for the area in the middle of the map instead
         many = sum(now - c.wanted < 70 and c.n != 0 for c in cells.values())
         wait = .15 if busy else 30 if not ok else more or max(5, min([20] + [(c.t + c.gap(many) if c.t >= c.tried else c.tried + 15.2) - t for c, _ in mine if c.t or c.tried]))
+        if crowd["on"] and not busy:
+            wait = max(wait, 10)
         n = expected([c for c, _ in mine], t)
-        total, gone = sum(n.values()), sum(n[c.key] for c, _ in mine if t - c.t >= SHOWN)
+        total, gone = sum(n.values()), sum(n[c.key] * (1 - c.there(t)) for c, _ in mine)
         head = {"now": int(t * 1000), "ok": ok, "src": s.name if s else "", "wait": int(wait * 1000), "miss": round(100 * gone / total) if total > 9 else 0}
         body = b",".join(b"[%d,%d,%d,%s]" % (*c.key, c.v, c.text) for c in new)
     return json.dumps(head, separators=(",", ":")).encode()[:-1] + b',"cells":[' + body + b"]}"
@@ -1065,7 +1335,7 @@ tracks, tracks_lock = {}, threading.Lock()  # hex -> [when we asked, flight numb
 def newest(hx):
     """The last thing we heard of a plane, from any area."""
     best, t = (far_off.get(hx) or [None])[0], time.time()
-    for r in list(regions.values()):
+    for r in areas():
         if t - r.t < 900:
             for p in r.planes:
                 if p[0] == hx and (not best or p[11] > best[11]):
@@ -1249,7 +1519,7 @@ def find(text, ip=""):
 
     def look(names, kind="callsign", others=()):
         """The planes with one of these names. others: flights that weren't meant, but could help. FlyItalyADSB knows more airlines than our list, so whatever isn't one of those is the right one."""
-        have = {p[0]: p for r in list(regions.values()) if t - r.t < 45 for p in r.planes if p[1] in calls or p[2].upper() == s}
+        have = {p[0]: p for r in areas() if t - r.t < 45 for p in r.planes if p[1] in calls or p[2].upper() == s}
         if not have:
             got = anywhere(kind, names, fair, lambda rows, down: any(bare(p[1]) not in others for p in rows.values()))
             if not got:
@@ -2922,7 +3192,7 @@ def status():
             n[s.name] = list(s.today(t))
     first, last = n[SOURCES[0].name], n[SOURCES[-1].name]
     return {"now": int(t * 1000), "marks": True, "planes": SOURCES[0].name, "sats": int(age("sats.gz")), "launches": int(age("launches.json")), "page": site["sha"], "up": int(t - BORN), "memory_mb": memory(), "machine": machine(),
-            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked) - len(framed_asked))],
+            "asked_today": {k: sum(v) for k, v in n.items()}, "single": {s.name: [n[s.name][ONE], s.ones] for s in SOURCES}, "month": {s.name: [s.month[1], s.month[2], s.day, s.boards] for s in SOURCES if s.month}, "areas_watched": sum(t - r.wanted < 90 for r in list(regions.values())), "crowd": [int(crowd["on"]), len(lookers), sum(t - c.t < SHOWN for c in list(circles.values())), round(crowd["every"]), len(crowd["asks"])], "boards": [sum(t - r.board < BOARD + 60 for r in list(regions.values())), max(0, first[TV] - len(city_asked) - len(framed_asked))],
             "framed": [len(framed_seen), len(framed_on), len(framed_asked), len(glob.glob(os.path.join(GROUND_DIR, "*.gz")))], "wide": [sum(t - c.wanted < 90 for c in list(cells.values())), first[WIDE], sum(t - c.t < SHOWN for c in list(cells.values())), last[WIDE]], "cities": [len(cities), len(city_asked), round(city_gap()), int(t - max((c["looked"] for c in list(cities.values())), default=t))], "refused": {s.name: s.refused() for s in SOURCES}, "markers": len(marks.list), "shared": shared_today[1:] if shared_today[0] == int(t) // 86400 else [0, 0, 0], "trouble": trouble[-8:], "lock": lock["public"], "joined": news["locked"], "inside": news["inside"], "oops": news["oops"]}
 
 
@@ -3310,8 +3580,10 @@ def over(lat, lon, ip=""):
     while framed_asked and framed_asked[0] < now - 86400:
         framed_asked.popleft()
     gap = framed_gap()
-    r = max((x for x in list(regions.values()) if x.t > r.t and now - x.t < (gap or BOARD) and km(x.lat, x.lon, lat, lon) < 463 - AROUND), key=lambda x: x.t, default=r)
-    if gap and now - r.t >= gap:
+    r = max((x for x in areas() if x.t > r.t and now - x.t < (gap or BOARD) and x.holds(lat, lon, AROUND)), key=lambda x: x.t, default=r)
+    if crowded():
+        looker(lat, lon, board=True)  # in a crowd it waits for its turn like a board, see look_around
+    elif gap and now - r.t >= gap:
         refresh(r, gap, TV, fair_for(ip, 90, 6, "framed ") if ip else None, 1)  # 1: some of every minute always stays free for the people at the map
         if r.t >= now:
             framed_asked.append(now)

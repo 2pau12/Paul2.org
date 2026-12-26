@@ -11,7 +11,7 @@ export const apart = (a, b, c, d) => 12742 * Math.asin(Math.min(1, Math.sqrt(Mat
 export const townOf = (a) => town(a.town, a.land), port = (a) => (a.name ? `${townOf(a)} ${a.name}` : townOf(a));
 export const route = ({ from, to }) => (from && to ? (from.town === to.town ? tr('{0} to {1}', port(from), port(to)) : tr('{0} to {1}', townOf(from), townOf(to))) : '');
 // The planes in an answer of our server. lag: how far this device's clock is ahead of the server's.
-export const read = (j, list, lag) => list.map((p) => ({ hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], turn: (j.turns && j.turns[p[0]]) || 0, at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
+export const read = (j, list, lag) => list.map((p) => ({ slow: !!j.slow, hex: p[0], flight: p[1], reg: p[2], type: p[3], cat: p[4], lat: p[5], lon: p[6], ft: p[7], kt: p[8], track: p[9], fpm: p[10], turn: (j.turns && j.turns[p[0]]) || 0, at: p[11] + lag, from: j.ports && j.ports[p[12]], to: j.ports && j.ports[p[13]] }));
 
 /* ---------- when does it land? ---------- */
 // Tried with 629 moments of recorded flights that it was not made with: 4 minutes off on average, 8 of 10 within 6 minutes, more on long flights. So the page says "about" and rounds.
@@ -36,7 +36,7 @@ export function ask(p, done) { // once per flight, and again every five minutes 
 }
 export function flightOf(p, now) {
   const k = known.get(p.hex), own = k && k.ok && k.call === p.flight ? k : null, f = { from: own ? own.from : p.from, to: own ? own.to : p.to, up: own && own.up, about: own && own.about, way: (own && own.way) || [], busy: !own && !!k && k.busy }; if (!f.to) return f;
-  const t = Math.min(now, p.at + (p.mine || p.wide ? 3e5 : 12e4)), q = planeNow(p, new Date(t)), km = f.km = apart(q.lat, q.lon, f.to.lat, f.to.lon), gone = f.from ? apart(f.from.lat, f.from.lon, q.lat, q.lon) : km; f.done = clamp(gone / Math.max(1, gone + km), 0, 1);
+  const t = Math.min(now, p.at + (p.mine || p.wide || p.slow ? 3e5 : 12e4)), q = planeNow(p, new Date(t)), km = f.km = apart(q.lat, q.lon, f.to.lat, f.to.lon), gone = f.from ? apart(f.from.lat, f.from.lon, q.lat, q.lon) : km; f.done = clamp(gone / Math.max(1, gone + km), 0, 1);
   const m = minutes(p, km), at = t + m * 6e4, old = lands.get(p.hex); f.at = old && old.to === f.to.code && Math.abs(old.at - at) < Math.min(4, 1 + m * .1) * 6e4 ? old.at : at; lands.set(p.hex, { to: f.to.code, at: f.at }); // it only changes when it is clearly another time
   f.landing = now - p.at < 18e4 && (km < 8 || (km < 40 && p.ft < 4500 && p.fpm < 200)); f.late = now > f.at + 6e5; return f;
 }

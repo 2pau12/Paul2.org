@@ -11,7 +11,8 @@ const rank = (hex) => Math.imul(parseInt(hex.replace('~', ''), 16) || 1, 2654435
 export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, thing: (p) => [number of its picture, size], picked: () => hex, changed, broken: it doesn't work now, missing: (percent of the planes on the screen that are still on their way, null: just asked for) }
   const got = new Map(); let timer = 0, busy = null, again = false, list = [], off = 0; // busy: the question that is on its way
   const self = { all: new Map(), cut: 2 ** 32, rank, ask, draw, crowd, get off() { return Date.now() < off; } };
-  const areas = () => (h.S.planes.areas || []).filter((a) => Date.now() - a.t < 60000), inside = (lat, lon) => areas().some((a) => apart(a.lat, a.lon, lat, lon) < NEAR);
+  const areas = () => (h.S.planes.areas || []).filter((a) => Date.now() < a.till), near = (a, lat, lon) => !a || apart(a.lat, a.lon, lat, lon) < NEAR;
+  const inside = (lat, lon, at) => areas().some((a) => !(a.at && at > a.at) && near(a, lat, lon) && near(a.of, lat, lon)); // at: a plane that was heard after somebody looked there last
   const on = () => h.wanted() && h.shown() > 0 && h.earth().map.getZoom() < 7.6;
   // The cells on the screen, the middle first. Places that lie in an area whose planes are here anyway don't count.
   function cells() {
@@ -44,7 +45,7 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
     draw(); h.changed();
   }
   // Too long without a signal. Or it is missing in an area that was just looked up, although it should be there: then it has landed.
-  self.gone = (p) => { const t = h.now(); if (t - p.at > life(p)) return true; const q = planeNow(p, new Date(t)); return inside(q.lat, q.lon); };
+  self.gone = (p) => { const t = h.now(); if (t - p.at > life(p)) return true; const q = planeNow(p, new Date(t)); return inside(q.lat, q.lon, p.at); };
   // Those the page doesn't have more exactly.
   function draw() {
     const e = h.earth(); if (!e || e.none) return; const t = h.now(), pick = h.picked(), have = new Set(h.S.planes.list.map((p) => p.hex)); list = [];
@@ -69,5 +70,5 @@ export function makeWide(h) { // h: { S, earth, free, now, live, shown, wanted, 
   self.under = (pt, reach) => { // the plane under a finger or the mouse
     const e = h.earth(), t = h.now(); let b = null; if (e && h.shown() > 0) for (let i = 0; i < Math.min(list.length, e.fleetShow); i++) { const v = e.inFleet(i, t), p = v && e.at(v); if (!p || p.hidden) continue; const d = Math.hypot(p.x - pt.x, p.y - pt.y); if (d < reach && (!b || d < b.d)) b = { d, hex: list[i].id }; } return b;
   };
-  self.from = () => new Set([...got.values()].map((c) => c.src).filter(Boolean)); self.count = () => list.length; timer = setTimeout(ask, 1500); return self;
+  self.from = () => new Set([...got.values()].flatMap((c) => c.src).filter(Boolean)); self.count = () => list.length; timer = setTimeout(ask, 1500); return self;
 }

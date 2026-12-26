@@ -386,9 +386,10 @@ export class Earth {
     this.owed = { list: false, tiles: new Map(), tries: 0, timer: 0, at: 0 }; m.on('error', (e) => { this.emit('trouble', e.error); this.didNotCome(e); }); addEventListener('online', () => { this.owed.tries = 0; this.askAgain(); });
   }
   // A tunnel, a lift: what didn't come of the land is asked for again, after 1, 2, 4 seconds and so on, and at once when the internet is back.
-  // Without its helper program the map can't read any land. Then the whole page is loaded once more, like when another of its programs is missing (theme.js).
+  // Without its helper program the map can't read any land. Then the whole page is loaded once more, like when another of its programs is missing (theme.js),
+  // but only once: an old browser that can't run the helper would never get it.
   didNotCome(e) {
-    if (/^Worker failed/.test(e.error && e.error.message)) return window.stuck && window.stuck(e.error);
+    if (/^Worker failed/.test(e.error && e.error.message)) { let n = 1; try { n = +sessionStorage.getItem('sky-again') || 0; } catch { /* private window */ } if (!n && window.stuck) window.stuck(e.error); return; }
     const g = this.owed, t = e.tile && e.tile.tileID && e.tile.tileID.canonical; if (e.sourceId !== 'osm') return; if (t) g.tiles.set(`${t.z}/${t.x}/${t.y}`, { x: t.x, y: t.y, z: t.z }); else g.list = true; // the list says where the pieces of the land are
     if (performance.now() - g.at > 90000) g.tries = 0; if (!g.timer && g.tries < 6) g.timer = setTimeout(() => this.askAgain(), 1000 * 2 ** g.tries++);
   }

@@ -77,7 +77,7 @@ let above = null; const sheet = () => above || (above = satsFirst.then(() => ico
 function newEarth(lat) {
   earth = new Earth($('#map'), {
     lat, lon: S.spot.lon, zoom: homeZoom(lat), view: (kept && kept.view) || (begin === 'planes' ? { center: [S.spot.lon, S.spot.lat], zoom: nearZoom() } : null), now, theme: theme.now, font: 'Archivo', lang, icons: sheet(), after: sharp(), few: begin === 'planes' ? icons('planes') : null, before: seen, grid: [COLS, ROWS], smooth: hand(),
-    fontUrl: [{ url: new URL('fonts/archivo.woff2', location.href).href, 'unicode-range': ['U+0-FF', 'U+2000-206F'] }, { url: new URL('fonts/archivo-ext.woff2', location.href).href, 'unicode-range': ['U+100-2BA', 'U+1E00-1EFF'] }],
+    fontUrl: [{ url: new URL('fonts/archivo-2.woff2', location.href).href, 'unicode-range': ['U+0-FF', 'U+2000-206F'] }, { url: new URL('fonts/archivo-ext-2.woff2', location.href).href, 'unicode-range': ['U+100-2BA', 'U+1E00-1EFF'] }],
   });
   pad(); earth.setYou(S.spot.lat, S.spot.lon); showLayer();
   if (!fleet) fleet = makeWide({ S, now, live, free, earth: () => earth, shown: () => (planesShown() ? planeFade() : 0), wanted: () => !document.hidden && live() && planesWanted() && !look.isOpen && !up.isOpen && !hurry, thing: (p) => { const k = planeThing(p); return [ICONS.indexOf(k), big(k)]; }, picked: () => (S.sel && S.sel.kind === 'plane' ? S.sel.hex : ''), missing, changed: () => { credit(); if (S.sel && S.sel.kind === 'plane') ships(); }, broken: movedMap });
